@@ -63,6 +63,12 @@ Codename **Side quest**. These are presentations made of scenes on a map. There 
 ## Scene view (editing)
 
 - **Templates:** Title, Section, Points, Diagram, Diagram + points, Big number, Quote, Compare, Agenda (built from the key points), Questions hub (the detours shown as choice cards) and Chart.
+- **Subtitles.** Any slide can have a subtitle (inspector, or click it on the slide); it shows as a line under the title.
+- **Questions hub.** Each side quest from the hub is a choice card, numbered by its key when presenting.
+  - **Fleshing it out without leaving the hub:** **＋ Add a choice** (on the slide, in the editor) adds a stub and puts you straight into naming it; **Tab** moves to its subtitle, then to the next card. A card's title and subtitle *are* its stub's title and subtitle, so the stub slide updates as you type (the inspector's Paths rows edit the same two fields). Side-panel **＋ Stub** and **＋ Detail path** also leave you where you are.
+  - **Reorganising:** drag a card onto another place to reorder (the numbers and keys follow), or use **↑** / **↓** in the side panel. With more than four cards the hub switches to three columns, and with more than six to compact cards. **Carry on** stays last.
+  - **Following a choice:** **Ctrl+click** (Cmd+click on a Mac) a card, or a side-quest badge or tab on any slide, to open the slide it leads to; **Open** in its Paths row does the same.
+- **Numbering.** Side-quest slides are numbered after the slide they leave from: one side quest gives 3a, 3b for its steps; several from the same slide give 5a, 5b, 5c, with later steps 5b2, 5b3.
 - **Themes:** Midnight, Paper, Ocean, Ember and Mono.
 - **Editing in place.** Click any text on the slide to edit it: titles, kickers, subtitles, quotes, comparison headings, and lists of points (one line per point; Enter adds one, Esc or clicking away finishes). Right-click text for **Edit here** or **Edit in the side panel**, which scrolls to its field and lights it up. Clicking a side quest's badge, tab or choice card jumps to that side quest in the panel; double-click a connection's tag to rename it.
 - **Diagrams (a light Linkboard):**
