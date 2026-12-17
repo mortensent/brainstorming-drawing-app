@@ -1,0 +1,134 @@
+# Side quest: non-linear presentations (mock-up)
+
+Codename **Side quest**. These are presentations made of scenes on a map. There is a main path, the **trunk**, and optional **side quests** that branch off for detail and rejoin the trunk further on. You can answer a question in depth and then carry on without backtracking.
+
+- **Where it is:** [`app/sidequest/index.html`](../app/sidequest/index.html), a single self-contained file.
+- **Served at:** `http://<machine>.<tailnet>.ts.net:4200/sidequest/`
+- **From Linkboard:** **New → Side quest ↗** opens it.
+
+## Model
+
+- **Scenes.** A scene has a template, content, a position on the map, and a *key point* flag.
+- **Links.** Each scene has one **Continue** (`next`) and any number of **detours** (side quests). A detour has a label and can name an *anchor box* on the current slide.
+- **Trunk.** The chain from the start scene along Continue.
+- **Side quest.** A chain reached through a detour. Its last scene continues to a trunk scene.
+- **Checks.** The map and inspector warn when a side quest:
+  - never rejoins the trunk
+  - rejoins *before* its branch point (backtracking)
+  - returns to the scene it left from (that scene is shown twice)
+
+## Map view (authoring)
+
+- **Layout.** Scene cards are live thumbnails. The trunk is a solid line; each side quest is a coloured dashed lane labelled with its name, with "rejoins" markers.
+- **Building it.** Select a card, then **Scene after** (continues on the same path) or **Side quest** (branches off and rejoins at the next trunk scene). **Key point** adds the scene to the agenda, and **Tab** jumps between key points on the map while presenting. **Tidy map** lays the trunk out in a line and the quests in lanes.
+- **Outline.** The Journey panel lists the trunk in order, with each quest nested under the scene it leaves from and "↩ n" showing where it rejoins.
+- **Inspector.** It holds the template, the transition, Continue, and the detours (label, target, and the box to zoom from). With nothing selected it holds the deck settings: theme, signposts and interactive diagrams.
+- **Preview on hover.** Pointing at a card shows a large preview: the slide as presented, where it sits (trunk scene *n*, or side quest step and where it rejoins), where Continue and each side quest lead, and the first lines of the notes.
+- **Zoom.** Mouse wheel or Ctrl+scroll zooms at the pointer, a trackpad's two-finger scroll pans, and two fingers pinch and pan on a tablet. `+` `−` `0` and the **− 100% +** control in the top bar do the same; `0` (or clicking the percentage) fits.
+- **Right-click or long-press a card** for Present from here, Edit, Copy, Cut, Paste after, Duplicate, Scene after, Side quest from here, Key point and Delete.
+- **Backdrop.** One picture sits behind the whole map, here and when presenting, so the map reads as a single place. Choose it in the deck settings:
+  - **Terrain** (the default): contour lines that rise where the scenes are and run along the paths between them, coloured to match the slide theme.
+  - **Blueprint**, **Paper**, **Stars** or **Plain**.
+  - **Your own image**: scaled down to 2400 px on its longest side, stretched to cover the map, and saved in the deck so exported files carry it.
+  - **Off**: the old dotted canvas with no edges.
+
+  Each side quest gets a tinted region with its name in large letters, which replaces the tag on its first card. The map has edges: the backdrop fades out at them, panning stops when an edge reaches the side of the view, and you can zoom out only until the whole map fits. The backdrop follows the scenes: it grows when you drag a card outwards and redraws when you let go.
+
+## Scene view (editing)
+
+- **Templates:** Title, Section, Points, Diagram, Diagram + points, Big number, Quote, Compare, Agenda (built from the key points), and Questions hub (the detours shown as choice cards).
+- **Themes:** Midnight, Paper, Ocean, Ember and Mono.
+- **Editing in place.** Click any text on the slide to edit it.
+- **Diagrams (a light Linkboard):**
+  - boxes, group frames, bus lines with terminators, and tagged connections
+  - drag to place a box; drag the dot on its edge to connect it
+  - **Continue diagram** copies the previous scene's diagram, so the shared boxes morph between the two scenes
+  - **From Linkboard** imports a Linkboard diagram saved in the same browser: boxes keep their ids, containers become groups, tags become labelled connections
+  - **Side quest from this box** creates a quest that zooms into that box
+- **▶ Transition** plays the transition into the scene. **Present from here** starts the presentation on this scene.
+- **Zoom** works as on the map; drag the grey around a zoomed slide to pan it.
+- **Right-click or long-press a box** for Copy, Cut, Paste, Duplicate, Rename, Side quest from this box and Delete. Double-tap a box to rename it (pens and fingers too).
+- **Detail for exploring.** A box has *More detail*; a connection has *Signals or detail* (one per line, e.g. `SCL — clock`). They are what the audience sees when the diagram is explored with I.
+
+## Copy and paste
+
+A copy goes onto the system clipboard as JSON, so it works across tabs, files and the two apps. It is also kept for the right-click menus, which cannot read the clipboard over plain http.
+
+| Copy | Paste on the map | Paste in the scene editor |
+|---|---|---|
+| A scene (map, or the editor with nothing selected) | inserted after the selected scene, on its path | inserted after this scene |
+| A box (a group brings the boxes inside it) | a new diagram scene | added to the diagram. **It keeps its id**, so pasting a box into the next scene makes it morph between the two |
+| Boxes from Linkboard | a new diagram scene, scaled to fit | added to the diagram |
+| Plain text | a Points scene: first line the title, the rest the points | one box per line |
+
+Ctrl+D duplicates the selected box or scene.
+
+## Transitions
+
+These are chosen automatically unless a scene sets one:
+
+| When | Transition |
+|---|---|
+| Next scene shares 2+ diagram boxes | **Morph**: boxes glide to their new places, new connections draw in, other content fades |
+| Taking a side quest that has an anchor box | **Zoom** into that box; Back zooms out to it again |
+| A side quest rejoining the trunk | **Rejoin**: pulls back out of the quest and settles on the trunk |
+| Search, a minimap click, or Back after a map jump | **Fly**: the slide becomes its card, the camera pulls out over the map, travels, and dives into the target |
+| Choosing a scene on the map (G) | **Dive**: the camera falls into the chosen card until it fills the screen |
+| Otherwise | **Slide** in the direction the map runs (detours below slide up, and so on) |
+
+## Presenting
+
+| Key | Action |
+|---|---|
+| Space, click, → or Enter | Continue |
+| Right-click | Take the side quest. With more than one, a numbered list opens: press its number or click it. Right-click or Esc again stays on the trunk |
+| 1–9 | Take side quest *n* directly |
+| I | Explore the diagram (see below) |
+| ← | Back along the path actually taken, reversing its transition |
+| G or M | Pull back to the map (see Fast travel below) |
+| / | Search for a scene by name, key points first |
+| P | Presenter view: timer, notes, Continue and detour cards with thumbnails, a clickable minimap |
+| B | Black screen |
+| Esc | Exit |
+
+**Signposts.** The audience can see that more detail is there:
+
+- the box a side quest explains glows in the quest's colour with its number on a badge;
+- side quests without a box are numbered tabs at the right edge of the slide, labelled "Side quest";
+- badges and tabs can be clicked or tapped.
+
+Deck settings: **Badges** (default), **Subtle** (numbers only, no glow) or **Off**.
+
+**Exploring a diagram (I).** Off by default; the deck setting is **Off**, **Press I** (default) or **Always on**. While exploring, pointing at (or tapping) a box lights it, its connections and what it connects to, dims the rest, and shows a card with its detail and connections. A connection shows its signals. Clicking pins the card; clicking the background unpins it, and the next click moves on. The audience window mirrors it.
+
+**Tablets and pens.**
+
+- Swipe left or right to continue or go back; tap to continue; long-press for the side quests.
+- Pinch in on a slide to pull back to the map. There, the first tap on a card chooses it and a second tap (or **Fly here**) goes; one finger pans and two fingers zoom.
+- A pen's barrel button is a right-click, and the eraser end deletes the diagram box or connection it touches (Ctrl+Z undoes it).
+- A palm resting on the screen while the pen is in use is ignored.
+
+**Audience window.** Opens a second window that follows the presenter through a `BroadcastChannel`: same transitions, and nothing on screen except the slides. When you pull back to the map, the audience sees the same camera, the chosen scene and the dive. The presenter view stays on the presenter's screen.
+
+**Export.** Downloads a single HTML file that opens as a viewer (map plus Present) or as the editor.
+
+## Fast travel: pull back to the map
+
+Press **G** (or **M**), pinch in on a slide, or pinch in on a trackpad. The slide shrinks back into its card on the live map, and the camera pulls out until the whole map fits between the title at the top and a preview strip at the bottom.
+
+- **You are here.** The scene you left has a gold "You are here" label. The route walked so far is green.
+- **Choosing.** Point at a card, tap it, or step with the arrow keys; the arrows pick the nearest scene in that direction. **Tab** cycles through the key points (★) and **Home** goes to the first scene. A dashed gold flight line runs from here to the chosen scene.
+- **Preview strip.** It shows the chosen slide as presented, where it sits (trunk scene *n*, or side quest step), and where Continue and each side quest lead.
+- **Going.** **Enter**, **Space** or a click dives into the chosen card. **Esc**, **G** or **Backspace** dives back into the scene you left. **←** afterwards flies back.
+- **Moving around.** Drag to pan. The wheel, a pinch, or `+` `−` zoom; `0` fits again. **/** opens the search list, and choosing from it dives there.
+- **Other screens.** The audience window follows the camera and the dive.
+
+Other ideas considered: a metro-line diagram, a radial menu of key points (still a good fit for pens), a chapter film strip, and a live agenda.
+
+## Not in the mock-up yet
+
+- A full Linkboard canvas inside scenes. The scene editor is a light subset; the plan is to embed Linkboard itself.
+- Builds within a scene (step-by-step reveals). Today the progression is scene to scene, using morph.
+- Images, video, charts and speaker-timing targets per path.
+- Several decks, sharing and storage on the platform (the Linkboard storage adapter would carry over).
+- Rehearsal mode: practising the different paths and timing each one.

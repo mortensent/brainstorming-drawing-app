@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Side quest</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236366f1'/%3E%3Cpath d='M12 40h40' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M22 40c0-14 20-14 20 0' stroke='%23fbbf24' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='40' r='5' fill='white'/%3E%3Ccircle cx='52' cy='40' r='5' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --canvas:#f3f4f6;--dot:#d3d7de;--panel:rgba(255,255,255,.9);--surface:#fff;--field:#f2f3f6;--field-h:#e9ebf0;
+  --line:rgba(15,23,42,.08);--line2:rgba(15,23,42,.13);--ink:#0f172a;--ink2:#334155;--muted:#64748b;--faint:#94a3b8;
+  --accent:#6366f1;--accent-soft:rgba(99,102,241,.12);--accent-ink:#4f46e5;--hover:rgba(15,23,42,.05);--gold:#f59e0b;
+  --shadow:0 0 0 1px rgba(15,23,42,.05),0 2px 4px rgba(15,23,42,.04),0 12px 32px -8px rgba(15,23,42,.16);
+  --font:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --canvas:#0b0d11;--dot:#232831;--panel:rgba(21,24,30,.9);--surface:#171b22;--field:#20252d;--field-h:#272d36;
+  --line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--ink:#e9ecf2;--ink2:#c5cbd6;--muted:#8d96a7;--faint:#5c6575;
+  --accent:#818cf8;--accent-soft:rgba(129,140,248,.16);--accent-ink:#a5b4fc;--hover:rgba(255,255,255,.06);
+  --shadow:0 0 0 1px rgba(255,255,255,.05),0 12px 32px -8px rgba(0,0,0,.65);color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --canvas:#0b0d11;--dot:#232831;--panel:rgba(21,24,30,.9);--surface:#171b22;--field:#20252d;--field-h:#272d36;
+  --line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--ink:#e9ecf2;--ink2:#c5cbd6;--muted:#8d96a7;--faint:#5c6575;
+  --accent:#818cf8;--accent-soft:rgba(129,140,248,.16);--accent-ink:#a5b4fc;--hover:rgba(255,255,255,.06);
+  --shadow:0 0 0 1px rgba(255,255,255,.05),0 12px 32px -8px rgba(0,0,0,.65);color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--canvas);color:var(--ink);font:13.5px/1.45 var(--font);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.float{position:absolute;z-index:10;background:var(--panel);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border-radius:14px;box-shadow:var(--shadow)}
+#app{position:relative;height:100dvh;overflow:hidden}
+.view{position:absolute;inset:0;display:none}
+.view.on{display:block}
+
+/* top */
+#titlebar{top:12px;left:12px;height:48px;display:flex;align-items:center;gap:4px;padding:0 10px 0 8px}
+.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#818cf8,#4f46e5);display:grid;place-items:center;flex:none;margin-right:4px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.logo svg{width:20px;height:20px}
+.brand{font-weight:800;font-size:13px;letter-spacing:-.01em;margin-right:6px;white-space:nowrap}
+.brand small{display:block;font-weight:500;font-size:10.5px;color:var(--muted);letter-spacing:0;margin-top:-2px}
+#deck-title{border:1px solid transparent;background:transparent;border-radius:8px;padding:5px 8px;font-weight:600;font-size:14px;width:240px;letter-spacing:-.01em}
+#deck-title:hover{background:var(--hover)}#deck-title:focus{outline:none;background:var(--field);border-color:var(--accent)}
+#actions{top:12px;right:12px;height:48px;display:flex;align-items:center;gap:2px;padding:0 7px}
+.vsep{width:1px;height:22px;background:var(--line2);margin:0 5px;flex:none}
+.tb{border:0;background:transparent;height:34px;min-width:34px;padding:0 10px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;color:var(--ink2);font-weight:500;flex:none}
+.tb:hover{background:var(--hover);color:var(--ink)}
+.tb.on{background:var(--accent-soft);color:var(--accent-ink)}
+.tb.primary{background:var(--accent);color:#fff;box-shadow:0 1px 3px rgba(79,70,229,.4)}
+.tb.primary:hover{filter:brightness(1.07);color:#fff}
+.tb:disabled{opacity:.3;cursor:default}
+.tb svg{width:16px;height:16px;flex:none}
+.segv{display:flex;background:var(--field);border-radius:10px;padding:3px;gap:2px}
+.segv button{border:0;background:transparent;padding:5px 12px;border-radius:7px;font-weight:600;font-size:12.5px;color:var(--muted)}
+.segv button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.12)}
+
+/* side panels */
+aside.panel{top:72px;bottom:12px;overflow-y:auto;scrollbar-width:thin}
+#left{left:12px;width:262px}
+#right{right:12px;width:320px}
+.sec{padding:14px 16px;border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:0}
+.sec h4{margin:0 0 10px;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sec h4 small{text-transform:none;letter-spacing:0;font-weight:500;color:var(--faint)}
+.hint{font-size:12px;color:var(--muted);margin:8px 0 0}
+.fld{display:block;margin-top:12px}
+.fld>span{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.fld input,.fld select,.fld textarea,.inp{width:100%;border:1px solid transparent;border-radius:9px;padding:7px 9px;background:var(--field);min-width:0}
+.fld textarea{resize:vertical;min-height:70px}
+.fld input:focus,.fld select:focus,.fld textarea:focus,.inp:focus{outline:none;border-color:var(--accent);background:var(--surface)}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1;min-width:0}
+.btn{border:0;background:var(--field);border-radius:9px;padding:7px 11px;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--field-h)}
+.btn.sm{padding:4px 9px;font-size:12px;border-radius:8px}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.danger:hover{color:#ef4444}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.x{border:0;background:transparent;color:var(--faint);width:26px;height:26px;border-radius:7px;padding:0;flex:none}
+.x:hover{background:var(--hover);color:#ef4444}
+.seg{display:flex;background:var(--field);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{flex:1;border:0;background:transparent;padding:5px 6px;font-size:12px;border-radius:7px;color:var(--ink2);font-weight:500;white-space:nowrap}
+.seg button.on{background:var(--surface);color:var(--accent-ink);box-shadow:0 1px 2px rgba(15,23,42,.12),0 0 0 1px var(--line)}
+.chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px}
+.chk input{accent-color:var(--accent)}
+.tpls{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.tpl{border:1px solid transparent;background:var(--field);border-radius:10px;padding:6px;text-align:left;font-size:11.5px;font-weight:600;color:var(--ink2)}
+.tpl:hover{background:var(--field-h)}.tpl.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+.tpl .mini{height:46px;border-radius:6px;margin-bottom:5px;background:var(--surface);position:relative;overflow:hidden}
+.tpl .mini i{position:absolute;background:var(--faint);border-radius:2px;opacity:.55}
+.sw{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.swatches{display:flex;flex-wrap:wrap;gap:6px}
+.swb{width:20px;height:20px;border-radius:50%;border:0;padding:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.swb.on{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
+.dt{display:grid;grid-template-columns:22px minmax(0,1fr) 26px;gap:4px 6px;align-items:center;padding:7px;border-radius:10px;background:var(--field);margin-top:6px}
+.dt .n{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font:700 11px var(--font);color:#fff}
+.dt input,.dt select{border:1px solid transparent;border-radius:7px;padding:4px 6px;background:var(--surface);font-size:12px;min-width:0}
+.dt select{grid-column:2 / 4}.dt .full{grid-column:2 / 4}
+.warn{font-size:12px;padding:7px 9px;border-radius:9px;background:color-mix(in srgb,#f59e0b 14%,transparent);margin-top:8px}
+.ok{font-size:12px;padding:7px 9px;border-radius:9px;background:color-mix(in srgb,#10b981 13%,transparent);margin-top:8px}
+kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--field);box-shadow:inset 0 -1px 0 var(--line2)}
+
+/* outline */
+.ol{padding:6px 8px 12px}
+.oli{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:9px;cursor:pointer;font-size:13px;position:relative}
+.oli:hover{background:var(--hover)}.oli.sel{background:var(--accent-soft);color:var(--accent-ink)}
+.oli .num{font:600 11px var(--mono);color:var(--faint);width:18px;text-align:right;flex:none}
+.oli .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oli .star{color:var(--gold);font-size:12px}
+.oli.q{padding-left:34px;font-size:12.5px;color:var(--ink2)}
+.oli.q::before{content:"";position:absolute;left:22px;top:4px;bottom:4px;width:3px;border-radius:2px;background:var(--qc)}
+.oli .rj{font-size:11px;color:var(--muted);white-space:nowrap}
+
+/* map */
+#map{background:var(--canvas);touch-action:none;cursor:default}
+#map .grid{position:absolute;inset:0;background-image:radial-gradient(circle,var(--dot) 1.1px,transparent 1.2px);background-size:22px 22px}
+.world{position:absolute;left:0;top:0;transform-origin:0 0}
+.mcard{position:absolute;width:240px;cursor:grab;user-select:none}
+.mcard .thumb{width:240px;height:135px;border-radius:12px;overflow:hidden;position:relative;box-shadow:0 1px 2px rgba(15,23,42,.1),0 8px 20px -8px rgba(15,23,42,.35);outline:2px solid transparent;outline-offset:3px;transition:outline-color .12s}
+.mcard.quest .thumb{outline:2px solid var(--qc);outline-offset:0}
+.mcard.sel .thumb{outline:3px solid var(--accent);outline-offset:3px}
+.mcard .ml{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;font-weight:600;padding:0 2px}
+.mcard .ml .num{font:600 10.5px var(--mono);color:var(--muted)}
+.mcard .ml .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcard .star{position:absolute;top:-9px;right:-9px;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#fff;display:grid;place-items:center;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.mcard .qtag{position:absolute;top:-10px;left:10px;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--qc);color:#fff;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.mcard.walked .thumb{box-shadow:0 0 0 3px #10b981}
+.mcard.here .thumb{box-shadow:0 0 0 4px var(--gold),0 0 30px var(--gold)}
+.medges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.me{fill:none;stroke-linecap:round}
+.me.trunk{stroke:var(--accent);stroke-width:5}
+.me.quest{stroke:var(--qc);stroke-width:3;stroke-dasharray:9 7}
+.me.walked{stroke:#10b981!important;stroke-dasharray:none!important;stroke-width:6}
+.mlabel{position:absolute;transform:translate(-50%,-50%);font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--surface);color:var(--qc);box-shadow:0 0 0 1.5px var(--qc),0 2px 8px rgba(0,0,0,.12);white-space:nowrap;pointer-events:none}
+.mlabel.rj{color:var(--muted);box-shadow:0 0 0 1px var(--line2)}
+#dock{left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:3px;padding:6px;border-radius:16px}
+#dock .tb{height:38px}
+
+/* scene editor */
+#scene .stagewrap{position:absolute;left:286px;right:344px;top:72px;bottom:78px;display:grid;place-items:center}
+.stagebox{position:relative;width:1600px;height:900px;transform-origin:0 0;overflow:hidden;border-radius:6px}
+.stagehost{position:relative;box-shadow:0 30px 60px -20px rgba(15,23,42,.45),0 0 0 1px var(--line);border-radius:8px;overflow:hidden}
+#edtools{left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:3px;padding:6px;border-radius:16px}
+#edtools .tb{height:36px}
+.edit .dbox{cursor:move}
+.edit .dbox.sel{outline:3px solid #818cf8;outline-offset:4px}
+.edit .dhandle{position:absolute;right:-11px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:#fff;border:3px solid #818cf8;cursor:crosshair;display:none}
+.edit .dbox.sel .dhandle{display:block}
+.edit .dlink-hit{pointer-events:stroke;stroke:transparent;stroke-width:22;fill:none;cursor:pointer}
+.edit .dl.sel{stroke-width:7!important;filter:drop-shadow(0 0 6px #818cf8)}
+.edit .stext{cursor:text}
+.edit .stext:hover{outline:2px dashed rgba(129,140,248,.6);outline-offset:6px;border-radius:6px}
+.edit [contenteditable="true"]{outline:2px solid #818cf8;outline-offset:6px;border-radius:6px}
+.edtmp{stroke:#818cf8;stroke-width:4;stroke-dasharray:8 6;fill:none}
+
+/* ================================ slides ================================ */
+.slide{position:absolute;left:0;top:0;width:1600px;height:900px;overflow:hidden;background:var(--s-bg);color:var(--s-ink);font-family:var(--font);transform-origin:0 0}
+.slide::before{content:"";position:absolute;inset:0;background:radial-gradient(900px 600px at 92% -10%,color-mix(in srgb,var(--s-accent) 24%,transparent),transparent 70%),radial-gradient(700px 500px at -5% 110%,color-mix(in srgb,var(--s-accent2) 16%,transparent),transparent 70%);pointer-events:none}
+.th-midnight{--s-bg:#0b1020;--s-ink:#eef2ff;--s-muted:#9aa6c7;--s-accent:#818cf8;--s-accent2:#2dd4bf;--s-card:rgba(255,255,255,.06);--s-line:rgba(255,255,255,.14);--s-box:#141b33}
+.th-paper{--s-bg:#f7f4ee;--s-ink:#1f1d1a;--s-muted:#71695d;--s-accent:#e4572e;--s-accent2:#2a9d8f;--s-card:#fffdf8;--s-line:rgba(0,0,0,.12);--s-box:#fffdf8}
+.th-ocean{--s-bg:#05293a;--s-ink:#ecfeff;--s-muted:#8fc7d4;--s-accent:#38bdf8;--s-accent2:#facc15;--s-card:rgba(255,255,255,.07);--s-line:rgba(255,255,255,.16);--s-box:#0a3a50}
+.th-ember{--s-bg:#16110e;--s-ink:#fff7ed;--s-muted:#c2a593;--s-accent:#fb923c;--s-accent2:#f43f5e;--s-card:rgba(255,255,255,.06);--s-line:rgba(255,255,255,.14);--s-box:#231a15}
+.th-mono{--s-bg:#ffffff;--s-ink:#0f172a;--s-muted:#64748b;--s-accent:#6366f1;--s-accent2:#0ea5e9;--s-card:#f5f6f8;--s-line:rgba(0,0,0,.1);--s-box:#ffffff}
+.th-paper::before,.th-mono::before{opacity:.6}
+.slide .hd{position:absolute;left:96px;top:72px;right:96px}
+.slide .kick{font:700 22px var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--s-accent);display:inline-block}
+.slide h1{font:800 104px/1.02 var(--font);letter-spacing:-.035em;margin:18px 0 0;display:inline-block}
+.slide h2{font:750 60px/1.08 var(--font);letter-spacing:-.025em;margin:10px 0 0;display:inline-block}
+.slide .sub{font:500 34px/1.35 var(--font);color:var(--s-muted);margin:26px 0 0;display:inline-block;max-width:1200px}
+.t-title{position:absolute;left:110px;top:250px;right:110px}
+.t-title .rule{width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--s-accent),var(--s-accent2));margin-bottom:26px}
+.t-title .foot{position:absolute;left:110px;bottom:70px;font:600 22px var(--font);color:var(--s-muted)}
+.t-section{position:absolute;left:110px;top:270px;right:110px}
+.t-section .big{font:800 180px/1 var(--font);letter-spacing:-.05em;background:linear-gradient(120deg,var(--s-accent),var(--s-accent2));-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+.pts{position:absolute;left:96px;top:270px;right:96px;margin:0;padding:0;list-style:none}
+.pts li{font:500 38px/1.3 var(--font);margin:0 0 26px;padding-left:46px;position:relative}
+.pts li::before{content:"";position:absolute;left:0;top:16px;width:18px;height:18px;border-radius:6px;background:var(--s-accent);opacity:.9}
+.pts.side{left:auto;right:84px;width:470px;top:250px}
+.pts.side li{font-size:29px;margin-bottom:20px;padding-left:38px}
+.pts.side li::before{width:14px;height:14px;top:12px}
+.stat{position:absolute;left:96px;top:250px;font:800 260px/1 var(--font);letter-spacing:-.05em;background:linear-gradient(120deg,var(--s-accent),var(--s-accent2));-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+.statl{position:absolute;left:104px;top:540px;font:700 40px var(--font);display:inline-block}
+.stat-sub{position:absolute;left:104px;top:610px;width:900px;font:500 30px/1.4 var(--font);color:var(--s-muted)}
+.quote{position:absolute;left:150px;right:150px;top:220px;font:650 70px/1.18 var(--font);letter-spacing:-.02em;display:inline-block}
+.quote::before{content:"“";position:absolute;left:-90px;top:-50px;font-size:200px;color:var(--s-accent);opacity:.7}
+.cite{position:absolute;left:154px;top:640px;font:600 30px var(--font);color:var(--s-muted)}
+.cmp{position:absolute;left:96px;right:96px;top:250px;display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.cmp .col{background:var(--s-card);border:2px solid var(--s-line);border-radius:28px;padding:36px 40px;min-height:520px}
+.cmp .col h3{font:750 40px var(--font);margin:0 0 24px;color:var(--s-accent)}
+.cmp .col:last-child h3{color:var(--s-accent2)}
+.cmp .col li{font:500 30px/1.35 var(--font);margin:0 0 16px}
+.cmp ul{margin:0;padding-left:30px}
+.agenda{position:absolute;left:96px;right:96px;top:250px;display:grid;gap:18px}
+.agenda .ai{display:flex;align-items:center;gap:30px;font:600 40px var(--font);padding:16px 26px;border-radius:22px;background:var(--s-card);border:2px solid transparent}
+.agenda .ai .n{font:700 28px var(--mono);color:var(--s-accent);width:60px}
+.agenda .ai.done{opacity:.45}.agenda .ai.now{border-color:var(--s-accent)}
+.choices{position:absolute;left:96px;right:96px;top:300px;display:grid;grid-template-columns:repeat(2,1fr);gap:28px}
+.choice{background:var(--s-card);border:2px solid var(--s-line);border-radius:28px;padding:34px 38px;display:flex;gap:26px;align-items:center;cursor:pointer;transition:transform .15s,border-color .15s}
+.choice:hover{transform:translateY(-4px);border-color:var(--qc)}
+.choice .k{width:64px;height:64px;border-radius:18px;background:var(--qc);color:#fff;display:grid;place-items:center;font:800 32px var(--font);flex:none}
+.choice b{display:block;font:700 36px/1.2 var(--font)}.choice span{font:500 24px var(--font);color:var(--s-muted)}
+.choice.cont{--qc:var(--s-accent)}
+/* diagram */
+.dg{position:absolute;inset:0}
+.dlinks{position:absolute;inset:0;width:1600px;height:900px;overflow:visible}
+.dl{fill:none;stroke:var(--c);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.dl.dashed{stroke-dasharray:14 12;stroke-linecap:butt}
+.darrow{fill:var(--c)}
+.dbox{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:22px;background:color-mix(in srgb,var(--c) 16%,var(--s-box));border:3px solid color-mix(in srgb,var(--c) 75%,var(--s-bg));box-shadow:0 18px 40px -18px rgba(0,0,0,.45);padding:10px 16px}
+.dbox .dl1{font:700 30px/1.15 var(--font);letter-spacing:-.01em}
+.dbox .ds{font:500 20px var(--font);color:var(--s-muted);margin-top:6px}
+.dbox.sh-pill{border-radius:999px}.dbox.sh-circle{border-radius:50%}
+.dbox.sh-sticky{border-radius:6px;background:color-mix(in srgb,var(--c) 40%,var(--s-box));transform:rotate(-1.5deg)}
+.dbox.sh-group{background:color-mix(in srgb,var(--c) 6%,transparent);border-style:dashed;box-shadow:none;align-items:flex-start;justify-content:flex-start;padding:14px 22px}
+.dbox.sh-group .dl1{font-size:24px;color:color-mix(in srgb,var(--c) 70%,var(--s-ink))}
+.dbox.sh-bar{border-radius:8px;padding:0;background:var(--c);border:0;box-shadow:none}
+.dbox.sh-bar .dl1{position:absolute;right:6px;top:22px;font-size:22px;color:var(--c);white-space:nowrap}
+.dbox.sh-term{border-radius:6px;padding:0;background:#f59e0b;border:0}
+.dpill{position:absolute;transform:translate(-50%,-50%);font:700 20px var(--font);padding:5px 16px 5px 30px;border-radius:99px;background:color-mix(in srgb,var(--c) 18%,var(--s-box));color:color-mix(in srgb,var(--c) 80%,var(--s-ink));border:2px solid color-mix(in srgb,var(--c) 45%,var(--s-bg));white-space:nowrap}
+.dpill::before{content:"";position:absolute;left:12px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:var(--c)}
+.slide.nobefore::before{opacity:0}
+.viewer #dock,.viewer #edtools,.viewer #viewseg,.viewer [data-cmd="undo"],.viewer [data-cmd="new-menu"],.viewer [data-cmd="export-menu"],.viewer #right{display:none!important}
+.slide .slno{position:absolute;right:44px;bottom:30px;font:600 18px var(--mono);color:var(--s-muted);opacity:.7}
+
+/* ================================ present ================================ */
+#present{position:fixed;inset:0;z-index:50;background:#000;display:none}
+#present.on{display:block}
+#pstage{position:absolute;left:0;top:0;right:0;bottom:0;display:grid;place-items:center}
+#present.panel #pstage{right:400px}
+.player{position:relative;overflow:hidden;background:#000}
+.player .stagebox{border-radius:0}
+.hud{position:absolute;pointer-events:none;transition:opacity .3s}
+.prog{left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.08)}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#818cf8,#2dd4bf);transition:width .5s}
+.questbar{left:18px;top:16px;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 10px;border-radius:99px;background:rgba(10,12,20,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font-size:13.5px;font-weight:600;opacity:0;transform:translateY(-8px);transition:.35s}
+.questbar.on{opacity:1;transform:none}
+.questbar .qd{width:12px;height:12px;border-radius:50%;background:var(--qc)}
+.questbar small{font-weight:500;opacity:.75}
+.chips{left:50%;bottom:26px;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}
+.chip{border:0;padding:9px 16px 9px 10px;border-radius:99px;background:rgba(10,12,20,.66);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font-weight:600;display:flex;align-items:center;gap:9px}
+.chip b{width:22px;height:22px;border-radius:7px;background:var(--qc);display:grid;place-items:center;font-size:12px}
+.chip:hover{background:rgba(30,34,50,.85)}
+.phint{right:16px;bottom:16px;color:rgba(255,255,255,.55);font-size:12px;opacity:0}
+#present.idle .phint{opacity:0}
+#present:not(.idle) .phint{opacity:1}
+.blackout{position:absolute;inset:0;background:#000;z-index:5;display:none}
+#present.black .blackout{display:block}
+#ppanel{position:absolute;top:0;right:0;bottom:0;width:400px;background:#0f1218;color:#e6e9ef;border-left:1px solid rgba(255,255,255,.08);display:none;flex-direction:column;overflow-y:auto}
+#present.panel #ppanel{display:flex}
+#ppanel .ps{padding:16px 18px;border-bottom:1px solid rgba(255,255,255,.07)}
+#ppanel h5{margin:0 0 10px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8d96a7;display:flex;justify-content:space-between}
+#ppanel .timer{font:700 34px var(--mono);letter-spacing:-.02em}
+#ppanel .notes{font-size:15px;line-height:1.5;white-space:pre-wrap;color:#d6dbe5}
+.pgo{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:12px;padding:8px;background:rgba(255,255,255,.05);color:inherit;margin-top:8px}
+.pgo:hover{background:rgba(255,255,255,.1)}
+.pgo .pth{width:112px;height:63px;border-radius:7px;overflow:hidden;position:relative;flex:none;box-shadow:0 0 0 2px var(--qc,transparent)}
+.pgo .pk{font:700 11px var(--mono);padding:2px 7px;border-radius:6px;background:var(--qc,#818cf8);color:#fff}
+.pgo b{display:block;font-size:13.5px;margin:4px 0 2px}.pgo small{color:#8d96a7;font-size:11.5px}
+.pbtns{display:flex;flex-wrap:wrap;gap:6px}
+.pbtns button{border:0;border-radius:9px;padding:7px 10px;background:rgba(255,255,255,.07);color:#e6e9ef;font-size:12.5px;font-weight:500}
+.pbtns button:hover{background:rgba(255,255,255,.13)}
+.minimap{width:100%;height:150px;border-radius:10px;background:rgba(255,255,255,.04);overflow:hidden;position:relative;cursor:pointer}
+/* overlays in present */
+.ovl{position:absolute;inset:0;z-index:20;display:none}
+.ovl.on{display:block}
+/* the map's backdrop: one picture behind the whole map, fading out at the world's edges */
+.mapbg{position:absolute;pointer-events:none;overflow:hidden;--f:230px;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--f),#000 calc(100% - var(--f)),transparent),linear-gradient(transparent,#000 var(--f),#000 calc(100% - var(--f)),transparent);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent,#000 var(--f),#000 calc(100% - var(--f)),transparent),linear-gradient(transparent,#000 var(--f),#000 calc(100% - var(--f)),transparent);mask-composite:intersect}
+.mapbg>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mapbg>svg{position:absolute;inset:0}
+.mapbg .rl{font-family:var(--font);font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+#map.bg-on .grid{display:none}
+#map.bg-on .mcard .qtag,.travel .mcard .qtag{display:none}
+.bgdark .mcard .ml{color:#e6e9ef}
+#map.bg-on .mcard .ml,.travel .mcard .ml{width:fit-content;max-width:100%;padding:3px 9px 3px 7px;border-radius:99px;background:rgba(255,255,255,.86);color:#1b1f27;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+#map.bg-on.bgdark .mcard .ml,.travel.bgdark .mcard .ml{background:rgba(10,14,24,.74);color:#e6e9ef}
+.bgdark .mcard .ml .num{color:#9aa3b5}
+.bgtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.bgtile{border:0;border-radius:9px;padding:0 0 5px;background:var(--field);font-size:11.5px;color:var(--ink2);overflow:hidden;cursor:pointer}
+.bgtile i{display:block;height:34px;margin-bottom:5px;background:var(--sw)}
+.bgtile.on{box-shadow:0 0 0 2px var(--accent);color:var(--accent-ink);font-weight:600}
+/* fast travel: the slide pulls back into its card on the map */
+.travel{position:absolute;inset:0;z-index:8;overflow:hidden;cursor:default;touch-action:none}
+.tvworld{position:absolute;left:0;top:0;transform-origin:0 0;--ik:1}
+.travel.follow .tvworld{transition:transform .22s ease-out}
+.travel .mcard{cursor:pointer}
+.travel .mcard .ml{font-size:calc(12.5px * min(var(--ik),2.6));margin-top:calc(8px * min(var(--ik),2.6))}
+.travel .mcard .star{transform:scale(min(var(--ik),2.4));transform-origin:100% 0}
+.travel .mlabel{font-size:calc(11px * min(var(--ik),2.2))}
+.travel .mcard .thumb{transition:border-radius .8s}
+.travel .mcard.tgt .thumb{box-shadow:0 0 0 calc(5px * var(--ik)) #fff,0 0 calc(40px * var(--ik)) rgba(255,255,255,.55)}
+.travel .mcard.here::before{content:"You are here";position:absolute;left:50%;bottom:100%;margin-bottom:calc(10px * min(var(--ik),2.4));transform:translateX(-50%);white-space:nowrap;font:800 calc(12px * min(var(--ik),2.4)) var(--font);letter-spacing:.06em;text-transform:uppercase;color:#1b1300;background:var(--gold);padding:.3em .8em;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.travel.diving .mcard.tgt .thumb{border-radius:0;box-shadow:none}
+.travel.diving .tvhead,.travel.diving .tvinfo,.travel.opening .tvhead,.travel.opening .tvinfo{opacity:0}
+.tvline{z-index:1;transition:opacity .25s}
+.travel.diving .tvline,.travel.opening .tvline{opacity:0}
+.tvline path{fill:none;stroke:var(--gold);stroke-linecap:round;stroke-dasharray:1.3 1.1;animation:tvants 1.1s linear infinite;filter:drop-shadow(0 0 6px rgba(251,191,36,.6))}
+@keyframes tvants{to{stroke-dashoffset:-2.4}}
+.tvhead{position:absolute;left:28px;top:24px;display:flex;align-items:baseline;gap:18px;padding:12px 22px;border-radius:99px;background:rgba(8,10,18,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font-size:17px;transition:opacity .3s;pointer-events:none}
+.tvhead b{font-size:21px}.tvhead span{color:rgba(255,255,255,.66)}
+.tvinfo{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:1040px;display:flex;border-radius:22px;background:rgba(10,12,20,.86);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:#eef1f6;box-shadow:0 30px 70px -20px rgba(0,0,0,.7),0 0 0 2px var(--qc,rgba(255,255,255,.12));overflow:hidden;transition:opacity .3s}
+.tvinfo .tvpv{width:336px;height:189px;position:relative;overflow:hidden;flex:none}
+.tvinfo .tvpv .slide{transform-origin:0 0}
+.tvinfo .tvtx{padding:16px 24px;min-width:0;flex:1;display:flex;flex-direction:column}
+.tvinfo .k{font-size:15px;font-weight:600;color:color-mix(in srgb,var(--qc,#818cf8) 70%,#fff)}
+.tvinfo h3{margin:3px 0 8px;font-size:28px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvinfo .pp{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:16px;color:#c9cfdb}
+.tvinfo .pp i{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:7px;background:var(--qc);color:#fff;font:700 13px var(--mono);font-style:normal;margin-right:9px}
+.tvinfo .go{margin-top:auto;font-size:15px;color:#fbbf24;font-weight:600}
+.tvinfo button{margin-top:auto;align-self:flex-start;border:0;border-radius:12px;padding:12px 22px;font:700 18px var(--font);background:#fbbf24;color:#1b1300}
+#present.traveling #phud .hud{opacity:0!important}
+#palette{background:rgba(6,8,12,.55)}
+.pal{position:absolute;left:50%;top:14%;transform:translateX(-50%);width:min(560px,92vw);background:#151920;color:#e6e9ef;border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden}
+.pal input{width:100%;border:0;background:transparent;padding:18px 20px;font-size:17px;color:#fff;border-bottom:1px solid rgba(255,255,255,.08)}
+.pal input:focus{outline:none}
+.pal .pl{max-height:52vh;overflow:auto;padding:6px}
+.pal .ph{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8d96a7;padding:10px 12px 4px}
+.pal .pi{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;cursor:pointer;font-size:14px}
+.pal .pi.on,.pal .pi:hover{background:rgba(129,140,248,.18)}
+.pal .pi .star{color:#fbbf24}.pal .pi small{margin-left:auto;color:#8d96a7;font-size:12px}
+.flyworld{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+.flybg{position:absolute;inset:0;background:#05070c}
+
+/* signposts: the slide shows that a side quest is there */
+#scene,#present{touch-action:none}
+#edhost{transform-origin:0 0}
+.mcard:hover .thumb{outline-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.sqb{position:absolute;right:-22px;top:-22px;width:46px;height:46px;border-radius:15px;background:var(--qc);color:#fff;display:grid;place-items:center;font:800 25px var(--font);box-shadow:0 0 0 4px var(--s-bg),0 8px 18px rgba(0,0,0,.35);z-index:2;cursor:pointer}
+.dbox.sq-anchor{border-color:var(--qc);animation:sqglow 2.8s ease-in-out infinite}
+@keyframes sqglow{0%,100%{box-shadow:0 0 0 3px color-mix(in srgb,var(--qc) 70%,transparent),0 0 36px color-mix(in srgb,var(--qc) 50%,transparent)}50%{box-shadow:0 0 0 3px color-mix(in srgb,var(--qc) 30%,transparent),0 0 10px color-mix(in srgb,var(--qc) 20%,transparent)}}
+.sqtabs{position:absolute;right:0;bottom:86px;display:flex;flex-direction:column;align-items:flex-end;gap:12px;z-index:3}
+.sqt{display:flex;align-items:center;gap:14px;padding:10px 26px 10px 12px;border-radius:18px 0 0 18px;background:color-mix(in srgb,var(--qc) 18%,var(--s-box));border:2px solid var(--qc);border-right:0;color:var(--s-ink);cursor:pointer;box-shadow:0 12px 28px -12px rgba(0,0,0,.55);max-width:540px}
+.sqt b{width:40px;height:40px;border-radius:12px;background:var(--qc);color:#fff;display:grid;place-items:center;font:800 22px var(--font);flex:none}
+.sqt span{font:700 23px/1.15 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sqt small{display:block;font:700 13px var(--font);letter-spacing:.12em;text-transform:uppercase;color:color-mix(in srgb,var(--qc) 75%,var(--s-ink));margin-bottom:2px}
+.signs-subtle .dbox.sq-anchor{animation:none;border-color:color-mix(in srgb,var(--c) 75%,var(--s-bg))}
+.signs-subtle .sqb{width:34px;height:34px;font-size:18px;border-radius:11px;right:-15px;top:-15px}
+.signs-subtle .sqt{padding:6px 14px 6px 8px}.signs-subtle .sqt span{display:none}.signs-subtle .sqt b{width:30px;height:30px;font-size:17px;border-radius:9px}
+.edit .sqb,.edit .sqt{pointer-events:none}
+.player .sqt:hover{filter:brightness(1.18)}
+/* exploring a diagram: I while presenting */
+.dlink-hit{fill:none;stroke:transparent;stroke-width:26;pointer-events:none}
+.dg .dbox,.dg .dlinks g,.dg .dpill{transition:opacity .25s}
+.dg.dim .dbox:not(.hl),.dg.dim .dlinks g:not(.hl),.dg.dim .dpill:not(.hl){opacity:.16}
+.dlinks g.hl .dl{stroke-width:8}
+#present.inter .dbox,#present.inter .dpill{cursor:pointer}
+#present.inter .dlink-hit{pointer-events:stroke;cursor:pointer}
+.itip{position:absolute;z-index:6;width:440px;background:rgba(10,13,22,.95);color:#eef2ff;border-radius:24px;padding:22px 26px 20px;font:500 21px/1.4 var(--font);box-shadow:0 0 0 2px var(--qc),0 30px 70px rgba(0,0,0,.55);pointer-events:none;animation:itin .18s ease-out}
+@keyframes itin{from{opacity:0;transform:translateY(8px)}}
+.itip .k{font:700 14px var(--font);letter-spacing:.12em;text-transform:uppercase;color:var(--qc)}
+.itip h4{margin:4px 0;font:750 30px/1.15 var(--font);letter-spacing:-.01em}
+.itip .sub{color:#9aa6c7;margin-bottom:4px}
+.itip .info{white-space:pre-wrap;margin-top:8px}
+.itip ul{margin:10px 0 0;padding:0;list-style:none}
+.itip li{display:flex;gap:14px;align-items:baseline;padding:6px 0;border-top:1px solid rgba(255,255,255,.08)}
+.itip li b{font:700 18px var(--mono);color:var(--qc);min-width:96px}
+.itip .go{margin-top:12px;font-weight:700;color:var(--qc)}
+.hud.ibadge{right:16px;top:16px;padding:7px 13px;border-radius:99px;background:rgba(10,12,20,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font-size:12.5px;font-weight:600;display:none}
+#present.inter .hud.ibadge{display:block}
+#present.panel .hud.ibadge{right:416px}
+/* right-click with more than one side quest */
+#pchoose{background:rgba(6,8,12,.5)}
+.choose{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,92vw);background:#151920;color:#e6e9ef;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.6);padding:16px;animation:itin .18s ease-out}
+.choose h3{margin:2px 6px 8px;font-size:16px}.choose h3 small{display:block;font-weight:500;color:#8d96a7;font-size:12.5px;margin-top:2px}
+/* peek: where a map card leads */
+#peek{position:fixed;z-index:85;width:384px;border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow),0 24px 60px -12px rgba(0,0,0,.45);overflow:hidden;pointer-events:none;display:none}
+#peek.on{display:block;animation:itin .14s ease-out}
+#peek.dark{background:#151920;color:#e6e9ef}
+#peek .pv{width:384px;height:216px;position:relative;overflow:hidden}
+#peek .pb{padding:11px 14px 13px}
+#peek .pt{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+#peek .pt .num{font:600 11px var(--mono);padding:2px 6px;border-radius:6px;background:var(--qc,var(--accent));color:#fff}
+#peek .pk{font-size:12px;color:var(--muted);margin-top:3px}
+#peek.dark .pk,#peek.dark .pn{color:#8d96a7}
+#peek .pp{margin-top:8px;display:grid;gap:4px;font-size:12.5px}
+#peek .pp div{display:flex;gap:8px;align-items:center}
+#peek .pp i{font-style:normal;font:700 10.5px var(--mono);min-width:20px;height:18px;padding:0 5px;border-radius:5px;display:grid;place-items:center;color:#fff;background:var(--qc,#818cf8)}
+#peek .pn{margin-top:8px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:7px;white-space:pre-wrap;max-height:54px;overflow:hidden}
+#peek .pgo2{margin-top:10px;display:none}
+#peek.touch{pointer-events:auto}#peek.touch .pgo2{display:inline-flex}
+.zoomlbl{min-width:54px!important;font:600 11.5px var(--mono)!important}
+
+/* dialog, menu, toast */
+#menu{position:fixed;z-index:80;background:var(--panel);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:12px;box-shadow:var(--shadow);padding:5px;min-width:230px;display:none}
+#menu .mi{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;text-align:left;padding:7px 10px;border-radius:8px;font-size:13px}
+#menu .mi:hover{background:var(--hover)}#menu .mi .d{color:var(--faint);font-size:11.5px;margin-left:auto;padding-left:14px}
+#menu .mh{font-size:11px;font-weight:600;color:var(--muted);padding:7px 10px 3px}#menu .sep{height:1px;background:var(--line);margin:4px 2px}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(16px);background:var(--ink);color:var(--surface);padding:9px 14px;border-radius:10px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:.2s;z-index:90}
+#toast.show{opacity:1;transform:translateX(-50%)}
+@media (max-width:1100px){#left{display:none}#scene .stagewrap{left:12px}}
+@media (max-width:820px){#right{display:none}#scene .stagewrap{right:12px}#deck-title{width:120px}.hide-sm{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="map" class="view"><div class="grid"></div><div class="world" id="mworld"><div id="mbg"></div><div id="mcontent"></div></div></section>
+  <section id="scene" class="view"><div class="stagewrap"><div class="stagehost" id="edhost"></div></div></section>
+
+  <header id="titlebar" class="float">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M3 15h18" stroke="#fff" stroke-width="2.2"/><path d="M7.5 15c0-6 9-6 9 0" stroke="#fbbf24" stroke-width="2.2"/><circle cx="3.5" cy="15" r="1.8" fill="#fff"/><circle cx="20.5" cy="15" r="1.8" fill="#fff"/></svg></div>
+    <div class="brand">Side quest<small>mock-up</small></div>
+    <input id="deck-title" spellcheck="false" aria-label="Presentation title">
+  </header>
+  <div id="actions" class="float">
+    <div class="segv" id="viewseg"><button data-view="map">Map</button><button data-view="scene">Scene</button></div>
+    <div class="vsep"></div>
+    <button class="tb" data-cmd="mz-out" title="Zoom out (−)" style="min-width:30px;padding:0 6px">−</button><button class="tb zoomlbl" id="zlbl" data-cmd="mz-fit" title="Fit (0). Pinch, Ctrl+scroll or the mouse wheel zoom too">100%</button><button class="tb" data-cmd="mz-in" title="Zoom in (+)" style="min-width:30px;padding:0 6px">+</button>
+    <div class="vsep"></div>
+    <button class="tb" data-cmd="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 4L2 7l3 3"/><path d="M2.5 7H10a3.5 3.5 0 0 1 0 7H7"/></svg></button>
+    <button class="tb" data-cmd="theme-menu" title="Slide theme"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11a5.5 5.5 0 0 0 0-11z" fill="currentColor"/></svg><span class="hide-sm">Theme</span></button>
+    <button class="tb" data-cmd="new-menu"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 3.5v9M3.5 8h9"/></svg><span class="hide-sm">New</span></button>
+    <button class="tb" data-cmd="export-menu"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 10V2.5M5 5.5l3-3 3 3M3 9.5v4h10v-4"/></svg><span class="hide-sm">Export</span></button>
+    <button class="tb" data-cmd="app-theme" title="App light/dark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 9.5A5.5 5.5 0 0 1 6.5 3a5.5 5.5 0 1 0 6.5 6.5z"/></svg></button>
+    <button class="tb primary" data-cmd="present-start" title="Present from the start (or the selected scene with Shift)"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8v10.4L13 8z"/></svg>Present</button>
+  </div>
+
+  <aside id="left" class="float panel"><div class="sec"><h4>Journey <small>trunk & side quests</small></h4><p class="hint" style="margin-top:0">The trunk is the main talk. Side quests branch off for detail and rejoin further on, so nothing is ever backtracked.</p></div><div class="ol" id="outline"></div></aside>
+  <aside id="right" class="float panel"><div id="insp"></div></aside>
+
+  <div id="dock" class="float">
+    <button class="tb" data-cmd="add-after" title="New scene after the selected one, on the same path"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="1.5" y="4" width="7" height="8" rx="1.5"/><path d="M11 8h4M13 6v4"/></svg>Scene after</button>
+    <button class="tb" data-cmd="add-quest" title="Branch a side quest off the selected scene"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 5h13"/><path d="M4 5c0 6 8 6 8 0" stroke="#f59e0b"/></svg>Side quest</button>
+    <button class="tb" data-cmd="toggle-key" title="Mark as key point for fast travel (K)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/></svg>Key point</button>
+    <div class="vsep"></div>
+    <button class="tb" data-cmd="edit-scene" title="Edit the selected scene (double-click a card)">Edit scene</button>
+    <button class="tb" data-cmd="present-here" title="Present from the selected scene"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8v10.4L13 8z"/></svg>From here</button>
+    <div class="vsep"></div>
+    <button class="tb" data-cmd="layout" title="Tidy the map: trunk in a line, side quests in lanes">Tidy map</button>
+  </div>
+  <div id="edtools" class="float">
+    <button class="tb" data-cmd="ed-prev" title="Previous scene on this path">‹</button>
+    <button class="tb" data-cmd="ed-box" title="Add a box to the diagram"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3.5" width="12" height="9" rx="2.5"/><path d="M8 6v4M6 8h4"/></svg>Box</button>
+    <button class="tb" data-cmd="ed-group" title="Add a group frame">Group</button>
+    <button class="tb" data-cmd="ed-bar" title="Add a bus line">Bus</button>
+    <button class="tb" data-cmd="ed-copy-prev" title="Copy the diagram from the scene before, so shared boxes morph">Continue diagram</button>
+    <button class="tb" data-cmd="ed-import" title="Bring in a diagram from Linkboard">From Linkboard</button>
+    <div class="vsep"></div>
+    <button class="tb" data-cmd="ed-preview" title="Play the transition into this scene">▶ Transition</button>
+    <button class="tb primary" data-cmd="present-here" title="Start the presentation from this scene"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8v10.4L13 8z"/></svg>Present from here</button>
+    <button class="tb" data-cmd="ed-next" title="Next scene on this path">›</button>
+  </div>
+</div>
+
+<section id="present">
+  <div id="pstage"><div class="player" id="player"></div></div>
+  <div id="phud"></div>
+  <aside id="ppanel"></aside>
+  <div class="ovl" id="pchoose"></div>
+  <div class="ovl" id="palette"><div class="pal"><input id="palq" placeholder="Search for a scene… (key points first)" autocomplete="off"><div class="pl" id="pall"></div></div></div>
+</section>
+<div id="menu"></div><div id="toast"></div><div id="peek"></div>
+<script id="embedded-deck" type="application/json" data-mode="edit">null</script>
+<script>
+(() => {
+'use strict';
+const PRISTINE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = p => p + Math.random().toString(36).slice(2, 9);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const W = 1600, H = 900, CW = 240, CH = 135;
+const PAL = { slate: '#64748b', red: '#ef4444', orange: '#f97316', amber: '#f59e0b', lime: '#84cc16', green: '#22c55e', teal: '#14b8a6', sky: '#0ea5e9', blue: '#3b82f6', indigo: '#6366f1', violet: '#8b5cf6', pink: '#ec4899' };
+const QCOL = ['#f59e0b', '#ec4899', '#14b8a6', '#8b5cf6', '#0ea5e9', '#84cc16', '#f97316'];
+const THEMES = [['midnight', 'Midnight'], ['paper', 'Paper'], ['ocean', 'Ocean'], ['ember', 'Ember'], ['mono', 'Mono']];
+const TEMPLATES = [
+  ['title', 'Title', [[10, 30, 50, 10], [10, 46, 34, 6]]], ['section', 'Section', [[10, 25, 26, 22], [10, 55, 50, 8]]],
+  ['bullets', 'Points', [[8, 12, 40, 8], [8, 32, 70, 5], [8, 44, 60, 5], [8, 56, 66, 5]]], ['diagram', 'Diagram', [[8, 10, 34, 7], [10, 38, 18, 18], [41, 38, 18, 18], [72, 38, 18, 18]]],
+  ['diagram-notes', 'Diagram + points', [[8, 10, 34, 7], [8, 38, 18, 18], [34, 38, 18, 18], [68, 34, 24, 5], [68, 46, 20, 5], [68, 58, 22, 5]]],
+  ['stat', 'Big number', [[8, 22, 44, 34], [8, 64, 30, 6]]], ['quote', 'Quote', [[12, 26, 74, 10], [12, 42, 58, 10], [12, 66, 22, 5]]],
+  ['compare', 'Compare', [[8, 10, 34, 7], [8, 32, 40, 54], [52, 32, 40, 54]]], ['agenda', 'Agenda', [[8, 10, 30, 7], [8, 30, 70, 8], [8, 44, 70, 8], [8, 58, 70, 8]]],
+  ['questions', 'Questions hub', [[8, 10, 34, 7], [8, 36, 40, 22], [52, 36, 40, 22], [8, 64, 40, 22]]]];
+const TRANS = [['auto', 'Auto'], ['morph', 'Morph'], ['slide', 'Slide'], ['fade', 'Fade'], ['zoom', 'Zoom'], ['fly', 'Fly']];
+const EMB_EL = document.getElementById('embedded-deck');
+let EMB = null; try { EMB = JSON.parse(EMB_EL.textContent); } catch (_) {}
+const QS = new URLSearchParams(location.search), AUDIENCE = QS.has('audience'), VIEWER = EMB_EL.dataset.mode === 'view';
+const ls = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch (_) { return false; } } };
+const bc = 'BroadcastChannel' in window ? new BroadcastChannel('sidequest') : null;
+
+/* ------------------------------------------------------------------ the deck model
+   Scenes form a graph. Each scene has one `next` (where Continue goes) and any number of
+   `detours` (side quests). The TRUNK is the chain from the start scene along `next`. A scene off
+   the trunk is in a side quest; following `next` from it should come back to the trunk further
+   on than where the quest left, so the talk resumes without backtracking. */
+let deck, st = { view: 'map', sel: null, edSel: null, mt: { x: 330, y: 260, k: .75 }, ez: { k: 1, x: 0, y: 0 } };
+const undoStack = [];
+const S = id => deck.scenes.find(s => s.id === id);
+function trunk() { const out = [], seen = new Set(); let s = S(deck.start); while (s && !seen.has(s.id)) { out.push(s); seen.add(s.id); s = S(s.next); } return out; }
+function analyse() {
+  const T = trunk(), tIdx = new Map(T.map((s, i) => [s.id, i])), quest = new Map(), issues = new Map();
+  let qi = 0;
+  for (const b of T) for (const d of b.detours) {
+    if (tIdx.has(d.to)) { if (tIdx.get(d.to) <= tIdx.get(b.id)) (issues.get(b.id) || issues.set(b.id, []).get(b.id)).push(`Detour “${d.label}” jumps back to scene ${tIdx.get(d.to) + 1}: the talk would backtrack.`); continue; }
+    const steps = [], seen = new Set(); let s = S(d.to);
+    while (s && !tIdx.has(s.id) && !seen.has(s.id)) { steps.push(s); seen.add(s.id); s = S(s.next); }
+    const rejoin = s && tIdx.has(s.id) ? s : null, color = QCOL[qi++ % QCOL.length];
+    const info = { from: b, detour: d, steps, rejoin, color, name: d.label || steps[0]?.c.title || 'Side quest' };
+    steps.forEach((x, i) => { if (!quest.has(x.id)) quest.set(x.id, { ...info, step: i }); });
+    const msg = !rejoin ? (s ? 'loops back on itself and never rejoins the trunk.' : 'ends without rejoining the trunk.') : tIdx.get(rejoin.id) < tIdx.get(b.id) ? `rejoins at scene ${tIdx.get(rejoin.id) + 1}, before it started: the talk would backtrack.` : tIdx.get(rejoin.id) === tIdx.get(b.id) ? 'returns to where it started, so that scene is shown twice.' : null;
+    if (msg) for (const x of [b, ...steps]) (issues.get(x.id) || issues.set(x.id, []).get(x.id)).push(`Side quest “${info.name}” ${msg}`);
+  }
+  return { T, tIdx, quest, issues };
+}
+let A = null; const reA = () => { A = analyse(); return A; };
+const sceneName = s => s ? (s.c.title || TEMPLATES.find(t => t[0] === s.template)?.[1] || 'Scene') : '—';
+function blankScene(template = 'bullets', c = {}) {
+  return { id: uid('s'), template, key: false, x: 0, y: 0, transition: 'auto', next: null, detours: [], showChoices: false,
+    c: { kicker: '', title: '', sub: '', body: '', stat: '', statLabel: '', quote: '', cite: '', leftTitle: '', left: '', rightTitle: '', right: '', notes: '', diagram: { boxes: [], links: [] }, ...c } };
+}
+
+/* ------------------------------------------------------------------ slide rendering */
+const lines = t => String(t || '').split('\n').map(x => x.trim()).filter(Boolean);
+const hd = c => `<header class="hd">${c.kicker ? `<div class="kick stext" data-mid="kicker" data-field="kicker">${esc(c.kicker)}</div><br>` : ''}<h2 class="stext" data-mid="title" data-field="title">${esc(c.title || 'Untitled')}</h2></header>`;
+function route(a, b) {
+  const ac = { x: a.x + a.w / 2, y: a.y + a.h / 2 }, bc2 = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+  let pts;
+  if (a.shape === 'bar' || b.shape === 'bar') {
+    /* A box over the line drops straight onto it; one beyond its end comes round with an elbow. */
+    const bar = a.shape === 'bar' ? a : b, o = bar === a ? b : a, oc = bar === a ? bc2 : ac, above = oc.y < bar.y, by = above ? bar.y : bar.y + bar.h;
+    if (oc.x >= bar.x + 12 && oc.x <= bar.x + bar.w - 12) { const oy = above ? o.y + o.h : o.y; pts = [{ x: oc.x, y: oy }, { x: oc.x, y: by }]; }
+    else { const left = oc.x < bar.x, x = left ? bar.x + 24 : bar.x + bar.w - 24; pts = [{ x: left ? o.x + o.w : o.x, y: oc.y }, { x, y: oc.y }, { x, y: by }]; }
+    if (bar === a) pts.reverse();
+  } else {
+    const dx = bc2.x - ac.x, dy = bc2.y - ac.y;
+    if (Math.abs(dx) - (a.w + b.w) / 2 >= Math.abs(dy) - (a.h + b.h) / 2) {
+      const r = dx > 0, p1 = { x: r ? a.x + a.w : a.x, y: ac.y }, p2 = { x: r ? b.x : b.x + b.w, y: bc2.y }, mx = (p1.x + p2.x) / 2;
+      pts = Math.abs(p1.y - p2.y) < 2 ? [p1, { x: p2.x, y: p1.y }] : [p1, { x: mx, y: p1.y }, { x: mx, y: p2.y }, p2];
+    } else {
+      const d = dy > 0, p1 = { x: ac.x, y: d ? a.y + a.h : a.y }, p2 = { x: bc2.x, y: d ? b.y : b.y + b.h }, my = (p1.y + p2.y) / 2;
+      pts = Math.abs(p1.x - p2.x) < 2 ? [p1, { x: p1.x, y: p2.y }] : [p1, { x: p1.x, y: my }, { x: p2.x, y: my }, p2];
+    }
+  }
+  let d = `M${pts[0].x},${pts[0].y}`;
+  for (let i = 1; i < pts.length; i++) {
+    const p = pts[i], q = pts[i - 1], n = pts[i + 1];
+    if (!n) { d += ` L${p.x},${p.y}`; break; }
+    const l1 = Math.hypot(p.x - q.x, p.y - q.y), l2 = Math.hypot(n.x - p.x, n.y - p.y), r = Math.min(18, l1 / 2, l2 / 2);
+    d += ` L${p.x - (p.x - q.x) / (l1 || 1) * r},${p.y - (p.y - q.y) / (l1 || 1) * r} Q${p.x},${p.y} ${p.x + (n.x - p.x) / (l2 || 1) * r},${p.y + (n.y - p.y) / (l2 || 1) * r}`;
+  }
+  let bi = 0, bl = -1; for (let i = 0; i < pts.length - 1; i++) { const l = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y); if (l > bl) { bl = l; bi = i; } }
+  const e = pts[pts.length - 1], f = pts[pts.length - 2], ang = Math.atan2(e.y - f.y, e.x - f.x);
+  return { d, mx: (pts[bi].x + pts[bi + 1].x) / 2, my: (pts[bi].y + pts[bi + 1].y) / 2, end: e, ang };
+}
+function diagramHTML(dg, edit, marks) {
+  const bx = new Map(dg.boxes.map(b => [b.id, b]));
+  let svg = `<svg class="dlinks" viewBox="0 0 1600 900">`, pills = '';
+  for (const l of dg.links) {
+    const a = bx.get(l.from), b = bx.get(l.to); if (!a || !b) continue;
+    const r = route(a, b), c = PAL[l.color] || PAL.slate, sel = edit && st.edSel === 'l:' + l.id;
+    svg += `<g data-lid="${l.id}" style="--c:${c}"><path class="dlink-hit" data-link="${l.id}" d="${r.d}"/><path class="dl ${l.style || ''}${sel ? ' sel' : ''}" d="${r.d}"/>`;
+    if (l.arrow !== false && b.shape !== 'bar') { const s = 16, a1 = r.ang + 2.6, a2 = r.ang - 2.6; svg += `<path class="darrow" d="M${r.end.x},${r.end.y} L${r.end.x + Math.cos(a1) * s},${r.end.y + Math.sin(a1) * s} L${r.end.x + Math.cos(a2) * s},${r.end.y + Math.sin(a2) * s}Z"/>`; }
+    svg += '</g>';
+    if (l.label) pills += `<div class="dpill" data-mid="l:${l.id}" data-pl="${l.id}" style="left:${r.mx}px;top:${r.my}px;--c:${c}">${esc(l.label)}</div>`;
+  }
+  const boxes = [...dg.boxes].sort((a, b) => (b.shape === 'group') - (a.shape === 'group')).map(b => { const m = marks?.get(b.id);
+    return `<div class="dbox sh-${b.shape || 'rounded'}${edit && st.edSel === 'b:' + b.id ? ' sel' : ''}${m ? ' sq-anchor' : ''}" data-mid="b:${b.id}" data-bid="${b.id}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;--c:${PAL[b.color] || PAL.slate}${m ? `;--qc:${m.color}` : ''}">${b.shape === 'term' ? '' : `<div class="dl1">${esc(b.label)}</div>`}${b.sub ? `<div class="ds">${esc(b.sub)}</div>` : ''}${m ? `<div class="sqb" data-choice="${m.i}" title="Side quest ${m.i + 1}: ${esc(m.label)}">${m.i + 1}</div>` : ''}${edit ? '<div class="dhandle" title="Drag to another box to connect"></div>' : ''}</div>`; }).join('');
+  const groups = boxes; // groups sorted first so they sit underneath
+  return `<div class="dg">${svg}</svg>${groups}${pills}</div>`;
+}
+/* Signposts: a side quest that explains a box on the slide marks that box with its number;
+   the others are numbered tabs at the slide's edge. The number is the key that takes it. */
+function signposts(s) {
+  const a = A || reA(), dia = ['diagram', 'diagram-notes'].includes(s.template), ids = new Set(dia ? s.c.diagram.boxes.filter(b => !['bar', 'term'].includes(b.shape)).map(b => b.id) : []);
+  const marks = new Map(), tabs = [];
+  s.detours.forEach((d, i) => { const to = S(d.to); if (!to || i > 8) return;
+    const x = { i, color: a.quest.get(d.to)?.color || '#818cf8', label: d.label || sceneName(to) };
+    if (d.anchor && ids.has(d.anchor) && !marks.has(d.anchor)) marks.set(d.anchor, x); else tabs.push(x); });
+  return { marks, tabs };
+}
+function slideHTML(s, opt = {}) {
+  const c = s.c, t = s.template, sg = (opt.present || opt.edit) && deck.signposts !== 'off' ? signposts(s) : null;
+  let h = '';
+  if (t === 'title') h = `<div class="t-title"><div class="rule"></div>${c.kicker ? `<div class="kick stext" data-mid="kicker" data-field="kicker">${esc(c.kicker)}</div><br>` : ''}<h1 class="stext" data-mid="title" data-field="title">${esc(c.title || 'Title')}</h1><br><p class="sub stext" data-mid="sub" data-field="sub">${esc(c.sub)}</p></div>`;
+  else if (t === 'section') h = `<div class="t-section"><div class="big stext" data-mid="kicker" data-field="kicker">${esc(c.kicker || '01')}</div><br><h1 class="stext" data-mid="title" data-field="title" style="font-size:90px">${esc(c.title || 'Section')}</h1><br><p class="sub stext" data-mid="sub" data-field="sub">${esc(c.sub)}</p></div>`;
+  else if (t === 'bullets') h = hd(c) + `<ul class="pts" data-mid="body">${lines(c.body).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  else if (t === 'diagram') h = hd(c) + diagramHTML(c.diagram, opt.edit, sg?.marks);
+  else if (t === 'diagram-notes') h = hd(c) + diagramHTML(c.diagram, opt.edit, sg?.marks) + `<ul class="pts side" data-mid="body">${lines(c.body).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  else if (t === 'stat') h = hd({ ...c, title: c.title }) + `<div class="stat stext" data-mid="stat" data-field="stat">${esc(c.stat || '42')}</div><div class="statl stext" data-mid="statl" data-field="statLabel">${esc(c.statLabel)}</div><div class="stat-sub stext" data-field="sub">${esc(c.sub)}</div>`;
+  else if (t === 'quote') h = `<div class="quote stext" data-mid="quote" data-field="quote">${esc(c.quote || 'A quote worth hearing.')}</div><div class="cite stext" data-field="cite">${c.cite ? '— ' + esc(c.cite) : ''}</div>`;
+  else if (t === 'compare') h = hd(c) + `<div class="cmp"><div class="col" data-mid="cmpL"><h3>${esc(c.leftTitle || 'Option A')}</h3><ul>${lines(c.left).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div class="col" data-mid="cmpR"><h3>${esc(c.rightTitle || 'Option B')}</h3><ul>${lines(c.right).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>`;
+  else if (t === 'agenda') {
+    const T = (A || reA()).T, keys = T.filter(x => x.key && x.template !== 'title' && x.template !== 'agenda'), pos = opt.at ? (A.tIdx.get(opt.at) ?? -1) : -1;
+    h = hd(c) + `<div class="agenda" data-mid="body">${keys.map((k, i) => { const ki = A.tIdx.get(k.id); return `<div class="ai${pos > ki ? ' done' : ''}${pos === ki ? ' now' : ''}"><span class="n">${String(i + 1).padStart(2, '0')}</span>${esc(sceneName(k))}</div>`; }).join('') || '<div class="ai">Mark trunk scenes as key points to fill the agenda</div>'}</div>`;
+  } else if (t === 'questions') {
+    const q = (A || reA()).quest;
+    h = hd(c) + `<div class="choices">${s.detours.map((d, i) => { const info = q.get(d.to); return `<div class="choice" data-choice="${i}" style="--qc:${info?.color || '#818cf8'}"><div class="k">${i + 1}</div><div><b>${esc(d.label || sceneName(S(d.to)))}</b><span>${info ? `${info.steps.length} scene${info.steps.length === 1 ? '' : 's'} · back to ${esc(sceneName(info.rejoin))}` : esc(sceneName(S(d.to)))}</span></div></div>`; }).join('')}${s.next ? `<div class="choice cont" data-choice="next"><div class="k">→</div><div><b>Carry on</b><span>${esc(sceneName(S(s.next)))}</span></div></div>` : ''}</div>`;
+  }
+  const no = opt.num ? `<div class="slno">${esc(opt.num)}</div>` : '';
+  const tabs = sg && sg.tabs.length && t !== 'questions' ? `<div class="sqtabs">${sg.tabs.map(x => `<div class="sqt" data-choice="${x.i}" style="--qc:${x.color}" title="Side quest ${x.i + 1}"><b>${x.i + 1}</b><span><small>Side quest</small>${esc(x.label)}</span></div>`).join('')}</div>` : '';
+  return h + tabs + no;
+}
+function makeSlide(s, opt = {}) {
+  const el = document.createElement('div');
+  el.className = `slide th-${deck.theme} signs-${deck.signposts || 'badges'}${opt.edit ? ' edit' : ''}`; el.dataset.sid = s.id;
+  el.innerHTML = slideHTML(s, opt);
+  return el;
+}
+function slideNum(s) { const a = A || reA(); if (a.tIdx.has(s.id)) return String(a.tIdx.get(s.id) + 1); const q = a.quest.get(s.id); return q ? `${a.tIdx.get(q.from.id) + 1}${String.fromCharCode(97 + q.step)}` : ''; }
+
+/* ------------------------------------------------------------------ the stage: a 1600×900 box fitted into a host */
+function fitStage(host, box, maxW, maxH) {
+  const k = Math.min(maxW / W, maxH / H);
+  host.style.width = W * k + 'px'; host.style.height = H * k + 'px';
+  box.style.transform = `scale(${k})`;
+  return k;
+}
+const stageScale = box => box.getBoundingClientRect().width / W;
+function rectIn(box, el) { const k = stageScale(box), r = el.getBoundingClientRect(), b = box.getBoundingClientRect(); return { x: (r.left - b.left) / k, y: (r.top - b.top) / k, w: r.width / k, h: r.height / k }; }
+
+/* ------------------------------------------------------------------ transitions
+   Diagrams lead: boxes that appear in both scenes MORPH to their new place, a side quest ZOOMS into
+   the box it explains, a rejoin pulls back out, and fast travel FLIES across the map. */
+const EASE = 'cubic-bezier(.65,0,.25,1)';
+function pickTransition(from, to, how, detour, last) {
+  if (how === 'jump') return { kind: 'fly' };
+  if (how === 'back') {
+    if (last?.kind === 'zoom-in') return { kind: 'zoom-back', anchor: last.anchor };
+    if (last?.kind === 'slide') return { kind: 'slide', dir: { x: -last.dir.x, y: -last.dir.y } };
+    return { kind: last?.kind === 'morph' || last?.kind === 'fly' ? last.kind : 'fade' };
+  }
+  const forced = to.transition && to.transition !== 'auto' ? to.transition : null;
+  const shared = from && to ? sharedBoxes(from, to) : 0;
+  if (forced === 'fly') return { kind: 'fly' };
+  if (forced === 'fade') return { kind: 'fade' };
+  if (forced === 'morph' || (!forced && shared >= 2 && how !== 'detour')) return { kind: 'morph' };
+  if ((forced === 'zoom' || (!forced && how === 'detour')) && detour?.anchor && from.c.diagram.boxes.some(b => b.id === detour.anchor)) return { kind: 'zoom-in', anchor: detour.anchor };
+  if (!forced && how === 'next' && A.quest.has(from.id) && A.tIdx.has(to.id)) return { kind: 'rejoin', dir: dirOf(from, to) };
+  if (forced === 'zoom') return { kind: 'rejoin', dir: { x: 0, y: 0 } };
+  return { kind: 'slide', dir: dirOf(from, to) };
+}
+function dirOf(a, b) { const dx = b.x - a.x, dy = b.y - a.y; return Math.abs(dx) >= Math.abs(dy) ? { x: Math.sign(dx) || 1, y: 0 } : { x: 0, y: Math.sign(dy) }; }
+const sharedBoxes = (a, b) => { const ids = new Set(a.c.diagram.boxes.map(x => x.id)); return ['diagram', 'diagram-notes'].includes(a.template) && ['diagram', 'diagram-notes'].includes(b.template) ? b.c.diagram.boxes.filter(x => ids.has(x.id)).length : 0; };
+async function runTransition(box, curEl, nxtEl, tr, from, to) {
+  const anim = (el, kf, o) => el.animate(kf, { duration: 650, easing: EASE, fill: 'both', ...o }).finished;
+  box.appendChild(nxtEl);
+  const done = () => { curEl.remove(); nxtEl.getAnimations({ subtree: true }).forEach(a => a.cancel()); nxtEl.style.background = ''; };
+  try {
+    if (tr.kind === 'morph') {
+      const olds = new Map($$('[data-mid]', curEl).map(e => [e.dataset.mid, e])), news = $$('[data-mid]', nxtEl);
+      nxtEl.style.background = 'transparent'; nxtEl.classList.add('nobefore');
+      const jobs = [];
+      for (const e of news) {
+        const o = olds.get(e.dataset.mid);
+        if (o) {
+          const a = rectIn(box, o), b = rectIn(box, e); o.style.visibility = 'hidden';
+          e.style.transformOrigin = '0 0';
+          jobs.push(anim(e, [{ transform: `translate(${a.x - b.x}px,${a.y - b.y}px) scale(${a.w / (b.w || 1)},${a.h / (b.h || 1)})` }, { transform: 'none' }], { duration: 800 }));
+        } else jobs.push(anim(e, [{ opacity: 0, transform: 'scale(.92)' }, { opacity: 1, transform: 'none' }], { duration: 450, delay: 380 }));
+      }
+      for (const p of $$('.dl', nxtEl)) { const L = p.getTotalLength(); p.style.strokeDasharray = p.classList.contains('dashed') ? '' : `${L}`; if (!p.classList.contains('dashed')) jobs.push(anim(p, [{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: 500, delay: 520 })); }
+      for (const p of $$('.darrow', nxtEl)) jobs.push(anim(p, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 950 }));
+      for (const t of $$('.sqtabs', nxtEl)) jobs.push(anim(t, [{ opacity: 0, transform: 'translateX(40px)' }, { opacity: 1, transform: 'none' }], { duration: 450, delay: 700 }));
+      jobs.push(anim(curEl, [{ opacity: 1 }, { opacity: 0 }], { duration: 380 }).then(() => { curEl.style.opacity = 0; }));
+      const bg = document.createElement('div'); bg.className = `slide th-${deck.theme}`; box.insertBefore(bg, curEl);
+      await Promise.all(jobs); bg.remove(); $$('.dl', nxtEl).forEach(p => p.style.strokeDasharray = '');
+      nxtEl.classList.remove('nobefore');
+    } else if (tr.kind === 'zoom-in' || tr.kind === 'zoom-back') {
+      const host = tr.kind === 'zoom-in' ? curEl : nxtEl, a = $(`[data-bid="${tr.anchor}"]`, host), R = a ? rectIn(box, a) : { x: W / 2 - 100, y: H / 2 - 60, w: 200, h: 120 };
+      const k = W / R.w, cy = R.y + R.h / 2 - H * R.w / W / 2;
+      const into = `translate(${-R.x * k}px,${-(R.y + R.h / 2) * k + H / 2}px) scale(${k})`, small = `translate(${R.x}px,${cy}px) scale(${R.w / W})`;
+      curEl.style.transformOrigin = nxtEl.style.transformOrigin = '0 0';
+      if (tr.kind === 'zoom-in') await Promise.all([anim(curEl, [{ transform: 'none', opacity: 1 }, { transform: into, opacity: 0 }], { duration: 850 }), anim(nxtEl, [{ transform: small, opacity: 0, borderRadius: '40px' }, { transform: 'none', opacity: 1, borderRadius: '0px' }], { duration: 850 })]);
+      else { box.insertBefore(nxtEl, curEl); await Promise.all([anim(curEl, [{ transform: 'none', opacity: 1, borderRadius: '0px' }, { transform: small, opacity: 0, borderRadius: '40px' }], { duration: 800 }), anim(nxtEl, [{ transform: into, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 800 })]); }
+    } else if (tr.kind === 'rejoin') {
+      const d = tr.dir || { x: 0, y: 0 };
+      await Promise.all([anim(curEl, [{ transform: 'none', opacity: 1 }, { transform: `translate(${-d.x * 200}px,${-d.y * 120}px) scale(.62)`, opacity: 0 }], { duration: 750 }),
+        anim(nxtEl, [{ transform: `translate(${d.x * 220}px,${d.y * 140}px) scale(1.18)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 750 })]);
+    } else if (tr.kind === 'fade') {
+      await anim(nxtEl, [{ opacity: 0 }, { opacity: 1 }], { duration: 450 });
+    } else if (tr.kind === 'fly') {
+      await flyTransition(box, curEl, nxtEl, from, to);
+    } else {
+      const d = tr.dir || { x: 1, y: 0 };
+      await Promise.all([anim(curEl, [{ transform: 'none', opacity: 1 }, { transform: `translate(${-d.x * 520}px,${-d.y * 300}px) scale(.96)`, opacity: 0 }]),
+        anim(nxtEl, [{ transform: `translate(${d.x * W}px,${d.y * H}px)` }, { transform: 'none' }])]);
+    }
+  } finally { done(); }
+}
+/* Fly over the map: the slide becomes its card on the map, the camera pulls out to show both
+   ends, travels, and dives into the target card, which becomes the next slide. */
+function flyWorld(opt = {}) {
+  const w = document.createElement('div'); w.className = 'flyworld';
+  w.innerHTML = backdropHTML() + mapEdgesSVG(opt) + deck.scenes.map(s => cardHTML(s, opt)).join('');
+  return w;
+}
+async function flyTransition(box, curEl, nxtEl, from, to) {
+  const bg = document.createElement('div'); bg.className = 'flybg'; bg.style.background = bgLook().outer;
+  const world = flyWorld({ fly: true });
+  const layer = document.createElement('div'); layer.style.cssText = 'position:absolute;inset:0;overflow:hidden';
+  layer.append(bg, world); box.appendChild(layer);
+  nxtEl.style.opacity = 0; curEl.style.opacity = 0;
+  const focus = s => { const k = W / CW; return `translate(${-s.x * k}px,${-s.y * k}px) scale(${k})`; };
+  const x0 = Math.min(from.x, to.x) - 160, y0 = Math.min(from.y, to.y) - 140, x1 = Math.max(from.x, to.x) + CW + 160, y1 = Math.max(from.y, to.y) + CH + 160;
+  const k2 = Math.min(W / (x1 - x0), H / (y1 - y0), 2.2), mid = `translate(${(W - (x1 - x0) * k2) / 2 - x0 * k2}px,${(H - (y1 - y0) * k2) / 2 - y0 * k2}px) scale(${k2})`;
+  await world.animate([{ transform: focus(from), offset: 0 }, { transform: mid, offset: .45 }, { transform: mid, offset: .55 }, { transform: focus(to), offset: 1 }], { duration: 1900, easing: 'cubic-bezier(.6,0,.3,1)', fill: 'both' }).finished;
+  nxtEl.style.opacity = 1;
+  await layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'both' }).finished;
+  layer.remove();
+}
+
+/* ------------------------------------------------------------------ the map */
+function cardHTML(s, opt = {}) {
+  const a = A || reA(), q = a.quest.get(s.id), inT = a.tIdx.has(s.id);
+  const cls = ['mcard', inT ? 'trunk' : 'quest', st.sel === s.id && !opt.fly && !opt.present ? 'sel' : '', opt.walked?.has(s.id) ? 'walked' : '', opt.here === s.id ? 'here' : ''].join(' ');
+  const mini = makeSlide(s, { num: opt.fly ? slideNum(s) : '', at: opt.at }); mini.style.transform = `scale(${CW / W})`;
+  return `<div class="${cls}" data-card="${s.id}" style="left:${s.x}px;top:${s.y}px;${q ? `--qc:${q.color}` : ''}">${s.key ? '<div class="star">★</div>' : ''}${q && q.step === 0 && !opt.fly ? `<div class="qtag">${esc(q.name)}</div>` : ''}<div class="thumb">${mini.outerHTML}</div>${opt.fly ? '' : `<div class="ml"><span class="num">${slideNum(s)}</span><span class="t">${esc(sceneName(s))}</span>${(a.issues.get(s.id) || []).length ? '<span title="Needs attention" style="color:#f59e0b">⚠</span>' : ''}</div>`}</div>`;
+}
+function curve(a, b) {
+  const ax = a.x + CW / 2, ay = a.y + CH / 2, bx = b.x + CW / 2, by = b.y + CH / 2;
+  if (Math.abs(by - ay) < CH * .8) { const p = { x: a.x + (bx > ax ? CW : 0), y: ay }, q = { x: b.x + (bx > ax ? 0 : CW), y: by }, dx = (q.x - p.x) / 2; return { d: `M${p.x},${p.y} C${p.x + dx},${p.y} ${q.x - dx},${q.y} ${q.x},${q.y}`, mx: (p.x + q.x) / 2, my: (p.y + q.y) / 2 }; }
+  const down = by > ay, p = { x: ax, y: down ? a.y + CH + 34 : a.y }, q = { x: bx, y: down ? b.y : b.y + CH + 34 }, dy = (q.y - p.y) / 2;
+  return { d: `M${p.x},${p.y} C${p.x},${p.y + dy} ${q.x},${q.y - dy} ${q.x},${q.y}`, mx: (p.x + q.x) / 2, my: (p.y + q.y) / 2 };
+}
+function mapEdgesSVG(opt = {}) {
+  const a = A || reA(); let s = '', labels = '';
+  const walkedPairs = new Set(); if (opt.path) for (let i = 0; i < opt.path.length - 1; i++) walkedPairs.add(opt.path[i] + '>' + opt.path[i + 1]);
+  for (const sc of deck.scenes) {
+    const edges = [];
+    if (sc.next && S(sc.next)) edges.push({ to: S(sc.next), kind: a.tIdx.has(sc.id) && a.tIdx.has(sc.next) ? 'trunk' : 'quest', rj: a.quest.has(sc.id) && a.tIdx.has(sc.next) });
+    for (const d of sc.detours) if (S(d.to)) edges.push({ to: S(d.to), kind: 'quest', label: d.label });
+    for (const e of edges) {
+      const c = curve(sc, e.to), qc = (a.quest.get(e.to.id) || a.quest.get(sc.id))?.color || '#94a3b8';
+      s += `<path class="me ${e.kind}${walkedPairs.has(sc.id + '>' + e.to.id) ? ' walked' : ''}" style="--qc:${qc}" d="${c.d}"/>`;
+      if (!opt.fly && e.label) labels += `<div class="mlabel" style="left:${c.mx}px;top:${c.my}px;--qc:${qc}">${esc(e.label)}</div>`;
+      if (!opt.fly && e.rj) labels += `<div class="mlabel rj" style="left:${c.mx}px;top:${c.my}px">rejoins</div>`;
+    }
+  }
+  return `<svg class="medges" width="1" height="1">${s}</svg>${labels}`;
+}
+/* ------------------------------------------------------------------ the map's backdrop
+   One picture behind the whole map, so it reads as one place rather than cards floating in a void:
+   terrain (contour lines that rise where the scenes are and run along the paths), blueprint, paper,
+   stars, plain, or your own image. Each side quest gets a tinted region with its name. The world has
+   edges: the backdrop fades out at them, and panning and zooming stop there. */
+const MPAD = 340;
+const BGS = [['terrain', 'Terrain'], ['blueprint', 'Blueprint'], ['paper', 'Paper'], ['stars', 'Stars'], ['plain', 'Plain'], ['off', 'Off']];
+const TERRAIN = { midnight: ['#151d38', '#070a16', '#c7d2fe'], paper: ['#efe7d6', '#d6c9ae', '#6b5a3e'], ocean: ['#0b3a4f', '#03161f', '#a5f3fc'], ember: ['#241a14', '#0c0806', '#fed7aa'], mono: ['#eef1f5', '#d5dbe4', '#334155'] };
+const PLAIN = { midnight: ['#0f1530', '#05070f'], paper: ['#f4efe5', '#dcd3c1'], ocean: ['#062f42', '#021219'], ember: ['#1b140f', '#080504'], mono: ['#f8f9fb', '#e1e5eb'] };
+function bgLook(style = deck.mapbg || 'terrain') {
+  let L;
+  if (style === 'blueprint') L = { base: '#123b6d', outer: '#071a35', ink: '#dbeafe' };
+  else if (style === 'paper') L = { base: '#f4ecda', outer: '#d6c8aa', ink: '#5b4a2f' };
+  else if (style === 'stars') L = { base: '#0a0e1f', outer: '#020309', ink: '#e0e7ff' };
+  else if (style === 'image') L = { base: '#1a1d24', outer: '#06070a', ink: '#ffffff' };
+  else if (style === 'plain') { const [b, o] = PLAIN[deck.theme] || PLAIN.midnight; L = { base: b, outer: o, ink: '#94a3b8' }; }
+  else { const [b, o, i] = TERRAIN[deck.theme] || TERRAIN.midnight; L = { base: b, outer: o, ink: i }; }
+  const n = parseInt(L.base.slice(1), 16), lum = (.3 * (n >> 16) + .59 * (n >> 8 & 255) + .11 * (n & 255)) / 255;
+  return { ...L, style, dark: lum < .5 };
+}
+const bgSwatch = v => { if (v === 'off') return 'repeating-linear-gradient(45deg,var(--field-h) 0 6px,var(--field) 6px 12px)'; const L = bgLook(v); return `radial-gradient(circle at 50% 60%,${L.base},${L.outer})`; };
+/* Your own image: scaled down to 2400 px on its longest side and kept in the deck, so it travels
+   with the exported file. It covers the whole map. */
+function pickMapImage() {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = () => {
+    const f = inp.files[0]; if (!f) return; const url = URL.createObjectURL(f), im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, 2400 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      const data = c.toDataURL('image/jpeg', .82);
+      mutate(() => { deck.mapimg = data; deck.mapbg = 'image'; });
+      toast(`Map image set (${Math.round(data.length / 1024)} KB, saved with the deck)`);
+    };
+    im.onerror = () => toast('That file could not be read as an image');
+    im.src = url;
+  };
+  inp.click();
+}
+function mapBounds() {
+  if (!deck.scenes.length) return { x0: -MPAD, y0: -MPAD, x1: CW + MPAD, y1: CH + MPAD };
+  const xs = deck.scenes.map(s => s.x), ys = deck.scenes.map(s => s.y);
+  return { x0: Math.min(...xs) - MPAD, y0: Math.min(...ys) - MPAD, x1: Math.max(...xs) + CW + MPAD, y1: Math.max(...ys) + CH + 40 + MPAD };
+}
+/* Keep the camera on the backdrop: bigger than the view, its edges never come inside; smaller,
+   it never leaves. */
+function clampCam(c, vw, vh, b, kmin, kmax) {
+  const k = clamp(c.k, kmin, kmax), ax = vw - b.x1 * k, bx = -b.x0 * k, ay = vh - b.y1 * k, by = -b.y0 * k;
+  return { k, x: clamp(c.x, Math.min(ax, bx), Math.max(ax, bx)), y: clamp(c.y, Math.min(ay, by), Math.max(ay, by)) };
+}
+const fitK = (b, vw, vh) => Math.min(vw / (b.x1 - b.x0), vh / (b.y1 - b.y0));
+const seeded = seed => { let h = 2166136261; for (const ch of String(seed)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ h >>> 15, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; };
+/* Contour lines over a height field: a hill under each scene, a ridge along each path between
+   scenes, and a gentle swell so the land isn't perfectly regular. Marching squares, 30-unit cells. */
+function contourPaths(b, rnd) {
+  const C = 30, nx = Math.ceil((b.x1 - b.x0) / C) + 1, ny = Math.ceil((b.y1 - b.y0) / C) + 1, f = new Float32Array(nx * ny), s2 = 2 * 210 * 210;
+  const pts = deck.scenes.map(s => [s.x + CW / 2, s.y + CH / 2, 1]);
+  for (const a of deck.scenes) for (const id of [a.next, ...a.detours.map(d => d.to)]) { const t = S(id); if (t) for (const u of [.33, .66]) pts.push([a.x + CW / 2 + (t.x - a.x) * u, a.y + CH / 2 + (t.y - a.y) * u, .55]); }
+  const p1 = rnd() * 6.3, p2 = rnd() * 6.3, p3 = rnd() * 6.3;
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const x = b.x0 + i * C, y = b.y0 + j * C; let v = 0;
+    for (const [px, py, w] of pts) { const d2 = (x - px) ** 2 + (y - py) ** 2; if (d2 < 5 * s2) v += w * Math.exp(-d2 / s2); }
+    f[j * nx + i] = v + .17 * (Math.sin(x / 330 + p1) * Math.cos(y / 270 + p2) + .7 * Math.sin((x - 1.3 * y) / 560 + p3));
+  }
+  const levels = [.05, .2, .36, .54, .74, .96, 1.2, 1.46], out = [];
+  levels.forEach((L, li) => {
+    let d = '';
+    for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+      const v = [f[j * nx + i], f[j * nx + i + 1], f[(j + 1) * nx + i + 1], f[(j + 1) * nx + i]];
+      const c = v.map(q => q > L); if (c[0] === c[1] && c[1] === c[2] && c[2] === c[3]) continue;
+      const x = b.x0 + i * C, y = b.y0 + j * C, P = [];
+      const e = (a, z, ax, ay, zx, zy) => { if (c[a] !== c[z]) { const t = (L - v[a]) / (v[z] - v[a]); P.push([ax + (zx - ax) * t, ay + (zy - ay) * t]); } };
+      e(0, 1, x, y, x + C, y); e(1, 2, x + C, y, x + C, y + C); e(2, 3, x + C, y + C, x, y + C); e(3, 0, x, y + C, x, y);
+      const seg = (a, z) => { d += `M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${z[0].toFixed(1)} ${z[1].toFixed(1)}`; };
+      if (P.length === 2) seg(P[0], P[1]);
+      else if (P.length === 4) { if ((v[0] + v[1] + v[2] + v[3]) / 4 > L === c[0]) { seg(P[0], P[3]); seg(P[1], P[2]); } else { seg(P[0], P[1]); seg(P[2], P[3]); } }
+    }
+    out.push(`<path d="${d}" fill="none" stroke-linecap="round" stroke="currentColor" stroke-width="${li % 3 === 2 ? 3.2 : 1.6}" opacity="${li % 3 === 2 ? .3 : .17}"/>`);
+  });
+  return out.join('');
+}
+/* Each side quest's region: a soft tint behind its scenes, named in big letters on the side away
+   from the trunk. */
+function regionsSVG(L) {
+  const a = A || reA(), seen = new Set(), ty = a.T.length ? a.T.reduce((t, s) => t + s.y, 0) / a.T.length : 0;
+  let defs = '', body = '', n = 0;
+  for (const q of a.quest.values()) {
+    const k = q.steps[0]?.id; if (!k || seen.has(k)) continue; seen.add(k);
+    const xs = q.steps.map(s => s.x), ys = q.steps.map(s => s.y), x0 = Math.min(...xs) - 26, x1 = Math.max(...xs) + CW + 26, y0 = Math.min(...ys) - 44, y1 = Math.max(...ys) + CH + 74, below = (y0 + y1) / 2 > ty + 1;
+    /* The name fits its own region, so neighbouring regions' names never run into each other. */
+    const fs = clamp((x1 - x0 - 16) / (q.name.length * .86), 15, 40);
+    const id = `rg${n++}`;
+    defs += `<radialGradient id="${id}"><stop offset="0" stop-color="${q.color}" stop-opacity="${L.dark ? .3 : .22}"/><stop offset=".7" stop-color="${q.color}" stop-opacity="${L.dark ? .14 : .1}"/><stop offset="1" stop-color="${q.color}" stop-opacity="0"/></radialGradient>`;
+    body += `<rect x="${x0 - 30}" y="${y0 - 30}" width="${x1 - x0 + 60}" height="${y1 - y0 + 60}" rx="110" fill="url(#${id})"/>
+      <rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="56" fill="none" stroke="${q.color}" stroke-opacity=".45" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/>
+      <text class="rl" x="${(x0 + x1) / 2}" y="${below ? y1 + 16 + fs : y0 - 16}" font-size="${fs.toFixed(1)}" text-anchor="middle" fill="${q.color}" opacity="${L.dark ? .75 : .85}">${esc(q.name)}</text>`;
+  }
+  return `<defs>${defs}</defs>${body}`;
+}
+let bgCache = { key: '', html: '' };
+function backdropHTML() {
+  const style = deck.mapbg || 'terrain'; if (style === 'off') return '';
+  const a = A || reA(), b = mapBounds(), L = bgLook(style), w = b.x1 - b.x0, h = b.y1 - b.y0;
+  const key = [style, deck.theme, deck.id, deck.mapimg?.length || 0, deck.scenes.map(s => `${s.x},${s.y},${s.next},${s.detours.map(d => d.to).join('+')}`).join(';'), [...a.quest.values()].map(q => q.name + q.color).join()].join('|');
+  if (bgCache.key === key) return bgCache.html;
+  const rnd = seeded(deck.id || deck.title); let art = '';
+  if (style === 'terrain') art = contourPaths(b, rnd);
+  else if (style === 'blueprint') art = `<defs><pattern id="bpm" width="40" height="40" patternUnits="userSpaceOnUse" x="${b.x0}" y="${b.y0}"><path d="M40 0H0V40" fill="none" stroke="currentColor" stroke-opacity=".09" stroke-width="1.5"/></pattern><pattern id="bpM" width="200" height="200" patternUnits="userSpaceOnUse" x="${b.x0}" y="${b.y0}"><path d="M200 0H0V200" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="2.5"/></pattern></defs><rect x="${b.x0}" y="${b.y0}" width="${w}" height="${h}" fill="url(#bpm)"/><rect x="${b.x0}" y="${b.y0}" width="${w}" height="${h}" fill="url(#bpM)"/><rect x="${b.x0 + 120}" y="${b.y0 + 120}" width="${w - 240}" height="${h - 240}" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="3"/>`;
+  else if (style === 'paper') { art = `<defs><pattern id="ppd" width="32" height="32" patternUnits="userSpaceOnUse" x="${b.x0}" y="${b.y0}"><circle cx="16" cy="16" r="2" fill="currentColor" fill-opacity=".16"/></pattern></defs><rect x="${b.x0}" y="${b.y0}" width="${w}" height="${h}" fill="url(#ppd)"/>`;
+    for (let i = 0; i < w * h / 160000; i++) art += `<circle cx="${(b.x0 + rnd() * w).toFixed(0)}" cy="${(b.y0 + rnd() * h).toFixed(0)}" r="${(60 + rnd() * 160).toFixed(0)}" fill="#8a6a35" fill-opacity="${(.015 + rnd() * .03).toFixed(3)}"/>`; }
+  else if (style === 'stars') { for (let i = 0; i < w * h / 7000; i++) { const r = rnd(); art += `<circle cx="${(b.x0 + rnd() * w).toFixed(0)}" cy="${(b.y0 + rnd() * h).toFixed(0)}" r="${(r < .92 ? 1 + rnd() * 1.6 : 2.6 + rnd() * 2).toFixed(1)}" fill="currentColor" fill-opacity="${(.25 + rnd() * .6).toFixed(2)}"/>`; } }
+  const html = `<div class="mapbg" style="left:${b.x0}px;top:${b.y0}px;width:${w}px;height:${h}px;background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,${L.base} 88%,${L.dark ? '#fff' : '#000'}),${L.base} 70%);color:${L.ink}">${style === 'image' && deck.mapimg ? `<img src="${deck.mapimg}" alt="">` : ''}<svg viewBox="${b.x0} ${b.y0} ${w} ${h}" width="${w}" height="${h}">${art}${regionsSVG(L)}</svg></div>`;
+  bgCache = { key, html };
+  return html;
+}
+/* The backdrop is redrawn only when it changes, and not while a card is being dragged. */
+let bgFrozen = false;
+function syncBackdrop() {
+  const on = (deck.mapbg || 'terrain') !== 'off', L = bgLook();
+  mapEl.classList.toggle('bg-on', on); mapEl.classList.toggle('bgdark', on && L.dark); mapEl.style.background = on ? L.outer : '';
+  if (bgFrozen) return;
+  const html = backdropHTML(), el = $('#mbg'); if (el.dataset.key !== bgCache.key || !on) { el.innerHTML = html; el.dataset.key = on ? bgCache.key : ''; }
+}
+function renderMap() {
+  reA();
+  syncBackdrop();
+  $('#mcontent').innerHTML = mapEdgesSVG() + deck.scenes.map(s => cardHTML(s)).join('');
+  applyMapT();
+}
+function applyMapT() {
+  if ((deck.mapbg || 'terrain') !== 'off' && mapEl.clientWidth) { const b = mapBounds(); st.mt = clampCam(st.mt, mapEl.clientWidth, mapEl.clientHeight, b, fitK(b, mapEl.clientWidth, mapEl.clientHeight) * .8, 2.5); }
+  $('#mworld').style.transform = `translate(${st.mt.x}px,${st.mt.y}px) scale(${st.mt.k})`; zoomLabel();
+}
+function applyEdT() { const h = $('#edhost'); if (h) h.style.transform = `translate(${st.ez.x}px,${st.ez.y}px) scale(${st.ez.k})`; zoomLabel(); }
+function zoomLabel() { const z = $('#zlbl'); if (z) z.textContent = Math.round((st.view === 'scene' ? st.ez.k : st.mt.k) * 100) + '%'; }
+function fitMap() {
+  const r = $('#map').getBoundingClientRect(), l = innerWidth > 1100 ? 290 : 20, rr = innerWidth > 820 ? 344 : 20;
+  const xs = deck.scenes.map(s => s.x), ys = deck.scenes.map(s => s.y);
+  const x0 = Math.min(...xs) - 40, y0 = Math.min(...ys) - 60, x1 = Math.max(...xs) + CW + 40, y1 = Math.max(...ys) + CH + 70;
+  const aw = r.width - l - rr, ah = r.height - 160;
+  const k = Math.min(1.1, aw / (x1 - x0), ah / (y1 - y0));
+  st.mt = { k, x: l + (aw - (x1 - x0) * k) / 2 - x0 * k, y: 80 + (ah - (y1 - y0) * k) / 2 - y0 * k };
+  renderMap();
+}
+/* Tidy: the trunk in one line; each side quest in a lane below or above, starting under the
+   scene it leaves from. Lanes alternate below/above and never overlap. */
+function autoLayout() {
+  reA();
+  const GAP = 330, LANE = 250, T = A.T;
+  T.forEach((s, i) => { s.x = i * GAP; s.y = 0; });
+  const lanes = new Map(), placed = new Set(T.map(s => s.id));
+  for (const b of T) for (const d of b.detours) {
+    const info = A.quest.get(d.to); if (!info || placed.has(d.to)) continue;
+    const steps = info.steps.filter(x => !placed.has(x.id)); if (!steps.length) continue;
+    const x0 = b.x + 40, x1 = x0 + steps.length * 290;
+    let lane = 1;
+    for (;; lane++) { const key = lane % 2 ? Math.ceil(lane / 2) : -lane / 2, used = lanes.get(key) || []; if (!used.some(([a, c]) => a < x1 + 20 && c > x0 - 20)) { used.push([x0, x1]); lanes.set(key, used); lane = key; break; } }
+    steps.forEach((x, j) => { x.x = x0 + j * 290; x.y = lane * LANE; placed.add(x.id); });
+  }
+  let stray = 0; for (const s of deck.scenes) if (!placed.has(s.id)) { s.x = stray++ * 290; s.y = -LANE * 2.2; }
+}
+
+/* ------------------------------------------------------------------ editing: deck, outline, inspector */
+function mutate(fn) { undoStack.push(JSON.stringify(deck)); if (undoStack.length > 120) undoStack.shift(); fn(); changed(); }
+let saveT;
+function changed(soft) { reA(); if (!soft) render(); clearTimeout(saveT); saveT = setTimeout(() => { if (!VIEWER && !ls.set('sidequest.deck', JSON.stringify(deck))) toast('Not saved: the deck is too big for browser storage. A smaller map image would help.'); bc?.postMessage({ t: 'deck', deck }); }, 250); }
+function undo() { if (!undoStack.length) return; deck = JSON.parse(undoStack.pop()); changed(); }
+function render() {
+  reA();
+  $('#deck-title').value = deck.title;
+  $$('#viewseg button').forEach(b => b.classList.toggle('on', b.dataset.view === st.view));
+  $('#map').classList.toggle('on', st.view === 'map'); $('#scene').classList.toggle('on', st.view === 'scene');
+  $('#dock').style.display = st.view === 'map' ? '' : 'none';
+  $('#edtools').style.display = st.view === 'scene' ? '' : 'none';
+  renderOutline();
+  if (st.view === 'map') renderMap(); else renderEditor();
+  renderInspector();
+}
+function renderOutline() {
+  const T = A.T; let h = '';
+  T.forEach((s, i) => {
+    h += `<div class="oli${st.sel === s.id ? ' sel' : ''}" data-go="${s.id}"><span class="num">${i + 1}</span><span class="t">${esc(sceneName(s))}</span>${s.key ? '<span class="star">★</span>' : ''}</div>`;
+    for (const d of s.detours) { const q = A.quest.get(d.to); if (!q) continue;
+      q.steps.forEach((x, j) => { if (A.quest.get(x.id).from !== s) return; h += `<div class="oli q${st.sel === x.id ? ' sel' : ''}" data-go="${x.id}" style="--qc:${q.color}"><span class="t">${j === 0 ? '<b>' + esc(q.name) + '</b> · ' : ''}${esc(sceneName(x))}</span>${j === q.steps.length - 1 ? `<span class="rj">↩ ${q.rejoin ? A.tIdx.get(q.rejoin.id) + 1 : '?'}</span>` : ''}</div>`; }); }
+  });
+  const stray = deck.scenes.filter(s => !A.tIdx.has(s.id) && !A.quest.has(s.id));
+  if (stray.length) h += `<div class="hint" style="padding:8px 10px 0">Not reachable yet</div>` + stray.map(s => `<div class="oli q${st.sel === s.id ? ' sel' : ''}" data-go="${s.id}" style="--qc:var(--faint)"><span class="t">${esc(sceneName(s))}</span></div>`).join('');
+  $('#outline').innerHTML = h;
+}
+const opts = (cur, list, none = '— none —') => `<option value="">${none}</option>` + list.map(s => `<option value="${s.id}"${cur === s.id ? ' selected' : ''}>${esc(slideNum(s) + ' · ' + sceneName(s))}</option>`).join('');
+const segH = (act, cur, list) => `<div class="seg">${list.map(([v, l]) => `<button data-act="${act}" data-v="${v}" class="${cur === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+const tplMini = t => `<div class="mini">${(TEMPLATES.find(x => x[0] === t)?.[2] || []).map(([x, y, w, h]) => `<i style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></i>`).join('')}</div>`;
+function sceneSettings(s) {
+  const q = A.quest.get(s.id), issues = A.issues.get(s.id) || [], others = deck.scenes.filter(x => x.id !== s.id);
+  const anchors = s.c.diagram.boxes.filter(b => !['bar', 'term'].includes(b.shape));
+  return `<div class="sec"><h4>${A.tIdx.has(s.id) ? `Trunk scene ${A.tIdx.get(s.id) + 1}` : q ? `<span><span class="sw" style="background:${q.color}"></span> Side quest · ${esc(q.name)}</span>` : 'Unreachable scene'}<small>${slideNum(s)}</small></h4>
+    ${q ? `<div class="${q.rejoin ? 'ok' : 'warn'}">${q.rejoin ? `Branches from <b>${esc(sceneName(q.from))}</b>, step ${q.step + 1} of ${q.steps.length}, rejoins the trunk at <b>${A.tIdx.get(q.rejoin.id) + 1} · ${esc(sceneName(q.rejoin))}</b>.` : 'This side quest does not come back to the trunk yet: set the last scene’s Continue to a trunk scene.'}</div>` : ''}
+    ${issues.map(m => `<div class="warn">⚠ ${esc(m)}</div>`).join('')}
+    <label class="fld"><span>Title</span><input data-f="title" value="${esc(s.c.title)}"></label>
+    <div class="fld"><span>Template</span><div class="tpls">${TEMPLATES.map(([k, l]) => `<button class="tpl${s.template === k ? ' on' : ''}" data-act="tpl" data-v="${k}">${tplMini(k)}${l}</button>`).join('')}</div></div>
+    <label class="chk"><input type="checkbox" data-f="key"${s.key ? ' checked' : ''}> ★ Key point: on the agenda and in fast travel</label>
+    <div class="fld"><span>Transition into this scene</span>${segH('trans', s.transition || 'auto', TRANS)}</div>
+    <p class="hint">Auto morphs boxes shared with the scene before, zooms into the box a side quest explains, pulls back out on rejoining, and otherwise slides the way the map runs.</p></div>
+    <div class="sec"><h4>Paths from here</h4>
+    <label class="fld" style="margin-top:0"><span>Continue (→)</span><select data-f="next">${opts(s.next, others, '— end of talk —')}</select></label>
+    ${s.detours.map((d, i) => { const qi = A.quest.get(d.to); return `<div class="dt"><span class="n" style="background:${qi?.color || '#94a3b8'}">${i + 1}</span><input data-f="dlabel" data-i="${i}" value="${esc(d.label)}" placeholder="Side quest name"><button class="x" data-act="ddel" data-i="${i}" title="Remove detour">✕</button><select data-f="dto" data-i="${i}" title="Goes to">${opts(d.to, others, '— choose —')}</select><select data-f="danchor" data-i="${i}" title="Zoom into this box when taking the detour" class="full"><option value="">Zoom from: no box (slide)</option>${anchors.map(b => `<option value="${b.id}"${d.anchor === b.id ? ' selected' : ''}>Zoom into “${esc(b.label)}”</option>`).join('')}</select></div>`; }).join('')}
+    <div class="btns"><button class="btn sm" data-act="add-quest">＋ Side quest from here</button><button class="btn sm" data-act="add-detour">＋ Detour to existing scene</button></div>
+    ${s.detours.length ? `<p class="hint">${deck.signposts === 'off' ? 'Signposts are off for this presentation (deck settings).' : 'On the slide, a side quest with a box glows on that box with its number; the others are numbered tabs at the edge.'} Presenting: right-click takes it${s.detours.length > 1 ? ', or picks from a numbered list' : ''}.</p>` : ''}</div>`;
+}
+function renderInspector() {
+  const s = S(st.sel); let h = '';
+  if (st.view === 'map' || !s) {
+    if (!s) { h = `<div class="sec"><h4>${esc(deck.title)}</h4><p class="hint" style="margin-top:0">${A.T.length} trunk scenes, ${A.quest.size} side-quest scenes, ${deck.scenes.filter(x => x.key).length} key points.</p>
+      <div class="fld"><span>Slide theme</span>${segH('theme', deck.theme, THEMES)}</div></div>
+      <div class="sec"><h4>Presenting</h4>
+      <div class="fld" style="margin-top:0"><span>Side-quest signposts on slides</span>${segH('signposts', deck.signposts, [['badges', 'Badges'], ['subtle', 'Subtle'], ['off', 'Off']])}</div>
+      <p class="hint">Badges: the box a side quest explains glows with its number, and the others show as numbered tabs at the edge. Subtle: numbers only.</p>
+      <div class="fld"><span>Interactive diagrams</span>${segH('interactive', deck.interactive, [['off', 'Off'], ['key', 'Press I'], ['on', 'Always on']])}</div>
+      <p class="hint">Exploring: point at or tap a box or connection to light up what it connects to and show its detail and signals.</p></div>
+      <div class="sec"><h4>Map backdrop</h4>
+      <div class="bgtiles">${BGS.map(([v, l]) => `<button class="bgtile${(deck.mapbg || 'terrain') === v ? ' on' : ''}" data-act="mapbg" data-v="${v}" style="--sw:${bgSwatch(v)}"><i></i>${l}</button>`).join('')}</div>
+      <div class="btns"><button class="btn sm${deck.mapbg === 'image' ? ' primary' : ''}" data-act="mapimg">${deck.mapimg ? 'Change image…' : 'Use your own image…'}</button>${deck.mapimg ? `${deck.mapbg !== 'image' ? '<button class="btn sm" data-act="mapbg" data-v="image">Show image</button>' : ''}<button class="btn sm danger" data-act="mapimg-del">Remove image</button>` : ''}</div>
+      <p class="hint">One picture behind the whole map, here and when presenting. Side quests get a named region. The map fades out at its edges and panning stops there. Presenting, <kbd>G</kbd> pulls back to it.</p></div>
+      <div class="sec"><h4>How it works</h4><ul class="hint" style="padding-left:18px;margin:0">
+      <li>Select a card, then <b>Scene after</b> or <b>Side quest</b>. Double-click a card to edit it.</li>
+      <li>A side quest’s last scene continues to a trunk scene further on, so you can take it and carry on without going back.</li>
+      <li>In the scene editor, select a box and choose <b>Side quest from this box</b>: taking it zooms into that box.</li>
+      <li>Presenting: <kbd>Space</kbd> or click continues; right-click takes the side quest (with more than one, pick by number); <kbd>1</kbd>–<kbd>9</kbd> take one directly; <kbd>←</kbd> back; <kbd>I</kbd> explore the diagram; <kbd>G</kbd> (or a pinch) pulls back to the map to fly anywhere; <kbd>/</kbd> search; <kbd>P</kbd> presenter view.</li>
+      <li>Tablet: swipe to move on or back, long-press for side quests; pinch to zoom the map. Right-click or long-press a card or box for Copy, Paste and more.</li></ul></div>`; }
+    else h = `<div class="sec" style="padding-bottom:12px"><div class="btns" style="margin-top:0"><button class="btn sm primary" data-act="present-here">▶ Present from here</button><button class="btn sm" data-act="edit">Edit scene</button><button class="btn sm" data-act="dup">Duplicate</button><button class="btn sm danger" data-act="del">Delete</button></div></div>` + sceneSettings(s);
+  } else h = editorInspector(s);
+  $('#insp').innerHTML = h;
+}
+function editorInspector(s) {
+  const c = s.c, t = s.template, sel = st.edSel, dg = c.diagram;
+  const f = (k, l, ta, ph = '') => `<label class="fld"><span>${l}</span>${ta ? `<textarea data-c="${k}" placeholder="${esc(ph)}">${esc(c[k])}</textarea>` : `<input data-c="${k}" value="${esc(c[k])}" placeholder="${esc(ph)}">`}</label>`;
+  let h = `<div class="sec"><h4>Scene ${slideNum(s)} <small>${esc(TEMPLATES.find(x => x[0] === t)?.[1])}</small></h4>
+    <div class="tpls">${TEMPLATES.map(([k, l]) => `<button class="tpl${t === k ? ' on' : ''}" data-act="tpl" data-v="${k}">${tplMini(k)}${l}</button>`).join('')}</div>`;
+  h += f('kicker', t === 'section' ? 'Number' : 'Kicker', false, t === 'section' ? '02' : 'Small heading') + f('title', 'Title');
+  if (['title', 'section', 'stat'].includes(t)) h += f('sub', t === 'stat' ? 'Supporting text' : 'Subtitle', true);
+  if (['bullets', 'diagram-notes'].includes(t)) h += f('body', 'Points (one per line)', true);
+  if (t === 'stat') h += f('stat', 'Big number') + f('statLabel', 'Label');
+  if (t === 'quote') h += f('quote', 'Quote', true) + f('cite', 'Who said it');
+  if (t === 'compare') h += f('leftTitle', 'Left heading') + f('left', 'Left points', true) + f('rightTitle', 'Right heading') + f('right', 'Right points', true);
+  if (t === 'questions') h += `<p class="hint">Each detour from this scene becomes a choice card. Add them under Paths in the Map view or with <b>Side quest</b> below.</p>`;
+  h += `<p class="hint">Click text on the slide to edit it in place.</p></div>`;
+  if (['diagram', 'diagram-notes'].includes(t)) {
+    if (sel?.startsWith('b:')) { const b = dg.boxes.find(x => x.id === sel.slice(2));
+      if (b) h += `<div class="sec"><h4>Box</h4><label class="fld" style="margin-top:0"><span>Label</span><input data-b="label" value="${esc(b.label)}"></label><label class="fld"><span>Detail</span><input data-b="sub" value="${esc(b.sub || '')}"></label>
+        <label class="fld"><span>More detail · shown when exploring with I</span><textarea data-b="info" placeholder="Part numbers, ratings, why it is there…">${esc(b.info || '')}</textarea></label>
+        <div class="fld"><span>Colour</span><div class="swatches">${Object.keys(PAL).map(k => `<button class="swb${b.color === k ? ' on' : ''}" data-act="bcolor" data-v="${k}" style="background:${PAL[k]}"></button>`).join('')}</div></div>
+        <div class="fld"><span>Shape</span>${segH('bshape', b.shape || 'rounded', [['rounded', 'Rounded'], ['pill', 'Pill'], ['circle', 'Circle'], ['sticky', 'Note'], ['group', 'Group'], ['bar', 'Bus'], ['term', 'Term.']])}</div>
+        <div class="btns"><button class="btn sm primary" data-act="quest-from-box">Side quest from this box</button><button class="btn sm danger" data-act="bdel">Delete box</button></div>
+        <p class="hint">Keep the same box in the next scene and it morphs there. Drag the dot on its right edge to another box to connect them.</p></div>`; }
+    else if (sel?.startsWith('l:')) { const l = dg.links.find(x => x.id === sel.slice(2));
+      if (l) h += `<div class="sec"><h4>Connection</h4><label class="fld" style="margin-top:0"><span>Tag</span><input data-l="label" value="${esc(l.label || '')}" placeholder="e.g. I2C, 3V3, CAN"></label>
+        <label class="fld"><span>Signals or detail · shown when exploring with I</span><textarea data-l="detail" placeholder="One per line, e.g.&#10;SCL — clock&#10;SDA — data">${esc(l.detail || '')}</textarea></label>
+        <div class="fld"><span>Colour</span><div class="swatches">${Object.keys(PAL).map(k => `<button class="swb${l.color === k ? ' on' : ''}" data-act="lcolor" data-v="${k}" style="background:${PAL[k]}"></button>`).join('')}</div></div>
+        <div class="fld"><span>Line</span>${segH('lstyle', l.style || '', [['', 'Solid'], ['dashed', 'Dashed']])}</div>
+        <label class="chk"><input type="checkbox" data-l="arrow"${l.arrow !== false ? ' checked' : ''}> Arrow</label>
+        <div class="btns"><button class="btn sm" data-act="lflip">Reverse</button><button class="btn sm danger" data-act="ldel">Delete connection</button></div></div>`; }
+    else h += `<div class="sec"><h4>Diagram</h4><p class="hint" style="margin-top:0">${dg.boxes.length} boxes, ${dg.links.length} connections. Add boxes with the toolbar, drag to place, drag a box’s dot to connect. <b>Continue diagram</b> copies the scene before so shared boxes morph between scenes.</p></div>`;
+  }
+  h += `<div class="sec"><h4>Speaker notes</h4><textarea class="inp" data-c="notes" style="min-height:90px" placeholder="Only you see these, in the presenter view">${esc(c.notes)}</textarea></div>`;
+  h += sceneSettings(s);
+  return h;
+}
+
+/* ------------------------------------------------------------------ the scene editor */
+let edK = 1;
+function renderEditor() {
+  const s = S(st.sel) || A.T[0]; if (!s) return; st.sel = s.id;
+  const host = $('#edhost'), wrap = host.parentElement.getBoundingClientRect();
+  host.innerHTML = '<div class="stagebox" id="edbox"></div>';
+  const box = $('#edbox'); edK = fitStage(host, box, wrap.width - 20, wrap.height - 20);
+  box.appendChild(makeSlide(s, { edit: true, num: slideNum(s), at: s.id }));
+  applyEdT();
+}
+function edBoxAt(e) { return e.target.closest('.dbox'); }
+function edPoint(e) { const r = $('#edbox').getBoundingClientRect(), k = r.width / W || edK; return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k }; }
+let edDrag = null;
+let edTap = null;
+document.addEventListener('pointerdown', e => {
+  if (st.view !== 'scene' || PR.on || !e.target.closest('#edbox')) return;
+  if (e.pointerType === 'pen' && (e.button === 5 || (e.buttons & 32))) { eraseEd(e); return; }
+  if (e.button !== 0) return;
+  const s = S(st.sel), dg = s.c.diagram, p = edPoint(e);
+  const hnd = e.target.closest('.dhandle');
+  if (hnd) { edDrag = { type: 'link', from: edBoxAt(e).dataset.bid, p }; e.preventDefault(); return; }
+  const bEl = edBoxAt(e);
+  if (bEl) {
+    const b = dg.boxes.find(x => x.id === bEl.dataset.bid), now = Date.now();
+    /* Double-tap is told apart here: the box is redrawn on the first tap, and pens and fingers
+       rarely produce a browser double-click. */
+    if (edTap && edTap.id === b.id && now - edTap.t < 420) { edTap = null; const lab = $(`#edbox [data-bid="${b.id}"] .dl1`); if (lab) startTextEdit(lab, b.id); e.preventDefault(); return; }
+    edTap = { id: b.id, t: now };
+    st.edSel = 'b:' + b.id; edDrag = { type: 'move', b, x0: b.x, y0: b.y, p, moved: false, sx: e.clientX, sy: e.clientY, pt: e.pointerType }; renderEditor(); renderInspector(); e.preventDefault(); return;
+  }
+  const lk = e.target.closest('[data-link]');
+  if (lk) { st.edSel = 'l:' + lk.dataset.link; renderEditor(); renderInspector(); return; }
+  const tx = e.target.closest('.stext');
+  if (tx) { startTextEdit(tx); return; }
+  if (st.edSel) { st.edSel = null; renderEditor(); renderInspector(); }
+});
+document.addEventListener('pointermove', e => {
+  if (!edDrag) return;
+  const p = edPoint(e), s = S(st.sel);
+  if (edDrag.type === 'move') {
+    if (!edDrag.moved && Math.hypot(e.clientX - edDrag.sx, e.clientY - edDrag.sy) < (edDrag.pt === 'mouse' ? 3 : 7)) return;
+    if (!edDrag.moved) { undoStack.push(JSON.stringify(deck)); edDrag.moved = true; edTap = null; }
+    edDrag.b.x = Math.round((edDrag.x0 + p.x - edDrag.p.x) / 10) * 10; edDrag.b.y = Math.round((edDrag.y0 + p.y - edDrag.p.y) / 10) * 10;
+    renderEditor();
+  } else {
+    let tmp = $('#edtmp'); const svgEl = $('#edbox .dlinks');
+    if (!tmp && svgEl) { svgEl.insertAdjacentHTML('beforeend', '<path id="edtmp" class="edtmp"/>'); tmp = $('#edtmp'); }
+    const b = s.c.diagram.boxes.find(x => x.id === edDrag.from); tmp?.setAttribute('d', `M${b.x + b.w},${b.y + b.h / 2} L${p.x},${p.y}`);
+  }
+});
+document.addEventListener('pointerup', e => {
+  if (!edDrag) return;
+  const d = edDrag; edDrag = null;
+  if (d.type === 'move') { if (d.moved) changed(); return; }
+  $('#edtmp')?.remove();
+  const tEl = document.elementFromPoint(e.clientX, e.clientY)?.closest('.dbox');
+  if (tEl && tEl.dataset.bid !== d.from) { const s = S(st.sel); mutate(() => { const l = { id: uid('l'), from: d.from, to: tEl.dataset.bid, label: '', color: 'slate' }; s.c.diagram.links.push(l); st.edSel = 'l:' + l.id; }); }
+});
+function deleteEdSel() {
+  const s = S(st.sel), dg = s?.c.diagram; if (!dg || !st.edSel) return;
+  mutate(() => { if (st.edSel.startsWith('b:')) { const id = st.edSel.slice(2); dg.boxes = dg.boxes.filter(b => b.id !== id); dg.links = dg.links.filter(l => l.from !== id && l.to !== id); } else dg.links = dg.links.filter(l => 'l:' + l.id !== st.edSel); st.edSel = null; });
+}
+function eraseEd(e) {
+  if (VIEWER) return;
+  const s = S(st.sel), dg = s.c.diagram, bEl = edBoxAt(e), lk = e.target.closest('[data-link]');
+  if (bEl) { const id = bEl.dataset.bid; mutate(() => { dg.boxes = dg.boxes.filter(b => b.id !== id); dg.links = dg.links.filter(l => l.from !== id && l.to !== id); st.edSel = null; }); toast('Erased · Ctrl+Z to undo'); }
+  else if (lk) { mutate(() => { dg.links = dg.links.filter(l => l.id !== lk.dataset.link); st.edSel = null; }); toast('Erased · Ctrl+Z to undo'); }
+}
+function startTextEdit(el, boxId) {
+  const s = S(st.sel); if (!s) return;
+  el.contentEditable = 'true'; el.focus();
+  const range = document.createRange(); range.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
+  const finish = () => { el.contentEditable = 'false'; const v = el.textContent.trim();
+    mutate(() => { if (boxId) { const b = s.c.diagram.boxes.find(x => x.id === boxId); if (b) b.label = v; } else { let k = el.dataset.field; if (k === 'cite') return; s.c[k] = v; } }); };
+  el.addEventListener('blur', finish, { once: true });
+  el.addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); el.blur(); } if (ev.key === 'Escape') { el.blur(); } ev.stopPropagation(); });
+}
+function addBox(shape = 'rounded') {
+  const s = S(st.sel); if (!['diagram', 'diagram-notes'].includes(s.template)) mutate(() => { s.template = 'diagram'; });
+  const n = s.c.diagram.boxes.length;
+  const b = shape === 'group' ? { id: uid('b'), label: 'Group', shape, color: 'slate', x: 120, y: 260, w: 640, h: 420 }
+    : shape === 'bar' ? { id: uid('b'), label: 'Bus', shape, color: 'violet', x: 200, y: 560, w: 1200, h: 12 }
+    : { id: uid('b'), label: 'New box', shape, color: Object.keys(PAL)[(n + 8) % 12], x: 200 + (n % 4) * 300, y: 300 + Math.floor(n / 4) * 180, w: 240, h: 110 };
+  mutate(() => { s.c.diagram.boxes.push(b); st.edSel = 'b:' + b.id; });
+}
+function sceneBefore(s) { const a = reA(); if (a.tIdx.has(s.id)) return a.T[a.tIdx.get(s.id) - 1] || null; const q = a.quest.get(s.id); if (!q) return null; return q.step ? q.steps[q.step - 1] : q.from; }
+
+/* ------------------------------------------------------------------ structure edits */
+/* Put scene n straight after s on s's path, making room on the map. */
+function insertAfter(s, n) {
+  n.next = s.next; s.next = n.id; n.x = s.x + 330; n.y = s.y;
+  deck.scenes.push(n); st.sel = n.id;
+  for (const x of deck.scenes) if (x !== n && x.x >= n.x - 1 && Math.abs(x.y - n.y) < 60) x.x += 330;
+}
+function addAfter(id) {
+  const s = S(id); if (!s) return;
+  mutate(() => {
+    const tpl = ['diagram', 'diagram-notes'].includes(s.template) ? s.template : 'bullets';
+    insertAfter(s, blankScene(tpl, { title: 'New scene', diagram: JSON.parse(JSON.stringify(s.c.diagram)) }));
+  });
+}
+function dupScene(s) { mutate(() => { const n = JSON.parse(JSON.stringify(s)); n.id = uid('s'); n.detours = []; n.key = false; insertAfter(s, n); }); }
+function addQuest(fromId, anchorBox) {
+  const s = S(fromId); reA();
+  const q = A.quest.get(s.id), inT = A.tIdx.has(s.id);
+  let rejoin = inT ? s.next : q?.rejoin?.id || null;
+  mutate(() => {
+    const title = anchorBox ? anchorBox.label : 'Going deeper';
+    const n = blankScene(anchorBox ? 'diagram' : 'bullets', { kicker: 'Side quest', title, body: 'The detail behind the headline\nWhat we measured\nWhat it means', notes: 'Take this if someone asks for the detail.' });
+    if (anchorBox) n.c.diagram = { boxes: [{ ...anchorBox, id: anchorBox.id, x: 560, y: 300, w: 480, h: 220, sub: anchorBox.sub || '' }], links: [] };
+    n.next = rejoin; n.x = s.x + 40; n.y = s.y + 250;
+    s.detours.push({ id: uid('d'), to: n.id, label: title, anchor: anchorBox?.id || null });
+    deck.scenes.push(n); st.sel = n.id;
+  });
+  autoLayout(); changed();
+  toast('Side quest added: it rejoins at ' + (rejoin ? sceneName(S(rejoin)) : 'the end'));
+}
+function deleteScene(id) {
+  const s = S(id); if (!s) return;
+  if (deck.start === id && !s.next) { toast('A presentation needs at least one scene'); return; }
+  mutate(() => {
+    for (const x of deck.scenes) { if (x.next === id) x.next = s.next; x.detours = x.detours.filter(d => d.to !== id); }
+    if (deck.start === id) deck.start = s.next;
+    deck.scenes = deck.scenes.filter(x => x !== s); st.sel = s.next || deck.start;
+  });
+}
+
+/* ------------------------------------------------------------------ inspector events */
+const insp = $('#insp');
+insp.addEventListener('input', e => {
+  const el = e.target, s = S(st.sel); if (!s || el.tagName === 'SELECT' || el.type === 'checkbox') return;
+  if (el.dataset.c) { s.c[el.dataset.c] = el.value; changed(true); refreshSoft(); }
+  else if (el.dataset.f === 'title') { s.c.title = el.value; changed(true); refreshSoft(); }
+  else if (el.dataset.f === 'dlabel') { s.detours[+el.dataset.i].label = el.value; changed(true); refreshSoft(); }
+  else if (el.dataset.b) { const b = s.c.diagram.boxes.find(x => 'b:' + x.id === st.edSel); b[el.dataset.b] = el.value; changed(true); refreshSoft(); }
+  else if (el.dataset.l) { const l = s.c.diagram.links.find(x => 'l:' + x.id === st.edSel); l[el.dataset.l] = el.value; changed(true); refreshSoft(); }
+});
+insp.addEventListener('focusin', e => { if (e.target.matches('input,textarea')) undoStack.push(JSON.stringify(deck)); });
+function refreshSoft() { if (st.view === 'map') renderMap(); else renderEditor(); renderOutline(); }
+insp.addEventListener('change', e => {
+  const el = e.target, s = S(st.sel); if (!s) return;
+  if (el.type === 'checkbox') { if (el.dataset.l) { const l = s.c.diagram.links.find(x => 'l:' + x.id === st.edSel); mutate(() => { l.arrow = el.checked; }); } else mutate(() => { s[el.dataset.f] = el.checked; }); return; }
+  if (el.tagName !== 'SELECT') return;
+  const f = el.dataset.f, i = +el.dataset.i;
+  mutate(() => { if (f === 'next') s.next = el.value || null; else if (f === 'dto') s.detours[i].to = el.value; else if (f === 'danchor') s.detours[i].anchor = el.value || null; });
+});
+insp.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const s = S(st.sel), v = b.dataset.v, act = b.dataset.act, dg = s?.c.diagram;
+  const box = st.edSel?.startsWith('b:') ? dg?.boxes.find(x => 'b:' + x.id === st.edSel) : null, link = st.edSel?.startsWith('l:') ? dg?.links.find(x => 'l:' + x.id === st.edSel) : null;
+  switch (act) {
+    case 'tpl': mutate(() => { s.template = v; }); break;
+    case 'trans': mutate(() => { s.transition = v; }); break;
+    case 'theme': mutate(() => { deck.theme = v; }); break;
+    case 'add-quest': addQuest(s.id); break;
+    case 'add-detour': mutate(() => { s.detours.push({ id: uid('d'), to: '', label: 'Detour', anchor: null }); }); break;
+    case 'ddel': mutate(() => { s.detours.splice(+b.dataset.i, 1); }); break;
+    case 'edit': st.view = 'scene'; render(); break;
+    case 'dup': dupScene(s); break;
+    case 'present-here': present(s.id); break;
+    case 'signposts': mutate(() => { deck.signposts = v; }); break;
+    case 'interactive': mutate(() => { deck.interactive = v; }); break;
+    case 'mapbg': mutate(() => { deck.mapbg = v; }); break;
+    case 'mapimg': pickMapImage(); break;
+    case 'mapimg-del': mutate(() => { deck.mapimg = null; if (deck.mapbg === 'image') deck.mapbg = 'terrain'; }); break;
+    case 'del': deleteScene(s.id); break;
+    case 'bcolor': mutate(() => { box.color = v; }); break;
+    case 'bshape': mutate(() => { box.shape = v; if (v === 'bar') { box.h = 12; box.w = Math.max(box.w, 600); } else if (v === 'term') { box.w = 22; box.h = 44; } else if (box.h < 60) { box.h = 110; box.w = 240; } if (v === 'circle') box.h = box.w = Math.max(box.w, box.h); }); break;
+    case 'bdel': mutate(() => { dg.boxes = dg.boxes.filter(x => x !== box); dg.links = dg.links.filter(l => l.from !== box.id && l.to !== box.id); st.edSel = null; }); break;
+    case 'quest-from-box': addQuest(s.id, box); st.view = 'scene'; render(); break;
+    case 'lcolor': mutate(() => { link.color = v; }); break;
+    case 'lstyle': mutate(() => { link.style = v; }); break;
+    case 'lflip': mutate(() => { [link.from, link.to] = [link.to, link.from]; }); break;
+    case 'ldel': mutate(() => { dg.links = dg.links.filter(x => x !== link); st.edSel = null; }); break;
+  }
+});
+
+/* ------------------------------------------------------------------ map interaction */
+const mapEl = $('#map'); let mDrag = null;
+mapEl.addEventListener('pointerdown', e => {
+  hidePeek();
+  if (e.button !== 0) return;
+  const card = e.target.closest('[data-card]');
+  if (card) { const s = S(card.dataset.card); st.sel = s.id; mDrag = { type: 'card', s, x0: s.x, y0: s.y, sx: e.clientX, sy: e.clientY, moved: false, pt: e.pointerType }; renderMap(); renderInspector(); renderOutline(); }
+  else { mDrag = { type: 'pan', sx: e.clientX, sy: e.clientY, x0: st.mt.x, y0: st.mt.y, moved: false, pt: e.pointerType }; }
+  mapEl.setPointerCapture(e.pointerId);
+});
+mapEl.addEventListener('pointermove', e => {
+  if (!mDrag) return; const dx = e.clientX - mDrag.sx, dy = e.clientY - mDrag.sy;
+  if (!mDrag.moved && Math.hypot(dx, dy) < (mDrag.pt === 'mouse' ? 4 : 8)) return;
+  if (!mDrag.moved && mDrag.type === 'card') { undoStack.push(JSON.stringify(deck)); bgFrozen = true; }
+  mDrag.moved = true;
+  if (mDrag.type === 'pan') { st.mt.x = mDrag.x0 + dx; st.mt.y = mDrag.y0 + dy; applyMapT(); }
+  else { mDrag.s.x = Math.round((mDrag.x0 + dx / st.mt.k) / 10) * 10; mDrag.s.y = Math.round((mDrag.y0 + dy / st.mt.k) / 10) * 10; renderMap(); }
+});
+mapEl.addEventListener('pointerup', e => {
+  const d = mDrag; mDrag = null; if (!d) return;
+  if (bgFrozen) { bgFrozen = false; syncBackdrop(); }
+  if (d.type === 'card' && d.moved) changed(true);
+  if (d.type === 'card' && !d.moved) {
+    /* The card is redrawn on each click, so a double-click is told apart here rather than by the browser. */
+    const now = Date.now();
+    if (lastCard && lastCard.id === d.s.id && now - lastCard.t < 420) { lastCard = null; st.sel = d.s.id; st.view = 'scene'; render(); return; }
+    lastCard = { id: d.s.id, t: now };
+  }
+  if (d.type === 'pan' && !d.moved) { st.sel = null; render(); }
+});
+let lastCard = null;
+mapEl.addEventListener('pointermove', e => { if (!mDrag && e.pointerType !== 'touch') peekAt(e, {}); });
+mapEl.addEventListener('pointerleave', () => peekAt(null));
+
+/* ------------------------------------------------------------------ pan and zoom
+   One helper for the map, the scene editor and the map while presenting: the mouse wheel and
+   Ctrl+scroll zoom at the pointer, a trackpad's two-finger scroll pans, two fingers pinch and pan.
+   A pinch cancels whatever the first finger had started. */
+function zoomAround(o, cx, cy, f) {
+  const t = o.get(), O = o.origin(), k2 = clamp(t.k * f, o.min, o.max), g = k2 / t.k;
+  o.set({ k: k2, x: (cx - O.x) - (cx - O.x - t.x) * g, y: (cy - O.y) - (cy - O.y - t.y) * g });
+}
+function panZoom(el, o) {
+  const P = new Map(); let pz = null;
+  el.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'touch') return;
+    P.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (P.size === 2 && !o.off?.()) { const [a, b] = [...P.values()]; pz = { d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, m0: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, t0: { ...o.get() }, O: o.origin() }; o.cancel?.(); e.stopImmediatePropagation(); }
+  }, true);
+  el.addEventListener('pointermove', e => {
+    if (!P.has(e.pointerId)) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (!pz || P.size < 2) return; e.stopImmediatePropagation();
+    const [a, b] = [...P.values()], d = Math.hypot(a.x - b.x, a.y - b.y), m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    const k2 = clamp(pz.t0.k * d / pz.d0, o.min, o.max), g = k2 / pz.t0.k, O = pz.O;
+    o.set({ k: k2, x: (m.x - O.x) - (pz.m0.x - O.x - pz.t0.x) * g, y: (m.y - O.y) - (pz.m0.y - O.y - pz.t0.y) * g });
+  }, true);
+  const up = e => { if (!P.delete(e.pointerId)) return; if (pz) { e.stopImmediatePropagation(); if (P.size < 2) pz = null; } };
+  el.addEventListener('pointerup', up, true); el.addEventListener('pointercancel', up, true);
+  el.addEventListener('wheel', e => {
+    if (o.off?.() || e.target.closest('.float,.panel')) return;
+    e.preventDefault(); hidePeek();
+    const mouseLike = e.deltaMode === 1 || (Math.abs(e.deltaY) >= 40 && e.deltaX === 0 && Number.isInteger(e.deltaY));
+    if (e.ctrlKey || e.metaKey || mouseLike) zoomAround(o, e.clientX, e.clientY, Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0015)));
+    else { const t = o.get(); o.set({ ...t, x: t.x - e.deltaX, y: t.y - e.deltaY }); }
+  }, { passive: false });
+  return { get active() { return !!pz; } };
+}
+const mapPZ = { get: () => st.mt, set: t => { st.mt = t; applyMapT(); }, origin: () => { const r = mapEl.getBoundingClientRect(); return { x: r.left, y: r.top }; }, min: .04, max: 2.5,
+  cancel: () => { if (mDrag?.type === 'card' && mDrag.moved) changed(true); mDrag = null; hidePeek(); if (bgFrozen) { bgFrozen = false; syncBackdrop(); } } };
+panZoom(mapEl, mapPZ);
+const edPZ = { get: () => st.ez, set: t => { st.ez = t; applyEdT(); }, origin: () => { const r = $('#edhost').getBoundingClientRect(); return { x: r.left - st.ez.x, y: r.top - st.ez.y }; }, min: .5, max: 6,
+  off: () => st.view !== 'scene', cancel: () => { if (edDrag?.moved) changed(); edDrag = null; edPan = null; $('#edtmp')?.remove(); } };
+panZoom($('#scene'), edPZ);
+/* Drag the grey around the slide to pan a zoomed slide. */
+let edPan = null;
+$('#scene').addEventListener('pointerdown', e => { if (e.button !== 0 || e.target.closest('#edbox,.float')) return; edPan = { sx: e.clientX, sy: e.clientY, t: { ...st.ez } }; });
+addEventListener('pointermove', e => { if (edPan) edPZ.set({ ...edPan.t, x: edPan.t.x + e.clientX - edPan.sx, y: edPan.t.y + e.clientY - edPan.sy }); });
+addEventListener('pointerup', () => { edPan = null; });
+const curPZ = () => st.view === 'scene' ? edPZ : mapPZ;
+function zoomStep(f) { const el = st.view === 'scene' ? $('#scene .stagewrap') : mapEl, r = el.getBoundingClientRect(); zoomAround(curPZ(), r.left + r.width / 2, r.top + r.height / 2, f); }
+function zoomFit() { if (st.view === 'scene') edPZ.set({ k: 1, x: 0, y: 0 }); else fitMap(); }
+
+/* ------------------------------------------------------------------ peek: what a card leads to */
+let peekT = null, peekId = null;
+function peekHTML(s, o = {}) {
+  const a = A || reA(), q = a.quest.get(s.id), inT = a.tIdx.has(s.id), nx = S(s.next);
+  const kind = inT ? `Trunk · scene ${a.tIdx.get(s.id) + 1} of ${a.T.length}` : q ? `Side quest “${esc(q.name)}” · step ${q.step + 1} of ${q.steps.length}${q.rejoin ? ` · rejoins at ${a.tIdx.get(q.rejoin.id) + 1}` : ''}` : 'Not reachable yet';
+  const paths = [nx ? `<div><i style="--qc:${a.quest.get(nx.id)?.color || '#6366f1'}">→</i>${esc(sceneName(nx))}${q && a.tIdx.has(nx.id) ? ' <span style="opacity:.6">· rejoins the trunk</span>' : ''}</div>` : '<div><i style="--qc:#64748b">■</i>End of the talk</div>',
+    ...s.detours.map((d, i) => S(d.to) ? `<div><i style="--qc:${a.quest.get(d.to)?.color || '#818cf8'}">${i + 1}</i>${esc(d.label || sceneName(S(d.to)))}${d.anchor ? ' <span style="opacity:.6">· from a box</span>' : ''}</div>` : '')].join('');
+  const sl = makeSlide(s, { at: s.id, present: true }); sl.style.transform = `scale(${384 / W})`;
+  return `<div class="pv">${sl.outerHTML}</div><div class="pb" style="${q ? `--qc:${q.color}` : ''}"><div class="pt"><span class="num">${slideNum(s)}</span>${s.key ? '<span style="color:var(--gold)">★</span>' : ''}${esc(sceneName(s))}</div>
+    <div class="pk">${kind}${o.travel ? (o.touch ? '' : ' · click to fly here') : ''}</div><div class="pp">${paths}</div>${s.c.notes && !o.travel ? `<div class="pn">${esc(s.c.notes)}</div>` : ''}${o.touch ? `<button class="btn sm primary pgo2" data-peekgo="${s.id}">Fly here</button>` : ''}</div>`;
+}
+function showPeek(s, r, o = {}) {
+  const el = $('#peek'); if (!s) return;
+  el.innerHTML = peekHTML(s, o); el.className = 'on' + (o.dark ? ' dark' : '') + (o.touch ? ' touch' : '');
+  const w = 384, h = el.offsetHeight;
+  let x = r.right + 14; if (x + w > innerWidth - 8) x = r.left - w - 14; if (x < 8) x = clamp(r.left + r.width / 2 - w / 2, 8, innerWidth - w - 8);
+  let y = clamp(r.top + r.height / 2 - h / 2, 8, innerHeight - h - 8);
+  if (x === clamp(r.left + r.width / 2 - w / 2, 8, innerWidth - w - 8)) y = r.bottom + h + 14 < innerHeight ? r.bottom + 14 : Math.max(8, r.top - h - 14);
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+}
+function hidePeek() { clearTimeout(peekT); peekId = null; const el = $('#peek'); el.className = ''; }
+function peekAt(e, o) {
+  const c = e?.target.closest?.('[data-card],[data-pjump]'), id = c?.dataset.card || c?.dataset.pjump;
+  if (!id) { if (peekId) hidePeek(); return; }
+  if (id === peekId) return;
+  clearTimeout(peekT); peekId = id;
+  const show = () => { if (peekId === id && c.isConnected) showPeek(S(id), c.getBoundingClientRect(), o); };
+  if ($('#peek').classList.contains('on')) show(); else peekT = setTimeout(show, 280);
+}
+
+/* ------------------------------------------------------------------ pens, fingers, right-click
+   A palm resting on the screen while the pen is in use is ignored. A long press with a finger or
+   pen does what a right-click does; a pen's barrel button is a right-click already. */
+let penAt = 0, lpAt = 0;
+document.addEventListener('pointermove', e => { if (e.pointerType === 'pen') penAt = Date.now(); }, true);
+document.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'pen') penAt = Date.now();
+  else if (e.pointerType === 'touch' && Date.now() - penAt < 800) { e.stopImmediatePropagation(); e.preventDefault(); }
+}, true);
+function longPress(el, fire) {
+  let t = null, p0 = null;
+  el.addEventListener('pointerdown', e => {
+    clearTimeout(t); t = null; if (e.pointerType === 'mouse' || e.button !== 0) return;
+    p0 = { x: e.clientX, y: e.clientY }; const ev = { target: e.target, clientX: e.clientX, clientY: e.clientY, pointerType: e.pointerType };
+    t = setTimeout(() => { t = null; lpAt = Date.now(); fire(ev); }, 550);
+  });
+  el.addEventListener('pointermove', e => { if (t && Math.hypot(e.clientX - p0.x, e.clientY - p0.y) > 9) { clearTimeout(t); t = null; } });
+  ['pointerup', 'pointercancel'].forEach(k => el.addEventListener(k, () => { clearTimeout(t); t = null; }));
+}
+const rightClick = (el, fire) => { el.addEventListener('contextmenu', e => { e.preventDefault(); if (Date.now() - lpAt < 900) return; fire(e); }); longPress(el, fire); };
+const pt = e => ({ x: e.clientX, y: e.clientY });
+rightClick(mapEl, e => {
+  if (VIEWER) return;
+  if (mDrag?.type === 'card' && mDrag.moved) changed(true); mDrag = null; hidePeek();
+  const c = e.target.closest?.('[data-card]'), s = c && S(c.dataset.card);
+  if (s) { st.sel = s.id; render(); }
+  const sel = S(st.sel);
+  openMenu(pt(e), s ? [{ h: sceneName(s) }, { label: '▶ Present from here', fn: () => present(s.id) }, { label: 'Edit scene', d: 'double-click', fn: () => { st.view = 'scene'; render(); } }, { sep: true },
+    { label: 'Copy', d: 'Ctrl+C', fn: () => copyNow() }, { label: 'Cut', d: 'Ctrl+X', fn: () => copyNow(true) }, { label: 'Paste after this', d: 'Ctrl+V', fn: pasteFromMenu }, { label: 'Duplicate', d: 'Ctrl+D', fn: () => dupScene(s) }, { sep: true },
+    { label: 'Scene after', fn: () => addAfter(s.id) }, { label: 'Side quest from here', fn: () => addQuest(s.id) }, { label: (s.key ? 'Unmark' : 'Mark') + ' as key point', d: 'K', fn: () => mutate(() => { s.key = !s.key; }) }, { sep: true }, { label: 'Delete', d: 'Del', fn: () => deleteScene(s.id) }]
+    : [{ label: sel ? `Paste after “${sceneName(sel)}”` : 'Paste', d: 'Ctrl+V', fn: pasteFromMenu }, { label: 'Tidy map', fn: () => command('layout') }, { label: 'Fit to screen', d: '0', fn: fitMap }]);
+});
+rightClick($('#scene'), e => {
+  if (VIEWER || !e.target.closest?.('#edbox')) return;
+  if (edDrag?.moved) changed(); edDrag = null;
+  const s = S(st.sel), bEl = e.target.closest('.dbox'), lk = e.target.closest('[data-link]'), p = edPoint(e);
+  if (bEl) { st.edSel = 'b:' + bEl.dataset.bid; renderEditor(); renderInspector(); }
+  else if (lk) { st.edSel = 'l:' + lk.dataset.link; renderEditor(); renderInspector(); }
+  const box = bEl && s.c.diagram.boxes.find(b => b.id === bEl.dataset.bid);
+  const del = deleteEdSel;
+  openMenu(pt(e), box ? [{ h: box.label || 'Box' }, { label: 'Copy', d: 'Ctrl+C', fn: () => copyNow() }, { label: 'Cut', d: 'Ctrl+X', fn: () => copyNow(true) }, { label: 'Paste', d: 'Ctrl+V', fn: pasteFromMenu }, { label: 'Duplicate', d: 'Ctrl+D', fn: dupBox },
+      { label: 'Rename', d: 'double-tap', fn: () => { const lab = $(`#edbox [data-bid="${box.id}"] .dl1`); if (lab) startTextEdit(lab, box.id); } }, { sep: true }, { label: 'Side quest from this box', fn: () => { addQuest(s.id, box); st.view = 'scene'; render(); } }, { sep: true }, { label: 'Delete', d: 'Del', fn: del }]
+    : lk ? [{ h: 'Connection' }, { label: 'Reverse', fn: () => { const l = s.c.diagram.links.find(x => x.id === lk.dataset.link); mutate(() => { [l.from, l.to] = [l.to, l.from]; }); } }, { label: 'Delete', d: 'Del', fn: del }]
+    : [{ label: 'Paste', d: 'Ctrl+V', fn: pasteFromMenu }, { label: 'New box here', fn: () => { addBox(); const b = s.c.diagram.boxes[s.c.diagram.boxes.length - 1]; b.x = Math.round((p.x - b.w / 2) / 10) * 10; b.y = Math.round((p.y - b.h / 2) / 10) * 10; changed(); } }, { label: 'Copy this scene', fn: () => { st.edSel = null; copyNow(); } }, { sep: true }, { label: '▶ Present from here', fn: () => present(s.id) }]);
+});
+
+/* ------------------------------------------------------------------ copy and paste
+   A copy is JSON text on the system clipboard, so it reaches other tabs, other files and Linkboard.
+   It is also kept here for the menus, which cannot read the clipboard over plain http.
+   A copied box keeps its id when pasted into another scene, so the two scenes morph. */
+let clipMem = null;
+const clone = x => JSON.parse(JSON.stringify(x));
+const typingNow = () => { const a = document.activeElement; return !!a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable); };
+const textSelected = () => { const g = getSelection(); return !!g && !g.isCollapsed && String(g).trim() !== ''; };
+function copyPayload() {
+  const s = S(st.sel); if (!s) return null;
+  if (st.view === 'scene' && st.edSel?.startsWith('b:')) {
+    const b = s.c.diagram.boxes.find(x => 'b:' + x.id === st.edSel); if (!b) return null;
+    const inside = b.shape === 'group' ? s.c.diagram.boxes.filter(x => x !== b && x.x >= b.x && x.y >= b.y && x.x + x.w <= b.x + b.w && x.y + x.h <= b.y + b.h) : [];
+    const ids = new Set([b, ...inside].map(x => x.id));
+    return { sidequest: 1, kind: 'boxes', boxes: clone([b, ...inside]), links: clone(s.c.diagram.links.filter(l => ids.has(l.from) && ids.has(l.to))) };
+  }
+  return { sidequest: 1, kind: 'scenes', scenes: [clone(s)] };
+}
+/* From a menu there is no copy event, so one is raised: over plain http that is the only way
+   to reach the system clipboard, and it keeps Ctrl+V and the menu in step. */
+let forcedCopy = null;
+function toSystemClipboard(text) {
+  if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).catch(() => {}); return; }
+  forcedCopy = text; try { document.execCommand('copy'); } catch (_) {} forcedCopy = null;
+}
+function copyNow(cut, viaEvent) {
+  const c = copyPayload(); if (!c) return null;
+  const text = JSON.stringify(c); clipMem = text; ls.set('sidequest.clip', text);
+  if (!viaEvent) toSystemClipboard(text);
+  const what = c.kind === 'boxes' ? (c.boxes.length > 1 ? `${c.boxes.length} boxes` : 'box') : 'scene';
+  if (cut && !VIEWER) { if (c.kind === 'boxes') deleteEdSel(); else deleteScene(st.sel); toast('Cut ' + what); }
+  else toast('Copied ' + what + (c.kind === 'boxes' ? ': paste into another scene and it morphs between them' : ''));
+  return text;
+}
+async function readClip() {
+  if (navigator.clipboard?.readText && window.isSecureContext) { try { const t = await navigator.clipboard.readText(); if (t) return t; } catch (_) {} }
+  return clipMem || ls.get('sidequest.clip') || ls.get('linkboard.clip') || '';
+}
+const pasteFromMenu = () => readClip().then(t => { if (!pasteText(t)) toast('Nothing to paste: copy a scene or a box first'); });
+function pasteText(text) {
+  if (VIEWER || !text) return false;
+  let c = null; try { c = JSON.parse(text); } catch (_) {}
+  const s = S(st.sel) || A.T[A.T.length - 1]; if (!s) return false;
+  const inEd = st.view === 'scene';
+  if (c?.sidequest && c.kind === 'scenes' && c.scenes?.length) { pasteScenes(c.scenes, s); return true; }
+  if (c?.sidequest && c.kind === 'boxes' && c.boxes?.length) { inEd ? pasteBoxes(c, s) : pasteAsScene(c, s, c.boxes[0].label); return true; }
+  if (c?.linkboard && c.nodes?.length) { const dg = lbToDiagram(c, inEd ? s.template : 'diagram'); inEd ? pasteBoxes(dg, s, true) : pasteAsScene(dg, s, 'From Linkboard'); return true; }
+  if (c && typeof c === 'object') return false;
+  const L = String(text).split(/\r?\n/).map(x => x.trim()).filter(Boolean); if (!L.length) return false;
+  if (inEd) { const n = Math.min(L.length, 12), cols = Math.min(4, n); pasteBoxes({ boxes: L.slice(0, n).map((t, i) => ({ id: uid('b'), label: t.slice(0, 60), shape: 'rounded', color: Object.keys(PAL)[(i + 8) % 12], x: 800 - cols * 150 + (i % cols) * 300 + 30, y: 300 + Math.floor(i / cols) * 170, w: 240, h: 110 })), links: [] }, s, true); }
+  else pasteScenes([blankScene('bullets', { title: L[0].slice(0, 90), body: L.slice(1).join('\n') })], s);
+  return true;
+}
+function pasteScenes(list, after) {
+  mutate(() => { let at = after; for (const x of list) { const n = normalize({ scenes: [clone(x)] }).scenes[0]; n.id = uid('s'); n.detours = []; n.key = false; insertAfter(at, n); at = n; } });
+  toast(list.length > 1 ? `Pasted ${list.length} scenes` : 'Pasted the scene after “' + sceneName(after) + '”');
+}
+function pasteAsScene(dg, after, title) {
+  mutate(() => { const n = blankScene('diagram', { title: title || 'Pasted', diagram: { boxes: clone(dg.boxes), links: clone(dg.links || []) } }); insertAfter(after, n); });
+  toast('Pasted as a new diagram scene');
+}
+function pasteBoxes(c, s, placed) {
+  const dg = s.c.diagram, have = new Set(dg.boxes.map(b => b.id)), idm = new Map(); let first = null;
+  mutate(() => {
+    if (!['diagram', 'diagram-notes'].includes(s.template)) s.template = 'diagram';
+    const clash = c.boxes.some(b => have.has(b.id)), off = clash && !placed ? 40 : 0;
+    for (const b0 of c.boxes) { const b = clone(b0); b.id = have.has(b.id) ? uid('b') : b.id; idm.set(b0.id, b.id); b.x = clamp(b.x + off, 0, W - b.w); b.y = clamp(b.y + off, 0, H - b.h); dg.boxes.push(b); first = first || b; }
+    for (const l of c.links || []) if (idm.has(l.from) && idm.has(l.to)) dg.links.push({ ...clone(l), id: uid('l'), from: idm.get(l.from), to: idm.get(l.to) });
+    st.edSel = first ? 'b:' + first.id : null;
+  });
+  const prev = sceneBefore(s), morph = prev && c.boxes.some(b => idm.get(b.id) === b.id && prev.c.diagram.boxes.some(x => x.id === b.id));
+  toast(`Pasted ${c.boxes.length} box${c.boxes.length > 1 ? 'es' : ''}${morph ? ' · it morphs from the scene before' : ''}`);
+}
+function dupBox() { const c = copyPayload(); if (c?.kind === 'boxes') pasteBoxes(c, S(st.sel)); }
+document.addEventListener('copy', e => {
+  if (forcedCopy) { e.clipboardData.setData('text/plain', forcedCopy); e.preventDefault(); return; }
+  if (PR.on || typingNow() || textSelected() || !S(st.sel)) return;
+  const t = copyNow(false, true); if (!t) return; e.clipboardData.setData('text/plain', t); e.preventDefault();
+});
+document.addEventListener('cut', e => {
+  if (PR.on || VIEWER || typingNow() || textSelected() || !S(st.sel)) return;
+  const t = copyNow(true, true); if (!t) return; e.clipboardData.setData('text/plain', t); e.preventDefault();
+});
+document.addEventListener('paste', e => {
+  if (PR.on || VIEWER || typingNow()) return;
+  if (pasteText(e.clipboardData?.getData('text/plain') || clipMem || '')) e.preventDefault();
+});
+
+/* ------------------------------------------------------------------ commands, menus */
+let menuFns = [];
+function openMenu(anchor, items) {
+  const m = $('#menu'); menuFns = [];
+  m.innerHTML = items.map(it => it.sep ? '<div class="sep"></div>' : it.h ? `<div class="mh">${esc(it.h)}</div>` : (menuFns.push(it.fn), `<button class="mi" data-mi="${menuFns.length - 1}">${esc(it.label)}${it.d ? `<span class="d">${esc(it.d)}</span>` : ''}</button>`)).join('');
+  m.style.display = 'block'; const r = anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : { left: anchor.x, bottom: anchor.y };
+  m.style.left = Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + 'px'; m.style.top = Math.max(8, Math.min(r.bottom + 6, innerHeight - m.offsetHeight - 8)) + 'px';
+}
+document.addEventListener('click', e => {
+  if (Date.now() - lpAt < 800 && !e.target.closest('#menu')) return;   // the click that ends a long press
+  const mi = e.target.closest('#menu [data-mi]'); if (mi) { $('#menu').style.display = 'none'; menuFns[+mi.dataset.mi]?.(); return; }
+  if (!e.target.closest('#menu')) $('#menu').style.display = 'none';
+  const vb = e.target.closest('[data-view]'); if (vb) { st.view = vb.dataset.view; if (st.view === 'scene' && !st.sel) st.sel = A.T[0]?.id; render(); if (st.view === 'map') requestAnimationFrame(fitMap); return; }
+  const go = e.target.closest('[data-go]'); if (go) { st.sel = go.dataset.go; st.edSel = null; render(); return; }
+  const c = e.target.closest('[data-cmd]'); if (c) command(c.dataset.cmd, c, e);
+});
+function command(cmd, el, ev) {
+  const s = S(st.sel);
+  switch (cmd) {
+    case 'undo': undo(); break;
+    case 'add-after': if (s) addAfter(s.id); else toast('Select a scene first'); break;
+    case 'add-quest': if (s) addQuest(s.id); else toast('Select a scene first'); break;
+    case 'toggle-key': if (s) mutate(() => { s.key = !s.key; }); break;
+    case 'edit-scene': if (s) { st.view = 'scene'; render(); } break;
+    case 'present-here': if (s) present(s.id); break;
+    case 'present-start': present(ev?.shiftKey && s ? s.id : deck.start); break;
+    case 'layout': mutate(autoLayout); fitMap(); break;
+    case 'mz-in': zoomStep(1.25); break;
+    case 'mz-out': zoomStep(1 / 1.25); break;
+    case 'mz-fit': zoomFit(); break;
+    case 'ed-box': addBox(); break;
+    case 'ed-group': addBox('group'); break;
+    case 'ed-bar': addBox('bar'); break;
+    case 'ed-copy-prev': { const p = sceneBefore(s); if (!p) { toast('This is the first scene on its path'); break; } mutate(() => { s.c.diagram = JSON.parse(JSON.stringify(p.c.diagram)); if (!['diagram', 'diagram-notes'].includes(s.template)) s.template = 'diagram'; }); toast('Diagram continued from “' + sceneName(p) + '”: move boxes and they will morph'); break; }
+    case 'ed-import': importMenu(el); break;
+    case 'ed-preview': previewInto(s); break;
+    case 'ed-prev': { const p = sceneBefore(s); if (p) { st.sel = p.id; st.edSel = null; render(); } break; }
+    case 'ed-next': if (s?.next) { st.sel = s.next; st.edSel = null; render(); } break;
+    case 'theme-menu': openMenu(el, [{ h: 'Slide theme' }, ...THEMES.map(([k, l]) => ({ label: (deck.theme === k ? '✓ ' : '') + l, fn: () => mutate(() => { deck.theme = k; }) }))]); break;
+    case 'app-theme': { const r = document.documentElement, cur = r.dataset.theme || 'auto', nx = cur === 'auto' ? 'dark' : cur === 'dark' ? 'light' : 'auto'; if (nx === 'auto') delete r.dataset.theme; else r.dataset.theme = nx; toast('App: ' + nx); break; }
+    case 'new-menu': openMenu(el, [{ h: 'Start a presentation' }, { label: 'Design review', d: 'sample with side quests', fn: () => loadDeck(sampleDeck()) }, { label: 'Product pitch', d: 'outline', fn: () => loadDeck(pitchDeck()) }, { label: 'Project update', d: 'outline', fn: () => loadDeck(updateDeck()) }, { label: 'Blank', fn: () => loadDeck(blankDeck()) }]); break;
+    case 'export-menu': openMenu(el, [{ h: 'Share' }, { label: 'Presentation file (HTML)', d: 'present anywhere, map included', fn: () => exportHTML('view') }, { label: 'Editable file (HTML)', d: 'opens in the editor', fn: () => exportHTML('edit') }, { sep: true }, { label: 'Deck data (JSON)', fn: () => download(fileBase() + '.json', JSON.stringify(deck, null, 2), 'application/json') }]); break;
+  }
+}
+$('#deck-title').addEventListener('input', e => { deck.title = e.target.value; changed(true); });
+function importMenu(el) {
+  let idx = []; try { idx = JSON.parse(ls.get('linkboard.index') || '[]'); } catch (_) {}
+  if (!idx.length) { toast('No Linkboard diagrams saved in this browser yet'); return; }
+  openMenu(el, [{ h: 'Bring in a Linkboard diagram' }, ...idx.slice(0, 12).map(d => ({ label: d.title || 'Untitled', fn: () => importLinkboard(d.id) }))]);
+}
+/* A Linkboard diagram scaled into the slide: boxes keep their ids (so later scenes can morph
+   them), containers become group frames, and tags become labelled connections. */
+/* A Linkboard diagram scaled into the slide: boxes keep their ids (so later scenes can morph
+   them), containers become group frames, tags become labelled connections whose signals are the
+   detail shown when the audience explores the diagram. */
+function lbToDiagram(d, tpl) {
+  const ns = (d.nodes || []).filter(n => Number.isFinite(n.x)), kids = new Set(ns.map(n => n.parent).filter(Boolean)), ids = new Set(ns.map(n => n.id));
+  if (!ns.length) return { boxes: [], links: [] };
+  const x0 = Math.min(...ns.map(n => n.x)), y0 = Math.min(...ns.map(n => n.y)), x1 = Math.max(...ns.map(n => n.x + n.w)), y1 = Math.max(...ns.map(n => n.y + n.h));
+  const R = tpl === 'diagram-notes' ? { x: 90, y: 240, w: 950, h: 600 } : { x: 90, y: 240, w: 1420, h: 600 };
+  const k = Math.min(R.w / Math.max(1, x1 - x0), R.h / Math.max(1, y1 - y0), 2.2);
+  const ox = R.x + (R.w - (x1 - x0) * k) / 2, oy = R.y + (R.h - (y1 - y0) * k) / 2;
+  const tags = new Map((d.tags || []).map(t => [t.id, t]));
+  const info = n => [n.notes, ...(n.props || []).filter(p => p && p[0]).map(p => `${p[0]}: ${p[1] || ''}`), ...(n.ports || []).map(p => `${p.name}${p.volts ? ' · ' + p.volts + ' V' : ''}`).slice(0, 8).map((x, i) => (i ? '' : 'Ports: ') + x)].filter(Boolean).join('\n');
+  return { boxes: ns.map(n => ({ id: n.id, label: n.name, sub: '', info: info(n), color: n.color || 'slate', shape: kids.has(n.id) ? 'group' : n.shape === 'pill' ? 'pill' : n.shape === 'ellipse' || n.shape === 'gear' ? 'circle' : n.shape === 'note' ? 'sticky' : 'rounded',
+      x: Math.round(ox + (n.x - x0) * k), y: Math.round(oy + (n.y - y0) * k), w: Math.round(n.w * k), h: Math.round(n.h * k) })),
+    links: (d.edges || []).flatMap(e => { const ends = [e.from, e.to, ...(e.taps || []).map(t => t.node)].filter(x => x && ids.has(x)), t = tags.get(e.tag);
+      return ends.slice(1).map(to => ({ id: uid('l'), from: ends[0], to, label: t?.name || e.label || '', detail: (t?.signals || []).map(x => x.detail ? `${x.name} — ${x.detail}` : x.name).join('\n') || e.note || '', color: t?.color || 'slate', style: e.style === 'dashed' ? 'dashed' : '', arrow: e.arrow !== 'none' })); }) };
+}
+function importLinkboard(id) {
+  let d; try { d = JSON.parse(ls.get('linkboard.doc.' + id)); } catch (_) {}
+  if (!d) { toast('Could not read that diagram'); return; }
+  const s = S(st.sel);
+  mutate(() => {
+    if (!['diagram', 'diagram-notes'].includes(s.template)) s.template = 'diagram';
+    s.c.diagram = lbToDiagram(d, s.template);
+    if (!s.c.title) s.c.title = d.title;
+  });
+  toast('Imported “' + d.title + '” from Linkboard');
+}
+async function previewInto(s) {
+  const p = sceneBefore(s); if (!p) { toast('Nothing comes before this scene'); return; }
+  const q = A.quest.get(s.id), how = q && q.step === 0 ? 'detour' : 'next', det = how === 'detour' ? q.detour : null;
+  const box = $('#edbox'), cur = makeSlide(p, { num: slideNum(p), at: p.id, present: true }), nxt = makeSlide(s, { num: slideNum(s), at: s.id, present: true });
+  box.innerHTML = ''; box.appendChild(cur);
+  await new Promise(r => setTimeout(r, 350));
+  await runTransition(box, cur, nxt, pickTransition(p, s, how, det), p, s);
+  setTimeout(renderEditor, 700);
+}
+
+/* ------------------------------------------------------------------ presenting */
+const PR = { on: false, id: null, hist: [], t0: 0, busy: false, panel: false, inter: false, hl: null, pin: null, mt: { k: 1, x: 0, y: 0 } };
+const presentEl = $('#present'), player = $('#player');
+let pbox = null;
+function present(startId) {
+  reA(); PR.on = true; PR.id = startId; PR.hist = []; PR.t0 = Date.now(); PR.panel = PR.panel && !AUDIENCE;
+  PR.inter = deck.interactive === 'on'; PR.hl = PR.pin = null; hidePeek(); $('#menu').style.display = 'none';
+  presentEl.classList.add('on'); presentEl.classList.toggle('panel', PR.panel); presentEl.classList.toggle('inter', PR.inter);
+  layoutPlayer(); showNow();
+  bc?.postMessage({ t: 'state', id: PR.id, deck });
+  if (!AUDIENCE && document.documentElement.requestFullscreen && !VIEWER) document.documentElement.requestFullscreen().catch(() => {});
+}
+function exitPresent() {
+  if (AUDIENCE) return;
+  PR.on = false; closeTravel(); presentEl.classList.remove('on', 'panel', 'black'); closeOverlays();
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  st.sel = PR.id; render();
+}
+function layoutPlayer() {
+  const r = $('#pstage').getBoundingClientRect();
+  player.innerHTML = '<div class="stagebox" id="pbox"></div>'; pbox = $('#pbox');
+  fitStage(player, pbox, r.width, r.height);
+}
+function showNow() {
+  pbox.innerHTML = ''; const s = S(PR.id); pbox.appendChild(makeSlide(s, { num: slideNum(s), at: s.id, present: true })); hud(); applyHL();
+  if (TV.on) { mountTravel(); TV.busy = false; TV.cam = clampTv(TV.cam); applyTv(false); tvTarget(TV.target || PR.id, false); }
+}
+/* From search or the presenter's minimap: dive if the map is out, otherwise fly. */
+const travelTo = id => TV.on ? (TV.busy ? null : diveTo(id)) : jump(id);
+async function go(toId, how, detour) {
+  if (PR.busy || !toId) return;
+  const from = S(PR.id), to = S(toId); if (!to) return;
+  const last = how === 'back' ? PR.hist[PR.hist.length - 1]?.tr : null;
+  const tr = pickTransition(from, to, how, detour, last);
+  if (TV.on) closeTravel();
+  PR.busy = true; closeOverlays(); PR.hl = PR.pin = null; applyHL();
+  if (!AUDIENCE) bc?.postMessage({ t: 'go', to: toId, tr, from: from.id });
+  const cur = pbox.querySelector(':scope > .slide'), nxt = makeSlide(to, { num: slideNum(to), at: to.id, present: true });
+  if (how === 'back') PR.hist.pop(); else PR.hist.push({ id: from.id, tr });
+  PR.id = toId; hud();
+  try { await runTransition(pbox, cur, nxt, tr, from, to); } finally { PR.busy = false; }
+}
+const goNext = () => { const s = S(PR.id); if (s.next) go(s.next, 'next'); else toast('End of the presentation'); };
+const goDetour = i => { const d = S(PR.id).detours[i]; if (d && S(d.to)) go(d.to, 'detour', d); };
+const goBack = () => { const h = PR.hist[PR.hist.length - 1]; if (h) go(h.id, 'back'); };
+const jump = id => { if (id !== PR.id) go(id, 'jump'); };
+function hud() {
+  reA();
+  const s = S(PR.id), q = A.quest.get(s.id), T = A.T;
+  const ti = A.tIdx.has(s.id) ? A.tIdx.get(s.id) : q ? A.tIdx.get(q.from.id) + .5 : 0;
+  const nq = s.detours.filter(d => S(d.to)).length;
+  $('#phud').innerHTML = `<div class="hud prog"><i style="width:${(ti + 1) / T.length * 100}%"></i></div>
+    <div class="hud questbar${q ? ' on' : ''}" style="--qc:${q?.color || '#818cf8'}"><span class="qd"></span>${q ? `Side quest · ${esc(q.name)} <small>${q.step + 1}/${q.steps.length} · back to ${esc(sceneName(q.rejoin))}</small>` : ''}</div>
+    <div class="hud ibadge">Exploring the diagram · I to stop</div>
+    <div class="hud phint">Space or click: continue${nq ? ` · right-click: side quest${nq > 1 ? 's (1–' + nq + ')' : ''}` : ''} · ← back${deck.interactive !== 'off' && ['diagram', 'diagram-notes'].includes(s.template) ? ' · I explore' : ''} · G or pinch: map · P presenter · Esc</div>`;
+  if (PR.panel) renderPanel();
+}
+function thumb(s, w = 112) { const el = makeSlide(s, { at: s.id }); el.style.transform = `scale(${w / W})`; return el.outerHTML; }
+function renderPanel() {
+  const s = S(PR.id), q = A.quest.get(s.id), next = S(s.next), mins = Math.floor((Date.now() - PR.t0) / 60000), secs = Math.floor((Date.now() - PR.t0) / 1000) % 60;
+  $('#ppanel').innerHTML = `<div class="ps"><h5>Elapsed <span>${slideNum(s)} · ${esc(sceneName(s))}</span></h5><div class="timer" id="ptimer">${mins}:${String(secs).padStart(2, '0')}</div></div>
+    <div class="ps"><h5>Paths from here</h5>
+      ${next ? `<button class="pgo" data-pgo="next" style="--qc:${A.quest.get(next.id)?.color || '#818cf8'}"><div class="pth">${thumb(next)}</div><div><span class="pk">→</span><b>${esc(sceneName(next))}</b><small>${q && A.tIdx.has(next.id) ? 'Rejoin the trunk' : 'Continue'}</small></div></button>` : '<p style="color:#8d96a7;margin:0">End of the talk.</p>'}
+      ${s.detours.map((d, i) => { const t = S(d.to), qi = A.quest.get(d.to); return t ? `<button class="pgo" data-pgo="${i}" style="--qc:${qi?.color || '#818cf8'}"><div class="pth">${thumb(t)}</div><div><span class="pk">${i + 1}</span><b>${esc(d.label || sceneName(t))}</b><small>${qi ? `${qi.steps.length} scene${qi.steps.length === 1 ? '' : 's'} · back at ${esc(sceneName(qi.rejoin))}` : 'Detour'}</small></div></button>` : ''; }).join('')}</div>
+    <div class="ps"><h5>Notes</h5><div class="notes">${esc(s.c.notes || '—')}</div></div>
+    <div class="ps"><h5>Map <span>click to fly</span></h5><div class="minimap" id="minimap"></div></div>
+    <div class="ps"><div class="pbtns"><button data-pcmd="map">Pull back to map (G)</button><button data-pcmd="search">Search (/)</button><button data-pcmd="black">Black (B)</button><button data-pcmd="audience">Audience window</button><button data-pcmd="exit">Exit (Esc)</button></div></div>`;
+  const mm = $('#minimap'), r = mm.getBoundingClientRect(), xs = deck.scenes.map(x => x.x), ys = deck.scenes.map(x => x.y);
+  const x0 = Math.min(...xs), y0 = Math.min(...ys), k = Math.min((r.width - 16) / (Math.max(...xs) + CW - x0), (r.height - 16) / (Math.max(...ys) + CH - y0));
+  const walked = new Set(PR.hist.map(h => h.id));
+  mm.innerHTML = `<svg width="${r.width}" height="${r.height}">${deck.scenes.flatMap(a => [a.next, ...a.detours.map(d => d.to)].filter(Boolean).map(b => S(b)).filter(Boolean).map(b => `<line x1="${8 + (a.x - x0 + CW / 2) * k}" y1="${8 + (a.y - y0 + CH / 2) * k}" x2="${8 + (b.x - x0 + CW / 2) * k}" y2="${8 + (b.y - y0 + CH / 2) * k}" stroke="${A.quest.get(b.id)?.color || '#6366f1'}" stroke-width="2" opacity=".6"/>`)).join('')}
+    ${deck.scenes.map(a => `<rect data-pjump="${a.id}" x="${8 + (a.x - x0) * k}" y="${8 + (a.y - y0) * k}" width="${CW * k}" height="${CH * k}" rx="3" fill="${a.id === PR.id ? '#fbbf24' : walked.has(a.id) ? '#10b981' : A.quest.get(a.id)?.color || '#6366f1'}" opacity="${a.id === PR.id || walked.has(a.id) ? 1 : .55}" style="cursor:pointer"><title>${esc(sceneName(a))}</title></rect>`).join('')}</svg>`;
+}
+setInterval(() => { if (PR.on && PR.panel) { const t = $('#ptimer'); if (t) { const s = Math.floor((Date.now() - PR.t0) / 1000); t.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; } } }, 1000);
+/* ------------------------------------------------------------------ fast travel: pull back to the map
+   G (or M, a pinch on the slide, or a trackpad pinch) pulls the camera out of the slide: it shrinks
+   into its card on the live map. Point at a scene, tap it, or step with the arrow keys; Enter or a
+   click dives into it. Esc dives back into the scene you left. The audience window follows. */
+const TV = { on: false, el: null, world: null, cam: null, target: null, busy: false, pan: null, panned: 0 };
+const camT = c => `translate(${c.x}px,${c.y}px) scale(${c.k})`;
+const focusCam = s => { const k = W / CW; return { k, x: -s.x * k, y: -s.y * k }; };
+const tvMinK = () => fitK(mapBounds(), W, H) * .9;
+const clampTv = c => clampCam(c, W, H, mapBounds(), tvMinK(), 2.4);
+function overviewCam(s) {
+  const xs = deck.scenes.map(x => x.x), ys = deck.scenes.map(x => x.y);
+  const x0 = Math.min(...xs) - 70, y0 = Math.min(...ys) - 110, x1 = Math.max(...xs) + CW + 70, y1 = Math.max(...ys) + CH + 120;
+  /* Fit between the title at the top and the preview strip at the bottom. */
+  const top = 96, ah = H - top - 240;
+  let k = Math.min(1, (W - 60) / (x1 - x0), ah / (y1 - y0));
+  if (k >= .34) return clampTv({ k, x: (W - (x1 - x0) * k) / 2 - x0 * k, y: top + (ah - (y1 - y0) * k) / 2 - y0 * k });
+  k = .34; return clampTv({ k, x: W / 2 - (s.x + CW / 2) * k, y: top + ah / 2 - (s.y + CH / 2) * k });
+}
+function mountTravel() {
+  TV.el?.remove();
+  const path = [...PR.hist.map(h => h.id), PR.id], walked = new Set(path), L = bgLook(), el = document.createElement('div');
+  el.className = 'travel' + (L.dark || L.style === 'off' ? ' bgdark' : '') + (AUDIENCE ? ' follow' : ''); el.style.background = L.style === 'off' ? '#05070c' : L.outer;
+  el.innerHTML = `<div class="tvworld">${backdropHTML()}${mapEdgesSVG({ path, present: true })}<svg class="medges tvline" width="1" height="1"><path pathLength="100"/></svg>${deck.scenes.map(s => cardHTML(s, { walked, here: PR.id, present: true })).join('')}</div>
+    <div class="tvhead"><b>${esc(deck.title)}</b><span>Point or use the arrow keys · Enter or click to fly there · Esc to go back in · / to search</span></div><div class="tvinfo"></div>`;
+  pbox.appendChild(el); TV.el = el; TV.world = el.querySelector('.tvworld');
+}
+function applyTv(send = true) {
+  if (!TV.world) return;
+  TV.world.style.transform = camT(TV.cam); TV.world.style.setProperty('--ik', 1 / TV.cam.k);
+  const p = TV.el.querySelector('.tvline path'); if (p) p.style.strokeWidth = 5 / TV.cam.k;
+  if (send) tvSend();
+}
+function tvTarget(id, send = true) {
+  const s = S(id), h = S(PR.id); if (!s || !TV.el) return;
+  TV.target = id;
+  TV.el.querySelectorAll('.mcard.tgt').forEach(e => e.classList.remove('tgt'));
+  TV.el.querySelector(`[data-card="${id}"]`)?.classList.add('tgt');
+  const p = TV.el.querySelector('.tvline path');
+  if (id === PR.id) p.setAttribute('d', '');
+  else {
+    const a = { x: h.x + CW / 2, y: h.y + CH / 2 }, b = { x: s.x + CW / 2, y: s.y + CH / 2 }, dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1, bend = Math.min(len * .28, 280);
+    let nx = dy / len, ny = -dx / len; if (ny > 0) { nx = -nx; ny = -ny; }
+    p.setAttribute('d', `M${a.x},${a.y} Q${(a.x + b.x) / 2 + nx * bend},${(a.y + b.y) / 2 + ny * bend} ${b.x},${b.y}`);
+  }
+  const a = A || reA(), q = a.quest.get(s.id), nx2 = S(s.next), here = id === PR.id;
+  const kind = a.tIdx.has(s.id) ? `Trunk · scene ${a.tIdx.get(s.id) + 1} of ${a.T.length}` : q ? `Side quest · ${esc(q.name)} · step ${q.step + 1} of ${q.steps.length}` : 'Not reachable from the start';
+  const paths = [nx2 ? `<div><i style="--qc:${a.quest.get(nx2.id)?.color || '#6366f1'}">→</i>${esc(sceneName(nx2))}</div>` : '<div><i style="--qc:#475569">■</i>End of the talk</div>',
+    ...s.detours.map((d, i) => S(d.to) ? `<div><i style="--qc:${a.quest.get(d.to)?.color || '#818cf8'}">${i + 1}</i>${esc(d.label || sceneName(S(d.to)))}</div>` : '')].join('');
+  const sl = makeSlide(s, { at: s.id, present: true }); sl.style.transform = `scale(${336 / W})`;
+  const inf = TV.el.querySelector('.tvinfo'); inf.style.setProperty('--qc', q?.color || (a.tIdx.has(s.id) ? '#818cf8' : '#64748b'));
+  inf.innerHTML = `<div class="tvpv">${sl.outerHTML}</div><div class="tvtx"><div class="k">${s.key ? '★ ' : ''}${kind}</div><h3>${esc(sceneName(s))}</h3><div class="pp">${paths}</div>
+    ${TV.touch && !AUDIENCE ? `<button data-tvgo="${s.id}">${here ? 'Back into this scene' : 'Fly here'}</button>` : `<div class="go">${here ? 'You are here · Enter or Esc to go back in' : 'Enter or click to fly here'}</div>`}</div>`;
+  if (send) tvSend();
+}
+let tvQ = false;
+function tvSend() { if (AUDIENCE || !bc || tvQ) return; tvQ = true; requestAnimationFrame(() => { tvQ = false; if (TV.on) bc.postMessage({ t: 'tv', op: 'cam', cam: TV.cam, target: TV.target }); }); }
+async function tvAnim(to, ms) {
+  const a = TV.world.animate([{ transform: camT(TV.cam) }, { transform: camT(to) }], { duration: ms, easing: EASE, fill: 'forwards' });
+  await a.finished; TV.cam = to; applyTv(false); a.cancel();
+}
+async function openTravel(remote) {
+  if (TV.on || PR.busy || !pbox || (AUDIENCE && !remote)) return;
+  closeOverlays(); PR.pin = PR.hl = null; applyHL(); if (!AUDIENCE) bc?.postMessage({ t: 'hl', hl: null, inter: PR.inter });
+  TV.on = true; TV.busy = true; presentEl.classList.add('traveling');
+  mountTravel(); const s = S(PR.id); TV.cam = focusCam(s); TV.el.classList.add('opening'); applyTv(false); tvTarget(PR.id, false);
+  if (!AUDIENCE) bc?.postMessage({ t: 'tv', op: 'open' });
+  try { await tvAnim(overviewCam(s), 950); } finally { TV.busy = false; TV.el?.classList.remove('opening'); }
+  tvSend();
+}
+function closeTravel() { TV.el?.remove(); TV.el = TV.world = null; TV.on = TV.busy = false; TV.pan = null; presentEl.classList.remove('traveling'); }
+/* Dive: the camera falls into the card until it fills the screen, and the card becomes the slide. */
+async function diveTo(id, remote) {
+  if (!TV.on || TV.busy) return; const to = S(id); if (!to) return;
+  if (!AUDIENCE && !remote) bc?.postMessage({ t: 'tv', op: 'dive', id });
+  TV.busy = true; tvTarget(id, false); TV.el.classList.add('diving'); TV.el.classList.remove('follow');
+  try {
+    await tvAnim(focusCam(to), id === PR.id ? 750 : 1000);
+    if (id !== PR.id) {
+      PR.hist.push({ id: PR.id, tr: { kind: 'fly' } }); PR.id = id;
+      const cur = pbox.querySelector(':scope > .slide'), nx = makeSlide(to, { num: slideNum(to), at: to.id, present: true });
+      cur ? cur.replaceWith(nx) : pbox.prepend(nx); hud();
+    }
+    await TV.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 230, fill: 'forwards' }).finished;
+  } finally { closeTravel(); }
+}
+function tvReveal(s) {
+  const k = TV.cam.k, x = TV.cam.x + s.x * k, y = TV.cam.y + s.y * k, m = 70;
+  if (x > m && y > 100 && x + CW * k < W - m && y + CH * k < H - 250) return;
+  TV.busy = true; tvAnim(clampTv({ k, x: W / 2 - (s.x + CW / 2) * k, y: 96 + (H - 336) / 2 - (s.y + CH / 2) * k }), 420).finally(() => { TV.busy = false; tvSend(); });
+}
+/* Arrow keys: the nearest scene that way, favouring ones straight ahead. */
+function tvMove(dx, dy) {
+  const a = S(TV.target) || S(PR.id), ax = a.x + CW / 2, ay = a.y + CH / 2; let best = null, bs = Infinity;
+  for (const s of deck.scenes) {
+    if (s === a) continue; const vx = s.x + CW / 2 - ax, vy = s.y + CH / 2 - ay, along = vx * dx + vy * dy, perp = Math.abs(vx * dy - vy * dx);
+    if (along <= 10 || perp > along * 2.5) continue; const sc = along + perp * 2; if (sc < bs) { bs = sc; best = s; }
+  }
+  if (best) { tvTarget(best.id); tvReveal(best); }
+}
+function tvCycle(dir) {
+  const ks = A.T.filter(s => s.key), list = ks.length ? ks : A.T; if (!list.length) return;
+  const i = list.findIndex(s => s.id === TV.target), n = list[i < 0 ? (dir > 0 ? 0 : list.length - 1) : (i + dir + list.length) % list.length];
+  tvTarget(n.id); tvReveal(n);
+}
+function tvZoom(f, cx = W / 2, cy = H / 2) { const c = TV.cam, k = clamp(c.k * f, tvMinK(), 2.4), g = k / c.k; TV.cam = clampTv({ k, x: cx - (cx - c.x) * g, y: cy - (cy - c.y) * g }); applyTv(); }
+const tvPZ = { get: () => { const s = stageScale(pbox); return { k: TV.cam.k * s, x: TV.cam.x * s, y: TV.cam.y * s }; },
+  set: t => { const s = stageScale(pbox); TV.cam = clampTv({ k: t.k / s, x: t.x / s, y: t.y / s }); applyTv(); },
+  origin: () => { const r = pbox.getBoundingClientRect(); return { x: r.left, y: r.top }; },
+  get min() { return tvMinK() * stageScale(pbox); }, get max() { return 2.4 * stageScale(pbox); },
+  off: () => !TV.on || TV.busy || AUDIENCE, cancel: () => { TV.pan = null; } };
+panZoom($('#pstage'), tvPZ);
+$('#pstage').addEventListener('pointerdown', e => { if (!TV.on || TV.busy || AUDIENCE || e.button !== 0) return; TV.touch = e.pointerType === 'touch'; TV.pan = { sx: e.clientX, sy: e.clientY, c: { ...TV.cam }, moved: false, pt: e.pointerType }; });
+addEventListener('pointermove', e => {
+  if (!TV.on || AUDIENCE) return;
+  if (TV.pan) {
+    const dx = e.clientX - TV.pan.sx, dy = e.clientY - TV.pan.sy;
+    if (TV.pan.moved || Math.hypot(dx, dy) > (TV.pan.pt === 'mouse' ? 4 : 9)) { const s = stageScale(pbox); TV.pan.moved = true; TV.cam = clampTv({ ...TV.pan.c, x: TV.pan.c.x + dx / s, y: TV.pan.c.y + dy / s }); applyTv(); }
+    return;
+  }
+  if (TV.busy || e.pointerType === 'touch') return;
+  if (TV.touch) { TV.touch = false; tvTarget(TV.target, false); }
+  const c = e.target.closest?.('.travel [data-card]'); if (c && c.dataset.card !== TV.target) tvTarget(c.dataset.card);
+});
+addEventListener('pointerup', () => { if (TV.pan?.moved) TV.panned = Date.now(); TV.pan = null; });
+function tvClick(e) {
+  if (TV.busy || Date.now() - TV.panned < 250) return;
+  const g = e.target.closest('[data-tvgo]'); if (g) { diveTo(g.dataset.tvgo); return; }
+  const c = e.target.closest('[data-card]'); if (!c) return;
+  /* With a mouse the card under the pointer is already chosen: go. A finger or pen chooses first. */
+  const id = c.dataset.card;
+  if (id === TV.target || (e.pointerType || 'mouse') === 'mouse') diveTo(id); else tvTarget(id);
+}
+function tvKey(e) {
+  const k = e.key;
+  if (k === 'ArrowRight') tvMove(1, 0); else if (k === 'ArrowLeft') tvMove(-1, 0); else if (k === 'ArrowUp') tvMove(0, -1); else if (k === 'ArrowDown') tvMove(0, 1);
+  else if (k === 'Enter' || k === ' ') diveTo(TV.target);
+  else if (k === 'Escape' || k === 'Backspace' || /^[gGmM]$/.test(k)) diveTo(PR.id);
+  else if (k === 'Tab') tvCycle(e.shiftKey ? -1 : 1);
+  else if (k === 'Home') { const s = S(deck.start); if (s) { tvTarget(s.id); tvReveal(s); } }
+  else if (k === '/') openPalette();
+  else if (k === '+' || k === '=') tvZoom(1.25); else if (k === '-' || k === '_') tvZoom(.8); else if (k === '0') { TV.cam = overviewCam(S(PR.id)); applyTv(); }
+  else if (k === 'f' || k === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); return; }
+  else return;
+  e.preventDefault();
+}
+/* On the slide: pinching in (two fingers, or a trackpad pinch) pulls back to the map. */
+const pinch = new Map(); let pinch0 = 0;
+const pinchD = () => { const [a, b] = [...pinch.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
+$('#pstage').addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; pinch.set(e.pointerId, { x: e.clientX, y: e.clientY }); pinch0 = pinch.size === 2 ? pinchD() : 0; }, true);
+$('#pstage').addEventListener('pointermove', e => {
+  if (!pinch.has(e.pointerId)) return; pinch.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch0 && !TV.on && !AUDIENCE && pinchD() / pinch0 < .72) { pinch0 = 0; sw = null; noClickUntil = Date.now() + 700; openTravel(); }
+}, true);
+const pinchUp = e => { pinch.delete(e.pointerId); if (pinch.size < 2) pinch0 = 0; };
+$('#pstage').addEventListener('pointerup', pinchUp, true); $('#pstage').addEventListener('pointercancel', pinchUp, true);
+$('#pstage').addEventListener('wheel', e => { if (TV.on || AUDIENCE || !PR.on || !e.ctrlKey) return; e.preventDefault(); if (e.deltaY > 2) openTravel(); }, { passive: false });
+$('#present').addEventListener('pointermove', e => { if (e.target.closest('#minimap') && e.pointerType !== 'touch') peekAt(e, { travel: true, dark: true }); else if (peekId && !$('#peek').classList.contains('touch')) hidePeek(); });
+document.addEventListener('click', e => { const g = e.target.closest('[data-peekgo]'); if (g) { const id = g.dataset.peekgo; closeOverlays(); jump(id); } });
+
+/* ------------------------------------------------------------------ side quests while presenting
+   Right-click (or a long press) takes the side quest; with more than one it lists them by number. */
+function sideOption() {
+  const s = S(PR.id), ds = s.detours.map((d, i) => ({ d, i, t: S(d.to) })).filter(x => x.t && x.i < 9);
+  if (!ds.length) { toast('No side quest from this scene'); return; }
+  if (ds.length === 1) { goDetour(ds[0].i); return; }
+  const o = $('#pchoose');
+  o.innerHTML = `<div class="choose"><h3>Take a side quest<small>Press its number or click it · Esc or right-click stays on the trunk</small></h3>${ds.map(x => { const qi = A.quest.get(x.d.to);
+    return `<button class="pgo" data-pchoice="${x.i}" style="--qc:${qi?.color || '#818cf8'}"><div class="pth">${thumb(x.t)}</div><div><span class="pk">${x.i + 1}</span><b>${esc(x.d.label || sceneName(x.t))}</b><small>${qi ? `${qi.steps.length} scene${qi.steps.length === 1 ? '' : 's'} · back at ${esc(sceneName(qi.rejoin))}` : 'Detour'}</small></div></button>`; }).join('')}</div>`;
+  o.classList.add('on');
+}
+
+/* ------------------------------------------------------------------ exploring a diagram (I)
+   Point at or tap a box or connection: it and what it connects to light up, the rest dims, and a
+   card shows its detail. Clicking pins the card; clicking the background unpins, then moves on.
+   The audience window mirrors it. */
+const hlKeyOf = t => { const b = t?.closest?.('.dbox'); if (b && !t.closest('.sqb')) return { k: 'b', id: b.dataset.bid }; const l = t?.closest?.('[data-link],[data-pl]'); return l ? { k: 'l', id: l.dataset.link || l.dataset.pl } : null; };
+const sameHL = (a, b) => (!a && !b) || (a && b && a.k === b.k && a.id === b.id);
+function setHL(h) { PR.hl = h; applyHL(); if (!AUDIENCE) bc?.postMessage({ t: 'hl', hl: h, inter: PR.inter }); }
+function toggleInter() {
+  if (deck.interactive === 'off') { toast('Interactive diagrams are off for this presentation'); return; }
+  PR.inter = !PR.inter; PR.pin = null; presentEl.classList.toggle('inter', PR.inter); setHL(null);
+  if (PR.inter && !pbox.querySelector('.slide .dg')) toast('Nothing to explore on this slide: try it on a diagram');
+}
+function applyHL() {
+  if (!pbox) return;
+  pbox.querySelectorAll('.itip').forEach(x => x.remove());
+  const dg = pbox.querySelector('.slide .dg'); if (!dg) return;
+  dg.classList.remove('dim'); $$('.hl', dg).forEach(x => x.classList.remove('hl'));
+  const h = PR.hl, s = S(PR.id); if (!PR.inter || !h || !s) return;
+  const D = s.c.diagram, bx = new Map(D.boxes.map(b => [b.id, b])), mark = sel => $$(sel, dg).forEach(x => x.classList.add('hl'));
+  let html = '', R = null, qc = PAL.indigo;
+  if (h.k === 'b') {
+    const b = bx.get(h.id); if (!b) return;
+    const ls = D.links.filter(l => l.from === b.id || l.to === b.id), det = s.detours.findIndex(d => d.anchor === b.id && S(d.to));
+    mark(`[data-bid="${b.id}"]`); ls.forEach(l => { mark(`[data-lid="${l.id}"]`); mark(`[data-pl="${l.id}"]`); mark(`[data-bid="${l.from === b.id ? l.to : l.from}"]`); });
+    qc = PAL[b.color] || PAL.slate; R = b;
+    html = `<div class="k">${b.shape === 'group' ? 'Group' : b.shape === 'bar' ? 'Bus' : 'Block'}</div><h4>${esc(b.label || '—')}</h4>${b.sub ? `<div class="sub">${esc(b.sub)}</div>` : ''}${b.info ? `<div class="info">${esc(b.info)}</div>` : ''}
+      ${ls.length ? `<ul>${ls.map(l => { const o = bx.get(l.from === b.id ? l.to : l.from); return `<li><b>${esc(l.label || '—')}</b><span>${l.from === b.id ? '→' : '←'} ${esc(o?.label || '')}</span></li>`; }).join('')}</ul>` : ''}
+      ${det >= 0 && det < 9 ? `<div class="go">Side quest ${det + 1} · ${esc(s.detours[det].label)}</div>` : ''}`;
+  } else {
+    const l = D.links.find(x => x.id === h.id), a = l && bx.get(l.from), b = l && bx.get(l.to); if (!a || !b) return;
+    mark(`[data-lid="${l.id}"]`); mark(`[data-pl="${l.id}"]`); mark(`[data-bid="${l.from}"]`); mark(`[data-bid="${l.to}"]`);
+    qc = PAL[l.color] || PAL.slate; const r = route(a, b); R = { x: r.mx - 20, y: r.my - 20, w: 40, h: 40 };
+    const sig = lines(l.detail);
+    html = `<div class="k">Connection</div><h4>${esc(l.label || 'Connection')}</h4><div class="sub">${esc(a.label)} ${l.arrow === false ? '—' : '→'} ${esc(b.label)}</div>
+      ${sig.length ? `<ul>${sig.map(x => { const m = x.match(/^(.+?)(?:\s+[—–-]\s+|:\s+|\s*\|\s*)(.*)$/); return `<li><b>${esc(m ? m[1] : x)}</b><span>${esc(m ? m[2] : '')}</span></li>`; }).join('')}</ul>` : ''}`;
+  }
+  dg.classList.add('dim');
+  const tip = document.createElement('div'); tip.className = 'itip'; tip.style.setProperty('--qc', qc); tip.innerHTML = html; pbox.appendChild(tip);
+  /* Beside, below or above: whichever covers least of what is lit (dimmed boxes matter less). */
+  const tw = 440, th = tip.offsetHeight, lit = new Set($$('.dbox.hl', dg).map(e => e.dataset.bid));
+  const ov = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+  const cy = R.y + R.h / 2 - th / 2, cx = R.x + R.w / 2 - tw / 2;
+  const best = [[R.x + R.w + 30, cy], [R.x - tw - 30, cy], [cx, R.y + R.h + 30], [cx, R.y - th - 30]].map(([x0, y0]) => {
+    const x = clamp(x0, 24, W - tw - 24), y = clamp(y0, 24, H - th - 24), T = { x, y, w: tw, h: th };
+    const score = ov(T, R) * 3 + D.boxes.reduce((a, b) => a + (b.shape === 'group' ? 0 : ov(T, b) * (lit.has(b.id) ? 1 : .15)), 0) + (Math.abs(x - x0) + Math.abs(y - y0)) * 20;
+    return { x, y, score };
+  }).sort((a, b) => a.score - b.score)[0];
+  tip.style.left = best.x + 'px'; tip.style.top = best.y + 'px';
+}
+const pstage = $('#pstage');
+pstage.addEventListener('pointermove', e => { if (!PR.inter || TV.on || AUDIENCE || e.pointerType === 'touch' || PR.pin || PR.busy) return; const k = hlKeyOf(e.target); if (!sameHL(k, PR.hl)) setHL(k); });
+pstage.addEventListener('pointerleave', () => { if (PR.inter && !PR.pin && PR.hl) setHL(null); });
+/* Fingers and pens: swipe to move on or back, long-press for the side quests. */
+let noClickUntil = 0, sw = null;
+pstage.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && e.button === 0 && !TV.on) sw = { x: e.clientX, y: e.clientY, t: Date.now() }; });
+pstage.addEventListener('pointerup', e => {
+  const d = sw; sw = null; if (!d || AUDIENCE || TV.on || pinch.size) return;
+  const dx = e.clientX - d.x, dy = e.clientY - d.y;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.4 && Date.now() - d.t < 700) { noClickUntil = Date.now() + 500; dx < 0 ? goNext() : goBack(); }
+});
+longPress(pstage, () => { if (AUDIENCE || TV.on) return; noClickUntil = Date.now() + 700; sw = null; sideOption(); });
+presentEl.addEventListener('contextmenu', e => {
+  e.preventDefault(); if (AUDIENCE || TV.on || Date.now() - lpAt < 900) return;
+  if ($('#pchoose').classList.contains('on')) { closeOverlays(); return; }
+  if ($('.ovl.on') || PR.busy) return;
+  sideOption();
+});
+let palItems = [], palOn = 0;
+function openPalette() {
+  $('#palette').classList.add('on'); $('#palq').value = ''; renderPalette(); setTimeout(() => $('#palq').focus(), 0);
+}
+function renderPalette() {
+  const q = $('#palq').value.trim().toLowerCase(), keys = A.T.filter(s => s.key), all = deck.scenes.filter(s => !s.key || !A.tIdx.has(s.id));
+  const m = s => !q || sceneName(s).toLowerCase().includes(q) || slideNum(s).includes(q);
+  const K = keys.filter(m), O = all.filter(m);
+  palItems = [...K, ...O]; palOn = clamp(palOn, 0, Math.max(0, palItems.length - 1));
+  const row = (s, i) => `<div class="pi${i === palOn ? ' on' : ''}" data-pal="${i}">${s.key ? '<span class="star">★</span>' : `<span class="sw" style="background:${A.quest.get(s.id)?.color || '#6366f1'}"></span>`}${esc(sceneName(s))}<small>${slideNum(s)}${A.quest.get(s.id) ? ' · ' + esc(A.quest.get(s.id).name) : ''}</small></div>`;
+  $('#pall').innerHTML = (K.length ? '<div class="ph">Key points</div>' + K.map((s, i) => row(s, i)).join('') : '') + (O.length ? '<div class="ph">All scenes</div>' + O.map((s, i) => row(s, i + K.length)).join('') : '');
+}
+$('#palq').addEventListener('input', () => { palOn = 0; renderPalette(); });
+$('#palq').addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown') { palOn++; renderPalette(); e.preventDefault(); } else if (e.key === 'ArrowUp') { palOn--; renderPalette(); e.preventDefault(); }
+  else if (e.key === 'Enter') { const s = palItems[palOn]; closeOverlays(); if (s) travelTo(s.id); } else if (e.key === 'Escape') closeOverlays();
+  e.stopPropagation();
+});
+function closeOverlays() { $('#palette').classList.remove('on'); $('#pchoose').classList.remove('on'); hidePeek(); }
+presentEl.addEventListener('click', e => {
+  if (AUDIENCE || Date.now() < noClickUntil) return;
+  if (TV.on && e.target.closest('#pstage')) { tvClick(e); return; }
+  const ch = e.target.closest('[data-choice]'); if (ch) { ch.dataset.choice === 'next' ? goNext() : goDetour(+ch.dataset.choice); return; }
+  const pc = e.target.closest('[data-pchoice]'); if (pc) { goDetour(+pc.dataset.pchoice); return; }
+  const pg = e.target.closest('[data-pgo]'); if (pg) { pg.dataset.pgo === 'next' ? goNext() : goDetour(+pg.dataset.pgo); return; }
+  const pj = e.target.closest('[data-pjump]'); if (pj) { travelTo(pj.dataset.pjump); return; }
+  const pal = e.target.closest('[data-pal]'); if (pal) { const s = palItems[+pal.dataset.pal]; closeOverlays(); if (s) travelTo(s.id); return; }
+  const pcmd = e.target.closest('[data-pcmd]'); if (pcmd) { presenterCmd(pcmd.dataset.pcmd); return; }
+  if (e.target.closest('.ovl')) { if (e.target.id === 'palette' || e.target.id === 'pchoose') closeOverlays(); return; }
+  if (PR.inter && e.target.closest('#pbox')) { const k = hlKeyOf(e.target); if (k) { PR.pin = PR.pin && sameHL(PR.pin, k) ? null : k; setHL(PR.pin || k); return; } }
+  if (e.target.closest('#pstage') && !e.target.closest('.choice')) { if (PR.pin) { PR.pin = null; setHL(null); return; } goNext(); }
+});
+function presenterCmd(c) {
+  if (c === 'map' || c === 'travel') TV.on ? diveTo(PR.id) : openTravel();
+  else if (c === 'search') openPalette();
+  else if (c === 'black') { presentEl.classList.toggle('black'); bc?.postMessage({ t: 'black', on: presentEl.classList.contains('black') }); }
+  else if (c === 'audience') { window.open(location.pathname + '?audience=1', 'sq-audience', 'popup,width=1280,height=760'); toast('Audience window opened: drag it to the projector and press F there for full screen'); }
+  else if (c === 'exit') exitPresent();
+  else if (c === 'panel') { PR.panel = !PR.panel; presentEl.classList.toggle('panel', PR.panel); layoutPlayer(); showNow(); }
+}
+let idleT; presentEl.addEventListener('pointermove', () => { presentEl.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => presentEl.classList.add('idle'), 1800); });
+document.addEventListener('keydown', e => {
+  const tag = e.target.tagName; if (tag === 'INPUT' || tag === 'TEXTAREA' || e.target.isContentEditable) return;
+  if (PR.on) {
+    if (AUDIENCE && e.key !== 'f' && e.key !== 'F') return;
+    if (TV.on) { if (!$('.ovl.on')) tvKey(e); else if (e.key === 'Escape') closeOverlays(); return; }
+    switch (e.key) {
+      case 'ArrowRight': case ' ': case 'PageDown': case 'Enter': e.preventDefault(); goNext(); break;
+      case 'ArrowLeft': case 'PageUp': case 'Backspace': e.preventDefault(); goBack(); break;
+      case 'm': case 'M': case 'g': case 'G': e.preventDefault(); if ($('.ovl.on')) closeOverlays(); openTravel(); break;
+      case '/': e.preventDefault(); openPalette(); break;
+      case 'p': case 'P': presenterCmd('panel'); break;
+      case 'i': case 'I': toggleInter(); break;
+      case 'b': case 'B': presenterCmd('black'); break;
+      case 'f': case 'F': document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); break;
+      case 'Escape': if ($('.ovl.on')) closeOverlays(); else exitPresent(); break;
+      default: if (/^[1-9]$/.test(e.key)) goDetour(+e.key - 1);
+    }
+    return;
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
+  if (e.key === 'Delete' || e.key === 'Backspace') {
+    if (st.view === 'scene' && st.edSel) deleteEdSel();
+    else if (st.view === 'map' && st.sel) deleteScene(st.sel);
+    return;
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') { e.preventDefault(); if (st.view === 'scene' && st.edSel?.startsWith('b:')) dupBox(); else if (S(st.sel)) dupScene(S(st.sel)); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === '+' || e.key === '=') { zoomStep(1.25); return; }
+  if (e.key === '-' || e.key === '_') { zoomStep(1 / 1.25); return; }
+  if (e.key === '0') { zoomFit(); return; }
+  if (e.key === 'k' || e.key === 'K') command('toggle-key');
+  if (e.key === 'Escape') { st.edSel = null; render(); }
+});
+addEventListener('resize', () => { if (PR.on) { layoutPlayer(); showNow(); } else if (st.view === 'scene') renderEditor(); });
+/* The audience window follows the presenter: same transitions, nothing else on screen. */
+if (bc) bc.onmessage = ev => {
+  const m = ev.data || {};
+  if (AUDIENCE) {
+    if (m.t === 'deck' || m.t === 'state') { deck = m.deck || deck; reA(); }
+    if (m.t === 'state') { if (!PR.on) present(m.id); else { PR.id = m.id; showNow(); } }
+    if (m.t === 'tv' && PR.on) {
+      if (m.op === 'open') openTravel(true);
+      else if (m.op === 'dive') diveTo(m.id, true);
+      else if (m.op === 'cam' && TV.on && !TV.busy) { TV.cam = m.cam; applyTv(false); if (m.target !== TV.target) tvTarget(m.target, false); }
+    }
+    if (m.t === 'go' && PR.on) { if (TV.on) closeTravel(); const from = S(m.from), to = S(m.to); PR.hl = null; applyHL(); const cur = pbox.querySelector(':scope > .slide'), nxt = makeSlide(to, { num: slideNum(to), at: to.id, present: true }); PR.id = m.to; hud(); runTransition(pbox, cur, nxt, m.tr, from, to); }
+    if (m.t === 'hl' && PR.on) { PR.inter = !!m.inter; presentEl.classList.toggle('inter', PR.inter); PR.hl = m.hl; applyHL(); }
+    if (m.t === 'black') presentEl.classList.toggle('black', m.on);
+  } else if (m.t === 'hello' && PR.on) bc.postMessage({ t: 'state', id: PR.id, deck });
+};
+
+/* ------------------------------------------------------------------ export */
+function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+const fileBase = () => (deck.title || 'presentation').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'presentation';
+function exportHTML(mode) {
+  const json = JSON.stringify(deck).replace(/</g, '\\u003c'), SC = '<' + '/script>';
+  const html = PRISTINE.replace(new RegExp('<script id="embedded-deck"[\\s\\S]*?<\\/script>'), () => `<script id="embedded-deck" type="application/json" data-mode="${mode}">${json}${SC}`).replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(deck.title)}</title>`);
+  download(`${fileBase()}${mode === 'view' ? '' : '-editable'}.html`, html, 'text/html');
+  toast(mode === 'view' ? 'Presentation file downloaded: open it and press Present' : 'Editable file downloaded');
+}
+
+/* ------------------------------------------------------------------ sample decks */
+const B = (id, label, color, x, y, w = 240, h = 110, more = {}) => ({ id, label, color, x, y, w, h, shape: 'rounded', ...more });
+const L = (from, to, label, color, more = {}) => ({ id: uid('l'), from, to, label, color, ...more });
+function build(title, theme, list) {
+  const d = { id: uid('k'), title, theme, scenes: [], start: null };
+  const ids = new Map();
+  for (const it of list) { const s = blankScene(it.t, it.c); s.key = !!it.key; s.showChoices = !!it.show; s.transition = it.tr || 'auto'; ids.set(it.k, s.id); d.scenes.push(s); s._k = it; }
+  for (const s of d.scenes) { const it = s._k; delete s._k; s.next = it.next ? ids.get(it.next) : null; s.detours = (it.det || []).map(([to, label, anchor]) => ({ id: uid('d'), to: ids.get(to), label, anchor: anchor || null })); }
+  d.start = d.scenes[0].id;
+  return d;
+}
+function sampleDeck() {
+  const sys = { boxes: [B('batt', 'Battery', 'amber', 100, 420, 220), B('chg', 'Charger', 'red', 400, 420, 220), B('reg', '3V3 Regulator', 'orange', 700, 420, 240), B('mcu', 'ESP32-S3', 'blue', 1020, 380, 260, 190, { sub: 'Wi-Fi · BLE' }), B('can', 'CAN', 'violet', 1360, 420, 160), B('sens', 'Sensors', 'teal', 1020, 680, 260)],
+    links: [L('batt', 'chg', 'Battery', 'amber'), L('chg', 'reg', 'System rail', 'orange'), L('reg', 'mcu', '3V3', 'orange'), L('mcu', 'can', 'CAN', 'violet'), L('mcu', 'sens', 'I2C', 'blue')] };
+  const pwr = { boxes: [B('usb', 'USB-C', 'slate', 100, 280, 200, 100), B('batt', 'Battery', 'amber', 100, 560, 200, 110, { sub: '2000 mAh' }), B('chg', 'Charger', 'red', 380, 410, 220, 110, { sub: 'BQ24072' }), B('reg', '3V3 Regulator', 'orange', 680, 410, 240, 110, { sub: '1 A buck' }), B('mcu', 'ESP32-S3', 'blue', 690, 650, 220, 120)],
+    links: [L('usb', 'chg', '5 V', 'red'), L('batt', 'chg', 'Battery', 'amber', { arrow: false }), L('chg', 'reg', 'System rail', 'orange'), L('reg', 'mcu', '3V3', 'orange')] };
+  const veh = { boxes: [B('mcu', 'ESP32-S3', 'blue', 100, 300, 240, 140), B('can', 'CAN', 'violet', 470, 320, 200, 100, { sub: 'TCAN1042' }), B('bus', 'Vehicle CAN bus', 'violet', 760, 520, 760, 12, { shape: 'bar' }), B('ecu', 'Engine ECU', 'slate', 800, 270, 200), B('bms', 'BMS', 'slate', 1060, 270, 200), B('dash', 'Dashboard', 'slate', 1290, 640, 200), B('obd', 'OBD-II', 'slate', 900, 640, 200)],
+    links: [L('mcu', 'can', 'TXD / RXD', 'violet'), L('can', 'bus', 'CANH / CANL', 'violet', { arrow: false }), L('ecu', 'bus', '', 'violet', { arrow: false }), L('bms', 'bus', '', 'violet', { arrow: false }), L('dash', 'bus', '', 'violet', { arrow: false }), L('obd', 'bus', '', 'violet', { arrow: false })] };
+  const term = { boxes: [B('t1', '', 'amber', 120, 494, 22, 44, { shape: 'term' }), B('bus', 'CAN bus · 120 Ω at each end', 'violet', 150, 510, 1300, 12, { shape: 'bar' }), B('t2', '', 'amber', 1458, 494, 22, 44, { shape: 'term' }), B('can', 'Our node', 'violet', 260, 290, 220, 100), B('ecu', 'Engine ECU', 'slate', 640, 290, 200), B('bms', 'BMS', 'slate', 1000, 290, 200), B('obd', 'OBD-II', 'slate', 820, 660, 200, 100, { sub: 'stub ≤ 0.3 m' })],
+    links: [L('can', 'bus', '', 'violet', { arrow: false }), L('ecu', 'bus', '', 'violet', { arrow: false }), L('bms', 'bus', '', 'violet', { arrow: false }), L('obd', 'bus', '', 'violet', { arrow: false })] };
+  const bat = { boxes: [B('batt', 'Battery', 'amber', 560, 300, 480, 220, { sub: 'Li-ion 18650 · 2000 mAh' }), B('chg', 'Charger', 'red', 120, 640, 260, 110), B('ntc', 'NTC sensor', 'teal', 660, 680, 260, 100), B('fuse', 'Fuse 2 A', 'slate', 1200, 640, 240, 110)],
+    links: [L('chg', 'batt', 'Charge 500 mA', 'red'), L('ntc', 'batt', 'Temperature', 'teal', { style: 'dashed' }), L('batt', 'fuse', 'Battery', 'amber')] };
+  const d = build('Sensor Node — Design Review', 'midnight', [
+    { k: 'title', t: 'title', key: true, next: 'agenda', c: { kicker: 'Design review · Rev B', title: 'Sensor Node', sub: 'A small board that listens to a vehicle and reports home', notes: 'Welcome. Twenty minutes, then questions. Side quests are there if the room wants detail.' } },
+    { k: 'agenda', t: 'agenda', next: 'sys', c: { kicker: 'Today', title: 'The route' } },
+    { k: 'sys', t: 'diagram', key: true, next: 'power', det: [['q-bat', 'Battery & charging', 'batt']], c: { kicker: 'Overview', title: 'The system at a glance', diagram: sys, notes: 'Walk left to right: energy in, logic in the middle, the vehicle on the right.\nIf asked about the battery: press 1.' } },
+    { k: 'power', t: 'diagram-notes', next: 'veh', c: { kicker: 'Power', title: 'Power architecture', diagram: pwr, body: 'USB-C or the cell, never both stressed\nOne buck rail for everything logic\n18 mA average in the field', notes: 'Same boxes as before, rearranged: watch them move.' } },
+    { k: 'veh', t: 'diagram', key: true, next: 'sched', det: [['q-can', 'Bus termination & stubs', 'bus']], c: { kicker: 'Vehicle', title: 'Talking to the vehicle', diagram: veh, notes: 'The MCU morphs across from the power slide.\nPress 1 if anyone asks about termination.' } },
+    { k: 'sched', t: 'stat', key: true, next: 'risks', c: { kicker: 'Schedule', title: 'To first prototype', stat: '12 wk', statLabel: 'from schematic to bench-tested board', sub: 'Critical path runs through PCB layout and the BOM: the MCU lead time is the risk.' } },
+    { k: 'risks', t: 'bullets', next: 'qa', det: [['q-lora', 'Why not LoRa?']], show: true, c: { kicker: 'Risks', title: 'What could bite us', body: 'MCU lead time — 14 weeks quoted\nEMC with the buck regulator near the antenna\nCAN stub length in the target vehicle', notes: 'Chips at the bottom let the audience see the LoRa detour exists.' } },
+    { k: 'qa', t: 'questions', next: 'end', det: [['q-life', 'Battery life maths'], ['q-test', 'How we will test it']], c: { kicker: 'Over to you', title: 'Questions?' } },
+    { k: 'end', t: 'section', key: true, c: { kicker: '✓', title: 'Thank you', sub: 'Slides, map and side quests in one file' } },
+    { k: 'q-bat', t: 'diagram', next: 'q-run', c: { kicker: 'Side quest', title: 'Battery & charging', diagram: bat, notes: 'Zoomed in from the Battery box.' } },
+    { k: 'q-run', t: 'stat', next: 'veh', c: { kicker: 'Side quest', title: 'Runtime on one charge', stat: '31 h', statLabel: 'at an 18 mA average draw', sub: 'Sleep current 40 µA, a report every 30 s. This rejoins at the vehicle slide: the power slide is covered.' } },
+    { k: 'q-can', t: 'diagram', next: 'sched', c: { kicker: 'Side quest', title: 'Termination & stubs', diagram: term, notes: '120 Ω at each physical end, never on a node in the middle.' } },
+    { k: 'q-lora', t: 'compare', next: 'qa', c: { kicker: 'Side quest', title: 'Why not LoRa?', leftTitle: 'Wi-Fi + BLE (chosen)', left: 'Depot Wi-Fi already there\nPhone set-up over BLE\nFirmware updates in minutes', rightTitle: 'LoRa', right: 'Long range, tiny power\nNeeds gateways we do not own\nFirmware updates are painful' } },
+    { k: 'q-life', t: 'bullets', next: 'end', c: { kicker: 'Side quest', title: 'Battery life maths', body: '2000 mAh × 0.8 usable = 1600 mAh\nAverage 18 mA awake, 40 µA asleep\n≈ 31 h continuous, weeks in duty-cycle mode' } },
+    { k: 'q-test', t: 'bullets', next: 'end', c: { kicker: 'Side quest', title: 'How we will test it', body: 'Power-on and rail checks on every board\nEMC pre-scan before the field trial\nTwo-week field trial on three vehicles' } },
+  ]);
+  autoLayoutDeck(d); return d;
+}
+function pitchDeck() {
+  const how = { boxes: [B('you', 'Customer', 'pink', 100, 420, 220), B('app', 'Our app', 'indigo', 520, 380, 280, 180, { sub: 'web + mobile' }), B('ai', 'Engine', 'violet', 980, 300, 240), B('data', 'Their data', 'teal', 980, 560, 240)], links: [L('you', 'app', 'asks', 'pink'), L('app', 'ai', 'plans', 'violet'), L('app', 'data', 'reads', 'teal')] };
+  const d = build('Product pitch', 'ocean', [
+    { k: 'a', t: 'title', key: true, next: 'b', c: { kicker: 'Seed round', title: 'Product name', sub: 'One line that says why it matters' } },
+    { k: 'b', t: 'bullets', key: true, next: 'c', c: { kicker: 'Problem', title: 'The problem today', body: 'Who hurts\nHow much it costs them\nWhy now' } },
+    { k: 'c', t: 'diagram', key: true, next: 'd', det: [['t1', 'Under the hood', 'ai']], c: { kicker: 'Solution', title: 'How it works', diagram: how } },
+    { k: 'd', t: 'stat', key: true, next: 'e', c: { kicker: 'Market', title: 'Who will pay', stat: '£4.2 bn', statLabel: 'serviceable market' } },
+    { k: 'e', t: 'compare', next: 'f', det: [['t2', 'Unit economics']], c: { kicker: 'Model', title: 'How we make money', leftTitle: 'Subscription', left: 'Per seat\nMonthly or annual', rightTitle: 'Usage', right: 'Per job run\nVolume tiers' } },
+    { k: 'f', t: 'questions', next: 'g', c: { kicker: 'Ask', title: 'Raising £1.5 m' } },
+    { k: 'g', t: 'section', key: true, c: { kicker: '✓', title: 'Thank you' } },
+    { k: 't1', t: 'diagram', next: 'd', c: { kicker: 'Side quest', title: 'Under the hood', diagram: { boxes: [B('ai', 'Engine', 'violet', 600, 300, 400, 200)], links: [] } } },
+    { k: 't2', t: 'stat', next: 'f', c: { kicker: 'Side quest', title: 'Unit economics', stat: '4.1×', statLabel: 'LTV : CAC' } },
+  ]);
+  autoLayoutDeck(d); return d;
+}
+function updateDeck() {
+  const d = build('Project update', 'paper', [
+    { k: 'a', t: 'title', key: true, next: 'b', c: { kicker: 'Week 12', title: 'Project update', sub: 'Where we are, what is next' } },
+    { k: 'b', t: 'stat', key: true, next: 'c', c: { kicker: 'Status', title: 'Done so far', stat: '62%', statLabel: 'of planned hours complete' } },
+    { k: 'c', t: 'bullets', next: 'd', det: [['r', 'Risk detail']], show: true, c: { kicker: 'Risks', title: 'Watching closely', body: 'Supplier lead times\nTest rig availability' } },
+    { k: 'd', t: 'bullets', key: true, c: { kicker: 'Next', title: 'Next two weeks', body: 'Finish layout\nOrder prototypes\nBook EMC pre-scan' } },
+    { k: 'r', t: 'compare', next: 'd', c: { kicker: 'Side quest', title: 'Risk detail', leftTitle: 'Impact', left: 'Two-week slip', rightTitle: 'Mitigation', right: 'Second source qualified' } },
+  ]);
+  autoLayoutDeck(d); return d;
+}
+function blankDeck() { return build('Untitled presentation', 'midnight', [{ k: 'a', t: 'title', key: true, c: { title: 'Untitled presentation', sub: 'Subtitle' } }]); }
+function autoLayoutDeck(d) { const keep = deck; deck = d; A = null; autoLayout(); deck = keep; A = null; }
+function normalize(d) {
+  d.scenes = (d.scenes || []).map(s => ({ ...blankScene(s.template), ...s, c: { ...blankScene().c, ...(s.c || {}), diagram: { boxes: [], links: [], ...(s.c?.diagram || {}) } }, detours: s.detours || [] }));
+  if (!S2(d, d.start)) d.start = d.scenes[0]?.id;
+  d.theme = d.theme || 'midnight';
+  d.signposts = d.signposts || 'badges';      // badges | subtle | off
+  d.interactive = d.interactive || 'key';     // off | key (press I) | on
+  d.mapbg = d.mapbg || 'terrain';             // terrain | blueprint | paper | stars | plain | image | off
+  if (d.mapbg === 'image' && !d.mapimg) d.mapbg = 'terrain';
+  return d;
+}
+const S2 = (d, id) => d.scenes.find(s => s.id === id);
+function loadDeck(d) { deck = normalize(JSON.parse(JSON.stringify(d))); undoStack.length = 0; st.sel = null; st.edSel = null; st.view = 'map'; changed(); requestAnimationFrame(fitMap); }
+
+/* ------------------------------------------------------------------ toast + boot */
+let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2800); }
+function boot() {
+  let d = EMB;
+  if (!d) { try { d = JSON.parse(ls.get('sidequest.deck') || 'null'); } catch (_) {} }
+  deck = normalize(d || sampleDeck()); reA();
+  if (AUDIENCE) { document.title = deck.title + ' · audience'; $('#app').style.display = 'none'; present(deck.start); bc?.postMessage({ t: 'hello' }); return; }
+  if (VIEWER) $('#app').classList.add('viewer');
+  render(); requestAnimationFrame(fitMap);
+}
+window.SideQuest = { get deck() { return deck; }, present, go: id => jump(id) };
+boot();
+})();
+</script>
+</body>
+</html>
