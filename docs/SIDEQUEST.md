@@ -6,6 +6,22 @@ Codename **Side quest**. These are presentations made of scenes on a map. There 
 - **Served at:** `http://<machine>.<tailnet>.ts.net:4200/sidequest/`
 - **From Linkboard:** **New → Side quest ↗** opens it.
 
+## Presentations and examples
+
+**Presentations** in the top bar opens the gallery.
+
+- **Examples.** Seven ready-made talks, each showing different features:
+  - *Sensor Node — Design Review*: morphing diagrams, a detail path, stubs, a live chart.
+  - *How a CAN bus works*: a teaching talk with a beginner route and an expert detail path.
+  - *Q3 business review*: charts on the main path, breakdowns as stubs, the full plan as a detail path.
+  - *Field trial results*: a data story, with a scatter chart and the method in brief or in depth.
+  - *Welcome to the team*: onboarding led by the room through a questions hub.
+  - *Product pitch* and *Project update*: short talks with the detail in stubs.
+- **Examples never change.** They are built from code each time they open, not saved. Open one to look around or present it. The first edit (or **Make a copy to edit**, in the gallery or the gold **Example** chip by the title) turns it into your own copy, "… (copy)", and the example stays as it was. Undo after that first edit stays in your copy.
+- **Your presentations.** Each is saved on its own in this browser and listed with a thumbnail and when it was last edited: **Open**, **Duplicate** (for trying something without risking the original; copies are numbered "(copy 2)", "(copy 3)"…) and **Delete** (click twice). **＋ Blank presentation** starts an empty one; **Open a file…** brings in an exported presentation (HTML) or deck data (JSON). The presentation you had open comes back when you reload.
+- **Older saves.** A presentation saved before the gallery existed becomes the first entry in **Your presentations**.
+- Browser storage holds about 5 MB in total, pictures included. The app says when a save fails; deleting presentations you no longer need frees room.
+
 ## Model
 
 - **Scenes.** A scene has a template, content, a position on the map, and a *key point* flag.

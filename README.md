@@ -82,6 +82,8 @@ See [docs/INTEGRATION.md](docs/INTEGRATION.md) for the storage adapter (local st
 
 `app/sidequest/` is a non-linear presentation app built around Linkboard-style diagrams. It is served at `/sidequest/`, and Linkboard links to it from **New → Side quest**. See [docs/SIDEQUEST.md](docs/SIDEQUEST.md).
 
+**Presentations.** A gallery of seven example talks (design review, teaching, business review, data story, onboarding, pitch, update) and your own presentations. Examples never change: the first edit makes your own copy, and any presentation can be duplicated to experiment safely.
+
 **Building a talk.** Side quests are stubs (extra slides, back to the next one) or detail paths (the in-depth version of the next slides, taken instead of them). Click, double-click or right-click anything to edit it; choosing a transition previews it. Slides take pictures (with background removal), interactive charts (hover to read values, drag to zoom; the audience window follows) and diagrams drawn in Linkboard, which stay linked so every save in Linkboard updates the slide.
 
 **Fast travel.** While presenting, G (or a pinch) shrinks the slide into its card on the map; choose any scene and the camera dives into it. Stepping onto or off a side quest rises briefly to the map, lights up the quest's region and names it (deck setting: off, side quests, or every step). The map has a backdrop drawn from the deck (islands, old map, nebula, circuit board, watercolour, silk, or quieter contours, blueprint and plain, or your own image) with named side-quest regions and soft edges.

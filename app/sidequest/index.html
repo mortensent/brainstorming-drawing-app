@@ -103,6 +103,29 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 
 /* outline */
 .ol{padding:6px 8px 12px}
+#demochip{display:flex;align-items:center;gap:6px;margin-left:6px;padding:3px 4px 3px 10px;border-radius:9px;background:color-mix(in srgb,var(--gold) 18%,transparent);color:color-mix(in srgb,var(--gold) 70%,var(--ink));font-size:12px;font-weight:700;white-space:nowrap}
+#demochip[hidden]{display:none}
+#demochip .tb{height:26px;font-size:12px;background:var(--gold);color:#1b1300;border-radius:7px;padding:0 9px}
+#library{position:fixed;inset:0;z-index:92;background:rgba(5,8,14,.5);display:none;place-items:center}
+#library.on{display:grid}
+#library .lbox{width:min(1180px,95vw);max-height:92vh;overflow:auto;background:var(--surface);color:var(--ink);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.45);padding:20px 24px 26px}
+#library .lhead{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-20px;background:var(--surface);padding:6px 0 10px;z-index:2}
+#library h3{margin:0;font-size:20px}
+#library h4{margin:18px 0 10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#library h4 small{text-transform:none;letter-spacing:0;font-weight:500;margin-left:8px}
+#library .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+#library .lcard{border-radius:14px;background:var(--field);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;box-shadow:0 0 0 1px var(--line)}
+#library .lcard:hover{box-shadow:0 0 0 2px var(--accent)}
+#library .lcard.cur{box-shadow:0 0 0 2px var(--gold)}
+#library .lth{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden}
+#library .lth .slide{transform-origin:0 0}
+#library .lb{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+#library .lb b{font-size:14px}
+#library .lb small{color:var(--muted);font-size:12px}
+#library .lb p{margin:4px 0 0;font-size:12.5px;line-height:1.45;color:var(--ink2)}
+#library .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+#library .tags span{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent-ink)}
+#library .la{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
 #tprev{position:fixed;right:356px;bottom:92px;z-index:30;width:496px;padding:8px 8px 10px;border-radius:16px;background:var(--panel);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:var(--shadow);display:none}
 #tprev.on{display:block;animation:itin .2s}
 #tprev .tphost{position:relative;border-radius:10px;overflow:hidden}
@@ -268,7 +291,7 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 #imgtool .ctl label{display:flex;flex-direction:column;gap:4px;font-weight:600;color:var(--ink2)}
 #imgtool .ctl input[type=range]{width:100%}
 #imgtool .ctl .row{display:flex;gap:8px;flex-wrap:wrap}
-.viewer #dock,.viewer #edtools,.viewer #viewseg,.viewer [data-cmd="undo"],.viewer [data-cmd="new-menu"],.viewer [data-cmd="export-menu"],.viewer #right{display:none!important}
+.viewer #dock,.viewer #edtools,.viewer #viewseg,.viewer [data-cmd="undo"],.viewer [data-cmd="library"],.viewer #demochip,.viewer [data-cmd="export-menu"],.viewer #right{display:none!important}
 .slide .slno{position:absolute;right:44px;bottom:30px;font:600 18px var(--mono);color:var(--s-muted);opacity:.7}
 
 /* ================================ present ================================ */
@@ -456,6 +479,7 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
     <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M3 15h18" stroke="#fff" stroke-width="2.2"/><path d="M7.5 15c0-6 9-6 9 0" stroke="#fbbf24" stroke-width="2.2"/><circle cx="3.5" cy="15" r="1.8" fill="#fff"/><circle cx="20.5" cy="15" r="1.8" fill="#fff"/></svg></div>
     <div class="brand">Side quest<small>mock-up</small></div>
     <input id="deck-title" spellcheck="false" aria-label="Presentation title">
+    <span id="demochip" hidden title="Examples never change: editing this one makes your own copy">Example<button class="tb" data-cmd="fork">Make a copy to edit</button></span>
   </header>
   <div id="actions" class="float">
     <div class="segv" id="viewseg"><button data-view="map">Map</button><button data-view="scene">Scene</button></div>
@@ -465,7 +489,7 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
     <button class="tb" data-cmd="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 4L2 7l3 3"/><path d="M2.5 7H10a3.5 3.5 0 0 1 0 7H7"/></svg></button>
     <button class="tb" data-cmd="open-lb" title="Open Linkboard, the drawing app, on its own"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="1.5" y="2.5" width="5" height="4" rx="1"/><rect x="9.5" y="9.5" width="5" height="4" rx="1"/><path d="M4 6.5v3a2 2 0 0 0 2 2h3.5"/></svg><span class="hide-sm">Drawings</span></button>
     <button class="tb" data-cmd="theme-menu" title="Slide theme"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11a5.5 5.5 0 0 0 0-11z" fill="currentColor"/></svg><span class="hide-sm">Theme</span></button>
-    <button class="tb" data-cmd="new-menu"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 3.5v9M3.5 8h9"/></svg><span class="hide-sm">New</span></button>
+    <button class="tb" data-cmd="library" title="Your presentations and the examples: open, copy, start a new one"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="1.5" y="3" width="9" height="7" rx="1.5"/><path d="M4 12.5h9.5a1 1 0 0 0 1-1V6"/></svg><span class="hide-sm">Presentations</span></button>
     <button class="tb" data-cmd="export-menu"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 10V2.5M5 5.5l3-3 3 3M3 9.5v4h10v-4"/></svg><span class="hide-sm">Export</span></button>
     <button class="tb" data-cmd="app-theme" title="App light/dark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 9.5A5.5 5.5 0 0 1 6.5 3a5.5 5.5 0 1 0 6.5 6.5z"/></svg></button>
     <button class="tb primary" data-cmd="present-start" title="Present from the start (or the selected scene with Shift)"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8v10.4L13 8z"/></svg>Present</button>
@@ -508,7 +532,7 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
   <div class="ovl" id="pchoose"></div>
   <div class="ovl" id="palette"><div class="pal"><input id="palq" placeholder="Search for a scene… (key points first)" autocomplete="off"><div class="pl" id="pall"></div></div></div>
 </section>
-<div id="menu"></div><div id="toast"></div><div id="peek"></div><div id="tprev"></div><div id="imgtool"></div>
+<div id="menu"></div><div id="toast"></div><div id="peek"></div><div id="tprev"></div><div id="imgtool"></div><div id="library"></div>
 <script id="embedded-deck" type="application/json" data-mode="edit">null</script>
 <script>
 (() => {
@@ -533,7 +557,7 @@ const TRANS = [['auto', 'Auto'], ['morph', 'Morph'], ['slide', 'Slide'], ['fade'
 const EMB_EL = document.getElementById('embedded-deck');
 let EMB = null; try { EMB = JSON.parse(EMB_EL.textContent); } catch (_) {}
 const QS = new URLSearchParams(location.search), AUDIENCE = QS.has('audience'), VIEWER = EMB_EL.dataset.mode === 'view';
-const ls = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch (_) { return false; } } };
+const ls = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch (_) { return false; } }, del(k) { try { localStorage.removeItem(k); } catch (_) {} } };
 const bc = 'BroadcastChannel' in window ? new BroadcastChannel('sidequest') : null;
 
 /* ------------------------------------------------------------------ the deck model
@@ -1395,7 +1419,7 @@ function backdropHTML() {
   const a = A || reA(), b = mapBounds(), L = bgLook(style), w = b.x1 - b.x0, h = b.y1 - b.y0;
   const key = [style, deck.theme, deck.id, deck.mapimg?.length || 0, deck.scenes.map(s => `${s.x},${s.y},${s.next},${s.detours.map(d => d.to + d.kind).join('+')}`).join(';'), [...a.quest.values()].map(q => q.name + q.color).join()].join('|');
   if (bgCache.key === key) return bgCache.html;
-  const rnd = seeded(deck.id || deck.title); let art = '', img = '';
+  const rnd = seeded(deck.seed || deck.id || deck.title); let art = '', img = '';
   bgAvoid = questRegions(true).map(r => ({ x0: r.tx - Math.max(r.name.length * r.fs, r.sub.length * r.fs2 * 1.1) * .46, x1: r.tx + Math.max(r.name.length * r.fs, r.sub.length * r.fs2 * 1.1) * .46, y0: r.top - r.fs * .1, y1: r.bot }));
   if (ART[style]) [img, art] = ART[style](b, rnd);
   else if (style === 'contours') art = contourPaths(b, rnd);
@@ -1461,8 +1485,17 @@ function autoLayout() {
 /* ------------------------------------------------------------------ editing: deck, outline, inspector */
 function mutate(fn) { undoStack.push(JSON.stringify(deck)); if (undoStack.length > 120) undoStack.shift(); fn(); changed(); }
 let saveT;
-function changed(soft) { syncStubs(); reA(); if (!soft) render(); clearTimeout(saveT); saveT = setTimeout(() => { if (!VIEWER && !ls.set('sidequest.deck', JSON.stringify(deck))) toast('Not saved: the deck is too big for browser storage. A smaller map image would help.'); bc?.postMessage({ t: 'deck', deck }); }, 250); }
-function undo() { if (!undoStack.length) return; deck = JSON.parse(undoStack.pop()); changed(); }
+function changed(soft) {
+  if (deck.demo && !VIEWER && !AUDIENCE) forkDemo();
+  syncStubs(); reA(); if (!soft) render(); clearTimeout(saveT);
+  saveT = setTimeout(() => { if (!VIEWER && !AUDIENCE && !LIB.save(deck)) toast('Not saved: browser storage is full. Delete a presentation you no longer need, or use smaller pictures.'); bc?.postMessage({ t: 'deck', deck }); }, 250);
+}
+function undo() {
+  if (!undoStack.length) return; deck = JSON.parse(undoStack.pop());
+  /* undoing the first edit of an example stays in your copy */
+  if (deck.demo && forked?.demo === deck.demo) { delete deck.demo; Object.assign(deck, { id: forked.id, title: forked.title, from: forked.demo }); }
+  changed();
+}
 function render() {
   reA();
   $('#deck-title').value = deck.title;
@@ -2308,7 +2341,9 @@ function command(cmd, el, ev) {
     case 'ed-next': if (s?.next) { st.sel = s.next; st.edSel = null; render(); } break;
     case 'theme-menu': openMenu(el, [{ h: 'Slide theme' }, ...THEMES.map(([k, l]) => ({ label: (deck.theme === k ? '✓ ' : '') + l, fn: () => mutate(() => { deck.theme = k; }) }))]); break;
     case 'app-theme': { const r = document.documentElement, cur = r.dataset.theme || 'auto', nx = cur === 'auto' ? 'dark' : cur === 'dark' ? 'light' : 'auto'; if (nx === 'auto') delete r.dataset.theme; else r.dataset.theme = nx; toast('App: ' + nx); break; }
-    case 'new-menu': openMenu(el, [{ h: 'Start a presentation' }, { label: 'Design review', d: 'sample with side quests', fn: () => loadDeck(sampleDeck()) }, { label: 'Product pitch', d: 'outline', fn: () => loadDeck(pitchDeck()) }, { label: 'Project update', d: 'outline', fn: () => loadDeck(updateDeck()) }, { label: 'Blank', fn: () => loadDeck(blankDeck()) }]); break;
+    case 'library': openLibrary(); break;
+    case 'fork': copyDeck(deck); break;
+    case 'new-menu-old': openMenu(el, [{ h: 'Start a presentation' }, { label: 'Design review', d: 'sample with side quests', fn: () => loadDeck(sampleDeck()) }, { label: 'Product pitch', d: 'outline', fn: () => loadDeck(pitchDeck()) }, { label: 'Project update', d: 'outline', fn: () => loadDeck(updateDeck()) }, { label: 'Blank', fn: () => loadDeck(blankDeck()) }]); break;
     case 'export-menu': openMenu(el, [{ h: 'Share' }, { label: 'Presentation file (HTML)', d: 'present anywhere, map included', fn: () => exportHTML('view') }, { label: 'Editable file (HTML)', d: 'opens in the editor', fn: () => exportHTML('edit') }, { sep: true }, { label: 'Deck data (JSON)', fn: () => download(fileBase() + '.json', JSON.stringify(deck, null, 2), 'application/json') }]); break;
   }
 }
@@ -2802,9 +2837,9 @@ document.addEventListener('keydown', e => {
   if (e.key === '-' || e.key === '_') { zoomStep(1 / 1.25); return; }
   if (e.key === '0') { zoomFit(); return; }
   if (e.key === 'k' || e.key === 'K') command('toggle-key');
-  if (e.key === 'Escape') { st.edSel = null; render(); }
+  if (e.key === 'Escape') { if ($('#library').classList.contains('on')) { closeLibrary(); return; } if ($('#imgtool').classList.contains('on')) { $('#imgtool').classList.remove('on'); return; } st.edSel = null; render(); }
 });
-addEventListener('resize', () => { if (PR.on) { layoutPlayer(); showNow(); } else if (st.view === 'scene') renderEditor(); });
+addEventListener('resize', () => { if ($('#library').classList.contains('on')) fitThumbs(); if (PR.on) { layoutPlayer(); showNow(); } else if (st.view === 'scene') renderEditor(); });
 /* The audience window follows the presenter: same transitions, nothing else on screen. */
 if (bc) bc.onmessage = ev => {
   const m = ev.data || {};
@@ -2887,24 +2922,131 @@ function pitchDeck() {
     { k: 'a', t: 'title', key: true, next: 'b', c: { kicker: 'Seed round', title: 'Product name', sub: 'One line that says why it matters' } },
     { k: 'b', t: 'bullets', key: true, next: 'c', c: { kicker: 'Problem', title: 'The problem today', body: 'Who hurts\nHow much it costs them\nWhy now' } },
     { k: 'c', t: 'diagram', key: true, next: 'd', det: [['t1', 'Under the hood', 'ai']], c: { kicker: 'Solution', title: 'How it works', diagram: how } },
-    { k: 'd', t: 'stat', key: true, next: 'e', c: { kicker: 'Market', title: 'Who will pay', stat: '£4.2 bn', statLabel: 'serviceable market' } },
+    { k: 'd', t: 'stat', key: true, next: 'e', det: [['t3', 'How fast it grows']], c: { kicker: 'Market', title: 'Who will pay', stat: '£4.2 bn', statLabel: 'serviceable market', notes: 'If an investor asks about growth, press 1 for the chart.' } },
     { k: 'e', t: 'compare', next: 'f', det: [['t2', 'Unit economics']], c: { kicker: 'Model', title: 'How we make money', leftTitle: 'Subscription', left: 'Per seat\nMonthly or annual', rightTitle: 'Usage', right: 'Per job run\nVolume tiers' } },
     { k: 'f', t: 'questions', next: 'g', c: { kicker: 'Ask', title: 'Raising £1.5 m' } },
     { k: 'g', t: 'section', key: true, c: { kicker: '✓', title: 'Thank you' } },
     { k: 't1', t: 'diagram', next: 'd', c: { kicker: 'Side quest', title: 'Under the hood', diagram: { boxes: [B('ai', 'Engine', 'violet', 600, 300, 400, 200)], links: [] } } },
     { k: 't2', t: 'stat', next: 'f', c: { kicker: 'Side quest', title: 'Unit economics', stat: '4.1×', statLabel: 'LTV : CAC' } },
+    { k: 't3', t: 'chart', next: 'e', c: { kicker: 'Stub · the data', title: 'How fast it grows', chart: { type: 'bar', data: 'Year,Market (£bn),Our share (£m)\n2023,2.1,0\n2024,2.6,0.4\n2025,3.3,1.9\n2026,4.2,5.5\n2027,5.1,12', y: 'Size', zero: true } } },
   ]);
   autoLayoutDeck(d); return d;
 }
 function updateDeck() {
   const d = build('Project update', 'paper', [
     { k: 'a', t: 'title', key: true, next: 'b', c: { kicker: 'Week 12', title: 'Project update', sub: 'Where we are, what is next' } },
-    { k: 'b', t: 'stat', key: true, next: 'c', c: { kicker: 'Status', title: 'Done so far', stat: '62%', statLabel: 'of planned hours complete' } },
+    { k: 'b', t: 'stat', key: true, next: 'c', det: [['h', 'Hours by work package']], c: { kicker: 'Status', title: 'Done so far', stat: '62%', statLabel: 'of planned hours complete' } },
     { k: 'c', t: 'bullets', next: 'd', det: [['r', 'Risk detail']], show: true, c: { kicker: 'Risks', title: 'Watching closely', body: 'Supplier lead times\nTest rig availability' } },
     { k: 'd', t: 'bullets', key: true, c: { kicker: 'Next', title: 'Next two weeks', body: 'Finish layout\nOrder prototypes\nBook EMC pre-scan' } },
     { k: 'r', t: 'compare', next: 'd', c: { kicker: 'Side quest', title: 'Risk detail', leftTitle: 'Impact', left: 'Two-week slip', rightTitle: 'Mitigation', right: 'Second source qualified' } },
+    { k: 'h', t: 'chart', next: 'c', c: { kicker: 'Stub · the data', title: 'Hours by work package', chart: { type: 'bar', data: 'Package,Planned,Spent\nSchematic,120,118\nLayout,160,96\nFirmware,200,141\nTest rig,80,22\nDocs,40,12', y: 'Hours', unit: ' h', zero: true } } },
   ]);
   autoLayoutDeck(d); return d;
+}
+/* A teaching talk: a beginner route through the trunk and an expert detail path through arbitration. */
+function lectureDeck() {
+  const bus = { boxes: [B('t1', '', 'amber', 120, 534, 22, 44, { shape: 'term' }), B('bus', 'CAN bus · CANH / CANL', 'sky', 150, 550, 1300, 12, { shape: 'bar' }), B('t2', '', 'amber', 1458, 534, 22, 44, { shape: 'term' }),
+    B('ecu', 'Engine ECU', 'blue', 200, 300, 220, 110), B('bms', 'Battery BMS', 'green', 520, 300, 220, 110), B('dash', 'Dashboard', 'violet', 840, 300, 220, 110), B('sens', 'Our sensor', 'pink', 1160, 300, 220, 110), B('obd', 'OBD-II port', 'slate', 690, 690, 220, 100)],
+    links: ['ecu', 'bms', 'dash', 'sens', 'obd'].map(k => L(k, 'bus', '', 'sky', { arrow: false })) };
+  const frame = { boxes: [['sof', 'SOF', 'slate', 1], ['id', 'Identifier', 'blue', 3.4], ['rtr', 'RTR', 'slate', 1], ['dlc', 'DLC', 'teal', 1.3], ['data', 'Data · 0–8 bytes', 'green', 4.2], ['crc', 'CRC', 'amber', 1.6], ['ack', 'ACK', 'violet', 1.2], ['eof', 'EOF', 'slate', 1.2]].reduce((a, [id, l, c, w]) => { const x = a.x; a.list.push(B(id, l, c, x, 420, w * 92, 120)); a.x += w * 92 + 12; return a; }, { x: 96, list: [] }).list, links: [] };
+  const arb = { boxes: [B('n1', 'Node A · ID 0x120', 'blue', 120, 300, 300, 110), B('n2', 'Node B · ID 0x0F0', 'pink', 120, 560, 300, 110), B('bus', 'The bus: dominant 0 wins', 'sky', 560, 470, 900, 12, { shape: 'bar' })], links: [L('n1', 'bus', 'sends 1', 'blue'), L('n2', 'bus', 'sends 0', 'pink')] };
+  const bits = 'Bit,Node A,Node B,Bus\n1,0,0,0\n2,0,0,0\n3,0,0,0\n4,1,0,0\n5,0,1,1\n6,0,1,1\n7,1,1,1\n8,0,0,0';
+  const d = build('How a CAN bus works', 'ocean', [
+    { k: 'a', t: 'title', key: true, next: 'ag', c: { kicker: 'Embedded systems 201', title: 'How a CAN bus works', sub: 'Two wires, many nodes, and nobody in charge', notes: 'Mixed room? Ask who has used CAN before. If most have, take the detail path at the frame slide.' } },
+    { k: 'ag', t: 'agenda', next: 'big', c: { kicker: 'Today', title: 'The route' } },
+    { k: 'big', t: 'diagram', key: true, next: 'diff', det: [['why', 'Why not a simple serial link?']], c: { kicker: 'The idea', title: 'One bus, every node listening', diagram: bus, notes: 'Every node hears every message. Messages have IDs, not addresses.' } },
+    { k: 'diff', t: 'bullets', next: 'frame', c: { kicker: 'Physical layer', title: 'Two wires that disagree on purpose', body: 'CANH rises while CANL falls: noise hits both and cancels\n120 Ω at each end stops reflections\nA dominant 0 always beats a recessive 1' } },
+    { k: 'frame', t: 'diagram', key: true, next: 'arb1', det: [['deep1', 'Arbitration, bit by bit']], c: { kicker: 'Messages', title: 'A frame, end to end', diagram: frame, notes: 'Detail path: the expert version of the next slide.' } },
+    { k: 'arb1', t: 'bullets', next: 'err', c: { kicker: 'Who talks first', title: 'Arbitration in one slide', body: 'Everyone may start at once\nEach node listens while it sends\nThe lowest ID keeps going; the others back off and retry' } },
+    { k: 'err', t: 'bullets', key: true, next: 'load', c: { kicker: 'When it goes wrong', title: 'Errors are everyone’s problem', body: 'Any node can flag a bad frame\nThe sender retries automatically\nA node that keeps failing takes itself off the bus' } },
+    { k: 'load', t: 'chart', next: 'qa', c: { kicker: 'In practice', title: 'How many messages fit?', chart: { type: 'bar', data: 'Bit rate,Frames per second (max),Typical load at 50%\n125 kbit/s,1050,525\n250 kbit/s,2100,1050\n500 kbit/s,4200,2100\n1 Mbit/s,8400,4200', y: 'Frames / s', zero: true } } },
+    { k: 'qa', t: 'questions', next: 'end', det: [['term', 'Termination and reflections'], ['fd', 'CAN FD in a minute']], c: { kicker: 'Over to you', title: 'Questions?' } },
+    { k: 'end', t: 'section', key: true, c: { kicker: '✓', title: 'Thanks', sub: 'Try it: two boards, two resistors, one evening' } },
+    { k: 'why', t: 'compare', next: 'diff', c: { kicker: 'Stub', title: 'Why not a simple serial link?', leftTitle: 'UART', left: 'Two devices only\nNo arbitration\nNoisy over long wires', rightTitle: 'CAN', right: 'Dozens of nodes\nBuilt-in priority\nDifferential, made for engines' } },
+    { k: 'deep1', t: 'diagram', next: 'deep2', c: { kicker: 'In depth', title: 'Two nodes start at once', diagram: arb } },
+    { k: 'deep2', t: 'chart', next: 'deep3', c: { kicker: 'In depth', title: 'The bits as they happen', chart: { type: 'line', data: bits, y: 'Level (0 = dominant)', zero: true }, notes: 'Point at bit 4: A sends 1, the bus reads 0, so A stops. B carries on unharmed.' } },
+    { k: 'deep3', t: 'stat', next: 'err', c: { kicker: 'In depth', title: 'Nothing is lost', stat: '0 bits', statLabel: 'wasted by the winner', sub: 'Arbitration is non-destructive: the highest-priority frame goes out as if it were alone.' } },
+    { k: 'term', t: 'bullets', next: 'end', c: { kicker: 'Stub', title: 'Termination and reflections', body: '120 Ω at each physical end, nowhere else\nMeasure 60 Ω across CANH–CANL with power off\nKeep stubs short: under 0.3 m at 500 kbit/s' } },
+    { k: 'fd', t: 'stat', next: 'end', c: { kicker: 'Stub', title: 'CAN FD in a minute', stat: '64 B', statLabel: 'per frame, at up to 5 Mbit/s in the data phase', sub: 'Same arbitration, faster and bigger payloads.' } },
+  ]);
+  autoLayoutDeck(d); return d;
+}
+/* Numbers first: charts on the trunk, breakdowns as stubs, and a detail path for the full plan. */
+function qbrDeck() {
+  const d = build('Q3 business review', 'mono', [
+    { k: 'a', t: 'title', key: true, next: 'rev', c: { kicker: 'Quarterly review', title: 'Q3 business review', sub: 'Revenue, customers, and what we change next' } },
+    { k: 'rev', t: 'stat', key: true, next: 'mrr', det: [['reg', 'Revenue by region']], c: { kicker: 'Headline', title: 'Revenue this quarter', stat: '£2.4 m', statLabel: 'up 18% on Q2', notes: 'Regions are a stub: only if someone asks.' } },
+    { k: 'mrr', t: 'chart', key: true, next: 'churn', c: { kicker: 'Growth', title: 'Monthly recurring revenue', chart: { type: 'line', data: 'Month,MRR (£k),Target (£k)\nJan,610,600\nFeb,640,630\nMar,655,660\nApr,690,690\nMay,735,720\nJun,760,750\nJul,790,780\nAug,842,810\nSep,880,840', y: 'MRR', unit: 'k', zero: false } } },
+    { k: 'churn', t: 'chart', next: 'ww', det: [['why', 'Why customers left']], c: { kicker: 'Retention', title: 'Customer churn', chart: { type: 'area', data: 'Month,Churn (%)\nJan,3.1\nFeb,2.9\nMar,3.4\nApr,2.6\nMay,2.4\nJun,2.2\nJul,2.5\nAug,1.9\nSep,1.7', y: 'Churn', unit: '%', zero: true } } },
+    { k: 'ww', t: 'compare', next: 'next', det: [['plan1', 'The full plan']], c: { kicker: 'Lessons', title: 'What worked, what did not', leftTitle: 'Worked', left: 'Annual plans with onboarding\nPartner referrals\nThe new pricing page', rightTitle: 'Did not', right: 'Cold outbound\nThe free tier\nQuarter-end discounting', notes: 'The board may want the full plan: take the detail path, it replaces the next slide.' } },
+    { k: 'next', t: 'bullets', key: true, next: 'dec', c: { kicker: 'Q4', title: 'Next quarter in brief', body: 'Hire two in customer success\nShip usage-based pricing\nDrop the free tier' } },
+    { k: 'dec', t: 'questions', next: 'end', det: [['bud', 'Budget detail']], c: { kicker: 'Today', title: 'Decisions we need' } },
+    { k: 'end', t: 'section', key: true, c: { kicker: '✓', title: 'Thank you' } },
+    { k: 'reg', t: 'chart', next: 'mrr', c: { kicker: 'Stub · the data', title: 'Revenue by region', chart: { type: 'bar', data: 'Region,Q2 (£k),Q3 (£k)\nNorth,520,580\nSouth,610,700\nEurope,560,690\nUS,340,430', unit: 'k', zero: true } } },
+    { k: 'why', t: 'bullets', next: 'ww', c: { kicker: 'Stub', title: 'Why customers left', body: 'Price on renewal (41%)\nMissing integrations (27%)\nOnboarding took too long (18%)\nOther (14%)' } },
+    { k: 'plan1', t: 'bullets', next: 'plan2', c: { kicker: 'In depth · 1 of 3', title: 'People', body: 'Two customer-success hires in October\nOne solutions engineer for partners\nNo new sales hires until churn is under 1.5%' } },
+    { k: 'plan2', t: 'chart', next: 'plan3', c: { kicker: 'In depth · 2 of 3', title: 'Pricing: what usage-based does', chart: { type: 'line', data: 'Seats,Per-seat (£),Usage-based (£)\n5,250,180\n10,500,320\n25,1250,700\n50,2500,1300\n100,5000,2400', x: 'Seats', y: 'Monthly bill', zero: true } } },
+    { k: 'plan3', t: 'bullets', next: 'dec', c: { kicker: 'In depth · 3 of 3', title: 'Product', body: 'Salesforce and HubSpot integrations\nGuided onboarding in the app\nRetire the free tier by December' } },
+    { k: 'bud', t: 'compare', next: 'end', c: { kicker: 'Stub', title: 'Budget detail', leftTitle: 'Asking for', left: '£180k people\n£40k tooling\n£25k events', rightTitle: 'Saving', right: '£60k outbound agency\n£30k free-tier hosting' } },
+  ]);
+  d.mapbg = 'contours'; autoLayoutDeck(d); return d;
+}
+/* A data story: findings on the trunk, the method in depth only if there is time. */
+function researchDeck() {
+  const days = Array.from({ length: 15 }, (_, i) => `${i},${Math.round(100 - i * 4.1)},${Math.round(100 - i * 5.3 - (i > 9 ? 6 : 0))},${Math.round(100 - i * 3.6)}`).join('\n');
+  const temps = [[-8, 11], [-5, 13], [-2, 14], [0, 15], [3, 16.5], [6, 18], [8, 18.5], [11, 19.5], [14, 20], [17, 20.2], [20, 21], [23, 20.4], [27, 19], [31, 17.5], [2, 9.5], [12, 24]].map(([t, r]) => `${t},${r}`).join('\n');
+  const rig = { boxes: [B('van', 'Test van', 'slate', 120, 380, 240, 120), B('node', 'Sensor node', 'pink', 480, 380, 240, 120), B('log', 'Reference logger', 'amber', 480, 640, 240, 110), B('cloud', 'Our server', 'sky', 860, 380, 240, 120), B('nb', 'Analysis notebook', 'violet', 1220, 380, 260, 120)],
+    links: [L('van', 'node', 'CAN', 'violet'), L('van', 'log', 'Current clamp', 'amber', { style: 'dashed' }), L('node', 'cloud', 'Wi-Fi', 'sky'), L('cloud', 'nb', 'Daily export', 'violet'), L('log', 'nb', 'SD card', 'amber', { style: 'dashed' })] };
+  const d = build('Field trial results', 'paper', [
+    { k: 'a', t: 'title', key: true, next: 'q', c: { kicker: 'Research findings', title: 'Field trial results', sub: 'Three vans, two weeks, one question: does it last?' } },
+    { k: 'q', t: 'bullets', next: 'm', det: [['m1', 'The method in depth']], c: { kicker: 'The question', title: 'What we set out to learn', body: 'Does a charge last a working fortnight?\nWhat does the cold do to it?\nWhich reports drain it most?', notes: 'Short on time: the brief method slide. With time: the detail path, which replaces it.' } },
+    { k: 'm', t: 'bullets', next: 'bat', c: { kicker: 'Method in brief', title: 'How we measured', body: 'Three vans on normal routes for 14 days\nNode reports every 30 s; a reference logger alongside\nSame firmware build on all three' } },
+    { k: 'bat', t: 'chart', key: true, next: 'temp', c: { kicker: 'Finding 1', title: 'Battery over two weeks', chart: { type: 'line', data: 'Day,Van A (%),Van B (%),Van C (%)\n' + days, x: 'Day', y: 'Charge left', unit: '%', zero: true }, notes: 'Van B drops faster after day 9: it moved to a night route. Hover to read the values.' } },
+    { k: 'temp', t: 'chart', key: true, next: 'med', det: [['out', 'Two outliers explained']], c: { kicker: 'Finding 2', title: 'Cold costs days', chart: { type: 'scatter', data: 'Temperature (°C),Runtime (days)\n' + temps, x: 'Average temperature (°C)', y: 'Runtime', unit: ' d', zero: false } } },
+    { k: 'med', t: 'stat', next: 'chg', c: { kicker: 'In one number', title: 'Median runtime', stat: '19 days', statLabel: 'on one charge, across all three vans' } },
+    { k: 'chg', t: 'bullets', key: true, next: 'end', c: { kicker: 'So', title: 'What we change', body: 'Back off reporting below 0 °C\nBatch reports on night routes\nShip with the larger 3000 mAh cell' } },
+    { k: 'end', t: 'section', key: true, c: { kicker: '?', title: 'Questions', sub: 'Data and notebook on the team drive' } },
+    { k: 'm1', t: 'diagram', next: 'm2', c: { kicker: 'Method in depth · 1 of 2', title: 'The test rig', diagram: rig } },
+    { k: 'm2', t: 'compare', next: 'bat', c: { kicker: 'Method in depth · 2 of 2', title: 'Controls and caveats', leftTitle: 'Controlled', left: 'Firmware build\nCell batch\nReport interval', rightTitle: 'Not controlled', right: 'Routes and weather\nDriver behaviour\nDepot Wi-Fi coverage' } },
+    { k: 'out', t: 'bullets', next: 'med', c: { kicker: 'Stub', title: 'Two outliers explained', body: '2 °C, 9.5 days: a van parked out of Wi-Fi range, retrying all night\n12 °C, 24 days: a van off the road for four days' } },
+  ]);
+  d.mapbg = 'oldmap'; autoLayoutDeck(d); return d;
+}
+/* Onboarding led by the room: a questions hub with a stub for each topic. */
+function onboardDeck() {
+  const org = { boxes: [B('lead', 'Leadership', 'slate', 660, 260, 280, 100), B('prod', 'Product', 'violet', 140, 520, 240, 110), B('eng', 'Engineering', 'blue', 480, 520, 240, 110), B('ops', 'Operations', 'teal', 820, 520, 240, 110), B('sales', 'Sales & success', 'orange', 1160, 520, 260, 110), B('you', 'You', 'pink', 480, 730, 240, 90, { shape: 'pill' })],
+    links: [L('lead', 'prod', '', 'slate', { arrow: false }), L('lead', 'eng', '', 'slate', { arrow: false }), L('lead', 'ops', '', 'slate', { arrow: false }), L('lead', 'sales', '', 'slate', { arrow: false }), L('you', 'eng', 'your team', 'pink')] };
+  const ship = { boxes: [['idea', 'Idea', 'slate'], ['spec', 'One-page spec', 'violet'], ['build', 'Build', 'blue'], ['rev', 'Review', 'amber'], ['ship', 'Ship', 'green']].map(([id, l, c], i) => B(id, l, c, 110 + i * 290, 430, 220, 110)), links: [] };
+  ship.links = ship.boxes.slice(1).map((b, i) => L(ship.boxes[i].id, b.id, '', 'slate'));
+  const d = build('Welcome to the team', 'ember', [
+    { k: 'a', t: 'title', key: true, next: 'ag', c: { kicker: 'Onboarding', title: 'Welcome to the team', sub: 'Your first week, and where to find things' } },
+    { k: 'ag', t: 'agenda', next: 'org', c: { kicker: 'This hour', title: 'The plan' } },
+    { k: 'org', t: 'diagram', key: true, next: 'wk', c: { kicker: 'Who is who', title: 'How we are organised', diagram: org } },
+    { k: 'wk', t: 'bullets', key: true, next: 'hub', c: { kicker: 'Week one', title: 'Your first week', body: 'Day 1: laptop, accounts, lunch with your buddy\nDay 2–3: shadow a support shift\nDay 4: ship one small change\nDay 5: tell us what confused you' } },
+    { k: 'hub', t: 'questions', key: true, next: 'rule', det: [['tools', 'Tools and accounts'], ['ship', 'How we ship'], ['pay', 'Pay, leave and benefits'], ['ask', 'Who to ask']], c: { kicker: 'Your choice', title: 'What would you like to know?', notes: 'Let the room pick. Each topic is a short stub that comes back here.' } },
+    { k: 'rule', t: 'quote', next: 'end', c: { quote: 'Ask early. Nobody minds, and it saves everyone a week.', cite: 'The one rule' } },
+    { k: 'end', t: 'section', key: true, c: { kicker: '👋', title: 'Welcome aboard' } },
+    { k: 'tools', t: 'bullets', next: 'rule', c: { kicker: 'Stub', title: 'Tools and accounts', body: 'Chat, email and calendar: set up before you arrive\nCode and tickets: your buddy adds you on day 1\nThe handbook lives on the team drive' } },
+    { k: 'ship', t: 'diagram', next: 'rule', c: { kicker: 'Stub', title: 'How we ship', diagram: ship } },
+    { k: 'pay', t: 'compare', next: 'rule', c: { kicker: 'Stub', title: 'Pay, leave and benefits', leftTitle: 'Pay', left: 'Paid on the 25th\nExpenses monthly', rightTitle: 'Leave', right: '28 days plus bank holidays\nBook it in the HR app' } },
+    { k: 'ask', t: 'bullets', next: 'rule', c: { kicker: 'Stub', title: 'Who to ask', body: 'Anything at all: your buddy\nAccess and laptops: IT channel\nPay and leave: People team' } },
+  ]);
+  d.mapbg = 'watercolour'; autoLayoutDeck(d); return d;
+}
+/* The examples. They are built from code each time, so editing one never changes it: the first
+   edit makes your own copy. */
+const DEMOS = [
+  { key: 'review', make: sampleDeck, blurb: 'An engineering design review. Diagrams that morph from slide to slide, a detail path that replaces the power slide, stubs with a live chart.', tags: ['Diagrams', 'Detail path', 'Chart'] },
+  { key: 'lecture', make: lectureDeck, blurb: 'A teaching talk with a beginner route and an expert detail path through arbitration, plus stubs for the questions people always ask.', tags: ['Teaching', 'Detail path', 'Chart'] },
+  { key: 'qbr', make: qbrDeck, blurb: 'A quarterly review that leads with numbers: interactive charts on the main path, breakdowns as stubs, and the full plan as a detail path.', tags: ['Charts', 'Stubs', 'Business'] },
+  { key: 'research', make: researchDeck, blurb: 'A data story: findings first, the method in brief or in depth depending on time, outliers explained only if asked.', tags: ['Data story', 'Scatter', 'Detail path'] },
+  { key: 'onboard', make: onboardDeck, blurb: 'An onboarding hour led by the room: a questions hub with a short stub for each topic.', tags: ['Questions hub', 'Stubs'] },
+  { key: 'pitch', make: pitchDeck, blurb: 'A short investor pitch with the detail investors ask for (how it works, unit economics, growth) waiting in stubs.', tags: ['Pitch', 'Stubs', 'Chart'] },
+  { key: 'update', make: updateDeck, blurb: 'A five-minute project update with risk detail and hours by work package one click away.', tags: ['Update', 'Stubs'] },
+];
+function demoDeck(key) {
+  const m = DEMOS.find(x => x.key === key) || DEMOS[0], d = m.make();
+  d.id = 'demo-' + m.key; d.demo = m.key; d.seed = 'demo-' + m.key; return d;
 }
 function blankDeck() { return build('Untitled presentation', 'midnight', [{ k: 'a', t: 'title', key: true, c: { title: 'Untitled presentation', sub: 'Subtitle' } }]); }
 function autoLayoutDeck(d) { const keep = deck; deck = d; A = null; autoLayout(); deck = keep; A = null; }
@@ -2927,20 +3069,113 @@ function normalize(d) {
   return d;
 }
 const S2 = (d, id) => d.scenes.find(s => s.id === id);
-function loadDeck(d) { deck = normalize(JSON.parse(JSON.stringify(d))); undoStack.length = 0; st.sel = null; st.edSel = null; st.view = 'map'; changed(); requestAnimationFrame(fitMap); }
+/* ------------------------------------------------------------------ your presentations
+   Each presentation is saved on its own in this browser (sidequest.deck.<id>), with a list of
+   them (sidequest.library). The examples are not saved: they are built from code each time, and
+   the first edit to one turns it into your own copy, so an example can never be spoiled. */
+const LIB = {
+  list() { try { return JSON.parse(ls.get('sidequest.library') || '[]'); } catch (_) { return []; } },
+  load(id) { try { return JSON.parse(ls.get('sidequest.deck.' + id) || 'null'); } catch (_) { return null; } },
+  save(d) {
+    if (d.demo) return true;
+    if (!ls.set('sidequest.deck.' + d.id, JSON.stringify(d))) return false;
+    ls.set('sidequest.library', JSON.stringify([{ id: d.id, title: d.title, theme: d.theme, updated: Date.now(), n: d.scenes.length, from: d.from || null }, ...LIB.list().filter(x => x.id !== d.id)]));
+    ls.set('sidequest.current', d.id); return true;
+  },
+  remove(id) { ls.del('sidequest.deck.' + id); ls.set('sidequest.library', JSON.stringify(LIB.list().filter(x => x.id !== id))); },
+};
+let forked = null;
+/* "Title (copy)", then "Title (copy 2)" and so on, never "(copy) (copy)". */
+function copyName(t) { const base = String(t || 'Untitled').replace(/ \(copy(?: \d+)?\)$/, ''), have = new Set(LIB.list().map(x => x.title)); let n = 1, name = base + ' (copy)'; while (have.has(name)) name = `${base} (copy ${++n})`; return name; }
+const demoTitle = key => { const m = DEMOS.find(x => x.key === key); return m ? (m.title ||= m.make().title) : ''; };
+function forkDemo() {
+  const key = deck.demo; delete deck.demo;
+  Object.assign(deck, { from: key, seed: deck.seed || deck.id, id: uid('k'), title: copyName(deck.title) });
+  forked = { demo: key, id: deck.id, title: deck.title }; $('#deck-title').value = deck.title; syncDemoChip();
+  toast(`Your own copy, “${deck.title}”, now holds your changes. The example is unchanged.`);
+}
+function openDeck(d, opt = {}) {
+  deck = normalize(JSON.parse(JSON.stringify(d))); undoStack.length = 0; forked = null;
+  st.sel = null; st.edSel = null; st.view = 'map'; CV.clear(); reA();
+  ls.set('sidequest.current', deck.demo ? 'demo:' + deck.demo : deck.id);
+  if (!deck.demo && opt.save) LIB.save(deck);
+  render(); syncDemoChip(); $('#library').classList.remove('on'); requestAnimationFrame(fitMap); bc?.postMessage({ t: 'deck', deck });
+}
+const loadDeck = d => openDeck(d, { save: true });
+function copyDeck(d, quiet) {
+  const c = normalize(JSON.parse(JSON.stringify(d))), key = c.demo; delete c.demo;
+  Object.assign(c, { from: key || c.from || null, seed: c.seed || c.id, id: uid('k'), title: copyName(c.title) });
+  openDeck(c, { save: true }); if (!quiet) toast(`Opened “${c.title}”: edit and test it freely${key ? ', the example stays as it was' : ''}.`);
+}
+function syncDemoChip() { const c = $('#demochip'); if (!c) return; c.hidden = !deck.demo || VIEWER; }
+const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
+/* A slide of another deck, drawn as a thumbnail (the renderer works on the open deck, so it is swapped in briefly). */
+function deckThumb(d, w = 300) {
+  const keep = deck, keepA = A; deck = d; A = null;
+  try { const s = d.scenes.find(x => x.id === d.start) || d.scenes[0]; if (!s) return ''; const el = makeSlide(s, { at: s.id }); el.style.transform = `scale(${w / W})`; return el.outerHTML; }
+  catch (_) { return ''; } finally { deck = keep; A = keepA; }
+}
+function renderLibrary() {
+  const mine = LIB.list(), cur = deck.demo ? 'demo:' + deck.demo : deck.id;
+  const mineHTML = mine.map(e => { const d = LIB.load(e.id); if (!d) return ''; const nd = normalize(d);
+    return `<div class="lcard${cur === e.id ? ' cur' : ''}" data-lopen="${e.id}"><div class="lth">${deckThumb(nd)}</div><div class="lb"><b>${esc(e.title)}</b><small>${nd.scenes.length} scenes · ${cur === e.id ? 'open now' : 'edited ' + ago(e.updated)}${e.from ? ` · copied from an example` : ''}</small>
+      <div class="la"><button class="btn sm" data-lopen="${e.id}">Open</button><button class="btn sm" data-ldup="${e.id}">Duplicate</button><button class="btn sm danger" data-ldel="${e.id}">Delete</button></div></div></div>`; }).join('');
+  const demos = DEMOS.map(m => { const d = normalize(demoDeck(m.key)), q = d.scenes.reduce((a, x) => a + x.detours.length, 0);
+    return `<div class="lcard${cur === 'demo:' + m.key ? ' cur' : ''}" data-ldemo="${m.key}"><div class="lth">${deckThumb(d)}</div><div class="lb"><b>${esc(d.title)}</b><small>${d.scenes.length} scenes · ${q} side quests${cur === 'demo:' + m.key ? ' · open now' : ''}</small><p>${esc(m.blurb)}</p><div class="tags">${m.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>
+      <div class="la"><button class="btn sm" data-ldemo="${m.key}">Open</button><button class="btn sm primary" data-lcopy="${m.key}">Make a copy to edit</button></div></div></div>`; }).join('');
+  $('#library').innerHTML = `<div class="lbox"><div class="lhead"><h3>Presentations</h3><div class="btns" style="margin:0"><button class="btn sm primary" data-lnew>＋ Blank presentation</button><button class="btn sm" data-limport>Open a file…</button><button class="btn sm" data-lclose>Close</button></div></div>
+    <h4>Your presentations</h4>${mineHTML ? `<div class="lgrid">${mineHTML}</div>` : '<p class="hint">None yet. Make a copy of an example below, or start a blank one. Each is saved separately in this browser.</p>'}
+    <h4>Examples <small>open one to look around or present it; the first edit makes your own copy, so the examples never change</small></h4><div class="lgrid">${demos}</div></div>`;
+  fitThumbs();
+}
+function openLibrary() { $('#library').classList.add('on'); renderLibrary(); }
+const fitThumbs = () => $$('#library .lth').forEach(t => { const sl = t.firstElementChild; if (sl) sl.style.transform = `scale(${t.clientWidth / W})`; });
+const closeLibrary = () => $('#library').classList.remove('on');
+function importDeckFile() {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,.html,application/json,text/html';
+  inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return; const t = await f.text(); let d = null;
+    try { d = JSON.parse(t); } catch (_) { const m = t.match(/<script id="embedded-deck"[^>]*>([\s\S]*?)<\/script>/); try { d = m && JSON.parse(m[1]); } catch (_) {} }
+    if (!d?.scenes?.length) { toast('That file does not hold a Side quest presentation'); return; }
+    if (LIB.load(d.id)) d = { ...d, id: uid('k'), seed: d.seed || d.id };
+    delete d.demo; openDeck(d, { save: true }); closeLibrary(); toast(`Opened “${d.title}” and added it to your presentations`);
+  };
+  inp.click();
+}
+$('#library').addEventListener('click', e => {
+  if (e.target.id === 'library' || e.target.closest('[data-lclose]')) { closeLibrary(); return; }
+  const g = k => e.target.closest(`[data-${k}]`)?.dataset[k];
+  let v;
+  if ((v = g('ldel'))) { const b = e.target.closest('[data-ldel]'); if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Really delete?'; setTimeout(() => { if (b.isConnected) { b.dataset.sure = ''; b.textContent = 'Delete'; } }, 3000); return; }
+    LIB.remove(v); if (deck.id === v) openDeck(demoDeck(DEMOS[0].key)); renderLibrary(); toast('Deleted'); return; }
+  if ((v = g('ldup'))) { copyDeck(LIB.load(v)); closeLibrary(); return; }
+  if ((v = g('lcopy'))) { copyDeck(demoDeck(v)); closeLibrary(); return; }
+  if (g('lnew') !== undefined) { const d = blankDeck(); openDeck(d, { save: true }); closeLibrary(); toast('New blank presentation'); return; }
+  if (g('limport') !== undefined) { importDeckFile(); return; }
+  if ((v = g('lopen'))) { const d = LIB.load(v); if (d) openDeck(d); closeLibrary(); return; }
+  if ((v = g('ldemo'))) { openDeck(demoDeck(v)); closeLibrary(); toast('Example opened: present it or explore. Editing makes your own copy'); return; }
+});
 
 /* ------------------------------------------------------------------ toast + boot */
 let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2800); }
 function boot() {
   let d = EMB;
-  if (!d) { try { d = JSON.parse(ls.get('sidequest.deck') || 'null'); } catch (_) {} }
-  deck = normalize(d || sampleDeck()); reA();
+  if (EMB && !VIEWER && !AUDIENCE) { const mine = LIB.load(EMB.id); if (mine && (mine.updatedAt || 0) >= 0) { d = mine; } }
+  if (!d) {
+    /* the one deck saved before there was a library becomes the first entry in it */
+    const old = ls.get('sidequest.deck');
+    if (old) { try { const o = JSON.parse(old); o.id = o.id && !String(o.id).startsWith('demo-') ? o.id : uid('k'); delete o.demo; LIB.save(o); } catch (_) {} ls.del('sidequest.deck'); }
+    const cur = ls.get('sidequest.current');
+    if (cur?.startsWith('demo:')) d = demoDeck(cur.slice(5)); else if (cur) d = LIB.load(cur);
+    if (!d) d = demoDeck(DEMOS[0].key);
+  }
+  deck = normalize(d); reA();
   if (AUDIENCE) { document.title = deck.title + ' · audience'; $('#app').style.display = 'none'; present(deck.start); bc?.postMessage({ t: 'hello' }); return; }
   if (VIEWER) $('#app').classList.add('viewer');
   const want = QS.get('scene'); if (want && S(want)) { st.sel = want; st.view = 'scene'; }
-  render(); requestAnimationFrame(fitMap);
+  render(); syncDemoChip(); requestAnimationFrame(fitMap);
 }
-window.SideQuest = { get deck() { return deck; }, present, go: id => jump(id) };
+window.SideQuest = { get deck() { return deck; }, present, go: id => jump(id), openDemo: k => openDeck(demoDeck(k)), library: () => LIB.list() };
 boot();
 })();
 </script>
