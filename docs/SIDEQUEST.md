@@ -27,12 +27,17 @@ Codename **Side quest**. These are presentations made of scenes on a map. There 
 - **Zoom.** Mouse wheel or Ctrl+scroll zooms at the pointer, a trackpad's two-finger scroll pans, and two fingers pinch and pan on a tablet. `+` `−` `0` and the **− 100% +** control in the top bar do the same; `0` (or clicking the percentage) fits.
 - **Right-click or long-press a card** for Present from here, Edit, Copy, Cut, Paste after, Duplicate, Scene after, Side quest from here, Key point and Delete.
 - **Backdrop.** One picture sits behind the whole map, here and when presenting, so the map reads as a single place. Choose it in the deck settings:
-  - **Terrain** (the default): contour lines that rise where the scenes are and run along the paths between them, coloured to match the slide theme.
-  - **Blueprint**, **Paper**, **Stars** or **Plain**.
+  - **Islands** (the default): the scenes stand on an island in a blue sea, with beaches, green hills and rocky peaks shaded by the light. The land rises under each scene and along each path, so the island's shape follows your talk.
+  - **Old map**: the same island inked on stained parchment that darkens towards its edges, with ripple lines along the coast, little mountains and trees, and a compass rose in the most open corner.
+  - **Nebula**: clouds of gas lit in each side quest's colour (the trunk in indigo), with dust lanes, stars and a few bright ones.
+  - **Circuit**: a green circuit board. Each scene is a chip with gold pads, buses of copper traces run between vias, and small parts, mounting holes and the side quests' names are printed in white.
+  - **Watercolour**: each side quest is a wash of its colour on textured paper, darker where the paint pooled at the edges.
+  - **Silk**: a soft mesh of the side quests' colours combed by fine flowing threads.
+  - **Contours**, **Blueprint** or **Plain**: quieter options. Contours draws contour lines in the slide theme's colours.
   - **Your own image**: scaled down to 2400 px on its longest side, stretched to cover the map, and saved in the deck so exported files carry it.
   - **Off**: the old dotted canvas with no edges.
 
-  Each side quest gets a tinted region with its name in large letters, which replaces the tag on its first card. The map has edges: the backdrop fades out at them, panning stops when an edge reaches the side of the view, and you can zoom out only until the whole map fits. The backdrop follows the scenes: it grows when you drag a card outwards and redraws when you let go.
+  Each side quest gets a region with its name in large letters, drawn to suit the style, which replaces the tag on its first card. The pictures are drawn from the deck itself, so the same deck always looks the same and nothing extra is saved; a change redraws in under a fifth of a second. The map has edges: the backdrop fades out at them, panning stops when an edge reaches the side of the view, and you can zoom out only until the whole map fits. The backdrop follows the scenes: it grows when you drag a card outwards and redraws when you let go.
 
 ## Scene view (editing)
 

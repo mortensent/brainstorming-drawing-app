@@ -82,7 +82,7 @@ See [docs/INTEGRATION.md](docs/INTEGRATION.md) for the storage adapter (local st
 
 `app/sidequest/` is a non-linear presentation app built around Linkboard-style diagrams. It is served at `/sidequest/`, and Linkboard links to it from **New → Side quest**. See [docs/SIDEQUEST.md](docs/SIDEQUEST.md).
 
-**Fast travel.** While presenting, G (or a pinch) shrinks the slide into its card on the map; choose any scene and the camera dives into it. The map has a backdrop (terrain, blueprint, paper, stars, plain or your own image) with named side-quest regions and soft edges.
+**Fast travel.** While presenting, G (or a pinch) shrinks the slide into its card on the map; choose any scene and the camera dives into it. The map has a backdrop drawn from the deck (islands, old map, nebula, circuit board, watercolour, silk, or quieter contours, blueprint and plain, or your own image) with named side-quest regions and soft edges.
 
 **Both apps:**
 
