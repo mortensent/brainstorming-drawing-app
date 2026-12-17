@@ -268,8 +268,12 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 .dbox.sh-bar{border-radius:8px;padding:0;background:var(--c);border:0;box-shadow:none}
 .dbox.sh-bar .dl1{position:absolute;right:6px;top:22px;font-size:22px;color:var(--c);white-space:nowrap}
 .dbox.sh-term{border-radius:6px;padding:0;background:#f59e0b;border:0}
-.dpill{position:absolute;transform:translate(-50%,-50%);font:700 20px var(--font);padding:5px 16px 5px 30px;border-radius:99px;background:color-mix(in srgb,var(--c) 18%,var(--s-box));color:color-mix(in srgb,var(--c) 80%,var(--s-ink));border:2px solid color-mix(in srgb,var(--c) 45%,var(--s-bg));white-space:nowrap}
-.dpill::before{content:"";position:absolute;left:12px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:var(--c)}
+.dpill{position:absolute;transform:translate(-50%,-50%);font:700 calc(20px * max(var(--ts,1),.55)) var(--font);padding:calc(5px * max(var(--ts,1),.55)) calc(16px * max(var(--ts,1),.55)) calc(5px * max(var(--ts,1),.55)) calc(30px * max(var(--ts,1),.55));border-radius:99px;background:color-mix(in srgb,var(--c) 18%,var(--s-box));color:color-mix(in srgb,var(--c) 80%,var(--s-ink));border:2px solid color-mix(in srgb,var(--c) 45%,var(--s-bg));white-space:nowrap}
+.dpill::before{content:"";position:absolute;left:calc(12px * max(var(--ts,1),.55));top:50%;width:calc(9px * max(var(--ts,1),.55));height:calc(9px * max(var(--ts,1),.55));transform:translateY(-50%);border-radius:50%;background:var(--c)}
+.dg[style*="--ts"] .dpill{border-width:1.5px}
+.dg[style*="--ts"] .dbox{box-shadow:0 8px 20px -10px rgba(0,0,0,.4)}
+/* in a dense drawing a group is named on a tab across its top edge, as in Linkboard, so the name never sits on a box inside it */
+.dbox.sh-group.tabbed .dl1{position:absolute;left:calc(14px * var(--ts,1) + 6px);top:0;transform:translateY(-55%);padding:.15em .7em;border-radius:99px;background:color-mix(in srgb,var(--c) 18%,var(--s-bg));border:1.5px solid color-mix(in srgb,var(--c) 55%,var(--s-bg));white-space:nowrap;line-height:1.2}
 .slide.nobefore::before{opacity:0}
 .chart{position:absolute;left:96px;top:226px;width:1408px;height:610px}
 .chart svg{width:100%;height:100%;overflow:visible;display:block;font-family:var(--font)}
@@ -643,32 +647,62 @@ function route(a, b) {
       pts = Math.abs(p1.x - p2.x) < 2 ? [p1, { x: p1.x, y: p2.y }] : [p1, { x: p1.x, y: my }, { x: p2.x, y: my }, p2];
     }
   }
+  return roundPath(pts);
+}
+/* A polyline with rounded corners, the middle of its longest run (for the tag) and its end angle (for the arrow). */
+function roundPath(pts, rad = 18) {
   let d = `M${pts[0].x},${pts[0].y}`;
   for (let i = 1; i < pts.length; i++) {
     const p = pts[i], q = pts[i - 1], n = pts[i + 1];
     if (!n) { d += ` L${p.x},${p.y}`; break; }
-    const l1 = Math.hypot(p.x - q.x, p.y - q.y), l2 = Math.hypot(n.x - p.x, n.y - p.y), r = Math.min(18, l1 / 2, l2 / 2);
+    const l1 = Math.hypot(p.x - q.x, p.y - q.y), l2 = Math.hypot(n.x - p.x, n.y - p.y), r = Math.min(rad, l1 / 2, l2 / 2);
     d += ` L${p.x - (p.x - q.x) / (l1 || 1) * r},${p.y - (p.y - q.y) / (l1 || 1) * r} Q${p.x},${p.y} ${p.x + (n.x - p.x) / (l2 || 1) * r},${p.y + (n.y - p.y) / (l2 || 1) * r}`;
   }
   let bi = 0, bl = -1; for (let i = 0; i < pts.length - 1; i++) { const l = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y); if (l > bl) { bl = l; bi = i; } }
   const e = pts[pts.length - 1], f = pts[pts.length - 2], ang = Math.atan2(e.y - f.y, e.x - f.x);
   return { d, mx: (pts[bi].x + pts[bi + 1].x) / 2, my: (pts[bi].y + pts[bi + 1].y) / 2, end: e, ang };
 }
+/* How far a point is from a box (0 on or inside it). */
+const boxDist = (p, b) => Math.hypot(Math.max(b.x - p[0], 0, p[0] - b.x - b.w), Math.max(b.y - p[1], 0, p[1] - b.y - b.h));
+/* Text that fits its box: the largest size, up to the target, at which the label wraps into the box. */
+function fitFont(label, w, h, target, min = 9) {
+  const words = String(label || '').split(/\s+/).filter(Boolean); if (!words.length) return target;
+  for (let f = target; f > min; f -= .5) {
+    const cw = f * .56, perLine = Math.max(1, Math.floor(w / cw));
+    if (Math.max(...words.map(x => x.length)) > perLine) continue;
+    let lines = 1, len = 0; for (const x of words) { if (len && len + 1 + x.length > perLine) { lines++; len = x.length; } else len += (len ? 1 : 0) + x.length; }
+    if (lines * f * 1.18 <= h) return f;
+  }
+  return min;
+}
 function diagramHTML(dg, edit, marks) {
   const bx = new Map(dg.boxes.map(b => [b.id, b]));
+  /* Text, borders, tags and lines follow the drawing's density: hand-placed slide boxes (about
+     110 high) keep the full size; a dense drawing from Linkboard gets proportionally smaller type,
+     nudged up for legibility and shrunk per box until each label fits. */
+  const hs = dg.boxes.filter(b => !['group', 'bar', 'term'].includes(b.shape)).map(b => b.h).sort((p, q) => p - q);
+  const ts = clamp((hs[hs.length >> 1] || 110) / 110, .3, 1.15), lw = Math.max(2, 5 * ts);
   let svg = `<svg class="dlinks" viewBox="0 0 1600 900">`, pills = '';
   for (const l of dg.links) {
     const a = bx.get(l.from), b = bx.get(l.to); if (!a || !b) continue;
-    const r = route(a, b), c = PAL[l.color] || PAL.slate, sel = edit && st.edSel === 'l:' + l.id;
-    svg += `<g data-lid="${l.id}" style="--c:${c}"><path class="dlink-hit" data-link="${l.id}" d="${r.d}"/><path class="dl ${l.style || ''}${sel ? ' sel' : ''}" d="${r.d}"/>`;
-    if (l.arrow !== false && b.shape !== 'bar') { const s = 16, a1 = r.ang + 2.6, a2 = r.ang - 2.6; svg += `<path class="darrow" d="M${r.end.x},${r.end.y} L${r.end.x + Math.cos(a1) * s},${r.end.y + Math.sin(a1) * s} L${r.end.x + Math.cos(a2) * s},${r.end.y + Math.sin(a2) * s}Z"/>`; }
+    /* Linkboard's own route, while both ends still touch their boxes (move a box and the slide routes it afresh) */
+    const own = l.pts?.length >= 2 && boxDist(l.pts[0], a) < 6 && boxDist(l.pts[l.pts.length - 1], b) < 6;
+    const r = own ? roundPath(l.pts.map(q => ({ x: q[0], y: q[1] })), 18 * ts) : route(a, b), c = PAL[l.color] || PAL.slate, sel = edit && st.edSel === 'l:' + l.id;
+    const extra = own ? (l.extra || []).map(e => roundPath(e.map(q => ({ x: q[0], y: q[1] })), 18 * ts).d).join('') : '';
+    svg += `<g data-lid="${l.id}" style="--c:${c}"><path class="dlink-hit" data-link="${l.id}" d="${r.d}${extra}"/><path class="dl ${l.style || ''}${sel ? ' sel' : ''}" style="stroke-width:${lw.toFixed(1)}px" d="${r.d}${extra}"/>`;
+    if (l.arrow !== false && b.shape !== 'bar') { const s = Math.max(8, 16 * ts), a1 = r.ang + 2.6, a2 = r.ang - 2.6; svg += `<path class="darrow" d="M${r.end.x},${r.end.y} L${r.end.x + Math.cos(a1) * s},${r.end.y + Math.sin(a1) * s} L${r.end.x + Math.cos(a2) * s},${r.end.y + Math.sin(a2) * s}Z"/>`; }
     svg += '</g>';
     if (l.label) pills += `<div class="dpill" data-mid="l:${l.id}" data-pl="${l.id}" style="left:${r.mx}px;top:${r.my}px;--c:${c}">${esc(l.label)}</div>`;
   }
-  const boxes = [...dg.boxes].sort((a, b) => (b.shape === 'group') - (a.shape === 'group')).map(b => { const m = marks?.get(b.id);
-    return `<div class="dbox sh-${b.shape || 'rounded'}${edit && st.edSel === 'b:' + b.id ? ' sel' : ''}${m ? ' sq-anchor' : ''}" data-mid="b:${b.id}" data-bid="${b.id}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;--c:${PAL[b.color] || PAL.slate}${m ? `;--qc:${m.color}` : ''}">${b.shape === 'term' ? '' : `<div class="dl1">${esc(b.label)}</div>`}${b.sub ? `<div class="ds">${esc(b.sub)}</div>` : ''}${m ? `<div class="sqb" data-choice="${m.i}" title="Side quest ${m.i + 1}: ${esc(m.label)}">${m.i + 1}</div>` : ''}${edit ? '<div class="dhandle" title="Drag to another box to connect"></div>' : ''}</div>`; }).join('');
+  /* groups first, the biggest at the back, so a group inside a group sits on top of it */
+  const isG = b => b.shape === 'group', tab = ts < .8;
+  const boxes = [...dg.boxes].sort((a, b) => isG(b) - isG(a) || (isG(a) && isG(b) ? b.w * b.h - a.w * a.h : 0)).map(b => { const m = marks?.get(b.id);
+    const pad = [10 * ts, 16 * ts], bw = Math.max(1.5, 3 * ts), target = clamp(30 * ts * 1.3, 11, 30);
+    const f = isG(b) ? clamp(24 * ts * 1.3, 11, 24) : b.shape === 'bar' ? clamp(22 * ts * 1.2, 11, 22) : fitFont(b.label, b.w - 2 * (pad[1] + bw), (b.h - 2 * (pad[0] + bw)) * (b.sub ? .66 : 1), target);
+    const sty = ts < .999 ? `;--ts:${ts.toFixed(3)};padding:${pad[0].toFixed(1)}px ${pad[1].toFixed(1)}px;border-width:${bw.toFixed(1)}px;border-radius:${b.shape === 'pill' || b.shape === 'circle' ? '' : (22 * ts).toFixed(1) + 'px'}` : '';
+    return `<div class="dbox sh-${b.shape || 'rounded'}${isG(b) && tab ? ' tabbed' : ''}${edit && st.edSel === 'b:' + b.id ? ' sel' : ''}${m ? ' sq-anchor' : ''}" data-mid="b:${b.id}" data-bid="${b.id}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;--c:${PAL[b.color] || PAL.slate}${m ? `;--qc:${m.color}` : ''}${sty}">${b.shape === 'term' ? '' : `<div class="dl1"${f !== 30 ? ` style="font-size:${f.toFixed(1)}px"` : ''}>${esc(b.label)}</div>`}${b.sub ? `<div class="ds"${f !== 30 ? ` style="font-size:${Math.max(9, f * .66).toFixed(1)}px"` : ''}>${esc(b.sub)}</div>` : ''}${m ? `<div class="sqb" data-choice="${m.i}" title="Side quest ${m.i + 1}: ${esc(m.label)}">${m.i + 1}</div>` : ''}${edit ? '<div class="dhandle" title="Drag to another box to connect"></div>' : ''}</div>`; }).join('');
   const groups = boxes; // groups sorted first so they sit underneath
-  return `<div class="dg">${svg}</svg>${groups}${pills}</div>`;
+  return `<div class="dg"${ts < .999 ? ` style="--ts:${ts.toFixed(3)}"` : ''}>${svg}</svg>${groups}${pills}</div>`;
 }
 /* Signposts: a side quest that explains a box on the slide marks that box with its number;
    the others are numbered tabs at the slide's edge. The number is the key that takes it. */
@@ -2419,7 +2453,7 @@ function lbToDiagram(d, tpl) {
   const ns = (d.nodes || []).filter(n => Number.isFinite(n.x)), kids = new Set(ns.map(n => n.parent).filter(Boolean)), ids = new Set(ns.map(n => n.id));
   if (!ns.length) return { boxes: [], links: [] };
   const x0 = Math.min(...ns.map(n => n.x)), y0 = Math.min(...ns.map(n => n.y)), x1 = Math.max(...ns.map(n => n.x + n.w)), y1 = Math.max(...ns.map(n => n.y + n.h));
-  const R = tpl === 'diagram-notes' ? { x: 90, y: 240, w: 950, h: 600 } : { x: 90, y: 240, w: 1420, h: 600 };
+  const R = tpl === 'diagram-notes' ? { x: 80, y: 225, w: 960, h: 630 } : { x: 70, y: 220, w: 1460, h: 640 };
   /* A drawing that started on a slide keeps its slide positions while it still fits on the slide. */
   const keep = d.fromSlide && x0 >= 0 && y0 >= 150 && x1 <= W && y1 <= H;
   const k = keep ? 1 : Math.min(R.w / Math.max(1, x1 - x0), R.h / Math.max(1, y1 - y0), 2.2);
@@ -2430,18 +2464,30 @@ function lbToDiagram(d, tpl) {
   return { boxes: ns.map(n => ({ id: n.id, label: n.name, sub: n.sqSub || '', info: info(n), color: n.color || 'slate', shape: kids.has(n.id) ? 'group' : SQS.includes(n.sqShape) ? n.sqShape : n.shape === 'pill' ? 'pill' : n.shape === 'ellipse' || n.shape === 'gear' ? 'circle' : n.shape === 'note' ? 'sticky' : 'rounded',
       x: Math.round(ox + (n.x - x0) * k), y: Math.round(oy + (n.y - y0) * k), w: Math.round(n.w * k), h: Math.round(n.h * k) })),
     links: (d.edges || []).flatMap(e => { const ends = [e.from, e.to, ...(e.taps || []).map(t => t.node)].filter(x => x && ids.has(x)), t = tags.get(e.tag);
-      return ends.slice(1).map(to => ({ id: uid('l'), from: ends[0], to, label: t?.name || e.label || '', detail: (t?.signals || []).map(x => x.detail ? `${x.name} — ${x.detail}` : x.name).join('\n') || e.note || '', color: t?.color || 'slate', style: e.style === 'dashed' ? 'dashed' : '', arrow: e.arrow !== 'none' })); }) };
+      /* Linkboard's routed paths for this connection, in slide coordinates; each goes to the end it reaches, and any left over (a bus backbone, a tee) rides with the first */
+      const paths = (d.layoutCache?.[e.id]?.result?.paths || []).filter(q => q.pts?.length >= 2).map(q => q.pts.map(v => [Math.round(ox + (v.x - x0) * k), Math.round(oy + (v.y - y0) * k)]));
+      const box = id => { const n = ns.find(x => x.id === id); return { x: ox + (n.x - x0) * k, y: oy + (n.y - y0) * k, w: n.w * k, h: n.h * k }; }, used = new Set();
+      const out = ends.slice(1).map((to, i) => {
+        const A_ = box(ends[0]), B_ = box(to); let best = -1, bs = Infinity, rev = false;
+        paths.forEach((q, j) => { if (used.has(j)) return; const f = boxDist(q[q.length - 1], B_), r = boxDist(q[0], B_); if (f < bs) { bs = f; best = j; rev = false; } if (r < bs) { bs = r; best = j; rev = true; } });
+        let pts = null; if (best >= 0 && bs < 8) { used.add(best); pts = rev ? [...paths[best]].reverse() : paths[best]; if (boxDist(pts[0], A_) >= 6) pts = null; }
+        return { id: i ? `${e.id}~${i}` : e.id, from: ends[0], to, label: i ? '' : t?.name || e.label || '', detail: (t?.signals || []).map(x => x.detail ? `${x.name} — ${x.detail}` : x.name).join('\n') || e.note || '', color: t?.color || 'slate', style: e.style === 'dashed' ? 'dashed' : '', arrow: e.arrow !== 'none', ...(pts ? { pts } : {}) };
+      });
+      const rest = paths.filter((_, j) => !used.has(j)); if (rest.length && out[0]?.pts) out[0].extra = rest;
+      return out; }) };
 }
 function importLinkboard(id) {
   let d; try { d = JSON.parse(ls.get('linkboard.doc.' + id)); } catch (_) {}
   if (!d) { toast('Could not read that diagram'); return; }
   const s = S(st.sel);
+  let widened = false;
   mutate(() => {
     if (!['diagram', 'diagram-notes'].includes(s.template)) s.template = 'diagram';
+    if (s.template === 'diagram-notes' && (d.nodes || []).length > 8) { s.template = 'diagram'; widened = true; }
     s.c.diagram = lbToDiagram(d, s.template); s.c.lb = id;
-    if (!s.c.title) s.c.title = d.title;
+    if (!s.c.title || /^(Going deeper|In depth|New scene)$/.test(s.c.title)) s.c.title = d.title;
   });
-  toast('Using “' + d.title + '” from Linkboard: changes saved there appear on this slide');
+  toast(widened ? `Using “${d.title}” across the whole slide (it is too big to share it with points; they are kept: Template → Diagram + points brings them back)` : 'Using “' + d.title + '” from Linkboard: changes saved there appear on this slide');
 }
 /* ---- editing a slide's drawing in Linkboard
    The slide's diagram becomes a Linkboard drawing (same box ids, so morphs still work), saved in
