@@ -48,7 +48,7 @@ These run on every change. A ! flag appears on the problem box or connection, an
 | Only inputs on a signal | warning |
 | A port with more connections than it takes | error |
 | The same address twice on one bus | error |
-| A CAN bus line that isn't terminated | warning |
+| A CAN bus line that isn't terminated at both ends (an end counts if it is Terminated, or is a Device with the terminator built in) | warning |
 | A required port left unconnected | warning |
 | A task planned to finish after its due date | warning |
 | Two boxes with ports joined, with no type they share | error |

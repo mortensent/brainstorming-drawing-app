@@ -689,9 +689,11 @@ function route(a, b) {
   const ac = { x: a.x + a.w / 2, y: a.y + a.h / 2 }, bc2 = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
   let pts;
   if (a.shape === 'bar' || b.shape === 'bar') {
-    /* A box over the line drops straight onto it; one beyond its end comes round with an elbow. */
-    const bar = a.shape === 'bar' ? a : b, o = bar === a ? b : a, oc = bar === a ? bc2 : ac, above = oc.y < bar.y, by = above ? bar.y : bar.y + bar.h;
+    /* A box over the line drops straight onto it; a box at an end, level with the line, is the
+       end of the line (a controller, a gateway); one beyond its end otherwise comes round with an elbow. */
+    const bar = a.shape === 'bar' ? a : b, o = bar === a ? b : a, oc = bar === a ? bc2 : ac, above = oc.y < bar.y, by = above ? bar.y : bar.y + bar.h, my = bar.y + bar.h / 2;
     if (oc.x >= bar.x + 12 && oc.x <= bar.x + bar.w - 12) { const oy = above ? o.y + o.h : o.y; pts = [{ x: oc.x, y: oy }, { x: oc.x, y: by }]; }
+    else if (o.y < my && o.y + o.h > my && (o.x + o.w <= bar.x + 4 || o.x >= bar.x + bar.w - 4)) { const left = o.x + o.w <= bar.x + 4; pts = [{ x: left ? o.x + o.w : o.x, y: my }, { x: left ? bar.x : bar.x + bar.w, y: my }]; }
     else { const left = oc.x < bar.x, x = left ? bar.x + 24 : bar.x + bar.w - 24; pts = [{ x: left ? o.x + o.w : o.x, y: oc.y }, { x, y: oc.y }, { x, y: by }]; }
     if (bar === a) pts.reverse();
   } else {
@@ -1776,6 +1778,7 @@ function editorInspector(s) {
         <label class="fld"><span>More detail · shown when exploring with I</span><textarea data-b="info" placeholder="Part numbers, ratings, why it is there…">${esc(b.info || '')}</textarea></label>
         <div class="fld"><span>Colour</span><div class="swatches">${Object.keys(PAL).map(k => `<button class="swb${b.color === k ? ' on' : ''}" data-act="bcolor" data-v="${k}" style="background:${PAL[k]}"></button>`).join('')}</div></div>
         <div class="fld"><span>Shape</span>${segH('bshape', b.shape || 'rounded', [['rounded', 'Rounded'], ['pill', 'Pill'], ['circle', 'Circle'], ['sticky', 'Note'], ['group', 'Group'], ['bar', 'Bus'], ['term', 'Term.']])}</div>
+        ${b.shape === 'bar' ? ['left', 'right'].map(side => { const st2 = barEnd(dg, b, side); return `<div class="fld"><span>${side === 'left' ? 'Left' : 'Right'} end${st2.dev ? ` · ${esc(st2.dev.label || 'device')}` : ''}</span>${segH('bend-' + side, st2.kind, [['term', 'Terminator'], ['device', 'Device'], ['plain', 'Plain']])}</div>`; }).join('') + '<p class="hint">A device at an end is where the line stops: a controller, a gateway, a node with the terminator built in. Drag a box level with an end and connect it to the line, or choose Device.</p>' : ''}
         <div class="btns"><button class="btn sm primary" data-act="quest-from-box">Side quest from this box</button><button class="btn sm danger" data-act="bdel">Delete box</button></div>
         <p class="hint">Keep the same box in the next scene and it morphs there. Drag the dot on its right edge to another box to connect them.</p></div>`; }
     else if (sel?.startsWith('l:')) { const l = dg.links.find(x => x.id === sel.slice(2));
@@ -2042,6 +2045,32 @@ let hubDrag = null;
 function followChoice(s, i) {
   const to = i === 'next' ? s.next : s.detours[+i]?.to, t = S(to); if (!t) return;
   st.sel = t.id; st.edSel = null; st.view = 'scene'; render(); toast(`Opened ${slideNum(t)} · ${sceneName(t)} (← in the toolbar goes back along the path)`);
+}
+/* What is at one end of a bus: a terminator box just past it, a device connected end-on, or nothing. */
+function barEnd(dg, bar, side) {
+  const my = bar.y + bar.h / 2, ex = side === 'left' ? bar.x : bar.x + bar.w;
+  const term = dg.boxes.find(t => t.shape === 'term' && Math.abs(t.x + t.w / 2 - ex) < 50 && Math.abs(t.y + t.h / 2 - my) < 40);
+  const dev = dg.links.map(l => l.from === bar.id ? l.to : l.to === bar.id ? l.from : null).map(id => dg.boxes.find(x => x.id === id)).find(o => o && o.shape !== 'term' && o.y < my && o.y + o.h > my && (side === 'left' ? o.x + o.w <= bar.x + 4 : o.x >= bar.x + bar.w - 4));
+  return { kind: dev ? 'device' : term ? 'term' : 'plain', term, dev };
+}
+function setBarEnd(s, bar, side, kind) {
+  const dg = s.c.diagram, now = barEnd(dg, bar, side), my = bar.y + bar.h / 2, left = side === 'left';
+  if (kind === now.kind) return;
+  let made = null;
+  mutate(() => {
+    if (now.term && kind !== 'term') dg.boxes = dg.boxes.filter(x => x !== now.term);
+    if (now.dev && kind !== 'device') dg.links = dg.links.filter(l => !((l.from === bar.id && l.to === now.dev.id) || (l.to === bar.id && l.from === now.dev.id)));
+    if (kind === 'term') dg.boxes.push({ id: uid('b'), label: '', shape: 'term', color: 'amber', x: Math.round(left ? bar.x - 30 : bar.x + bar.w + 8), y: Math.round(my - 22), w: 22, h: 44 });
+    if (kind === 'device') {
+      /* a device at the end: a new box level with the line, just past the end, connected end-on */
+      const w = 220, h = 110, x = left ? bar.x - 40 - w : bar.x + bar.w + 40;
+      if (x < 0 || x + w > W) { const shift = x < 0 ? -x + 20 : W - 20 - (x + w); bar.x += left ? shift : 0; bar.w -= Math.abs(shift); }
+      made = { id: uid('b'), label: 'Controller', sub: '', shape: 'rounded', color: bar.color || 'slate', w, h, x: Math.round(left ? bar.x - 40 - w : bar.x + bar.w + 40), y: Math.round(my - h / 2) };
+      dg.boxes.push(made); dg.links.push({ id: uid('l'), from: made.id, to: bar.id, label: '', color: bar.color || 'slate', arrow: false });
+      st.edSel = 'b:' + made.id;
+    }
+  });
+  if (made) { const lab = $(`#edbox [data-bid="${made.id}"] .dl1`); if (lab) startTextEdit(lab, made.id); toast('Device added at the end of the bus: name it, and say in its detail if the terminator is built in'); }
 }
 function addBox(shape = 'rounded') {
   const s = S(st.sel); if (!['diagram', 'diagram-notes'].includes(s.template)) mutate(() => { s.template = 'diagram'; });
@@ -2350,6 +2379,7 @@ insp.addEventListener('click', e => {
     case 'mapimg-del': mutate(() => { deck.mapimg = null; if (deck.mapbg === 'image') deck.mapbg = 'islands'; }); break;
     case 'del': deleteScene(s.id); break;
     case 'bcolor': mutate(() => { box.color = v; }); break;
+    case 'bend-left': case 'bend-right': if (box?.shape === 'bar') setBarEnd(s, box, act.slice(5), v); break;
     case 'bshape': mutate(() => { box.shape = v; if (v === 'bar') { box.h = 12; box.w = Math.max(box.w, 600); } else if (v === 'term') { box.w = 22; box.h = 44; } else if (box.h < 60) { box.h = 110; box.w = 240; } if (v === 'circle') box.h = box.w = Math.max(box.w, box.h); }); break;
     case 'bdel': mutate(() => { dg.boxes = dg.boxes.filter(x => x !== box); dg.links = dg.links.filter(l => l.from !== box.id && l.to !== box.id); st.edSel = null; }); break;
     case 'quest-from-box': addQuest(s.id, box); st.view = 'scene'; render(); break;

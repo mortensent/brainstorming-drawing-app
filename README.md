@@ -13,7 +13,7 @@ The whole app is one self-contained file: [`app/index.html`](app/index.html). It
 - **Connections**: solid, dashed or dotted lines, with no arrow, a one-way arrow or a two-way arrow.
 - **Bus lines**: a straight backbone with boxes hanging off it on either side, like a CAN bus, power rail or timeline.
   - Draw one with the Bus line tool (`L`), then click ＋ beside it to drop a new box right next to the line.
-  - Drag the line to move it, and its end grips to lengthen it. Ends can be plain, terminated, arrows or dots.
+  - Drag the line to move it, and its end grips to lengthen it. Each end can be plain, terminated, an arrow, a dot, or a **device**: a box at the end that the line runs into, such as a master controller or gateway, optionally with the terminator built in.
   - In signal view each drop's conductors tee into the matching backbone conductors.
   - Trees (T-branches) and Ys remain available by choosing Elbow or Curved for a multi-end connection.
 - **Routing** ([docs/ROUTING.md](docs/ROUTING.md)):

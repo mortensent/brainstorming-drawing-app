@@ -315,6 +315,8 @@ table.sigs td:last-child{color:var(--muted)}
 .pe-port .preq{grid-column:4;grid-row:2}
 .ped .warn{color:var(--st-blocked);font-size:12px;margin-top:8px}
 .partchip{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent-ink);margin-left:auto}
+.busdev{display:flex;flex-direction:column;gap:6px;margin-top:6px;padding:8px;border-radius:9px;background:var(--field)}
+.busdev select{border:1px solid transparent;border-radius:7px;padding:5px 7px;background:var(--surface);font-size:12px}
 .portrow{display:grid;grid-template-columns:10px minmax(0,1fr) minmax(0,1.1fr) 26px;grid-template-rows:auto auto;gap:4px 5px;align-items:center;margin-top:6px;padding:6px;border-radius:9px;background:var(--field)}
 .portrow .pdot{width:8px;height:8px;border-radius:50%}
 .portrow input,.portrow select{border:1px solid transparent;border-radius:6px;padding:4px 5px;background:var(--surface);font-size:12px;min-width:0}
@@ -1580,8 +1582,18 @@ function cacheForDoc() {
    boxes, until a person drags it; its length follows the outermost drops unless they drag the
    ends. Each box drops from the side that faces the line, at its own centre. */
 const BUSL = { over: 36, drop: 50, next: 170, gap: 300 };
+/* One end of a bus line (a = start, left or top; b = finish): plain, terminated, an arrow, a dot, or
+   a device: a box at the end that the line runs into (a controller, a gateway, a node with the
+   terminator built in). Older drawings have one setting for both ends. */
+function busEnd(e, k) {
+  const b = e.bus || {}, o = b.ends?.[k] || {}, cap = o.cap || b.cap || 'none';
+  const node = cap === 'device' && o.node && endNodes(e).includes(o.node) && byId(o.node) ? o.node : null;
+  return { cap: cap === 'device' && !node ? 'none' : cap, node, term: cap === 'device' && !!o.term };
+}
+const busTerminated = e => ['a', 'b'].every(k => { const x = busEnd(e, k); return x.cap === 'term' || (x.cap === 'device' && x.term); });
 function busLineGeom(it) {
-  const e = it.e, bus = e.bus || {}, E = it.ends, cs = E.map(en => ctr(en.box));
+  const e = it.e, bus = e.bus || {}, devA = busEnd(e, 'a').node, devB = busEnd(e, 'b').node;
+  const DEV = it.ends.filter(en => en.nid === devA || en.nid === devB), E = it.ends.filter(en => !DEV.includes(en)), cs = it.ends.map(en => ctr(en.box));
   let axis = bus.axis;
   if (!axis) {
     if (E.length >= 2) { const xs = cs.map(c => c.x), ys = cs.map(c => c.y); axis = Math.max(...xs) - Math.min(...xs) >= Math.max(...ys) - Math.min(...ys) ? 'h' : 'v'; }
@@ -1589,6 +1601,8 @@ function busLineGeom(it) {
   }
   const H = axis === 'h', perp = b => H ? [b.y, b.y + b.h] : [b.x, b.x + b.w];
   let pos = bus.pos;
+  /* a device at an end sets the line's level: the line runs into its middle */
+  if (pos == null && DEV.length) pos = snap(H ? ctr(DEV[0].box).y : ctr(DEV[0].box).x);
   if (pos == null) {
     if (!E.length) pos = 0;
     else {
@@ -1608,8 +1622,8 @@ function busLineGeom(it) {
     }
   }
   const paths = [], feet = [];
-  E.forEach((en, k) => {
-    const b = en.box, [lo, hi] = perp(b), sg = (H ? b.y + b.h / 2 : b.x + b.w / 2) < pos ? -1 : 1;
+  E.forEach(en => {
+    const k = it.ends.indexOf(en), b = en.box, [lo, hi] = perp(b), sg = (H ? b.y + b.h / 2 : b.x + b.w / 2) < pos ? -1 : 1;
     if (pos > lo && pos < hi) { feet.push({ along: H ? b.x + b.w / 2 : b.y + b.h / 2, sg, k }); return; }
     en.side = H ? (sg < 0 ? 'bottom' : 'top') : (sg < 0 ? 'right' : 'left');
     en.port = portPoint(en.n, b, en.side, 0);
@@ -1621,6 +1635,25 @@ function busLineGeom(it) {
   let a, b;
   if (al.length) { const lo = Math.min(...al), hi = Math.max(...al); a = bus.a != null ? Math.min(bus.a, lo - 16) : lo - BUSL.over; b = bus.b != null ? Math.max(bus.b, hi + 16) : hi + BUSL.over; }
   else { a = bus.a ?? -100; b = bus.b ?? 100; }
+  /* devices at the ends: level with the line, it runs straight into the side facing it; otherwise
+     the line ends above (or beside) the box and drops into it */
+  for (const en of DEV) {
+    const bx = en.box, start = en.nid === devA, [lo, hi] = perp(bx), c = ctr(bx);
+    if (pos > lo + 4 && pos < hi - 4) {
+      en.side = H ? (start ? 'right' : 'left') : (start ? 'bottom' : 'top');
+      const edge = H ? (start ? bx.x + bx.w : bx.x) : (start ? bx.y + bx.h : bx.y);
+      en.port = H ? { x: edge, y: pos } : { x: pos, y: edge };
+      if (start) a = edge; else b = edge;
+      feet.push({ along: edge, sg: 0, k: it.ends.indexOf(en), dev: true });
+    } else {
+      const sg = (H ? c.y : c.x) < pos ? -1 : 1, along = H ? c.x : c.y;
+      en.side = H ? (sg < 0 ? 'bottom' : 'top') : (sg < 0 ? 'right' : 'left');
+      en.port = portPoint(en.n, bx, en.side, 0);
+      if (start) a = along; else b = along;
+      paths.push({ pts: [en.port, H ? { x: along, y: pos } : { x: pos, y: along }], ea: it.ends.indexOf(en), eb: -1, drop: true });
+      feet.push({ along, sg, k: it.ends.indexOf(en), dev: true });
+    }
+  }
   const A = H ? { x: a, y: pos } : { x: pos, y: a }, B = H ? { x: b, y: pos } : { x: pos, y: b };
   for (const p of paths) p.tee = { a: A, b: B };
   it.bl = { axis, H, pos, a, b, A, B, feet };
@@ -1654,14 +1687,19 @@ function busSpots(it) {
 function busHandles(it) {
   const { H, a, b, pos } = it.bl, id = it.e.id; let s = '';
   for (const sp of busSpots(it)) s += `<g class="busplus" data-busplus="${id}:${sp.sg}:${r1(sp.along)}" transform="translate(${r1(sp.q.x)},${r1(sp.q.y)})"><title>Add a box here</title><circle r="9"/><path d="M-4,0H4M0,-4V4"/></g>`;
-  for (const [k, v] of [['a', a], ['b', b]]) { const q = H ? { x: v, y: pos } : { x: pos, y: v }; s += `<circle class="busend" data-busend="${id}:${k}" cx="${r1(q.x)}" cy="${r1(q.y)}" r="6"><title>Drag to lengthen or shorten the line</title></circle>`; }
+  for (const [k, v] of [['a', a], ['b', b]]) { if (busEnd(it.e, k).node) continue; const q = H ? { x: v, y: pos } : { x: pos, y: v }; s += `<circle class="busend" data-busend="${id}:${k}" cx="${r1(q.x)}" cy="${r1(q.y)}" r="6"><title>Drag to lengthen or shorten the line</title></circle>`; }
   return s;
 }
 function busCaps(it, col, N, exp) {
-  const cap = it.e.bus?.cap || 'none'; if (cap === 'none' || cap === 'arrow') return '';
   const { H, A, B } = it.bl, w = exp ? N * SP + 6 : 14;
-  return [[A, -1], [B, 1]].map(([P, sg]) => cap === 'dot' ? `<circle class="t-${col}" cx="${P.x}" cy="${P.y}" r="${exp ? w / 2 : 5}"/>`
-    : H ? `<rect class="cap" x="${P.x + (sg < 0 ? -9 : 1)}" y="${P.y - w / 2}" width="8" height="${w}" rx="2"/>` : `<rect class="cap" x="${P.x - w / 2}" y="${P.y + (sg < 0 ? -9 : 1)}" width="${w}" height="8" rx="2"/>`).join('');
+  return [[A, -1, 'a'], [B, 1, 'b']].map(([P, sg, k]) => {
+    const en = busEnd(it.e, k), cap = en.cap === 'device' ? (en.term ? 'term' : 'none') : en.cap, inner = en.cap === 'device' ? -sg : sg;
+    if (cap === 'none' || cap === 'arrow') return '';
+    if (cap === 'dot') return `<circle class="t-${col}" cx="${P.x}" cy="${P.y}" r="${exp ? w / 2 : 5}"/>`;
+    /* a terminator inside a device sits on the line just before the device */
+    const o = en.cap === 'device' ? (inner < 0 ? -12 : 4) : (sg < 0 ? -9 : 1);
+    return H ? `<rect class="cap" x="${P.x + o}" y="${P.y - w / 2}" width="8" height="${w}" rx="2"><title>${en.cap === 'device' ? 'Terminated inside this device' : 'Terminated'}</title></rect>` : `<rect class="cap" x="${P.x - w / 2}" y="${P.y + o}" width="${w}" height="8" rx="2"/>`;
+  }).join('');
 }
 function addBoxOnBus(eid, sg, along) {
   const e = edgeById(eid), it = lastRoutes.get(eid); if (!e || !it?.bl) return;
@@ -1684,6 +1722,34 @@ function addBoxOnBus(eid, sg, along) {
     view.sel = new Set([e.id]);
   });
   inlineRename(n.id, true);
+}
+/* Choosing Device for an end adds a new box there (named Controller, ready to rename), level with
+   the line just past the end. The drop-down under it can make any box on the line the device instead. */
+function setBusEnd(e, k, cap) {
+  const it = lastRoutes.get(e.id), bl = it?.bl;
+  const prev = busEnd(e, k);
+  if (cap !== 'device') { mutate(() => { const ends = { ...(e.bus?.ends || {}) }; ['a', 'b'].forEach(x => { if (!ends[x]) ends[x] = { cap: busEnd(e, x).cap === 'device' ? 'none' : busEnd(e, x).cap }; }); ends[k] = { cap }; e.bus = { ...(e.bus || {}), ends }; }); return; }
+  if (prev.node || !bl) return;
+  let nid = null, fresh = null;
+  { const c = bl.H ? { x: k === 'a' ? bl.a - 120 : bl.b + 120, y: bl.pos } : { x: bl.pos, y: k === 'a' ? bl.a - 90 : bl.b + 90 };
+    fresh = { id: uid('n'), name: 'Controller', shape: 'chip', color: tagOf(e)?.color || 'blue', w: 150, h: 60, x: snap(c.x - 75), y: snap(c.y - 30), props: [], notes: '', ports: [], parent: null }; nid = fresh.id; }
+  mutate(() => {
+    if (fresh) { doc.nodes.push(fresh); e.taps = [...(e.taps || []), { node: fresh.id, side: null, label: '', port: bestPort(fresh, typeKeyOfTag(tagOf(e)))?.id || null }]; }
+    const ends = { ...(e.bus?.ends || {}) }; ['a', 'b'].forEach(x => { if (!ends[x]) ends[x] = { cap: busEnd(e, x).cap, ...(busEnd(e, x).node ? { node: busEnd(e, x).node, term: busEnd(e, x).term } : {}) }; });
+    ends[k] = { cap: 'device', node: nid, term: e.bus?.cap === 'term' || prev.cap === 'term' };
+    e.bus = { ...(e.bus || {}), ends, axis: bl.axis, pos: bl.pos };
+    placeBusDevice(e, k);
+  });
+  if (fresh) inlineRename(fresh.id, true); else toast(`${byId(nid)?.name} is now the ${k === 'a' ? 'start' : 'end'} of the line`);
+}
+/* Move an end device level with the line, just past that end (called inside mutate). */
+function placeBusDevice(e, k) {
+  const it = lastRoutes.get(e.id), bl = it?.bl, n = byId(e.bus?.ends?.[k]?.node); if (!bl || !n) return;
+  const others = (it.ends || []).filter(en => en.nid !== n.id && en.nid !== e.bus?.ends?.[k === 'a' ? 'b' : 'a']?.node).map(en => bl.H ? [en.box.x, en.box.x + en.box.w] : [en.box.y, en.box.y + en.box.h]);
+  const lo = others.length ? Math.min(...others.map(r => r[0])) : bl.a + BUSL.over, hi = others.length ? Math.max(...others.map(r => r[1])) : bl.b - BUSL.over;
+  if (bl.H) { n.y = snap(bl.pos - n.h / 2); n.x = snap(k === 'a' ? Math.min(n.x, lo - 60 - n.w) : Math.max(n.x, hi + 60)); }
+  else { n.x = snap(bl.pos - n.w / 2); n.y = snap(k === 'a' ? Math.min(n.y, lo - 60 - n.h) : Math.max(n.y, hi + 60)); }
+  e.bus = { ...(e.bus || {}), a: null, b: null };
 }
 function createBusLine(p0, p1) {
   const dx = p1.x - p0.x, dy = p1.y - p0.y, H = Math.abs(dx) >= Math.abs(dy);
@@ -1830,7 +1896,7 @@ function edgesSVG(items, focusEdges) {
     const sel = view.sel.has(e.id), dim = focusEdges && !focusEdges.has(e.id) ? ' dim' : '';
     const ms = ` marker-start="url(#ah-${col})"`, me = ` marker-end="url(#ah-${col})"`;
     const mk = p => it.kind === 'busline'
-      ? (p.spine ? (e.bus?.cap === 'arrow' ? ms + me : '') : (arrowAt(e, it.ends[p.ea].idx) ? ms : '') + (e.arrow === 'both' ? me : ''))
+      ? (p.spine ? (busEnd(e, 'a').cap === 'arrow' ? ms : '') + (busEnd(e, 'b').cap === 'arrow' ? me : '') : (arrowAt(e, it.ends[p.ea].idx) ? ms : '') + (e.arrow === 'both' ? me : ''))
       : (p.ea >= 0 && arrowAt(e, it.ends[p.ea].idx) ? ms : '') + (p.eb >= 0 && arrowAt(e, it.ends[p.eb].idx) ? me : '');
     lines += `<g class="edge${sel ? ' sel' : ''}${dim}${faint}${it.kind === 'bus' ? ' bus' : ''}" data-edge="${e.id}">`;
     const sw = tag ? 1.75 + Math.min(N, 8) * .45 : 1.75;
@@ -2079,7 +2145,10 @@ function inspBusLine(e) {
     <label class="fld"><span>Tag (signal bundle)</span><select data-f="e.tag"><option value="">— No tag —</option>${doc.tags.map(x => `<option value="${x.id}"${e.tag === x.id ? ' selected' : ''}>${esc(x.name)}${x.cat ? ' · ' + esc(x.cat) : ''}</option>`).join('')}</select></label>
     <label class="fld"><span>Label</span><input data-f="e.label" value="${esc(e.label || '')}" placeholder="e.g. 500 kbit/s, 24 V"></label>
     <div class="fld"><span>Direction</span>${seg('bus-axis', b.axis || '', [['', 'Auto'], ['h', 'Horizontal'], ['v', 'Vertical']])}</div>
-    <div class="fld"><span>Line ends</span>${seg('bus-cap', b.cap || 'none', [['none', 'Plain'], ['term', 'Terminated'], ['arrow', 'Arrows'], ['dot', 'Dots']])}</div>
+    ${['a', 'b'].map(k => { const en = busEnd(e, k), nm = H ? (k === 'a' ? 'Left end' : 'Right end') : (k === 'a' ? 'Top end' : 'Bottom end');
+      return `<div class="fld"><span>${nm}</span>${seg('bus-cap-' + k, en.cap, [['none', 'Plain'], ['term', 'Terminated'], ['arrow', 'Arrow'], ['dot', 'Dot'], ['device', 'Device']])}</div>
+      ${en.cap === 'device' ? `<div class="busdev"><select data-f="e.busdev" data-k="${k}" title="The box at this end">${ends.map(x => `<option value="${x.node}"${x.node === en.node ? ' selected' : ''}>${esc(byId(x.node)?.name)}</option>`).join('')}</select><label class="chk" style="margin:0"><input type="checkbox" data-f="e.busterm" data-k="${k}"${en.term ? ' checked' : ''}> Terminator built in</label></div>` : ''}`; }).join('')}
+    <p class="hint-sm">Device: a box is the end of the line, such as a controller or gateway; the line runs into it. Tick “Terminator built in” when it terminates the bus (a 120 Ω CAN node, say).</p>
     <div class="fld"><span>Line</span>${seg('style', e.style, [['solid', lineIcon('solid', 'none')], ['dashed', lineIcon('dashed', 'none')], ['dotted', lineIcon('dotted', 'none')]])}</div>
     <div class="fld"><span>Arrows on drops</span>${seg('arrow', e.arrow, [['none', 'None'], ['end', 'Into boxes'], ['both', 'Both ways']])}</div>
     <div class="fld"><span>Route</span>${seg('route', routeOf(e), [BUS_OPT, ...ROUTE_OPTS])}</div>
@@ -2180,6 +2249,7 @@ function handleField(el, live) {
       if (auto && nv) { obj.name = dcTagName(nv); if (obj.signals[0]) obj.signals[0] = { name: `+${nv}V`, detail: `+${nv} V supply` }; }
     }
     else if (scope === 'e' && key === 'tag') applyTag(obj, v);
+    else if (scope === 'e' && (key === 'busdev' || key === 'busterm')) { const k = el.dataset.k, ends = { ...(obj.bus?.ends || {}) }; ends[k] = { ...(ends[k] || {}), cap: 'device', ...(key === 'busdev' ? { node: v } : { term: !!v }) }; obj.bus = { ...(obj.bus || {}), ends }; if (key === 'busdev') placeBusDevice(obj, k); }
     else if (scope === 'n' && key === 'port') { const pp = obj.ports[+el.dataset.i], part = el.dataset.part; pp[part] = part === 'req' ? !!v : v; if (part === 'type' && !pp.name) pp.name = typeName(v); }
     else if (scope === 'e' && key === 'port') { const k = +el.dataset.i; if (k === 0) obj.fromPort = v || null; else if (k === 1) obj.toPort = v || null; else obj.taps[k - 2].port = v || null; }
     else if (scope === 'd' && key === 'ro') obj.routeOpts[el.dataset.k] = +v;
@@ -2207,7 +2277,8 @@ insp.addEventListener('click', e => {
     case 'bus-add': { const it = lastRoutes.get(o.id); if (!it?.bl) break; const sg = +v, fs = it.bl.feet.filter(f => f.sg === sg).map(f => f.along), all = it.bl.feet.map(f => f.along);
       addBoxOnBus(o.id, sg, fs.length ? Math.max(...fs) + BUSL.next : all.length ? Math.max(...all) : (it.bl.a + it.bl.b) / 2); break; }
     case 'bus-axis': mutate(() => { o.bus = { ...(o.bus || {}), axis: v || null, pos: null, a: null, b: null }; }); break;
-    case 'bus-cap': mutate(() => { o.bus = { ...(o.bus || {}), cap: v }; }); break;
+    case 'bus-cap': mutate(() => { o.bus = { ...(o.bus || {}), cap: v, ends: null }; }); break;
+    case 'bus-cap-a': case 'bus-cap-b': setBusEnd(o, act.slice(-1), v); break;
     case 'bus-auto': mutate(() => { o.bus = { ...(o.bus || {}), pos: null }; }); break;
     case 'bus-fit': mutate(() => { o.bus = { ...(o.bus || {}), a: null, b: null }; }); break;
     case 'clear-wp': mutate(() => { o.waypoints = []; }); break;
@@ -3314,8 +3385,8 @@ function runChecks() {
     const seen = new Map();
     for (const x of ps) { const a = String(x.p.addr || '').trim().toLowerCase(); if (!a) continue;
       if (seen.has(a)) add('error', `Address ${x.p.addr} is used twice on this ${typeName(tk || x.p.type)}: ${seen.get(a)} and ${x.n.name}.`, { edge: e.id, node: x.n.id }, `addr:${a}`); else seen.set(a, x.n.name); }
-    if (fam === 'com-can' && routeOf(e) === 'bus' && endNodes(e).length >= 2 && e.bus?.cap !== 'term')
-      add('warning', 'A CAN bus should be terminated at both ends. Set its Line ends to Terminated.', { edge: e.id }, 'canterm');
+    if (fam === 'com-can' && routeOf(e) === 'bus' && endNodes(e).length >= 2 && !busTerminated(e))
+      add('warning', 'A CAN bus should be terminated at both ends. Set each end to Terminated, or make it a Device with the terminator built in.', { edge: e.id }, 'canterm');
   }
   for (const n of doc.nodes) for (const p of n.ports || []) if (p.req && !uses.get(n.id + ':' + p.id)) add('warning', `${n.name} · ${p.name} must be connected.`, { node: n.id }, `req:${p.id}`);
   for (const s of schedule().problems) probs.push({ ...s, accepted: !!byId(s.node)?.accept?.includes(s.key) });
