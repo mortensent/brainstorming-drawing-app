@@ -139,6 +139,23 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 .slide.edit [data-list],.slide.edit .cmp h3{cursor:text}
 .slide.edit [data-list]:hover,.slide.edit .cmp h3:hover{outline:2px dashed color-mix(in srgb,var(--s-accent) 50%,transparent);outline-offset:8px;border-radius:6px}
 .slide [data-list] li.ph{opacity:.45;font-style:italic}
+/* the app switcher: click the logo */
+.logo.apps{cursor:pointer;position:relative;transition:box-shadow .12s,transform .12s}
+.logo.apps:hover,.logo.apps:focus-visible,.logo.apps.open{box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 0 0 3px var(--accent-soft);outline:0}
+.logo.apps::after{content:"";position:absolute;right:-5px;bottom:-4px;width:11px;height:11px;border-radius:50%;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2.5 4l2.5 2.5L7.5 4' fill='none' stroke='%2364748b' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center/9px no-repeat;box-shadow:0 0 0 1px var(--line2)}
+#appsw{position:fixed;z-index:120;width:330px;padding:6px;border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow),0 18px 40px -12px rgba(0,0,0,.35);display:none;font-family:var(--font)}
+#appsw.on{display:block}
+#appsw .ah{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 10px 6px}
+#appsw a{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px;color:inherit;text-decoration:none}
+#appsw a:hover,#appsw a:focus-visible{background:var(--hover);outline:0}
+#appsw a.cur{background:var(--accent-soft)}
+#appsw .ai{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+#appsw .ai svg{width:21px;height:21px}
+#appsw .at{flex:1;min-width:0}
+#appsw b{display:block;font-size:14px;font-weight:650}
+#appsw small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+#appsw .ck{color:var(--accent-ink);font-weight:700;font-size:12px}
+#appsw .ft{font-size:11.5px;line-height:1.45;color:var(--muted);padding:9px 10px 6px;margin-top:4px;border-top:1px solid var(--line)}
 .oli{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:9px;cursor:pointer;font-size:13px;position:relative}
 .oli:hover{background:var(--hover)}.oli.sel{background:var(--accent-soft);color:var(--accent-ink)}
 .oli .num{font:600 11px var(--mono);color:var(--faint);width:18px;text-align:right;flex:none}
@@ -516,7 +533,6 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
     <button class="tb" data-cmd="mz-out" title="Zoom out (−)" style="min-width:30px;padding:0 6px">−</button><button class="tb zoomlbl" id="zlbl" data-cmd="mz-fit" title="Fit (0). Pinch, Ctrl+scroll or the mouse wheel zoom too">100%</button><button class="tb" data-cmd="mz-in" title="Zoom in (+)" style="min-width:30px;padding:0 6px">+</button>
     <div class="vsep"></div>
     <button class="tb" data-cmd="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 4L2 7l3 3"/><path d="M2.5 7H10a3.5 3.5 0 0 1 0 7H7"/></svg></button>
-    <button class="tb" data-cmd="open-lb" title="Open Linkboard, the drawing app, on its own"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="1.5" y="2.5" width="5" height="4" rx="1"/><rect x="9.5" y="9.5" width="5" height="4" rx="1"/><path d="M4 6.5v3a2 2 0 0 0 2 2h3.5"/></svg><span class="hide-sm">Drawings</span></button>
     <button class="tb" data-cmd="theme-menu" title="Slide theme"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11a5.5 5.5 0 0 0 0-11z" fill="currentColor"/></svg><span class="hide-sm">Theme</span></button>
     <button class="tb" data-cmd="library" title="Your presentations and the examples: open, copy, start a new one"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="1.5" y="3" width="9" height="7" rx="1.5"/><path d="M4 12.5h9.5a1 1 0 0 0 1-1V6"/></svg><span class="hide-sm">Presentations</span></button>
     <button class="tb" data-cmd="export-menu"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 10V2.5M5 5.5l3-3 3 3M3 9.5v4h10v-4"/></svg><span class="hide-sm">Export</span></button>
@@ -2544,7 +2560,7 @@ function command(cmd, el, ev) {
     case 'export-menu': openMenu(el, [{ h: 'Share' }, { label: 'Presentation file (HTML)', d: 'present anywhere, map included', fn: () => exportHTML('view') }, { label: 'Editable file (HTML)', d: 'opens in the editor', fn: () => exportHTML('edit') }, { sep: true }, { label: 'Deck data (JSON)', fn: () => download(fileBase() + '.json', JSON.stringify(deck, null, 2), 'application/json') }]); break;
   }
 }
-$('#deck-title').addEventListener('input', e => { deck.title = e.target.value; changed(true); });
+$('#deck-title').addEventListener('input', e => { deck.title = e.target.value; if (deck.demo && !VIEWER) forkDemo(true); changed(true); });
 function importMenu(el) {
   let idx = []; try { idx = JSON.parse(ls.get('linkboard.index') || '[]'); } catch (_) {}
   if (!idx.length) { toast('No Linkboard diagrams saved in this browser yet'); return; }
@@ -3051,7 +3067,7 @@ document.addEventListener('keydown', e => {
   if (e.key === '-' || e.key === '_') { zoomStep(1 / 1.25); return; }
   if (e.key === '0') { zoomFit(); return; }
   if (e.key === 'k' || e.key === 'K') command('toggle-key');
-  if (e.key === 'Escape') { if ($('#library').classList.contains('on')) { closeLibrary(); return; } if ($('#imgtool').classList.contains('on')) { $('#imgtool').classList.remove('on'); return; } st.edSel = null; render(); }
+  if (e.key === 'Escape') { if (appsMenu()?.classList.contains('on')) { closeApps(); return; } if ($('#library').classList.contains('on')) { closeLibrary(); return; } if ($('#imgtool').classList.contains('on')) { $('#imgtool').classList.remove('on'); return; } st.edSel = null; render(); }
 });
 addEventListener('resize', () => { if ($('#library').classList.contains('on')) fitThumbs(); if (PR.on) { layoutPlayer(); showNow(); } else if (st.view === 'scene') renderEditor(); });
 /* The audience window follows the presenter: same transitions, nothing else on screen. */
@@ -3302,10 +3318,11 @@ let forked = null;
 /* "Title (copy)", then "Title (copy 2)" and so on, never "(copy) (copy)". */
 function copyName(t) { const base = String(t || 'Untitled').replace(/ \(copy(?: \d+)?\)$/, ''), have = new Set(LIB.list().map(x => x.title)); let n = 1, name = base + ' (copy)'; while (have.has(name)) name = `${base} (copy ${++n})`; return name; }
 const demoTitle = key => { const m = DEMOS.find(x => x.key === key); return m ? (m.title ||= m.make().title) : ''; };
-function forkDemo() {
+function forkDemo(named) {
   const key = deck.demo; delete deck.demo;
-  Object.assign(deck, { from: key, seed: deck.seed || deck.id, id: uid('k'), title: copyName(deck.title) });
-  forked = { demo: key, id: deck.id, title: deck.title }; $('#deck-title').value = deck.title; syncDemoChip();
+  /* renaming an example names your copy: no "(copy)" on a name you just typed */
+  Object.assign(deck, { from: key, seed: deck.seed || deck.id, id: uid('k'), title: named ? deck.title : copyName(deck.title) });
+  forked = { demo: key, id: deck.id, title: deck.title }; if ($('#deck-title').value !== deck.title) $('#deck-title').value = deck.title; syncDemoChip();
   toast(`Your own copy, “${deck.title}”, now holds your changes. The example is unchanged.`);
 }
 function openDeck(d, opt = {}) {
@@ -3370,6 +3387,48 @@ $('#library').addEventListener('click', e => {
   if ((v = g('ldemo'))) { openDeck(demoDeck(v)); closeLibrary(); toast('Example opened: present it or explore. Editing makes your own copy'); return; }
 });
 
+/* ------------------------------------------------------------------ the app switcher
+   Click the logo to move between the apps in this series. The list is read from apps.json beside
+   the apps, so adding an app means adding one entry there; this copy is the fallback when that file
+   cannot be read. Work is saved before leaving. Not shown in exported files, which stand alone. */
+const APP_ID = 'sidequest', APP_ROOT = '../';
+const APPS_BUILTIN = [{"id": "linkboard", "name": "Linkboard", "tagline": "Drawings: boxes, signals, buses and parts", "path": "", "bg": "linear-gradient(135deg,#34d399,#059669)", "icon": "<svg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\"><rect x=\"2\" y=\"3\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/><rect x=\"11\" y=\"12\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/><path d=\"M5.5 8v4a2.5 2.5 0 0 0 2.5 2.5h3\"/></svg>"}, {"id": "sidequest", "name": "Side quest", "tagline": "Presentations with side quests and a map", "path": "sidequest/", "bg": "linear-gradient(135deg,#818cf8,#4f46e5)", "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke-linecap=\"round\"><path d=\"M3 15h18\" stroke=\"#fff\" stroke-width=\"2.2\"/><path d=\"M7.5 15c0-6 9-6 9 0\" stroke=\"#fbbf24\" stroke-width=\"2.2\"/><circle cx=\"3.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"20.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/></svg>"}];
+let appsList = null;
+async function loadApps() {
+  if (appsList) return appsList;
+  try { const r = await fetch(APP_ROOT + 'apps.json', { cache: 'no-cache' }); if (r.ok) { const j = await r.json(); if (Array.isArray(j.apps) && j.apps.length) appsList = j.apps; } } catch (_) {}
+  return (appsList = appsList || APPS_BUILTIN);
+}
+const appsMenu = () => document.getElementById('appsw'), appsLogo = () => document.querySelector('#titlebar .logo');
+function closeApps() { appsMenu()?.classList.remove('on'); appsLogo()?.classList.remove('open'); }
+async function openApps() {
+  const m = appsMenu(), logo = appsLogo(); if (!m || !logo) return;
+  if (m.classList.contains('on')) { closeApps(); return; }
+  const list = await loadApps();
+  m.innerHTML = '<div class="ah">Apps</div>' + list.map(a => `<a href="${esc(APP_ROOT + (a.path || ''))}" class="${a.id === APP_ID ? 'cur' : ''}" data-app="${esc(a.id)}"><span class="ai" style="background:${esc(a.bg || '#64748b')}">${a.icon || ''}</span><span class="at"><b>${esc(a.name)}</b><small>${esc(a.tagline || '')}</small></span>${a.id === APP_ID ? '<span class="ck">✓ open</span>' : ''}</a>`).join('')
+    + `<div class="ft">Your work is saved as you go, so switching loses nothing. Ctrl-click opens an app in a new tab.${list.length < 3 ? ' More apps in this series will appear here.' : ''}</div>`;
+  const r = logo.getBoundingClientRect(); m.style.left = Math.max(8, r.left - 6) + 'px'; m.style.top = (r.bottom + 12) + 'px';
+  m.classList.add('on'); logo.classList.add('open'); (m.querySelector('a.cur') || m.querySelector('a'))?.focus();
+}
+function setupApps() {
+  const logo = appsLogo(); if (!logo || VIEWER || AUDIENCE || EMB || location.protocol === 'file:') return;
+  if (!appsMenu()) document.body.insertAdjacentHTML('beforeend', '<div id="appsw" role="menu"></div>');
+  logo.classList.add('apps'); logo.setAttribute('role', 'button'); logo.tabIndex = 0; logo.title = 'Switch app';
+  logo.addEventListener('click', e => { e.stopPropagation(); openApps(); });
+  logo.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openApps(); } });
+  appsMenu().addEventListener('click', async e => {
+    const a = e.target.closest('a[data-app]'); if (!a) return; e.stopPropagation();
+    if (a.dataset.app === APP_ID) { e.preventDefault(); closeApps(); return; }
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) { closeApps(); return; }   /* a new tab: let the browser open it */
+    e.preventDefault(); closeApps(); try { await (async () => { clearTimeout(saveT); if (!VIEWER && deck && !deck.demo) LIB.save(deck); })(); } catch (_) {} location.href = a.href;
+  });
+  appsMenu().addEventListener('keydown', e => {
+    const items = [...appsMenu().querySelectorAll('a')], i = items.indexOf(document.activeElement);
+    if (e.key === 'Escape') { closeApps(); logo.focus(); } else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length]?.focus(); } else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length]?.focus(); }
+    e.stopPropagation();
+  });
+  document.addEventListener('pointerdown', e => { if (appsMenu()?.classList.contains('on') && !e.target.closest('#appsw,#titlebar .logo')) closeApps(); }, true);
+}
 /* ------------------------------------------------------------------ toast + boot */
 let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2800); }
 function boot() {
@@ -3387,8 +3446,9 @@ function boot() {
   if (AUDIENCE) { document.title = deck.title + ' · audience'; $('#app').style.display = 'none'; present(deck.start); bc?.postMessage({ t: 'hello' }); return; }
   if (VIEWER) $('#app').classList.add('viewer');
   const want = QS.get('scene'); if (want && S(want)) { st.sel = want; st.view = 'scene'; }
-  render(); syncDemoChip(); requestAnimationFrame(fitMap);
+  render(); syncDemoChip(); setupApps(); requestAnimationFrame(fitMap);
 }
+addEventListener('pagehide', () => { if (saveT && !VIEWER && !AUDIENCE && deck && !deck.demo) { clearTimeout(saveT); LIB.save(deck); } });
 window.SideQuest = { get deck() { return deck; }, present, go: id => jump(id), openDemo: k => openDeck(demoDeck(k)), library: () => LIB.list() };
 boot();
 })();
