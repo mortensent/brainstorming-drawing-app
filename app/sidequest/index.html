@@ -10,19 +10,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --canvas:#f3f4f6;--dot:#d3d7de;--panel:rgba(255,255,255,.9);--surface:#fff;--field:#f2f3f6;--field-h:#e9ebf0;
+  --canvas:#f3f4f6;--dot:#d3d7de;--panel:rgba(255,255,255,.965);--surface:#fff;--field:#f2f3f6;--field-h:#e9ebf0;
   --line:rgba(15,23,42,.08);--line2:rgba(15,23,42,.13);--ink:#0f172a;--ink2:#334155;--muted:#64748b;--faint:#94a3b8;
   --accent:#6366f1;--accent-soft:rgba(99,102,241,.12);--accent-ink:#4f46e5;--hover:rgba(15,23,42,.05);--gold:#f59e0b;
   --shadow:0 0 0 1px rgba(15,23,42,.05),0 2px 4px rgba(15,23,42,.04),0 12px 32px -8px rgba(15,23,42,.16);
   --font:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --canvas:#0b0d11;--dot:#232831;--panel:rgba(21,24,30,.9);--surface:#171b22;--field:#20252d;--field-h:#272d36;
+  --canvas:#0b0d11;--dot:#232831;--panel:rgba(21,24,30,.965);--surface:#171b22;--field:#20252d;--field-h:#272d36;
   --line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--ink:#e9ecf2;--ink2:#c5cbd6;--muted:#8d96a7;--faint:#5c6575;
   --accent:#818cf8;--accent-soft:rgba(129,140,248,.16);--accent-ink:#a5b4fc;--hover:rgba(255,255,255,.06);
   --shadow:0 0 0 1px rgba(255,255,255,.05),0 12px 32px -8px rgba(0,0,0,.65);color-scheme:dark;}}
 :root[data-theme="dark"]{
-  --canvas:#0b0d11;--dot:#232831;--panel:rgba(21,24,30,.9);--surface:#171b22;--field:#20252d;--field-h:#272d36;
+  --canvas:#0b0d11;--dot:#232831;--panel:rgba(21,24,30,.965);--surface:#171b22;--field:#20252d;--field-h:#272d36;
   --line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--ink:#e9ecf2;--ink2:#c5cbd6;--muted:#8d96a7;--faint:#5c6575;
   --accent:#818cf8;--accent-soft:rgba(129,140,248,.16);--accent-ink:#a5b4fc;--hover:rgba(255,255,255,.06);
   --shadow:0 0 0 1px rgba(255,255,255,.05),0 12px 32px -8px rgba(0,0,0,.65);color-scheme:dark;}
@@ -30,7 +30,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:var(--canvas);color:var(--ink);font:13.5px/1.45 var(--font);-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-.float{position:absolute;z-index:10;background:var(--panel);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border-radius:14px;box-shadow:var(--shadow)}
+.float{position:absolute;z-index:10;background:var(--panel);border-radius:14px;box-shadow:var(--shadow)}
 #app{position:relative;height:100dvh;overflow:hidden}
 .view{position:absolute;inset:0;display:none}
 .view.on{display:block}
@@ -126,7 +126,7 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 #library .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
 #library .tags span{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent-ink)}
 #library .la{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
-#tprev{position:fixed;right:356px;bottom:92px;z-index:30;width:496px;padding:8px 8px 10px;border-radius:16px;background:var(--panel);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:var(--shadow);display:none}
+#tprev{position:fixed;right:356px;bottom:92px;z-index:30;width:496px;padding:8px 8px 10px;border-radius:16px;background:var(--panel);box-shadow:var(--shadow);display:none}
 #tprev.on{display:block;animation:itin .2s}
 #tprev .tphost{position:relative;border-radius:10px;overflow:hidden}
 #tprev .tpcap{font-size:12px;font-weight:600;color:var(--ink2);padding:2px 4px 7px;display:flex;justify-content:space-between}
@@ -324,12 +324,12 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 .hud{position:absolute;pointer-events:none;transition:opacity .3s}
 .prog{left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.08)}
 .prog i{display:block;height:100%;background:linear-gradient(90deg,#818cf8,#2dd4bf);transition:width .5s}
-.questbar{left:18px;top:16px;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 10px;border-radius:99px;background:rgba(10,12,20,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font-size:13.5px;font-weight:600;opacity:0;transform:translateY(-8px);transition:.35s}
+.questbar{left:18px;top:16px;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 10px;border-radius:99px;background:rgba(10,12,20,.62);color:#fff;font-size:13.5px;font-weight:600;opacity:0;transform:translateY(-8px);transition:.35s}
 .questbar.on{opacity:1;transform:none}
 .questbar .qd{width:12px;height:12px;border-radius:50%;background:var(--qc)}
 .questbar small{font-weight:500;opacity:.75}
 .chips{left:50%;bottom:26px;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}
-.chip{border:0;padding:9px 16px 9px 10px;border-radius:99px;background:rgba(10,12,20,.66);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font-weight:600;display:flex;align-items:center;gap:9px}
+.chip{border:0;padding:9px 16px 9px 10px;border-radius:99px;background:rgba(10,12,20,.66);color:#fff;font-weight:600;display:flex;align-items:center;gap:9px}
 .chip b{width:22px;height:22px;border-radius:7px;background:var(--qc);display:grid;place-items:center;font-size:12px}
 .chip:hover{background:rgba(30,34,50,.85)}
 .phint{right:16px;bottom:16px;color:rgba(255,255,255,.55);font-size:12px;opacity:0}
@@ -357,8 +357,8 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 .ovl.on{display:block}
 /* the map's backdrop: one picture behind the whole map, fading out at the world's edges */
 .mapbg{position:absolute;pointer-events:none;overflow:hidden;--f:230px;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--f),#000 calc(100% - var(--f)),transparent),linear-gradient(transparent,#000 var(--f),#000 calc(100% - var(--f)),transparent);-webkit-mask-composite:source-in;
-  mask-image:linear-gradient(90deg,transparent,#000 var(--f),#000 calc(100% - var(--f)),transparent),linear-gradient(transparent,#000 var(--f),#000 calc(100% - var(--f)),transparent);mask-composite:intersect}
+}
+.mapbg>.fade{position:absolute;inset:0;background:linear-gradient(90deg,var(--o),transparent var(--f),transparent calc(100% - var(--f)),var(--o)),linear-gradient(var(--o),transparent var(--f),transparent calc(100% - var(--f)),var(--o))}
 .mapbg>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .mapbg>svg{position:absolute;inset:0}
 .mapbg .rl{font-weight:800;letter-spacing:.2em;text-transform:uppercase}
@@ -375,6 +375,8 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 /* fast travel: the slide pulls back into its card on the map */
 .travel{position:absolute;inset:0;z-index:8;overflow:hidden;cursor:default;touch-action:none}
 .tvworld{position:absolute;left:0;top:0;transform-origin:0 0;--ik:1}
+#map.moving #mworld,.travel.moving .tvworld{will-change:transform}
+.mcard .thumb{contain:strict}
 .travel.follow .tvworld{transition:transform .22s ease-out}
 .travel .mcard{cursor:pointer}
 .travel .mcard .ml{font-size:calc(12.5px * min(var(--ik),2.6));margin-top:calc(8px * min(var(--ik),2.6))}
@@ -387,11 +389,14 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 .travel.diving .tvhead,.travel.diving .tvinfo,.travel.opening .tvhead,.travel.opening .tvinfo{opacity:0}
 .tvline{z-index:1;transition:opacity .25s}
 .travel.diving .tvline,.travel.opening .tvline{opacity:0}
-.tvline path{fill:none;stroke:var(--gold);stroke-linecap:round;stroke-dasharray:1.3 1.1;animation:tvants 1.1s linear infinite;filter:drop-shadow(0 0 6px rgba(251,191,36,.6))}
+.tvline path{fill:none;stroke:var(--gold);stroke-linecap:round;stroke-dasharray:1.3 1.1;filter:drop-shadow(0 0 6px rgba(251,191,36,.6))}
+/* the flight line pulses: an opacity change on its own layer, so nothing under it is redrawn each frame (moving dashes made the whole map repaint) */
+.tvline{will-change:opacity;animation:tvpulse 1.6s ease-in-out infinite}
+@keyframes tvpulse{0%,100%{opacity:1}50%{opacity:.45}}
 @keyframes tvants{to{stroke-dashoffset:-2.4}}
-.tvhead{position:absolute;left:28px;top:24px;display:flex;align-items:baseline;gap:18px;padding:12px 22px;border-radius:99px;background:rgba(8,10,18,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font-size:17px;transition:opacity .3s;pointer-events:none}
+.tvhead{position:absolute;left:28px;top:24px;display:flex;align-items:baseline;gap:18px;padding:12px 22px;border-radius:99px;background:rgba(8,10,18,.88);color:#fff;font-size:17px;transition:opacity .3s;pointer-events:none}
 .tvhead b{font-size:21px}.tvhead span{color:rgba(255,255,255,.66)}
-.tvinfo{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:1040px;display:flex;border-radius:22px;background:rgba(10,12,20,.86);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:#eef1f6;box-shadow:0 30px 70px -20px rgba(0,0,0,.7),0 0 0 2px var(--qc,rgba(255,255,255,.12));overflow:hidden;transition:opacity .3s}
+.tvinfo{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:1040px;display:flex;border-radius:22px;background:rgba(10,12,20,.94);color:#eef1f6;box-shadow:0 30px 70px -20px rgba(0,0,0,.7),0 0 0 2px var(--qc,rgba(255,255,255,.12));overflow:hidden;transition:opacity .3s}
 .tvinfo .tvpv{width:336px;height:189px;position:relative;overflow:hidden;flex:none}
 .tvinfo .tvpv .slide{transform-origin:0 0}
 .tvinfo .tvtx{padding:16px 24px;min-width:0;flex:1;display:flex;flex-direction:column}
@@ -414,18 +419,22 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 .flyworld{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
 .flybg{position:absolute;inset:0;background:#05070c}
 /* map steps: the banner that announces a side quest, and the line drawn along the path */
-.jbanner{position:absolute;left:50%;top:44px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 40px 18px;border-radius:26px;background:rgba(8,10,18,.8);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;box-shadow:0 0 0 3px var(--qc),0 24px 60px -18px rgba(0,0,0,.7);white-space:nowrap;opacity:0;pointer-events:none;font-family:var(--font)}
+.jbanner{position:absolute;left:50%;top:44px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 40px 18px;border-radius:26px;background:rgba(8,10,18,.9);color:#fff;box-shadow:0 0 0 3px var(--qc),0 24px 60px -18px rgba(0,0,0,.7);white-space:nowrap;opacity:0;pointer-events:none;font-family:var(--font)}
 .jbanner small{font-size:19px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--qc)}
 .jbanner b{font-size:44px;font-weight:800;letter-spacing:-.01em;line-height:1.1}
 .jbanner span{font-size:20px;color:#b9c0cf}
 .jline path{fill:none;stroke-linecap:round}
+.jline{will-change:transform}
 
 /* signposts: the slide shows that a side quest is there */
 #scene,#present{touch-action:none}
 #edhost{transform-origin:0 0}
 .mcard:hover .thumb{outline-color:color-mix(in srgb,var(--accent) 45%,transparent)}
 .sqb{position:absolute;right:-22px;top:-22px;width:46px;height:46px;border-radius:15px;background:var(--qc);color:#fff;display:grid;place-items:center;font:800 25px var(--font);box-shadow:0 0 0 4px var(--s-bg),0 8px 18px rgba(0,0,0,.35);z-index:2;cursor:pointer}
-.dbox.sq-anchor{border-color:var(--qc);animation:sqglow 2.8s ease-in-out infinite}
+.dbox.sq-anchor{border-color:var(--qc);box-shadow:0 0 0 3px color-mix(in srgb,var(--qc) 30%,transparent)}
+/* the glow pulses as an opacity change on its own layer, so the slide is not repainted every frame */
+.dbox.sq-anchor::after{content:"";position:absolute;inset:-3px;border-radius:inherit;pointer-events:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--qc) 70%,transparent),0 0 36px color-mix(in srgb,var(--qc) 50%,transparent);will-change:opacity;animation:sqpulse 2.8s ease-in-out infinite}
+@keyframes sqpulse{0%,100%{opacity:1}50%{opacity:.15}}
 @keyframes sqglow{0%,100%{box-shadow:0 0 0 3px color-mix(in srgb,var(--qc) 70%,transparent),0 0 36px color-mix(in srgb,var(--qc) 50%,transparent)}50%{box-shadow:0 0 0 3px color-mix(in srgb,var(--qc) 30%,transparent),0 0 10px color-mix(in srgb,var(--qc) 20%,transparent)}}
 .sqtabs{position:absolute;right:0;bottom:86px;display:flex;flex-direction:column;align-items:flex-end;gap:12px;z-index:3}
 .sqt{display:flex;align-items:center;gap:14px;padding:10px 26px 10px 12px;border-radius:18px 0 0 18px;background:color-mix(in srgb,var(--qc) 18%,var(--s-box));border:2px solid var(--qc);border-right:0;color:var(--s-ink);cursor:pointer;box-shadow:0 12px 28px -12px rgba(0,0,0,.55);max-width:540px}
@@ -454,7 +463,7 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 .itip li{display:flex;gap:14px;align-items:baseline;padding:6px 0;border-top:1px solid rgba(255,255,255,.08)}
 .itip li b{font:700 18px var(--mono);color:var(--qc);min-width:96px}
 .itip .go{margin-top:12px;font-weight:700;color:var(--qc)}
-.hud.ibadge{right:16px;top:16px;padding:7px 13px;border-radius:99px;background:rgba(10,12,20,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font-size:12.5px;font-weight:600;display:none}
+.hud.ibadge{right:16px;top:16px;padding:7px 13px;border-radius:99px;background:rgba(10,12,20,.62);color:#fff;font-size:12.5px;font-weight:600;display:none}
 #present.inter .hud.ibadge{display:block}
 #present.panel .hud.ibadge{right:416px}
 /* right-click with more than one side quest */
@@ -1088,12 +1097,22 @@ async function journeyTransition(box, curEl, nxtEl, from, to, tr) {
 }
 
 /* ------------------------------------------------------------------ the map */
+const THUMBS = new Map();
+function thumbHTML(s, num, at) {
+  /* the agenda and the questions hub depend on the rest of the deck, so they are always rebuilt */
+  const a = A || reA(), live = s.template === 'agenda' || s.template === 'questions';
+  const key = live ? null : [deck.theme, deck.signposts, num, at || '', s.template, JSON.stringify(s.c), s.detours.map(d => d.to + d.anchor + d.label + (a.quest.get(d.to)?.color || '') + (a.quest.get(d.to)?.kind || '')).join()].join('\u0001');
+  const ck = s.id + '|' + num + '|' + (at || ''); if (key && THUMBS.get(ck)?.key === key) return THUMBS.get(ck).html;
+  const el = makeSlide(s, { num, at }); el.style.transform = `scale(${CW / W})`; const html = el.outerHTML;
+  if (key) { THUMBS.set(ck, { key, html }); if (THUMBS.size > 400) THUMBS.delete(THUMBS.keys().next().value); }
+  return html;
+}
 function cardHTML(s, opt = {}) {
   const a = A || reA(), q = a.quest.get(s.id), inT = a.tIdx.has(s.id);
   const cls = ['mcard', inT ? 'trunk' : 'quest', st.sel === s.id && !opt.fly && !opt.present ? 'sel' : '', opt.walked?.has(s.id) ? 'walked' : '', opt.here === s.id ? 'here' : ''].join(' ');
-  const mini = makeSlide(s, { num: opt.fly ? slideNum(s) : '', at: opt.at }); mini.style.transform = `scale(${CW / W})`;
+  const miniHTML = thumbHTML(s, opt.fly ? slideNum(s) : '', opt.at);
   const adds = !opt.fly && !opt.present && !VIEWER ? `<button class="cadd nx" data-cadd="next" data-tip="${inT ? 'Next scene' : 'Next in this side quest'}" title="${inT ? 'Add the next scene on the main path' : 'Add the next scene in this side quest'}">+</button>${inT ? '<button class="cadd sq" data-cadd="quest" data-tip="Side quest" title="Add a side quest from this scene (right-click for a detail path)">+</button>' : ''}` : '';
-  return `<div class="${cls}" data-card="${s.id}" style="left:${s.x}px;top:${s.y}px;${q ? `--qc:${q.color}` : ''}">${adds}${s.key ? '<div class="star">★</div>' : ''}${q && q.step === 0 && !opt.fly ? `<div class="qtag">${esc(q.name)}</div>` : ''}<div class="thumb">${mini.outerHTML}</div>${opt.fly ? '' : `<div class="ml"><span class="num">${slideNum(s)}</span><span class="t">${esc(sceneName(s))}</span>${(a.issues.get(s.id) || []).length ? '<span title="Needs attention" style="color:#f59e0b">⚠</span>' : ''}</div>`}</div>`;
+  return `<div class="${cls}" data-card="${s.id}" style="left:${s.x}px;top:${s.y}px;${q ? `--qc:${q.color}` : ''}">${adds}${s.key ? '<div class="star">★</div>' : ''}${q && q.step === 0 && !opt.fly ? `<div class="qtag">${esc(q.name)}</div>` : ''}<div class="thumb">${miniHTML}</div>${opt.fly ? '' : `<div class="ml"><span class="num">${slideNum(s)}</span><span class="t">${esc(sceneName(s))}</span>${(a.issues.get(s.id) || []).length ? '<span title="Needs attention" style="color:#f59e0b">⚠</span>' : ''}</div>`}</div>`;
 }
 function curve(a, b) {
   const ax = a.x + CW / 2, ay = a.y + CH / 2, bx = b.x + CW / 2, by = b.y + CH / 2;
@@ -1508,7 +1527,7 @@ function backdropHTML() {
   else if (style === 'contours') art = contourPaths(b, rnd);
   else if (style === 'blueprint') art = `<defs><pattern id="bpm" width="40" height="40" patternUnits="userSpaceOnUse" x="${b.x0}" y="${b.y0}"><path d="M40 0H0V40" fill="none" stroke="currentColor" stroke-opacity=".09" stroke-width="1.5"/></pattern><pattern id="bpM" width="200" height="200" patternUnits="userSpaceOnUse" x="${b.x0}" y="${b.y0}"><path d="M200 0H0V200" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="2.5"/></pattern></defs><rect x="${b.x0}" y="${b.y0}" width="${w}" height="${h}" fill="url(#bpm)"/><rect x="${b.x0}" y="${b.y0}" width="${w}" height="${h}" fill="url(#bpM)"/><rect x="${b.x0 + 120}" y="${b.y0 + 120}" width="${w - 240}" height="${h - 240}" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="3"/>`;
   else if (style === 'image' && deck.mapimg) img = `<img src="${deck.mapimg}" alt="">`;
-  const html = `<div class="mapbg bg-${style}" style="left:${b.x0}px;top:${b.y0}px;width:${w}px;height:${h}px;background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,${L.base} 88%,${L.dark ? '#fff' : '#000'}),${L.base} 70%);color:${L.ink}">${img}<svg viewBox="${b.x0} ${b.y0} ${w} ${h}" width="${w}" height="${h}">${art}${regionsSVG(L)}</svg></div>`;
+  const html = `<div class="mapbg bg-${style}" style="left:${b.x0}px;top:${b.y0}px;width:${w}px;height:${h}px;background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,${L.base} 88%,${L.dark ? '#fff' : '#000'}),${L.base} 70%);color:${L.ink};--o:${L.outer}">${img}<svg viewBox="${b.x0} ${b.y0} ${w} ${h}" width="${w}" height="${h}">${art}${regionsSVG(L)}</svg><div class="fade"></div></div>`;
   bgCache = { key, html };
   return html;
 }
@@ -1520,12 +1539,25 @@ function syncBackdrop() {
   if (bgFrozen) return;
   const html = backdropHTML(), el = $('#mbg'); if (el.dataset.key !== bgCache.key || !on) { el.innerHTML = html; el.dataset.key = on ? bgCache.key : ''; }
 }
+function moveCardLive(s) {
+  const mc = $('#mcontent'), el = mc.querySelector(`[data-card="${s.id}"]`); if (!el) { renderMap(); return; }
+  el.style.left = s.x + 'px'; el.style.top = s.y + 'px';
+  mc.querySelectorAll(':scope > .medges, :scope > .mlabel').forEach(x => x.remove()); mc.insertAdjacentHTML('afterbegin', mapEdgesSVG());
+}
 function renderMap() {
   reA();
   syncBackdrop();
   $('#mcontent').innerHTML = mapEdgesSVG() + deck.scenes.map(s => cardHTML(s)).join('');
-  applyMapT();
+  lastMk = 0; applyMapT();
 }
+/* While the map is being moved it is treated as one picture (moved and scaled by the graphics
+   card); a moment after it stops, it is drawn sharp again. */
+let movingT = 0;
+function markMoving(el) { if (!el) return; el.classList.add('moving'); clearTimeout(el._mv); el._mv = setTimeout(() => el.classList.remove('moving'), 180); }
+/* The few things that stay the same size on screen whatever the zoom get the factor directly, and
+   only when the zoom changes: setting it on the whole map would restyle every card's slide. */
+let lastMk = 0;
+function setCounterScale(root, sel, name, v, force) { root?.querySelectorAll(sel).forEach(e => e.style.setProperty(name, v)); }
 function applyMapT() {
   if (bgStyle() !== 'off' && mapEl.clientWidth) {
     /* The side panels float over the map, so the world's edge may slide under them: the clamp
@@ -1534,7 +1566,8 @@ function applyMapT() {
     const b = { x0: b0.x0 - l / k0, x1: b0.x1 + r / k0, y0: b0.y0 - 70 / k0, y1: b0.y1 + 90 / k0 };
     st.mt = clampCam(st.mt, mapEl.clientWidth, mapEl.clientHeight, b, fitK(b0, Math.max(300, mapEl.clientWidth - l - r), mapEl.clientHeight) * .8, 2.5);
   }
-  $('#mworld').style.transform = `translate(${st.mt.x}px,${st.mt.y}px) scale(${st.mt.k})`; $('#mworld').style.setProperty('--mk', 1 / st.mt.k); zoomLabel();
+  $('#mworld').style.transform = `translate(${st.mt.x}px,${st.mt.y}px) scale(${st.mt.k})`; markMoving(mapEl);
+  if (st.mt.k !== lastMk) { lastMk = st.mt.k; setCounterScale($('#mcontent'), '.cadd', '--mk', 1 / st.mt.k); zoomLabel(); }
 }
 function applyEdT() { const h = $('#edhost'); if (h) h.style.transform = `translate(${st.ez.x}px,${st.ez.y}px) scale(${st.ez.k})`; zoomLabel(); }
 function zoomLabel() { const z = $('#zlbl'); if (z) z.textContent = Math.round((st.view === 'scene' ? st.ez.k : st.mt.k) * 100) + '%'; }
@@ -2207,7 +2240,7 @@ mapEl.addEventListener('pointermove', e => {
   if (!mDrag.moved && mDrag.type === 'card') { undoStack.push(JSON.stringify(deck)); bgFrozen = true; }
   mDrag.moved = true;
   if (mDrag.type === 'pan') { st.mt.x = mDrag.x0 + dx; st.mt.y = mDrag.y0 + dy; applyMapT(); }
-  else { mDrag.s.x = Math.round((mDrag.x0 + dx / st.mt.k) / 10) * 10; mDrag.s.y = Math.round((mDrag.y0 + dy / st.mt.k) / 10) * 10; renderMap(); }
+  else { mDrag.s.x = Math.round((mDrag.x0 + dx / st.mt.k) / 10) * 10; mDrag.s.y = Math.round((mDrag.y0 + dy / st.mt.k) / 10) * 10; moveCardLive(mDrag.s); }
 });
 mapEl.addEventListener('pointerup', e => {
   const d = mDrag; mDrag = null; if (!d) return;
@@ -2726,19 +2759,21 @@ function mountTravel() {
   el.className = 'travel' + (L.dark || L.style === 'off' ? ' bgdark' : '') + (AUDIENCE ? ' follow' : ''); el.style.background = L.style === 'off' ? '#05070c' : L.outer;
   el.innerHTML = `<div class="tvworld">${backdropHTML()}${mapEdgesSVG({ path, present: true })}<svg class="medges tvline" width="1" height="1"><path pathLength="100"/></svg>${deck.scenes.map(s => cardHTML(s, { walked, here: PR.id, present: true })).join('')}</div>
     <div class="tvhead"><b>${esc(deck.title)}</b><span>Point or use the arrow keys · Enter or click to fly there · Esc to go back in · / to search</span></div><div class="tvinfo"></div>`;
-  pbox.appendChild(el); TV.el = el; TV.world = el.querySelector('.tvworld');
+  pbox.appendChild(el); TV.el = el; TV.world = el.querySelector('.tvworld'); TV.lastK = 0;
 }
 function applyTv(send = true) {
   if (!TV.world) return;
-  TV.world.style.transform = camT(TV.cam); TV.world.style.setProperty('--ik', 1 / TV.cam.k);
+  TV.world.style.transform = camT(TV.cam); markMoving(TV.el);
+  if (TV.cam.k !== TV.lastK) { TV.lastK = TV.cam.k; tvIK(); }
   const p = TV.el.querySelector('.tvline path'); if (p) p.style.strokeWidth = 5 / TV.cam.k;
   if (send) tvSend();
 }
+function tvIK() { if (!TV.world) return; const v = 1 / TV.cam.k; setCounterScale(TV.world, '.ml,.star,.mlabel,.mcard.here,.mcard.tgt>.thumb', '--ik', v); }
 function tvTarget(id, send = true) {
   const s = S(id), h = S(PR.id); if (!s || !TV.el) return;
   TV.target = id;
   TV.el.querySelectorAll('.mcard.tgt').forEach(e => e.classList.remove('tgt'));
-  TV.el.querySelector(`[data-card="${id}"]`)?.classList.add('tgt');
+  TV.el.querySelector(`[data-card="${id}"]`)?.classList.add('tgt'); tvIK();
   const p = TV.el.querySelector('.tvline path');
   if (id === PR.id) p.setAttribute('d', '');
   else {
@@ -2760,7 +2795,8 @@ let tvQ = false;
 function tvSend() { if (AUDIENCE || !bc || tvQ) return; tvQ = true; requestAnimationFrame(() => { tvQ = false; if (TV.on) bc.postMessage({ t: 'tv', op: 'cam', cam: TV.cam, target: TV.target }); }); }
 async function tvAnim(to, ms) {
   const a = TV.world.animate([{ transform: camT(TV.cam) }, { transform: camT(to) }], { duration: ms, easing: EASE, fill: 'forwards' });
-  await a.finished; TV.cam = to; applyTv(false); a.cancel();
+  /* a timer backs up the animation's own finish, which never comes in a hidden window (an audience window behind others) */
+  await Promise.race([a.finished, new Promise(r => setTimeout(r, ms + 150))]).catch(() => {}); TV.cam = to; applyTv(false); a.cancel();
 }
 async function openTravel(remote) {
   if (TV.on || PR.busy || !pbox || (AUDIENCE && !remote)) return;
@@ -2768,9 +2804,10 @@ async function openTravel(remote) {
   TV.on = true; TV.busy = true; presentEl.classList.add('traveling');
   mountTravel(); const s = S(PR.id); TV.cam = focusCam(s); TV.el.classList.add('opening'); applyTv(false); tvTarget(PR.id, false);
   if (!AUDIENCE) bc?.postMessage({ t: 'tv', op: 'open' });
-  try { await tvAnim(overviewCam(s), 950); } finally { TV.busy = false; TV.el?.classList.remove('opening'); }
+  try { await tvAnim(overviewCam(s), 950); } finally { TV.busy = false; TV.el?.classList.remove('opening'); if (TV.pend) { const m = TV.pend; TV.pend = null; tvRemote(m); } }
   tvSend();
 }
+function tvRemote(m) { if (!TV.on) return; TV.cam = m.cam; applyTv(false); if (m.target !== TV.target) tvTarget(m.target, false); }
 function closeTravel() { TV.el?.remove(); TV.el = TV.world = null; TV.on = TV.busy = false; TV.pan = null; presentEl.classList.remove('traveling'); }
 /* Dive: the camera falls into the card until it fills the screen, and the card becomes the slide. */
 async function diveTo(id, remote) {
@@ -3026,7 +3063,7 @@ if (bc) bc.onmessage = ev => {
     if (m.t === 'tv' && PR.on) {
       if (m.op === 'open') openTravel(true);
       else if (m.op === 'dive') diveTo(m.id, true);
-      else if (m.op === 'cam' && TV.on && !TV.busy) { TV.cam = m.cam; applyTv(false); if (m.target !== TV.target) tvTarget(m.target, false); }
+      else if (m.op === 'cam' && TV.on) { if (TV.busy) TV.pend = m; else tvRemote(m); }   /* arriving mid-move, it is applied when the move ends */
     }
     if (m.t === 'go' && PR.on) { if (TV.on) closeTravel(); const from = S(m.from), to = S(m.to); PR.hl = null; applyHL(); const cur = pbox.querySelector(':scope > .slide'), nxt = makeSlide(to, { num: slideNum(to), at: to.id, present: true }); PR.id = m.to; hud(); runTransition(pbox, cur, nxt, m.tr, from, to); }
     if (m.t === 'hl' && PR.on) { PR.inter = !!m.inter; presentEl.classList.toggle('inter', PR.inter); PR.hl = m.hl; applyHL(); }
