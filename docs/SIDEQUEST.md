@@ -74,12 +74,15 @@ These are chosen automatically unless a scene sets one:
 
 | When | Transition |
 |---|---|
+| Stepping onto or off a side quest (with **The map in transitions** on **Side quests**, the default) | **Map step**: the box the side quest explains pulses, the slide sinks back into its card, and the camera rises over the map backdrop. The side quest's region lights up while the rest of the map dims, a banner names it ("Side quest · Battery & charging · 2 scenes · rejoins at …"), the path draws in, and the camera settles into the next card. Coming back to the trunk, the region lets go and the banner says "Back on the trunk". Back retraces it. |
 | Next scene shares 2+ diagram boxes | **Morph**: boxes glide to their new places, new connections draw in, other content fades |
-| Taking a side quest that has an anchor box | **Zoom** into that box; Back zooms out to it again |
-| A side quest rejoining the trunk | **Rejoin**: pulls back out of the quest and settles on the trunk |
+| Taking a side quest that has an anchor box (map in transitions **Off**) | **Zoom** into that box; Back zooms out to it again |
+| A side quest rejoining the trunk (map in transitions **Off**) | **Rejoin**: pulls back out of the quest and settles on the trunk |
 | Search, a minimap click, or Back after a map jump | **Fly**: the slide becomes its card, the camera pulls out over the map, travels, and dives into the target |
 | Choosing a scene on the map (G) | **Dive**: the camera falls into the chosen card until it fills the screen |
 | Otherwise | **Slide** in the direction the map runs (detours below slide up, and so on) |
+
+**The map in transitions** (deck settings, under Presenting): **Off** keeps every change on the slide; **Side quests** (the default) uses a map step whenever you step onto or off a side quest; **Every step** uses a shorter map step for every move, without the banner. A scene's own transition always wins, and **Map** is one of the choices, so a single scene can use a map step whatever the setting. The audience window and the editor's **▶ Transition** play the same thing.
 
 ## Presenting
 
