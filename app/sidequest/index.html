@@ -253,6 +253,14 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 /* diagram */
 .dg{position:absolute;inset:0;pointer-events:none}
 .dg .dbox,.dg .dpill{pointer-events:auto}
+.dgframe{position:absolute;pointer-events:auto;border-radius:18px;border:2px dashed transparent;cursor:pointer}
+.slide.edit .dgframe:hover{border-color:color-mix(in srgb,var(--s-accent) 45%,transparent)}
+.dgframe.sel{border:3px solid var(--s-accent);background:color-mix(in srgb,var(--s-accent) 5%,transparent);cursor:move}
+.dgtab{position:absolute;left:14px;top:0;transform:translateY(-100%);font:700 17px var(--font);padding:5px 12px;border-radius:10px 10px 0 0;background:color-mix(in srgb,var(--s-accent) 20%,var(--s-bg));color:var(--s-accent);visibility:hidden;white-space:nowrap;cursor:pointer}
+.slide.edit .dgframe:hover .dgtab,.dgframe.sel .dgtab{visibility:visible}
+.dgframe.sel .dgtab{background:var(--s-accent);color:#fff}
+.dgh{position:absolute;width:26px;height:26px;border-radius:7px;background:#fff;border:3px solid var(--s-accent);z-index:2}
+.dgh.nw{left:-14px;top:-14px;cursor:nwse-resize}.dgh.ne{right:-14px;top:-14px;cursor:nesw-resize}.dgh.sw{left:-14px;bottom:-14px;cursor:nesw-resize}.dgh.se{right:-14px;bottom:-14px;cursor:nwse-resize}
 .dlinks{pointer-events:none}
 .dlinks{position:absolute;inset:0;width:1600px;height:900px;overflow:visible}
 .dl{fill:none;stroke:var(--c);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
@@ -662,6 +670,34 @@ function roundPath(pts, rad = 18) {
   const e = pts[pts.length - 1], f = pts[pts.length - 2], ang = Math.atan2(e.y - f.y, e.x - f.x);
   return { d, mx: (pts[bi].x + pts[bi + 1].x) / 2, my: (pts[bi].y + pts[bi + 1].y) / 2, end: e, ang };
 }
+/* The rectangle the whole diagram covers: its boxes and any routed lines. */
+function dgBounds(dg) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const add = (x, y) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); };
+  for (const b of dg.boxes) { add(b.x, b.y); add(b.x + b.w, b.y + b.h); }
+  for (const l of dg.links) for (const q of [...(l.pts || []), ...(l.extra || []).flat()]) add(q[0], q[1]);
+  return x0 === Infinity ? { x: 0, y: 0, w: 0, h: 0 } : { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+/* Move and scale the whole diagram: every box, and the routed lines with them. */
+function dgTransform(dg, src, ax, ay, k, dx = 0, dy = 0) {
+  const T = (x, y) => [Math.round(ax + (x - ax) * k + dx), Math.round(ay + (y - ay) * k + dy)];
+  src.boxes.forEach((b0, i) => { const b = dg.boxes[i], [x, y] = T(b0.x, b0.y); b.x = x; b.y = y; b.w = Math.max(4, Math.round(b0.w * k)); b.h = Math.max(4, Math.round(b0.h * k)); });
+  src.links.forEach((l0, i) => { const l = dg.links[i]; if (l0.pts) l.pts = l0.pts.map(q => T(q[0], q[1])); if (l0.extra) l.extra = l0.extra.map(e => e.map(q => T(q[0], q[1]))); });
+  dg.frame = dgBounds(dg);
+}
+/* The space a diagram has on its template. */
+const dgRegion = tpl => tpl === 'diagram-notes' ? { x: 80, y: 225, w: 960, h: 630 } : { x: 70, y: 220, w: 1460, h: 640 };
+function dgFit(s, how) {
+  const dg = s.c.diagram, f = dgBounds(dg), R = dgRegion(s.template); if (!f.w) return;
+  const k = how === 'fit' ? Math.min(R.w / f.w, R.h / f.h, 4) : how === 'grow' ? 1.1 : how === 'shrink' ? 1 / 1.1 : 1;
+  const nw = f.w * k, nh = f.h * k, cx = how === 'fit' || how === 'centre' ? R.x + (R.w - nw) / 2 : f.x + (f.w - nw) / 2, cy = how === 'fit' || how === 'centre' ? R.y + (R.h - nh) / 2 : f.y + (f.h - nh) / 2;
+  mutate(() => { dgTransform(dg, clone(dg), f.x, f.y, k, cx - f.x, cy - f.y); st.edSel = 'dg'; });
+}
+function deleteDiagram(s) {
+  const n = s.c.diagram.boxes.length;
+  mutate(() => { s.c.diagram = { boxes: [], links: [] }; delete s.c.lb; st.edSel = null; });
+  toast(`Diagram removed (${n} box${n === 1 ? '' : 'es'}). Ctrl+Z brings it back`);
+}
 /* How far a point is from a box (0 on or inside it). */
 const boxDist = (p, b) => Math.hypot(Math.max(b.x - p[0], 0, p[0] - b.x - b.w), Math.max(b.y - p[1], 0, p[1] - b.y - b.h));
 /* Text that fits its box: the largest size, up to the target, at which the label wraps into the box. */
@@ -702,7 +738,12 @@ function diagramHTML(dg, edit, marks) {
     const sty = ts < .999 ? `;--ts:${ts.toFixed(3)};padding:${pad[0].toFixed(1)}px ${pad[1].toFixed(1)}px;border-width:${bw.toFixed(1)}px;border-radius:${b.shape === 'pill' || b.shape === 'circle' ? '' : (22 * ts).toFixed(1) + 'px'}` : '';
     return `<div class="dbox sh-${b.shape || 'rounded'}${isG(b) && tab ? ' tabbed' : ''}${edit && st.edSel === 'b:' + b.id ? ' sel' : ''}${m ? ' sq-anchor' : ''}" data-mid="b:${b.id}" data-bid="${b.id}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;--c:${PAL[b.color] || PAL.slate}${m ? `;--qc:${m.color}` : ''}${sty}">${b.shape === 'term' ? '' : `<div class="dl1"${f !== 30 ? ` style="font-size:${f.toFixed(1)}px"` : ''}>${esc(b.label)}</div>`}${b.sub ? `<div class="ds"${f !== 30 ? ` style="font-size:${Math.max(9, f * .66).toFixed(1)}px"` : ''}>${esc(b.sub)}</div>` : ''}${m ? `<div class="sqb" data-choice="${m.i}" title="Side quest ${m.i + 1}: ${esc(m.label)}">${m.i + 1}</div>` : ''}${edit ? '<div class="dhandle" title="Drag to another box to connect"></div>' : ''}</div>`; }).join('');
   const groups = boxes; // groups sorted first so they sit underneath
-  return `<div class="dg"${ts < .999 ? ` style="--ts:${ts.toFixed(3)}"` : ''}>${svg}</svg>${groups}${pills}</div>`;
+  /* In the editor the whole diagram has a frame: click empty space inside it (or its tab) to pick
+     the diagram up as one thing, then drag to move it, drag a corner to resize it, Delete to remove it. */
+  let frame = '';
+  if (edit && dg.boxes.length) { const f = dgBounds(dg), on = st.edSel === 'dg', P = 16;
+    frame = `<div class="dgframe${on ? ' sel' : ''}" data-dgframe style="left:${f.x - P}px;top:${f.y - P}px;width:${f.w + 2 * P}px;height:${f.h + 2 * P}px"><div class="dgtab" data-dgframe title="Select the whole diagram (Ctrl+A)">Diagram · ${dg.boxes.length} box${dg.boxes.length === 1 ? '' : 'es'}</div>${on ? ['nw', 'ne', 'sw', 'se'].map(c => `<div class="dgh ${c}" data-dgh="${c}" title="Drag to resize the whole diagram"></div>`).join('') : ''}</div>`; }
+  return `<div class="dg"${ts < .999 ? ` style="--ts:${ts.toFixed(3)}"` : ''}>${frame}${svg}</svg>${groups}${pills}</div>`;
 }
 /* Signposts: a side quest that explains a box on the slide marks that box with its number;
    the others are numbered tabs at the slide's edge. The number is the key that takes it. */
@@ -1639,6 +1680,11 @@ function editorInspector(s) {
     <p class="hint">Presenting: point at it to read values, drag across to zoom in (drag a box to zoom both ways), scroll to zoom, double-click to reset, click a name in the key to hide it. The audience window shows the same.</p>`; }
   if (t === 'questions') h += `<p class="hint">Each detour from this scene becomes a choice card. Add them under Paths in the Map view or with <b>Side quest</b> below.</p>`;
   h += `<p class="hint">Click text on the slide to edit it in place.</p></div>`;
+  if (sel === 'dg' && dg.boxes.length) { const f = dgBounds(dg);
+    h = `<div class="sec"><h4>Whole diagram <small>${dg.boxes.length} boxes · ${dg.links.length} connections · ${Math.round(f.w)} × ${Math.round(f.h)}</small></h4>
+      <div class="btns" style="margin-top:0"><button class="btn sm primary" data-act="dg-fit">Fit to the slide</button><button class="btn sm" data-act="dg-centre">Centre</button><button class="btn sm" data-act="dg-shrink">− Smaller</button><button class="btn sm" data-act="dg-grow">＋ Larger</button></div>
+      <div class="btns"><button class="btn sm" data-act="lb-edit">✎ Edit in Linkboard</button><button class="btn sm danger" data-act="dg-del">Delete the diagram</button></div>
+      <p class="hint">Drag inside the frame to move it, drag a corner to resize it (text, tags and lines scale with it), Delete removes it, Ctrl+C copies it to paste into another slide. Click a box to work on that box again.${c.lb ? ' It stays linked to Linkboard and keeps this size and place when the drawing is saved there.' : ''}</p></div>` + h; }
   const im = sel?.startsWith('i:') && imgById(s, sel.slice(2));
   if (im) h += `<div class="sec"><h4>Picture <small>${im.w} × ${im.h}</small></h4>
     <div class="btns" style="margin-top:0"><button class="btn sm primary" data-act="img-bg">Remove the background…</button><button class="btn sm" data-act="img-replace">Replace…</button>${im.orig ? '<button class="btn sm" data-act="img-orig">Back to the original</button>' : ''}</div>
@@ -1702,6 +1748,13 @@ document.addEventListener('pointerdown', e => {
     edDrag = { type: ih ? 'iresize' : 'imove', im, x0: im.x, y0: im.y, w0: im.w, h0: im.h, p, moved: false, sx: e.clientX, sy: e.clientY, pt: e.pointerType };
     renderEditor(); renderInspector(); return;
   }
+  const dgh = e.target.closest('[data-dgh]'), dgf = !dgh && e.target.closest('[data-dgframe]');
+  if (dgh || dgf) {
+    e.preventDefault(); const f = dgBounds(dg), c = dgh?.dataset.dgh;
+    const ax = c ? (c.includes('w') ? f.x + f.w : f.x) : 0, ay = c ? (c.includes('n') ? f.y + f.h : f.y) : 0;
+    st.edSel = 'dg'; edDrag = { type: c ? 'dgscale' : 'dgmove', src: clone(dg), f, ax, ay, p, moved: false, sx: e.clientX, sy: e.clientY, pt: e.pointerType };
+    renderEditor(); renderInspector(); return;
+  }
   const qmark = e.target.closest('.sqb,.sqt,.choice[data-choice]');
   if (qmark) { e.preventDefault(); const i = qmark.dataset.choice; i === 'next' ? focusField('[data-f="next"]') : focusField(`[data-f="dlabel"][data-i="${i}"]`); return; }
   const pill = e.target.closest('.dpill');
@@ -1727,6 +1780,14 @@ document.addEventListener('pointerdown', e => {
 document.addEventListener('pointermove', e => {
   if (!edDrag) return;
   const p = edPoint(e), s = S(st.sel);
+  if (edDrag.type === 'dgmove' || edDrag.type === 'dgscale') {
+    if (!edDrag.moved && Math.hypot(e.clientX - edDrag.sx, e.clientY - edDrag.sy) < (edDrag.pt === 'mouse' ? 3 : 7)) return;
+    if (!edDrag.moved) { undoStack.push(JSON.stringify(deck)); edDrag.moved = true; }
+    const d = edDrag, dg = s.c.diagram;
+    if (d.type === 'dgmove') dgTransform(dg, d.src, 0, 0, 1, Math.round((p.x - d.p.x) / 10) * 10, Math.round((p.y - d.p.y) / 10) * 10);
+    else { const k = clamp(Math.max(Math.abs(p.x - d.ax) / (d.f.w || 1), Math.abs(p.y - d.ay) / (d.f.h || 1)), .15, 5); dgTransform(dg, d.src, d.ax, d.ay, k); }
+    renderEditor(); return;
+  }
   if (edDrag.type === 'imove' || edDrag.type === 'iresize') {
     if (!edDrag.moved && Math.hypot(e.clientX - edDrag.sx, e.clientY - edDrag.sy) < (edDrag.pt === 'mouse' ? 3 : 7)) return;
     if (!edDrag.moved) { undoStack.push(JSON.stringify(deck)); edDrag.moved = true; edTap = null; }
@@ -1749,13 +1810,14 @@ document.addEventListener('pointermove', e => {
 document.addEventListener('pointerup', e => {
   if (!edDrag) return;
   const d = edDrag; edDrag = null;
-  if (d.type === 'move' || d.type === 'imove' || d.type === 'iresize') { if (d.moved) changed(); return; }
+  if (['move', 'imove', 'iresize', 'dgmove', 'dgscale'].includes(d.type)) { if (d.moved) changed(); else if (d.type.startsWith('dg')) renderInspector(); return; }
   $('#edtmp')?.remove();
   const tEl = document.elementFromPoint(e.clientX, e.clientY)?.closest('.dbox');
   if (tEl && tEl.dataset.bid !== d.from) { const s = S(st.sel); mutate(() => { const l = { id: uid('l'), from: d.from, to: tEl.dataset.bid, label: '', color: 'slate' }; s.c.diagram.links.push(l); st.edSel = 'l:' + l.id; }); }
 });
 function deleteEdSel() {
   const s = S(st.sel), dg = s?.c.diagram; if (!s || !st.edSel) return;
+  if (st.edSel === 'dg') { deleteDiagram(s); return; }
   if (st.edSel.startsWith('i:')) { const id = st.edSel.slice(2); mutate(() => { s.c.images = s.c.images.filter(x => x.id !== id); st.edSel = null; }); return; }
   mutate(() => { if (st.edSel.startsWith('b:')) { const id = st.edSel.slice(2); dg.boxes = dg.boxes.filter(b => b.id !== id); dg.links = dg.links.filter(l => l.from !== id && l.to !== id); } else dg.links = dg.links.filter(l => 'l:' + l.id !== st.edSel); st.edSel = null; });
 }
@@ -2087,6 +2149,11 @@ insp.addEventListener('click', e => {
     case 'img-z': { const im = imgById(s, st.edSel?.slice(2)); if (im) mutate(() => { im.z = v; }); break; }
     case 'img-fit': { const im = imgById(s, st.edSel?.slice(2)); if (im) mutate(() => { const r = im.h / im.w; im.w = W - 192; im.h = Math.round(im.w * r); im.x = 96; im.y = Math.max(0, Math.round((H - im.h) / 2 + 40)); }); break; }
     case 'img-del': deleteEdSel(); break;
+    case 'dg-fit': dgFit(s, 'fit'); break;
+    case 'dg-centre': dgFit(s, 'centre'); break;
+    case 'dg-grow': dgFit(s, 'grow'); break;
+    case 'dg-shrink': dgFit(s, 'shrink'); break;
+    case 'dg-del': deleteDiagram(s); break;
     case 'ch-type': mutate(() => { s.c.chart = { ...(s.c.chart || {}), type: v }; }); break;
     case 'lb-unlink': unlinkLinkboard(s); break;
     case 'lb-pick': importMenu(b); break;
@@ -2278,6 +2345,7 @@ rightClick($('#scene'), e => {
   if (bEl) { st.edSel = 'b:' + bEl.dataset.bid; renderEditor(); renderInspector(); }
   else if (lk) { st.edSel = 'l:' + lk.dataset.link; renderEditor(); renderInspector(); }
   const box = bEl && s.c.diagram.boxes.find(b => b.id === bEl.dataset.bid);
+  if (!bEl && !lk && e.target.closest('[data-dgframe],[data-dgh]')) { st.edSel = 'dg'; renderEditor(); renderInspector(); openMenu(pt(e), dgMenu(s)); return; }
   const iEl = e.target.closest('.simg');
   if (iEl) { const im = imgById(s, iEl.dataset.iid); st.edSel = 'i:' + im.id; renderEditor(); renderInspector();
     openMenu(pt(e), [{ h: 'Picture' }, { label: 'Remove the background…', d: 'double-click', fn: () => openImageTool(s, im) }, { label: 'Replace…', fn: () => pickImage(im.id) }, ...(im.orig ? [{ label: 'Back to the original', fn: () => imgRestore(im) }] : []), { sep: true },
@@ -2292,11 +2360,15 @@ rightClick($('#scene'), e => {
     return;
   }
   openMenu(pt(e), box ? [{ h: box.label || 'Box' }, { label: 'Copy', d: 'Ctrl+C', fn: () => copyNow() }, { label: 'Cut', d: 'Ctrl+X', fn: () => copyNow(true) }, { label: 'Paste', d: 'Ctrl+V', fn: pasteFromMenu }, { label: 'Duplicate', d: 'Ctrl+D', fn: dupBox },
-      { label: 'Rename', d: 'double-tap', fn: () => { const lab = $(`#edbox [data-bid="${box.id}"] .dl1`); if (lab) startTextEdit(lab, box.id); } }, { sep: true }, { label: 'Side quest from this box', fn: () => { addQuest(s.id, box); st.view = 'scene'; render(); } }, { sep: true }, { label: 'Delete', d: 'Del', fn: del }]
+      { label: 'Rename', d: 'double-tap', fn: () => { const lab = $(`#edbox [data-bid="${box.id}"] .dl1`); if (lab) startTextEdit(lab, box.id); } }, { label: 'Select the whole diagram', d: 'Ctrl+A', fn: () => { st.edSel = 'dg'; renderEditor(); renderInspector(); } }, { sep: true }, { label: 'Side quest from this box', fn: () => { addQuest(s.id, box); st.view = 'scene'; render(); } }, { sep: true }, { label: 'Delete', d: 'Del', fn: del }]
     : lk ? [{ h: 'Connection' }, { label: 'Reverse', fn: () => { const l = s.c.diagram.links.find(x => x.id === lk.dataset.link); mutate(() => { [l.from, l.to] = [l.to, l.from]; }); } }, { label: 'Delete', d: 'Del', fn: del }]
     : [{ label: 'Paste', d: 'Ctrl+V', fn: pasteFromMenu }, { label: 'Add a picture…', fn: () => pickImage() }, { label: 'New box here', fn: () => { addBox(); const b = s.c.diagram.boxes[s.c.diagram.boxes.length - 1]; b.x = Math.round((p.x - b.w / 2) / 10) * 10; b.y = Math.round((p.y - b.h / 2) / 10) * 10; changed(); } }, { label: 'Copy this scene', fn: () => { st.edSel = null; copyNow(); } }, { label: '✎ Edit the drawing in Linkboard', fn: () => editInLinkboard(s) }, { sep: true }, { label: 'Stub about this slide', d: 'extra slides', fn: () => addQuest(s.id) }, ...(A.tIdx.has(s.id) ? [{ label: 'Detail path from here', fn: () => addQuest(s.id, null, 'alt') }] : []), { label: '▶ Preview the transition into it', fn: () => previewInto(s) }, { sep: true }, { label: '▶ Present from here', fn: () => present(s.id) }]);
 });
 
+function dgMenu(s) {
+  return [{ h: `Diagram · ${s.c.diagram.boxes.length} boxes` }, { label: 'Fit to the slide', fn: () => dgFit(s, 'fit') }, { label: 'Centre it', fn: () => dgFit(s, 'centre') }, { label: 'Larger', fn: () => dgFit(s, 'grow') }, { label: 'Smaller', fn: () => dgFit(s, 'shrink') }, { sep: true },
+    { label: 'Copy', d: 'Ctrl+C', fn: () => copyNow() }, { label: 'Cut', d: 'Ctrl+X', fn: () => copyNow(true) }, { label: '✎ Edit in Linkboard', fn: () => editInLinkboard(s) }, { sep: true }, { label: 'Delete the diagram', d: 'Del', fn: () => deleteDiagram(s) }];
+}
 /* ------------------------------------------------------------------ copy and paste
    A copy is JSON text on the system clipboard, so it reaches other tabs, other files and Linkboard.
    It is also kept here for the menus, which cannot read the clipboard over plain http.
@@ -2307,6 +2379,7 @@ const typingNow = () => { const a = document.activeElement; return !!a && (a.tag
 const textSelected = () => { const g = getSelection(); return !!g && !g.isCollapsed && String(g).trim() !== ''; };
 function copyPayload() {
   const s = S(st.sel); if (!s) return null;
+  if (st.view === 'scene' && st.edSel === 'dg' && s.c.diagram.boxes.length) return { sidequest: 1, kind: 'boxes', boxes: clone(s.c.diagram.boxes), links: clone(s.c.diagram.links) };
   if (st.view === 'scene' && st.edSel?.startsWith('b:')) {
     const b = s.c.diagram.boxes.find(x => 'b:' + x.id === st.edSel); if (!b) return null;
     const inside = b.shape === 'group' ? s.c.diagram.boxes.filter(x => x !== b && x.x >= b.x && x.y >= b.y && x.x + x.w <= b.x + b.w && x.y + x.h <= b.y + b.h) : [];
@@ -2327,7 +2400,7 @@ function copyNow(cut, viaEvent) {
   const text = JSON.stringify(c); clipMem = text; ls.set('sidequest.clip', text);
   if (!viaEvent) toSystemClipboard(text);
   const what = c.kind === 'boxes' ? (c.boxes.length > 1 ? `${c.boxes.length} boxes` : 'box') : 'scene';
-  if (cut && !VIEWER) { if (c.kind === 'boxes') deleteEdSel(); else deleteScene(st.sel); toast('Cut ' + what); }
+  if (cut && !VIEWER) { if (c.kind === 'boxes') deleteEdSel(); else deleteScene(st.sel); toast('Cut ' + (st.edSel === 'dg' ? 'the diagram' : what)); }
   else toast('Copied ' + what + (c.kind === 'boxes' ? ': paste into another scene and it morphs between them' : ''));
   return text;
 }
@@ -2449,14 +2522,14 @@ function importMenu(el) {
 /* A Linkboard diagram scaled into the slide: boxes keep their ids (so later scenes can morph
    them), containers become group frames, tags become labelled connections whose signals are the
    detail shown when the audience explores the diagram. */
-function lbToDiagram(d, tpl) {
+function lbToDiagram(d, tpl, frame) {
   const ns = (d.nodes || []).filter(n => Number.isFinite(n.x)), kids = new Set(ns.map(n => n.parent).filter(Boolean)), ids = new Set(ns.map(n => n.id));
   if (!ns.length) return { boxes: [], links: [] };
   const x0 = Math.min(...ns.map(n => n.x)), y0 = Math.min(...ns.map(n => n.y)), x1 = Math.max(...ns.map(n => n.x + n.w)), y1 = Math.max(...ns.map(n => n.y + n.h));
-  const R = tpl === 'diagram-notes' ? { x: 80, y: 225, w: 960, h: 630 } : { x: 70, y: 220, w: 1460, h: 640 };
+  const R = frame?.w > 20 && frame?.h > 20 ? frame : dgRegion(tpl);
   /* A drawing that started on a slide keeps its slide positions while it still fits on the slide. */
-  const keep = d.fromSlide && x0 >= 0 && y0 >= 150 && x1 <= W && y1 <= H;
-  const k = keep ? 1 : Math.min(R.w / Math.max(1, x1 - x0), R.h / Math.max(1, y1 - y0), 2.2);
+  const keep = !frame && d.fromSlide && x0 >= 0 && y0 >= 150 && x1 <= W && y1 <= H;
+  const k = keep ? 1 : Math.min(R.w / Math.max(1, x1 - x0), R.h / Math.max(1, y1 - y0), frame ? 6 : 2.2);
   const ox = keep ? x0 : R.x + (R.w - (x1 - x0) * k) / 2, oy = keep ? y0 : R.y + (R.h - (y1 - y0) * k) / 2;
   const SQS = ['rounded', 'pill', 'circle', 'sticky', 'bar', 'term'];
   const tags = new Map((d.tags || []).map(t => [t.id, t]));
@@ -2526,7 +2599,7 @@ addEventListener('storage', e => {
   if (VIEWER || AUDIENCE || !e.key?.startsWith('linkboard.doc.') || !e.newValue || !deck) return;
   const id = e.key.slice(14), users = deck.scenes.filter(x => x.c.lb === id); if (!users.length) return;
   let d; try { d = JSON.parse(e.newValue); } catch (_) { return; }
-  mutate(() => { for (const x of users) x.c.diagram = lbToDiagram(d, x.template); });
+  mutate(() => { for (const x of users) { const fr = x.c.diagram.frame, nd = lbToDiagram(d, x.template, fr); if (fr) nd.frame = fr; x.c.diagram = nd; } });
   toast(users.length > 1 ? `${users.length} slides updated from Linkboard` : `Slide ${slideNum(users[0])} updated from Linkboard`);
 });
 /* Previews: the move into a scene (or out of it along a path) plays on the slide in the scene
@@ -2934,6 +3007,7 @@ document.addEventListener('keydown', e => {
     else if (st.view === 'map' && st.sel) deleteScene(st.sel);
     return;
   }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a' && st.view === 'scene' && S(st.sel)?.c.diagram.boxes.length) { e.preventDefault(); st.edSel = 'dg'; renderEditor(); renderInspector(); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') { e.preventDefault(); if (st.view === 'scene' && st.edSel?.startsWith('b:')) dupBox(); else if (S(st.sel)) dupScene(S(st.sel)); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === '+' || e.key === '=') { zoomStep(1.25); return; }
