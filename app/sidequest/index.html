@@ -103,6 +103,19 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 
 /* outline */
 .ol{padding:6px 8px 12px}
+#tprev{position:fixed;right:356px;bottom:92px;z-index:30;width:496px;padding:8px 8px 10px;border-radius:16px;background:var(--panel);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:var(--shadow);display:none}
+#tprev.on{display:block;animation:itin .2s}
+#tprev .tphost{position:relative;border-radius:10px;overflow:hidden}
+#tprev .tpcap{font-size:12px;font-weight:600;color:var(--ink2);padding:2px 4px 7px;display:flex;justify-content:space-between}
+.inl{outline:2px solid var(--accent)!important;outline-offset:3px;border-radius:4px;cursor:text;user-select:text}
+.flash{animation:flash 1.1s}
+@keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 3px transparent}}
+.fld .autok{font-weight:500;color:var(--muted);margin-left:6px}
+.dt .pv{grid-column:1/-1;justify-self:start;margin-top:2px}
+#mcontent .mlabel:not(.rj){pointer-events:auto;cursor:text}
+.slide.edit [data-list],.slide.edit .cmp h3{cursor:text}
+.slide.edit [data-list]:hover,.slide.edit .cmp h3:hover{outline:2px dashed color-mix(in srgb,var(--s-accent) 50%,transparent);outline-offset:8px;border-radius:6px}
+.slide [data-list] li.ph{opacity:.45;font-style:italic}
 .oli{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:9px;cursor:pointer;font-size:13px;position:relative}
 .oli:hover{background:var(--hover)}.oli.sel{background:var(--accent-soft);color:var(--accent-ink)}
 .oli .num{font:600 11px var(--mono);color:var(--faint);width:18px;text-align:right;flex:none}
@@ -117,6 +130,10 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 #map .grid{position:absolute;inset:0;background-image:radial-gradient(circle,var(--dot) 1.1px,transparent 1.2px);background-size:22px 22px}
 .world{position:absolute;left:0;top:0;transform-origin:0 0}
 .mcard{position:absolute;width:240px;cursor:grab;user-select:none}
+.cadd{position:absolute;z-index:3;width:calc(26px * min(var(--mk,1),3));height:calc(26px * min(var(--mk,1),3));border-radius:50%;border:0;background:var(--accent);color:#fff;font:700 calc(17px * min(var(--mk,1),3))/1 var(--font);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);padding:0}
+.cadd.nx{left:100%;top:67px;transform:translate(calc(8px * min(var(--mk,1),3)),-50%)}
+.cadd.sq{left:50%;top:166px;transform:translateX(-50%);background:#f59e0b}
+.cadd:hover{filter:brightness(1.12)}
 .mcard .thumb{width:240px;height:135px;border-radius:12px;overflow:hidden;position:relative;box-shadow:0 1px 2px rgba(15,23,42,.1),0 8px 20px -8px rgba(15,23,42,.35);outline:2px solid transparent;outline-offset:3px;transition:outline-color .12s}
 .mcard.quest .thumb{outline:2px solid var(--qc);outline-offset:0}
 .mcard.sel .thumb{outline:3px solid var(--accent);outline-offset:3px}
@@ -131,6 +148,7 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 .me{fill:none;stroke-linecap:round}
 .me.trunk{stroke:var(--accent);stroke-width:5}
 .me.quest{stroke:var(--qc);stroke-width:3;stroke-dasharray:9 7}
+.me.quest.alt{stroke-dasharray:none;stroke-width:4.5}
 .me.walked{stroke:#10b981!important;stroke-dasharray:none!important;stroke-width:6}
 .mlabel{position:absolute;transform:translate(-50%,-50%);font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--surface);color:var(--qc);box-shadow:0 0 0 1.5px var(--qc),0 2px 8px rgba(0,0,0,.12);white-space:nowrap;pointer-events:none}
 .mlabel.rj{color:var(--muted);box-shadow:0 0 0 1px var(--line2)}
@@ -202,7 +220,9 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 .choice b{display:block;font:700 36px/1.2 var(--font)}.choice span{font:500 24px var(--font);color:var(--s-muted)}
 .choice.cont{--qc:var(--s-accent)}
 /* diagram */
-.dg{position:absolute;inset:0}
+.dg{position:absolute;inset:0;pointer-events:none}
+.dg .dbox,.dg .dpill{pointer-events:auto}
+.dlinks{pointer-events:none}
 .dlinks{position:absolute;inset:0;width:1600px;height:900px;overflow:visible}
 .dl{fill:none;stroke:var(--c);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
 .dl.dashed{stroke-dasharray:14 12;stroke-linecap:butt}
@@ -220,6 +240,34 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 .dpill{position:absolute;transform:translate(-50%,-50%);font:700 20px var(--font);padding:5px 16px 5px 30px;border-radius:99px;background:color-mix(in srgb,var(--c) 18%,var(--s-box));color:color-mix(in srgb,var(--c) 80%,var(--s-ink));border:2px solid color-mix(in srgb,var(--c) 45%,var(--s-bg));white-space:nowrap}
 .dpill::before{content:"";position:absolute;left:12px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:var(--c)}
 .slide.nobefore::before{opacity:0}
+.chart{position:absolute;left:96px;top:226px;width:1408px;height:610px}
+.chart svg{width:100%;height:100%;overflow:visible;display:block;font-family:var(--font)}
+.chart .ctip{position:absolute;pointer-events:none;background:color-mix(in srgb,var(--s-bg) 88%,var(--s-ink));color:var(--s-ink);border:2px solid var(--s-line);border-radius:16px;padding:12px 18px;font:600 22px/1.35 var(--font);white-space:nowrap;box-shadow:0 16px 40px -12px rgba(0,0,0,.45);z-index:3}
+.chart .ctip b{display:block;font-size:19px;color:var(--s-muted);font-weight:600;margin-bottom:4px}
+.chart .ctip i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:10px;vertical-align:-1px}
+.chart .creset{position:absolute;right:10px;top:-6px;border:2px solid var(--s-line);background:var(--s-card);color:var(--s-ink);font:600 19px var(--font);border-radius:12px;padding:7px 16px;cursor:pointer;z-index:3}
+#pbox .chart,#edbox .chart{cursor:crosshair;touch-action:none}
+.chart [data-ser]{cursor:pointer}
+.simg{position:absolute}
+.simg img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.simg.tint{-webkit-mask:var(--im) center/contain no-repeat;mask:var(--im) center/contain no-repeat;background:var(--tc)}
+.slide.edit .simg{cursor:move}
+.slide.edit .simg:hover{outline:2px dashed color-mix(in srgb,var(--s-accent) 55%,transparent);outline-offset:4px}
+.slide.edit .simg.sel{outline:3px solid var(--s-accent);outline-offset:4px}
+.simg.tint.sel{outline:0;box-shadow:0 0 0 3px var(--s-accent)}
+.ihandle{position:absolute;right:-14px;bottom:-14px;width:26px;height:26px;border-radius:7px;background:#fff;border:3px solid var(--s-accent);cursor:nwse-resize}
+.simg:not(.sel) .ihandle{display:none}
+#imgtool{position:fixed;inset:0;z-index:95;background:rgba(5,8,14,.55);display:none;place-items:center}
+#imgtool.on{display:grid}
+#imgtool .mbox{width:min(1000px,95vw);max-height:94vh;overflow:auto;background:var(--surface);color:var(--ink);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.45);padding:18px 20px;display:grid;grid-template-columns:1fr 270px;gap:18px}
+#imgtool h3{grid-column:1/-1;margin:0;font-size:17px}
+#imgtool .itwrap{display:grid;place-items:center;min-height:420px;border-radius:12px;overflow:hidden;background:repeating-conic-gradient(#cfd3da 0 25%,#fff 0 50%) 0 0/22px 22px}
+#imgtool .itwrap.dark{background:#0b1020}#imgtool .itwrap.light{background:#f7f4ee}#imgtool .itwrap.accent{background:#4f46e5}
+#imgtool canvas{max-width:100%;max-height:62vh;cursor:crosshair;display:block}
+#imgtool .ctl{display:flex;flex-direction:column;gap:12px;font-size:13px}
+#imgtool .ctl label{display:flex;flex-direction:column;gap:4px;font-weight:600;color:var(--ink2)}
+#imgtool .ctl input[type=range]{width:100%}
+#imgtool .ctl .row{display:flex;gap:8px;flex-wrap:wrap}
 .viewer #dock,.viewer #edtools,.viewer #viewseg,.viewer [data-cmd="undo"],.viewer [data-cmd="new-menu"],.viewer [data-cmd="export-menu"],.viewer #right{display:none!important}
 .slide .slno{position:absolute;right:44px;bottom:30px;font:600 18px var(--mono);color:var(--s-muted);opacity:.7}
 
@@ -415,6 +463,7 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
     <button class="tb" data-cmd="mz-out" title="Zoom out (−)" style="min-width:30px;padding:0 6px">−</button><button class="tb zoomlbl" id="zlbl" data-cmd="mz-fit" title="Fit (0). Pinch, Ctrl+scroll or the mouse wheel zoom too">100%</button><button class="tb" data-cmd="mz-in" title="Zoom in (+)" style="min-width:30px;padding:0 6px">+</button>
     <div class="vsep"></div>
     <button class="tb" data-cmd="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 4L2 7l3 3"/><path d="M2.5 7H10a3.5 3.5 0 0 1 0 7H7"/></svg></button>
+    <button class="tb" data-cmd="open-lb" title="Open Linkboard, the drawing app, on its own"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="1.5" y="2.5" width="5" height="4" rx="1"/><rect x="9.5" y="9.5" width="5" height="4" rx="1"/><path d="M4 6.5v3a2 2 0 0 0 2 2h3.5"/></svg><span class="hide-sm">Drawings</span></button>
     <button class="tb" data-cmd="theme-menu" title="Slide theme"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11a5.5 5.5 0 0 0 0-11z" fill="currentColor"/></svg><span class="hide-sm">Theme</span></button>
     <button class="tb" data-cmd="new-menu"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 3.5v9M3.5 8h9"/></svg><span class="hide-sm">New</span></button>
     <button class="tb" data-cmd="export-menu"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 10V2.5M5 5.5l3-3 3 3M3 9.5v4h10v-4"/></svg><span class="hide-sm">Export</span></button>
@@ -440,8 +489,11 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
     <button class="tb" data-cmd="ed-box" title="Add a box to the diagram"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3.5" width="12" height="9" rx="2.5"/><path d="M8 6v4M6 8h4"/></svg>Box</button>
     <button class="tb" data-cmd="ed-group" title="Add a group frame">Group</button>
     <button class="tb" data-cmd="ed-bar" title="Add a bus line">Bus</button>
+    <button class="tb" data-cmd="ed-image" title="Add a picture (or paste one, or drop a file on the slide)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><circle cx="5.5" cy="6.5" r="1.3"/><path d="M2 12l4-4 3 3 2-2 3.5 3.5"/></svg>Picture</button>
+    <button class="tb" data-cmd="ed-chart" title="Turn this scene into an interactive chart">Chart</button>
     <button class="tb" data-cmd="ed-copy-prev" title="Copy the diagram from the scene before, so shared boxes morph">Continue diagram</button>
-    <button class="tb" data-cmd="ed-import" title="Bring in a diagram from Linkboard">From Linkboard</button>
+    <button class="tb" data-cmd="ed-lb" title="Draw or tweak this slide's diagram in Linkboard, the full drawing app">✎ Edit in Linkboard</button>
+    <button class="tb" data-cmd="ed-import" title="Use a drawing saved in Linkboard">Use a drawing…</button>
     <div class="vsep"></div>
     <button class="tb" data-cmd="ed-preview" title="Play the transition into this scene">▶ Transition</button>
     <button class="tb primary" data-cmd="present-here" title="Start the presentation from this scene"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8v10.4L13 8z"/></svg>Present from here</button>
@@ -456,7 +508,7 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
   <div class="ovl" id="pchoose"></div>
   <div class="ovl" id="palette"><div class="pal"><input id="palq" placeholder="Search for a scene… (key points first)" autocomplete="off"><div class="pl" id="pall"></div></div></div>
 </section>
-<div id="menu"></div><div id="toast"></div><div id="peek"></div>
+<div id="menu"></div><div id="toast"></div><div id="peek"></div><div id="tprev"></div><div id="imgtool"></div>
 <script id="embedded-deck" type="application/json" data-mode="edit">null</script>
 <script>
 (() => {
@@ -476,7 +528,7 @@ const TEMPLATES = [
   ['diagram-notes', 'Diagram + points', [[8, 10, 34, 7], [8, 38, 18, 18], [34, 38, 18, 18], [68, 34, 24, 5], [68, 46, 20, 5], [68, 58, 22, 5]]],
   ['stat', 'Big number', [[8, 22, 44, 34], [8, 64, 30, 6]]], ['quote', 'Quote', [[12, 26, 74, 10], [12, 42, 58, 10], [12, 66, 22, 5]]],
   ['compare', 'Compare', [[8, 10, 34, 7], [8, 32, 40, 54], [52, 32, 40, 54]]], ['agenda', 'Agenda', [[8, 10, 30, 7], [8, 30, 70, 8], [8, 44, 70, 8], [8, 58, 70, 8]]],
-  ['questions', 'Questions hub', [[8, 10, 34, 7], [8, 36, 40, 22], [52, 36, 40, 22], [8, 64, 40, 22]]]];
+  ['questions', 'Questions hub', [[8, 10, 34, 7], [8, 36, 40, 22], [52, 36, 40, 22], [8, 64, 40, 22]]], ['chart', 'Chart', [[8, 10, 34, 7], [10, 32, 4, 50], [10, 80, 80, 3], [18, 52, 10, 28], [32, 40, 10, 40], [46, 60, 10, 20], [60, 34, 10, 46]]]];
 const TRANS = [['auto', 'Auto'], ['morph', 'Morph'], ['slide', 'Slide'], ['fade', 'Fade'], ['zoom', 'Zoom'], ['map', 'Map'], ['fly', 'Fly']];
 const EMB_EL = document.getElementById('embedded-deck');
 let EMB = null; try { EMB = JSON.parse(EMB_EL.textContent); } catch (_) {}
@@ -488,7 +540,12 @@ const bc = 'BroadcastChannel' in window ? new BroadcastChannel('sidequest') : nu
    Scenes form a graph. Each scene has one `next` (where Continue goes) and any number of
    `detours` (side quests). The TRUNK is the chain from the start scene along `next`. A scene off
    the trunk is in a side quest; following `next` from it should come back to the trunk further
-   on than where the quest left, so the talk resumes without backtracking. */
+   on than where the quest left, so the talk resumes without backtracking.
+   A side quest is one of two kinds (detour.kind):
+   - a STUB: extra slides (graphs, data, the detail behind a point) that come back to the very next
+     slide on the main path. Its last scene's Continue follows the main path automatically.
+   - a DETAIL PATH: the in-depth version of the next few slides. Taking it skips them: it rejoins
+     the main path further on, so you pick the brief way or the detailed way, never both. */
 let deck, st = { view: 'map', sel: null, edSel: null, mt: { x: 330, y: 260, k: .75 }, ez: { k: 1, x: 0, y: 0 } };
 const undoStack = [];
 const S = id => deck.scenes.find(s => s.id === id);
@@ -500,19 +557,36 @@ function analyse() {
     if (tIdx.has(d.to)) { if (tIdx.get(d.to) <= tIdx.get(b.id)) (issues.get(b.id) || issues.set(b.id, []).get(b.id)).push(`Detour “${d.label}” jumps back to scene ${tIdx.get(d.to) + 1}: the talk would backtrack.`); continue; }
     const steps = [], seen = new Set(); let s = S(d.to);
     while (s && !tIdx.has(s.id) && !seen.has(s.id)) { steps.push(s); seen.add(s.id); s = S(s.next); }
-    const rejoin = s && tIdx.has(s.id) ? s : null, color = QCOL[qi++ % QCOL.length];
-    const info = { from: b, detour: d, steps, rejoin, color, name: d.label || steps[0]?.c.title || 'Side quest' };
+    const rejoin = s && tIdx.has(s.id) ? s : null, color = QCOL[qi++ % QCOL.length], bi = tIdx.get(b.id), ri = rejoin ? tIdx.get(rejoin.id) : -1;
+    const kind = d.kind || (ri > bi + 1 ? 'alt' : 'stub'), skipped = kind === 'alt' && ri > bi + 1 ? T.slice(bi + 1, ri) : [];
+    const info = { from: b, detour: d, steps, rejoin, color, kind, skipped, name: d.label || steps[0]?.c.title || 'Side quest' };
     steps.forEach((x, i) => { if (!quest.has(x.id)) quest.set(x.id, { ...info, step: i }); });
-    const msg = !rejoin ? (s ? 'loops back on itself and never rejoins the trunk.' : 'ends without rejoining the trunk.') : tIdx.get(rejoin.id) < tIdx.get(b.id) ? `rejoins at scene ${tIdx.get(rejoin.id) + 1}, before it started: the talk would backtrack.` : tIdx.get(rejoin.id) === tIdx.get(b.id) ? 'returns to where it started, so that scene is shown twice.' : null;
+    const msg = !rejoin ? (s ? 'loops back on itself and never rejoins the trunk.' : kind === 'stub' && !b.next ? null : 'ends without rejoining the trunk.') : tIdx.get(rejoin.id) < tIdx.get(b.id) ? `rejoins at scene ${tIdx.get(rejoin.id) + 1}, before it started: the talk would backtrack.` : tIdx.get(rejoin.id) === tIdx.get(b.id) ? 'returns to where it started, so that scene is shown twice.' : null;
     if (msg) for (const x of [b, ...steps]) (issues.get(x.id) || issues.set(x.id, []).get(x.id)).push(`Side quest “${info.name}” ${msg}`);
   }
   return { T, tIdx, quest, issues };
 }
 let A = null; const reA = () => { A = analyse(); return A; };
+/* How a side quest reads in lists and banners: "2 scenes · back at Power architecture" or
+   "3 scenes · instead of 4 Power architecture". */
+const kindName = q => q?.kind === 'alt' ? 'Detail path' : 'Side quest';
+function questNote(q) {
+  const n = `${q.steps.length} scene${q.steps.length === 1 ? '' : 's'}`;
+  if (q.kind === 'alt' && q.skipped.length) return `${n} · instead of ${q.skipped.map(x => `${slideNum(x)} ${sceneName(x)}`).join(', ')}`;
+  return `${n} · ${q.rejoin ? 'back at ' + sceneName(q.rejoin) : 'then the end'}`;
+}
+/* The last scene of the side quest a detour starts (null if the detour goes straight to the trunk). */
+function questLast(d, tset) { let s = S(d.to), last = null; const seen = new Set(); while (s && !tset.has(s.id) && !seen.has(s.id)) { seen.add(s.id); last = s; s = S(s.next); } return last; }
+/* A stub always comes back to the next slide on the main path, even after scenes are added,
+   moved or deleted around it. */
+function syncStubs() {
+  if (!deck) return; const T = trunk(), tset = new Set(T.map(x => x.id));
+  for (const b of T) for (const d of b.detours) { if (d.kind !== 'stub') continue; const last = questLast(d, tset); if (last && last.next !== b.next) last.next = b.next; }
+}
 const sceneName = s => s ? (s.c.title || TEMPLATES.find(t => t[0] === s.template)?.[1] || 'Scene') : '—';
 function blankScene(template = 'bullets', c = {}) {
   return { id: uid('s'), template, key: false, x: 0, y: 0, transition: 'auto', next: null, detours: [], showChoices: false,
-    c: { kicker: '', title: '', sub: '', body: '', stat: '', statLabel: '', quote: '', cite: '', leftTitle: '', left: '', rightTitle: '', right: '', notes: '', diagram: { boxes: [], links: [] }, ...c } };
+    c: { kicker: '', title: '', sub: '', body: '', stat: '', statLabel: '', quote: '', cite: '', leftTitle: '', left: '', rightTitle: '', right: '', notes: '', diagram: { boxes: [], links: [] }, images: [], chart: { type: 'line', data: 'Month,Plan,Actual\nJan,10,8\nFeb,20,17\nMar,30,31\nApr,40,38\nMay,50,55\nJun,60,63', x: '', y: '', unit: '', zero: true }, ...c } };
 }
 
 /* ------------------------------------------------------------------ slide rendering */
@@ -570,30 +644,37 @@ function signposts(s) {
   const a = A || reA(), dia = ['diagram', 'diagram-notes'].includes(s.template), ids = new Set(dia ? s.c.diagram.boxes.filter(b => !['bar', 'term'].includes(b.shape)).map(b => b.id) : []);
   const marks = new Map(), tabs = [];
   s.detours.forEach((d, i) => { const to = S(d.to); if (!to || i > 8) return;
-    const x = { i, color: a.quest.get(d.to)?.color || '#818cf8', label: d.label || sceneName(to) };
+    const x = { i, color: a.quest.get(d.to)?.color || '#818cf8', label: d.label || sceneName(to), kind: kindName(a.quest.get(d.to)) };
     if (d.anchor && ids.has(d.anchor) && !marks.has(d.anchor)) marks.set(d.anchor, x); else tabs.push(x); });
   return { marks, tabs };
 }
+const listLI = (t, edit) => lines(t).map(x => `<li>${esc(x)}</li>`).join('') || (edit ? '<li class="ph">Click to add points</li>' : '');
 function slideHTML(s, opt = {}) {
   const c = s.c, t = s.template, sg = (opt.present || opt.edit) && deck.signposts !== 'off' ? signposts(s) : null;
   let h = '';
   if (t === 'title') h = `<div class="t-title"><div class="rule"></div>${c.kicker ? `<div class="kick stext" data-mid="kicker" data-field="kicker">${esc(c.kicker)}</div><br>` : ''}<h1 class="stext" data-mid="title" data-field="title">${esc(c.title || 'Title')}</h1><br><p class="sub stext" data-mid="sub" data-field="sub">${esc(c.sub)}</p></div>`;
   else if (t === 'section') h = `<div class="t-section"><div class="big stext" data-mid="kicker" data-field="kicker">${esc(c.kicker || '01')}</div><br><h1 class="stext" data-mid="title" data-field="title" style="font-size:90px">${esc(c.title || 'Section')}</h1><br><p class="sub stext" data-mid="sub" data-field="sub">${esc(c.sub)}</p></div>`;
-  else if (t === 'bullets') h = hd(c) + `<ul class="pts" data-mid="body">${lines(c.body).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  else if (t === 'bullets') h = hd(c) + `<ul class="pts" data-mid="body" data-list="body">${listLI(c.body, opt.edit)}</ul>`;
   else if (t === 'diagram') h = hd(c) + diagramHTML(c.diagram, opt.edit, sg?.marks);
-  else if (t === 'diagram-notes') h = hd(c) + diagramHTML(c.diagram, opt.edit, sg?.marks) + `<ul class="pts side" data-mid="body">${lines(c.body).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  else if (t === 'diagram-notes') h = hd(c) + diagramHTML(c.diagram, opt.edit, sg?.marks) + `<ul class="pts side" data-mid="body" data-list="body">${listLI(c.body, opt.edit)}</ul>`;
   else if (t === 'stat') h = hd({ ...c, title: c.title }) + `<div class="stat stext" data-mid="stat" data-field="stat">${esc(c.stat || '42')}</div><div class="statl stext" data-mid="statl" data-field="statLabel">${esc(c.statLabel)}</div><div class="stat-sub stext" data-field="sub">${esc(c.sub)}</div>`;
   else if (t === 'quote') h = `<div class="quote stext" data-mid="quote" data-field="quote">${esc(c.quote || 'A quote worth hearing.')}</div><div class="cite stext" data-field="cite">${c.cite ? '— ' + esc(c.cite) : ''}</div>`;
-  else if (t === 'compare') h = hd(c) + `<div class="cmp"><div class="col" data-mid="cmpL"><h3>${esc(c.leftTitle || 'Option A')}</h3><ul>${lines(c.left).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div class="col" data-mid="cmpR"><h3>${esc(c.rightTitle || 'Option B')}</h3><ul>${lines(c.right).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>`;
+  else if (t === 'compare') h = hd(c) + `<div class="cmp"><div class="col" data-mid="cmpL"><h3 class="stext" data-field="leftTitle">${esc(c.leftTitle || 'Option A')}</h3><ul data-list="left">${listLI(c.left, opt.edit)}</ul></div><div class="col" data-mid="cmpR"><h3 class="stext" data-field="rightTitle">${esc(c.rightTitle || 'Option B')}</h3><ul data-list="right">${listLI(c.right, opt.edit)}</ul></div></div>`;
   else if (t === 'agenda') {
     const T = (A || reA()).T, keys = T.filter(x => x.key && x.template !== 'title' && x.template !== 'agenda'), pos = opt.at ? (A.tIdx.get(opt.at) ?? -1) : -1;
     h = hd(c) + `<div class="agenda" data-mid="body">${keys.map((k, i) => { const ki = A.tIdx.get(k.id); return `<div class="ai${pos > ki ? ' done' : ''}${pos === ki ? ' now' : ''}"><span class="n">${String(i + 1).padStart(2, '0')}</span>${esc(sceneName(k))}</div>`; }).join('') || '<div class="ai">Mark trunk scenes as key points to fill the agenda</div>'}</div>`;
-  } else if (t === 'questions') {
+  } else if (t === 'chart') h = hd(c) + `<div class="chart" data-mid="chart" data-sid="${s.id}">${chartInner(s, opt.present || opt.edit ? CV.get(s.id) : null)}</div>`;
+  else if (t === 'questions') {
     const q = (A || reA()).quest;
-    h = hd(c) + `<div class="choices">${s.detours.map((d, i) => { const info = q.get(d.to); return `<div class="choice" data-choice="${i}" style="--qc:${info?.color || '#818cf8'}"><div class="k">${i + 1}</div><div><b>${esc(d.label || sceneName(S(d.to)))}</b><span>${info ? `${info.steps.length} scene${info.steps.length === 1 ? '' : 's'} · back to ${esc(sceneName(info.rejoin))}` : esc(sceneName(S(d.to)))}</span></div></div>`; }).join('')}${s.next ? `<div class="choice cont" data-choice="next"><div class="k">→</div><div><b>Carry on</b><span>${esc(sceneName(S(s.next)))}</span></div></div>` : ''}</div>`;
+    h = hd(c) + `<div class="choices">${s.detours.map((d, i) => { const info = q.get(d.to); return `<div class="choice" data-choice="${i}" style="--qc:${info?.color || '#818cf8'}"><div class="k">${i + 1}</div><div><b>${esc(d.label || sceneName(S(d.to)))}</b><span>${info ? esc(questNote(info)) : esc(sceneName(S(d.to)))}</span></div></div>`; }).join('')}${s.next ? `<div class="choice cont" data-choice="next"><div class="k">→</div><div><b>Carry on</b><span>${esc(sceneName(S(s.next)))}</span></div></div>` : ''}</div>`;
   }
+  /* Pictures sit on any slide, in front of the content or behind it. A tinted one takes the
+     theme's ink or accent colour, so a logo or line drawing suits every theme. */
+  const pics = front => (c.images || []).filter(im => (im.z === 'back') !== front).map(im => { const tc = im.tint === 'ink' ? 'var(--s-ink)' : im.tint === 'accent' ? 'var(--s-accent)' : '';
+    return `<div class="simg${front ? '' : ' back'}${tc ? ' tint' : ''}${opt.edit && st.edSel === 'i:' + im.id ? ' sel' : ''}" data-mid="i:${im.id}" data-iid="${im.id}" style="left:${im.x}px;top:${im.y}px;width:${im.w}px;height:${im.h}px${tc ? `;--tc:${tc};--im:url('${im.src}')` : ''}">${tc ? '' : `<img src="${im.src}" alt="" draggable="false">`}${opt.edit ? '<div class="ihandle" title="Drag to resize"></div>' : ''}</div>`; }).join('');
+  h = pics(false) + h + pics(true);
   const no = opt.num ? `<div class="slno">${esc(opt.num)}</div>` : '';
-  const tabs = sg && sg.tabs.length && t !== 'questions' ? `<div class="sqtabs">${sg.tabs.map(x => `<div class="sqt" data-choice="${x.i}" style="--qc:${x.color}" title="Side quest ${x.i + 1}"><b>${x.i + 1}</b><span><small>Side quest</small>${esc(x.label)}</span></div>`).join('')}</div>` : '';
+  const tabs = sg && sg.tabs.length && t !== 'questions' ? `<div class="sqtabs">${sg.tabs.map(x => `<div class="sqt" data-choice="${x.i}" style="--qc:${x.color}" title="Side quest ${x.i + 1}"><b>${x.i + 1}</b><span><small>${x.kind}</small>${esc(x.label)}</span></div>`).join('')}</div>` : '';
   return h + tabs + no;
 }
 function makeSlide(s, opt = {}) {
@@ -603,6 +684,141 @@ function makeSlide(s, opt = {}) {
   return el;
 }
 function slideNum(s) { const a = A || reA(); if (a.tIdx.has(s.id)) return String(a.tIdx.get(s.id) + 1); const q = a.quest.get(s.id); return q ? `${a.tIdx.get(q.from.id) + 1}${String.fromCharCode(97 + q.step)}` : ''; }
+
+/* ------------------------------------------------------------------ charts
+   Data pasted from a spreadsheet: the first column runs along the bottom (numbers, dates or
+   names), each other column is a series, the first row names them. Drawn as SVG in the theme's
+   colours. Presenting, point at it to read values, drag across to zoom (a box zooms both ways),
+   scroll to zoom, double-click to reset, click a name in the key to hide or show it. The audience
+   window shows the same view. */
+const CV = new Map(), CG = new Map(), CW_ = 1408, CH_ = 610;
+const SER = ['var(--s-accent)', 'var(--s-accent2)', '#f59e0b', '#ec4899', '#22c55e', '#0ea5e9', '#a855f7', '#ef4444'];
+function chartData(ch) {
+  const rows = String(ch?.data || '').split(/\r?\n/).map(r => r.trim()).filter(Boolean); if (!rows.length) return null;
+  const sep = rows[0].includes('\t') ? '\t' : rows[0].includes(';') && !rows[0].includes(',') ? ';' : ',';
+  const cells = rows.map(r => r.split(sep).map(x => x.trim().replace(/^"(.*)"$/, '$1')));
+  const num = v => v === '' || v == null ? NaN : Number(String(v).replace(/[\s£$€%]/g, ''));
+  const head = cells[0].slice(1).some(v => isNaN(num(v)));
+  const body = head ? cells.slice(1) : cells, ncol = Math.max(...cells.map(r => r.length));
+  if (!body.length || ncol < 2) return null;
+  const raw = body.map(r => r[0] ?? ''), nums = raw.map(num), dates = raw.map(v => /\d{4}-\d{1,2}|\d{1,2}[\/.]\d{1,2}[\/.]\d{2,4}/.test(v) ? Date.parse(v) : NaN);
+  const xkind = nums.every(Number.isFinite) ? 'num' : dates.every(Number.isFinite) ? 'date' : 'cat';
+  return { xname: head ? cells[0][0] : '', xkind, labels: raw, xs: xkind === 'num' ? nums : xkind === 'date' ? dates : raw.map((_, i) => i),
+    series: Array.from({ length: ncol - 1 }, (_, j) => ({ name: head ? cells[0][j + 1] || `Series ${j + 1}` : `Series ${j + 1}`, v: body.map(r => num(r[j + 1])) })) };
+}
+function niceTicks(a, b, n = 6) {
+  if (!(b > a)) return [a]; const step0 = (b - a) / n, mag = 10 ** Math.floor(Math.log10(step0)), f = step0 / mag, step = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag;
+  const out = []; for (let v = Math.ceil(a / step) * step; v <= b + step * 1e-9; v += step) out.push(+v.toFixed(10)); return out;
+}
+const fmtN = v => { const a = Math.abs(v); return a >= 1e6 ? (v / 1e6).toFixed(a >= 1e7 ? 0 : 1) + 'M' : a >= 1e4 ? (v / 1e3).toFixed(a >= 1e5 ? 0 : 1) + 'k' : a >= 100 ? Math.round(v).toLocaleString() : +v.toPrecision(3) + ''; };
+const fmtD = (v, span) => { const d = new Date(v); return span > 2 * 864e5 ? d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }); };
+function chartInner(s, view) {
+  const ch = s.c.chart || {}, D = chartData(ch), v = view || {}, hidden = new Set(v.hidden || []);
+  if (!D) return `<svg viewBox="0 0 ${CW_} ${CH_}"><text x="${CW_ / 2}" y="${CH_ / 2}" text-anchor="middle" style="fill:var(--s-muted);font-size:30px">Paste numbers into the chart’s data in the side panel</text></svg>`;
+  const type = ch.type || 'line', bar = type === 'bar', cat = D.xkind === 'cat' || bar, n = D.xs.length, unit = ch.unit || '';
+  const X = cat ? D.xs.map((_, i) => i) : D.xs;
+  const m = { l: 104, r: 26, t: 64, b: 70 }, pw = CW_ - m.l - m.r, ph = CH_ - m.t - m.b;
+  let x0 = cat ? -.5 : Math.min(...X), x1 = cat ? n - .5 : Math.max(...X); if (x1 === x0) { x0 -= 1; x1 += 1; }
+  if (v.x0 != null) { x0 = v.x0; x1 = v.x1; }
+  const vis = D.series.map((sr, j) => ({ ...sr, j, col: SER[j % SER.length] })).filter(sr => !hidden.has(sr.j));
+  let lo = Infinity, hi = -Infinity;
+  for (const sr of vis) sr.v.forEach((y, i) => { if (Number.isFinite(y) && X[i] >= x0 - 1e-9 && X[i] <= x1 + 1e-9) { lo = Math.min(lo, y); hi = Math.max(hi, y); } });
+  if (!Number.isFinite(lo)) { lo = 0; hi = 1; }
+  if (ch.zero !== false || bar) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
+  if (hi === lo) { hi += 1; lo -= lo === 0 ? 0 : 1; }
+  const padY = (hi - lo) * .06; let y0 = lo - (lo === 0 ? 0 : padY), y1 = hi + padY;
+  if (v.y0 != null) { y0 = v.y0; y1 = v.y1; }
+  const sx = x => m.l + (x - x0) / (x1 - x0) * pw, sy = y => m.t + (1 - (y - y0) / (y1 - y0)) * ph;
+  CG.set(s.id, { m, pw, ph, x0, x1, y0, y1, X, cat, D, vis, type });
+  let g = `<defs><clipPath id="cc-${s.id}"><rect x="${m.l}" y="${m.t - 4}" width="${pw}" height="${ph + 8}"/></clipPath></defs>`;
+  for (const t of niceTicks(y0, y1, 6)) g += `<line x1="${m.l}" x2="${m.l + pw}" y1="${sy(t)}" y2="${sy(t)}" style="stroke:var(--s-line);stroke-width:${t === 0 ? 2.5 : 1.5}"/><text x="${m.l - 14}" y="${sy(t) + 7}" text-anchor="end" style="fill:var(--s-muted);font-size:20px">${esc(fmtN(t))}${esc(unit)}</text>`;
+  const xt = cat ? (() => { const a = Math.max(0, Math.ceil(x0)), b = Math.min(n - 1, Math.floor(x1)), step = Math.max(1, Math.ceil((b - a + 1) / 12)), o = []; for (let i = a; i <= b; i += step) o.push(i); return o; })() : niceTicks(x0, x1, 8);
+  for (const t of xt) { const x = sx(t); g += `<line x1="${x}" x2="${x}" y1="${m.t + ph}" y2="${m.t + ph + 8}" style="stroke:var(--s-line);stroke-width:2"/><text x="${x}" y="${m.t + ph + 36}" text-anchor="middle" style="fill:var(--s-muted);font-size:20px">${esc(cat ? D.labels[t] : D.xkind === 'date' ? fmtD(t, x1 - x0) : fmtN(t))}</text>`; }
+  g += `<line x1="${m.l}" x2="${m.l + pw}" y1="${m.t + ph}" y2="${m.t + ph}" style="stroke:var(--s-muted);stroke-width:2;opacity:.6"/>`;
+  if (ch.y) g += `<text transform="translate(26 ${m.t + ph / 2}) rotate(-90)" text-anchor="middle" style="fill:var(--s-muted);font-size:21px;font-weight:600">${esc(ch.y)}</text>`;
+  if (ch.x || D.xname) g += `<text x="${m.l + pw / 2}" y="${CH_ - 4}" text-anchor="middle" style="fill:var(--s-muted);font-size:21px;font-weight:600">${esc(ch.x || D.xname)}</text>`;
+  /* the series */
+  let body = '';
+  const bw = pw / (x1 - x0) * .78, nb = Math.max(1, vis.length);
+  vis.forEach((sr, k) => {
+    const pts = sr.v.map((y, i) => Number.isFinite(y) ? [sx(X[i]), sy(y), i] : null).filter(Boolean);
+    if (bar) for (const [x, y, i] of pts) { const bx = x - bw / 2 + k * bw / nb, top = Math.min(y, sy(0)); body += `<rect x="${bx.toFixed(1)}" y="${top.toFixed(1)}" width="${Math.max(1, bw / nb - 3).toFixed(1)}" height="${Math.abs(sy(0) - y).toFixed(1)}" rx="4" style="fill:${sr.col};opacity:${v.hover != null && v.hover !== i ? .45 : 1}"/>`; }
+    else if (type === 'scatter') for (const [x, y] of pts) body += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" style="fill:${sr.col};fill-opacity:.8;stroke:var(--s-bg);stroke-width:2"/>`;
+    else {
+      const d = pts.map((q, i) => `${i ? 'L' : 'M'}${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join('');
+      if (type === 'area' && pts.length) body += `<path d="${d}L${pts[pts.length - 1][0].toFixed(1)} ${sy(Math.max(y0, 0)).toFixed(1)}L${pts[0][0].toFixed(1)} ${sy(Math.max(y0, 0)).toFixed(1)}Z" style="fill:${sr.col};fill-opacity:.16"/>`;
+      body += `<path d="${d}" style="fill:none;stroke:${sr.col};stroke-width:4.5;stroke-linejoin:round;stroke-linecap:round"/>`;
+      if (pts.length <= 40) for (const [x, y] of pts) body += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" style="fill:${sr.col}"/>`;
+    }
+  });
+  g += `<g clip-path="url(#cc-${s.id})">${body}</g>`;
+  /* the key */
+  let lx = m.l;
+  D.series.forEach((sr, j) => { const off = hidden.has(j), w = 44 + sr.name.length * 12.5; g += `<g data-ser="${j}" style="opacity:${off ? .35 : 1}"><rect x="${lx}" y="10" width="${w + 10}" height="38" fill="transparent"/><rect x="${lx}" y="19" width="22" height="22" rx="6" style="fill:${SER[j % SER.length]}"/><text x="${lx + 32}" y="38" style="fill:var(--s-ink);font-size:21px;font-weight:600${off ? ';text-decoration:line-through' : ''}">${esc(sr.name)}</text></g>`; lx += w + 26; });
+  /* pointing at it */
+  let tip = '';
+  if (v.hover != null && !v.drag) {
+    if (type === 'scatter' && v.hover.i != null) { const sr = D.series[v.hover.j], i = v.hover.i, x = sx(X[i]), y = sy(sr.v[i]);
+      g += `<circle cx="${x}" cy="${y}" r="13" style="fill:none;stroke:${SER[v.hover.j % SER.length]};stroke-width:4"/>`;
+      tip = `<div class="ctip" style="${x > CW_ * .65 ? `right:${CW_ - x + 22}px` : `left:${x + 22}px`};top:${clamp(y - 40, 0, CH_ - 110)}px"><b>${esc(D.labels[i])}</b><i style="background:${SER[v.hover.j % SER.length]}"></i>${esc(sr.name)}: ${esc(fmtN(sr.v[i]))}${esc(unit)}</div>`; }
+    else if (typeof v.hover === 'number' && D.xs[v.hover] != null) { const i = v.hover, x = sx(X[i]);
+      if (!bar) g += `<line x1="${x}" x2="${x}" y1="${m.t}" y2="${m.t + ph}" style="stroke:var(--s-ink);stroke-width:2;opacity:.35;stroke-dasharray:6 6"/>` + vis.map(sr => Number.isFinite(sr.v[i]) ? `<circle cx="${x}" cy="${sy(sr.v[i])}" r="9" style="fill:${sr.col};stroke:var(--s-bg);stroke-width:3"/>` : '').join('');
+      const label = cat ? D.labels[i] : D.xkind === 'date' ? new Date(X[i]).toLocaleString() : D.labels[i];
+      tip = `<div class="ctip" style="${x > CW_ * .62 ? `right:${CW_ - x + 24}px` : `left:${x + 24}px`};top:${m.t + 6}px"><b>${esc((ch.x || D.xname) ? `${ch.x || D.xname}: ${label}` : label)}</b>${vis.map(sr => `<div><i style="background:${sr.col}"></i>${esc(sr.name)}: ${Number.isFinite(sr.v[i]) ? esc(fmtN(sr.v[i]) + unit) : '—'}</div>`).join('')}</div>`; }
+  }
+  if (v.drag) { const a = v.drag, xa = Math.min(a.x0, a.x1), wa = Math.abs(a.x1 - a.x0), box = Math.abs(a.y1 - a.y0) > 14, ya = box ? Math.min(a.y0, a.y1) : m.t, ha = box ? Math.abs(a.y1 - a.y0) : ph;
+    g += `<rect x="${xa}" y="${ya}" width="${wa}" height="${ha}" style="fill:var(--s-accent);fill-opacity:.12;stroke:var(--s-accent);stroke-width:2;stroke-dasharray:8 6"/>`; }
+  const zoomed = v.x0 != null || v.y0 != null;
+  return `<svg viewBox="0 0 ${CW_} ${CH_}">${g}</svg>${tip}${zoomed ? '<button class="creset" data-creset>Reset zoom</button>' : ''}`;
+}
+/* Live charts are the ones on the slide being presented or edited, not the map's thumbnails. */
+const liveChart = t => { const c = t?.closest?.('.chart'); return c && c.closest('#pbox > .slide, #edbox > .slide') ? c : null; };
+function chartPt(c, e) { const r = c.querySelector('svg').getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * CW_, y: (e.clientY - r.top) / r.height * CH_ }; }
+function chartDraw(c, send = true) {
+  const sid = c.dataset.sid, s = S(sid); if (!s) return; c.innerHTML = chartInner(s, CV.get(sid));
+  if (send && PR.on && !AUDIENCE && bc) { const v = CV.get(sid); bc.postMessage({ t: 'chart', sid, view: v ? { ...v, drag: null } : null }); }
+}
+function chartHover(c, e) {
+  const sid = c.dataset.sid, G = CG.get(sid); if (!G) return; const v = CV.get(sid) || {}, p = chartPt(c, e);
+  if (p.x < G.m.l - 20 || p.x > G.m.l + G.pw + 20 || p.y < G.m.t - 20 || p.y > G.m.t + G.ph + 20) { if (v.hover != null) { v.hover = null; CV.set(sid, v); chartDraw(c); } return; }
+  let hv = null;
+  if (G.type === 'scatter') { let best = 1600; G.vis.forEach(sr => sr.v.forEach((y, i) => { if (!Number.isFinite(y)) return; const dx = G.m.l + (G.X[i] - G.x0) / (G.x1 - G.x0) * G.pw - p.x, dy = G.m.t + (1 - (y - G.y0) / (G.y1 - G.y0)) * G.ph - p.y, d = dx * dx + dy * dy; if (d < best) { best = d; hv = { i, j: sr.j }; } })); }
+  else { const dx = G.x0 + (p.x - G.m.l) / G.pw * (G.x1 - G.x0); let bd = Infinity; G.X.forEach((x, i) => { if (x < G.x0 - .5 || x > G.x1 + .5) return; const d = Math.abs(x - dx); if (d < bd) { bd = d; hv = i; } }); }
+  if (JSON.stringify(hv) !== JSON.stringify(v.hover)) { v.hover = hv; CV.set(sid, v); chartDraw(c); }
+}
+let cDrag = null, cTap = null;
+document.addEventListener('pointerdown', e => {
+  const c = liveChart(e.target); if (!c || e.button !== 0) return;
+  e.stopPropagation();
+  if (e.target.closest('[data-creset]')) { CV.delete(c.dataset.sid); chartDraw(c); return; }
+  const ser = e.target.closest('[data-ser]'); if (ser) { const v = CV.get(c.dataset.sid) || {}, h = new Set(v.hidden || []), j = +ser.dataset.ser; h.has(j) ? h.delete(j) : h.add(j); v.hidden = [...h]; CV.set(c.dataset.sid, v); chartDraw(c); return; }
+  const p = chartPt(c, e); cDrag = { c, sid: c.dataset.sid, x0: p.x, y0: p.y, t: Date.now() }; c.setPointerCapture?.(e.pointerId);
+}, true);
+document.addEventListener('pointermove', e => {
+  if (cDrag) { const p = chartPt(cDrag.c, e), v = CV.get(cDrag.sid) || {}; v.drag = { x0: cDrag.x0, y0: cDrag.y0, x1: p.x, y1: p.y }; v.hover = null; CV.set(cDrag.sid, v); chartDraw(cDrag.c, false); return; }
+  const c = liveChart(e.target); if (c && e.pointerType !== 'touch') chartHover(c, e);
+}, true);
+document.addEventListener('pointerup', e => {
+  if (!cDrag) return; const d = cDrag; cDrag = null; e.stopPropagation(); noClickUntil = Date.now() + 300;
+  const v = CV.get(d.sid) || {}, G = CG.get(d.sid), p = chartPt(d.c, e); delete v.drag;
+  if (G && Math.abs(p.x - d.x0) > 12) {
+    const toX = px => G.x0 + (clamp(px, G.m.l, G.m.l + G.pw) - G.m.l) / G.pw * (G.x1 - G.x0), toY = py => G.y0 + (1 - (clamp(py, G.m.t, G.m.t + G.ph) - G.m.t) / G.ph) * (G.y1 - G.y0);
+    v.x0 = toX(Math.min(d.x0, p.x)); v.x1 = toX(Math.max(d.x0, p.x));
+    if (Math.abs(p.y - d.y0) > 14) { v.y0 = toY(Math.max(d.y0, p.y)); v.y1 = toY(Math.min(d.y0, p.y)); } else { delete v.y0; delete v.y1; }
+  } else if (st.view === 'scene' && !PR.on) { CV.set(d.sid, v); chartDraw(d.c); focusField('[data-ch="data"]'); return; }
+  else if (cTap && cTap.sid === d.sid && Date.now() - cTap.t < 420) { cTap = null; CV.delete(d.sid); chartDraw(d.c); return; }   /* the chart is redrawn between clicks, so a double-click is told apart here */
+  else cTap = { sid: d.sid, t: Date.now() };
+  if (e.pointerType === 'touch' && Math.abs(p.x - d.x0) <= 12) { CV.set(d.sid, v); chartHover(d.c, e); return; }
+  CV.set(d.sid, v); chartDraw(d.c);
+}, true);
+document.addEventListener('pointerleave', e => { const c = liveChart(e.target); if (c && !cDrag) { const v = CV.get(c.dataset.sid); if (v?.hover != null) { v.hover = null; chartDraw(c); } } }, true);
+document.addEventListener('dblclick', e => { const c = liveChart(e.target); if (!c) return; CV.delete(c.dataset.sid); chartDraw(c); }, true);
+document.addEventListener('wheel', e => {
+  const c = liveChart(e.target); if (!c || !PR.on || e.ctrlKey) return; e.preventDefault(); e.stopPropagation();
+  const sid = c.dataset.sid, G = CG.get(sid); if (!G) return; const v = CV.get(sid) || {}, p = chartPt(c, e), f = e.deltaY > 0 ? 1.2 : 1 / 1.2;
+  const cx = G.x0 + (clamp(p.x, G.m.l, G.m.l + G.pw) - G.m.l) / G.pw * (G.x1 - G.x0); v.x0 = cx - (cx - G.x0) * f; v.x1 = cx + (G.x1 - cx) * f; delete v.y0; delete v.y1;
+  CV.set(sid, v); chartDraw(c);
+}, { passive: false, capture: true });
 
 /* ------------------------------------------------------------------ the stage: a 1600×900 box fitted into a host */
 function fitStage(host, box, maxW, maxH) {
@@ -727,7 +943,7 @@ async function journeyTransition(box, curEl, nxtEl, from, to, tr) {
   /* the region's spotlight: everything else dims */
   let spot = null;
   if (reg) {
-    const B = mapBounds(), p = 28, x0 = reg.x0 - p, x1 = reg.x1 + p, y0 = Math.min(reg.y0, reg.ly - reg.fs - 14) - p, y1 = Math.max(reg.y1, reg.ly + 16) + p, R = 64;
+    const B = mapBounds(), p = 28, x0 = reg.x0 - p, x1 = reg.x1 + p, y0 = Math.min(reg.y0, reg.top - 14) - p, y1 = Math.max(reg.y1, reg.bot + 10) + p, R = 64;
     const hole = `M${x0 + R} ${y0}H${x1 - R}A${R} ${R} 0 0 1 ${x1} ${y0 + R}V${y1 - R}A${R} ${R} 0 0 1 ${x1 - R} ${y1}H${x0 + R}A${R} ${R} 0 0 1 ${x0} ${y1 - R}V${y0 + R}A${R} ${R} 0 0 1 ${x0 + R} ${y0}Z`;
     spot = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); spot.setAttribute('class', 'medges'); spot.setAttribute('width', 1); spot.setAttribute('height', 1);
     spot.innerHTML = `<path d="M${B.x0 - 4000} ${B.y0 - 4000}H${B.x1 + 4000}V${B.y1 + 4000}H${B.x0 - 4000}Z${hole}" fill-rule="evenodd" fill="#05070c" fill-opacity="${bgLook().dark ? .55 : .42}"/><path d="${hole}" fill="${q.color}" fill-opacity=".07" stroke="${q.color}" stroke-width="5"/>`;
@@ -740,7 +956,7 @@ async function journeyTransition(box, curEl, nxtEl, from, to, tr) {
   let banner = null;
   if (q) {
     banner = document.createElement('div'); banner.className = 'jbanner'; banner.style.setProperty('--qc', q.color);
-    banner.innerHTML = entering ? `<small>Side quest</small><b>${esc(q.name)}</b><span>${q.steps.length} scene${q.steps.length === 1 ? '' : 's'} · rejoins at ${esc(sceneName(q.rejoin))}</span>` : `<small>Back on the trunk</small><b>${esc(sceneName(to))}</b><span>leaving ${esc(q.name)}</span>`;
+    banner.innerHTML = entering ? `<small>${kindName(q)}</small><b>${esc(q.name)}</b><span>${esc(questNote(q))}</span>` : `<small>Back on the trunk</small><b>${esc(sceneName(to))}</b><span>leaving ${esc(q.name)}</span>`;
   }
   layer.append(bg, world); if (banner) layer.append(banner); box.appendChild(layer);
   world.style.transform = camT(focusCam(from));
@@ -748,7 +964,7 @@ async function journeyTransition(box, curEl, nxtEl, from, to, tr) {
   nxtEl.style.opacity = 0; curEl.style.opacity = 0;
   /* frame both cards, and the region when there is one, leaving room for the banner */
   let x0 = Math.min(from.x, to.x) - 150, y0 = Math.min(from.y, to.y) - 120, x1 = Math.max(from.x, to.x) + CW + 150, y1 = Math.max(from.y, to.y) + CH + 120;
-  if (reg) { x0 = Math.min(x0, reg.x0 - 60); x1 = Math.max(x1, reg.x1 + 60); y0 = Math.min(y0, reg.y0 - 40, reg.ly - reg.fs - 40); y1 = Math.max(y1, reg.y1 + 40, reg.ly + 40); }
+  if (reg) { x0 = Math.min(x0, reg.x0 - 60); x1 = Math.max(x1, reg.x1 + 60); y0 = Math.min(y0, reg.y0 - 40, reg.top - 40); y1 = Math.max(y1, reg.y1 + 40, reg.bot + 40); }
   const top = q ? 190 : 0, k = Math.min(W / (x1 - x0), (H - top) / (y1 - y0), q ? 2.1 : 1.5), mid = { k, x: (W - (x1 - x0) * k) / 2 - x0 * k, y: top + (H - top - (y1 - y0) * k) / 2 - y0 * k };
   const opt = { duration: D, fill: 'both' }, jobs = [];
   jobs.push(world.animate([{ transform: camT(focusCam(from)), offset: 0, easing: 'cubic-bezier(.5,0,.3,1)' }, { transform: camT(mid), offset: o1 }, { transform: camT(mid), offset: o2, easing: 'cubic-bezier(.6,0,.4,1)' }, { transform: camT(focusCam(to)), offset: 1 }], opt).finished);
@@ -769,7 +985,8 @@ function cardHTML(s, opt = {}) {
   const a = A || reA(), q = a.quest.get(s.id), inT = a.tIdx.has(s.id);
   const cls = ['mcard', inT ? 'trunk' : 'quest', st.sel === s.id && !opt.fly && !opt.present ? 'sel' : '', opt.walked?.has(s.id) ? 'walked' : '', opt.here === s.id ? 'here' : ''].join(' ');
   const mini = makeSlide(s, { num: opt.fly ? slideNum(s) : '', at: opt.at }); mini.style.transform = `scale(${CW / W})`;
-  return `<div class="${cls}" data-card="${s.id}" style="left:${s.x}px;top:${s.y}px;${q ? `--qc:${q.color}` : ''}">${s.key ? '<div class="star">★</div>' : ''}${q && q.step === 0 && !opt.fly ? `<div class="qtag">${esc(q.name)}</div>` : ''}<div class="thumb">${mini.outerHTML}</div>${opt.fly ? '' : `<div class="ml"><span class="num">${slideNum(s)}</span><span class="t">${esc(sceneName(s))}</span>${(a.issues.get(s.id) || []).length ? '<span title="Needs attention" style="color:#f59e0b">⚠</span>' : ''}</div>`}</div>`;
+  const adds = st.sel === s.id && !opt.fly && !opt.present && !VIEWER ? `<button class="cadd nx" data-cadd="next" title="New scene after this one${q ? ' (in this side quest)' : ''}">+</button><button class="cadd sq" data-cadd="quest" title="Stub: extra slides from here">+</button>` : '';
+  return `<div class="${cls}" data-card="${s.id}" style="left:${s.x}px;top:${s.y}px;${q ? `--qc:${q.color}` : ''}">${adds}${s.key ? '<div class="star">★</div>' : ''}${q && q.step === 0 && !opt.fly ? `<div class="qtag">${esc(q.name)}</div>` : ''}<div class="thumb">${mini.outerHTML}</div>${opt.fly ? '' : `<div class="ml"><span class="num">${slideNum(s)}</span><span class="t">${esc(sceneName(s))}</span>${(a.issues.get(s.id) || []).length ? '<span title="Needs attention" style="color:#f59e0b">⚠</span>' : ''}</div>`}</div>`;
 }
 function curve(a, b) {
   const ax = a.x + CW / 2, ay = a.y + CH / 2, bx = b.x + CW / 2, by = b.y + CH / 2;
@@ -783,11 +1000,11 @@ function mapEdgesSVG(opt = {}) {
   for (const sc of deck.scenes) {
     const edges = [];
     if (sc.next && S(sc.next)) edges.push({ to: S(sc.next), kind: a.tIdx.has(sc.id) && a.tIdx.has(sc.next) ? 'trunk' : 'quest', rj: a.quest.has(sc.id) && a.tIdx.has(sc.next) });
-    for (const d of sc.detours) if (S(d.to)) edges.push({ to: S(d.to), kind: 'quest', label: d.label });
+    sc.detours.forEach((d, i) => { if (S(d.to)) edges.push({ to: S(d.to), kind: 'quest', label: d.label, i }); });
     for (const e of edges) {
-      const c = curve(sc, e.to), qc = (a.quest.get(e.to.id) || a.quest.get(sc.id))?.color || '#94a3b8';
-      s += `<path class="me ${e.kind}${walkedPairs.has(sc.id + '>' + e.to.id) ? ' walked' : ''}" style="--qc:${qc}" d="${c.d}"/>`;
-      if (!opt.fly && e.label) labels += `<div class="mlabel" style="left:${c.mx}px;top:${c.my}px;--qc:${qc}">${esc(e.label)}</div>`;
+      const qi = a.quest.get(e.to.id) || a.quest.get(sc.id), c = curve(sc, e.to), qc = qi?.color || '#94a3b8';
+      s += `<path class="me ${e.kind}${e.kind === 'quest' && qi?.kind === 'alt' ? ' alt' : ''}${walkedPairs.has(sc.id + '>' + e.to.id) ? ' walked' : ''}" style="--qc:${qc}" d="${c.d}"/>`;
+      if (!opt.fly && e.label) labels += `<div class="mlabel"${opt.present ? '' : ` data-dl="${sc.id}|${e.i}" title="Double-click to rename"`} style="left:${c.mx}px;top:${c.my}px;--qc:${qc}">${esc(e.label)}</div>`;
       if (!opt.fly && e.rj) labels += `<div class="mlabel rj" style="left:${c.mx}px;top:${c.my}px">rejoins</div>`;
     }
   }
@@ -1146,15 +1363,18 @@ function questRegions(silk) {
     const xs = q.steps.map(s => s.x), ys = q.steps.map(s => s.y), x0 = Math.min(...xs) - 26, x1 = Math.max(...xs) + CW + 26, y0 = Math.min(...ys) - 44, y1 = Math.max(...ys) + CH + 74, below = (y0 + y1) / 2 > ty + 1;
     /* The name fits its own region, so neighbouring regions' names never run into each other. */
     const name = silk ? `J${out.length + 1} ${q.name}` : q.name, fs = clamp((x1 - x0 - 16) / (name.length * (silk ? .78 : .86)), 15, 40);
-    out.push({ q, x0, x1, y0, y1, name, fs, tx: (x0 + x1) / 2, ly: below ? y1 + 16 + fs : y0 - 16 });
+    const sub = q.kind === 'alt' ? `Detail path · instead of ${q.skipped.map(slideNum).join(', ') || '—'}` : `Stub · back at ${q.rejoin ? slideNum(q.rejoin) : 'the end'}`, fs2 = clamp(fs * .52, 15, 20);
+    const ly = below ? y1 + 16 + fs : y0 - 16, ly2 = below ? ly + 10 + fs2 : ly - fs - 8;
+    out.push({ q, x0, x1, y0, y1, name, fs, tx: (x0 + x1) / 2, ly, sub, fs2, ly2, top: Math.min(ly - fs, ly2 - fs2), bot: Math.max(ly, ly2) + 4 });
   }
   return out;
 }
 function regionsSVG(L) {
   let defs = '', body = '', n = 0;
   const FONT = { ink: "Georgia,'Times New Roman',serif", wash: "Georgia,'Times New Roman',serif", silk: 'ui-monospace,SFMono-Regular,Menlo,monospace' }[L.region] || 'var(--font)';
-  for (const { q, x0, x1, y0, y1, name, fs, tx, ly: ty2 } of questRegions(L.region === 'silk')) {
+  for (const { q, x0, x1, y0, y1, name, fs, tx, ly: ty2, sub, fs2, ly2 } of questRegions(L.region === 'silk')) {
     const id = `rg${n++}`, R = L.region;
+    body += `<text x="${tx}" y="${ly2}" font-size="${fs2.toFixed(1)}" text-anchor="middle" style="font-family:${FONT};font-weight:600;letter-spacing:.04em" fill="${R === 'ink' ? L.ink : R === 'wash' ? `color-mix(in srgb,${q.color} 70%,#000)` : R === 'silk' || R === 'sea' ? '#f8fafc' : q.color}" ${R === 'sea' || R === 'glow' ? `stroke="#06182a" stroke-opacity=".75" stroke-width="${(fs2 / 4).toFixed(1)}" paint-order="stroke" stroke-linejoin="round"` : ''} opacity=".92">${esc(sub)}</text>`;
     const text = (fill, extra = '', css = '') => `<text class="rl" x="${tx}" y="${ty2}" font-size="${fs.toFixed(1)}" text-anchor="middle" style="font-family:${FONT};${css}" fill="${fill}" ${extra}>${esc(name)}</text>`;
     if (R === 'tint') {
       defs += `<radialGradient id="${id}"><stop offset="0" stop-color="${q.color}" stop-opacity="${L.dark ? .3 : .22}"/><stop offset=".7" stop-color="${q.color}" stop-opacity="${L.dark ? .14 : .1}"/><stop offset="1" stop-color="${q.color}" stop-opacity="0"/></radialGradient>`;
@@ -1173,10 +1393,10 @@ let bgCache = { key: '', html: '' };
 function backdropHTML() {
   const style = bgStyle(); if (style === 'off') return '';
   const a = A || reA(), b = mapBounds(), L = bgLook(style), w = b.x1 - b.x0, h = b.y1 - b.y0;
-  const key = [style, deck.theme, deck.id, deck.mapimg?.length || 0, deck.scenes.map(s => `${s.x},${s.y},${s.next},${s.detours.map(d => d.to).join('+')}`).join(';'), [...a.quest.values()].map(q => q.name + q.color).join()].join('|');
+  const key = [style, deck.theme, deck.id, deck.mapimg?.length || 0, deck.scenes.map(s => `${s.x},${s.y},${s.next},${s.detours.map(d => d.to + d.kind).join('+')}`).join(';'), [...a.quest.values()].map(q => q.name + q.color).join()].join('|');
   if (bgCache.key === key) return bgCache.html;
   const rnd = seeded(deck.id || deck.title); let art = '', img = '';
-  bgAvoid = questRegions(true).map(r => ({ x0: r.tx - r.name.length * r.fs * .46, x1: r.tx + r.name.length * r.fs * .46, y0: r.ly - r.fs * 1.1, y1: r.ly + r.fs * .35 }));
+  bgAvoid = questRegions(true).map(r => ({ x0: r.tx - Math.max(r.name.length * r.fs, r.sub.length * r.fs2 * 1.1) * .46, x1: r.tx + Math.max(r.name.length * r.fs, r.sub.length * r.fs2 * 1.1) * .46, y0: r.top - r.fs * .1, y1: r.bot }));
   if (ART[style]) [img, art] = ART[style](b, rnd);
   else if (style === 'contours') art = contourPaths(b, rnd);
   else if (style === 'blueprint') art = `<defs><pattern id="bpm" width="40" height="40" patternUnits="userSpaceOnUse" x="${b.x0}" y="${b.y0}"><path d="M40 0H0V40" fill="none" stroke="currentColor" stroke-opacity=".09" stroke-width="1.5"/></pattern><pattern id="bpM" width="200" height="200" patternUnits="userSpaceOnUse" x="${b.x0}" y="${b.y0}"><path d="M200 0H0V200" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="2.5"/></pattern></defs><rect x="${b.x0}" y="${b.y0}" width="${w}" height="${h}" fill="url(#bpm)"/><rect x="${b.x0}" y="${b.y0}" width="${w}" height="${h}" fill="url(#bpM)"/><rect x="${b.x0 + 120}" y="${b.y0 + 120}" width="${w - 240}" height="${h - 240}" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="3"/>`;
@@ -1200,8 +1420,14 @@ function renderMap() {
   applyMapT();
 }
 function applyMapT() {
-  if ((bgStyle()) !== 'off' && mapEl.clientWidth) { const b = mapBounds(); st.mt = clampCam(st.mt, mapEl.clientWidth, mapEl.clientHeight, b, fitK(b, mapEl.clientWidth, mapEl.clientHeight) * .8, 2.5); }
-  $('#mworld').style.transform = `translate(${st.mt.x}px,${st.mt.y}px) scale(${st.mt.k})`; zoomLabel();
+  if (bgStyle() !== 'off' && mapEl.clientWidth) {
+    /* The side panels float over the map, so the world's edge may slide under them: the clamp
+       allows that much slack, and Fit can centre the scenes between the panels. */
+    const b0 = mapBounds(), k0 = st.mt.k, l = innerWidth > 1100 ? 290 : 0, r = innerWidth > 820 ? 344 : 0;
+    const b = { x0: b0.x0 - l / k0, x1: b0.x1 + r / k0, y0: b0.y0 - 70 / k0, y1: b0.y1 + 90 / k0 };
+    st.mt = clampCam(st.mt, mapEl.clientWidth, mapEl.clientHeight, b, fitK(b0, Math.max(300, mapEl.clientWidth - l - r), mapEl.clientHeight) * .8, 2.5);
+  }
+  $('#mworld').style.transform = `translate(${st.mt.x}px,${st.mt.y}px) scale(${st.mt.k})`; $('#mworld').style.setProperty('--mk', 1 / st.mt.k); zoomLabel();
 }
 function applyEdT() { const h = $('#edhost'); if (h) h.style.transform = `translate(${st.ez.x}px,${st.ez.y}px) scale(${st.ez.k})`; zoomLabel(); }
 function zoomLabel() { const z = $('#zlbl'); if (z) z.textContent = Math.round((st.view === 'scene' ? st.ez.k : st.mt.k) * 100) + '%'; }
@@ -1224,7 +1450,7 @@ function autoLayout() {
   for (const b of T) for (const d of b.detours) {
     const info = A.quest.get(d.to); if (!info || placed.has(d.to)) continue;
     const steps = info.steps.filter(x => !placed.has(x.id)); if (!steps.length) continue;
-    const x0 = b.x + 40, x1 = x0 + steps.length * 290;
+    const nb = info.kind === 'alt' ? S(b.next) : null, x0 = nb ? nb.x + 20 : b.x + 40, x1 = x0 + steps.length * 290;
     let lane = 1;
     for (;; lane++) { const key = lane % 2 ? Math.ceil(lane / 2) : -lane / 2, used = lanes.get(key) || []; if (!used.some(([a, c]) => a < x1 + 20 && c > x0 - 20)) { used.push([x0, x1]); lanes.set(key, used); lane = key; break; } }
     steps.forEach((x, j) => { x.x = x0 + j * 290; x.y = lane * LANE; placed.add(x.id); });
@@ -1235,7 +1461,7 @@ function autoLayout() {
 /* ------------------------------------------------------------------ editing: deck, outline, inspector */
 function mutate(fn) { undoStack.push(JSON.stringify(deck)); if (undoStack.length > 120) undoStack.shift(); fn(); changed(); }
 let saveT;
-function changed(soft) { reA(); if (!soft) render(); clearTimeout(saveT); saveT = setTimeout(() => { if (!VIEWER && !ls.set('sidequest.deck', JSON.stringify(deck))) toast('Not saved: the deck is too big for browser storage. A smaller map image would help.'); bc?.postMessage({ t: 'deck', deck }); }, 250); }
+function changed(soft) { syncStubs(); reA(); if (!soft) render(); clearTimeout(saveT); saveT = setTimeout(() => { if (!VIEWER && !ls.set('sidequest.deck', JSON.stringify(deck))) toast('Not saved: the deck is too big for browser storage. A smaller map image would help.'); bc?.postMessage({ t: 'deck', deck }); }, 250); }
 function undo() { if (!undoStack.length) return; deck = JSON.parse(undoStack.pop()); changed(); }
 function render() {
   reA();
@@ -1266,18 +1492,28 @@ function sceneSettings(s) {
   const q = A.quest.get(s.id), issues = A.issues.get(s.id) || [], others = deck.scenes.filter(x => x.id !== s.id);
   const anchors = s.c.diagram.boxes.filter(b => !['bar', 'term'].includes(b.shape));
   return `<div class="sec"><h4>${A.tIdx.has(s.id) ? `Trunk scene ${A.tIdx.get(s.id) + 1}` : q ? `<span><span class="sw" style="background:${q.color}"></span> Side quest · ${esc(q.name)}</span>` : 'Unreachable scene'}<small>${slideNum(s)}</small></h4>
-    ${q ? `<div class="${q.rejoin ? 'ok' : 'warn'}">${q.rejoin ? `Branches from <b>${esc(sceneName(q.from))}</b>, step ${q.step + 1} of ${q.steps.length}, rejoins the trunk at <b>${A.tIdx.get(q.rejoin.id) + 1} · ${esc(sceneName(q.rejoin))}</b>.` : 'This side quest does not come back to the trunk yet: set the last scene’s Continue to a trunk scene.'}</div>` : ''}
+    ${q ? `<div class="${q.rejoin || q.kind === 'stub' && !q.from.next ? 'ok' : 'warn'}">${q.rejoin ? `${q.kind === 'alt' ? 'Detail path' : 'Stub'} from <b>${esc(sceneName(q.from))}</b>, step ${q.step + 1} of ${q.steps.length}. ${q.kind === 'alt' ? `It replaces <b>${q.skipped.map(x => esc(slideNum(x) + ' ' + sceneName(x))).join(', ')}</b> and rejoins` : 'It comes back'} at <b>${A.tIdx.get(q.rejoin.id) + 1} · ${esc(sceneName(q.rejoin))}</b>.` : q.kind === 'stub' && !q.from.next ? `Stub from <b>${esc(sceneName(q.from))}</b>, step ${q.step + 1} of ${q.steps.length}: extra slides after the last scene, so the talk ends after it.` : 'This side quest does not come back to the trunk yet: set the last scene’s Continue to a trunk scene.'}</div>` : ''}
     ${issues.map(m => `<div class="warn">⚠ ${esc(m)}</div>`).join('')}
     <label class="fld"><span>Title</span><input data-f="title" value="${esc(s.c.title)}"></label>
     <div class="fld"><span>Template</span><div class="tpls">${TEMPLATES.map(([k, l]) => `<button class="tpl${s.template === k ? ' on' : ''}" data-act="tpl" data-v="${k}">${tplMini(k)}${l}</button>`).join('')}</div></div>
     <label class="chk"><input type="checkbox" data-f="key"${s.key ? ' checked' : ''}> ★ Key point: on the agenda and in fast travel</label>
-    <div class="fld"><span>Transition into this scene</span>${segH('trans', s.transition || 'auto', TRANS)}</div>
-    <p class="hint">Auto morphs boxes shared with the scene before, zooms into the box a side quest explains, pulls back out on rejoining, and otherwise slides the way the map runs.</p></div>
+    <div class="fld"><span>Transition into this scene${(() => { const m = moveInto(s); return m ? `<small class="autok">plays as ${esc(TR_NAME[pickTransition(m.from, s, m.how, m.det).kind] || '')}</small>` : ''; })()}</span>${segH('trans', s.transition || 'auto', TRANS)}</div>
+    <div class="btns" style="margin-top:6px"><button class="btn sm" data-act="prev-into">▶ Preview</button>${s.next ? '<button class="btn sm" data-act="prev-next">▶ Preview the next step</button>' : ''}</div>
+    <p class="hint">Choosing a transition plays it. Auto morphs boxes shared with the scene before, steps out to the map when a side quest starts or ends (deck settings), zooms into the box a side quest explains, and otherwise slides the way the map runs.</p></div>
     <div class="sec"><h4>Paths from here</h4>
     <label class="fld" style="margin-top:0"><span>Continue (→)</span><select data-f="next">${opts(s.next, others, '— end of talk —')}</select></label>
-    ${s.detours.map((d, i) => { const qi = A.quest.get(d.to); return `<div class="dt"><span class="n" style="background:${qi?.color || '#94a3b8'}">${i + 1}</span><input data-f="dlabel" data-i="${i}" value="${esc(d.label)}" placeholder="Side quest name"><button class="x" data-act="ddel" data-i="${i}" title="Remove detour">✕</button><select data-f="dto" data-i="${i}" title="Goes to">${opts(d.to, others, '— choose —')}</select><select data-f="danchor" data-i="${i}" title="Zoom into this box when taking the detour" class="full"><option value="">Zoom from: no box (slide)</option>${anchors.map(b => `<option value="${b.id}"${d.anchor === b.id ? ' selected' : ''}>Zoom into “${esc(b.label)}”</option>`).join('')}</select></div>`; }).join('')}
-    <div class="btns"><button class="btn sm" data-act="add-quest">＋ Side quest from here</button><button class="btn sm" data-act="add-detour">＋ Detour to existing scene</button></div>
-    ${s.detours.length ? `<p class="hint">${deck.signposts === 'off' ? 'Signposts are off for this presentation (deck settings).' : 'On the slide, a side quest with a box glows on that box with its number; the others are numbered tabs at the edge.'} Presenting: right-click takes it${s.detours.length > 1 ? ', or picks from a numbered list' : ''}.</p>` : ''}</div>`;
+    <div class="btns" style="margin-top:6px"><button class="btn sm" data-act="add-next" title="A new scene straight after this one">＋ Next scene${q ? ' in this side quest' : A.tIdx.has(s.id) ? ' on the main path' : ''}</button>${q ? `<button class="btn sm" data-act="add-main" title="A new main-path scene after ${esc(sceneName(q.from))}">＋ Main-path scene after ${slideNum(q.from)}</button>` : ''}</div>
+    ${s.detours.map((d, i) => detourRow(s, d, i, anchors, others)).join('')}
+    <div class="btns"><button class="btn sm" data-act="add-quest" title="Extra slides that come back to the next slide">＋ Stub: extra slides</button><button class="btn sm" data-act="add-alt" title="An in-depth version of the next slides: take it or the main path, not both">＋ Detail path</button><button class="btn sm" data-act="add-detour">＋ Jump to a scene</button></div>
+    <p class="hint">${s.detours.length ? (deck.signposts === 'off' ? 'Signposts are off for this presentation (deck settings). ' : 'On the slide, a side quest from a box glows on that box with its number; the others are numbered tabs at the edge. ') + `Presenting: right-click takes it${s.detours.length > 1 ? ', or picks from a numbered list' : ''}. ` : ''}A <b>stub</b> is extra slides (graphs, data, the detail behind a point) that come back to the next slide; skip it and nobody misses it. A <b>detail path</b> is the in-depth version of the next slides: take it and those are skipped.</p></div>`;
+}
+/* One side quest in the inspector: its name, where it goes, its kind, where it comes back, and
+   whether it starts from the whole slide or zooms out of one box. */
+function detourRow(s, d, i, anchors, others) {
+  const qi = A.quest.get(d.to), bi = A.tIdx.get(s.id), T = A.T;
+  const kind = qi && bi !== undefined ? `<select data-f="dkind" data-i="${i}" class="full" title="What kind of side quest"><option value="stub"${qi.kind !== 'alt' ? ' selected' : ''}>Stub · extra slides, then back to the next slide</option><option value="alt"${qi.kind === 'alt' ? ' selected' : ''}${T.length > bi + 2 ? '' : ' disabled'}>Detail path · instead of the next slides</option></select>` : '';
+  const rej = qi?.kind === 'alt' && bi !== undefined ? `<select data-f="drejoin" data-i="${i}" class="full" title="Where it rejoins the main path">${T.slice(bi + 2).map(t => `<option value="${t.id}"${qi.rejoin?.id === t.id ? ' selected' : ''}>Rejoins at ${A.tIdx.get(t.id) + 1} · ${esc(sceneName(t))} (skips ${T.slice(bi + 1, A.tIdx.get(t.id)).map(x => A.tIdx.get(x.id) + 1).join(', ')})</option>`).join('')}</select>` : '';
+  return `<div class="dt"><span class="n" style="background:${qi?.color || '#94a3b8'}">${i + 1}</span><input data-f="dlabel" data-i="${i}" value="${esc(d.label)}" placeholder="Side quest name"><button class="x" data-act="ddel" data-i="${i}" title="Remove detour">✕</button><select data-f="dto" data-i="${i}" title="Goes to">${opts(d.to, others, '— choose —')}</select>${kind}${rej}<select data-f="danchor" data-i="${i}" title="Where it starts on this slide" class="full"><option value="">Starts from the whole slide (a tab at the edge)</option>${anchors.map(b => `<option value="${b.id}"${d.anchor === b.id ? ' selected' : ''}>Starts from the box “${esc(b.label)}” (zooms into it)</option>`).join('')}</select><button class="btn sm pv" data-act="prev-detour" data-i="${i}" title="Preview taking it">▶ Preview</button></div>`;
 }
 function renderInspector() {
   const s = S(st.sel); let h = '';
@@ -1296,8 +1532,9 @@ function renderInspector() {
       <div class="btns"><button class="btn sm${deck.mapbg === 'image' ? ' primary' : ''}" data-act="mapimg">${deck.mapimg ? 'Change image…' : 'Use your own image…'}</button>${deck.mapimg ? `${deck.mapbg !== 'image' ? '<button class="btn sm" data-act="mapbg" data-v="image">Show image</button>' : ''}<button class="btn sm danger" data-act="mapimg-del">Remove image</button>` : ''}</div>
       <p class="hint">One picture behind the whole map, here and when presenting, drawn from your scenes and paths. Side quests get a named region. The map fades out at its edges and panning stops there. Presenting, <kbd>G</kbd> pulls back to it.</p></div>
       <div class="sec"><h4>How it works</h4><ul class="hint" style="padding-left:18px;margin:0">
-      <li>Select a card, then <b>Scene after</b> or <b>Side quest</b>. Double-click a card to edit it.</li>
-      <li>A side quest’s last scene continues to a trunk scene further on, so you can take it and carry on without going back.</li>
+      <li>Select a card, then <b>Scene after</b> or <b>Side quest</b>, or its <b>+</b> buttons. Double-click a card to edit what you clicked; double-click its name to rename it.</li>
+      <li>A <b>stub</b> is extra slides that come back to the next slide. A <b>detail path</b> is the in-depth version of the next slides, taken instead of them.</li>
+      <li>Slides can hold pictures (double-click one to remove its background), interactive charts, and diagrams drawn in Linkboard (<b>✎ Edit in Linkboard</b>).</li>
       <li>In the scene editor, select a box and choose <b>Side quest from this box</b>: taking it zooms into that box.</li>
       <li>Presenting: <kbd>Space</kbd> or click continues; right-click takes the side quest (with more than one, pick by number); <kbd>1</kbd>–<kbd>9</kbd> take one directly; <kbd>←</kbd> back; <kbd>I</kbd> explore the diagram; <kbd>G</kbd> (or a pinch) pulls back to the map to fly anywhere; <kbd>/</kbd> search; <kbd>P</kbd> presenter view.</li>
       <li>Tablet: swipe to move on or back, long-press for side quests; pinch to zoom the map. Right-click or long-press a card or box for Copy, Paste and more.</li></ul></div>`; }
@@ -1316,8 +1553,25 @@ function editorInspector(s) {
   if (t === 'stat') h += f('stat', 'Big number') + f('statLabel', 'Label');
   if (t === 'quote') h += f('quote', 'Quote', true) + f('cite', 'Who said it');
   if (t === 'compare') h += f('leftTitle', 'Left heading') + f('left', 'Left points', true) + f('rightTitle', 'Right heading') + f('right', 'Right points', true);
+  if (t === 'chart') { const ch = c.chart || {}, D = chartData(ch);
+    h += `<div class="fld"><span>Kind of chart</span>${segH('ch-type', ch.type || 'line', [['line', 'Line'], ['area', 'Area'], ['bar', 'Bars'], ['scatter', 'Points']])}</div>
+    <label class="fld"><span>Data · paste from a spreadsheet</span><textarea data-ch="data" spellcheck="false" style="min-height:170px;font:12.5px/1.45 var(--mono);white-space:pre;overflow-x:auto">${esc(ch.data || '')}</textarea></label>
+    <p class="hint" style="margin-top:4px">First column along the bottom (numbers, dates or names); one column per series; the first row names them. ${D ? `Reading ${D.xs.length} rows, ${D.series.length} series, ${D.xkind === 'num' ? 'numbers' : D.xkind === 'date' ? 'dates' : 'names'} along the bottom.` : 'Nothing readable yet.'}</p>
+    <label class="fld"><span>Along the bottom</span><input data-ch="x" value="${esc(ch.x || '')}" placeholder="${esc(D?.xname || 'e.g. Time (s)')}"></label>
+    <label class="fld"><span>Up the side</span><input data-ch="y" value="${esc(ch.y || '')}" placeholder="e.g. Current"></label>
+    <label class="fld"><span>Unit after each value</span><input data-ch="unit" value="${esc(ch.unit || '')}" placeholder="e.g.  mA, %, °C"></label>
+    <label class="chk"><input type="checkbox" data-ch="zero"${ch.zero !== false ? ' checked' : ''}> Start the side axis at zero</label>
+    <p class="hint">Presenting: point at it to read values, drag across to zoom in (drag a box to zoom both ways), scroll to zoom, double-click to reset, click a name in the key to hide it. The audience window shows the same.</p>`; }
   if (t === 'questions') h += `<p class="hint">Each detour from this scene becomes a choice card. Add them under Paths in the Map view or with <b>Side quest</b> below.</p>`;
   h += `<p class="hint">Click text on the slide to edit it in place.</p></div>`;
+  const im = sel?.startsWith('i:') && imgById(s, sel.slice(2));
+  if (im) h += `<div class="sec"><h4>Picture <small>${im.w} × ${im.h}</small></h4>
+    <div class="btns" style="margin-top:0"><button class="btn sm primary" data-act="img-bg">Remove the background…</button><button class="btn sm" data-act="img-replace">Replace…</button>${im.orig ? '<button class="btn sm" data-act="img-orig">Back to the original</button>' : ''}</div>
+    <div class="fld"><span>Colour</span>${segH('img-tint', im.tint || 'none', [['none', 'As it is'], ['ink', 'Theme text'], ['accent', 'Theme accent']])}</div>
+    <p class="hint">Theme text or accent paints the picture’s shape in the theme’s colour: good for logos, icons and line drawings once the background is gone.</p>
+    <div class="fld"><span>Layer</span>${segH('img-z', im.z || 'front', [['front', 'In front'], ['back', 'Behind the text']])}</div>
+    <div class="btns"><button class="btn sm" data-act="img-fit">Fill the slide width</button><button class="btn sm danger" data-act="img-del">Delete</button></div>
+    <p class="hint">Drag to move, drag the corner to resize (Shift to stretch). Keep the same picture in the next scene and it morphs there.</p></div>`;
   if (['diagram', 'diagram-notes'].includes(t)) {
     if (sel?.startsWith('b:')) { const b = dg.boxes.find(x => x.id === sel.slice(2));
       if (b) h += `<div class="sec"><h4>Box</h4><label class="fld" style="margin-top:0"><span>Label</span><input data-b="label" value="${esc(b.label)}"></label><label class="fld"><span>Detail</span><input data-b="sub" value="${esc(b.sub || '')}"></label>
@@ -1333,7 +1587,11 @@ function editorInspector(s) {
         <div class="fld"><span>Line</span>${segH('lstyle', l.style || '', [['', 'Solid'], ['dashed', 'Dashed']])}</div>
         <label class="chk"><input type="checkbox" data-l="arrow"${l.arrow !== false ? ' checked' : ''}> Arrow</label>
         <div class="btns"><button class="btn sm" data-act="lflip">Reverse</button><button class="btn sm danger" data-act="ldel">Delete connection</button></div></div>`; }
-    else h += `<div class="sec"><h4>Diagram</h4><p class="hint" style="margin-top:0">${dg.boxes.length} boxes, ${dg.links.length} connections. Add boxes with the toolbar, drag to place, drag a box’s dot to connect. <b>Continue diagram</b> copies the scene before so shared boxes morph between scenes.</p></div>`;
+    else { const lbd = c.lb && lbDoc(c.lb);
+      h += `<div class="sec"><h4>Diagram</h4><p class="hint" style="margin-top:0">${dg.boxes.length} boxes, ${dg.links.length} connections. Add boxes with the toolbar, drag to place, drag a box’s dot to connect. <b>Continue diagram</b> copies the scene before so shared boxes morph between scenes.</p>
+        ${lbd ? `<div class="ok">Drawn in Linkboard: <b>${esc(lbd.title)}</b>. Saves there update this slide (changes made here are replaced by the next one).</div>` : ''}
+        <div class="btns"><button class="btn sm primary" data-act="lb-edit">✎ ${lbd ? 'Edit in Linkboard' : 'Open in Linkboard'}</button>${lbd ? '<button class="btn sm" data-act="lb-unlink">Unlink</button>' : ''}<button class="btn sm" data-act="lb-pick">Use a saved drawing…</button></div>
+        <p class="hint">Linkboard is the full drawing app: ports, signal tags, buses, routing, parts. Work there without the slideshow and the slide follows.</p></div>`; }
   }
   h += `<div class="sec"><h4>Speaker notes</h4><textarea class="inp" data-c="notes" style="min-height:90px" placeholder="Only you see these, in the presenter view">${esc(c.notes)}</textarea></div>`;
   h += sceneSettings(s);
@@ -1361,6 +1619,18 @@ document.addEventListener('pointerdown', e => {
   const s = S(st.sel), dg = s.c.diagram, p = edPoint(e);
   const hnd = e.target.closest('.dhandle');
   if (hnd) { edDrag = { type: 'link', from: edBoxAt(e).dataset.bid, p }; e.preventDefault(); return; }
+  const ih = e.target.closest('.ihandle'), iEl = e.target.closest('.simg');
+  if (iEl) {
+    const im = imgById(s, iEl.dataset.iid), now = Date.now(); if (!im) return; e.preventDefault();
+    if (!ih && edTap && edTap.id === 'i' + im.id && now - edTap.t < 420) { edTap = null; openImageTool(s, im); return; }
+    edTap = { id: 'i' + im.id, t: now }; st.edSel = 'i:' + im.id;
+    edDrag = { type: ih ? 'iresize' : 'imove', im, x0: im.x, y0: im.y, w0: im.w, h0: im.h, p, moved: false, sx: e.clientX, sy: e.clientY, pt: e.pointerType };
+    renderEditor(); renderInspector(); return;
+  }
+  const qmark = e.target.closest('.sqb,.sqt,.choice[data-choice]');
+  if (qmark) { e.preventDefault(); const i = qmark.dataset.choice; i === 'next' ? focusField('[data-f="next"]') : focusField(`[data-f="dlabel"][data-i="${i}"]`); return; }
+  const pill = e.target.closest('.dpill');
+  if (pill) { const id = pill.dataset.pl, now = Date.now(); if (edTap && edTap.id === 'l' + id && now - edTap.t < 420) { edTap = null; const el = $(`#edbox [data-pl="${id}"]`); if (el) startTextEdit(el); e.preventDefault(); return; } edTap = { id: 'l' + id, t: now }; st.edSel = 'l:' + id; renderEditor(); renderInspector(); e.preventDefault(); return; }
   const bEl = edBoxAt(e);
   if (bEl) {
     const b = dg.boxes.find(x => x.id === bEl.dataset.bid), now = Date.now();
@@ -1373,12 +1643,23 @@ document.addEventListener('pointerdown', e => {
   const lk = e.target.closest('[data-link]');
   if (lk) { st.edSel = 'l:' + lk.dataset.link; renderEditor(); renderInspector(); return; }
   const tx = e.target.closest('.stext');
-  if (tx) { startTextEdit(tx); return; }
+  if (tx) { if (tx.isContentEditable) return; startTextEdit(tx); return; }
+  const li = e.target.closest('[data-list]');
+  if (li) { if (li.isContentEditable) return; startListEdit(li); return; }
+  if (e.target.closest('.agenda')) { toast('The agenda lists the main-path scenes marked ★ key point'); return; }
   if (st.edSel) { st.edSel = null; renderEditor(); renderInspector(); }
 });
 document.addEventListener('pointermove', e => {
   if (!edDrag) return;
   const p = edPoint(e), s = S(st.sel);
+  if (edDrag.type === 'imove' || edDrag.type === 'iresize') {
+    if (!edDrag.moved && Math.hypot(e.clientX - edDrag.sx, e.clientY - edDrag.sy) < (edDrag.pt === 'mouse' ? 3 : 7)) return;
+    if (!edDrag.moved) { undoStack.push(JSON.stringify(deck)); edDrag.moved = true; edTap = null; }
+    const d = edDrag, im = d.im;
+    if (d.type === 'imove') { im.x = Math.round((d.x0 + p.x - d.p.x) / 10) * 10; im.y = Math.round((d.y0 + p.y - d.p.y) / 10) * 10; }
+    else { const nw = Math.max(40, d.w0 + p.x - d.p.x); im.w = Math.round(nw); im.h = Math.round(e.shiftKey ? Math.max(30, d.h0 + p.y - d.p.y) : nw * d.h0 / d.w0); }
+    renderEditor(); return;
+  }
   if (edDrag.type === 'move') {
     if (!edDrag.moved && Math.hypot(e.clientX - edDrag.sx, e.clientY - edDrag.sy) < (edDrag.pt === 'mouse' ? 3 : 7)) return;
     if (!edDrag.moved) { undoStack.push(JSON.stringify(deck)); edDrag.moved = true; edTap = null; }
@@ -1393,13 +1674,14 @@ document.addEventListener('pointermove', e => {
 document.addEventListener('pointerup', e => {
   if (!edDrag) return;
   const d = edDrag; edDrag = null;
-  if (d.type === 'move') { if (d.moved) changed(); return; }
+  if (d.type === 'move' || d.type === 'imove' || d.type === 'iresize') { if (d.moved) changed(); return; }
   $('#edtmp')?.remove();
   const tEl = document.elementFromPoint(e.clientX, e.clientY)?.closest('.dbox');
   if (tEl && tEl.dataset.bid !== d.from) { const s = S(st.sel); mutate(() => { const l = { id: uid('l'), from: d.from, to: tEl.dataset.bid, label: '', color: 'slate' }; s.c.diagram.links.push(l); st.edSel = 'l:' + l.id; }); }
 });
 function deleteEdSel() {
-  const s = S(st.sel), dg = s?.c.diagram; if (!dg || !st.edSel) return;
+  const s = S(st.sel), dg = s?.c.diagram; if (!s || !st.edSel) return;
+  if (st.edSel.startsWith('i:')) { const id = st.edSel.slice(2); mutate(() => { s.c.images = s.c.images.filter(x => x.id !== id); st.edSel = null; }); return; }
   mutate(() => { if (st.edSel.startsWith('b:')) { const id = st.edSel.slice(2); dg.boxes = dg.boxes.filter(b => b.id !== id); dg.links = dg.links.filter(l => l.from !== id && l.to !== id); } else dg.links = dg.links.filter(l => 'l:' + l.id !== st.edSel); st.edSel = null; });
 }
 function eraseEd(e) {
@@ -1410,13 +1692,49 @@ function eraseEd(e) {
 }
 function startTextEdit(el, boxId) {
   const s = S(st.sel); if (!s) return;
-  el.contentEditable = 'true'; el.focus();
+  el.contentEditable = 'true'; el.classList.add('inl'); el.focus();
   const range = document.createRange(); range.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
   const finish = () => { el.contentEditable = 'false'; const v = el.textContent.trim();
-    mutate(() => { if (boxId) { const b = s.c.diagram.boxes.find(x => x.id === boxId); if (b) b.label = v; } else { let k = el.dataset.field; if (k === 'cite') return; s.c[k] = v; } }); };
+    mutate(() => { if (boxId) { const b = s.c.diagram.boxes.find(x => x.id === boxId); if (b) b.label = v; } else if (el.dataset.pl) { const l = s.c.diagram.links.find(x => x.id === el.dataset.pl); if (l) l.label = v; } else { const k = el.dataset.field; s.c[k] = k === 'cite' ? v.replace(/^[—–-]\s*/, '') : v; } }); };
   el.addEventListener('blur', finish, { once: true });
   el.addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); el.blur(); } if (ev.key === 'Escape') { el.blur(); } ev.stopPropagation(); });
 }
+/* A list on the slide (points, a comparison column) edited in place: one line per point. */
+function startListEdit(el) {
+  const s = S(st.sel), k = el.dataset.list; if (!s || !k) return;
+  el.querySelector('li.ph')?.remove(); if (!el.querySelector('li')) el.innerHTML = '<li><br></li>';
+  el.contentEditable = 'true'; el.classList.add('inl'); el.focus();
+  const r = document.createRange(); r.selectNodeContents(el.lastElementChild); r.collapse(false); const g = getSelection(); g.removeAllRanges(); g.addRange(r);
+  el.addEventListener('blur', () => { el.contentEditable = 'false'; el.classList.remove('inl'); const v = [...el.querySelectorAll('li')].map(x => x.textContent.trim()).filter(Boolean).join('\n'); if (v !== (s.c[k] || '')) mutate(() => { s.c[k] = v; }); else renderEditor(); }, { once: true });
+  el.addEventListener('keydown', ev => { if (ev.key === 'Escape' || (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey))) { ev.preventDefault(); el.blur(); } ev.stopPropagation(); });
+}
+/* Plain text edited where it sits (a card's title on the map, a name in the outline). */
+function inlineEdit(el, text, commit) {
+  if (!el) return; el.textContent = text; el.contentEditable = 'true'; el.classList.add('inl'); el.focus();
+  const r = document.createRange(); r.selectNodeContents(el); const g = getSelection(); g.removeAllRanges(); g.addRange(r);
+  let cancel = false;
+  el.addEventListener('blur', () => { el.contentEditable = 'false'; el.classList.remove('inl'); const v = el.textContent.trim(); if (!cancel && v !== text) commit(v); else render(); }, { once: true });
+  el.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); el.blur(); } if (ev.key === 'Escape') { cancel = true; el.blur(); } ev.stopPropagation(); });
+  el.addEventListener('pointerdown', ev => ev.stopPropagation());
+}
+/* Jump to the place in the side panel where something is edited, and light it up. */
+function focusField(sel) {
+  if (st.view !== 'scene' && !$('#insp ' + sel)) { st.view = 'scene'; render(); }
+  const el = $('#insp ' + sel); if (!el) return false;
+  el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus({ preventScroll: true }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  return true;
+}
+/* Double-clicking something on a map card opens the scene with that thing being edited. */
+function openEditorAt(s, t) {
+  st.sel = s.id; st.view = 'scene'; st.edSel = null;
+  const sl = t?.closest?.('.slide'), fld = sl && t.closest('[data-field]')?.dataset.field, list = sl && t.closest('[data-list]')?.dataset.list, bid = sl && !t.closest('.sqb') && t.closest('[data-bid]')?.dataset.bid;
+  if (bid) st.edSel = 'b:' + bid;
+  render();
+  if (fld) { const el = $(`#edbox [data-field="${fld}"]`); if (el) startTextEdit(el); }
+  else if (list) { const el = $(`#edbox [data-list="${list}"]`); if (el) startListEdit(el); }
+  else if (bid) { const lab = $(`#edbox [data-bid="${bid}"] .dl1`); if (lab) startTextEdit(lab, bid); }
+}
+const renameScene = s => inlineEdit($(`#mcontent [data-card="${s.id}"] .ml .t`), s.c.title || '', v => mutate(() => { s.c.title = v; }));
 function addBox(shape = 'rounded') {
   const s = S(st.sel); if (!['diagram', 'diagram-notes'].includes(s.template)) mutate(() => { s.template = 'diagram'; });
   const n = s.c.diagram.boxes.length;
@@ -1426,6 +1744,134 @@ function addBox(shape = 'rounded') {
   mutate(() => { s.c.diagram.boxes.push(b); st.edSel = 'b:' + b.id; });
 }
 function sceneBefore(s) { const a = reA(); if (a.tIdx.has(s.id)) return a.T[a.tIdx.get(s.id) - 1] || null; const q = a.quest.get(s.id); if (!q) return null; return q.step ? q.steps[q.step - 1] : q.from; }
+
+/* ------------------------------------------------------------------ pictures
+   Add one with the toolbar, by pasting, or by dropping a file on the slide. It is scaled down to
+   1600 px on its longest side and kept in the deck, so exported files carry it. */
+const imgById = (s, id) => (s.c.images || []).find(x => x.id === id);
+function readImageFile(f) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(f), im = new Image();
+    im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      const g = c.getContext('2d'); g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      /* keep transparency if the picture has any; otherwise a JPEG is far smaller */
+      const d = g.getImageData(0, 0, c.width, c.height).data; let alpha = false; for (let i = 3; i < d.length; i += 16) if (d[i] < 250) { alpha = true; break; }
+      res({ src: alpha ? webpOrPng(c) : c.toDataURL('image/jpeg', .86), w: c.width, h: c.height }); };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('not an image')); };
+    im.src = url;
+  });
+}
+const webpOrPng = c => { const w = c.toDataURL('image/webp', .9); return w.startsWith('data:image/webp') ? w : c.toDataURL('image/png'); };
+async function addImageFile(f, at) {
+  const s = S(st.sel); if (!s || !f) return;
+  let r; try { r = await readImageFile(f); } catch (_) { toast('That file could not be read as a picture'); return; }
+  const k = Math.min(1, 900 / r.w, 560 / r.h), w = Math.round(r.w * k), h = Math.round(r.h * k);
+  const im = { id: uid('i'), src: r.src, x: Math.round(clamp((at?.x ?? W / 2) - w / 2, 0, W - w)), y: Math.round(clamp((at?.y ?? H / 2 + 60) - h / 2, 0, H - h)), w, h, tint: 'none', z: 'front' };
+  mutate(() => { s.c.images = [...(s.c.images || []), im]; st.edSel = 'i:' + im.id; });
+  toast(`Picture added (${Math.round(r.src.length / 1024)} KB). Double-click it to remove its background`);
+}
+function pickImage(replaceId) {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = async () => { const f = inp.files[0]; if (!f) return; if (!replaceId) return addImageFile(f);
+    const s = S(st.sel), im = imgById(s, replaceId); let r; try { r = await readImageFile(f); } catch (_) { toast('That file could not be read as a picture'); return; }
+    mutate(() => { im.src = r.src; delete im.orig; im.h = Math.round(im.w * r.h / r.w); }); };
+  inp.click();
+}
+$('#scene').addEventListener('dragover', e => { if ([...(e.dataTransfer?.items || [])].some(i => i.kind === 'file')) { e.preventDefault(); } });
+$('#scene').addEventListener('drop', e => { const f = [...(e.dataTransfer?.files || [])].find(x => x.type.startsWith('image/')); if (!f || VIEWER) return; e.preventDefault(); const r = $('#edbox')?.getBoundingClientRect(); addImageFile(f, r ? edPoint(e) : null); });
+
+/* ---- removing a picture's background
+   From the edges: the colour found most along the border, and anything like it that touches the
+   border, becomes transparent (so a white logo on white keeps its inside). Everywhere: that colour
+   goes wherever it is. Click the picture to choose the colour, or to clear another spot. Edges are
+   softened and the old colour is taken out of them, so there is no fringe on a dark theme. */
+const IT = { s: null, im: null, src: null, data: null, w: 0, h: 0, seeds: [], mode: 'edges', tol: 34, soft: 8, trim: true, bg: 'checks', out: null };
+function cdist(d, i, c) { const r = d[i] - c[0], g = d[i + 1] - c[1], b = d[i + 2] - c[2]; return Math.sqrt((2 * r * r + 4 * g * g + 3 * b * b) / 9); }
+function borderColour(d, w, h) {
+  const m = new Map(); const add = i => { const k = (d[i] >> 4) << 8 | (d[i + 1] >> 4) << 4 | (d[i + 2] >> 4); const e = m.get(k) || [0, 0, 0, 0]; e[0] += d[i]; e[1] += d[i + 1]; e[2] += d[i + 2]; e[3]++; m.set(k, e); };
+  for (let x = 0; x < w; x++) { add(x * 4); add(((h - 1) * w + x) * 4); } for (let y = 0; y < h; y++) { add(y * w * 4); add((y * w + w - 1) * 4); }
+  const [r, g, b, n] = [...m.values()].sort((a, b) => b[3] - a[3])[0]; return [r / n, g / n, b / n];
+}
+function openImageTool(s, im) {
+  const src = im.orig || im.src, pic = new Image();
+  pic.onload = () => {
+    const c = document.createElement('canvas'); c.width = pic.naturalWidth; c.height = pic.naturalHeight; const g = c.getContext('2d'); g.drawImage(pic, 0, 0);
+    Object.assign(IT, { s, im, src, w: c.width, h: c.height, data: g.getImageData(0, 0, c.width, c.height).data, seeds: [], out: null });
+    IT.seeds = [{ c: borderColour(IT.data, IT.w, IT.h), border: true }];
+    const el = $('#imgtool');
+    el.innerHTML = `<div class="mbox"><h3>Remove the background</h3><div class="itwrap ${IT.bg}"><canvas id="itc"></canvas></div>
+      <div class="ctl"><div class="fld" style="margin:0"><span>Take away</span>${segH('it-mode', IT.mode, [['edges', 'From the edges'], ['all', 'That colour everywhere']])}</div>
+      <label>How close a colour counts <input type="range" id="it-tol" min="2" max="140" value="${IT.tol}"></label>
+      <label>Soft edge <input type="range" id="it-soft" min="0" max="30" value="${IT.soft}"></label>
+      <label class="chk" style="flex-direction:row;font-weight:500"><input type="checkbox" id="it-trim"${IT.trim ? ' checked' : ''}> Trim the empty space around it</label>
+      <div class="fld" style="margin:0"><span>Check it against</span>${segH('it-bg', IT.bg, [['checks', 'Checks'], ['dark', 'Dark'], ['light', 'Light'], ['accent', 'Colour']])}</div>
+      <p class="hint" style="margin:0">Click the picture to choose the colour to take away, or click another spot that should go too. <span id="it-n"></span></p>
+      <div class="row"><button class="btn sm" data-act="it-reset">Start again</button><button class="btn sm" data-act="it-undo">Undo last click</button></div>
+      <div class="row" style="margin-top:auto"><button class="btn sm" data-act="it-cancel">Cancel</button><button class="btn sm primary" data-act="it-apply">Use it</button>${im.orig ? '<button class="btn sm danger" data-act="it-restore">Back to the original</button>' : ''}</div></div></div>`;
+    el.classList.add('on'); itRender();
+    $('#itc').addEventListener('click', e => { const r = e.target.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * IT.w), y = Math.floor((e.clientY - r.top) / r.height * IT.h), i = (y * IT.w + x) * 4;
+      if (IT.seeds.length === 1 && IT.seeds[0].border && !IT.clicked) IT.seeds = []; IT.clicked = true;
+      IT.seeds.push({ c: [IT.data[i], IT.data[i + 1], IT.data[i + 2]], x, y }); itRender(); });
+    $('#it-tol').addEventListener('input', e => { IT.tol = +e.target.value; itRender(); });
+    $('#it-soft').addEventListener('input', e => { IT.soft = +e.target.value; itRender(); });
+    $('#it-trim').addEventListener('change', e => { IT.trim = e.target.checked; itRender(); });
+  };
+  pic.src = src;
+}
+let itRaf = 0;
+function itRender() { cancelAnimationFrame(itRaf); itRaf = requestAnimationFrame(itCompute); }
+function itCompute() {
+  const { w, h, data: d, seeds, tol, soft, mode } = IT, n = w * h, gone = new Uint8Array(n), ref = new Int16Array(n).fill(-1);
+  if (mode === 'all') { for (let p = 0; p < n; p++) for (let k = 0; k < seeds.length; k++) if (cdist(d, p * 4, seeds[k].c) <= tol) { gone[p] = 1; ref[p] = k; break; } }
+  else {
+    const q = new Int32Array(n); let qh = 0, qt = 0;
+    const push = (p, k) => { if (gone[p] || cdist(d, p * 4, seeds[k].c) > tol) return; gone[p] = 1; ref[p] = k; q[qt++] = p; };
+    seeds.forEach((sd, k) => { if (sd.border) { for (let x = 0; x < w; x++) { push(x, k); push((h - 1) * w + x, k); } for (let y = 0; y < h; y++) { push(y * w, k); push(y * w + w - 1, k); } } else push(sd.y * w + sd.x, k); });
+    while (qh < qt) { const p = q[qh++], k = ref[p], x = p % w; if (x > 0) push(p - 1, k); if (x < w - 1) push(p + 1, k); if (p >= w) push(p - w, k); if (p < n - w) push(p + w, k); }
+  }
+  const out = new Uint8ClampedArray(d), range = Math.max(1, soft * 3);
+  for (let p = 0; p < n; p++) {
+    if (gone[p]) { out[p * 4 + 3] = 0; continue; }
+    if (!soft) continue;
+    /* a kept pixel next to a removed one: partly transparent if its colour is near the removed one, with that colour taken out */
+    const x = p % w; let k = -1;
+    if (x > 0 && gone[p - 1]) k = ref[p - 1]; else if (x < w - 1 && gone[p + 1]) k = ref[p + 1]; else if (p >= w && gone[p - w]) k = ref[p - w]; else if (p < n - w && gone[p + w]) k = ref[p + w];
+    if (k < 0) continue;
+    const c = seeds[k].c, a = clamp((cdist(d, p * 4, c) - tol) / range, .08, 1); if (a >= 1) continue;
+    for (let j = 0; j < 3; j++) out[p * 4 + j] = clamp((d[p * 4 + j] - (1 - a) * c[j]) / a, 0, 255);
+    out[p * 4 + 3] = Math.round(d[p * 4 + 3] * a);
+  }
+  let x0 = 0, y0 = 0, x1 = w - 1, y1 = h - 1;
+  if (IT.trim) { x0 = w; y0 = h; x1 = -1; y1 = -1; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (out[(y * w + x) * 4 + 3] > 10) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } if (x1 < x0) { x0 = y0 = 0; x1 = w - 1; y1 = h - 1; } }
+  const full = document.createElement('canvas'); full.width = w; full.height = h; full.getContext('2d').putImageData(new ImageData(out, w, h), 0, 0);
+  const cv = $('#itc'); if (!cv) return; cv.width = x1 - x0 + 1; cv.height = y1 - y0 + 1; cv.getContext('2d').drawImage(full, x0, y0, cv.width, cv.height, 0, 0, cv.width, cv.height);
+  IT.out = { canvas: cv, x0, y0, cw: cv.width, ch: cv.height };
+  let cleared = 0; for (let p = 0; p < n; p++) cleared += gone[p]; $('#it-n').textContent = `${Math.round(cleared / n * 100)}% taken away.`;
+}
+function imgRestore(im) {
+  if (!im?.orig) return; const pic = new Image();
+  pic.onload = () => { mutate(() => { im.src = im.orig; delete im.orig; im.h = Math.round(im.w * pic.naturalHeight / pic.naturalWidth); }); $('#imgtool').classList.remove('on'); toast('Back to the original picture'); };
+  pic.src = im.orig;
+}
+function itApply() {
+  const { s, im, out, w, h } = IT; if (!out) return;
+  const src = webpOrPng(out.canvas);
+  mutate(() => { if (!im.orig) im.orig = im.src; const kx = im.w / w, ky = im.h / h; im.x = Math.round(im.x + out.x0 * kx); im.y = Math.round(im.y + out.y0 * ky); im.w = Math.round(out.cw * kx); im.h = Math.round(out.ch * ky); im.src = src; });
+  $('#imgtool').classList.remove('on'); toast(`Background removed (${Math.round(src.length / 1024)} KB)`);
+}
+$('#imgtool').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (e.target.id === 'imgtool') { $('#imgtool').classList.remove('on'); return; } if (!b) return;
+  const v = b.dataset.v;
+  switch (b.dataset.act) {
+    case 'it-mode': IT.mode = v; $$('#imgtool [data-act="it-mode"]').forEach(x => x.classList.toggle('on', x.dataset.v === v)); itRender(); break;
+    case 'it-bg': IT.bg = v; $('#imgtool .itwrap').className = 'itwrap ' + v; $$('#imgtool [data-act="it-bg"]').forEach(x => x.classList.toggle('on', x.dataset.v === v)); break;
+    case 'it-reset': IT.seeds = [{ c: borderColour(IT.data, IT.w, IT.h), border: true }]; IT.clicked = false; itRender(); break;
+    case 'it-undo': if (IT.seeds.length > 1) IT.seeds.pop(); itRender(); break;
+    case 'it-cancel': $('#imgtool').classList.remove('on'); break;
+    case 'it-apply': itApply(); break;
+    case 'it-restore': imgRestore(IT.im); break;
+  }
+});
 
 /* ------------------------------------------------------------------ structure edits */
 /* Put scene n straight after s on s's path, making room on the map. */
@@ -1442,20 +1888,21 @@ function addAfter(id) {
   });
 }
 function dupScene(s) { mutate(() => { const n = JSON.parse(JSON.stringify(s)); n.id = uid('s'); n.detours = []; n.key = false; insertAfter(s, n); }); }
-function addQuest(fromId, anchorBox) {
+function addQuest(fromId, anchorBox, kind = 'stub') {
   const s = S(fromId); reA();
-  const q = A.quest.get(s.id), inT = A.tIdx.has(s.id);
-  let rejoin = inT ? s.next : q?.rejoin?.id || null;
+  const q = A.quest.get(s.id), inT = A.tIdx.has(s.id), bi = A.tIdx.get(s.id);
+  if (kind === 'alt' && (!inT || !A.T[bi + 2])) { toast(inT ? 'A detail path replaces slides on the main path: it needs at least two scenes after this one' : 'Detail paths start from the main path'); kind = 'stub'; }
+  let rejoin = kind === 'alt' ? A.T[bi + 2].id : inT ? s.next : q?.rejoin?.id || null;
   mutate(() => {
-    const title = anchorBox ? anchorBox.label : 'Going deeper';
-    const n = blankScene(anchorBox ? 'diagram' : 'bullets', { kicker: 'Side quest', title, body: 'The detail behind the headline\nWhat we measured\nWhat it means', notes: 'Take this if someone asks for the detail.' });
+    const title = anchorBox ? anchorBox.label : kind === 'alt' ? 'In depth' : 'Going deeper';
+    const n = blankScene(anchorBox ? 'diagram' : 'bullets', { kicker: kind === 'alt' ? 'In depth' : 'Side quest', title, body: kind === 'alt' ? 'The full story, step by step\nThe numbers behind it\nWhat we decided and why' : 'The detail behind the headline\nWhat we measured\nWhat it means', notes: kind === 'alt' ? 'Take this path when there is time for the detail; it covers what the next slides say briefly.' : 'Take this if someone asks for the detail.' });
     if (anchorBox) n.c.diagram = { boxes: [{ ...anchorBox, id: anchorBox.id, x: 560, y: 300, w: 480, h: 220, sub: anchorBox.sub || '' }], links: [] };
     n.next = rejoin; n.x = s.x + 40; n.y = s.y + 250;
-    s.detours.push({ id: uid('d'), to: n.id, label: title, anchor: anchorBox?.id || null });
+    s.detours.push({ id: uid('d'), to: n.id, label: title, anchor: anchorBox?.id || null, kind: inT ? kind : 'stub' });
     deck.scenes.push(n); st.sel = n.id;
   });
   autoLayout(); changed();
-  toast('Side quest added: it rejoins at ' + (rejoin ? sceneName(S(rejoin)) : 'the end'));
+  toast(kind === 'alt' ? `Detail path added: instead of ${sceneName(S(s.next))}, it rejoins at ${sceneName(S(rejoin))}` : 'Stub added: it comes back to ' + (rejoin ? sceneName(S(rejoin)) : 'the end'));
 }
 function deleteScene(id) {
   const s = S(id); if (!s) return;
@@ -1467,6 +1914,13 @@ function deleteScene(id) {
   });
 }
 
+function setQuestKind(s, d, kind, rejoinId) {
+  const T = A.T, bi = A.tIdx.get(s.id), last = questLast(d, new Set(T.map(x => x.id)));
+  if (!last) return;
+  if (kind === 'alt' && !rejoinId && !T[bi + 2]) { toast('A detail path needs at least two scenes after this one on the main path'); render(); return; }
+  mutate(() => { d.kind = kind; if (kind === 'alt') last.next = rejoinId || (last.next && A.tIdx.get(last.next) > bi + 1 ? last.next : T[bi + 2].id); });
+  autoLayout(); changed();
+}
 /* ------------------------------------------------------------------ inspector events */
 const insp = $('#insp');
 insp.addEventListener('input', e => {
@@ -1476,15 +1930,24 @@ insp.addEventListener('input', e => {
   else if (el.dataset.f === 'dlabel') { s.detours[+el.dataset.i].label = el.value; changed(true); refreshSoft(); }
   else if (el.dataset.b) { const b = s.c.diagram.boxes.find(x => 'b:' + x.id === st.edSel); b[el.dataset.b] = el.value; changed(true); refreshSoft(); }
   else if (el.dataset.l) { const l = s.c.diagram.links.find(x => 'l:' + x.id === st.edSel); l[el.dataset.l] = el.value; changed(true); refreshSoft(); }
+  else if (el.dataset.ch) { s.c.chart = { ...(s.c.chart || {}), [el.dataset.ch]: el.value }; changed(true); refreshSoft(); }
 });
 insp.addEventListener('focusin', e => { if (e.target.matches('input,textarea')) undoStack.push(JSON.stringify(deck)); });
 function refreshSoft() { if (st.view === 'map') renderMap(); else renderEditor(); renderOutline(); }
 insp.addEventListener('change', e => {
   const el = e.target, s = S(st.sel); if (!s) return;
+  if (el.type === 'checkbox' && el.dataset.ch) { mutate(() => { s.c.chart = { ...(s.c.chart || {}), [el.dataset.ch]: el.checked }; }); return; }
   if (el.type === 'checkbox') { if (el.dataset.l) { const l = s.c.diagram.links.find(x => 'l:' + x.id === st.edSel); mutate(() => { l.arrow = el.checked; }); } else mutate(() => { s[el.dataset.f] = el.checked; }); return; }
   if (el.tagName !== 'SELECT') return;
   const f = el.dataset.f, i = +el.dataset.i;
-  mutate(() => { if (f === 'next') s.next = el.value || null; else if (f === 'dto') s.detours[i].to = el.value; else if (f === 'danchor') s.detours[i].anchor = el.value || null; });
+  if (f === 'dkind' || f === 'drejoin') { setQuestKind(s, s.detours[i], f === 'dkind' ? el.value : 'alt', f === 'drejoin' ? el.value : null); return; }
+  mutate(() => {
+    if (f === 'next') {
+      s.next = el.value || null;
+      /* Pointing a side quest's last scene somewhere decides its kind: the next slide makes it a stub, further on a detail path. */
+      const q = A.quest.get(s.id), T = A.T; if (q && q.step === q.steps.length - 1 && s.next && A.tIdx.has(s.next)) q.detour.kind = s.next === q.from.next ? 'stub' : A.tIdx.get(s.next) > A.tIdx.get(q.from.id) + 1 ? 'alt' : q.detour.kind;
+    } else if (f === 'dto') s.detours[i].to = el.value; else if (f === 'danchor') s.detours[i].anchor = el.value || null;
+  });
 });
 insp.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
@@ -1492,9 +1955,26 @@ insp.addEventListener('click', e => {
   const box = st.edSel?.startsWith('b:') ? dg?.boxes.find(x => 'b:' + x.id === st.edSel) : null, link = st.edSel?.startsWith('l:') ? dg?.links.find(x => 'l:' + x.id === st.edSel) : null;
   switch (act) {
     case 'tpl': mutate(() => { s.template = v; }); break;
-    case 'trans': mutate(() => { s.transition = v; }); break;
+    case 'trans': mutate(() => { s.transition = v; }); previewInto(s); break;
+    case 'prev-into': previewInto(s); break;
+    case 'lb-edit': editInLinkboard(s); break;
+    case 'img-bg': { const im = imgById(s, st.edSel?.slice(2)); if (im) openImageTool(s, im); break; }
+    case 'img-replace': pickImage(st.edSel?.slice(2)); break;
+    case 'img-orig': imgRestore(imgById(s, st.edSel?.slice(2))); break;
+    case 'img-tint': { const im = imgById(s, st.edSel?.slice(2)); if (im) mutate(() => { im.tint = v; }); break; }
+    case 'img-z': { const im = imgById(s, st.edSel?.slice(2)); if (im) mutate(() => { im.z = v; }); break; }
+    case 'img-fit': { const im = imgById(s, st.edSel?.slice(2)); if (im) mutate(() => { const r = im.h / im.w; im.w = W - 192; im.h = Math.round(im.w * r); im.x = 96; im.y = Math.max(0, Math.round((H - im.h) / 2 + 40)); }); break; }
+    case 'img-del': deleteEdSel(); break;
+    case 'ch-type': mutate(() => { s.c.chart = { ...(s.c.chart || {}), type: v }; }); break;
+    case 'lb-unlink': unlinkLinkboard(s); break;
+    case 'lb-pick': importMenu(b); break;
     case 'theme': mutate(() => { deck.theme = v; }); break;
     case 'add-quest': addQuest(s.id); break;
+    case 'add-alt': addQuest(s.id, null, 'alt'); break;
+    case 'add-next': addAfter(s.id); break;
+    case 'add-main': { const q = A.quest.get(s.id); if (q) { addAfter(q.from.id); toast('New main-path scene after ' + sceneName(q.from)); } break; }
+    case 'prev-detour': { const d = s.detours[+b.dataset.i], t = d && S(d.to); if (t) previewMove(s, t, 'detour', d); break; }
+    case 'prev-next': { const t = S(s.next); if (t) previewMove(s, t, 'next'); break; }
     case 'add-detour': mutate(() => { s.detours.push({ id: uid('d'), to: '', label: 'Detour', anchor: null }); }); break;
     case 'ddel': mutate(() => { s.detours.splice(+b.dataset.i, 1); }); break;
     case 'edit': st.view = 'scene'; render(); break;
@@ -1523,8 +2003,12 @@ const mapEl = $('#map'); let mDrag = null;
 mapEl.addEventListener('pointerdown', e => {
   hidePeek();
   if (e.button !== 0) return;
+  const add = e.target.closest('[data-cadd]');
+  if (add) { const id = add.closest('[data-card]').dataset.card; e.stopPropagation(); add.dataset.cadd === 'next' ? addAfter(id) : addQuest(id); return; }
   const card = e.target.closest('[data-card]');
-  if (card) { const s = S(card.dataset.card); st.sel = s.id; mDrag = { type: 'card', s, x0: s.x, y0: s.y, sx: e.clientX, sy: e.clientY, moved: false, pt: e.pointerType }; renderMap(); renderInspector(); renderOutline(); }
+  const dl = e.target.closest('[data-dl]');
+  if (dl) { const now = Date.now(), [sid, i] = dl.dataset.dl.split('|'), sc = S(sid); if (lastDl && lastDl.k === dl.dataset.dl && now - lastDl.t < 420) { lastDl = null; inlineEdit(dl, sc.detours[+i].label || '', v => mutate(() => { sc.detours[+i].label = v; })); } else { lastDl = { k: dl.dataset.dl, t: now }; st.sel = sid; renderInspector(); renderOutline(); } e.preventDefault(); return; }
+  if (card) { const s = S(card.dataset.card); st.sel = s.id; mDrag = { type: 'card', s, x0: s.x, y0: s.y, sx: e.clientX, sy: e.clientY, moved: false, pt: e.pointerType, tgt: e.target }; renderMap(); renderInspector(); renderOutline(); }
   else { mDrag = { type: 'pan', sx: e.clientX, sy: e.clientY, x0: st.mt.x, y0: st.mt.y, moved: false, pt: e.pointerType }; }
   mapEl.setPointerCapture(e.pointerId);
 });
@@ -1543,12 +2027,13 @@ mapEl.addEventListener('pointerup', e => {
   if (d.type === 'card' && !d.moved) {
     /* The card is redrawn on each click, so a double-click is told apart here rather than by the browser. */
     const now = Date.now();
-    if (lastCard && lastCard.id === d.s.id && now - lastCard.t < 420) { lastCard = null; st.sel = d.s.id; st.view = 'scene'; render(); return; }
+    if (lastCard && lastCard.id === d.s.id && now - lastCard.t < 420) { lastCard = null; if (d.tgt?.closest?.('.ml')) { renderMap(); renameScene(d.s); } else openEditorAt(d.s, d.tgt); return; }
+    lastCard0 = d.tgt;
     lastCard = { id: d.s.id, t: now };
   }
   if (d.type === 'pan' && !d.moved) { st.sel = null; render(); }
 });
-let lastCard = null;
+let lastCard = null, lastCard0 = null, lastDl = null;
 mapEl.addEventListener('pointermove', e => { if (!mDrag && e.pointerType !== 'touch') peekAt(e, {}); });
 mapEl.addEventListener('pointerleave', () => peekAt(null));
 
@@ -1604,7 +2089,7 @@ function zoomFit() { if (st.view === 'scene') edPZ.set({ k: 1, x: 0, y: 0 }); el
 let peekT = null, peekId = null;
 function peekHTML(s, o = {}) {
   const a = A || reA(), q = a.quest.get(s.id), inT = a.tIdx.has(s.id), nx = S(s.next);
-  const kind = inT ? `Trunk · scene ${a.tIdx.get(s.id) + 1} of ${a.T.length}` : q ? `Side quest “${esc(q.name)}” · step ${q.step + 1} of ${q.steps.length}${q.rejoin ? ` · rejoins at ${a.tIdx.get(q.rejoin.id) + 1}` : ''}` : 'Not reachable yet';
+  const kind = inT ? `Trunk · scene ${a.tIdx.get(s.id) + 1} of ${a.T.length}` : q ? `${kindName(q)} “${esc(q.name)}” · step ${q.step + 1} of ${q.steps.length}${q.rejoin ? ` · rejoins at ${a.tIdx.get(q.rejoin.id) + 1}` : ''}${q.kind === 'alt' && q.skipped.length ? ` · instead of ${q.skipped.map(x => a.tIdx.get(x.id) + 1).join(', ')}` : ''}` : 'Not reachable yet';
   const paths = [nx ? `<div><i style="--qc:${a.quest.get(nx.id)?.color || '#6366f1'}">→</i>${esc(sceneName(nx))}${q && a.tIdx.has(nx.id) ? ' <span style="opacity:.6">· rejoins the trunk</span>' : ''}</div>` : '<div><i style="--qc:#64748b">■</i>End of the talk</div>',
     ...s.detours.map((d, i) => S(d.to) ? `<div><i style="--qc:${a.quest.get(d.to)?.color || '#818cf8'}">${i + 1}</i>${esc(d.label || sceneName(S(d.to)))}${d.anchor ? ' <span style="opacity:.6">· from a box</span>' : ''}</div>` : '')].join('');
   const sl = makeSlide(s, { at: s.id, present: true }); sl.style.transform = `scale(${384 / W})`;
@@ -1657,9 +2142,9 @@ rightClick(mapEl, e => {
   const c = e.target.closest?.('[data-card]'), s = c && S(c.dataset.card);
   if (s) { st.sel = s.id; render(); }
   const sel = S(st.sel);
-  openMenu(pt(e), s ? [{ h: sceneName(s) }, { label: '▶ Present from here', fn: () => present(s.id) }, { label: 'Edit scene', d: 'double-click', fn: () => { st.view = 'scene'; render(); } }, { sep: true },
+  openMenu(pt(e), s ? [{ h: sceneName(s) }, { label: '▶ Present from here', fn: () => present(s.id) }, { label: 'Edit scene', d: 'double-click', fn: () => { st.view = 'scene'; render(); } }, { label: 'Rename', d: 'double-click the name', fn: () => renameScene(s) }, { sep: true },
     { label: 'Copy', d: 'Ctrl+C', fn: () => copyNow() }, { label: 'Cut', d: 'Ctrl+X', fn: () => copyNow(true) }, { label: 'Paste after this', d: 'Ctrl+V', fn: pasteFromMenu }, { label: 'Duplicate', d: 'Ctrl+D', fn: () => dupScene(s) }, { sep: true },
-    { label: 'Scene after', fn: () => addAfter(s.id) }, { label: 'Side quest from here', fn: () => addQuest(s.id) }, { label: (s.key ? 'Unmark' : 'Mark') + ' as key point', d: 'K', fn: () => mutate(() => { s.key = !s.key; }) }, { sep: true }, { label: 'Delete', d: 'Del', fn: () => deleteScene(s.id) }]
+    { label: 'Scene after', fn: () => addAfter(s.id) }, { label: 'Stub from here (extra slides)', fn: () => addQuest(s.id) }, ...(A.tIdx.has(s.id) ? [{ label: 'Detail path from here', fn: () => addQuest(s.id, null, 'alt') }] : []), { label: (s.key ? 'Unmark' : 'Mark') + ' as key point', d: 'K', fn: () => mutate(() => { s.key = !s.key; }) }, { sep: true }, { label: 'Delete', d: 'Del', fn: () => deleteScene(s.id) }]
     : [{ label: sel ? `Paste after “${sceneName(sel)}”` : 'Paste', d: 'Ctrl+V', fn: pasteFromMenu }, { label: 'Tidy map', fn: () => command('layout') }, { label: 'Fit to screen', d: '0', fn: fitMap }]);
 });
 rightClick($('#scene'), e => {
@@ -1669,11 +2154,23 @@ rightClick($('#scene'), e => {
   if (bEl) { st.edSel = 'b:' + bEl.dataset.bid; renderEditor(); renderInspector(); }
   else if (lk) { st.edSel = 'l:' + lk.dataset.link; renderEditor(); renderInspector(); }
   const box = bEl && s.c.diagram.boxes.find(b => b.id === bEl.dataset.bid);
-  const del = deleteEdSel;
+  const iEl = e.target.closest('.simg');
+  if (iEl) { const im = imgById(s, iEl.dataset.iid); st.edSel = 'i:' + im.id; renderEditor(); renderInspector();
+    openMenu(pt(e), [{ h: 'Picture' }, { label: 'Remove the background…', d: 'double-click', fn: () => openImageTool(s, im) }, { label: 'Replace…', fn: () => pickImage(im.id) }, ...(im.orig ? [{ label: 'Back to the original', fn: () => imgRestore(im) }] : []), { sep: true },
+      { label: im.z === 'back' ? 'Bring in front of the text' : 'Send behind the text', fn: () => mutate(() => { im.z = im.z === 'back' ? 'front' : 'back'; }) }, { label: (im.tint && im.tint !== 'none' ? 'Show its own colours' : 'Paint it in the theme colour'), fn: () => mutate(() => { im.tint = im.tint && im.tint !== 'none' ? 'none' : 'ink'; }) }, { sep: true }, { label: 'Delete', d: 'Del', fn: deleteEdSel }]);
+    return; }
+  const del = deleteEdSel, tx = !bEl && e.target.closest('.stext,[data-list],.dpill');
+  if (tx) {
+    const k = tx.dataset.field || tx.dataset.list, pl = tx.dataset.pl;
+    openMenu(pt(e), [{ h: pl ? 'Connection tag' : 'Text' }, { label: 'Edit here', d: tx.dataset.list ? 'click' : 'click', fn: () => tx.dataset.list ? startListEdit(tx) : startTextEdit(tx) },
+      { label: 'Edit in the side panel', fn: () => { if (pl) { st.edSel = 'l:' + pl; render(); focusField('[data-l="label"]'); } else focusField(`[data-c="${k}"]`) || focusField('[data-f="title"]'); } }, { sep: true },
+      { label: 'Stub about this slide', fn: () => addQuest(s.id) }, { label: 'Copy this scene', fn: () => { st.edSel = null; copyNow(); } }, { label: '▶ Present from here', fn: () => present(s.id) }]);
+    return;
+  }
   openMenu(pt(e), box ? [{ h: box.label || 'Box' }, { label: 'Copy', d: 'Ctrl+C', fn: () => copyNow() }, { label: 'Cut', d: 'Ctrl+X', fn: () => copyNow(true) }, { label: 'Paste', d: 'Ctrl+V', fn: pasteFromMenu }, { label: 'Duplicate', d: 'Ctrl+D', fn: dupBox },
       { label: 'Rename', d: 'double-tap', fn: () => { const lab = $(`#edbox [data-bid="${box.id}"] .dl1`); if (lab) startTextEdit(lab, box.id); } }, { sep: true }, { label: 'Side quest from this box', fn: () => { addQuest(s.id, box); st.view = 'scene'; render(); } }, { sep: true }, { label: 'Delete', d: 'Del', fn: del }]
     : lk ? [{ h: 'Connection' }, { label: 'Reverse', fn: () => { const l = s.c.diagram.links.find(x => x.id === lk.dataset.link); mutate(() => { [l.from, l.to] = [l.to, l.from]; }); } }, { label: 'Delete', d: 'Del', fn: del }]
-    : [{ label: 'Paste', d: 'Ctrl+V', fn: pasteFromMenu }, { label: 'New box here', fn: () => { addBox(); const b = s.c.diagram.boxes[s.c.diagram.boxes.length - 1]; b.x = Math.round((p.x - b.w / 2) / 10) * 10; b.y = Math.round((p.y - b.h / 2) / 10) * 10; changed(); } }, { label: 'Copy this scene', fn: () => { st.edSel = null; copyNow(); } }, { sep: true }, { label: '▶ Present from here', fn: () => present(s.id) }]);
+    : [{ label: 'Paste', d: 'Ctrl+V', fn: pasteFromMenu }, { label: 'Add a picture…', fn: () => pickImage() }, { label: 'New box here', fn: () => { addBox(); const b = s.c.diagram.boxes[s.c.diagram.boxes.length - 1]; b.x = Math.round((p.x - b.w / 2) / 10) * 10; b.y = Math.round((p.y - b.h / 2) / 10) * 10; changed(); } }, { label: 'Copy this scene', fn: () => { st.edSel = null; copyNow(); } }, { label: '✎ Edit the drawing in Linkboard', fn: () => editInLinkboard(s) }, { sep: true }, { label: 'Stub about this slide', d: 'extra slides', fn: () => addQuest(s.id) }, ...(A.tIdx.has(s.id) ? [{ label: 'Detail path from here', fn: () => addQuest(s.id, null, 'alt') }] : []), { label: '▶ Preview the transition into it', fn: () => previewInto(s) }, { sep: true }, { label: '▶ Present from here', fn: () => present(s.id) }]);
 });
 
 /* ------------------------------------------------------------------ copy and paste
@@ -1761,11 +2258,13 @@ document.addEventListener('cut', e => {
 });
 document.addEventListener('paste', e => {
   if (PR.on || VIEWER || typingNow()) return;
+  const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith('image/'));
+  if (f && st.view === 'scene') { e.preventDefault(); addImageFile(f); return; }
   if (pasteText(e.clipboardData?.getData('text/plain') || clipMem || '')) e.preventDefault();
 });
 
 /* ------------------------------------------------------------------ commands, menus */
-let menuFns = [];
+let menuFns = [], lastGo = null;
 function openMenu(anchor, items) {
   const m = $('#menu'); menuFns = [];
   m.innerHTML = items.map(it => it.sep ? '<div class="sep"></div>' : it.h ? `<div class="mh">${esc(it.h)}</div>` : (menuFns.push(it.fn), `<button class="mi" data-mi="${menuFns.length - 1}">${esc(it.label)}${it.d ? `<span class="d">${esc(it.d)}</span>` : ''}</button>`)).join('');
@@ -1777,7 +2276,8 @@ document.addEventListener('click', e => {
   const mi = e.target.closest('#menu [data-mi]'); if (mi) { $('#menu').style.display = 'none'; menuFns[+mi.dataset.mi]?.(); return; }
   if (!e.target.closest('#menu')) $('#menu').style.display = 'none';
   const vb = e.target.closest('[data-view]'); if (vb) { st.view = vb.dataset.view; if (st.view === 'scene' && !st.sel) st.sel = A.T[0]?.id; render(); if (st.view === 'map') requestAnimationFrame(fitMap); return; }
-  const go = e.target.closest('[data-go]'); if (go) { st.sel = go.dataset.go; st.edSel = null; render(); return; }
+  const go = e.target.closest('[data-go]');
+  if (go) { const id = go.dataset.go, now = Date.now(), dbl = lastGo && lastGo.id === id && now - lastGo.t < 420; lastGo = dbl ? null : { id, t: now }; st.sel = id; st.edSel = null; render(); if (dbl) { const sc = S(id); inlineEdit($(`#outline [data-go="${id}"] .t`), sc.c.title || '', v => mutate(() => { sc.c.title = v; })); } return; }
   const c = e.target.closest('[data-cmd]'); if (c) command(c.dataset.cmd, c, e);
 });
 function command(cmd, el, ev) {
@@ -1799,6 +2299,10 @@ function command(cmd, el, ev) {
     case 'ed-bar': addBox('bar'); break;
     case 'ed-copy-prev': { const p = sceneBefore(s); if (!p) { toast('This is the first scene on its path'); break; } mutate(() => { s.c.diagram = JSON.parse(JSON.stringify(p.c.diagram)); if (!['diagram', 'diagram-notes'].includes(s.template)) s.template = 'diagram'; }); toast('Diagram continued from “' + sceneName(p) + '”: move boxes and they will morph'); break; }
     case 'ed-import': importMenu(el); break;
+    case 'ed-lb': editInLinkboard(s); break;
+    case 'ed-image': if (s) pickImage(); break;
+    case 'ed-chart': if (s) { if (s.template !== 'chart') mutate(() => { s.template = 'chart'; }); focusField('[data-ch="data"]'); } break;
+    case 'open-lb': window.open('../index.html', 'linkboard'); break;
     case 'ed-preview': previewInto(s); break;
     case 'ed-prev': { const p = sceneBefore(s); if (p) { st.sel = p.id; st.edSel = null; render(); } break; }
     case 'ed-next': if (s?.next) { st.sel = s.next; st.edSel = null; render(); } break;
@@ -1812,7 +2316,7 @@ $('#deck-title').addEventListener('input', e => { deck.title = e.target.value; c
 function importMenu(el) {
   let idx = []; try { idx = JSON.parse(ls.get('linkboard.index') || '[]'); } catch (_) {}
   if (!idx.length) { toast('No Linkboard diagrams saved in this browser yet'); return; }
-  openMenu(el, [{ h: 'Bring in a Linkboard diagram' }, ...idx.slice(0, 12).map(d => ({ label: d.title || 'Untitled', fn: () => importLinkboard(d.id) }))]);
+  openMenu(el, [{ h: 'Use a Linkboard drawing on this slide' }, ...idx.slice(0, 12).map(d => ({ label: d.title || 'Untitled', fn: () => importLinkboard(d.id) }))]);
 }
 /* A Linkboard diagram scaled into the slide: boxes keep their ids (so later scenes can morph
    them), containers become group frames, and tags become labelled connections. */
@@ -1824,11 +2328,14 @@ function lbToDiagram(d, tpl) {
   if (!ns.length) return { boxes: [], links: [] };
   const x0 = Math.min(...ns.map(n => n.x)), y0 = Math.min(...ns.map(n => n.y)), x1 = Math.max(...ns.map(n => n.x + n.w)), y1 = Math.max(...ns.map(n => n.y + n.h));
   const R = tpl === 'diagram-notes' ? { x: 90, y: 240, w: 950, h: 600 } : { x: 90, y: 240, w: 1420, h: 600 };
-  const k = Math.min(R.w / Math.max(1, x1 - x0), R.h / Math.max(1, y1 - y0), 2.2);
-  const ox = R.x + (R.w - (x1 - x0) * k) / 2, oy = R.y + (R.h - (y1 - y0) * k) / 2;
+  /* A drawing that started on a slide keeps its slide positions while it still fits on the slide. */
+  const keep = d.fromSlide && x0 >= 0 && y0 >= 150 && x1 <= W && y1 <= H;
+  const k = keep ? 1 : Math.min(R.w / Math.max(1, x1 - x0), R.h / Math.max(1, y1 - y0), 2.2);
+  const ox = keep ? x0 : R.x + (R.w - (x1 - x0) * k) / 2, oy = keep ? y0 : R.y + (R.h - (y1 - y0) * k) / 2;
+  const SQS = ['rounded', 'pill', 'circle', 'sticky', 'bar', 'term'];
   const tags = new Map((d.tags || []).map(t => [t.id, t]));
   const info = n => [n.notes, ...(n.props || []).filter(p => p && p[0]).map(p => `${p[0]}: ${p[1] || ''}`), ...(n.ports || []).map(p => `${p.name}${p.volts ? ' · ' + p.volts + ' V' : ''}`).slice(0, 8).map((x, i) => (i ? '' : 'Ports: ') + x)].filter(Boolean).join('\n');
-  return { boxes: ns.map(n => ({ id: n.id, label: n.name, sub: '', info: info(n), color: n.color || 'slate', shape: kids.has(n.id) ? 'group' : n.shape === 'pill' ? 'pill' : n.shape === 'ellipse' || n.shape === 'gear' ? 'circle' : n.shape === 'note' ? 'sticky' : 'rounded',
+  return { boxes: ns.map(n => ({ id: n.id, label: n.name, sub: n.sqSub || '', info: info(n), color: n.color || 'slate', shape: kids.has(n.id) ? 'group' : SQS.includes(n.sqShape) ? n.sqShape : n.shape === 'pill' ? 'pill' : n.shape === 'ellipse' || n.shape === 'gear' ? 'circle' : n.shape === 'note' ? 'sticky' : 'rounded',
       x: Math.round(ox + (n.x - x0) * k), y: Math.round(oy + (n.y - y0) * k), w: Math.round(n.w * k), h: Math.round(n.h * k) })),
     links: (d.edges || []).flatMap(e => { const ends = [e.from, e.to, ...(e.taps || []).map(t => t.node)].filter(x => x && ids.has(x)), t = tags.get(e.tag);
       return ends.slice(1).map(to => ({ id: uid('l'), from: ends[0], to, label: t?.name || e.label || '', detail: (t?.signals || []).map(x => x.detail ? `${x.name} — ${x.detail}` : x.name).join('\n') || e.note || '', color: t?.color || 'slate', style: e.style === 'dashed' ? 'dashed' : '', arrow: e.arrow !== 'none' })); }) };
@@ -1839,19 +2346,74 @@ function importLinkboard(id) {
   const s = S(st.sel);
   mutate(() => {
     if (!['diagram', 'diagram-notes'].includes(s.template)) s.template = 'diagram';
-    s.c.diagram = lbToDiagram(d, s.template);
+    s.c.diagram = lbToDiagram(d, s.template); s.c.lb = id;
     if (!s.c.title) s.c.title = d.title;
   });
-  toast('Imported “' + d.title + '” from Linkboard');
+  toast('Using “' + d.title + '” from Linkboard: changes saved there appear on this slide');
 }
-async function previewInto(s) {
-  const p = sceneBefore(s); if (!p) { toast('Nothing comes before this scene'); return; }
-  const q = A.quest.get(s.id), how = q && q.step === 0 ? 'detour' : 'next', det = how === 'detour' ? q.detour : null;
-  const box = $('#edbox'), cur = makeSlide(p, { num: slideNum(p), at: p.id, present: true }), nxt = makeSlide(s, { num: slideNum(s), at: s.id, present: true });
+/* ---- editing a slide's drawing in Linkboard
+   The slide's diagram becomes a Linkboard drawing (same box ids, so morphs still work), saved in
+   this browser and opened in Linkboard. Every save there comes back to the slide through browser
+   storage. The slide stays linked until you unlink it. */
+function diagramToLb(s) {
+  const dg = s.c.diagram, groups = dg.boxes.filter(b => b.shape === 'group'), tags = new Map();
+  const inside = (b, g) => b !== g && b.x >= g.x && b.y >= g.y && b.x + b.w <= g.x + g.w && b.y + b.h <= g.y + g.h;
+  const nodes = dg.boxes.map(b => { const host = groups.filter(g => inside(b, g)).sort((p, q) => p.w * p.h - q.w * q.h)[0];
+    return { id: b.id, name: b.label || '', x: b.x, y: b.y, w: b.w, h: b.h, color: b.color || 'slate', shape: b.shape === 'pill' ? 'pill' : b.shape === 'circle' ? 'ellipse' : b.shape === 'sticky' ? 'note' : 'rounded', parent: host?.id || null, notes: b.info || '', props: [], ports: [], sqShape: b.shape || 'rounded', sqSub: b.sub || '' }; });
+  const edges = dg.links.map(l => {
+    let tag = null;
+    if (l.label) { const key = l.label + '|' + (l.color || 'slate'); tag = tags.get(key); if (!tag) { tag = { id: uid('t'), name: l.label, color: l.color || 'slate', style: 'solid', arrow: 'end', signals: lines(l.detail).map(x => { const m = x.match(/^(.+?)(?:\s+[—–-]\s+|:\s+)(.*)$/); return m ? { name: m[1], detail: m[2] } : { name: x }; }) }; tags.set(key, tag); } }
+    return { id: l.id, from: l.from, to: l.to, taps: [], tag: tag?.id || null, style: l.style === 'dashed' ? 'dashed' : 'solid', arrow: l.arrow === false ? 'none' : 'end', label: '', note: l.label ? '' : (l.detail || ''), waypoints: [] };
+  });
+  return { id: uid('d'), title: s.c.title || 'Slide drawing', desc: `Drawn for “${deck.title}”, slide ${slideNum(s)}`, nodes, edges, tags: [...tags.values()], fromSlide: true, updated: Date.now() };
+}
+function lbSave(d) {
+  ls.set('linkboard.doc.' + d.id, JSON.stringify(d));
+  let idx = []; try { idx = JSON.parse(ls.get('linkboard.index') || '[]'); } catch (_) {}
+  ls.set('linkboard.index', JSON.stringify([{ id: d.id, title: d.title, updated: d.updated }, ...idx.filter(x => x.id !== d.id)]));
+}
+const lbDoc = id => { try { return JSON.parse(ls.get('linkboard.doc.' + id) || 'null'); } catch (_) { return null; } };
+function editInLinkboard(s) {
+  if (!s) return;
+  let id = s.c.lb && lbDoc(s.c.lb) ? s.c.lb : null;
+  if (!id) { const d = diagramToLb(s); lbSave(d); id = d.id; mutate(() => { s.c.lb = id; if (!['diagram', 'diagram-notes'].includes(s.template)) s.template = 'diagram'; }); }
+  const url = `../index.html?doc=${encodeURIComponent(id)}&from=sidequest&scene=${encodeURIComponent(s.id)}&n=${encodeURIComponent(slideNum(s))}&deck=${encodeURIComponent(deck.title)}`;
+  const w = window.open(url, 'linkboard-' + id);
+  if (!w) location.href = url;
+  else toast('Drawing opened in Linkboard: save there and this slide updates');
+}
+function unlinkLinkboard(s) { mutate(() => { delete s.c.lb; }); toast('Unlinked: the slide keeps its copy of the drawing'); }
+/* A save in Linkboard (another tab) lands in browser storage: every slide using that drawing updates. */
+addEventListener('storage', e => {
+  if (VIEWER || AUDIENCE || !e.key?.startsWith('linkboard.doc.') || !e.newValue || !deck) return;
+  const id = e.key.slice(14), users = deck.scenes.filter(x => x.c.lb === id); if (!users.length) return;
+  let d; try { d = JSON.parse(e.newValue); } catch (_) { return; }
+  mutate(() => { for (const x of users) x.c.diagram = lbToDiagram(d, x.template); });
+  toast(users.length > 1 ? `${users.length} slides updated from Linkboard` : `Slide ${slideNum(users[0])} updated from Linkboard`);
+});
+/* Previews: the move into a scene (or out of it along a path) plays on the slide in the scene
+   editor, or in a small window over the map. */
+const TR_NAME = { morph: 'Morph', 'zoom-in': 'Zoom into the box', 'zoom-back': 'Zoom back out', rejoin: 'Rejoin', slide: 'Slide', fade: 'Fade', fly: 'Fly over the map', journey: 'Map step' };
+function moveInto(s) {
+  const p = sceneBefore(s); if (!p) return null;
+  const q = A.quest.get(s.id), how = q && q.step === 0 ? 'detour' : 'next';
+  return { from: p, how, det: how === 'detour' ? q.detour : null };
+}
+function previewInto(s) { const m = moveInto(s); if (!m) { toast('Nothing comes before this scene, so there is no transition into it'); return; } previewMove(m.from, s, m.how, m.det); }
+let pvRun = 0;
+async function previewMove(from, to, how, det) {
+  const run = ++pvRun, tr = pickTransition(from, to, how, det), panel = $('#tprev'); let box;
+  if (st.view === 'scene') { renderEditor(); box = $('#edbox'); panel.classList.remove('on'); }
+  else {
+    panel.innerHTML = `<div class="tpcap"><span>${esc(slideNum(from))} ${esc(sceneName(from))} → ${esc(slideNum(to))} ${esc(sceneName(to))}</span><span>${esc(TR_NAME[tr.kind] || tr.kind)}</span></div><div class="tphost"><div class="stagebox"></div></div>`;
+    panel.classList.add('on'); const host = panel.querySelector('.tphost'); box = host.firstChild; fitStage(host, box, 480, 270);
+  }
+  const cur = makeSlide(from, { num: slideNum(from), at: from.id, present: true }), nxt = makeSlide(to, { num: slideNum(to), at: to.id, present: true });
   box.innerHTML = ''; box.appendChild(cur);
-  await new Promise(r => setTimeout(r, 350));
-  await runTransition(box, cur, nxt, pickTransition(p, s, how, det), p, s);
-  setTimeout(renderEditor, 700);
+  await new Promise(r => setTimeout(r, 300)); if (run !== pvRun) return;
+  await runTransition(box, cur, nxt, tr, from, to);
+  await new Promise(r => setTimeout(r, 900)); if (run !== pvRun) return;
+  if (st.view === 'scene') renderEditor(); else panel.classList.remove('on');
 }
 
 /* ------------------------------------------------------------------ presenting */
@@ -1891,6 +2453,7 @@ async function go(toId, how, detour) {
   if (TV.on) closeTravel();
   PR.busy = true; closeOverlays(); PR.hl = PR.pin = null; applyHL();
   if (!AUDIENCE) bc?.postMessage({ t: 'go', to: toId, tr, from: from.id });
+  CV.delete(to.id);
   const cur = pbox.querySelector(':scope > .slide'), nxt = makeSlide(to, { num: slideNum(to), at: to.id, present: true });
   if (how === 'back') PR.hist.pop(); else PR.hist.push({ id: from.id, tr });
   PR.id = toId; hud();
@@ -1906,7 +2469,7 @@ function hud() {
   const ti = A.tIdx.has(s.id) ? A.tIdx.get(s.id) : q ? A.tIdx.get(q.from.id) + .5 : 0;
   const nq = s.detours.filter(d => S(d.to)).length;
   $('#phud').innerHTML = `<div class="hud prog"><i style="width:${(ti + 1) / T.length * 100}%"></i></div>
-    <div class="hud questbar${q ? ' on' : ''}" style="--qc:${q?.color || '#818cf8'}"><span class="qd"></span>${q ? `Side quest · ${esc(q.name)} <small>${q.step + 1}/${q.steps.length} · back to ${esc(sceneName(q.rejoin))}</small>` : ''}</div>
+    <div class="hud questbar${q ? ' on' : ''}" style="--qc:${q?.color || '#818cf8'}"><span class="qd"></span>${q ? `${kindName(q)} · ${esc(q.name)} <small>${q.step + 1}/${q.steps.length} · ${q.kind === 'alt' ? 'rejoins at' : 'back to'} ${esc(sceneName(q.rejoin))}</small>` : ''}</div>
     <div class="hud ibadge">Exploring the diagram · I to stop</div>
     <div class="hud phint">Space or click: continue${nq ? ` · right-click: side quest${nq > 1 ? 's (1–' + nq + ')' : ''}` : ''} · ← back${deck.interactive !== 'off' && ['diagram', 'diagram-notes'].includes(s.template) ? ' · I explore' : ''} · G or pinch: map · P presenter · Esc</div>`;
   if (PR.panel) renderPanel();
@@ -1917,7 +2480,7 @@ function renderPanel() {
   $('#ppanel').innerHTML = `<div class="ps"><h5>Elapsed <span>${slideNum(s)} · ${esc(sceneName(s))}</span></h5><div class="timer" id="ptimer">${mins}:${String(secs).padStart(2, '0')}</div></div>
     <div class="ps"><h5>Paths from here</h5>
       ${next ? `<button class="pgo" data-pgo="next" style="--qc:${A.quest.get(next.id)?.color || '#818cf8'}"><div class="pth">${thumb(next)}</div><div><span class="pk">→</span><b>${esc(sceneName(next))}</b><small>${q && A.tIdx.has(next.id) ? 'Rejoin the trunk' : 'Continue'}</small></div></button>` : '<p style="color:#8d96a7;margin:0">End of the talk.</p>'}
-      ${s.detours.map((d, i) => { const t = S(d.to), qi = A.quest.get(d.to); return t ? `<button class="pgo" data-pgo="${i}" style="--qc:${qi?.color || '#818cf8'}"><div class="pth">${thumb(t)}</div><div><span class="pk">${i + 1}</span><b>${esc(d.label || sceneName(t))}</b><small>${qi ? `${qi.steps.length} scene${qi.steps.length === 1 ? '' : 's'} · back at ${esc(sceneName(qi.rejoin))}` : 'Detour'}</small></div></button>` : ''; }).join('')}</div>
+      ${s.detours.map((d, i) => { const t = S(d.to), qi = A.quest.get(d.to); return t ? `<button class="pgo" data-pgo="${i}" style="--qc:${qi?.color || '#818cf8'}"><div class="pth">${thumb(t)}</div><div><span class="pk">${i + 1}</span><b>${esc(d.label || sceneName(t))}</b><small>${qi ? esc(kindName(qi) + ' · ' + questNote(qi)) : 'Detour'}</small></div></button>` : ''; }).join('')}</div>
     <div class="ps"><h5>Notes</h5><div class="notes">${esc(s.c.notes || '—')}</div></div>
     <div class="ps"><h5>Map <span>click to fly</span></h5><div class="minimap" id="minimap"></div></div>
     <div class="ps"><div class="pbtns"><button data-pcmd="map">Pull back to map (G)</button><button data-pcmd="search">Search (/)</button><button data-pcmd="black">Black (B)</button><button data-pcmd="audience">Audience window</button><button data-pcmd="exit">Exit (Esc)</button></div></div>`;
@@ -2094,8 +2657,8 @@ function sideOption() {
   if (!ds.length) { toast('No side quest from this scene'); return; }
   if (ds.length === 1) { goDetour(ds[0].i); return; }
   const o = $('#pchoose');
-  o.innerHTML = `<div class="choose"><h3>Take a side quest<small>Press its number or click it · Esc or right-click stays on the trunk</small></h3>${ds.map(x => { const qi = A.quest.get(x.d.to);
-    return `<button class="pgo" data-pchoice="${x.i}" style="--qc:${qi?.color || '#818cf8'}"><div class="pth">${thumb(x.t)}</div><div><span class="pk">${x.i + 1}</span><b>${esc(x.d.label || sceneName(x.t))}</b><small>${qi ? `${qi.steps.length} scene${qi.steps.length === 1 ? '' : 's'} · back at ${esc(sceneName(qi.rejoin))}` : 'Detour'}</small></div></button>`; }).join('')}</div>`;
+  o.innerHTML = `<div class="choose"><h3>Take a side quest or detail path<small>Press its number or click it · Esc or right-click stays on the trunk</small></h3>${ds.map(x => { const qi = A.quest.get(x.d.to);
+    return `<button class="pgo" data-pchoice="${x.i}" style="--qc:${qi?.color || '#818cf8'}"><div class="pth">${thumb(x.t)}</div><div><span class="pk">${x.i + 1}</span><b>${esc(x.d.label || sceneName(x.t))}</b><small>${qi ? esc(kindName(qi) + ' · ' + questNote(qi)) : 'Detour'}</small></div></button>`; }).join('')}</div>`;
   o.classList.add('on');
 }
 
@@ -2159,7 +2722,7 @@ pstage.addEventListener('pointerup', e => {
   const dx = e.clientX - d.x, dy = e.clientY - d.y;
   if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.4 && Date.now() - d.t < 700) { noClickUntil = Date.now() + 500; dx < 0 ? goNext() : goBack(); }
 });
-longPress(pstage, () => { if (AUDIENCE || TV.on) return; noClickUntil = Date.now() + 700; sw = null; sideOption(); });
+longPress(pstage, ev => { if (AUDIENCE || TV.on || ev.target?.closest?.('.chart')) return; noClickUntil = Date.now() + 700; sw = null; sideOption(); });
 presentEl.addEventListener('contextmenu', e => {
   e.preventDefault(); if (AUDIENCE || TV.on || Date.now() - lpAt < 900) return;
   if ($('#pchoose').classList.contains('on')) { closeOverlays(); return; }
@@ -2196,6 +2759,7 @@ presentEl.addEventListener('click', e => {
   const pcmd = e.target.closest('[data-pcmd]'); if (pcmd) { presenterCmd(pcmd.dataset.pcmd); return; }
   if (e.target.closest('.ovl')) { if (e.target.id === 'palette' || e.target.id === 'pchoose') closeOverlays(); return; }
   if (PR.inter && e.target.closest('#pbox')) { const k = hlKeyOf(e.target); if (k) { PR.pin = PR.pin && sameHL(PR.pin, k) ? null : k; setHL(PR.pin || k); return; } }
+  if (e.target.closest('.chart')) return;
   if (e.target.closest('#pstage') && !e.target.closest('.choice')) { if (PR.pin) { PR.pin = null; setHL(null); return; } goNext(); }
 });
 function presenterCmd(c) {
@@ -2255,6 +2819,7 @@ if (bc) bc.onmessage = ev => {
     if (m.t === 'go' && PR.on) { if (TV.on) closeTravel(); const from = S(m.from), to = S(m.to); PR.hl = null; applyHL(); const cur = pbox.querySelector(':scope > .slide'), nxt = makeSlide(to, { num: slideNum(to), at: to.id, present: true }); PR.id = m.to; hud(); runTransition(pbox, cur, nxt, m.tr, from, to); }
     if (m.t === 'hl' && PR.on) { PR.inter = !!m.inter; presentEl.classList.toggle('inter', PR.inter); PR.hl = m.hl; applyHL(); }
     if (m.t === 'black') presentEl.classList.toggle('black', m.on);
+    if (m.t === 'chart') { m.view ? CV.set(m.sid, m.view) : CV.delete(m.sid); const c = pbox?.querySelector(`.chart[data-sid="${m.sid}"]`); if (c) chartDraw(c, false); }
   } else if (m.t === 'hello' && PR.on) bc.postMessage({ t: 'state', id: PR.id, deck });
 };
 
@@ -2279,6 +2844,12 @@ function build(title, theme, list) {
   d.start = d.scenes[0].id;
   return d;
 }
+/* Bench data for the sample's chart: a report burst every 30 s on a 40 µA sleep floor. */
+function currentData() {
+  const rows = ['Time (s),Current (mA),Average (mA)']; let sum = 0;
+  for (let t = 0; t <= 90; t += 1) { const ph = t % 30, a = ph < 1 ? 42 : ph < 4 ? 118 + 9 * Math.sin(t * 2.1) : ph < 5 ? 31 : .04; sum += a; rows.push(`${t},${+a.toFixed(2)},${+(sum / (t + 1)).toFixed(1)}`); }
+  return rows.join('\n');
+}
 function sampleDeck() {
   const sys = { boxes: [B('batt', 'Battery', 'amber', 100, 420, 220), B('chg', 'Charger', 'red', 400, 420, 220), B('reg', '3V3 Regulator', 'orange', 700, 420, 240), B('mcu', 'ESP32-S3', 'blue', 1020, 380, 260, 190, { sub: 'Wi-Fi · BLE' }), B('can', 'CAN', 'violet', 1360, 420, 160), B('sens', 'Sensors', 'teal', 1020, 680, 260)],
     links: [L('batt', 'chg', 'Battery', 'amber'), L('chg', 'reg', 'System rail', 'orange'), L('reg', 'mcu', '3V3', 'orange'), L('mcu', 'can', 'CAN', 'violet'), L('mcu', 'sens', 'I2C', 'blue')] };
@@ -2294,7 +2865,7 @@ function sampleDeck() {
     { k: 'title', t: 'title', key: true, next: 'agenda', c: { kicker: 'Design review · Rev B', title: 'Sensor Node', sub: 'A small board that listens to a vehicle and reports home', notes: 'Welcome. Twenty minutes, then questions. Side quests are there if the room wants detail.' } },
     { k: 'agenda', t: 'agenda', next: 'sys', c: { kicker: 'Today', title: 'The route' } },
     { k: 'sys', t: 'diagram', key: true, next: 'power', det: [['q-bat', 'Battery & charging', 'batt']], c: { kicker: 'Overview', title: 'The system at a glance', diagram: sys, notes: 'Walk left to right: energy in, logic in the middle, the vehicle on the right.\nIf asked about the battery: press 1.' } },
-    { k: 'power', t: 'diagram-notes', next: 'veh', c: { kicker: 'Power', title: 'Power architecture', diagram: pwr, body: 'USB-C or the cell, never both stressed\nOne buck rail for everything logic\n18 mA average in the field', notes: 'Same boxes as before, rearranged: watch them move.' } },
+    { k: 'power', t: 'diagram-notes', next: 'veh', det: [['q-cur', 'Measured current draw']], c: { kicker: 'Power', title: 'Power architecture', diagram: pwr, body: 'USB-C or the cell, never both stressed\nOne buck rail for everything logic\n18 mA average in the field', notes: 'Same boxes as before, rearranged: watch them move.' } },
     { k: 'veh', t: 'diagram', key: true, next: 'sched', det: [['q-can', 'Bus termination & stubs', 'bus']], c: { kicker: 'Vehicle', title: 'Talking to the vehicle', diagram: veh, notes: 'The MCU morphs across from the power slide.\nPress 1 if anyone asks about termination.' } },
     { k: 'sched', t: 'stat', key: true, next: 'risks', c: { kicker: 'Schedule', title: 'To first prototype', stat: '12 wk', statLabel: 'from schematic to bench-tested board', sub: 'Critical path runs through PCB layout and the BOM: the MCU lead time is the risk.' } },
     { k: 'risks', t: 'bullets', next: 'qa', det: [['q-lora', 'Why not LoRa?']], show: true, c: { kicker: 'Risks', title: 'What could bite us', body: 'MCU lead time — 14 weeks quoted\nEMC with the buck regulator near the antenna\nCAN stub length in the target vehicle', notes: 'Chips at the bottom let the audience see the LoRa detour exists.' } },
@@ -2302,6 +2873,7 @@ function sampleDeck() {
     { k: 'end', t: 'section', key: true, c: { kicker: '✓', title: 'Thank you', sub: 'Slides, map and side quests in one file' } },
     { k: 'q-bat', t: 'diagram', next: 'q-run', c: { kicker: 'Side quest', title: 'Battery & charging', diagram: bat, notes: 'Zoomed in from the Battery box.' } },
     { k: 'q-run', t: 'stat', next: 'veh', c: { kicker: 'Side quest', title: 'Runtime on one charge', stat: '31 h', statLabel: 'at an 18 mA average draw', sub: 'Sleep current 40 µA, a report every 30 s. This rejoins at the vehicle slide: the power slide is covered.' } },
+    { k: 'q-cur', t: 'chart', next: 'veh', c: { kicker: 'Stub · the data', title: 'Measured current draw', chart: { type: 'area', data: currentData(), x: 'Time (s)', y: 'Current', unit: ' mA', zero: true }, notes: 'Bench capture, three report cycles. Drag across one burst to zoom in: the radio is on for about 4 s in every 30.' } },
     { k: 'q-can', t: 'diagram', next: 'sched', c: { kicker: 'Side quest', title: 'Termination & stubs', diagram: term, notes: '120 Ω at each physical end, never on a node in the middle.' } },
     { k: 'q-lora', t: 'compare', next: 'qa', c: { kicker: 'Side quest', title: 'Why not LoRa?', leftTitle: 'Wi-Fi + BLE (chosen)', left: 'Depot Wi-Fi already there\nPhone set-up over BLE\nFirmware updates in minutes', rightTitle: 'LoRa', right: 'Long range, tiny power\nNeeds gateways we do not own\nFirmware updates are painful' } },
     { k: 'q-life', t: 'bullets', next: 'end', c: { kicker: 'Side quest', title: 'Battery life maths', body: '2000 mAh × 0.8 usable = 1600 mAh\nAverage 18 mA awake, 40 µA asleep\n≈ 31 h continuous, weeks in duty-cycle mode' } },
@@ -2339,6 +2911,13 @@ function autoLayoutDeck(d) { const keep = deck; deck = d; A = null; autoLayout()
 function normalize(d) {
   d.scenes = (d.scenes || []).map(s => ({ ...blankScene(s.template), ...s, c: { ...blankScene().c, ...(s.c || {}), diagram: { boxes: [], links: [], ...(s.c?.diagram || {}) } }, detours: s.detours || [] }));
   if (!S2(d, d.start)) d.start = d.scenes[0]?.id;
+  { /* older decks: a side quest that comes back to the very next slide is a stub, one that comes back further on is a detail path */
+    const byId = new Map(d.scenes.map(x => [x.id, x])), T = [], seen = new Set(); let x = byId.get(d.start);
+    while (x && !seen.has(x.id)) { T.push(x); seen.add(x.id); x = byId.get(x.next); }
+    const ti = new Map(T.map((y, i) => [y.id, i]));
+    for (const b of T) for (const dt of b.detours) { if (dt.kind) continue; let y = byId.get(dt.to); const sn = new Set(); while (y && !ti.has(y.id) && !sn.has(y.id)) { sn.add(y.id); y = byId.get(y.next); } dt.kind = y && ti.has(y.id) && ti.get(y.id) > ti.get(b.id) + 1 ? 'alt' : 'stub'; }
+    for (const s2 of d.scenes) for (const dt of s2.detours) dt.kind = dt.kind || 'stub';
+  }
   d.theme = d.theme || 'midnight';
   d.signposts = d.signposts || 'badges';      // badges | subtle | off
   d.interactive = d.interactive || 'key';     // off | key (press I) | on
@@ -2358,6 +2937,7 @@ function boot() {
   deck = normalize(d || sampleDeck()); reA();
   if (AUDIENCE) { document.title = deck.title + ' · audience'; $('#app').style.display = 'none'; present(deck.start); bc?.postMessage({ t: 'hello' }); return; }
   if (VIEWER) $('#app').classList.add('viewer');
+  const want = QS.get('scene'); if (want && S(want)) { st.sel = want; st.view = 'scene'; }
   render(); requestAnimationFrame(fitMap);
 }
 window.SideQuest = { get deck() { return deck; }, present, go: id => jump(id) };

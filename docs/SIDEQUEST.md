@@ -11,7 +11,11 @@ Codename **Side quest**. These are presentations made of scenes on a map. There 
 - **Scenes.** A scene has a template, content, a position on the map, and a *key point* flag.
 - **Links.** Each scene has one **Continue** (`next`) and any number of **detours** (side quests). A detour has a label and can name an *anchor box* on the current slide.
 - **Trunk.** The chain from the start scene along Continue.
-- **Side quest.** A chain reached through a detour. Its last scene continues to a trunk scene.
+- **Side quest.** A chain reached through a detour. Its last scene continues to a trunk scene. There are two kinds:
+  - **Stub**: extra slides (graphs, data, the detail behind a point) that come back to the very next slide. If time is short you never take it and nobody misses it. Its last scene's Continue follows the main path by itself, so adding, moving or deleting scenes after the branch point keeps it attached. A stub off the last scene simply ends the talk.
+  - **Detail path**: the in-depth version of the next few slides. Taking it skips them and rejoins further on, so you pick the brief way or the detailed way, never both. You choose where it rejoins; the slides it replaces are listed ("instead of 4, 5").
+  - Either kind can start from **the whole slide** (a numbered tab at the edge) or from **one box** (that box glows and the transition zooms out of it).
+  - Older decks are sorted automatically: a side quest that came back to the next slide is a stub, one that came back further on is a detail path.
 - **Checks.** The map and inspector warn when a side quest:
   - never rejoins the trunk
   - rejoins *before* its branch point (backtracking)
@@ -19,13 +23,14 @@ Codename **Side quest**. These are presentations made of scenes on a map. There 
 
 ## Map view (authoring)
 
-- **Layout.** Scene cards are live thumbnails. The trunk is a solid line; each side quest is a coloured dashed lane labelled with its name, with "rejoins" markers.
-- **Building it.** Select a card, then **Scene after** (continues on the same path) or **Side quest** (branches off and rejoins at the next trunk scene). **Key point** adds the scene to the agenda, and **Tab** jumps between key points on the map while presenting. **Tidy map** lays the trunk out in a line and the quests in lanes.
+- **Layout.** Scene cards are live thumbnails. The trunk is a solid line. A stub is a coloured dashed lane starting under its branch point; a detail path is a solid coloured lane laid under the slides it replaces. Each region's label says which it is ("Stub · back at 5", "Detail path · instead of 4").
+- **Building it.** Select a card, then **Scene after** (continues on the same path) or **Side quest** (a stub that comes back to the next scene). The selected card also shows two **+** buttons: on its right a new scene after it, below it a stub. The inspector's **Paths from here** has **＋ Next scene on the main path** (or, inside a side quest, **＋ Next scene in this side quest** and **＋ Main-path scene after** its branch point), **＋ Stub**, **＋ Detail path** and **＋ Jump to a scene**. **Key point** adds the scene to the agenda, and **Tab** jumps between key points on the map while presenting. **Tidy map** lays the trunk out in a line and the quests in lanes.
 - **Outline.** The Journey panel lists the trunk in order, with each quest nested under the scene it leaves from and "↩ n" showing where it rejoins.
-- **Inspector.** It holds the template, the transition, Continue, and the detours (label, target, and the box to zoom from). With nothing selected it holds the deck settings: theme, signposts and interactive diagrams.
+- **Inspector.** It holds the template, the transition (with what Auto will play), Continue, and each side quest: name, target, kind (stub or detail path), where a detail path rejoins, whether it starts from the whole slide or a box, and **▶ Preview**. With nothing selected it holds the deck settings: theme, signposts, interactive diagrams, the map in transitions and the backdrop.
+- **Renaming.** Double-click a card's name on the map, a name in the Journey outline, or a side quest's label on the map, and type. Double-click anything else on a card to open the scene with that thing being edited (its title, a box, the points).
 - **Preview on hover.** Pointing at a card shows a large preview: the slide as presented, where it sits (trunk scene *n*, or side quest step and where it rejoins), where Continue and each side quest lead, and the first lines of the notes.
 - **Zoom.** Mouse wheel or Ctrl+scroll zooms at the pointer, a trackpad's two-finger scroll pans, and two fingers pinch and pan on a tablet. `+` `−` `0` and the **− 100% +** control in the top bar do the same; `0` (or clicking the percentage) fits.
-- **Right-click or long-press a card** for Present from here, Edit, Copy, Cut, Paste after, Duplicate, Scene after, Side quest from here, Key point and Delete.
+- **Right-click or long-press a card** for Present from here, Edit, Rename, Copy, Cut, Paste after, Duplicate, Scene after, Stub from here, Detail path from here, Key point and Delete.
 - **Backdrop.** One picture sits behind the whole map, here and when presenting, so the map reads as a single place. Choose it in the deck settings:
   - **Islands** (the default): the scenes stand on an island in a blue sea, with beaches, green hills and rocky peaks shaded by the light. The land rises under each scene and along each path, so the island's shape follows your talk.
   - **Old map**: the same island inked on stained parchment that darkens towards its edges, with ripple lines along the coast, little mountains and trees, and a compass rose in the most open corner.
@@ -41,18 +46,21 @@ Codename **Side quest**. These are presentations made of scenes on a map. There 
 
 ## Scene view (editing)
 
-- **Templates:** Title, Section, Points, Diagram, Diagram + points, Big number, Quote, Compare, Agenda (built from the key points), and Questions hub (the detours shown as choice cards).
+- **Templates:** Title, Section, Points, Diagram, Diagram + points, Big number, Quote, Compare, Agenda (built from the key points), Questions hub (the detours shown as choice cards) and Chart.
 - **Themes:** Midnight, Paper, Ocean, Ember and Mono.
-- **Editing in place.** Click any text on the slide to edit it.
+- **Editing in place.** Click any text on the slide to edit it: titles, kickers, subtitles, quotes, comparison headings, and lists of points (one line per point; Enter adds one, Esc or clicking away finishes). Right-click text for **Edit here** or **Edit in the side panel**, which scrolls to its field and lights it up. Clicking a side quest's badge, tab or choice card jumps to that side quest in the panel; double-click a connection's tag to rename it.
 - **Diagrams (a light Linkboard):**
   - boxes, group frames, bus lines with terminators, and tagged connections
   - drag to place a box; drag the dot on its edge to connect it
   - **Continue diagram** copies the previous scene's diagram, so the shared boxes morph between the two scenes
-  - **From Linkboard** imports a Linkboard diagram saved in the same browser: boxes keep their ids, containers become groups, tags become labelled connections
-  - **Side quest from this box** creates a quest that zooms into that box
-- **▶ Transition** plays the transition into the scene. **Present from here** starts the presentation on this scene.
+  - **Side quest from this box** creates a stub that zooms into that box
+- **Drawing in Linkboard.** **✎ Edit in Linkboard** (toolbar, inspector, or right-click the slide) turns the slide's diagram into a Linkboard drawing and opens it in Linkboard, the full drawing app: ports, signal tags, buses, routing and parts, with no slideshow around it. Boxes keep their ids, so morphs still work. Every save in Linkboard updates the slide (and any other slide using the same drawing); **✓ Done · back to slide** saves and returns. **Use a drawing…** links a drawing already saved in Linkboard; **Unlink** keeps the slide's copy and stops following. **Drawings** in the top bar opens Linkboard on its own. Positions are kept while the drawing still fits the slide; a drawing made from scratch in Linkboard is scaled to fit. Linkboard's own extras (ports, parts) show on the slide as detail for exploring, not as drawn ports.
+- **Pictures.** **Picture** in the toolbar, pasting an image, or dropping a file on the slide adds one; it is scaled to 1600 px and kept in the deck, so exported files carry it. Drag to move, drag the corner to resize (Shift stretches), Delete removes it. In the panel: **In front** or **Behind the text**, and **Colour**: *As it is*, *Theme text* or *Theme accent*, which paints the picture's shape in the theme's colour (for logos, icons and line drawings). The same picture in the next scene morphs there.
+- **Removing a background.** Double-click a picture (or **Remove the background…**). *From the edges* takes away the colour found most along the border and anything like it touching the border, so white inside a white-background logo stays. *That colour everywhere* takes it from holes too. Click the picture to choose the colour, or another spot that should go. **How close a colour counts** and **Soft edge** tune it; the old colour is taken out of the soft edge so there is no light fringe on a dark theme. Check the result against checks, dark, light or a colour; **Trim** crops the empty space. **Back to the original** undoes it at any time. This works on plain or near-plain backgrounds (logos, product shots, screenshots, scanned drawings); cutting a person out of a busy photo needs a proper segmentation model, which this mock-up does not have.
+- **Charts.** **Chart** turns a scene into an interactive chart. Paste the data from a spreadsheet: first column along the bottom (numbers, dates or names), one column per series, the first row names them. Kinds: line, area, bars, points. Labels for both axes, a unit after each value, and whether the side axis starts at zero. Presenting: point at it to read every series at that point (Points mode reads the nearest point), drag across to zoom in, drag a box to zoom both ways, scroll to zoom, double-click or **Reset zoom** to go back, click a name in the key to hide or show it. Clicks on the chart do not move the talk on. The audience window shows the same view and the same readout. Drawn in the app itself, so it works offline and in exported files.
+- **Previewing transitions.** Choosing a transition plays it at once: on the slide in the scene editor, or in a small window over the map. **▶ Preview** plays the move into the scene, **▶ Preview the next step** the move out along Continue, and each side quest's **▶ Preview** the move into it. Beside the setting, "plays as …" says what Auto will do. **Present from here** starts the presentation on this scene.
 - **Zoom** works as on the map; drag the grey around a zoomed slide to pan it.
-- **Right-click or long-press a box** for Copy, Cut, Paste, Duplicate, Rename, Side quest from this box and Delete. Double-tap a box to rename it (pens and fingers too).
+- **Right-click or long-press a box** for Copy, Cut, Paste, Duplicate, Rename, Side quest from this box and Delete. Double-tap a box to rename it (pens and fingers too). Right-click an empty part of the slide for Paste, Add a picture, New box, Edit the drawing in Linkboard, Stub about this slide, Detail path from here and Preview the transition.
 - **Detail for exploring.** A box has *More detail*; a connection has *Signals or detail* (one per line, e.g. `SCL — clock`). They are what the audience sees when the diagram is explored with I.
 
 ## Copy and paste
@@ -102,7 +110,7 @@ These are chosen automatically unless a scene sets one:
 **Signposts.** The audience can see that more detail is there:
 
 - the box a side quest explains glows in the quest's colour with its number on a badge;
-- side quests without a box are numbered tabs at the right edge of the slide, labelled "Side quest";
+- side quests without a box are numbered tabs at the right edge of the slide, labelled "Side quest" or "Detail path";
 - badges and tabs can be clicked or tapped.
 
 Deck settings: **Badges** (default), **Subtle** (numbers only, no glow) or **Off**.
@@ -135,8 +143,8 @@ Other ideas considered: a metro-line diagram, a radial menu of key points (still
 
 ## Not in the mock-up yet
 
-- A full Linkboard canvas inside scenes. The scene editor is a light subset; the plan is to embed Linkboard itself.
+- Showing Linkboard's full rendering (ports, bus routing) on the slide. Today a slide draws the Linkboard drawing with its own lighter renderer; editing happens in Linkboard.
 - Builds within a scene (step-by-step reveals). Today the progression is scene to scene, using morph.
-- Images, video, charts and speaker-timing targets per path.
+- Video, and speaker-timing targets per path (how long the brief way and each detail path take).
 - Several decks, sharing and storage on the platform (the Linkboard storage adapter would carry over).
 - Rehearsal mode: practising the different paths and timing each one.

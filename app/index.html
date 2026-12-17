@@ -47,6 +47,8 @@ button{cursor:pointer}
 .mode-edit .view-only{display:none!important}
 
 /* title + actions */
+#sqback{margin-left:8px;background:#f59e0b;color:#1b1300;font-weight:700;border-radius:9px;padding:0 12px;white-space:nowrap}
+#sqback:hover{filter:brightness(1.08)}
 #titlebar{top:12px;left:12px;height:48px;display:flex;align-items:center;gap:2px;padding:0 10px 0 6px;max-width:calc(50vw - 24px)}
 .logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#34d399,#059669);display:grid;place-items:center;flex:none;margin:0 6px 0 4px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
 .logo svg{width:17px;height:17px}
@@ -397,6 +399,7 @@ table.sum td.n,table.sum th.n{text-align:right}
     <b id="doc-title-ro" class="view-only"></b>
     <span class="view-badge view-only">View only</span>
     <span id="save-state" class="edit-only"></span>
+    <button id="sqback" class="tb edit-only" data-cmd="sq-back" title="Save and go back to the slide" hidden></button>
   </header>
 
   <div id="actions" class="float">
@@ -2861,8 +2864,16 @@ function pickTag(a, anchor) {
     if (!same) { toast(`New connections will use ${activeTagName()}`); hidePanelsSm(); }
   }
 }
+/* Opened from a Side quest slide: Done saves and goes back to it (the slide picks the change up
+   from browser storage the moment it is saved). */
+async function backToSlide() {
+  await saveNow();
+  try { if (window.opener && !window.opener.closed) { window.opener.focus(); window.close(); return; } } catch (_) {}
+  location.href = 'sidequest/?scene=' + encodeURIComponent(QS.get('scene') || '');
+}
 function command(cmd, el) {
   switch (cmd) {
+    case 'sq-back': backToSlide(); break;
     case 'undo': undo(); break;
     case 'redo': redo(); break;
     case 'delete': deleteSel(); break;
@@ -3880,10 +3891,15 @@ async function boot() {
       } else { loadDoc(EMBEDDED); scheduleSave(); }
     }
   } else {
-    const cur = ls.get('linkboard.current');
+    const want = QS.get('doc'), cur = want || ls.get('linkboard.current');
     const d = cur ? await store.load(cur).catch(() => null) : null;
+    if (want && !d) toast('That drawing was not found in this browser');
     loadDoc(d || examplePCB());
     if (!d && EDIT) scheduleSave();
+  }
+  if (QS.get('from') === 'sidequest' && EDIT) {
+    const b = $('#sqback'); b.hidden = false; b.textContent = `✓ Done · back to slide ${QS.get('n') || ''}`.trim();
+    toast(`Drawing for slide ${QS.get('n') || ''} of “${QS.get('deck') || 'your presentation'}”: every save updates the slide`);
   }
   window.addEventListener('resize', () => { if (innerWidth > 900) appEl.classList.remove('show-left', 'show-right'); });
 }
