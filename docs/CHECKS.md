@@ -69,7 +69,11 @@ Every other type is its own family. Project links (Then, Depends on…) are neve
 A part is a box saved for reuse: its name, shape, colour, size, properties, notes and ports.
 
 - **Built-in parts** (about 25) cover electronics, power, networks, mechanical and project templates.
-- **Your own parts**: choose **Save as new part** on any box, or **Update part from this box** for one you made.
+- **Your own parts**:
+  - **＋ New part** in the Parts tab makes one from scratch, right there in the left pane. Give it a name and category, pick a shape, colour and size, and add ports (name, type, direction, voltage or bus address, required) and properties (part number, rating…) and notes. A live preview shows the box with its ports. **Save to library**, or **Save and place** to drop it straight onto the canvas. Ctrl+Enter saves, Esc cancels.
+  - **✎** beside one of your parts edits it the same way. If boxes in the open drawing came from it, they can be updated too: ports keep their identities, so connections stay attached.
+  - **⧉** beside a built-in part starts a new part of your own from it; the built-in part is unchanged.
+  - Or choose **Save as new part** on any box on the canvas, or **Update part from this box** for one you made.
 - **Placing a part**: open the **Parts** tab in the left panel, click a part, then click the canvas. Bus-line ＋ also uses the selected part.
 - **Where it's stored**: in this browser (`linkboard.parts`). Use **Export library** and **Import…** to move it between machines. A placed box keeps its own copy of the ports, so a diagram stays self-contained.
 - **Later**: the library is meant to move to the platform's database, and could be shared with the design suite. See [INTEGRATION.md](INTEGRATION.md).

@@ -31,7 +31,7 @@ The whole app is one self-contained file: [`app/index.html`](app/index.html). It
   - Boxes carry hidden *ports* (type, direction, voltage, address, capacity).
   - Connections attach to ports and are checked: families, voltage, two supplies, nothing driving a line, address clashes, capacity and CAN termination. Problems are flagged with ! and listed under **Checks**.
   - Boxes that can take a connection light up green while you drag it.
-- **Parts library**: about 25 built-in parts with their ports already tagged, plus your own (**Save as new part**). Export and import the library as JSON.
+- **Parts library**: about 25 built-in parts with their ports already tagged, plus your own: **＋ New part** in the Parts tab makes one from scratch (shape, colour, size, ports, properties), ✎ edits it, ⧉ starts one from a built-in part, and **Save as new part** turns any box into one. Export and import the library as JSON.
 - **Alignment**:
   - Dragged boxes snap level with connected boxes (green guide) and to other boxes' edges and middles (blue guide). Dragged runs snap to take out a kink or to sit one lane from their neighbour. Hold Alt to drag freely.
   - Align, distribute, row and column for a selection.
