@@ -154,9 +154,17 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 .world{position:absolute;left:0;top:0;transform-origin:0 0}
 .mcard{position:absolute;width:240px;cursor:grab;user-select:none}
 .cadd{position:absolute;z-index:3;width:calc(26px * min(var(--mk,1),3));height:calc(26px * min(var(--mk,1),3));border-radius:50%;border:0;background:var(--accent);color:#fff;font:700 calc(17px * min(var(--mk,1),3))/1 var(--font);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);padding:0}
-.cadd.nx{left:100%;top:67px;transform:translate(calc(8px * min(var(--mk,1),3)),-50%)}
+.cadd.nx{left:100%;top:67px;transform:translate(calc(10px * min(var(--mk,1),3)),-50%)}
 .cadd.sq{left:50%;top:166px;transform:translateX(-50%);background:#f59e0b}
 .cadd:hover{filter:brightness(1.12)}
+.cadd{display:none}
+.mcard:hover>.cadd,.mcard.sel>.cadd{display:grid}
+.cadd::before{content:"";position:absolute;inset:calc(-14px * min(var(--mk,1),3))}
+.cadd::after{content:attr(data-tip);position:absolute;white-space:nowrap;font:700 calc(11.5px * min(var(--mk,1),3)) var(--font);color:var(--ink2);background:var(--panel);padding:.25em .6em;border-radius:99px;box-shadow:0 1px 4px rgba(0,0,0,.15);opacity:0;transition:opacity .12s;pointer-events:none}
+.cadd.nx::after{left:115%;top:50%;transform:translateY(-50%)}
+.cadd.sq::after{top:115%;left:50%;transform:translateX(-50%)}
+.cadd:hover::after{opacity:1}
+.ml .t.inl:empty::before{content:attr(data-ph);opacity:.45}
 .mcard .thumb{width:240px;height:135px;border-radius:12px;overflow:hidden;position:relative;box-shadow:0 1px 2px rgba(15,23,42,.1),0 8px 20px -8px rgba(15,23,42,.35);outline:2px solid transparent;outline-offset:3px;transition:outline-color .12s}
 .mcard.quest .thumb{outline:2px solid var(--qc);outline-offset:0}
 .mcard.sel .thumb{outline:3px solid var(--accent);outline-offset:3px}
@@ -1009,7 +1017,7 @@ function cardHTML(s, opt = {}) {
   const a = A || reA(), q = a.quest.get(s.id), inT = a.tIdx.has(s.id);
   const cls = ['mcard', inT ? 'trunk' : 'quest', st.sel === s.id && !opt.fly && !opt.present ? 'sel' : '', opt.walked?.has(s.id) ? 'walked' : '', opt.here === s.id ? 'here' : ''].join(' ');
   const mini = makeSlide(s, { num: opt.fly ? slideNum(s) : '', at: opt.at }); mini.style.transform = `scale(${CW / W})`;
-  const adds = st.sel === s.id && !opt.fly && !opt.present && !VIEWER ? `<button class="cadd nx" data-cadd="next" title="New scene after this one${q ? ' (in this side quest)' : ''}">+</button><button class="cadd sq" data-cadd="quest" title="Stub: extra slides from here">+</button>` : '';
+  const adds = !opt.fly && !opt.present && !VIEWER ? `<button class="cadd nx" data-cadd="next" data-tip="${inT ? 'Next scene' : 'Next in this side quest'}" title="${inT ? 'Add the next scene on the main path' : 'Add the next scene in this side quest'}">+</button>${inT ? '<button class="cadd sq" data-cadd="quest" data-tip="Side quest" title="Add a side quest from this scene (right-click for a detail path)">+</button>' : ''}` : '';
   return `<div class="${cls}" data-card="${s.id}" style="left:${s.x}px;top:${s.y}px;${q ? `--qc:${q.color}` : ''}">${adds}${s.key ? '<div class="star">★</div>' : ''}${q && q.step === 0 && !opt.fly ? `<div class="qtag">${esc(q.name)}</div>` : ''}<div class="thumb">${mini.outerHTML}</div>${opt.fly ? '' : `<div class="ml"><span class="num">${slideNum(s)}</span><span class="t">${esc(sceneName(s))}</span>${(a.issues.get(s.id) || []).length ? '<span title="Needs attention" style="color:#f59e0b">⚠</span>' : ''}</div>`}</div>`;
 }
 function curve(a, b) {
@@ -1524,7 +1532,7 @@ const tplMini = t => `<div class="mini">${(TEMPLATES.find(x => x[0] === t)?.[2] 
 function sceneSettings(s) {
   const q = A.quest.get(s.id), issues = A.issues.get(s.id) || [], others = deck.scenes.filter(x => x.id !== s.id);
   const anchors = s.c.diagram.boxes.filter(b => !['bar', 'term'].includes(b.shape));
-  return `<div class="sec"><h4>${A.tIdx.has(s.id) ? `Trunk scene ${A.tIdx.get(s.id) + 1}` : q ? `<span><span class="sw" style="background:${q.color}"></span> Side quest · ${esc(q.name)}</span>` : 'Unreachable scene'}<small>${slideNum(s)}</small></h4>
+  return `<div class="sec"><h4>${A.tIdx.has(s.id) ? `Trunk scene ${A.tIdx.get(s.id) + 1}` : q ? `<span><span class="sw" style="background:${q.color}"></span> ${kindName(q)} · ${esc(q.name)}</span>` : 'Unreachable scene'}<small>${slideNum(s)}</small></h4>
     ${q ? `<div class="${q.rejoin || q.kind === 'stub' && !q.from.next ? 'ok' : 'warn'}">${q.rejoin ? `${q.kind === 'alt' ? 'Detail path' : 'Stub'} from <b>${esc(sceneName(q.from))}</b>, step ${q.step + 1} of ${q.steps.length}. ${q.kind === 'alt' ? `It replaces <b>${q.skipped.map(x => esc(slideNum(x) + ' ' + sceneName(x))).join(', ')}</b> and rejoins` : 'It comes back'} at <b>${A.tIdx.get(q.rejoin.id) + 1} · ${esc(sceneName(q.rejoin))}</b>.` : q.kind === 'stub' && !q.from.next ? `Stub from <b>${esc(sceneName(q.from))}</b>, step ${q.step + 1} of ${q.steps.length}: extra slides after the last scene, so the talk ends after it.` : 'This side quest does not come back to the trunk yet: set the last scene’s Continue to a trunk scene.'}</div>` : ''}
     ${issues.map(m => `<div class="warn">⚠ ${esc(m)}</div>`).join('')}
     <label class="fld"><span>Title</span><input data-f="title" value="${esc(s.c.title)}"></label>
@@ -1565,7 +1573,7 @@ function renderInspector() {
       <div class="btns"><button class="btn sm${deck.mapbg === 'image' ? ' primary' : ''}" data-act="mapimg">${deck.mapimg ? 'Change image…' : 'Use your own image…'}</button>${deck.mapimg ? `${deck.mapbg !== 'image' ? '<button class="btn sm" data-act="mapbg" data-v="image">Show image</button>' : ''}<button class="btn sm danger" data-act="mapimg-del">Remove image</button>` : ''}</div>
       <p class="hint">One picture behind the whole map, here and when presenting, drawn from your scenes and paths. Side quests get a named region. The map fades out at its edges and panning stops there. Presenting, <kbd>G</kbd> pulls back to it.</p></div>
       <div class="sec"><h4>How it works</h4><ul class="hint" style="padding-left:18px;margin:0">
-      <li>Select a card, then <b>Scene after</b> or <b>Side quest</b>, or its <b>+</b> buttons. Double-click a card to edit what you clicked; double-click its name to rename it.</li>
+      <li>Sketch the talk on the map: point at a card and click its blue <b>+</b> for the next scene, or its amber <b>+</b> for a side quest (right-click it for a detail path). Name the new card and press <b>Tab</b> to add another, <b>Shift+Tab</b> for a side quest from it, <b>Esc</b> to take it back. Double-click a card to edit what you clicked; double-click its name to rename it.</li>
       <li>A <b>stub</b> is extra slides that come back to the next slide. A <b>detail path</b> is the in-depth version of the next slides, taken instead of them.</li>
       <li>Slides can hold pictures (double-click one to remove its background), interactive charts, and diagrams drawn in Linkboard (<b>✎ Edit in Linkboard</b>).</li>
       <li>In the scene editor, select a box and choose <b>Side quest from this box</b>: taking it zooms into that box.</li>
@@ -1742,12 +1750,19 @@ function startListEdit(el) {
   el.addEventListener('keydown', ev => { if (ev.key === 'Escape' || (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey))) { ev.preventDefault(); el.blur(); } ev.stopPropagation(); });
 }
 /* Plain text edited where it sits (a card's title on the map, a name in the outline). */
-function inlineEdit(el, text, commit) {
-  if (!el) return; el.textContent = text; el.contentEditable = 'true'; el.classList.add('inl'); el.focus();
+function inlineEdit(el, text, commit, o = {}) {
+  if (!el) return; el.textContent = text; el.contentEditable = 'true'; el.classList.add('inl'); if (o.ph) el.dataset.ph = o.ph; el.focus();
   const r = document.createRange(); r.selectNodeContents(el); const g = getSelection(); g.removeAllRanges(); g.addRange(r);
-  let cancel = false;
-  el.addEventListener('blur', () => { el.contentEditable = 'false'; el.classList.remove('inl'); const v = el.textContent.trim(); if (!cancel && v !== text) commit(v); else render(); }, { once: true });
-  el.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); el.blur(); } if (ev.key === 'Escape') { cancel = true; el.blur(); } ev.stopPropagation(); });
+  let cancel = false, then = null;
+  el.addEventListener('blur', () => { el.contentEditable = 'false'; el.classList.remove('inl'); const v = el.textContent.trim();
+    if (cancel) { o.cancel ? o.cancel() : render(); return; }
+    if (v !== text) commit(v); else render();
+    then?.(); }, { once: true });
+  el.addEventListener('keydown', ev => {
+    if (ev.key === 'Enter') { ev.preventDefault(); el.blur(); }
+    else if (ev.key === 'Tab' && o.tab) { ev.preventDefault(); then = () => o.tab(ev.shiftKey); el.blur(); }
+    else if (ev.key === 'Escape') { cancel = true; el.blur(); }
+    ev.stopPropagation(); });
   el.addEventListener('pointerdown', ev => ev.stopPropagation());
 }
 /* Jump to the place in the side panel where something is edited, and light it up. */
@@ -1768,6 +1783,36 @@ function openEditorAt(s, t) {
   else if (bid) { const lab = $(`#edbox [data-bid="${bid}"] .dl1`); if (lab) startTextEdit(lab, bid); }
 }
 const renameScene = s => inlineEdit($(`#mcontent [data-card="${s.id}"] .ml .t`), s.c.title || '', v => mutate(() => { s.c.title = v; }));
+/* ---- sketching the talk on the map
+   Each card's blue + adds the next scene on its path (the main path, or inside a side quest); a
+   main-path card's amber + adds a side quest from it, starting from the whole slide (link it to a
+   box later in the inspector). The new card is named straight away: type, then Enter to finish,
+   Tab to add the next one after it (Shift+Tab: a side quest from it), Esc to take it back. */
+function sketchAdd(id, what, kind = 'stub') {
+  const s = S(id); if (!s) return;
+  let n;
+  if (what === 'next') { mutate(() => { n = blankScene('bullets', { title: '' }); insertAfter(s, n); }); }
+  else n = addQuest(id, null, kind, { sketch: true });
+  if (!n) return;
+  const isQuest = what !== 'next';
+  requestAnimationFrame(() => {
+    showCard(n);
+    inlineEdit($(`#mcontent [data-card="${n.id}"] .ml .t`), '', v => mutate(() => {
+      n.c.title = v;
+      for (const x of deck.scenes) for (const d of x.detours) if (d.to === n.id && !d.label) d.label = v;
+    }), { ph: isQuest ? 'Name the side quest' : 'Name this scene', cancel: () => { if (!n.c.title) { undo(); toast('Taken back'); } else render(); },
+      tab: back => { const x = S(n.id); if (!x) return; if (back && A.tIdx.has(x.id)) sketchAdd(x.id, 'quest'); else sketchAdd(x.id, 'next'); } });
+  });
+}
+/* Pan the map just enough to bring a card into view between the panels. */
+function showCard(n) {
+  const r = mapEl.getBoundingClientRect(), k = st.mt.k, l = innerWidth > 1100 ? 300 : 20, rr = innerWidth > 820 ? 360 : 20;
+  const x0 = r.left + st.mt.x + (n.x - 40) * k, x1 = r.left + st.mt.x + (n.x + CW + 70) * k, y0 = r.top + st.mt.y + (n.y - 40) * k, y1 = r.top + st.mt.y + (n.y + CH + 90) * k;
+  let dx = 0, dy = 0;
+  if (x1 > innerWidth - rr) dx = innerWidth - rr - x1; if (x0 + dx < l) dx = l - x0;
+  if (y1 > innerHeight - 90) dy = innerHeight - 90 - y1; if (y0 + dy < 70) dy = 70 - y0;
+  if (dx || dy) { st.mt.x += dx; st.mt.y += dy; applyMapT(); }
+}
 function addBox(shape = 'rounded') {
   const s = S(st.sel); if (!['diagram', 'diagram-notes'].includes(s.template)) mutate(() => { s.template = 'diagram'; });
   const n = s.c.diagram.boxes.length;
@@ -1909,9 +1954,13 @@ $('#imgtool').addEventListener('click', e => {
 /* ------------------------------------------------------------------ structure edits */
 /* Put scene n straight after s on s's path, making room on the map. */
 function insertAfter(s, n) {
+  const a = reA(), si = a.tIdx.get(s.id);
+  /* which main-path scene each card hangs off: itself, the scene a stub leaves from, or the first scene a detail path replaces */
+  const owner = x => a.tIdx.has(x.id) ? a.tIdx.get(x.id) : a.quest.has(x.id) ? a.tIdx.get(a.quest.get(x.id).from.id) + (a.quest.get(x.id).kind === 'alt' ? 1 : 0) : null;
+  const shift = si !== undefined ? deck.scenes.filter(x => { const o = owner(x); return o !== null && o > si; }) : deck.scenes.filter(x => x.x >= s.x + 329 && Math.abs(x.y - s.y) < 60);
   n.next = s.next; s.next = n.id; n.x = s.x + 330; n.y = s.y;
+  for (const x of shift) x.x += 330;
   deck.scenes.push(n); st.sel = n.id;
-  for (const x of deck.scenes) if (x !== n && x.x >= n.x - 1 && Math.abs(x.y - n.y) < 60) x.x += 330;
 }
 function addAfter(id) {
   const s = S(id); if (!s) return;
@@ -1921,21 +1970,27 @@ function addAfter(id) {
   });
 }
 function dupScene(s) { mutate(() => { const n = JSON.parse(JSON.stringify(s)); n.id = uid('s'); n.detours = []; n.key = false; insertAfter(s, n); }); }
-function addQuest(fromId, anchorBox, kind = 'stub') {
+function questSpot(s, x, w = CW) {
+  const free = y => !deck.scenes.some(o => o.x < x + w + 30 && o.x + CW > x - 30 && o.y < y + CH + 70 && o.y + CH > y - 50);
+  for (const dy of [250, -250, 500, -500, 750, -750, 1000]) if (free(s.y + dy)) return s.y + dy;
+  return s.y + 1250;
+}
+function addQuest(fromId, anchorBox, kind = 'stub', o = {}) {
   const s = S(fromId); reA();
   const q = A.quest.get(s.id), inT = A.tIdx.has(s.id), bi = A.tIdx.get(s.id);
   if (kind === 'alt' && (!inT || !A.T[bi + 2])) { toast(inT ? 'A detail path replaces slides on the main path: it needs at least two scenes after this one' : 'Detail paths start from the main path'); kind = 'stub'; }
   let rejoin = kind === 'alt' ? A.T[bi + 2].id : inT ? s.next : q?.rejoin?.id || null;
+  let n;
   mutate(() => {
-    const title = anchorBox ? anchorBox.label : kind === 'alt' ? 'In depth' : 'Going deeper';
-    const n = blankScene(anchorBox ? 'diagram' : 'bullets', { kicker: kind === 'alt' ? 'In depth' : 'Side quest', title, body: kind === 'alt' ? 'The full story, step by step\nThe numbers behind it\nWhat we decided and why' : 'The detail behind the headline\nWhat we measured\nWhat it means', notes: kind === 'alt' ? 'Take this path when there is time for the detail; it covers what the next slides say briefly.' : 'Take this if someone asks for the detail.' });
+    const title = o.sketch ? '' : anchorBox ? anchorBox.label : kind === 'alt' ? 'In depth' : 'Going deeper';
+    n = blankScene(anchorBox ? 'diagram' : 'bullets', { kicker: kind === 'alt' ? 'In depth' : 'Side quest', title, body: o.sketch ? '' : kind === 'alt' ? 'The full story, step by step\nThe numbers behind it\nWhat we decided and why' : 'The detail behind the headline\nWhat we measured\nWhat it means', notes: kind === 'alt' ? 'Take this path when there is time for the detail; it covers what the next slides say briefly.' : 'Take this if someone asks for the detail.' });
     if (anchorBox) n.c.diagram = { boxes: [{ ...anchorBox, id: anchorBox.id, x: 560, y: 300, w: 480, h: 220, sub: anchorBox.sub || '' }], links: [] };
-    n.next = rejoin; n.x = s.x + 40; n.y = s.y + 250;
+    n.next = rejoin; n.x = kind === 'alt' && S(s.next) ? S(s.next).x + 20 : s.x + 40; n.y = questSpot(s, n.x);
     s.detours.push({ id: uid('d'), to: n.id, label: title, anchor: anchorBox?.id || null, kind: inT ? kind : 'stub' });
     deck.scenes.push(n); st.sel = n.id;
   });
-  autoLayout(); changed();
-  toast(kind === 'alt' ? `Detail path added: instead of ${sceneName(S(s.next))}, it rejoins at ${sceneName(S(rejoin))}` : 'Stub added: it comes back to ' + (rejoin ? sceneName(S(rejoin)) : 'the end'));
+  toast(kind === 'alt' ? `Detail path added: instead of ${sceneName(S(s.next))}, it rejoins at ${sceneName(S(rejoin))}` : `Side quest added: it comes back to ${rejoin ? sceneName(S(rejoin)) : 'the end'}${o.sketch ? '. Link it to a box later in the inspector' : ''}`);
+  return n;
 }
 function deleteScene(id) {
   const s = S(id); if (!s) return;
@@ -2037,7 +2092,7 @@ mapEl.addEventListener('pointerdown', e => {
   hidePeek();
   if (e.button !== 0) return;
   const add = e.target.closest('[data-cadd]');
-  if (add) { const id = add.closest('[data-card]').dataset.card; e.stopPropagation(); add.dataset.cadd === 'next' ? addAfter(id) : addQuest(id); return; }
+  if (add) { const id = add.closest('[data-card]').dataset.card; e.stopPropagation(); e.preventDefault(); sketchAdd(id, add.dataset.cadd); return; }
   const card = e.target.closest('[data-card]');
   const dl = e.target.closest('[data-dl]');
   if (dl) { const now = Date.now(), [sid, i] = dl.dataset.dl.split('|'), sc = S(sid); if (lastDl && lastDl.k === dl.dataset.dl && now - lastDl.t < 420) { lastDl = null; inlineEdit(dl, sc.detours[+i].label || '', v => mutate(() => { sc.detours[+i].label = v; })); } else { lastDl = { k: dl.dataset.dl, t: now }; st.sel = sid; renderInspector(); renderOutline(); } e.preventDefault(); return; }
@@ -2171,6 +2226,8 @@ const rightClick = (el, fire) => { el.addEventListener('contextmenu', e => { e.p
 const pt = e => ({ x: e.clientX, y: e.clientY });
 rightClick(mapEl, e => {
   if (VIEWER) return;
+  const qa = e.target.closest?.('[data-cadd="quest"]');
+  if (qa) { const id = qa.closest('[data-card]').dataset.card; openMenu(pt(e), [{ h: 'Add from here' }, { label: 'Side quest (stub)', d: 'extra slides, back to the next one', fn: () => sketchAdd(id, 'quest') }, { label: 'Detail path', d: 'instead of the next slides', fn: () => sketchAdd(id, 'quest', 'alt') }]); return; }
   if (mDrag?.type === 'card' && mDrag.moved) changed(true); mDrag = null; hidePeek();
   const c = e.target.closest?.('[data-card]'), s = c && S(c.dataset.card);
   if (s) { st.sel = s.id; render(); }
