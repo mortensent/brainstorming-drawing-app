@@ -815,6 +815,67 @@ async function main() {
       await sq.close();
       console.log('PASS revision time machine, analogue synthesis and mixed-signal CSV waveforms');
     }
+    {
+      // Interface definitions, Alternative designs (variants), Review annotations -> Side quest, and Side quest review templates.
+      const p = await ctx.newPage();
+      await p.goto(origin + '/?example=events');
+      await p.waitForSelector('#event-bar:not([hidden])');
+      await p.keyboard.press('Escape');
+
+      // 1. Interface definitions on a box and a connection
+      const ids = await p.evaluate(() => {
+        const d = Linkboard.doc;
+        return {
+          drv: d.nodes.find(n => n.name === 'Drive Module').id,
+          mcu: d.nodes.find(n => n.name === 'STM32 MCU').id,
+          edge: d.edges[0].id,
+        };
+      });
+      await p.click(`[data-node="${ids.mcu}"]`);
+      await p.selectOption('[data-iface-pick="node"]', 'if-jstgh-i2c');
+      assert.ok(await p.evaluate(id => Linkboard.doc.nodes.find(n => n.id === id).ports.some(pt => pt.ifaceId === 'if-jstgh-i2c'), ids.mcu));
+      await p.evaluate(eid => { testHooks.view.sel = new Set([eid]); testHooks.render(); }, ids.edge);
+      await p.selectOption('[data-iface-pick="edge"]', 'if-jstgh-i2c');
+      assert.equal(await p.evaluate(eid => Linkboard.doc.edges.find(e => e.id === eid).pinMap.length, ids.edge), 8);
+
+      // 2. Alternative designs (variants) on Drive Module
+      await p.click(`[data-node="${ids.drv}"] .tab`);
+      p.once('dialog', d => d.accept('Low-cost GaN'));
+      await p.click('[data-act="var-new"]');
+      await p.evaluate(id => {
+        const motor = Linkboard.doc.nodes.find(n => n.parent === id && n.name === 'BLDC Motor');
+        motor.name = 'PMSM Motor';
+        testHooks.render();
+      }, ids.drv);
+      const baseVarId = await p.evaluate(id => Linkboard.doc.nodes.find(n => n.id === id).variants[0].id, ids.drv);
+      await p.selectOption(`[data-var-pick="${ids.drv}"]`, baseVarId);
+      assert.ok(await p.evaluate(id => Linkboard.doc.nodes.some(n => n.parent === id && n.name === 'BLDC Motor'), ids.drv));
+      const altVarId = await p.evaluate(id => Linkboard.doc.nodes.find(n => n.id === id).variants[1].id, ids.drv);
+      await p.selectOption(`[data-var-pick="${ids.drv}"]`, altVarId);
+      assert.ok(await p.evaluate(id => Linkboard.doc.nodes.some(n => n.parent === id && n.name === 'PMSM Motor'), ids.drv));
+
+      // 3. Design review annotations + export open questions to Side quest
+      await p.fill('#ann-text', 'Confirm 48V isolation clearance on Drive Module');
+      await p.click('[data-act="ann-add"]');
+      assert.equal(await p.locator('.ann-pin').count(), 1);
+      await p.click('[data-cmd="annotations"]');
+      const [qsq] = await Promise.all([p.waitForEvent('popup'), p.click('[data-annd="slides"]')]);
+      await qsq.waitForFunction(() => window.SideQuest?.deck?.title.includes('Open Questions'));
+      assert.ok(await qsq.evaluate(() => SideQuest.deck.scenes.some(s => s.template === 'questions' && s.detours.length === 1)));
+
+      // 4. Side quest reusable review templates (PDR + Save current as template)
+      await qsq.click('[data-cmd="library"]');
+      await qsq.click('[data-ltpl="tpl-pdr"]');
+      await qsq.waitForFunction(() => window.SideQuest?.deck?.title === 'Preliminary Design Review');
+      assert.equal(await qsq.evaluate(() => SideQuest.deck.scenes.length), 8);
+      await qsq.click('[data-cmd="library"]');
+      qsq.once('dialog', d => d.accept('My Team PDR'));
+      await qsq.click('[data-lsavetpl]');
+      assert.ok((await qsq.textContent('#library')).includes('My Team PDR'));
+      await qsq.close();
+      await p.close();
+      console.log('PASS interface definitions, subsystem variants, review annotations and Side quest templates');
+    }
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 }

@@ -221,3 +221,12 @@ Open **New → Follow the event** or `?example=events` for a motor-control syste
 - **Revision time machine:** Open **Revisions** in Linkboard (`/?example=revisions`) and click **Time machine** to scrub or animate chronologically across all saved snapshots and the working draft, with release markers, live engineering change deltas per step, and one-click jump to side-by-side comparison.
 - **STEP exploded assemblies & 3D comparisons:** In Side quest, a STEP document slide now includes an **Explode** slider in the 3D toolbar (grouping multi-body components by assembly node and saving the explode state inside saved views) and **Compare with earlier STEP…** in the side panel for side-by-side, taken-away (red ghost), added (green ghost), and body-by-body diff inspection.
 - **Analogue & mixed-signal waveforms:** In Side quest **Signals** slides, choose **Analogue** to synthesise continuous traces (`ramp`, `pulse`, `damped`, `sine`, `ripple`, or raw numeric samples), or import a CSV capture with float columns—digital `0/1` and analogue channels render together on a shared timebase with auto-scaled Y axes and hover readouts.
+
+
+### Interface definitions, Alternative designs, Review annotations, Templates & Shared storage
+
+- **Interface definitions:** Manage reusable connector pinouts (built-in JST-GH I²C, DB9 CAN, SWD 10-pin, M12 Power+CAN, plus custom interfaces) under **Parts → Interfaces** and apply them directly to any box or connection in the inspector to populate ports, signal bundles, and pin mappings.
+- **Alternative designs:** Select any container box to create and switch between named internal **Variants** in the inspector without duplicating the drawing; external connections stay attached and automatically remap.
+- **Design review annotations:** Attach Questions, Decisions, and Risks to any box or connection in the inspector. Unresolved items show as clickable pins on the canvas, and **Review → Turn open items into Side quest slides** generates an interactive Questions Hub deck.
+- **Side quest review templates:** Open **Presentations** in Side quest to bootstrap a **PDR**, **CDR**, **TRR**, or **ECO** review deck, or save any open presentation as a reusable custom template.
+- **Shared REST / Postgres storage server:** Run `python3 server/storage_server.py --port 4210` for a shared REST backend (`/api/drafts`, `/api/parts`, `/api/interfaces`, `/api/revisions`, `/api/assets`) with PostgreSQL schema in [server/schema.sql](server/schema.sql) and zero-dependency SQLite fallback.

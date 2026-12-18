@@ -212,11 +212,33 @@ function walkthroughDeck(job) {
   autoLayoutDeck(deck);
   return deck;
 }
+function questionsReviewDeck(job) {
+  const trim = (v, n = 72) => { const s = String(v || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+  const d = job.doc, items = job.items || [];
+  const main = [
+    { k: 'intro', t: 'title', key: true, next: 'hub', c: { kicker: 'Design review', title: trim(job.title || d.title, 55), sub: `${items.length} open item${items.length === 1 ? '' : 's'} for discussion` } },
+    { k: 'hub', t: 'questions', key: true, det: [], c: { kicker: 'Open items', title: 'Questions & decisions to resolve', notes: 'Select any item to inspect the relevant part of the diagram. Advance to return here.' } },
+  ];
+  const branches = [];
+  items.forEach((it, i) => {
+    const key = 'q' + (i + 1);
+    main[1].det.push([key, trim(`${it.targetName}: ${it.text}`, 58)]);
+    const focusNodes = it.targetType === 'node' ? [it.targetId] : (() => { const e = (d.edges || []).find(x => x.id === it.targetId); return e ? [e.from, e.to, ...(e.taps || []).map(t => t.node)].filter(Boolean) : []; })();
+    const lv = focusNodes.length ? { mode: 'part', groups: [], tags: [], nodes: focusNodes, rest: 'fade', frame: 'all' } : { mode: 'all' };
+    branches.push({ k: key, t: 'diagram', c: { kicker: `${it.kind.toUpperCase()} · ${it.targetName}`, title: trim(it.text, 64), lb: d.id, lbView: lv, diagram: lbToDiagram(d, 'diagram', null, lv), notes: `Raised by ${it.author || 'Reviewer'}\n${it.text}` } });
+  });
+  const deck = build(trim(job.title || d.title, 55) + ' · Open Questions', 'midnight', [...main, ...branches]);
+  autoLayoutDeck(deck);
+  return deck;
+}
 async function receiveReview(id) {
   const job = await revisionOp('reviews','get',id);
   if (!job) throw Error('This review has already been imported or is unavailable in this browser.');
   if (job.type==='walkthrough') {
     const deck = walkthroughDeck(job);
+    if (!loadDeck(deck)) return;
+  } else if (job.type==='questions') {
+    const deck = questionsReviewDeck(job);
     if (!loadDeck(deck)) return;
   } else if (job.type==='budget') {
     const slides=[{k:'start',t:'title',key:true,c:{title:job.title,kicker:job.metric,sub:job.total}}];

@@ -80,6 +80,9 @@ function inspNode(n) {
     ${(n.props || []).map((p, i) => `<div class="sigrow"><input data-f="n.prop" data-i="${i}" data-part="0" value="${esc(p[0])}" placeholder="Key"><input data-f="n.prop" data-i="${i}" data-part="1" value="${esc(p[1])}" placeholder="Value"><button class="x" data-act="prop-del" data-i="${i}" title="Remove">✕</button></div>`).join('')}
     <div class="btns" style="margin-top:6px"><button class="btn sm" data-act="prop-add">+ Property</button></div>
     ${portsSection(n)}
+    ${interfaceInspectorHTML('node', n)}
+    ${variantInspectorHTML(n)}
+    ${annotationInspectorHTML('node', n.id)}
     <div class="sub-h">Project</div>
     <div class="row" style="margin-top:6px"><label class="fld" style="margin:0"><span>Owner</span><input data-f="n.owner" value="${esc(n.owner || '')}" placeholder="Name"></label><label class="fld" style="margin:0"><span>Hours</span><input type="number" min="0" step="0.5" data-f="n.hours" value="${n.hours ?? ''}"></label></div>
     <div class="row" style="margin-top:6px"><label class="fld" style="margin:0"><span>Status</span><select data-f="n.status">${STATUSES.map(([v, l]) => `<option value="${v}"${(n.status || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label><label class="fld" style="margin:0"><span>Due</span><input type="date" data-f="n.due" value="${esc(n.due || '')}"></label></div>
@@ -128,6 +131,8 @@ function inspBusLine(e) {
     <div class="fld"><span>Add a box</span><div class="btns" style="margin-top:0"><button class="btn sm primary" data-act="bus-add" data-v="-1">＋ ${H ? 'Above' : 'Left'}</button><button class="btn sm primary" data-act="bus-add" data-v="1">＋ ${H ? 'Below' : 'Right'}</button></div></div>
     <p class="hint-sm">Or click a ＋ beside the selected line, or drag from any box's edge dot onto the line. New boxes use the shape and colour picked in the left palette.</p>
     <label class="fld"><span>Tag (signal bundle)</span><select data-f="e.tag"><option value="">— No tag —</option>${doc.tags.map(x => `<option value="${x.id}"${e.tag === x.id ? ' selected' : ''}>${esc(x.name)}${x.cat ? ' · ' + esc(x.cat) : ''}</option>`).join('')}</select></label>
+    ${interfaceInspectorHTML('edge', e)}
+    ${annotationInspectorHTML('edge', e.id)}
     <label class="fld"><span>Label</span><input data-f="e.label" value="${esc(e.label || '')}" placeholder="e.g. 500 kbit/s, 24 V"></label>
     <div class="fld"><span>Direction</span>${seg('bus-axis', b.axis || '', [['', 'Auto'], ['h', 'Horizontal'], ['v', 'Vertical']])}</div>
     ${['a', 'b'].map(k => { const en = busEnd(e, k), nm = H ? (k === 'a' ? 'Left end' : 'Right end') : (k === 'a' ? 'Top end' : 'Bottom end');
@@ -155,6 +160,8 @@ function inspEdge(e) {
     ${bus ? `<div class="ends">${ends.map(n => `<b data-act="sel" data-id="${n.id}">${esc(n.name)}</b>`).join(' ')}</div>`
       : `<div class="ends"><b data-act="sel" data-id="${ends[0].id}">${esc(ends[0].name)}</b> ${e.arrow === 'both' ? '↔' : e.arrow === 'end' ? '→' : '—'} <b data-act="sel" data-id="${ends[1].id}">${esc(ends[1].name)}</b><button class="btn sm" data-act="swap" title="Reverse direction">⇄</button></div>`}
     <label class="fld"><span>Tag (signal bundle)</span><select data-f="e.tag"><option value="">— No tag —</option>${doc.tags.map(x => `<option value="${x.id}"${e.tag === x.id ? ' selected' : ''}>${esc(x.name)}${x.cat ? ' · ' + esc(x.cat) : ''}</option>`).join('')}</select></label>
+    ${interfaceInspectorHTML('edge', e)}
+    ${annotationInspectorHTML('edge', e.id)}
     <p class="hint-sm">Tip: with this connection selected, click any tag in the left palette to apply it.</p>
     <label class="fld"><span>Label</span><input data-f="e.label" value="${esc(e.label || '')}" placeholder="e.g. 400 kHz, 2 m cable"></label>
     <div class="fld"><span>Line</span>${seg('style', e.style, [['solid', lineIcon('solid', 'none')], ['dashed', lineIcon('dashed', 'none')], ['dotted', lineIcon('dotted', 'none')]])}</div>
@@ -247,7 +254,7 @@ function handleField(el, live) {
   }, 'f:' + (obj.id || 'doc') + ':' + f + (el.dataset.i || ''), { fromInspector: live });
 }
 insp.addEventListener('input', e => { const el = e.target; if (el.tagName === 'SELECT' || el.type === 'checkbox' || el.id === 'sig-bulk') return; handleField(el, true); if (el.type === 'range') { const o = el.parentElement.querySelector('output'); if (o) o.textContent = el.value; } });
-insp.addEventListener('change', e => { const el = e.target; if (el.tagName === 'SELECT' || el.type === 'checkbox') handleField(el, false); });
+insp.addEventListener('change', e => { const el = e.target; if (el.dataset.ifacePick) { const o = selObj(); if (o && el.value) { el.dataset.ifacePick === 'node' ? applyInterfaceToNode(o.id, el.value) : applyInterfaceToEdge(o.id, el.value); } return; } if (el.dataset.varPick) { switchVariant(el.dataset.varPick, el.value); return; } if (el.tagName === 'SELECT' || el.type === 'checkbox') handleField(el, false); });
 insp.addEventListener('keydown', e => { if (e.target.id === 'sig-bulk' && e.key === 'Enter') { e.preventDefault(); insp.querySelector('[data-act="sig-add"]')?.click(); } });
 insp.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
@@ -285,6 +292,12 @@ insp.addEventListener('click', e => {
     case 'port-del': { const p = o.ports[+b.dataset.i]; mutate(() => { o.ports.splice(+b.dataset.i, 1); for (const x of doc.edges) { if (x.from === o.id && x.fromPort === p.id) x.fromPort = null; if (x.to === o.id && x.toPort === p.id) x.toPort = null; for (const t of x.taps || []) if (t.node === o.id && t.port === p.id) t.port = null; } }); break; }
     case 'explode-view': toggleExplodeView(o.id); break;
     case 'system-present': generatePresentation(o.id); break;
+    case 'iface-mgr': openInterfaces(); break;
+    case 'var-new': { const nm = prompt('Name this alternative design variant:', `Variant ${(o.variants?.length || 1) + 1}`); if (nm != null) createVariant(o.id, nm); break; }
+    case 'var-del': deleteVariant(o.id, o.activeVariant); break;
+    case 'ann-add': { const inp = $('#ann-text'), k = $('#ann-kind')?.value || 'question'; if (inp?.value.trim()) addAnnotation(v, b.dataset.id, k, inp.value); break; }
+    case 'ann-toggle': toggleAnnotationStatus(b.dataset.id); break;
+    case 'ann-del': deleteAnnotation(b.dataset.id); break;
     case 'system-save': saveSystem(); break;
     case 'part-save': saveAsPart(o, false); break;
     case 'part-update': saveAsPart(o, true); break;

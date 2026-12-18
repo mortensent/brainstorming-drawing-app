@@ -575,12 +575,28 @@ dialog.power-dialog{width:min(940px,95vw)}
 .tm-b.base{background:var(--surface);color:var(--muted);border:1px solid var(--line)}
 .tm-list{margin:6px 0 0;padding-left:18px;font-size:12px;color:var(--ink2)}
 .tm-list li{margin:2px 0}
+
+/* design review annotations */
+.ann-pin{cursor:pointer}
+.ann-pin text{fill:#fff;font:700 11px var(--font);pointer-events:none}
+.ann-card{background:var(--field);border-radius:9px;padding:7px 9px;margin-top:6px;font-size:12px}
+.ann-card.done{opacity:.55}
+.ann-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ann-tag{color:#fff;font:650 10px var(--font);padding:1px 7px;border-radius:99px;text-transform:uppercase}
+.ann-who{color:var(--muted);font-size:11px;margin-left:auto}
+.ann-card p{margin:4px 0 0;line-height:1.4}
+.ann-add{display:flex;gap:4px;margin-top:6px}
+.ann-add select,.ann-add input{border:1px solid var(--line);border-radius:7px;padding:4px 6px;background:var(--surface);color:var(--ink);font-size:12px;min-width:0}
+.ann-add input{flex:1}
+
+/* accessibility focus indicators */
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 </head>
 <body>
 <div id="app" class="mode-edit tool-select">
   <main id="stage">
-    <svg id="canvas" xmlns="http://www.w3.org/2000/svg">
+    <svg id="canvas" xmlns="http://www.w3.org/2000/svg" role="application" aria-label="Linkboard diagram canvas">
       <defs id="defs">
         <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1.1" style="fill:var(--dot)"/></pattern>
         <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" style="fill:color-mix(in srgb,var(--st-blocked) 5%,transparent)"/><rect width="2" height="9" style="fill:color-mix(in srgb,var(--st-blocked) 22%,transparent)"/></pattern>
@@ -620,6 +636,7 @@ dialog.power-dialog{width:min(940px,95vw)}
     <button class="tb" data-cmd="summary" title="Plan: hours, timeline and workload"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13.5V9M6.5 13.5V3M10 13.5V6.5M13.5 13.5V10.5"/></svg><span class="hide-sm">Summary</span></button>
     <button class="tb edit-only" data-cmd="menu-new" title="New diagram / templates"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5v9M3.5 8h9"/></svg><span class="hide-sm">New</span></button>
     <button class="tb" data-cmd="events" id="events-btn" title="Follow the event: animate hardware & firmware walkthroughs"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="5,3 13,8 5,13" fill="currentColor" stroke="none"/></svg><span class="hide-sm">Events</span></button>
+    <button class="tb" data-cmd="annotations" id="review-btn" title="Design review annotations & open questions"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.5h11v8H6l-3.5 2.5z"/></svg><span class="hide-sm">Review</span></button>
     <button class="tb edit-only" data-cmd="budget" title="Engineering budgets">∑ <span class="hide-sm">Budgets</span></button>
     <button class="tb edit-only" data-cmd="revisions" title="Revisions and comparisons"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 7a6 6 0 1 1 1 5M2 3v4h4M8 5v4l2 1"/></svg><span class="hide-sm">Revisions</span></button>
     <button class="tb edit-only" data-cmd="menu-drafts" title="Saved drafts"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5a1.5 1.5 0 0 1 1.5-1.5h2.5l1.5 1.5h4a1.5 1.5 0 0 1 1.5 1.5v5.5a1.5 1.5 0 0 1-1.5 1.5H4a1.5 1.5 0 0 1-1.5-1.5z"/></svg><span class="hide-sm">Drafts</span></button>
@@ -654,7 +671,7 @@ dialog.power-dialog{width:min(940px,95vw)}
       <div class="sec"><h4>Parts library <span class="aside">boxes &amp; subsystems</span></h4>
         <div class="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3 3"/></svg><input id="part-search" placeholder="Search parts, ports, types…" autocomplete="off"></div>
         <p class="hint-sm">Click a part, then the canvas. Its ports come with it, so connections are checked.</p>
-        <div class="btns" style="margin-top:8px"><button class="btn sm primary" data-cmd="part-new">＋ New part</button><button class="btn sm" data-cmd="system-save">Save subsystem</button></div>
+        <div class="btns" style="margin-top:8px"><button class="btn sm primary" data-cmd="part-new">＋ New part</button><button class="btn sm" data-cmd="system-save">Save subsystem</button><button class="btn sm" data-cmd="iface-mgr">Interfaces</button></div>
         <p class="hint-sm">Select a container or several boxes to save their layout and wiring. Place a subsystem to edit a copy.</p></div>
       <div id="part-ed"></div>
       <div id="part-list"></div>
@@ -675,7 +692,7 @@ dialog.power-dialog{width:min(940px,95vw)}
 </div>
 <div id="tooltip"></div>
 <div id="menu"></div>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <dialog id="dlg"><div class="dlg-h"><h2 id="dlg-title"></h2><button class="x" data-cmd="close-dlg" aria-label="Close">✕</button></div><div class="dlg-b" id="dlg-body"></div></dialog>
 <input type="file" id="file-in" accept=".json,application/json,.html" hidden>
 <input type="file" id="parts-in" accept=".json,application/json" hidden>
@@ -883,11 +900,31 @@ const LocalStore = {
 };
 const RestStore = base => {
   const j = async (url, opt) => { const r = await fetch(url, opt); if (!r.ok) throw new Error(r.status + ' ' + url); return r.status === 204 ? null : r.json(); };
+  const putJson = (path, body) => j(`${base}/${path}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   return {
     list: () => j(`${base}/drafts`),
     load: id => j(`${base}/drafts/${encodeURIComponent(id)}`).catch(() => null),
-    save: d => j(`${base}/drafts/${encodeURIComponent(d.id)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }),
+    save: d => putJson(`drafts/${encodeURIComponent(d.id)}`, d),
     remove: id => j(`${base}/drafts/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    parts: {
+      list: () => j(`${base}/parts`),
+      save: p => putJson(`parts/${encodeURIComponent(p.id)}`, p),
+      remove: id => j(`${base}/parts/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    },
+    interfaces: {
+      list: () => j(`${base}/interfaces`),
+      save: x => putJson(`interfaces/${encodeURIComponent(x.id)}`, x),
+      remove: id => j(`${base}/interfaces/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    },
+    revisions: {
+      list: drawingId => j(`${base}/revisions?drawing=${encodeURIComponent(drawingId)}`),
+      save: rev => putJson(`revisions/${encodeURIComponent(rev.id)}`, rev),
+    },
+    assets: {
+      get: async id => { const r = await fetch(`${base}/assets/${encodeURIComponent(id)}`); return r.ok ? r.blob() : null; },
+      put: async (id, blob) => { const r = await fetch(`${base}/assets/${encodeURIComponent(id)}`, { method: 'PUT', headers: { 'Content-Type': blob.type || 'application/octet-stream' }, body: blob }); if (!r.ok) throw new Error(r.status + ' asset upload'); },
+      remove: id => j(`${base}/assets/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    },
   };
 };
 const store = CONFIG.storage === 'rest' ? RestStore(CONFIG.apiBase) : LocalStore;
@@ -1064,6 +1101,7 @@ function normalize(d) {
   d.edges = d.edges.filter(e => { const ok = e.ok; delete e.ok; return ok; });
   d.zones = (Array.isArray(d.zones) ? d.zones : []).filter(z => z && z.w > 0 && z.h > 0);
   d.events = Array.isArray(d.events) ? d.events.filter(ev => ev && typeof ev.id === 'string').map(ev => ({ ...ev, steps: Array.isArray(ev.steps) ? ev.steps : [] })) : [];
+  d.annotations = Array.isArray(d.annotations) ? d.annotations.filter(a => a && typeof a.id === 'string') : [];
   d.pm = { hoursPerDay: 6, capacity: 30, ...(d.pm || {}) };
   d.routeOpts = { ...ROUTE_DEFAULTS, ...(d.routeOpts || {}) };
   d.routing = d.routing || 'ortho';
@@ -1872,6 +1910,7 @@ function renderCanvas() {
   h += explodeBackdropSVG();
   for (const n of nodes) h += nodeSVG(n, focusNodes);
   h += edgesSVG(buildRoutes(), focusEdges);
+  h += annotationsOverlaySVG();
   h += eventOverlaySVG();
   if (dropTarget) { const n = byId(dropTarget); if (n) { const b = box(n); h += `<rect class="dropbox" x="${b.x - 3}" y="${b.y - 3}" width="${b.w + 6}" height="${b.h + 6}" rx="8"/>`; } }
   if (drag?.type === 'busdraw' && drag.moved && drag.cur) { const H = Math.abs(drag.cur.x - drag.w.x) >= Math.abs(drag.cur.y - drag.w.y); h += `<path class="temp" d="M${drag.w.x},${drag.w.y} L${H ? drag.cur.x : drag.w.x},${H ? drag.w.y : drag.cur.y}"/>`; }
@@ -2982,6 +3021,32 @@ function wpHandles(it) {
 function edgesSVG(items, focusEdges) {
   aggMap = new Map();
   let lines = '', pills = '', extra = '';
+  const placedPills = [];
+  const obsBoxes = doc.nodes.filter(n => !isHidden(n) && !isContainer(n)).map(box);
+  const hitsRect = (r, o) => r.x < o.x + o.w && r.x + r.w > o.x && r.y < o.y + o.h && r.y + r.h > o.y;
+  const placePill = (px, py, pw, lp) => {
+    const score = (cx, cy) => {
+      const r = { x: cx - pw / 2 - 4, y: cy - 13, w: pw + 8, h: 26 };
+      let pen = 0;
+      for (const o of placedPills) if (hitsRect(r, o)) pen += 100;
+      for (const b of obsBoxes) if (hitsRect(r, b)) pen += 40;
+      return pen;
+    };
+    let best = { x: px, y: py, s: score(px, py) };
+    if (best.s > 0) {
+      const cands = [
+        [px + lp.n.x * 26, py + lp.n.y * 26], [px - lp.n.x * 26, py - lp.n.y * 26],
+        [px + lp.u.x * 36, py + lp.u.y * 36], [px - lp.u.x * 36, py - lp.u.y * 36],
+        [px + lp.n.x * 52, py + lp.n.y * 52], [px - lp.n.x * 52, py - lp.n.y * 52],
+      ];
+      for (const [cx, cy] of cands) {
+        const s = score(cx, cy);
+        if (s < best.s) { best = { x: cx, y: cy, s }; if (s === 0) break; }
+      }
+    }
+    placedPills.push({ x: best.x - pw / 2 - 4, y: best.y - 13, w: pw + 8, h: 26 });
+    return best;
+  };
   const one = view.sel.size === 1 ? [...view.sel][0] : null, selNode = one && byId(one) ? one : null;
   const touches = it => it.ends.some(en => en.nid === selNode);
   const anyTouch = !view.traced && selNode && items.some(touches);
@@ -3029,7 +3094,9 @@ function edgesSVG(items, focusEdges) {
       let px = lp.x, py = lp.y;
       if (exp) { const o = (N - 1) / 2 * SP + 20; px -= lp.n.x * o; py -= lp.n.y * o; }
       if (res.dots.some(j => Math.hypot(j.x - px, j.y - py) < 40)) { const sh = name.length * 3.2 + 40; px += lp.u.x * sh; py += lp.u.y * sh; }
-      pills += pillSVG(`${trunk?'data-agg':'data-pill'}="${e.id}"`, dim + faint, px, py, name, tag ? col : 'slate', N > 1 && !exp ? N : 0, tag ? e.label : '', sel, Math.abs(lp.u.y) > Math.abs(lp.u.x), worst(lastChecks.byEdge.get(e.id)));
+      const pw = name.length * 6.4 + 28 + (N > 1 && !exp ? 20 : 0);
+      const best = placePill(px, py, pw, lp);
+      pills += pillSVG(`${trunk?'data-agg':'data-pill'}="${e.id}"`, dim + faint, best.x, best.y, name, tag ? col : 'slate', N > 1 && !exp ? N : 0, tag ? e.label : '', sel, Math.abs(lp.u.y) > Math.abs(lp.u.x), worst(lastChecks.byEdge.get(e.id)));
     } else { const fl = worst(lastChecks.byEdge.get(e.id)); if (fl) pills += `<g class="flag ${fl}" transform="translate(${r1(lp.x)},${r1(lp.y)})"><circle r="7.5"/><text y="3.6" text-anchor="middle">!</text></g>`; }
     if (sel && EDIT && view.sel.size === 1 && it.kind === 'busline') extra += busHandles(it);
     else if (sel && EDIT && view.sel.size === 1 && it.kind === 'edge') extra += it.style === 'ortho' ? segHandles(it) : wpHandles(it);
@@ -4431,6 +4498,9 @@ function inspNode(n) {
     ${(n.props || []).map((p, i) => `<div class="sigrow"><input data-f="n.prop" data-i="${i}" data-part="0" value="${esc(p[0])}" placeholder="Key"><input data-f="n.prop" data-i="${i}" data-part="1" value="${esc(p[1])}" placeholder="Value"><button class="x" data-act="prop-del" data-i="${i}" title="Remove">✕</button></div>`).join('')}
     <div class="btns" style="margin-top:6px"><button class="btn sm" data-act="prop-add">+ Property</button></div>
     ${portsSection(n)}
+    ${interfaceInspectorHTML('node', n)}
+    ${variantInspectorHTML(n)}
+    ${annotationInspectorHTML('node', n.id)}
     <div class="sub-h">Project</div>
     <div class="row" style="margin-top:6px"><label class="fld" style="margin:0"><span>Owner</span><input data-f="n.owner" value="${esc(n.owner || '')}" placeholder="Name"></label><label class="fld" style="margin:0"><span>Hours</span><input type="number" min="0" step="0.5" data-f="n.hours" value="${n.hours ?? ''}"></label></div>
     <div class="row" style="margin-top:6px"><label class="fld" style="margin:0"><span>Status</span><select data-f="n.status">${STATUSES.map(([v, l]) => `<option value="${v}"${(n.status || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label><label class="fld" style="margin:0"><span>Due</span><input type="date" data-f="n.due" value="${esc(n.due || '')}"></label></div>
@@ -4479,6 +4549,8 @@ function inspBusLine(e) {
     <div class="fld"><span>Add a box</span><div class="btns" style="margin-top:0"><button class="btn sm primary" data-act="bus-add" data-v="-1">＋ ${H ? 'Above' : 'Left'}</button><button class="btn sm primary" data-act="bus-add" data-v="1">＋ ${H ? 'Below' : 'Right'}</button></div></div>
     <p class="hint-sm">Or click a ＋ beside the selected line, or drag from any box's edge dot onto the line. New boxes use the shape and colour picked in the left palette.</p>
     <label class="fld"><span>Tag (signal bundle)</span><select data-f="e.tag"><option value="">— No tag —</option>${doc.tags.map(x => `<option value="${x.id}"${e.tag === x.id ? ' selected' : ''}>${esc(x.name)}${x.cat ? ' · ' + esc(x.cat) : ''}</option>`).join('')}</select></label>
+    ${interfaceInspectorHTML('edge', e)}
+    ${annotationInspectorHTML('edge', e.id)}
     <label class="fld"><span>Label</span><input data-f="e.label" value="${esc(e.label || '')}" placeholder="e.g. 500 kbit/s, 24 V"></label>
     <div class="fld"><span>Direction</span>${seg('bus-axis', b.axis || '', [['', 'Auto'], ['h', 'Horizontal'], ['v', 'Vertical']])}</div>
     ${['a', 'b'].map(k => { const en = busEnd(e, k), nm = H ? (k === 'a' ? 'Left end' : 'Right end') : (k === 'a' ? 'Top end' : 'Bottom end');
@@ -4506,6 +4578,8 @@ function inspEdge(e) {
     ${bus ? `<div class="ends">${ends.map(n => `<b data-act="sel" data-id="${n.id}">${esc(n.name)}</b>`).join(' ')}</div>`
       : `<div class="ends"><b data-act="sel" data-id="${ends[0].id}">${esc(ends[0].name)}</b> ${e.arrow === 'both' ? '↔' : e.arrow === 'end' ? '→' : '—'} <b data-act="sel" data-id="${ends[1].id}">${esc(ends[1].name)}</b><button class="btn sm" data-act="swap" title="Reverse direction">⇄</button></div>`}
     <label class="fld"><span>Tag (signal bundle)</span><select data-f="e.tag"><option value="">— No tag —</option>${doc.tags.map(x => `<option value="${x.id}"${e.tag === x.id ? ' selected' : ''}>${esc(x.name)}${x.cat ? ' · ' + esc(x.cat) : ''}</option>`).join('')}</select></label>
+    ${interfaceInspectorHTML('edge', e)}
+    ${annotationInspectorHTML('edge', e.id)}
     <p class="hint-sm">Tip: with this connection selected, click any tag in the left palette to apply it.</p>
     <label class="fld"><span>Label</span><input data-f="e.label" value="${esc(e.label || '')}" placeholder="e.g. 400 kHz, 2 m cable"></label>
     <div class="fld"><span>Line</span>${seg('style', e.style, [['solid', lineIcon('solid', 'none')], ['dashed', lineIcon('dashed', 'none')], ['dotted', lineIcon('dotted', 'none')]])}</div>
@@ -4598,7 +4672,7 @@ function handleField(el, live) {
   }, 'f:' + (obj.id || 'doc') + ':' + f + (el.dataset.i || ''), { fromInspector: live });
 }
 insp.addEventListener('input', e => { const el = e.target; if (el.tagName === 'SELECT' || el.type === 'checkbox' || el.id === 'sig-bulk') return; handleField(el, true); if (el.type === 'range') { const o = el.parentElement.querySelector('output'); if (o) o.textContent = el.value; } });
-insp.addEventListener('change', e => { const el = e.target; if (el.tagName === 'SELECT' || el.type === 'checkbox') handleField(el, false); });
+insp.addEventListener('change', e => { const el = e.target; if (el.dataset.ifacePick) { const o = selObj(); if (o && el.value) { el.dataset.ifacePick === 'node' ? applyInterfaceToNode(o.id, el.value) : applyInterfaceToEdge(o.id, el.value); } return; } if (el.dataset.varPick) { switchVariant(el.dataset.varPick, el.value); return; } if (el.tagName === 'SELECT' || el.type === 'checkbox') handleField(el, false); });
 insp.addEventListener('keydown', e => { if (e.target.id === 'sig-bulk' && e.key === 'Enter') { e.preventDefault(); insp.querySelector('[data-act="sig-add"]')?.click(); } });
 insp.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
@@ -4636,6 +4710,12 @@ insp.addEventListener('click', e => {
     case 'port-del': { const p = o.ports[+b.dataset.i]; mutate(() => { o.ports.splice(+b.dataset.i, 1); for (const x of doc.edges) { if (x.from === o.id && x.fromPort === p.id) x.fromPort = null; if (x.to === o.id && x.toPort === p.id) x.toPort = null; for (const t of x.taps || []) if (t.node === o.id && t.port === p.id) t.port = null; } }); break; }
     case 'explode-view': toggleExplodeView(o.id); break;
     case 'system-present': generatePresentation(o.id); break;
+    case 'iface-mgr': openInterfaces(); break;
+    case 'var-new': { const nm = prompt('Name this alternative design variant:', `Variant ${(o.variants?.length || 1) + 1}`); if (nm != null) createVariant(o.id, nm); break; }
+    case 'var-del': deleteVariant(o.id, o.activeVariant); break;
+    case 'ann-add': { const inp = $('#ann-text'), k = $('#ann-kind')?.value || 'question'; if (inp?.value.trim()) addAnnotation(v, b.dataset.id, k, inp.value); break; }
+    case 'ann-toggle': toggleAnnotationStatus(b.dataset.id); break;
+    case 'ann-del': deleteAnnotation(b.dataset.id); break;
     case 'system-save': saveSystem(); break;
     case 'part-save': saveAsPart(o, false); break;
     case 'part-update': saveAsPart(o, true); break;
@@ -4840,6 +4920,7 @@ svg.addEventListener('pointerdown', e => {
   if (pointers.size === 2) { startPinch(); drag = null; return; }
   const t = e.target, w = toWorld(e.clientX, e.clientY);
   const st = { sx: e.clientX, sy: e.clientY, w, moved: false, shift: e.shiftKey || e.metaKey || e.ctrlKey, pt: e.pointerType };
+  const ann = t.closest('[data-ann-target]'); if (ann) { view.sel = new Set([ann.dataset.annTarget]); render(); showPanel('right'); return; }
   const c = t.closest('[data-collapse]'); if (c) { drag = { type: 'tap-collapse', id: c.dataset.collapse, ...st }; return; }
   const pill = t.closest('[data-pill]'); if (pill) { drag = { type: 'tap-pill', id: pill.dataset.pill, ...st }; return; }
   const agg = t.closest('[data-agg]'); if (agg) { drag = { type: 'tap-agg', id: agg.dataset.agg, ...st }; return; }
@@ -5376,6 +5457,7 @@ function command(cmd, el) {
     case 'parts-export': download('linkboard-parts.json', JSON.stringify(userParts(), null, 2), 'application/json'); break;
     case 'parts-import': $('#parts-in').click(); break;
     case 'system-save': saveSystem(); break;
+    case 'iface-mgr': openInterfaces(); break;
     case 'part-new': openPartEditor(null); break;
     case 'theme': cycleTheme(); break;
     case 'legend-toggle': if (view.focusTag) view.focusTag = null; else view.legendOpen = !view.legendOpen; renderCanvas(); renderLegend(); break;
@@ -5419,6 +5501,7 @@ function command(cmd, el) {
       { label: 'Open file…', d: '.json or exported .html', fn: () => $('#file-in').click() },
     ]); break;
     case 'events': openEvents(); break;
+    case 'annotations': openAnnotationsDialog(); break;
     case 'budget': openBudget(); break;
     case 'revisions': openRevisions().catch(e=>toast(e.message)); break;
     case 'menu-drafts': openDrafts(el); break;
@@ -6001,6 +6084,481 @@ function importSystem(p) {
   if(root.length!==1 || d.nodes.length<2 || d.nodes.some(n=>![n.x,n.y,n.w,n.h].every(Number.isFinite)))
     throw Error('Invalid subsystem layout');
   return systemPart({nodes:d.nodes,edges:d.edges,tags:d.tags},p.id,p.name);
+}
+
+/* ------------------------------------------------------------------ interface definitions
+   Reusable connector & interface contracts with named pins, signals, directions,
+   and voltage levels that can be applied to boxes or connections across diagrams. */
+const IFACE_KEY = 'linkboard.interfaces';
+const BUILTIN_INTERFACES = [
+  {
+    id: 'if-jstgh-i2c', name: 'JST-GH 4-pin (I²C + 3.3 V)', connector: 'SM04B-GHS-TB', cat: 'Communications', color: 'blue', builtin: true,
+    pins: [
+      { pin: '1', signal: '3V3', dir: 'power', volts: '3.3', desc: 'Regulated logic supply' },
+      { pin: '2', signal: 'SDA', dir: 'bidir', volts: '3.3', desc: 'I²C data (open-drain)' },
+      { pin: '3', signal: 'SCL', dir: 'out', volts: '3.3', desc: 'I²C clock' },
+      { pin: '4', signal: 'GND', dir: 'gnd', volts: '0', desc: 'Ground reference' },
+    ],
+  },
+  {
+    id: 'if-db9-can', name: 'DB9 CAN (CiA 303-1)', connector: 'DE-9', cat: 'Communications', color: 'violet', builtin: true,
+    pins: [
+      { pin: '2', signal: 'CAN_L', dir: 'bidir', volts: '', desc: 'Dominant low differential' },
+      { pin: '3', signal: 'CAN_GND', dir: 'gnd', volts: '0', desc: 'CAN ground' },
+      { pin: '7', signal: 'CAN_H', dir: 'bidir', volts: '', desc: 'Dominant high differential' },
+      { pin: '9', signal: 'CAN_V+', dir: 'power', volts: '12', desc: 'Optional bus supply' },
+    ],
+  },
+  {
+    id: 'if-swd-10', name: 'SWD 10-pin Cortex Debug', connector: '2×5 1.27 mm', cat: 'Signals', color: 'indigo', builtin: true,
+    pins: [
+      { pin: '1', signal: 'VTREF', dir: 'power', volts: '3.3', desc: 'Target reference voltage' },
+      { pin: '2', signal: 'SWDIO', dir: 'bidir', volts: '3.3', desc: 'Serial wire data' },
+      { pin: '3', signal: 'GND', dir: 'gnd', volts: '0', desc: 'Ground' },
+      { pin: '4', signal: 'SWCLK', dir: 'in', volts: '3.3', desc: 'Serial wire clock' },
+      { pin: '10', signal: 'nRESET', dir: 'in', volts: '3.3', desc: 'Active-low reset' },
+    ],
+  },
+  {
+    id: 'if-m12-pwr-can', name: 'M12 5-pin Power + CAN', connector: 'M12 A-coded', cat: 'Power', color: 'orange', builtin: true,
+    pins: [
+      { pin: '1', signal: 'SHIELD', dir: 'gnd', volts: '0', desc: 'Cable shield' },
+      { pin: '2', signal: 'V+', dir: 'power', volts: '24', desc: '24 V DC supply' },
+      { pin: '3', signal: 'GND', dir: 'gnd', volts: '0', desc: 'Power & signal return' },
+      { pin: '4', signal: 'CAN_H', dir: 'bidir', volts: '', desc: 'CAN high' },
+      { pin: '5', signal: 'CAN_L', dir: 'bidir', volts: '', desc: 'CAN low' },
+    ],
+  },
+];
+
+const userInterfaces = () => {
+  try { const v = JSON.parse(ls.get(IFACE_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
+};
+function saveUserInterfaces(list) {
+  if (ls.set(IFACE_KEY, JSON.stringify(list))) return true;
+  toast('Interfaces not saved. Browser storage is unavailable or full.');
+  return false;
+}
+const allInterfaces = () => [...BUILTIN_INTERFACES, ...userInterfaces()];
+const ifaceById = id => allInterfaces().find(x => x.id === id) || null;
+
+function ensureInterfaceTag(iface) {
+  const existing = doc.tags.find(t => t.ifaceId === iface.id);
+  if (existing) return existing.id;
+  const tag = {
+    id: uid('t'),
+    src: null,
+    ifaceId: iface.id,
+    name: iface.name,
+    cat: iface.cat || 'Interfaces',
+    color: COLOR_DEF[iface.color] ? iface.color : 'blue',
+    style: 'solid',
+    arrow: 'both',
+    signals: (iface.pins || []).map(p => ({
+      id: uid('s'),
+      name: p.signal,
+      detail: `Pin ${p.pin}${p.dir ? ' · ' + p.dir : ''}${p.volts ? ' · ' + p.volts + ' V' : ''}${p.desc ? ' — ' + p.desc : ''}`,
+      pin: p.pin,
+      dir: p.dir || 'bidir',
+    })),
+    note: iface.connector ? `Connector: ${iface.connector}` : '',
+  };
+  doc.tags.push(tag);
+  return tag.id;
+}
+
+function applyInterfaceToNode(nodeId, ifaceId) {
+  const n = byId(nodeId), iface = ifaceById(ifaceId);
+  if (!n || !iface) return;
+  mutate(() => {
+    const tagId = ensureInterfaceTag(iface);
+    const typeKey = 'custom:' + iface.name.toLowerCase();
+    n.interfaces = [...new Set([...(n.interfaces || []), iface.id])];
+    if (!(n.ports || []).some(p => p.ifaceId === iface.id)) {
+      (n.ports ||= []).push({ id: uid('p'), name: iface.connector || iface.name, type: typeKey, dir: 'bidir', ifaceId: iface.id });
+    }
+    if (iface.connector && !(n.props || []).some(p => p[0] === 'Connector' && p[1] === iface.connector)) {
+      (n.props ||= []).push(['Connector', `${iface.connector} (${iface.pins.length}-pin)`]);
+    }
+    view.activeTag = { kind: 'tag', id: tagId };
+  });
+  toast(`Applied interface “${iface.name}” to ${n.name}`);
+}
+
+function applyInterfaceToEdge(edgeId, ifaceId) {
+  const e = edgeById(edgeId), iface = ifaceById(ifaceId);
+  if (!e || !iface) return;
+  mutate(() => {
+    const tagId = ensureInterfaceTag(iface);
+    applyTag(e, tagId);
+    const tag = tagById(tagId);
+    e.ifaceId = iface.id;
+    e.label = iface.connector || e.label;
+    e.pinMap = [];
+    for (const end of endsOf(e)) {
+      for (const sig of tag.signals || []) {
+        const spec = iface.pins.find(p => p.signal === sig.name);
+        if (spec?.pin) e.pinMap.push({ node: end.node, signalId: sig.id, pin: spec.pin });
+      }
+    }
+  });
+  toast(`Applied interface “${iface.name}” (${iface.pins.length} pins mapped)`);
+}
+
+function interfaceInspectorHTML(kind, obj) {
+  const list = allInterfaces();
+  const cur = kind === 'edge' ? (obj.ifaceId || '') : '';
+  return `<div class="sub-h">Interface definition <small>${list.length} saved</small></div>
+    <div class="row" style="margin-top:6px">
+      <select data-iface-pick="${kind}" style="flex:1;min-width:0">
+        <option value="">— Apply interface… —</option>
+        ${list.map(x => `<option value="${x.id}"${x.id === cur ? ' selected' : ''}>${esc(x.name)} (${x.pins.length}p)</option>`).join('')}
+      </select>
+      <button class="btn sm" data-act="iface-mgr">Manage</button>
+    </div>`;
+}
+
+function openInterfaces(selectId = null) {
+  const dlg = $('#dlg'), body = $('#dlg-body');
+  $('#dlg-title').textContent = 'Interface definitions';
+  dlg.className = 'wide';
+  let curId = selectId || allInterfaces()[0]?.id || null;
+
+  const draw = () => {
+    const all = allInterfaces();
+    const cur = all.find(x => x.id === curId) || all[0] || null;
+    curId = cur?.id || null;
+    const ro = !!cur?.builtin;
+    body.innerHTML = `<div class="ev-mgr">
+      <div class="ev-list">
+        <div class="btns" style="margin-top:0;margin-bottom:8px">
+          <button class="btn sm primary" data-ifm="new">+ New interface</button>
+          ${cur ? '<button class="btn sm" data-ifm="copy">Duplicate</button>' : ''}
+        </div>
+        <div class="list">${all.map(x => `<div class="it${x.id === curId ? ' on' : ''}" data-ifm="pick" data-id="${x.id}"><span class="sw" style="background:var(--c-${x.color || 'blue'})"></span><span>${esc(x.name)}</span><span class="m">${x.pins.length}p</span></div>`).join('')}</div>
+      </div>
+      <div class="ev-ed">
+        ${cur ? `
+          <div class="row">
+            <label class="fld" style="margin:0;flex:1"><span>Interface name</span><input data-iff="name" value="${esc(cur.name)}" ${ro ? 'disabled' : ''}></label>
+            <label class="fld" style="margin:0;width:160px"><span>Connector</span><input data-iff="connector" value="${esc(cur.connector || '')}" placeholder="e.g. JST-GH 4-pin" ${ro ? 'disabled' : ''}></label>
+            ${!ro ? '<button class="btn sm danger" data-ifm="del" style="align-self:flex-end">Delete</button>' : ''}
+          </div>
+          ${ro ? '<p class="hint-sm">Built-in interface. Click <b>Duplicate</b> to customise your own version.</p>' : ''}
+          <div class="sub-h">Pinout <small>${cur.pins.length} pins</small></div>
+          <div class="ev-steps">${cur.pins.map((p, i) => `<div class="ev-step-grid" data-pi="${i}" style="grid-template-columns:56px 1fr 90px 70px 1.2fr 26px">
+            <input data-ifp="pin" value="${esc(p.pin)}" placeholder="Pin" ${ro ? 'disabled' : ''}>
+            <input data-ifp="signal" value="${esc(p.signal)}" placeholder="Signal" ${ro ? 'disabled' : ''}>
+            <select data-ifp="dir" ${ro ? 'disabled' : ''}>${['bidir', 'in', 'out', 'power', 'gnd'].map(d => `<option value="${d}"${(p.dir || 'bidir') === d ? ' selected' : ''}>${d}</option>`).join('')}</select>
+            <input data-ifp="volts" value="${esc(p.volts || '')}" placeholder="V" ${ro ? 'disabled' : ''}>
+            <input data-ifp="desc" value="${esc(p.desc || '')}" placeholder="Description" ${ro ? 'disabled' : ''}>
+            ${!ro ? `<button class="x" data-ifm="rm-pin" data-i="${i}" title="Remove pin">✕</button>` : '<span></span>'}
+          </div>`).join('')}</div>
+          ${!ro ? '<div class="btns"><button class="btn sm" data-ifm="add-pin">+ Add pin</button></div>' : ''}
+        ` : ''}
+      </div>
+    </div>`;
+
+    const updateUser = fn => {
+      const list = userInterfaces();
+      const target = list.find(x => x.id === curId);
+      if (!target) return;
+      fn(target);
+      saveUserInterfaces(list);
+      renderInspector();
+    };
+
+    body.querySelectorAll('[data-ifm]').forEach(btn => btn.onclick = () => {
+      const act = btn.dataset.ifm;
+      if (act === 'pick') { curId = btn.dataset.id; draw(); }
+      else if (act === 'new') {
+        const list = userInterfaces();
+        const ni = { id: uid('if'), name: 'Custom Interface', connector: 'Header', cat: 'Interfaces', color: 'teal', pins: [{ pin: '1', signal: 'SIG1', dir: 'bidir', volts: '3.3', desc: '' }] };
+        list.push(ni); if (saveUserInterfaces(list)) { curId = ni.id; draw(); renderInspector(); }
+      } else if (act === 'copy' && cur) {
+        const list = userInterfaces();
+        const cp = { ...structuredClone(cur), id: uid('if'), name: cur.name + ' (copy)', builtin: undefined };
+        list.push(cp); if (saveUserInterfaces(list)) { curId = cp.id; draw(); renderInspector(); }
+      } else if (act === 'del' && !ro) {
+        saveUserInterfaces(userInterfaces().filter(x => x.id !== curId));
+        curId = allInterfaces()[0]?.id || null; draw(); renderInspector();
+      } else if (act === 'add-pin' && !ro) {
+        updateUser(t => t.pins.push({ pin: String(t.pins.length + 1), signal: 'SIG' + (t.pins.length + 1), dir: 'bidir', volts: '', desc: '' }));
+        draw();
+      } else if (act === 'rm-pin' && !ro) {
+        updateUser(t => t.pins.splice(+btn.dataset.i, 1));
+        draw();
+      }
+    });
+
+    if (!ro && cur) {
+      body.querySelectorAll('[data-iff]').forEach(inp => inp.oninput = () => updateUser(t => { t[inp.dataset.iff] = inp.value; }));
+      body.querySelectorAll('[data-pi]').forEach(row => {
+        const i = +row.dataset.pi;
+        row.querySelectorAll('[data-ifp]').forEach(inp => {
+          const fn = () => updateUser(t => { t.pins[i][inp.dataset.ifp] = inp.value; });
+          inp.tagName === 'SELECT' ? (inp.onchange = fn) : (inp.oninput = fn);
+        });
+      });
+    }
+  };
+  draw();
+  if (!dlg.open) dlg.showModal();
+}
+
+/* ------------------------------------------------------------------ alternative designs (variants)
+   Switch between competing internal architectures for any container box without
+   duplicating the whole drawing or losing external connections. */
+function captureContainerState(root) {
+  const desc = descendants(root.id);
+  const ids = new Set(desc.map(n => n.id));
+  const internalEdges = doc.edges.filter(e => {
+    const ends = endNodes(e);
+    return ends.length >= 2 && ends.every(id => ids.has(id));
+  });
+  return {
+    nodes: structuredClone(desc),
+    edges: structuredClone(internalEdges),
+  };
+}
+
+function createVariant(containerId, name) {
+  const root = byId(containerId);
+  if (!root || !isContainer(root)) return;
+  const label = (name || '').trim() || `Variant ${(root.variants?.length || 1) + 1}`;
+  mutate(() => {
+    if (!Array.isArray(root.variants) || !root.variants.length) {
+      const baseId = uid('var');
+      root.variants = [{ id: baseId, name: 'Baseline', ...captureContainerState(root) }];
+      root.activeVariant = baseId;
+    } else {
+      const cur = root.variants.find(v => v.id === root.activeVariant);
+      if (cur) Object.assign(cur, captureContainerState(root));
+    }
+    const nextId = uid('var');
+    root.variants.push({ id: nextId, name: label, ...captureContainerState(root) });
+    root.activeVariant = nextId;
+  });
+  toast(`Created variant “${label}” · edits inside ${root.name} now apply to this variant`);
+}
+
+function switchVariant(containerId, targetId) {
+  const root = byId(containerId);
+  if (!root || !Array.isArray(root.variants)) return;
+  const target = root.variants.find(v => v.id === targetId);
+  if (!target || root.activeVariant === targetId) return;
+  if (view.exploded?.rootId === containerId) collapseExplode(true);
+  mutate(() => {
+    const cur = root.variants.find(v => v.id === root.activeVariant);
+    if (cur) Object.assign(cur, captureContainerState(root));
+
+    const oldDesc = descendants(root.id);
+    const oldIds = new Set(oldDesc.map(n => n.id));
+    const oldNames = new Map(oldDesc.map(n => [n.id, n.name]));
+
+    // Remove current descendants and purely internal edges
+    doc.nodes = doc.nodes.filter(n => !oldIds.has(n.id));
+    doc.edges = doc.edges.filter(e => {
+      const ends = endNodes(e);
+      return !(ends.length >= 2 && ends.every(id => oldIds.has(id)));
+    });
+
+    // Restore target variant's descendants and internal edges
+    const nextNodes = structuredClone(target.nodes);
+    const nextEdges = structuredClone(target.edges);
+    doc.nodes.push(...nextNodes);
+    doc.edges.push(...nextEdges);
+
+    // Rebind external edges that pointed to removed nodes by matching ID, then name, then container
+    const nextById = new Set(nextNodes.map(n => n.id));
+    const nextByName = new Map(nextNodes.map(n => [n.name.toLowerCase(), n.id]));
+    const remap = id => {
+      if (!oldIds.has(id)) return id;
+      if (nextById.has(id)) return id;
+      const nm = oldNames.get(id)?.toLowerCase();
+      if (nm && nextByName.has(nm)) return nextByName.get(nm);
+      return root.id;
+    };
+    for (const e of doc.edges) {
+      if (e.from && oldIds.has(e.from)) { e.from = remap(e.from); e.path = null; }
+      if (e.to && oldIds.has(e.to)) { e.to = remap(e.to); e.path = null; }
+      for (const t of e.taps || []) if (oldIds.has(t.node)) { t.node = remap(t.node); e.path = null; }
+    }
+    root.activeVariant = target.id;
+    forceFull = true;
+  });
+  toast(`Switched “${root.name}” to variant “${target.name}”`);
+}
+
+function deleteVariant(containerId, targetId) {
+  const root = byId(containerId);
+  if (!root || !Array.isArray(root.variants) || root.variants.length <= 1) return;
+  const rest = root.variants.filter(v => v.id !== targetId);
+  if (root.activeVariant === targetId) switchVariant(containerId, rest[0].id);
+  mutate(() => { root.variants = root.variants.filter(v => v.id !== targetId); });
+  toast('Variant removed');
+}
+
+function variantInspectorHTML(n) {
+  if (!isContainer(n)) return '';
+  const list = Array.isArray(n.variants) ? n.variants : [];
+  return `<div class="sub-h">Alternative designs <small>${list.length ? list.length + ' variants' : 'none yet'}</small></div>
+    ${list.length ? `<div class="row" style="margin-top:6px">
+      <select data-var-pick="${n.id}" style="flex:1;min-width:0">${list.map(v => `<option value="${v.id}"${v.id === n.activeVariant ? ' selected' : ''}>${esc(v.name)}</option>`).join('')}</select>
+      <button class="btn sm" data-act="var-new">+ Variant</button>
+      ${list.length > 1 ? '<button class="btn sm danger" data-act="var-del" title="Remove active variant">✕</button>' : ''}
+    </div>` : `<div class="btns" style="margin-top:6px"><button class="btn sm" data-act="var-new">+ Create alternative variant</button></div>`}
+    <p class="hint-sm">Compare competing internals inside <b>${esc(n.name)}</b> without duplicating the diagram. External links stay attached.</p>`;
+}
+
+/* ------------------------------------------------------------------ design review annotations
+   Pinned questions, decisions, and risks on boxes and connections, with replies,
+   resolution status, canvas pins, and one-click Side quest Questions Hub export. */
+const ANN_META = {
+  question: { sym: '?', label: 'Question', color: '#0284c7' },
+  decision: { sym: '✓', label: 'Decision', color: '#059669' },
+  risk: { sym: '!', label: 'Risk', color: '#dc2626' },
+};
+
+function annotationsFor(targetId) {
+  return (doc.annotations || []).filter(a => a.targetId === targetId);
+}
+
+function addAnnotation(targetType, targetId, kind, text) {
+  const clean = String(text || '').trim();
+  if (!clean) return;
+  const author = ls.get('linkboard.author') || 'Reviewer';
+  mutate(() => {
+    (doc.annotations ||= []).push({
+      id: uid('an'),
+      targetType,
+      targetId,
+      kind: ANN_META[kind] ? kind : 'question',
+      status: 'open',
+      author,
+      text: clean,
+      replies: [],
+      at: Date.now(),
+    });
+  });
+}
+
+function toggleAnnotationStatus(id) {
+  const a = (doc.annotations || []).find(x => x.id === id);
+  if (!a) return;
+  mutate(() => { a.status = a.status === 'resolved' ? 'open' : 'resolved'; });
+}
+
+function deleteAnnotation(id) {
+  mutate(() => { doc.annotations = (doc.annotations || []).filter(x => x.id !== id); });
+}
+
+function annotationsOverlaySVG() {
+  const list = (doc.annotations || []).filter(a => a.status !== 'resolved');
+  if (!list.length) return '';
+  const grouped = new Map();
+  for (const a of list) {
+    const key = a.targetType + ':' + a.targetId;
+    (grouped.get(key) || grouped.set(key, []).get(key)).push(a);
+  }
+  let s = '<g class="ann-layer">';
+  for (const [, items] of grouped) {
+    const first = items[0];
+    let pt = null;
+    if (first.targetType === 'node') {
+      const id = visibleId(first.targetId), n = id && byId(id);
+      if (n) { const b = box(n); pt = { x: b.x + 6, y: b.y - 6 }; }
+    } else if (first.targetType === 'edge') {
+      const it = lastRoutes.get(first.targetId);
+      if (it?.result?.paths?.[0]) { const lp = labelPoint(it.result.paths[0]); pt = { x: lp.x + 28, y: lp.y - 18 }; }
+    }
+    if (!pt) continue;
+    const m = ANN_META[first.kind] || ANN_META.question;
+    const txt = items.length > 1 ? String(items.length) : m.sym;
+    s += `<g class="ann-pin" data-ann-target="${first.targetId}" transform="translate(${r1(pt.x)},${r1(pt.y)})"><title>${esc(items.map(x => `[${x.kind}] ${x.text}`).join('\n'))}</title><circle r="10" style="fill:${m.color}"/><text y="3.8" text-anchor="middle">${esc(txt)}</text></g>`;
+  }
+  return s + '</g>';
+}
+
+function annotationInspectorHTML(targetType, targetId) {
+  const list = annotationsFor(targetId);
+  const openCnt = list.filter(a => a.status !== 'resolved').length;
+  return `<div class="sub-h">Review notes <small>${openCnt} open${list.length > openCnt ? ` · ${list.length - openCnt} resolved` : ''}</small></div>
+    ${list.map(a => {
+      const m = ANN_META[a.kind] || ANN_META.question;
+      return `<div class="ann-card${a.status === 'resolved' ? ' done' : ''}">
+        <div class="ann-h"><span class="ann-tag" style="background:${m.color}">${esc(m.label)}</span><span class="ann-who">${esc(a.author || 'Reviewer')}</span>
+          <button class="x" data-act="ann-toggle" data-id="${a.id}" title="${a.status === 'resolved' ? 'Reopen' : 'Mark resolved'}">${a.status === 'resolved' ? '↺' : '✓'}</button>
+          <button class="x" data-act="ann-del" data-id="${a.id}" title="Delete">✕</button></div>
+        <p>${esc(a.text)}</p>
+      </div>`;
+    }).join('')}
+    ${EDIT ? `<div class="ann-add">
+      <select id="ann-kind"><option value="question">Question</option><option value="decision">Decision</option><option value="risk">Risk</option></select>
+      <input id="ann-text" placeholder="Add review question or decision…">
+      <button class="btn sm" data-act="ann-add" data-v="${targetType}" data-id="${targetId}">Add</button>
+    </div>` : ''}`;
+}
+
+function openAnnotationsDialog() {
+  const dlg = $('#dlg'), body = $('#dlg-body');
+  const list = doc.annotations || [];
+  const openQs = list.filter(a => a.status !== 'resolved');
+  $('#dlg-title').textContent = `Design review · ${openQs.length} open`;
+  dlg.className = 'wide';
+  const targetName = a => a.targetType === 'node' ? (byId(a.targetId)?.name || 'Box') : (tagOf(edgeById(a.targetId))?.name || edgeById(a.targetId)?.label || 'Connection');
+  body.innerHTML = `
+    <div class="btns" style="margin-top:0;margin-bottom:12px">
+      <button class="btn sm primary" data-annd="slides" ${openQs.length ? '' : 'disabled'}>Turn ${openQs.length} open item${openQs.length === 1 ? '' : 's'} into Side quest slides</button>
+    </div>
+    ${list.length ? `<div class="ev-steps">${list.map(a => {
+      const m = ANN_META[a.kind] || ANN_META.question;
+      return `<div class="ann-card${a.status === 'resolved' ? ' done' : ''}">
+        <div class="ann-h"><span class="ann-tag" style="background:${m.color}">${esc(m.label)}</span><b>${esc(targetName(a))}</b><span class="ann-who">${esc(a.author || 'Reviewer')} · ${a.status}</span>
+          <button class="btn sm" data-annd="focus" data-id="${a.targetId}">Focus</button>
+          ${EDIT ? `<button class="btn sm" data-annd="toggle" data-id="${a.id}">${a.status === 'resolved' ? 'Reopen' : 'Resolve'}</button>` : ''}</div>
+        <p>${esc(a.text)}</p>
+      </div>`;
+    }).join('')}</div>` : '<p class="hint-sm">No review annotations yet. Select any box or connection and add a Question, Decision, or Risk in the inspector.</p>'}`;
+
+  body.querySelectorAll('[data-annd]').forEach(btn => btn.onclick = () => {
+    const act = btn.dataset.annd;
+    if (act === 'focus') { dlg.close(); view.sel = new Set([btn.dataset.id]); render(); }
+    else if (act === 'toggle') { toggleAnnotationStatus(btn.dataset.id); openAnnotationsDialog(); }
+    else if (act === 'slides') { dlg.close(); exportQuestionsToSidequest(openQs); }
+  });
+  if (!dlg.open) dlg.showModal();
+}
+
+async function exportQuestionsToSidequest(items) {
+  if (!/^https?:$/.test(location.protocol)) {
+    toast('Open Linkboard on the shared host to generate a Side quest presentation.');
+    return;
+  }
+  if (EDIT && !(await saveNow())) return;
+  const win = window.open('about:blank', '_blank');
+  if (!win) { toast('Allow pop-ups to open Side quest.'); return; }
+  const id = uid('review');
+  const snapshot = JSON.parse(JSON.stringify(doc));
+  snapshot.layoutCache = cacheForDoc();
+  const payload = {
+    id,
+    type: 'questions',
+    title: doc.title,
+    doc: snapshot,
+    items: items.map(a => ({
+      id: a.id,
+      kind: a.kind,
+      targetType: a.targetType,
+      targetId: a.targetId,
+      targetName: a.targetType === 'node' ? (byId(a.targetId)?.name || 'Box') : (tagOf(edgeById(a.targetId))?.name || 'Connection'),
+      text: a.text,
+      author: a.author || 'Reviewer',
+    })),
+  };
+  revisionOp('reviews', 'add', payload)
+    .then(() => { win.location.href = new URL('sidequest/?review=' + id, location.href).href; })
+    .catch(e => { win.close(); toast('Could not open presentation. ' + e.message); });
 }
 
 /* ------------------------------------------------------------------ exploded architecture view

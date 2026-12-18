@@ -67,6 +67,7 @@ function normalize(d) {
   d.edges = d.edges.filter(e => { const ok = e.ok; delete e.ok; return ok; });
   d.zones = (Array.isArray(d.zones) ? d.zones : []).filter(z => z && z.w > 0 && z.h > 0);
   d.events = Array.isArray(d.events) ? d.events.filter(ev => ev && typeof ev.id === 'string').map(ev => ({ ...ev, steps: Array.isArray(ev.steps) ? ev.steps : [] })) : [];
+  d.annotations = Array.isArray(d.annotations) ? d.annotations.filter(a => a && typeof a.id === 'string') : [];
   d.pm = { hoursPerDay: 6, capacity: 30, ...(d.pm || {}) };
   d.routeOpts = { ...ROUTE_DEFAULTS, ...(d.routeOpts || {}) };
   d.routing = d.routing || 'ortho';

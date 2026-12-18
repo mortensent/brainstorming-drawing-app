@@ -665,3 +665,6 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 .probe-dialog .links p{border-top:1px solid #8884;padding-top:10px}
 .probe-dialog select{width:100%}
 .probe-back{flex:none;max-width:265px;border:1px solid #8191a7;border-radius:8px;padding:5px;background:#192338;color:white;font-size:18px}
+
+/* accessibility focus indicators */
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}

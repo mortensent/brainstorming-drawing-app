@@ -114,6 +114,32 @@ function wpHandles(it) {
 function edgesSVG(items, focusEdges) {
   aggMap = new Map();
   let lines = '', pills = '', extra = '';
+  const placedPills = [];
+  const obsBoxes = doc.nodes.filter(n => !isHidden(n) && !isContainer(n)).map(box);
+  const hitsRect = (r, o) => r.x < o.x + o.w && r.x + r.w > o.x && r.y < o.y + o.h && r.y + r.h > o.y;
+  const placePill = (px, py, pw, lp) => {
+    const score = (cx, cy) => {
+      const r = { x: cx - pw / 2 - 4, y: cy - 13, w: pw + 8, h: 26 };
+      let pen = 0;
+      for (const o of placedPills) if (hitsRect(r, o)) pen += 100;
+      for (const b of obsBoxes) if (hitsRect(r, b)) pen += 40;
+      return pen;
+    };
+    let best = { x: px, y: py, s: score(px, py) };
+    if (best.s > 0) {
+      const cands = [
+        [px + lp.n.x * 26, py + lp.n.y * 26], [px - lp.n.x * 26, py - lp.n.y * 26],
+        [px + lp.u.x * 36, py + lp.u.y * 36], [px - lp.u.x * 36, py - lp.u.y * 36],
+        [px + lp.n.x * 52, py + lp.n.y * 52], [px - lp.n.x * 52, py - lp.n.y * 52],
+      ];
+      for (const [cx, cy] of cands) {
+        const s = score(cx, cy);
+        if (s < best.s) { best = { x: cx, y: cy, s }; if (s === 0) break; }
+      }
+    }
+    placedPills.push({ x: best.x - pw / 2 - 4, y: best.y - 13, w: pw + 8, h: 26 });
+    return best;
+  };
   const one = view.sel.size === 1 ? [...view.sel][0] : null, selNode = one && byId(one) ? one : null;
   const touches = it => it.ends.some(en => en.nid === selNode);
   const anyTouch = !view.traced && selNode && items.some(touches);
@@ -161,7 +187,9 @@ function edgesSVG(items, focusEdges) {
       let px = lp.x, py = lp.y;
       if (exp) { const o = (N - 1) / 2 * SP + 20; px -= lp.n.x * o; py -= lp.n.y * o; }
       if (res.dots.some(j => Math.hypot(j.x - px, j.y - py) < 40)) { const sh = name.length * 3.2 + 40; px += lp.u.x * sh; py += lp.u.y * sh; }
-      pills += pillSVG(`${trunk?'data-agg':'data-pill'}="${e.id}"`, dim + faint, px, py, name, tag ? col : 'slate', N > 1 && !exp ? N : 0, tag ? e.label : '', sel, Math.abs(lp.u.y) > Math.abs(lp.u.x), worst(lastChecks.byEdge.get(e.id)));
+      const pw = name.length * 6.4 + 28 + (N > 1 && !exp ? 20 : 0);
+      const best = placePill(px, py, pw, lp);
+      pills += pillSVG(`${trunk?'data-agg':'data-pill'}="${e.id}"`, dim + faint, best.x, best.y, name, tag ? col : 'slate', N > 1 && !exp ? N : 0, tag ? e.label : '', sel, Math.abs(lp.u.y) > Math.abs(lp.u.x), worst(lastChecks.byEdge.get(e.id)));
     } else { const fl = worst(lastChecks.byEdge.get(e.id)); if (fl) pills += `<g class="flag ${fl}" transform="translate(${r1(lp.x)},${r1(lp.y)})"><circle r="7.5"/><text y="3.6" text-anchor="middle">!</text></g>`; }
     if (sel && EDIT && view.sel.size === 1 && it.kind === 'busline') extra += busHandles(it);
     else if (sel && EDIT && view.sel.size === 1 && it.kind === 'edge') extra += it.style === 'ortho' ? segHandles(it) : wpHandles(it);

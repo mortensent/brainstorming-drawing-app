@@ -565,3 +565,19 @@ dialog.power-dialog{width:min(940px,95vw)}
 .tm-b.base{background:var(--surface);color:var(--muted);border:1px solid var(--line)}
 .tm-list{margin:6px 0 0;padding-left:18px;font-size:12px;color:var(--ink2)}
 .tm-list li{margin:2px 0}
+
+/* design review annotations */
+.ann-pin{cursor:pointer}
+.ann-pin text{fill:#fff;font:700 11px var(--font);pointer-events:none}
+.ann-card{background:var(--field);border-radius:9px;padding:7px 9px;margin-top:6px;font-size:12px}
+.ann-card.done{opacity:.55}
+.ann-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ann-tag{color:#fff;font:650 10px var(--font);padding:1px 7px;border-radius:99px;text-transform:uppercase}
+.ann-who{color:var(--muted);font-size:11px;margin-left:auto}
+.ann-card p{margin:4px 0 0;line-height:1.4}
+.ann-add{display:flex;gap:4px;margin-top:6px}
+.ann-add select,.ann-add input{border:1px solid var(--line);border-radius:7px;padding:4px 6px;background:var(--surface);color:var(--ink);font-size:12px;min-width:0}
+.ann-add input{flex:1}
+
+/* accessibility focus indicators */
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}

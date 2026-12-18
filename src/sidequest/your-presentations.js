@@ -63,8 +63,11 @@ function renderLibrary() {
   const demos = DEMOS.map(m => { const d = normalize(demoDeck(m.key)), q = d.scenes.reduce((a, x) => a + x.detours.length, 0);
     return `<div class="lcard${cur === 'demo:' + m.key ? ' cur' : ''}" data-ldemo="${m.key}"><div class="lth">${deckThumb(d)}</div><div class="lb"><b>${esc(d.title)}</b><small>${d.scenes.length} scenes · ${q} side quests${cur === 'demo:' + m.key ? ' · open now' : ''}</small><p>${esc(m.blurb)}</p><div class="tags">${m.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>
       <div class="la"><button class="btn sm" data-ldemo="${m.key}">Open</button><button class="btn sm primary" data-lcopy="${m.key}">Make a copy to edit</button></div></div></div>`; }).join('');
-  $('#library').innerHTML = `<div class="lbox"><div class="lhead"><h3>Presentations</h3><div class="btns" style="margin:0"><button class="btn sm primary" data-lnew>＋ Blank presentation</button><button class="btn sm" data-limport>Open a file…</button><button class="btn sm" data-lclose>Close</button></div></div>
-    <h4>Your presentations</h4>${mineHTML ? `<div class="lgrid">${mineHTML}</div>` : '<p class="hint">None yet. Make a copy of an example below, or start a blank one. Each is saved separately in this browser.</p>'}
+  const tpls = [...REVIEW_TEMPLATES, ...userTemplates()].map(t => `<div class="lcard" data-ltpl="${t.id}"><div class="lb"><b>${esc(t.name)}</b><p>${esc(t.blurb || '')}</p><div class="tags">${(t.tags || []).map(x => `<span>${esc(x)}</span>`).join('')}</div>
+      <div class="la"><button class="btn sm primary" data-ltpl="${t.id}">Use template</button>${t.deck ? `<button class="btn sm danger" data-ltpl-del="${t.id}">Delete</button>` : ''}</div></div></div>`).join('');
+  $('#library').innerHTML = `<div class="lbox"><div class="lhead"><h3>Presentations</h3><div class="btns" style="margin:0"><button class="btn sm primary" data-lnew>＋ Blank presentation</button><button class="btn sm" data-lsavetpl>Save current as template</button><button class="btn sm" data-limport>Open a file…</button><button class="btn sm" data-lclose>Close</button></div></div>
+    <h4>Your presentations</h4>${mineHTML ? `<div class="lgrid">${mineHTML}</div>` : '<p class="hint">None yet. Make a copy of an example or review template below, or start a blank one. Each is saved separately in this browser.</p>'}
+    <h4>Review templates <small>reusable engineering review structures (PDR, CDR, TRR, ECO &amp; your own)</small></h4><div class="lgrid">${tpls}</div>
     <h4>Examples <small>open one to look around or present it; the first edit makes your own copy, so the examples never change</small></h4><div class="lgrid">${demos}</div></div>`;
   fitThumbs();
 }
@@ -98,6 +101,9 @@ $('#library').addEventListener('click', e => {
     if (!flushDeck()) return; LIB.remove(v); if (deck.id === v) openDeck(demoDeck(DEMOS[0].key)); renderLibrary(); toast('Deleted'); return; }
   if ((v = g('ldup'))) { copyDeck(LIB.load(v)); closeLibrary(); return; }
   if ((v = g('lcopy'))) { copyDeck(demoDeck(v)); closeLibrary(); return; }
+  if (g('lsavetpl') !== undefined) { const nm = prompt('Name this reusable template:', deck.title + ' template'); if (nm) saveDeckAsTemplate(nm); return; }
+  if ((v = g('ltpl-del'))) { saveUserTemplates(userTemplates().filter(x => x.id !== v)); renderLibrary(); toast('Template removed'); return; }
+  if ((v = g('ltpl'))) { startFromTemplate(v); return; }
   if (g('lnew') !== undefined) { const d = blankDeck(); openDeck(d, { save: true }); closeLibrary(); toast('New blank presentation'); return; }
   if (g('limport') !== undefined) { importDeckFile(); return; }
   if ((v = g('lopen'))) { const d = LIB.load(v); if (d) openDeck(d); closeLibrary(); return; }

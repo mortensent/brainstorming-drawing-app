@@ -27,11 +27,31 @@ const LocalStore = {
 };
 const RestStore = base => {
   const j = async (url, opt) => { const r = await fetch(url, opt); if (!r.ok) throw new Error(r.status + ' ' + url); return r.status === 204 ? null : r.json(); };
+  const putJson = (path, body) => j(`${base}/${path}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   return {
     list: () => j(`${base}/drafts`),
     load: id => j(`${base}/drafts/${encodeURIComponent(id)}`).catch(() => null),
-    save: d => j(`${base}/drafts/${encodeURIComponent(d.id)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }),
+    save: d => putJson(`drafts/${encodeURIComponent(d.id)}`, d),
     remove: id => j(`${base}/drafts/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    parts: {
+      list: () => j(`${base}/parts`),
+      save: p => putJson(`parts/${encodeURIComponent(p.id)}`, p),
+      remove: id => j(`${base}/parts/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    },
+    interfaces: {
+      list: () => j(`${base}/interfaces`),
+      save: x => putJson(`interfaces/${encodeURIComponent(x.id)}`, x),
+      remove: id => j(`${base}/interfaces/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    },
+    revisions: {
+      list: drawingId => j(`${base}/revisions?drawing=${encodeURIComponent(drawingId)}`),
+      save: rev => putJson(`revisions/${encodeURIComponent(rev.id)}`, rev),
+    },
+    assets: {
+      get: async id => { const r = await fetch(`${base}/assets/${encodeURIComponent(id)}`); return r.ok ? r.blob() : null; },
+      put: async (id, blob) => { const r = await fetch(`${base}/assets/${encodeURIComponent(id)}`, { method: 'PUT', headers: { 'Content-Type': blob.type || 'application/octet-stream' }, body: blob }); if (!r.ok) throw new Error(r.status + ' asset upload'); },
+      remove: id => j(`${base}/assets/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    },
   };
 };
 const store = CONFIG.storage === 'rest' ? RestStore(CONFIG.apiBase) : LocalStore;

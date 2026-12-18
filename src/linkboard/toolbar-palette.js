@@ -79,6 +79,7 @@ function command(cmd, el) {
     case 'parts-export': download('linkboard-parts.json', JSON.stringify(userParts(), null, 2), 'application/json'); break;
     case 'parts-import': $('#parts-in').click(); break;
     case 'system-save': saveSystem(); break;
+    case 'iface-mgr': openInterfaces(); break;
     case 'part-new': openPartEditor(null); break;
     case 'theme': cycleTheme(); break;
     case 'legend-toggle': if (view.focusTag) view.focusTag = null; else view.legendOpen = !view.legendOpen; renderCanvas(); renderLegend(); break;
@@ -122,6 +123,7 @@ function command(cmd, el) {
       { label: 'Open file…', d: '.json or exported .html', fn: () => $('#file-in').click() },
     ]); break;
     case 'events': openEvents(); break;
+    case 'annotations': openAnnotationsDialog(); break;
     case 'budget': openBudget(); break;
     case 'revisions': openRevisions().catch(e=>toast(e.message)); break;
     case 'menu-drafts': openDrafts(el); break;

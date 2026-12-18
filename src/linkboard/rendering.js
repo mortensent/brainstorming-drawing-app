@@ -28,6 +28,7 @@ function renderCanvas() {
   h += explodeBackdropSVG();
   for (const n of nodes) h += nodeSVG(n, focusNodes);
   h += edgesSVG(buildRoutes(), focusEdges);
+  h += annotationsOverlaySVG();
   h += eventOverlaySVG();
   if (dropTarget) { const n = byId(dropTarget); if (n) { const b = box(n); h += `<rect class="dropbox" x="${b.x - 3}" y="${b.y - 3}" width="${b.w + 6}" height="${b.h + 6}" rx="8"/>`; } }
   if (drag?.type === 'busdraw' && drag.moved && drag.cur) { const H = Math.abs(drag.cur.x - drag.w.x) >= Math.abs(drag.cur.y - drag.w.y); h += `<path class="temp" d="M${drag.w.x},${drag.w.y} L${H ? drag.cur.x : drag.w.x},${H ? drag.w.y : drag.cur.y}"/>`; }

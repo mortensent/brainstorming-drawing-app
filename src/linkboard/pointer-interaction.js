@@ -20,6 +20,7 @@ svg.addEventListener('pointerdown', e => {
   if (pointers.size === 2) { startPinch(); drag = null; return; }
   const t = e.target, w = toWorld(e.clientX, e.clientY);
   const st = { sx: e.clientX, sy: e.clientY, w, moved: false, shift: e.shiftKey || e.metaKey || e.ctrlKey, pt: e.pointerType };
+  const ann = t.closest('[data-ann-target]'); if (ann) { view.sel = new Set([ann.dataset.annTarget]); render(); showPanel('right'); return; }
   const c = t.closest('[data-collapse]'); if (c) { drag = { type: 'tap-collapse', id: c.dataset.collapse, ...st }; return; }
   const pill = t.closest('[data-pill]'); if (pill) { drag = { type: 'tap-pill', id: pill.dataset.pill, ...st }; return; }
   const agg = t.closest('[data-agg]'); if (agg) { drag = { type: 'tap-agg', id: agg.dataset.agg, ...st }; return; }
