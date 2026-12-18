@@ -281,6 +281,8 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 .choices.compact .choice{padding:18px 22px;border-radius:22px}
 .choices.compact .choice .k{width:50px;height:50px;font-size:26px;border-radius:14px}
 .choices.compact .choice b{font-size:26px}.choices.compact .choice .cs{font-size:21px}.choices.compact .choice small{font-size:17px}
+.choice.done{opacity:.6}
+.choice.done .k{background:transparent;border:3px solid var(--qc);color:var(--qc)}
 .choice.add{--qc:var(--s-muted);border-style:dashed;background:transparent;opacity:.75}
 .choice.add .k{background:transparent;border:3px dashed var(--s-muted);color:var(--s-muted)}
 .slide.edit .choice{cursor:grab}
@@ -666,7 +668,7 @@ function analyse() {
     const qn = qCount.get(b.id) || 0; qCount.set(b.id, qn + 1);
     const info = { from: b, detour: d, steps, rejoin, color, kind, skipped, qn, name: d.label || steps[0]?.c.title || 'Side quest' };
     steps.forEach((x, i) => { if (!quest.has(x.id)) quest.set(x.id, { ...info, step: i }); });
-    const msg = !rejoin ? (s ? 'loops back on itself and never rejoins the trunk.' : kind === 'stub' && !b.next ? null : 'ends without rejoining the trunk.') : tIdx.get(rejoin.id) < tIdx.get(b.id) ? `rejoins at scene ${tIdx.get(rejoin.id) + 1}, before it started: the talk would backtrack.` : tIdx.get(rejoin.id) === tIdx.get(b.id) ? 'returns to where it started, so that scene is shown twice.' : null;
+    const msg = !rejoin ? (s ? 'loops back on itself and never rejoins the trunk.' : kind === 'stub' && !b.next ? null : 'ends without rejoining the trunk.') : tIdx.get(rejoin.id) < tIdx.get(b.id) ? `rejoins at scene ${tIdx.get(rejoin.id) + 1}, before it started: the talk would backtrack.` : tIdx.get(rejoin.id) === tIdx.get(b.id) ? (b.template === 'questions' ? null : 'returns to where it started, so that scene is shown twice.') : null;
     if (msg) for (const x of [b, ...steps]) (issues.get(x.id) || issues.set(x.id, []).get(x.id)).push(`Side quest “${info.name}” ${msg}`);
   }
   for (const v of quest.values()) v.many = qCount.get(v.from.id) > 1;
@@ -687,7 +689,8 @@ function questLast(d, tset) { let s = S(d.to), last = null; const seen = new Set
    moved or deleted around it. */
 function syncStubs() {
   if (!deck) return; const T = trunk(), tset = new Set(T.map(x => x.id));
-  for (const b of T) for (const d of b.detours) { if (d.kind !== 'stub') continue; const last = questLast(d, tset); if (last && last.next !== b.next) last.next = b.next; }
+  /* a stub off a questions hub comes back to the hub, so the next question (or Carry on) can be chosen there */
+  for (const b of T) for (const d of b.detours) { if (d.kind !== 'stub') continue; const last = questLast(d, tset), to = b.template === 'questions' ? b.id : b.next; if (last && last.next !== to) last.next = to; }
 }
 const sceneName = s => s ? (s.c.title || TEMPLATES.find(t => t[0] === s.template)?.[1] || 'Scene') : '—';
 function blankScene(template = 'bullets', c = {}) {
@@ -837,9 +840,10 @@ function slideHTML(s, opt = {}) {
   } else if (t === 'chart') h = hd(c) + `<div class="chart" data-mid="chart" data-sid="${s.id}">${chartInner(s, opt.present || opt.edit ? CV.get(s.id) : null)}</div>`;
   else if (t === 'questions') {
     /* A card's title and subtitle are its stub's own title and subtitle, so editing either here edits that slide. */
-    const q = (A || reA()).quest, n = s.detours.length + (s.next ? 1 : 0) + (opt.edit ? 1 : 0);
+    const q = (A || reA()).quest, n = s.detours.length + (s.next ? 1 : 0) + (opt.edit ? 1 : 0), seen = opt.present && PR.on ? new Set([...PR.hist.map(h => h.id), PR.id]) : new Set();
     h = hd(c) + `<div class="choices${n > 4 ? ' c3' : ''}${n > 6 ? ' compact' : ''}">${s.detours.map((d, i) => { const info = q.get(d.to), t2 = S(d.to), own = hubOwn(s, d), sub = own ? t2.c.sub : '';
-      return `<div class="choice" data-choice="${i}" style="--qc:${info?.color || '#818cf8'}"><div class="k">${i + 1}</div><div class="cb"><b${own ? ' data-ct' : ''}>${esc(d.label || sceneName(t2))}</b>${sub || (opt.edit && own) ? `<span class="cs${sub ? '' : ' ph'}" data-cs>${esc(sub || 'Add a subtitle')}</span>` : ''}<small>${info ? esc(questNote(info)) : esc(sceneName(t2))}</small></div></div>`; }).join('')}${s.next ? `<div class="choice cont" data-choice="next"><div class="k">→</div><div class="cb"><b>Carry on</b><small>${esc(sceneName(S(s.next)))}</small></div></div>` : ''}${opt.edit ? '<div class="choice add" data-hubadd><div class="k">＋</div><div class="cb"><b>Add a choice</b><small>a stub: extra slides, then on to the next one</small></div></div>' : ''}</div>`;
+      const done = info && info.steps.some(x => seen.has(x.id)), note = info ? (info.rejoin === s ? `${info.steps.length} scene${info.steps.length === 1 ? '' : 's'}, then back here` : questNote(info)) : sceneName(t2);
+      return `<div class="choice${done ? ' done' : ''}" data-choice="${i}" style="--qc:${info?.color || '#818cf8'}"><div class="k">${done ? '✓' : i + 1}</div><div class="cb"><b${own ? ' data-ct' : ''}>${esc(d.label || sceneName(t2))}</b>${sub || (opt.edit && own) ? `<span class="cs${sub ? '' : ' ph'}" data-cs>${esc(sub || 'Add a subtitle')}</span>` : ''}<small>${done ? 'covered · ' : ''}${esc(note)}</small></div></div>`; }).join('')}${s.next ? `<div class="choice cont" data-choice="next"><div class="k">→</div><div class="cb"><b>Carry on</b><small>${esc(sceneName(S(s.next)))}</small></div></div>` : ''}${opt.edit ? '<div class="choice add" data-hubadd><div class="k">＋</div><div class="cb"><b>Add a choice</b><small>a stub: extra slides, then on to the next one</small></div></div>' : ''}</div>`;
   }
   /* Pictures sit on any slide, in front of the content or behind it. A tinted one takes the
      theme's ink or accent colour, so a logo or line drawing suits every theme. */
@@ -2269,7 +2273,7 @@ function addQuest(fromId, anchorBox, kind = 'stub', o = {}) {
   const s = S(fromId); reA();
   const q = A.quest.get(s.id), inT = A.tIdx.has(s.id), bi = A.tIdx.get(s.id);
   if (kind === 'alt' && (!inT || !A.T[bi + 2])) { toast(inT ? 'A detail path replaces slides on the main path: it needs at least two scenes after this one' : 'Detail paths start from the main path'); kind = 'stub'; }
-  let rejoin = kind === 'alt' ? A.T[bi + 2].id : inT ? s.next : q?.rejoin?.id || null;
+  let rejoin = kind === 'alt' ? A.T[bi + 2].id : inT ? (s.template === 'questions' ? s.id : s.next) : q?.rejoin?.id || null;
   let n;
   mutate(() => {
     const title = o.sketch ? '' : anchorBox ? anchorBox.label : kind === 'alt' ? 'In depth' : 'Going deeper';
@@ -3561,7 +3565,7 @@ function forkDemo(named) {
   toast(`Your own copy, “${deck.title}”, now holds your changes. The example is unchanged.`);
 }
 function openDeck(d, opt = {}) {
-  deck = normalize(JSON.parse(JSON.stringify(d))); undoStack.length = 0; forked = null;
+  deck = normalize(JSON.parse(JSON.stringify(d))); syncStubs(); undoStack.length = 0; forked = null;
   st.sel = null; st.edSel = null; st.view = 'map'; CV.clear(); reA();
   ls.set('sidequest.current', deck.demo ? 'demo:' + deck.demo : deck.id);
   if (!deck.demo && opt.save) LIB.save(deck);
@@ -3677,7 +3681,7 @@ function boot() {
     if (cur?.startsWith('demo:')) d = demoDeck(cur.slice(5)); else if (cur) d = LIB.load(cur);
     if (!d) d = demoDeck(DEMOS[0].key);
   }
-  deck = normalize(d); reA();
+  deck = normalize(d); syncStubs(); reA();
   if (AUDIENCE) { document.title = deck.title + ' · audience'; $('#app').style.display = 'none'; present(deck.start); bc?.postMessage({ t: 'hello' }); return; }
   if (VIEWER) $('#app').classList.add('viewer');
   const want = QS.get('scene'); if (want && S(want)) { st.sel = want; st.view = 'scene'; }
