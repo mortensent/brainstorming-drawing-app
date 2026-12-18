@@ -22,6 +22,8 @@
       <g id="viewport"><g id="layer"></g><g id="overlay"></g></g>
     </svg>
     <input id="rename" spellcheck="false">
+    <div id="explode-bar" class="float" hidden></div>
+    <div id="event-bar" class="float" hidden></div>
     <div id="rail-controls" class="float" hidden></div>
     <div id="hint"></div>
     <div id="legend"></div>
@@ -50,6 +52,7 @@
     <button class="tb" data-cmd="checks" id="checks-btn" title="Checks: connections against the ports on boxes"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.8l5.2 2v4.1c0 3-2.2 5.3-5.2 6.3-3-1-5.2-3.3-5.2-6.3V3.8z"/><path d="M5.6 8.1l1.7 1.7 3.2-3.4"/></svg><span class="hide-sm">Checks</span><span class="cnt" id="checks-cnt"></span></button>
     <button class="tb" data-cmd="summary" title="Plan: hours, timeline and workload"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13.5V9M6.5 13.5V3M10 13.5V6.5M13.5 13.5V10.5"/></svg><span class="hide-sm">Summary</span></button>
     <button class="tb edit-only" data-cmd="menu-new" title="New diagram / templates"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5v9M3.5 8h9"/></svg><span class="hide-sm">New</span></button>
+    <button class="tb" data-cmd="events" id="events-btn" title="Follow the event: animate hardware & firmware walkthroughs"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="5,3 13,8 5,13" fill="currentColor" stroke="none"/></svg><span class="hide-sm">Events</span></button>
     <button class="tb edit-only" data-cmd="budget" title="Engineering budgets">∑ <span class="hide-sm">Budgets</span></button>
     <button class="tb edit-only" data-cmd="revisions" title="Revisions and comparisons"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 7a6 6 0 1 1 1 5M2 3v4h4M8 5v4l2 1"/></svg><span class="hide-sm">Revisions</span></button>
     <button class="tb edit-only" data-cmd="menu-drafts" title="Saved drafts"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5a1.5 1.5 0 0 1 1.5-1.5h2.5l1.5 1.5h4a1.5 1.5 0 0 1 1.5 1.5v5.5a1.5 1.5 0 0 1-1.5 1.5H4a1.5 1.5 0 0 1-1.5-1.5z"/></svg><span class="hide-sm">Drafts</span></button>
@@ -144,6 +147,9 @@
 /* @inline linkboard/export-import.js */
 /* @inline linkboard/colour-css.js */
 /* @inline linkboard/subsystems.js */
+/* @inline linkboard/explode-view.js */
+/* @inline linkboard/events.js */
+/* @inline linkboard/present-gen.js */
 /* @inline linkboard/the-parts-library.js */
 /* @inline linkboard/alignment.js */
 /* @inline linkboard/routing-settings.js */

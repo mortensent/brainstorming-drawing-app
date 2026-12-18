@@ -1,7 +1,7 @@
 function captureRevision(name,author='',note='',released=false,parent=null) {
   const prior = {...view};
   try {
-    Object.assign(view,{hidePower:false,budget:null,trace:null,focusTag:null,explodeAll:false,sel:new Set(),pendingFrom:null});
+    Object.assign(view,{hidePower:false,budget:null,trace:null,exploded:null,eventPlay:null,focusTag:null,explodeAll:false,sel:new Set(),pendingFrom:null});
     const image = buildExport({transparent:true,theme:'light'});
     return {id:uid('r'),drawing:doc.id,at:Date.now(),parent,name,author,note,released,image,
       doc:JSON.parse(JSON.stringify(doc)),checks:lastChecks.all.filter(p=>!p.accepted)};

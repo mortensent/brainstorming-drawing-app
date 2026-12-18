@@ -716,6 +716,61 @@ async function main() {
       await p.close();
       console.log('PASS nested subsystems, split bus, library round trip, remapped pins, undo and independent copies');
     }
+    {
+      // Exploded architecture view, Follow the event, and automatic Side quest presentation generation.
+      const p=await ctx.newPage();
+      await p.goto(origin+'/?example=events');
+      await p.waitForSelector('#event-bar:not([hidden])');
+      // 1. Follow the event playback and stepping
+      assert.ok((await p.textContent('#event-bar')).includes('Operator presses Start Button'));
+      assert.equal(await p.locator('.ev-packet').count(),1);
+      await p.click('#event-bar [data-ev=next]');
+      assert.ok((await p.textContent('#event-bar')).includes('STM32 debounces'));
+      await p.selectOption('#event-bar .ev-pick','ev-fault');
+      assert.ok((await p.textContent('#event-bar')).includes('Motor phase current spikes'));
+      await p.keyboard.press('Escape');
+      assert.equal(await p.locator('#event-bar:not([hidden])').count(),0);
+
+      // 2. Exploded architecture view (works even on a collapsed container without mutating doc)
+      const beforeCoords=await p.evaluate(()=>{
+        const d=Linkboard.doc, drv=d.nodes.find(n=>n.name==='Drive Module');
+        return {id:drv.id,kids:d.nodes.filter(n=>n.parent===drv.id).map(n=>[n.id,n.x,n.y])};
+      });
+      await p.click(`[data-collapse="${beforeCoords.id}"]`);
+      await p.click(`[data-node="${beforeCoords.id}"]`);
+      await p.click('[data-act="explode-view"]');
+      await p.waitForSelector('#explode-bar:not([hidden])');
+      await p.waitForTimeout(320);
+      const explodedState=await p.evaluate(id=>{
+        const d=Linkboard.doc, kids=d.nodes.filter(n=>n.parent===id);
+        return {
+          visCount:kids.filter(n=>document.querySelector(`[data-node="${n.id}"]`)).length,
+          ghosts:document.querySelectorAll('.explode-ghost').length,
+          tethers:document.querySelectorAll('.explode-tether').length,
+          coords:kids.map(n=>[n.id,n.x,n.y]),
+        };
+      },beforeCoords.id);
+      assert.equal(explodedState.visCount,4);
+      assert.equal(explodedState.ghosts,1);
+      assert.equal(explodedState.tethers,4);
+      assert.deepEqual(explodedState.coords,beforeCoords.kids);
+      await p.keyboard.press('Escape');
+      await p.waitForTimeout(320);
+      assert.equal(await p.locator('#explode-bar:not([hidden])').count(),0);
+
+      // 3. Automatic presentation generation from Drive Module into Side quest
+      await p.click(`[data-node="${beforeCoords.id}"]`);
+      const [sq]=await Promise.all([p.waitForEvent('popup'),p.click('[data-act="system-present"]')]);
+      await sq.waitForFunction(()=>window.SideQuest?.deck?.title.includes('Drive Module'));
+      const deck=await sq.evaluate(()=>SideQuest.deck);
+      assert.ok(deck.scenes.length>=10,'Expected progressive walkthrough deck, got '+deck.scenes.length);
+      assert.ok(deck.scenes.some(s=>s.c.kicker==='System context'));
+      assert.ok(deck.scenes.some(s=>s.c.kicker==='Inside the subsystem'));
+      assert.ok(deck.scenes.some(s=>s.c.kicker?.startsWith('Step 1 of')));
+      await sq.close();
+      await p.close();
+      console.log('PASS exploded architecture view, follow-the-event playback and automatic subsystem presentation');
+    }
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 }

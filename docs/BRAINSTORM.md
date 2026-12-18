@@ -197,5 +197,6 @@ Routing makes or breaks this kind of tool. A diagram with 15 boxes is easy. One 
 
 ## Backlog for interactive architecture reviews
 
-- **Exploded architecture view.** Expand a nested box into a temporary spread of its contents while keeping external connections attached. Collapse back to the original layout after the explanation.
-- **Follow the event.** Step through or play a sequence of events across hardware and firmware. For example, follow a button press through an interrupt, CAN transmission, remote output and motor start. Highlight the active component and connection at each step.
+- ✅ **Exploded architecture view.** Expand a nested box into a temporary spread of its contents while keeping external connections attached. Collapse back to the original layout after the explanation.
+- ✅ **Follow the event.** Step through or play a sequence of events across hardware and firmware. For example, follow a button press through an interrupt, CAN transmission, remote output and motor start. Highlight the active component and connection at each step.
+- ✅ **Automatic presentation generation.** Select a subsystem container (or whole diagram / event walkthrough) to generate a progressive, morphing Side quest deck.

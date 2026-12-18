@@ -253,3 +253,55 @@ function exampleProfiles() {
   owners.forEach((owner,j)=>owner.profiles=Object.fromEntries(operatingModes.map((m,k)=>[m,String(loads[j][k])])));
   return d;
 }
+
+
+function exampleEvents() {
+  const b = builder('Motor control · Follow the event', 'Step through hardware and firmware events from a physical button press to motor spin-up, or explode the Drive Module container to inspect its internals.')
+    .N('panel', 'Control Panel', 'rounded', 'slate', 40, 120, 220, 240)
+    .N('btn', 'Start Button', 'pill', 'green', 68, 172, 164, 56, 'panel', { notes: 'Momentary NO push button pulled up to 3.3 V' })
+    .N('led', 'Status LED', 'ellipse', 'amber', 68, 268, 164, 56, 'panel', { notes: 'Bi-colour green/red indicator' })
+    .N('ctrl', 'Main Controller', 'rounded', 'blue', 340, 120, 230, 240)
+    .N('mcu', 'STM32 MCU', 'chip', 'blue', 368, 168, 174, 66, 'ctrl', { props: [['Part', 'STM32G474']] })
+    .N('can1', 'CAN Transceiver', 'chip', 'violet', 368, 266, 174, 62, 'ctrl', { props: [['Part', 'TCAN1042']] })
+    .N('drive', 'Drive Module', 'rounded', 'teal', 660, 80, 390, 320)
+    .N('can2', 'Drive CAN', 'chip', 'violet', 688, 134, 150, 58, 'drive')
+    .N('dmcu', 'Drive MCU', 'chip', 'teal', 872, 134, 150, 58, 'drive')
+    .N('gate', 'Gate Driver', 'chip', 'orange', 688, 274, 150, 62, 'drive', { props: [['Part', 'DRV8353']] })
+    .N('motor', 'BLDC Motor', 'cylinder', 'amber', 872, 256, 150, 96, 'drive', { props: [['Rated', '48 V · 20 A']] })
+    .E('btn', 'mcu', 'sig-int', { label: 'EXTI0' })
+    .E('mcu', 'led', 'sig-gpio', { label: 'LED_STAT' })
+    .E('mcu', 'can1', 'com-canio')
+    .E('can1', 'can2', 'com-can', { label: '500 kbit/s' })
+    .E('can2', 'dmcu', 'com-canio')
+    .E('dmcu', 'gate', 'sig-pwm', { label: '3× FOC PWM' })
+    .E('gate', 'motor', 'pwr-3ph', { label: 'U / V / W' });
+  const d = b.done();
+  const idOf = name => d.nodes.find(n => n.name === name).id;
+  const edgeBetween = (a, c) => d.edges.find(e => (e.from === idOf(a) && e.to === idOf(c)) || (e.from === idOf(c) && e.to === idOf(a))).id;
+  d.events = [
+    {
+      id: 'ev-start',
+      name: 'Button press → Motor start',
+      desc: 'Traces a start command from physical switch closure through firmware ISR, CAN bus, and three-phase drive.',
+      steps: [
+        { id: 'st1', kind: 'hardware', title: 'Operator presses Start Button', detail: 'Switch pulls PA0 low, triggering an edge interrupt on the STM32 MCU.', node: idOf('Start Button'), edge: edgeBetween('Start Button', 'STM32 MCU'), toNode: idOf('STM32 MCU'), signal: 'PA0 FALLING', duration: 2000 },
+        { id: 'st2', kind: 'firmware', title: 'STM32 debounces & queues CAN command', detail: 'EXTI0 ISR schedules the control task, which packs a START command frame for node 0x10.', node: idOf('STM32 MCU'), edge: edgeBetween('STM32 MCU', 'CAN Transceiver'), toNode: idOf('CAN Transceiver'), signal: 'TX 0x210 START', duration: 2000 },
+        { id: 'st3', kind: 'bus', title: 'CAN frame crosses the vehicle bus', detail: 'Differential CANH/CANL carries 0x210 at 500 kbit/s to the remote Drive Module.', node: idOf('CAN Transceiver'), edge: edgeBetween('CAN Transceiver', 'Drive CAN'), toNode: idOf('Drive CAN'), signal: 'CAN 0x210', duration: 2000 },
+        { id: 'st4', kind: 'firmware', title: 'Drive MCU enables FOC PWM', detail: 'Drive firmware validates interlocks and enables 20 kHz complementary PWM outputs to the gate driver.', node: idOf('Drive MCU'), edge: edgeBetween('Drive MCU', 'Gate Driver'), toNode: idOf('Gate Driver'), signal: 'FOC PWM 20 kHz', duration: 2000 },
+        { id: 'st5', kind: 'actuation', title: 'Gate Driver energises BLDC phases', detail: 'Three-phase bridge ramps torque current into U/V/W windings and the motor spins up.', node: idOf('Gate Driver'), edge: edgeBetween('Gate Driver', 'BLDC Motor'), toNode: idOf('BLDC Motor'), signal: 'U/V/W 48 V', duration: 2200 },
+      ],
+    },
+    {
+      id: 'ev-fault',
+      name: 'Overcurrent fault → Safe stop',
+      desc: 'Follows a phase overcurrent trip back to the operator status LED.',
+      steps: [
+        { id: 'sf1', kind: 'actuation', title: 'Motor phase current spikes', detail: 'Stalled rotor drives phase current above the 25 A hardware trip threshold.', node: idOf('BLDC Motor'), edge: edgeBetween('Gate Driver', 'BLDC Motor'), toNode: idOf('Gate Driver'), signal: 'I_PHASE > 25 A', duration: 2000 },
+        { id: 'sf2', kind: 'hardware', title: 'Gate Driver disables MOSFETs & flags fault', detail: 'Hardware blanking trips immediately and pulls nFAULT low into the Drive MCU.', node: idOf('Gate Driver'), edge: edgeBetween('Drive MCU', 'Gate Driver'), toNode: idOf('Drive MCU'), signal: 'nFAULT LOW', duration: 2000 },
+        { id: 'sf3', kind: 'bus', title: 'Drive broadcasts emergency stop frame', detail: 'High-priority CAN ID 0x080 notifies the Main Controller of the overcurrent latch.', node: idOf('Drive CAN'), edge: edgeBetween('CAN Transceiver', 'Drive CAN'), toNode: idOf('CAN Transceiver'), signal: 'CAN 0x080 FAULT', duration: 2000 },
+        { id: 'sf4', kind: 'firmware', title: 'Main Controller flashes red Status LED', detail: 'Controller enters SAFE_STOP state and drives the panel indicator red.', node: idOf('STM32 MCU'), edge: edgeBetween('STM32 MCU', 'Status LED'), toNode: idOf('Status LED'), signal: 'LED_FAULT', duration: 2000 },
+      ],
+    },
+  ];
+  return d;
+}

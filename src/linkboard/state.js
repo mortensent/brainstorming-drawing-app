@@ -22,13 +22,15 @@ const isContainer = n => doc.nodes.some(c => c.parent === n.id);
 function descendants(id, out = []) { for (const c of kids(id)) { out.push(c); descendants(c.id, out); } return out; }
 function ancestors(n) { const a = []; let p = n.parent && byId(n.parent); while (p) { a.push(p); p = p.parent && byId(p.parent); } return a; }
 const depth = n => ancestors(n).length;
-const isHidden = n => ancestors(n).some(a => a.collapsed);
+const isHidden = n => !isExplodedMember(n.id) && ancestors(n).some(a => a.collapsed);
 function visibleId(id) {
   const n = byId(id); if (!n) return null;
+  if (isExplodedMember(id)) return id;
   let v = n; for (const a of ancestors(n)) if (a.collapsed) v = a;
   return v.id;
 }
 function box(n) {
+  if (view.exploded?.current?.has(n.id)) return view.exploded.current.get(n.id);
   if (n.collapsed && isContainer(n)) return { x: n.x, y: n.y, w: Math.min(n.w, 240), h: 66 };
   return { x: n.x, y: n.y, w: n.w, h: n.h };
 }
@@ -64,6 +66,7 @@ function normalize(d) {
   }
   d.edges = d.edges.filter(e => { const ok = e.ok; delete e.ok; return ok; });
   d.zones = (Array.isArray(d.zones) ? d.zones : []).filter(z => z && z.w > 0 && z.h > 0);
+  d.events = Array.isArray(d.events) ? d.events.filter(ev => ev && typeof ev.id === 'string').map(ev => ({ ...ev, steps: Array.isArray(ev.steps) ? ev.steps : [] })) : [];
   d.pm = { hoursPerDay: 6, capacity: 30, ...(d.pm || {}) };
   d.routeOpts = { ...ROUTE_DEFAULTS, ...(d.routeOpts || {}) };
   d.routing = d.routing || 'ortho';

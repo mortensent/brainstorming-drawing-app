@@ -205,3 +205,12 @@ Open **Parts → Subsystems**, choose **CAN interface**, then click the canvas t
 4. To revise a template, edit a placed copy and select its outer container. Choose **Save subsystem** and tick **Replace** to update future placements. Existing placements stay unchanged. Leave the box unchecked to make a variant.
 
 The library is local to this browser and site. Use **Export library** and **Import** in Parts to transfer templates as JSON. Placed copies travel with the drawing even if the library is removed.
+
+
+### Exploded architecture view, Follow the event, and automatic presentations
+
+Open **New → Follow the event** or `?example=events` for a motor-control system with nested containers and two ready-to-play event sequences.
+
+- **Exploded architecture view:** Select any container (even while collapsed) and choose **Explode view** in the inspector or right-click menu. Its contents spread out smoothly with dashed tethers back to the original footprint while external connections remain attached and routed. Saved coordinates and undo history are untouched; press `Esc` or **Collapse view** to return.
+- **Follow the event:** Click **Events** in the toolbar to create or play sequences of Hardware, Firmware, Bus/Comms, and Actuation steps. Each step highlights the active component and animates a travelling signal pulse along the routed connection. Works in view-only HTML exports too (`Space` plays/pauses, `←`/`→` steps, `Esc` closes).
+- **Automatic presentation generation:** Select a container and click **Present subsystem** (or **Share → Generate Side quest presentation**, or **Create slides** from an event sequence) to open an editable, morphing Side quest deck covering system context, subsystem components, progressive connection layers, event steps, and review checks.

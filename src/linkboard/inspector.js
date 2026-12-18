@@ -69,7 +69,7 @@ function inspNode(n) {
   return `<div class="sec"><h3><span class="kind">Box</span>${n.part ? `<span class="partchip">${esc(partById(n.part)?.name || 'part')}</span>` : ''}</h3>
     ${problemsHTML(problemsFor(null, n.id))}
     <label class="fld"><span>Name</span><input data-f="n.name" value="${esc(n.name)}"></label>
-    ${isContainer(n)?'<button class="btn sm" data-act="system-save">Save subsystem</button>':''}
+    ${isContainer(n)?`<div class="btns" style="margin-top:6px"><button class="btn sm" data-act="explode-view">${view.exploded?.rootId === n.id ? 'Collapse exploded view' : 'Explode view'}</button><button class="btn sm" data-act="system-present">Present subsystem</button><button class="btn sm" data-act="system-save">Save subsystem</button></div>`:''}
     ${boxRailHTML([n])}
     <div class="fld"><span>Shape</span><div class="mini-shapes">${SHAPES.map(([s, l]) => `<button class="shape-btn${n.shape === s ? ' on' : ''}" data-act="shape" data-v="${s}" title="${l}"><svg viewBox="-5 -4 42 30" class="f-${n.color}"><g class="node">${shapeSVG(s, 32, 22)}</g></svg></button>`).join('')}</div></div>
     <div class="fld"><span>Colour</span>${swatches('color', n.color)}</div>
@@ -101,7 +101,7 @@ function roNode(n) {
     ${n.parent ? `<p class="hint-sm">Inside <b>${esc(byId(n.parent)?.name)}</b></p>` : ''}
     ${kv.length ? `<dl class="kv">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>` : ''}
     ${n.notes ? `<div class="ro-sec"><div class="k">Notes</div><div style="white-space:pre-wrap">${esc(n.notes)}</div></div>` : ''}
-    ${cont ? `<div class="btns"><button class="btn sm" data-act="toggle-collapse">${n.collapsed ? 'Expand contents' : 'Collapse contents'}</button></div>` : ''}
+    ${cont ? `<div class="btns"><button class="btn sm" data-act="explode-view">${view.exploded?.rootId === n.id ? 'Collapse exploded view' : 'Explode view'}</button><button class="btn sm" data-act="toggle-collapse">${n.collapsed ? 'Expand contents' : 'Collapse contents'}</button></div>` : ''}
     ${connList(n)}</div>`;
 }
 function sigTable(t) {
@@ -283,6 +283,8 @@ insp.addEventListener('click', e => {
     case 'port-add': mutate(() => { o.ports = o.ports || []; o.ports.push({ id: uid('p'), name: 'Port ' + (o.ports.length + 1), type: '', dir: 'bidir' }); }); setTimeout(() => insp.querySelector('.portrow:last-of-type input')?.select(), 0); break;
     case 'port-add-active': { const k = view.activeTag.kind === 'tpl' ? view.activeTag.id : typeKeyOfTag(tagById(view.activeTag.id)); mutate(() => { o.ports = o.ports || []; o.ports.push({ id: uid('p'), name: typeName(k), type: k, dir: isPowerType(k) ? 'in' : 'bidir' }); }); break; }
     case 'port-del': { const p = o.ports[+b.dataset.i]; mutate(() => { o.ports.splice(+b.dataset.i, 1); for (const x of doc.edges) { if (x.from === o.id && x.fromPort === p.id) x.fromPort = null; if (x.to === o.id && x.toPort === p.id) x.toPort = null; for (const t of x.taps || []) if (t.node === o.id && t.port === p.id) t.port = null; } }); break; }
+    case 'explode-view': toggleExplodeView(o.id); break;
+    case 'system-present': generatePresentation(o.id); break;
     case 'system-save': saveSystem(); break;
     case 'part-save': saveAsPart(o, false); break;
     case 'part-update': saveAsPart(o, true); break;

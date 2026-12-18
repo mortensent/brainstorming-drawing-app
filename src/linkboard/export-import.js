@@ -107,7 +107,8 @@ document.addEventListener('keydown', e => {
   if (mod) return;
   switch (e.key) {
     case 'Delete': case 'Backspace': if (EDIT) { e.preventDefault(); deleteSel(); } break;
-    case 'Escape': view.trace = null; view.sel.clear(); view.pendingFrom = null; view.branchFor = null; view.focusTag = null; if (EDIT) view.tool = 'select'; closeMenu(); render(); break;
+    case 'Escape': if (view.eventPlay) { stopEvent(); break; } if (view.exploded) { collapseExplode(); break; } view.trace = null; view.sel.clear(); view.pendingFrom = null; view.branchFor = null; view.focusTag = null; if (EDIT) view.tool = 'select'; closeMenu(); render(); break;
+    case ' ': if (view.eventPlay) { e.preventDefault(); toggleEventPlay(); } break;
     case 'v': case 'V': if (EDIT) setTool('select'); break;
     case 'b': case 'B': if (EDIT) setTool('box'); break;
     case 'c': case 'C': if (EDIT) setTool('connect'); break;
@@ -118,6 +119,7 @@ document.addEventListener('keydown', e => {
     case '+': case '=': zoomCenter(1.2); break;
     case '-': zoomCenter(1 / 1.2); break;
     case 'ArrowLeft': case 'ArrowRight': case 'ArrowUp': case 'ArrowDown': {
+      if (view.eventPlay && !view.sel.size && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); stepEvent(e.key === 'ArrowRight' ? 1 : -1); return; }
       const ns = [...view.sel].map(byId).filter(Boolean); if (!ns.length || !EDIT) return; e.preventDefault();
       const st = e.shiftKey ? GRID * 5 : GRID, dx = e.key === 'ArrowLeft' ? -st : e.key === 'ArrowRight' ? st : 0, dy = e.key === 'ArrowUp' ? -st : e.key === 'ArrowDown' ? st : 0;
       const roots = ns.filter(n => !ancestors(n).some(a => view.sel.has(a.id)));

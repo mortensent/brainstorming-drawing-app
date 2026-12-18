@@ -12,6 +12,9 @@ async function boot() {
         toast('Opened your saved edits of this file', { label: 'Use file version', fn: () => { loadDoc(EMBEDDED); scheduleSave(); } });
       } else { loadDoc(EMBEDDED); scheduleSave(); }
     }
+  } else if (EDIT && QS.get('example') === 'events') {
+    loadDoc(exampleEvents()); scheduleSave(); startEvent(doc.events[0].id, false);
+    history.replaceState(null,'','?doc='+encodeURIComponent(doc.id));
   } else if (EDIT && QS.get('example') === 'revisions') {
     await exampleRevisions();
   } else if (EDIT && QS.get('example') === 'runtime') {

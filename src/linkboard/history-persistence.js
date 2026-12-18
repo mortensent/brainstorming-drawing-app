@@ -53,7 +53,8 @@ function notifyHost() {
 function loadDoc(d, { fit = true } = {}) {
   doc = normalize(JSON.parse(JSON.stringify(d)));
   routeCache = new Map(Object.entries(doc.layoutCache || {})); delete doc.layoutCache; lastZones = null;
-  view.hidePower = false; view.budget = null; view.trace = null; view.sel.clear(); view.focusTag = null; view.pendingFrom = null;
+  stopEventTimer();
+  view.hidePower = false; view.budget = null; view.trace = null; view.exploded = null; view.eventPlay = null; view.sel.clear(); view.focusTag = null; view.pendingFrom = null;
   undoStack.length = 0; redoStack.length = 0; lastKey = null;
   render(); if (fit) requestAnimationFrame(fitView);
   if (EDIT) ls.set('linkboard.current', doc.id);

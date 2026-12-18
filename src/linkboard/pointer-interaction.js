@@ -60,7 +60,7 @@ svg.addEventListener('pointermove', e => {
   if (!drag.moved && Math.hypot(dx, dy) < (drag.pt === 'touch' ? 8 : drag.pt === 'pen' ? 6 : 4)) return;
   const first = !drag.moved; drag.moved = true; clearTimeout(lpT);
   const w = toWorld(e.clientX, e.clientY);
-  if (['tap-edge', 'tap-pill', 'tap-agg', 'tap-collapse', 'place'].includes(drag.type) || (drag.type === 'node' && !EDIT)) {
+  if (['tap-edge', 'tap-pill', 'tap-agg', 'tap-collapse', 'place'].includes(drag.type) || (drag.type === 'node' && (!EDIT || view.exploded))) {
     drag = { ...drag, type: 'pan', tx0: view.tx - dx, ty0: view.ty - dy };
   }
   switch (drag.type) {
@@ -266,6 +266,10 @@ function canvasMenu(e) {
   if(EDIT && nd) {
     const boxes=[...view.sel].map(byId).filter(Boolean);
     if(boxes.every(n=>!isContainer(n))) items.push({label:'Power rail',d:'›',fn:()=>boxRailMenu(boxes,{x:e.clientX,y:e.clientY})});
+  }
+  if (nodes === 1 && nd && isContainer(byId(nd.dataset.node))) {
+    items.push({ label: view.exploded?.rootId === nd.dataset.node ? 'Collapse exploded view' : 'Explode view', fn: () => toggleExplodeView(nd.dataset.node) });
+    if (EDIT) items.push({ label: 'Present subsystem in Side quest', fn: () => generatePresentation(nd.dataset.node) });
   }
   if(EDIT && (nodes>1 || [...view.sel].some(id=>byId(id) && isContainer(byId(id))))) items.push({label:'Save subsystem',fn:saveSystem});
   if (nodes) items.push({ label: 'Copy', d: 'Ctrl+C', fn: () => { if (copySel(false)) toast(`Copied ${nodes} box${nodes > 1 ? 'es' : ''}`); } });

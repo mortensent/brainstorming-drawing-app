@@ -108,6 +108,7 @@ function command(cmd, el) {
       { label: 'Blank diagram', fn: () => newDoc(blankDoc()) },
       { label: 'PCB / electronics example', d: 'power, I2C, SPI, CAN', fn: () => newDoc(examplePCB()) },
       { label: 'Trace a signal', d: 'I²C through two connectors', fn: () => newDoc(exampleTrace()) },
+      { label: 'Follow the event', d: 'button → MCU → CAN → motor', fn: async () => { if (await newDoc(exampleEvents())) startEvent(doc.events[0].id, false); } },
       {label:'Battery duty cycle',d:'profiles, power flow and runtime',fn:async()=>{if(await newDoc(exampleProfiles())) {view.budget={k:'rails',i:1,profile:'Normal',flow:'watts'};render();}}},
       {label:'Power and signals',d:'one sensor, two supplies',fn:async()=>{if(await newDoc(exampleMixedRails())) {view.budget={k:'rails',i:2};view.sel.add(doc.nodes.at(-1).id);render();}}},
       { label: '48 V DC distribution', d: 'regulators, devices and estimated loads', fn: async () => { if(await newDoc(exampleDistribution())) openBudget('rails',2); } },
@@ -120,6 +121,7 @@ function command(cmd, el) {
       { sep: true },
       { label: 'Open file…', d: '.json or exported .html', fn: () => $('#file-in').click() },
     ]); break;
+    case 'events': openEvents(); break;
     case 'budget': openBudget(); break;
     case 'revisions': openRevisions().catch(e=>toast(e.message)); break;
     case 'menu-drafts': openDrafts(el); break;
@@ -127,6 +129,7 @@ function command(cmd, el) {
       { h: 'Standalone HTML file' },
       { label: 'Export view-only HTML', d: 'pan, zoom, hover details', fn: () => exportHTML('view') },
       { label: 'Export editable HTML', d: 'full editor + this diagram', fn: () => exportHTML('edit') },
+      { label: 'Generate Side quest presentation', d: 'progressive walkthrough slides', fn: () => { const selCont = [...view.sel].map(byId).find(n => n && isContainer(n)); generatePresentation(selCont?.id || null); } },
       { sep: true },
       { h: 'Data' },
       { label:'Presentation attachments…', fn:() => attachmentInventory() },

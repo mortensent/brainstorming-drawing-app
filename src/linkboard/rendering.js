@@ -11,19 +11,24 @@ function applyTransform() {
 function renderCanvas() {
   budgetBadges=view.budget && !(view.hidePower && ['power','current','rails'].includes(view.budget.k)) ? budgetTotals(view.budget.k,view.budget.i,view.budget.profile) : null;
   renderRailControls();
+  renderExplodeBar();
+  renderEventBar();
   applyTransform();
   const moving = drag && drag.type === 'node' && drag.moved ? drag.moveSet : null;
   view.traced = currentTrace();
-  const focusEdges = view.traced ? new Set(view.traced.links.keys()) : view.focusTag ? new Set(doc.edges.filter(e => e.tag === view.focusTag).map(e => e.id)) : null;
-  const focusNodes = focusEdges ? new Set(doc.edges.filter(e => focusEdges.has(e.id)).flatMap(e => endNodes(e).flatMap(id => [visibleId(id), ...ancestors(byId(id)).map(a => a.id)]))) : null;
+  const evFocus = eventFocus();
+  const focusEdges = evFocus ? evFocus.edges : view.traced ? new Set(view.traced.links.keys()) : view.focusTag ? new Set(doc.edges.filter(e => e.tag === view.focusTag).map(e => e.id)) : null;
+  const focusNodes = evFocus ? evFocus.nodes : focusEdges ? new Set(doc.edges.filter(e => focusEdges.has(e.id)).flatMap(e => endNodes(e).flatMap(id => [visibleId(id), ...ancestors(byId(id)).map(a => a.id)]))) : null;
   const nodes = doc.nodes.filter(n => !isHidden(n))
     .map((n, i) => [n, (moving && moving.has(n.id) ? 1000 : 0) + depth(n), i])
     .sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(x => x[0]);
   let h = '';
   runChecks();
   if (EDIT) for (const z of doc.zones) h += zoneSVG(z);
+  h += explodeBackdropSVG();
   for (const n of nodes) h += nodeSVG(n, focusNodes);
   h += edgesSVG(buildRoutes(), focusEdges);
+  h += eventOverlaySVG();
   if (dropTarget) { const n = byId(dropTarget); if (n) { const b = box(n); h += `<rect class="dropbox" x="${b.x - 3}" y="${b.y - 3}" width="${b.w + 6}" height="${b.h + 6}" rx="8"/>`; } }
   if (drag?.type === 'busdraw' && drag.moved && drag.cur) { const H = Math.abs(drag.cur.x - drag.w.x) >= Math.abs(drag.cur.y - drag.w.y); h += `<path class="temp" d="M${drag.w.x},${drag.w.y} L${H ? drag.cur.x : drag.w.x},${H ? drag.w.y : drag.cur.y}"/>`; }
   if (drag?.type === 'zone-new' && drag.moved && drag.cur) { const r = normRect(drag.w, drag.cur); h += `<rect class="zdraft z-${view.zoneKind}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8"/>`; }
@@ -33,10 +38,11 @@ function renderCanvas() {
 }
 
 function nodeSVG(n, focusNodes) {
-  const b = box(n), { w, h } = b, cont = isContainer(n), col = n.collapsed && cont;
+  const b = box(n), { w, h } = b, cont = isContainer(n), explodedHull = view.exploded?.rootId === n.id;
+  const col = n.collapsed && cont && !explodedHull && !isExplodedMember(n.id);
   const sel = view.sel.has(n.id);
-  const cls = `node f-${n.color}${cont ? ' container' : ''}${sel ? ' sel' : ''}${view.pendingFrom === n.id ? ' pending' : ''}${focusNodes && !focusNodes.has(n.id) ? ' dim' : ''}`;
-  let s = `<g class="${cls}" data-node="${n.id}" transform="translate(${n.x},${n.y})"><g class="body">${shapeSVG(n.shape, w, h)}</g>`;
+  const cls = `node f-${n.color}${cont ? ' container' : ''}${explodedHull ? ' exploded-hull' : ''}${sel ? ' sel' : ''}${view.pendingFrom === n.id ? ' pending' : ''}${focusNodes && !focusNodes.has(n.id) ? ' dim' : ''}`;
+  let s = `<g class="${cls}" data-node="${n.id}" transform="translate(${r1(b.x)},${r1(b.y)})"><g class="body">${shapeSVG(n.shape, w, h)}</g>`;
   const hasPM = n.owner || n.hours || n.status || n.due;
   const totalH = cont ? hours(n) : 0;
   if (cont) {

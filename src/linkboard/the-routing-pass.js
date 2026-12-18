@@ -200,6 +200,7 @@ function computeHops(items) {
 }
 /* The routes go into saved and exported files, so a diagram opens exactly as it was left. */
 function cacheForDoc() {
+  if (view.exploded) return {};
   const o = {};
   for (const [id, c] of routeCache) if (lastRoutes.has(id) && !c.provisional)
     o[id] = { sig: c.sig, bsig: c.bsig, boxes: c.boxes, sides: c.sides, ports: c.ports, result: { paths: c.result.paths.map(p => ({ pts: p.pts.map(q => ({ x: q.x, y: q.y })), ea: p.ea, eb: p.eb, tee: p.tee || null })), dots: c.result.dots } };
