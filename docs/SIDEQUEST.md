@@ -167,6 +167,18 @@ Deck settings: **Badges** (default), **Subtle** (numbers only, no glow) or **Off
 
 **Export.** Downloads a single HTML file that opens as a viewer (map plus Present) or as the editor.
 
+## Timing, rehearsal and the handout
+
+**A time for every slide.** Each slide's time is the one typed in its settings (`1:30`, `90s`, `2m`), else the middle of its last five rehearsals, else a guess from its kind (a title 0:30, points 1:00, a diagram 1:15, a data viewer 1:30). Guesses show faint in the Journey list and on the map cards.
+
+**What each path costs.** The main path is the talk. A stub adds its slides; a detail path adds its slides and takes away the ones it skips, so it can cost less than nothing. The Journey list shows the main path's total at the top and each side quest's cost on its first row; the map shows each cost in the side quest's region and on its tag. Deck settings → **Timing** lists them all, with the total if every side quest were taken.
+
+**Time for the talk.** Set the minutes in deck settings → Timing. While presenting, the presenter view (**P**) shows when the talk will end at the current rate ("ends about 17:40 of 20:00 · 2:20 spare for side quests"), and each path's cost. Side quests that no longer fit grey out and say "won't fit"; they can still be taken.
+
+**Rehearse.** The **Rehearse** button (Shift: from the selected scene) presents with a stopwatch bar: the time on this slide against its time, the talk so far, and the time to spare. **H** pauses. At the end (Esc or **Finish**) a summary shows each slide's time against what was expected; **Keep these times** adds them to each slide's last five. Rehearsing an example keeps the times in your own copy.
+
+**The handout.** Presenting or rehearsing remembers the route taken. Export → **Handout: the talk you gave** opens a page with the map and the route drawn on it, the slides in the order they were shown (with time spent, and speaker notes that can be switched off), the side quests not taken as an appendix, and main-path slides that were skipped. **The whole deck** makes the same page from the main path with every side quest after it. The page prints or saves as PDF, and downloads as a single HTML file. After a talk of three or more slides, a prompt offers it straight away.
+
 ## Fast travel: pull back to the map
 
 Press **G** (or **M**), pinch in on a slide, or pinch in on a trackpad. The slide shrinks back into its card on the live map, and the camera pulls out until the whole map fits between the title at the top and a preview strip at the bottom.
@@ -184,7 +196,6 @@ Other ideas considered: a metro-line diagram, a radial menu of key points (still
 
 - Showing Linkboard's full rendering (ports, bus routing) on the slide. Today a slide draws the Linkboard drawing with its own lighter renderer; editing happens in Linkboard.
 - Builds within a scene (step-by-step reveals). Today the progression is scene to scene, using morph.
-- Video, and speaker-timing targets per path (how long the brief way and each detail path take): next on the list.
+- Video.
 - Drawing STEP models or Altium files without a viewer page; analogue traces in captures (digital channels only for now).
 - Several decks, sharing and storage on the platform (the Linkboard storage adapter would carry over).
-- Rehearsal mode: practising the different paths and timing each one.

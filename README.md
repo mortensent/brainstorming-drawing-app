@@ -90,6 +90,8 @@ See [docs/INTEGRATION.md](docs/INTEGRATION.md) for the storage adapter (local st
 
 **Data viewers.** Slides that hold more than the screen and are browsed while presenting: **Signals** (bytes or a logic-analyser capture decoded as I2C, UART or SPI, with pan, zoom, search and waypoints), **Messages** (saved protobuf data decoded against its `.proto`, searchable), and **Document** (PDFs on the slide, or the Releases viewer page for a STEP model or Altium release). Stubs from a questions hub return to the hub.
 
+**Timing.** Every slide has a time (typed, rehearsed, or guessed), so the main path and each side quest show what they cost. Rehearse to time each slide; set a time for the talk and the presenter view says when you will finish and which side quests still fit. Export a handout of the talk as given: the route on the map, the slides in order, and the side quests not taken as an appendix.
+
 **Fast travel.** While presenting, G (or a pinch) shrinks the slide into its card on the map; choose any scene and the camera dives into it. Stepping onto or off a side quest rises briefly to the map, lights up the quest's region and names it (deck setting: off, side quests, or every step). The map has a backdrop drawn from the deck (islands, old map, nebula, circuit board, watercolour, silk, or quieter contours, blueprint and plain, or your own image) with named side-quest regions and soft edges.
 
 **Both apps:**

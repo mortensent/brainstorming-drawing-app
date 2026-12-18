@@ -406,7 +406,7 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 #imgtool .ctl label{display:flex;flex-direction:column;gap:4px;font-weight:600;color:var(--ink2)}
 #imgtool .ctl input[type=range]{width:100%}
 #imgtool .ctl .row{display:flex;gap:8px;flex-wrap:wrap}
-.viewer #dock,.viewer #edtools,.viewer #viewseg,.viewer [data-cmd="undo"],.viewer [data-cmd="library"],.viewer #demochip,.viewer [data-cmd="export-menu"],.viewer #right{display:none!important}
+.viewer #dock,.viewer #edtools,.viewer #viewseg,.viewer [data-cmd="undo"],.viewer [data-cmd="library"],.viewer #demochip,.viewer [data-cmd="export-menu"],.viewer [data-cmd="rehearse"],.viewer #right{display:none!important}
 .slide .slno{position:absolute;right:44px;bottom:30px;font:600 18px var(--mono);color:var(--s-muted);opacity:.7}
 
 /* ================================ present ================================ */
@@ -590,6 +590,43 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 #menu .mh{font-size:11px;font-weight:600;color:var(--muted);padding:7px 10px 3px}#menu .sep{height:1px;background:var(--line);margin:4px 2px}
 #toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(16px);background:var(--ink);color:var(--surface);padding:9px 14px;border-radius:10px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:.2s;z-index:90}
 #toast.show{opacity:1;transform:translateX(-50%)}
+#toast.act{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:7px 8px 7px 14px}
+#toast.act button{border:0;border-radius:7px;padding:5px 10px;font:600 12.5px var(--font);background:var(--accent);color:#fff;cursor:pointer}
+#toast.act button.x{background:transparent;color:inherit;opacity:.6;padding:5px 6px}
+/* timing */
+.oltime{font-size:12px;color:var(--muted);padding:2px 8px 8px}.oltime b{color:var(--ink)}.oltime b.over{color:#ef4444}
+.oli .tm{font:500 10.5px var(--mono);color:var(--muted);flex:none}.oli .tm.g{color:var(--faint);font-style:italic}.oli .tm.qc{color:var(--qc);font-weight:700}
+.mcard .ml .tm{font:500 10px var(--mono);color:var(--muted);flex:none}.mcard .ml .tm.g{opacity:.6}
+.bgdark .mcard .ml .tm{color:#aab2c0}
+.trow{display:grid;grid-template-columns:minmax(0,1.2fr) 1fr auto;gap:8px;align-items:center;font-size:12.5px;margin-top:7px}
+.trow>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trow.q>span:first-child{color:var(--ink2)}
+.trow i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.trow>b{font:600 11.5px var(--mono);text-align:right;min-width:44px}
+.tbar{position:relative;height:7px;border-radius:9px;background:var(--field);overflow:hidden}.tbar b{position:absolute;left:0;top:0;bottom:0;border-radius:9px}
+.tbar u{position:absolute;right:0;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.35}
+.pgo .cost{display:inline-block;margin-left:8px;font:600 11px var(--mono);color:#a5b4fc}
+.pgo .cost.nofit{color:#f87171}
+.pgo:has(.nofit){opacity:.5}.pgo:has(.nofit):hover{opacity:.85}
+#ppanel .pfin{margin-top:6px;font-size:12.5px;color:#aab2c0;line-height:1.45}#ppanel .pfin b{color:#e6e9ef}#ppanel .pfin .tok{color:#34d399}#ppanel .pfin .tover{color:#f87171}
+#prehearse{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:none;align-items:center;gap:12px;padding:6px 6px 6px 14px;border-radius:12px;background:rgba(10,12,18,.82);color:#e6e9ef;font-size:12.5px;z-index:8;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#present.rehearsing #prehearse{display:flex}#present.traveling #prehearse{opacity:.3}
+#prehearse .rk{font-weight:700;color:#f87171;letter-spacing:.02em}#present.paused #prehearse .rk{color:#fbbf24}
+#prehearse .rt{font:600 14px var(--mono)}#prehearse .rt small{font-size:11px;color:#8d96a7}
+#prehearse .rt.over{color:#f87171}#prehearse .rt.tok{color:#34d399;font-size:12px}
+#prehearse button{border:0;border-radius:8px;padding:5px 10px;background:rgba(255,255,255,.1);color:#e6e9ef;font:600 12px var(--font);cursor:pointer}
+#prehearse button:hover{background:rgba(255,255,255,.18)}
+#rehearsal{position:fixed;inset:0;z-index:93;background:rgba(5,8,14,.5);display:none;place-items:center}
+#rehearsal.on{display:grid}
+#rehearsal .rbox{width:min(760px,94vw);max-height:90vh;overflow:auto;background:var(--surface);color:var(--ink);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.45);padding:20px 24px 22px}
+#rehearsal .rhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#rehearsal h2{margin:0;font-size:22px;letter-spacing:-.01em}#rehearsal .rhead p{margin:4px 0 12px;color:var(--muted)}
+#rehearsal .tover{color:#ef4444}#rehearsal .tok{color:#10b981}
+.rrow{display:grid;grid-template-columns:38px minmax(0,1.4fr) 1fr 48px 52px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
+.rrow .n{font:600 11px var(--mono);color:var(--muted);text-align:right}
+.rrow .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rrow .t i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.rrow .bar{position:relative;height:9px;border-radius:9px;background:var(--field)}.rrow .bar b{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:var(--accent)}
+.rrow .bar u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--ink)}
+.rrow .v{font:600 12px var(--mono);text-align:right}.rrow .d{font:600 11.5px var(--mono);text-align:right;color:var(--muted)}
 @media (max-width:1100px){#left{display:none}#scene .stagewrap{left:12px}}
 @media (max-width:820px){#right{display:none}#scene .stagewrap{right:12px}#deck-title{width:120px}.hide-sm{display:none}}
 </style>
@@ -615,6 +652,7 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
     <button class="tb" data-cmd="library" title="Your presentations and the examples: open, copy, start a new one"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="1.5" y="3" width="9" height="7" rx="1.5"/><path d="M4 12.5h9.5a1 1 0 0 0 1-1V6"/></svg><span class="hide-sm">Presentations</span></button>
     <button class="tb" data-cmd="export-menu"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 10V2.5M5 5.5l3-3 3 3M3 9.5v4h10v-4"/></svg><span class="hide-sm">Export</span></button>
     <button class="tb" data-cmd="app-theme" title="App light/dark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 9.5A5.5 5.5 0 0 1 6.5 3a5.5 5.5 0 1 0 6.5 6.5z"/></svg></button>
+    <button class="tb" data-cmd="rehearse" title="Rehearse: present with a stopwatch on every slide (Shift: from the selected scene)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="9" r="5.5"/><path d="M8 9V6M6.5 1.8h3"/></svg><span class="hide-sm">Rehearse</span></button>
     <button class="tb primary" data-cmd="present-start" title="Present from the start (or the selected scene with Shift)"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8v10.4L13 8z"/></svg>Present</button>
   </div>
 
@@ -650,12 +688,12 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 
 <section id="present">
   <div id="pstage"><div class="player" id="player"></div></div>
-  <div id="phud"></div>
+  <div id="phud"></div><div id="prehearse"></div>
   <aside id="ppanel"></aside>
   <div class="ovl" id="pchoose"></div>
   <div class="ovl" id="palette"><div class="pal"><input id="palq" placeholder="Search for a scene… (key points first)" autocomplete="off"><div class="pl" id="pall"></div></div></div>
 </section>
-<div id="menu"></div><div id="toast"></div><div id="peek"></div><div id="tprev"></div><div id="imgtool"></div><div id="library"></div>
+<div id="menu"></div><div id="toast"></div><div id="peek"></div><div id="tprev"></div><div id="imgtool"></div><div id="library"></div><div id="rehearsal"></div>
 <script id="embedded-deck" type="application/json" data-mode="edit">null</script>
 <script>
 (() => {
@@ -1638,7 +1676,7 @@ function cardHTML(s, opt = {}) {
   const cls = ['mcard', inT ? 'trunk' : 'quest', st.sel === s.id && !opt.fly && !opt.present ? 'sel' : '', opt.walked?.has(s.id) ? 'walked' : '', opt.here === s.id ? 'here' : ''].join(' ');
   const miniHTML = thumbHTML(s, opt.fly ? slideNum(s) : '', opt.at);
   const adds = !opt.fly && !opt.present && !VIEWER ? `<button class="cadd nx" data-cadd="next" data-tip="${inT ? 'Next scene' : 'Next in this side quest'}" title="${inT ? 'Add the next scene on the main path' : 'Add the next scene in this side quest'}">+</button>${inT ? '<button class="cadd sq" data-cadd="quest" data-tip="Side quest" title="Add a side quest from this scene (right-click for a detail path)">+</button>' : ''}` : '';
-  return `<div class="${cls}" data-card="${s.id}" style="left:${s.x}px;top:${s.y}px;${q ? `--qc:${q.color}` : ''}">${adds}${s.key ? '<div class="star">★</div>' : ''}${q && q.step === 0 && !opt.fly ? `<div class="qtag">${esc(q.name)}</div>` : ''}<div class="thumb">${miniHTML}</div>${opt.fly ? '' : `<div class="ml"><span class="num">${slideNum(s)}</span><span class="t">${esc(sceneName(s))}</span>${(a.issues.get(s.id) || []).length ? '<span title="Needs attention" style="color:#f59e0b">⚠</span>' : ''}</div>`}</div>`;
+  return `<div class="${cls}" data-card="${s.id}" style="left:${s.x}px;top:${s.y}px;${q ? `--qc:${q.color}` : ''}">${adds}${s.key ? '<div class="star">★</div>' : ''}${q && q.step === 0 && !opt.fly ? `<div class="qtag">${esc(q.name)} · ${fmtM(questCost(q).add, true)}</div>` : ''}<div class="thumb">${miniHTML}</div>${opt.fly ? '' : `<div class="ml"><span class="num">${slideNum(s)}</span><span class="t">${esc(sceneName(s))}</span>${(a.issues.get(s.id) || []).length ? '<span title="Needs attention" style="color:#f59e0b">⚠</span>' : ''}${opt.present ? '' : (x => `<span class="tm${x.src === 'guess' ? ' g' : ''}">${fmtM(x.v)}</span>`)(secs(s))}</div>`}</div>`;
 }
 function curve(a, b) {
   const ax = a.x + CW / 2, ay = a.y + CH / 2, bx = b.x + CW / 2, by = b.y + CH / 2;
@@ -2015,7 +2053,7 @@ function questRegions(silk) {
     const xs = q.steps.map(s => s.x), ys = q.steps.map(s => s.y), x0 = Math.min(...xs) - 26, x1 = Math.max(...xs) + CW + 26, y0 = Math.min(...ys) - 44, y1 = Math.max(...ys) + CH + 74, below = (y0 + y1) / 2 > ty + 1;
     /* The name fits its own region, so neighbouring regions' names never run into each other. */
     const name = silk ? `J${out.length + 1} ${q.name}` : q.name, fs = clamp((x1 - x0 - 16) / (name.length * (silk ? .78 : .86)), 15, 40);
-    const sub = q.kind === 'alt' ? `Detail path · instead of ${q.skipped.map(slideNum).join(', ') || '—'}` : `Stub · back at ${q.rejoin ? slideNum(q.rejoin) : 'the end'}`, fs2 = clamp(fs * .52, 15, 20);
+    const sub = (q.kind === 'alt' ? `Detail path · instead of ${q.skipped.map(slideNum).join(', ') || '—'}` : `Stub · back at ${q.rejoin ? slideNum(q.rejoin) : 'the end'}`) + ` · ${fmtM(questCost(q).add, true)}`, fs2 = clamp(fs * .52, 15, 20);
     const ly = below ? y1 + 16 + fs : y0 - 16, ly2 = below ? ly + 10 + fs2 : ly - fs - 8;
     out.push({ q, x0, x1, y0, y1, name, fs, tx: (x0 + x1) / 2, ly, sub, fs2, ly2, top: Math.min(ly - fs, ly2 - fs2), bot: Math.max(ly, ly2) + 4 });
   }
@@ -2045,7 +2083,7 @@ let bgCache = { key: '', html: '' };
 function backdropHTML() {
   const style = bgStyle(); if (style === 'off') return '';
   const a = A || reA(), b = mapBounds(), L = bgLook(style), w = b.x1 - b.x0, h = b.y1 - b.y0;
-  const key = [style, deck.theme, deck.id, deck.mapimg?.length || 0, deck.scenes.map(s => `${s.x},${s.y},${s.next},${s.detours.map(d => d.to + d.kind).join('+')}`).join(';'), [...a.quest.values()].map(q => q.name + q.color).join()].join('|');
+  const key = [style, deck.theme, deck.id, deck.mapimg?.length || 0, deck.scenes.map(s => `${s.x},${s.y},${s.next},${s.detours.map(d => d.to + d.kind).join('+')}`).join(';'), [...a.quest.values()].map(q => q.name + q.color + questCost(q).add).join()].join('|');
   if (bgCache.key === key) return bgCache.html;
   const rnd = seeded(deck.seed || deck.id || deck.title); let art = '', img = '';
   bgAvoid = questRegions(true).map(r => ({ x0: r.tx - Math.max(r.name.length * r.fs, r.sub.length * r.fs2 * 1.1) * .46, x1: r.tx + Math.max(r.name.length * r.fs, r.sub.length * r.fs2 * 1.1) * .46, y0: r.top - r.fs * .1, y1: r.bot }));
@@ -2150,11 +2188,12 @@ function render() {
   renderInspector();
 }
 function renderOutline() {
-  const T = A.T; let h = '';
+  const T = A.T, B = budgetS(), tt = trunkTime(); let h = T.length ? `<div class="oltime" title="The main path${B ? ', against the time for the talk' : ''}">⏱ Main path <b>${fmtM(tt)}</b>${B ? ` of ${fmtM(B)}${tt > B ? ' <b class="over">over</b>' : ''}` : ''}</div>` : '';
+  const tm = s => { const x = secs(s); return `<span class="tm${x.src === 'guess' ? ' g' : ''}" title="${x.src === 'plan' ? 'Set by hand' : x.src === 'take' ? 'From rehearsals' : 'A guess: rehearse to measure it'}">${fmtM(x.v)}</span>`; };
   T.forEach((s, i) => {
-    h += `<div class="oli${st.sel === s.id ? ' sel' : ''}" data-go="${s.id}"><span class="num">${i + 1}</span><span class="t">${esc(sceneName(s))}</span>${s.key ? '<span class="star">★</span>' : ''}</div>`;
+    h += `<div class="oli${st.sel === s.id ? ' sel' : ''}" data-go="${s.id}"><span class="num">${i + 1}</span><span class="t">${esc(sceneName(s))}</span>${s.key ? '<span class="star">★</span>' : ''}${tm(s)}</div>`;
     for (const d of s.detours) { const q = A.quest.get(d.to); if (!q) continue;
-      q.steps.forEach((x, j) => { if (A.quest.get(x.id).from !== s) return; h += `<div class="oli q${st.sel === x.id ? ' sel' : ''}" data-go="${x.id}" style="--qc:${q.color}"><span class="t">${j === 0 ? '<b>' + esc(q.name) + '</b> · ' : ''}${esc(sceneName(x))}</span>${j === q.steps.length - 1 ? `<span class="rj">↩ ${q.rejoin ? A.tIdx.get(q.rejoin.id) + 1 : '?'}</span>` : ''}</div>`; }); }
+      q.steps.forEach((x, j) => { if (A.quest.get(x.id).from !== s) return; h += `<div class="oli q${st.sel === x.id ? ' sel' : ''}" data-go="${x.id}" style="--qc:${q.color}"><span class="t">${j === 0 ? '<b>' + esc(q.name) + '</b> · ' : ''}${esc(sceneName(x))}</span>${j === 0 ? `<span class="tm qc" title="${esc(kindName(q))}: what taking it adds to the talk">${fmtM(questCost(q).add, true)}</span>` : ''}${j === q.steps.length - 1 ? `<span class="rj">↩ ${q.rejoin ? A.tIdx.get(q.rejoin.id) + 1 : '?'}</span>` : ''}</div>`; }); }
   });
   const stray = deck.scenes.filter(s => !A.tIdx.has(s.id) && !A.quest.has(s.id));
   if (stray.length) h += `<div class="hint" style="padding:8px 10px 0">Not reachable yet</div>` + stray.map(s => `<div class="oli q${st.sel === s.id ? ' sel' : ''}" data-go="${s.id}" style="--qc:var(--faint)"><span class="t">${esc(sceneName(s))}</span></div>`).join('');
@@ -2172,6 +2211,8 @@ function sceneSettings(s) {
     <label class="fld"><span>Title</span><input data-f="title" value="${esc(s.c.title)}"></label>
     <div class="fld"><span>Template</span><div class="tpls">${TEMPLATES.map(([k, l]) => `<button class="tpl${s.template === k ? ' on' : ''}" data-act="tpl" data-v="${k}">${tplMini(k)}${l}</button>`).join('')}</div></div>
     <label class="chk"><input type="checkbox" data-f="key"${s.key ? ' checked' : ''}> ★ Key point: on the agenda and in fast travel</label>
+    ${(() => { const x = secs(s), g = { ...s, time: 0 }, gx = secs(g); return `<label class="fld"><span>Time on this slide <small class="autok">${x.src === 'plan' ? 'set by hand' : x.src === 'take' ? 'from rehearsals' : 'a guess'}</small></span><input data-f="time" value="${s.time ? fmtM(s.time) : ''}" placeholder="${fmtM(gx.v)}${gx.src === 'guess' ? ' (a guess)' : ' (rehearsed)'}"></label>
+      <p class="hint" style="margin-top:4px">${s.takes?.length ? `Rehearsed: ${s.takes.map(t => fmtM(t)).join(', ')} · middle ${fmtM(median(s.takes))}. <a href="#" data-act="takes-clear1">Forget</a>` : 'Not rehearsed yet. Type a time (1:30, 90s, 2m) or rehearse to measure it.'}</p>`; })()}
     <div class="fld"><span>Transition into this scene${(() => { const m = moveInto(s); return m ? `<small class="autok">plays as ${esc(TR_NAME[pickTransition(m.from, s, m.how, m.det).kind] || '')}</small>` : ''; })()}</span>${segH('trans', s.transition || 'auto', TRANS)}</div>
     <div class="btns" style="margin-top:6px"><button class="btn sm" data-act="prev-into">▶ Preview</button>${s.next ? '<button class="btn sm" data-act="prev-next">▶ Preview the next step</button>' : ''}</div>
     <p class="hint">Choosing a transition plays it. Auto morphs boxes shared with the scene before, steps out to the map when a side quest starts or ends (deck settings), zooms into the box a side quest explains, and otherwise slides the way the map runs.</p></div>
@@ -2203,6 +2244,7 @@ function renderInspector() {
       <p class="hint">Exploring: point at or tap a box or connection to light up what it connects to and show its detail and signals.</p>
       <div class="fld"><span>The map in transitions</span>${segH('mapmoves', deck.mapmoves, [['off', 'Off'], ['quests', 'Side quests'], ['all', 'Every step']])}</div>
       <p class="hint">${deck.mapmoves === 'off' ? 'Scenes change without leaving the slide.' : deck.mapmoves === 'all' ? 'Every step rises to the map, follows the path and settles into the next scene. Stepping onto a side quest, its region lights up and its name is announced.' : 'Stepping onto a side quest rises to the map: its region lights up, its name is announced, and the path draws in. Coming back to the trunk says so. Steps along the trunk keep their own transitions.'} A scene’s own transition (not Auto) always wins.</p></div>
+      ${timingSection()}
       <div class="sec"><h4>Map backdrop</h4>
       <div class="bgtiles">${BGS.map(([v, l]) => `<button class="bgtile${(bgStyle()) === v ? ' on' : ''}" data-act="mapbg" data-v="${v}" style="--sw:${bgSwatch(v)}"><i></i>${l}</button>`).join('')}</div>
       <div class="btns"><button class="btn sm${deck.mapbg === 'image' ? ' primary' : ''}" data-act="mapimg">${deck.mapimg ? 'Change image…' : 'Use your own image…'}</button>${deck.mapimg ? `${deck.mapbg !== 'image' ? '<button class="btn sm" data-act="mapbg" data-v="image">Show image</button>' : ''}<button class="btn sm danger" data-act="mapimg-del">Remove image</button>` : ''}</div>
@@ -2217,6 +2259,20 @@ function renderInspector() {
     else h = `<div class="sec" style="padding-bottom:12px"><div class="btns" style="margin-top:0"><button class="btn sm primary" data-act="present-here">▶ Present from here</button><button class="btn sm" data-act="edit">Edit scene</button><button class="btn sm" data-act="dup">Duplicate</button><button class="btn sm danger" data-act="del">Delete</button></div></div>` + sceneSettings(s);
   } else h = editorInspector(s);
   $('#insp').innerHTML = h;
+}
+function timingSection() {
+  const T = A.T, tt = trunkTime(), B = budgetS(), qs = questsOnce(), all = tt + qs.reduce((t, q) => t + Math.max(0, questCost(q).add), 0);
+  const src = deck.scenes.reduce((m, s) => (m[secs(s).src]++, m), { plan: 0, take: 0, guess: 0 }), r = lastRun();
+  const bar = (v, c) => `<span class="tbar"><b style="width:${Math.min(100, v / Math.max(B || all, 1) * 100)}%;background:${c}"></b>${B ? '<u></u>' : ''}</span>`;
+  return `<div class="sec"><h4>Timing <small>main path ${fmtM(tt)}</small></h4>
+    <label class="fld" style="margin-top:0"><span>Time for the talk (minutes)</span><input data-deck="budget" type="number" min="0" step="1" value="${deck.budget || ''}" placeholder="No limit"></label>
+    <div class="trow"><span>Main path</span>${bar(tt, tt > B && B ? '#ef4444' : '#6366f1')}<b>${fmtM(tt)}</b></div>
+    ${qs.map(q => { const c = questCost(q); return `<div class="trow q" title="${esc(kindName(q))}: ${c.own}s of slides${q.kind === 'alt' ? ', instead of ' + sumT(q.skipped) + 's' : ''}"><span><i style="background:${q.color}"></i>${esc(q.name)}</span>${bar(Math.abs(c.add), q.color)}<b>${fmtM(c.add, true)}</b></div>`; }).join('')}
+    ${qs.length ? `<div class="trow"><span>With every side quest</span>${bar(all, '#94a3b8')}<b>${fmtM(all)}</b></div>` : ''}
+    ${B ? `<p class="hint">${tt > B ? `<b style="color:#ef4444">The main path alone is ${fmtM(tt - B)} over.</b>` : `${fmtM(B - tt)} to spare for side quests.`}</p>` : ''}
+    <p class="hint">${src.take} slide${src.take === 1 ? '' : 's'} timed by rehearsal, ${src.plan} set by hand, ${src.guess} guessed from the kind of slide. A slide’s own time (its settings) wins over rehearsals.</p>
+    <div class="btns"><button class="btn sm primary" data-act="rehearse">⏱ Rehearse</button>${src.take ? '<button class="btn sm" data-act="takes-clear">Forget rehearsals</button>' : ''}${r ? '<button class="btn sm" data-act="handout">Handout of the last run</button>' : ''}</div>
+    <p class="hint">Rehearsing is presenting with a stopwatch: each slide is timed, <kbd>H</kbd> pauses, and at the end you can keep the times. Presenting with a time set, the presenter view (<kbd>P</kbd>) says when you will finish and which side quests still fit.</p></div>`;
 }
 function viewSection(s, d) {
   const v = { mode: 'all', groups: [], tags: [], nodes: [], rest: 'fade', frame: 'focus', ...(s.c.lbView || {}) }, part = v.mode === 'part';
@@ -2849,6 +2905,7 @@ insp.addEventListener('input', e => {
   else if (el.dataset.dvmarkPage !== undefined) { s.c.doc.marks[+el.dataset.i].page = Math.max(1, +el.value || 1); changed(true); refreshSoft(); }
   else if (el.dataset.ch) { s.c.chart = { ...(s.c.chart || {}), [el.dataset.ch]: el.value }; changed(true); refreshSoft(); }
 });
+insp.addEventListener('change', e => { const el = e.target; if (el.dataset.deck === 'budget') mutate(() => { const v = Math.max(0, +el.value || 0); if (v) deck.budget = v; else delete deck.budget; }); });
 insp.addEventListener('focusin', e => { if (e.target.matches('input,textarea')) undoStack.push(JSON.stringify(deck)); });
 function refreshSoft() { if (st.view === 'map') renderMap(); else renderEditor(); renderOutline(); }
 insp.addEventListener('change', e => {
@@ -2857,6 +2914,7 @@ insp.addEventListener('change', e => {
   if (el.tagName === 'SELECT' && el.dataset.dvmap) { mutate(() => { s.c.signal = { ...(s.c.signal || {}), map: { ...(s.c.signal?.map || {}), [el.dataset.dvmap]: +el.value } }; }); return; }
   if (el.type === 'checkbox' && el.dataset.ch) { mutate(() => { s.c.chart = { ...(s.c.chart || {}), [el.dataset.ch]: el.checked }; }); return; }
   if (el.type === 'checkbox') { if (el.dataset.l) { const l = s.c.diagram.links.find(x => 'l:' + x.id === st.edSel); mutate(() => { l.arrow = el.checked; }); } else mutate(() => { s[el.dataset.f] = el.checked; }); return; }
+  if (el.dataset.f === 'time') { const v = parseD(el.value); if (isNaN(v)) { toast('A time like 1:30, 90s or 2m'); renderInspector(); return; } mutate(() => { if (v) s.time = v; else delete s.time; }); return; }
   if (el.tagName !== 'SELECT') return;
   const f = el.dataset.f, i = +el.dataset.i;
   if (f === 'dkind' || f === 'drejoin') { setQuestKind(s, s.detours[i], f === 'dkind' ? el.value : 'alt', f === 'drejoin' ? el.value : null); return; }
@@ -2916,6 +2974,10 @@ insp.addEventListener('click', e => {
     case 'lb-unlink': unlinkLinkboard(s); break;
     case 'lb-pick': importMenu(b); break;
     case 'theme': mutate(() => { deck.theme = v; }); break;
+    case 'rehearse': rehearse(st.view === 'map' && s ? s.id : deck.start); break;
+    case 'takes-clear': mutate(() => { deck.scenes.forEach(x => { delete x.takes; }); }); toast('Rehearsal times forgotten'); break;
+    case 'takes-clear1': mutate(() => { delete s.takes; }); break;
+    case 'handout': { const r = lastRun(); if (r) openHandout(r); break; }
     case 'add-quest': addQuest(s.id, null, 'stub', { stay: true }); break;
     case 'add-alt': addQuest(s.id, null, 'alt', { stay: true }); break;
     case 'dmup': moveDetour(s, +b.dataset.i, +b.dataset.i - 1); break;
@@ -3255,6 +3317,7 @@ function command(cmd, el, ev) {
     case 'edit-scene': if (s) { st.view = 'scene'; render(); } break;
     case 'present-here': if (s) present(s.id); break;
     case 'present-start': present(ev?.shiftKey && s ? s.id : deck.start); break;
+    case 'rehearse': rehearse(ev?.shiftKey && s ? s.id : deck.start); break;
     case 'layout': mutate(autoLayout); fitMap(); break;
     case 'mz-in': zoomStep(1.25); break;
     case 'mz-out': zoomStep(1 / 1.25); break;
@@ -3276,7 +3339,7 @@ function command(cmd, el, ev) {
     case 'library': openLibrary(); break;
     case 'fork': copyDeck(deck); break;
     case 'new-menu-old': openMenu(el, [{ h: 'Start a presentation' }, { label: 'Design review', d: 'sample with side quests', fn: () => loadDeck(sampleDeck()) }, { label: 'Product pitch', d: 'outline', fn: () => loadDeck(pitchDeck()) }, { label: 'Project update', d: 'outline', fn: () => loadDeck(updateDeck()) }, { label: 'Blank', fn: () => loadDeck(blankDeck()) }]); break;
-    case 'export-menu': openMenu(el, [{ h: 'Share' }, { label: 'Presentation file (HTML)', d: 'present anywhere, map included', fn: () => exportHTML('view') }, { label: 'Editable file (HTML)', d: 'opens in the editor', fn: () => exportHTML('edit') }, { sep: true }, { label: 'Deck data (JSON)', fn: () => download(fileBase() + '.json', JSON.stringify(deck, null, 2), 'application/json') }]); break;
+    case 'export-menu': openMenu(el, [{ h: 'Share' }, { label: 'Presentation file (HTML)', d: 'present anywhere, map included', fn: () => exportHTML('view') }, { label: 'Editable file (HTML)', d: 'opens in the editor', fn: () => exportHTML('edit') }, { h: 'Handout' }, ...(() => { const r = lastRun(); return r ? [{ label: 'The talk you gave', d: `${r.rehearse ? 'rehearsed' : 'given'} ${new Date(r.at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}: your route, the rest after it`, fn: () => openHandout(r) }] : [{ label: 'The talk you gave', d: 'present first: the handout follows your route', fn: () => toast('Present the talk (or rehearse it) and the handout follows the route you took') }]; })(), { label: 'The whole deck', d: 'the main path, then every side quest', fn: () => openHandout(wholeDeckRun()) }, { sep: true }, { label: 'Deck data (JSON)', fn: () => download(fileBase() + '.json', JSON.stringify(deck, null, 2), 'application/json') }]); break;
   }
 }
 $('#deck-title').addEventListener('input', e => { deck.title = e.target.value; if (deck.demo && !VIEWER) forkDemo(true); changed(true); });
@@ -3431,23 +3494,182 @@ async function previewMove(from, to, how, det) {
   if (st.view === 'scene') renderEditor(); else panel.classList.remove('on');
 }
 
+/* ------------------------------------------------------------------ timing: rehearsals, a budget, what each path costs
+   Every slide has a time: the one typed on it, else the middle of its last rehearsals, else a
+   guess from its kind. Paths add their slides up: the main path is the talk; a stub adds its
+   slides; a detail path swaps its slides for the ones it skips. With a time for the talk, the
+   presenter view says when you will finish and greys out the side quests that no longer fit. */
+const GUESS = { title: 30, section: 15, agenda: 30, questions: 30, stat: 30, quote: 25, bullets: 60, compare: 60, diagram: 75, 'diagram-notes': 75, chart: 75, signal: 90, proto: 90, document: 90 };
+const median = a => { const b = [...a].sort((x, y) => x - y), n = b.length; return n ? (n % 2 ? b[n >> 1] : (b[n / 2 - 1] + b[n / 2]) / 2) : 0; };
+function secs(s) {
+  if (!s) return { v: 0, src: 'none' };
+  if (s.time > 0) return { v: s.time, src: 'plan' };
+  if (s.takes?.length) return { v: Math.round(median(s.takes)), src: 'take' };
+  return { v: GUESS[s.template] ?? 60, src: 'guess' };
+}
+const slideT = s => secs(s).v;
+const fmtM = (t, sign) => { const a = Math.round(Math.abs(t)); return `${t < 0 ? '−' : sign ? '+' : ''}${Math.floor(a / 60)}:${String(a % 60).padStart(2, '0')}`; };
+/* "1:30", "90", "90s", "1.5m", "2 min" */
+function parseD(v) {
+  v = String(v ?? '').trim().toLowerCase(); if (!v) return 0;
+  let m = v.match(/^(\d+):(\d{1,2})$/); if (m) return +m[1] * 60 + +m[2];
+  m = v.match(/^(\d+(?:\.\d+)?)\s*(s|sec|secs|seconds?|m|min|mins|minutes?)?$/); if (!m) return NaN;
+  return Math.round(+m[1] * (m[2] && m[2][0] === 'm' ? 60 : 1));
+}
+const sumT = list => list.reduce((t, s) => t + slideT(s), 0);
+const trunkTime = () => sumT((A || reA()).T);
+const budgetS = () => deck.budget > 0 ? deck.budget * 60 : 0;
+/* What taking a side quest costs on top of the main path. */
+function questCost(q) { const own = sumT(q.steps); return { own, add: own - (q.kind === 'alt' ? sumT(q.skipped) : 0) }; }
+const questsOnce = () => { const seen = new Set(), out = []; for (const q of (A || reA()).quest.values()) { const k = q.steps[0]?.id; if (k && !seen.has(k)) { seen.add(k); out.push(q); } } return out; };
+/* The main path still to come after this slide (finishing a side quest first). */
+function timeToGo(id) {
+  const a = A || reA(), q = a.quest.get(id); let t = 0, from = a.T.length;
+  if (a.tIdx.has(id)) from = a.tIdx.get(id) + 1;
+  else if (q) { t += sumT(q.steps.slice(q.step + 1)); if (q.rejoin) from = a.tIdx.get(q.rejoin.id) + (q.rejoin === q.from ? 1 : 0); }
+  return t + sumT(a.T.slice(from));
+}
+/* While presenting: when the talk will end at this rate, and how much room is left for side quests. */
+function pace() {
+  const now = PR.pauseAt || Date.now(), el = (now - PR.t0) / 1000, here = (now - PR.arr) / 1000, s = S(PR.id);
+  const end = el + Math.max(0, slideT(s) - here) + timeToGo(PR.id), B = budgetS();
+  return { el, here, end, B, slack: B ? B - end : Infinity };
+}
+const fits = (q, p) => !p.B || questCost(q).add <= p.slack;
+
+/* ---- recording what happened: every visit, in order, with how long it lasted */
+function logVisit() { if (!PR.run) return; const now = PR.pauseAt || Date.now(); PR.run.visits.push({ id: PR.id, ms: now - PR.arr }); PR.arr = now; }
+const runKey = () => 'sidequest.run.' + (deck.demo ? 'demo:' + deck.demo : deck.id);
+function saveRun(run) { try { localStorage.setItem(runKey(), JSON.stringify(run)); } catch { } }
+function lastRun() { try { return JSON.parse(localStorage.getItem(runKey()) || 'null'); } catch { return null; } }
+/* A slide's time in one run: all its visits added up. Passing through (under 3 s) is not a take. */
+function runTakes(run) { const m = new Map(); for (const v of run.visits) m.set(v.id, (m.get(v.id) || 0) + v.ms); for (const [k, v] of m) if (v < 3000) m.delete(k); return m; }
+function togglePause() {
+  if (!PR.run) return;
+  if (PR.pauseAt) { const d = Date.now() - PR.pauseAt; PR.t0 += d; PR.arr += d; PR.pauseAt = 0; }
+  else PR.pauseAt = Date.now();
+  presentEl.classList.toggle('paused', !!PR.pauseAt); rehearseHud();
+}
+function rehearseHud() {
+  const el = $('#prehearse'); if (!el) return;
+  if (!PR.on || !PR.run?.rehearse || AUDIENCE) { el.innerHTML = ''; return; }
+  const p = pace(), s = S(PR.id), e = slideT(s), over = p.here > e;
+  el.innerHTML = `<span class="rk">${PR.pauseAt ? 'Paused' : '● Rehearsing'}</span><span class="rt${over ? ' over' : ''}" title="On this slide · its time">${fmtM(p.here)} <small>/ ${fmtM(e)}</small></span><span class="rt" title="The talk so far${p.B ? ' · the time for it' : ''}">${fmtM(p.el)}${p.B ? ` <small>/ ${fmtM(p.B)}</small>` : ''}</span>${p.B ? `<span class="rt ${p.slack < 0 ? 'over' : 'tok'}" title="When the talk will end at this rate">${p.slack < 0 ? fmtM(-p.slack) + ' over' : fmtM(p.slack) + ' spare'}</span>` : ''}<button data-pcmd="pause">${PR.pauseAt ? 'Resume (H)' : 'Pause (H)'}</button><button data-pcmd="exit">Finish</button>`;
+}
+setInterval(() => { if (PR.on && PR.run?.rehearse && !PR.pauseAt) rehearseHud(); if (PR.on && PR.panel) panelTime(); }, 1000);
+function panelTime() {
+  const el = $('#ptime'); if (!el) return; const p = pace();
+  el.querySelector('.timer').textContent = fmtM(p.el);
+  const f = el.querySelector('.pfin'); if (f) f.innerHTML = finishLine(p);
+}
+const finishLine = p => p.B ? `Ends about <b>${fmtM(p.end)}</b> of ${fmtM(p.B)} · <b class="${p.slack < 0 ? 'tover' : 'tok'}">${p.slack < 0 ? fmtM(-p.slack) + ' over' : fmtM(p.slack) + ' spare for side quests'}</b>` : `The main path from here: about <b>${fmtM(p.end - p.el)}</b> · set a time for the talk to see what fits`;
+/* A path's cost and whether it fits, for the presenter's lists. */
+function costNote(q, p) {
+  if (!q) return ''; const c = questCost(q);
+  return `<span class="cost${fits(q, p) ? '' : ' nofit'}">${fmtM(c.add, true)}${fits(q, p) ? '' : ' · won’t fit'}</span>`;
+}
+
+/* ---- after a rehearsal: how long each slide took against what was expected */
+function rehearsalSummary(run) {
+  const takes = runTakes(run), order = [...new Set(run.visits.map(v => v.id))].filter(id => S(id) && takes.has(id)), total = run.visits.reduce((t, v) => t + v.ms, 0) / 1000, B = run.budget > 0 ? run.budget * 60 : 0;
+  const max = Math.max(1, ...order.map(id => Math.max(takes.get(id) / 1000, slideT(S(id)))));
+  const el = $('#rehearsal');
+  el.innerHTML = `<div class="rbox"><div class="rhead"><div><h2>Rehearsal · ${fmtM(total)}</h2><p>${B ? (total > B ? `<b class="tover">${fmtM(total - B)} over</b> the ${fmtM(B)} for the talk` : `<b class="tok">${fmtM(B - total)} to spare</b> of the ${fmtM(B)} for the talk`) : 'Set a time for the talk (deck settings) to see how it fits.'} · ${order.length} slide${order.length === 1 ? '' : 's'} timed</p></div><button class="btn" data-rh="close">✕</button></div>
+    <div class="rrows">${order.map(id => { const s = S(id), t = takes.get(id) / 1000, x = secs(s), d = t - x.v, q = A.quest.get(id);
+      return `<div class="rrow"><span class="n">${esc(slideNum(s))}</span><span class="t">${q ? `<i style="background:${q.color}"></i>` : ''}${esc(sceneName(s))}</span><span class="bar"><b style="width:${t / max * 100}%"></b><u style="left:${x.v / max * 100}%" title="Expected"></u></span><span class="v">${fmtM(t)}</span><span class="d ${Math.abs(d) < 5 ? '' : d > 0 ? 'tover' : 'tok'}" title="Against ${x.src === 'plan' ? 'the time set on the slide' : x.src === 'take' ? 'earlier rehearsals' : 'a guess'}">${Math.abs(d) < 5 ? '≈' : fmtM(d, true)}</span></div>`; }).join('') || '<p class="hint">Nothing was on screen for long enough to time.</p>'}</div>
+    <p class="hint">The bar is this rehearsal; the tick is what was expected. Keeping the times adds this rehearsal to each slide’s last five; a slide’s time is the middle of those, unless you typed one on it.</p>
+    <div class="btns"><button class="btn primary" data-rh="keep"${order.length ? '' : ' disabled'}>Keep these times</button><button class="btn" data-rh="handout">Handout of this run</button><button class="btn" data-rh="close">Discard</button></div></div>`;
+  el.classList.add('on');
+  el.onclick = e => { const b = e.target.closest('[data-rh]'); if (!b && e.target !== el) return; const a = b?.dataset.rh || 'close';
+    if (a === 'keep') { mutate(() => { for (const id of order) { const s = S(id); s.takes = [...(s.takes || []), Math.round(takes.get(id) / 1000)].slice(-5); } }); toast(`Times kept for ${order.length} slide${order.length === 1 ? '' : 's'}`); }
+    if (a === 'handout') { openHandout(run); return; }
+    el.classList.remove('on'); };
+}
+function rehearse(startId) { present(startId || deck.start, { rehearse: true }); }
+
+/* ---- the handout: the talk as it was given, in the order it was given */
+function openHandout(run, opt = {}) {
+  const w = window.open('', '_blank'); if (!w) { toast('The browser blocked the new tab: allow pop-ups for this page'); return; }
+  w.document.open(); w.document.write(handoutHTML(run, opt)); w.document.close();
+}
+function wholeDeckRun() { return { whole: true, at: Date.now(), visits: (A || reA()).T.map(s => ({ id: s.id, ms: slideT(s) * 1000 })) }; }
+function handoutHTML(run, opt = {}) {
+  reA(); const k = 560 / W;
+  const visits = run.visits.filter(v => S(v.id)), order = [], firstAt = new Map(), spent = runTakes(run);
+  visits.forEach(v => { if (!firstAt.has(v.id)) { firstAt.set(v.id, order.length); order.push(v.id); } });
+  const seen = new Set(order), total = run.visits.reduce((t, v) => t + v.ms, 0) / 1000;
+  const fig = (s, extra = '') => { const sl = makeSlide(s, { num: slideNum(s), at: s.id }); sl.style.transform = `scale(${k})`; sl.style.transformOrigin = '0 0';
+    const q = A.quest.get(s.id), n = (s.c.notes || '').trim();
+    return `<figure class="hf"><div class="hs">${sl.outerHTML}</div><figcaption><div class="hk">${esc(slideNum(s))}${q ? ` · <span style="color:${q.color}">${esc(kindName(q))}: ${esc(q.name)}</span>` : ''}${extra}</div><h3>${esc(sceneName(s))}</h3>${n ? `<div class="hn">${esc(n)}</div>` : ''}</figcaption></figure>`; };
+  /* the map: every scene where it sits, the route drawn through the ones that were shown */
+  const xs = deck.scenes.map(s => s.x), ys = deck.scenes.map(s => s.y), x0 = Math.min(...xs) - 40, y0 = Math.min(...ys) - 40, x1 = Math.max(...xs) + CW + 40, y1 = Math.max(...ys) + CH + 40;
+  const c = s => [s.x + CW / 2, s.y + CH / 2], edges = deck.scenes.flatMap(a => [a.next, ...a.detours.map(d => d.to)].filter(Boolean).map(S).filter(Boolean).map(b => `<line x1="${c(a)[0]}" y1="${c(a)[1]}" x2="${c(b)[0]}" y2="${c(b)[1]}" stroke="#cbd5e1" stroke-width="5"/>`)).join('');
+  const pts = visits.map(v => c(S(v.id)).join(',')).join(' ');
+  const cards = deck.scenes.map(s => { const on = seen.has(s.id), q = A.quest.get(s.id), col = q?.color || '#6366f1';
+    return `<g><rect x="${s.x}" y="${s.y}" width="${CW}" height="${CH}" rx="16" fill="${on ? col : '#fff'}" fill-opacity="${on ? .14 : 1}" stroke="${on ? col : '#cbd5e1'}" stroke-width="${on ? 5 : 3}" ${on ? '' : 'stroke-dasharray="10 8"'}/><text x="${s.x + 16}" y="${s.y + 34}" font-size="26" font-weight="700" fill="${on ? '#0f172a' : '#94a3b8'}">${esc(slideNum(s))}</text><text x="${s.x + 16}" y="${s.y + CH - 20}" font-size="24" font-weight="${on ? 600 : 400}" fill="${on ? '#334155' : '#94a3b8'}">${esc((n => n.length > 17 ? n.slice(0, 16) + '…' : n)(sceneName(s)))}</text>${on && !run.whole ? `<circle cx="${s.x + CW - 26}" cy="${s.y + 26}" r="17" fill="#0f172a"/><text x="${s.x + CW - 26}" y="${s.y + 33}" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">${firstAt.get(s.id) + 1}</text>` : ''}</g>`; }).join('');
+  const map = `<svg class="hmap" viewBox="${x0} ${y0} ${x1 - x0} ${y1 - y0}">${edges}${run.whole ? '' : `<polyline points="${pts}" fill="none" stroke="#f59e0b" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>`}${cards}</svg>`;
+  /* the talk, in order; coming back to a slide (a questions hub, say) is noted, not repeated */
+  const talk = order.map((id, i) => { const s = S(id), back = visits.filter(v => v.id === id).length - 1, t = spent.get(id);
+    return fig(s, `${!run.whole && t ? ` · ${fmtM(t / 1000)}` : ''}${back > 0 ? ` · came back ${back === 1 ? 'once' : back + ' times'}` : ''}`); }).join('');
+  const untaken = questsOnce().filter(q => !q.steps.some(x => seen.has(x.id)));
+  const skipped = A.T.filter(s => !seen.has(s.id));
+  const when = new Date(run.at).toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' });
+  const css = document.querySelector('style').textContent;
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(deck.title)} · handout</title><style>${css}
+html,body{height:auto!important;overflow:auto!important;background:#eef0f4!important;color:#0f172a!important}
+.hdoc{max-width:1240px;margin:0 auto;padding:28px 32px 60px;font:15px/1.5 var(--font)}
+.htool{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;padding:10px 0;background:#eef0f4}
+.htool button{border:0;border-radius:9px;padding:8px 14px;font:600 13px var(--font);background:#fff;color:#0f172a;box-shadow:0 0 0 1px #d5dae3;cursor:pointer}.htool button.p{background:#4f46e5;color:#fff;box-shadow:none}
+.htool span{color:#64748b;font-size:12.5px;margin-left:6px}
+h1{font-size:34px;margin:18px 0 4px;letter-spacing:-.02em}.hsub{color:#475569;margin:0 0 20px}
+h2{font-size:20px;margin:34px 0 12px;padding-top:10px;border-top:2px solid #dbe0e8}
+h2 small{font-weight:500;color:#64748b;font-size:14px;margin-left:8px}
+.hmap{width:100%;max-height:420px;background:#fff;border-radius:14px;box-shadow:0 0 0 1px #dbe0e8}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:22px}
+.hf{margin:0;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px #dbe0e8;break-inside:avoid;page-break-inside:avoid}
+.hs{position:relative;overflow:hidden;width:100%;aspect-ratio:${W}/${H}}.hs .slide{position:absolute;left:0;top:0}
+figcaption{padding:10px 16px 14px}.hk{font:600 12px var(--mono);color:#64748b}figcaption h3{margin:2px 0 0;font-size:16px}
+.hn{margin-top:8px;padding:8px 10px;border-left:3px solid #c7d2fe;background:#f5f7ff;white-space:pre-wrap;font-size:13.5px;color:#334155}
+body.nonotes .hn{display:none}
+.hq{margin:20px 0 8px;font-size:15px}.hq i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+@media print{.htool{display:none}body{background:#fff!important}.hdoc{padding:0}.hf{box-shadow:0 0 0 1px #ccc}h2{break-after:avoid}.hgrid{grid-template-columns:1fr 1fr;gap:14px}}
+</style></head><body${opt.notes === false ? ' class="nonotes"' : ''}><div class="hdoc">
+<div class="htool"><button class="p" onclick="print()">Print or save as PDF</button><button onclick="document.body.classList.toggle('nonotes')">Speaker notes on/off</button><button onclick="var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!DOCTYPE html>'+document.documentElement.outerHTML],{type:'text/html'}));a.download=${esc(JSON.stringify(fileBase() + '-handout.html'))};a.click()">Download this page</button><span>${run.whole ? 'Every slide on the main path, with the side quests after it.' : 'The slides in the order they were shown; the side quests not taken are at the end.'}</span></div>
+<h1>${esc(deck.title)}</h1><p class="hsub">${run.whole ? `The main path: ${A.T.length} slides, about ${fmtM(trunkTime())}` : `${run.rehearse ? 'Rehearsed' : 'Given'} ${esc(when)} · ${fmtM(total)} · ${order.length} slides`}${untaken.length ? ` · ${untaken.length} side quest${untaken.length === 1 ? '' : 's'} ${run.whole ? 'to explore' : 'not taken'}` : ''}</p>
+<h2>${run.whole ? 'The map' : 'The route we took'}</h2>${map}
+<h2>${run.whole ? 'The talk' : 'The talk as given'} <small>${order.length} slides</small></h2><div class="hgrid">${talk}</div>
+${untaken.length ? `<h2>${run.whole ? 'Side quests' : 'Appendix: side quests we didn’t take'} <small>${untaken.reduce((t, q) => t + q.steps.length, 0)} slides</small></h2>${untaken.map(q => `<h3 class="hq"><i style="background:${q.color}"></i>${esc(q.name)} <small style="color:#64748b;font-weight:500">· ${esc(kindName(q))} from ${esc(slideNum(q.from))} ${esc(sceneName(q.from))}</small></h3><div class="hgrid">${q.steps.map(s => fig(s)).join('')}</div>`).join('')}` : ''}
+${!run.whole && skipped.length ? `<h2>Also in the deck <small>main-path slides not shown</small></h2><div class="hgrid">${skipped.map(s => fig(s)).join('')}</div>` : ''}
+</div>${'<'}script>function fit(){document.querySelectorAll('.hs').forEach(function(h){h.firstElementChild.style.transform='scale('+h.clientWidth/${W}+')'})}addEventListener('resize',fit);addEventListener('beforeprint',fit);matchMedia('print').addEventListener('change',fit);fit()${'<'}/script></body></html>`;
+}
+
 /* ------------------------------------------------------------------ presenting */
-const PR = { on: false, id: null, hist: [], t0: 0, busy: false, panel: false, inter: false, hl: null, pin: null, mt: { k: 1, x: 0, y: 0 } };
+const PR = { on: false, id: null, hist: [], t0: 0, arr: 0, run: null, pauseAt: 0, busy: false, panel: false, inter: false, hl: null, pin: null, mt: { k: 1, x: 0, y: 0 } };
 const presentEl = $('#present'), player = $('#player');
 let pbox = null;
-function present(startId) {
-  reA(); PR.on = true; PR.id = startId; PR.hist = []; PR.t0 = Date.now(); PR.panel = PR.panel && !AUDIENCE;
+function present(startId, opt = {}) {
+  reA(); PR.on = true; PR.id = startId; PR.hist = []; PR.t0 = PR.arr = Date.now(); PR.pauseAt = 0; PR.panel = PR.panel && !AUDIENCE;
+  PR.run = AUDIENCE ? null : { rehearse: !!opt.rehearse, at: Date.now(), budget: deck.budget || 0, visits: [] };
+  presentEl.classList.toggle('rehearsing', !!opt.rehearse); presentEl.classList.remove('paused');
   PR.inter = deck.interactive === 'on'; PR.hl = PR.pin = null; hidePeek(); $('#menu').style.display = 'none';
   presentEl.classList.add('on'); presentEl.classList.toggle('panel', PR.panel); presentEl.classList.toggle('inter', PR.inter);
-  layoutPlayer(); showNow();
+  layoutPlayer(); showNow(); rehearseHud();
   bc?.postMessage({ t: 'state', id: PR.id, deck });
   if (!AUDIENCE && document.documentElement.requestFullscreen && !VIEWER) document.documentElement.requestFullscreen().catch(() => {});
 }
 function exitPresent() {
   if (AUDIENCE) return;
-  PR.on = false; closeTravel(); presentEl.classList.remove('on', 'panel', 'black'); closeOverlays();
+  const run = PR.run; if (run) { logVisit(); PR.run = null; PR.pauseAt = 0; }
+  PR.on = false; closeTravel(); presentEl.classList.remove('on', 'panel', 'black', 'rehearsing', 'paused'); closeOverlays(); rehearseHud();
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   st.sel = PR.id; render();
+  /* what was shown, and for how long, is kept for the handout; a rehearsal asks whether to keep its times */
+  if (run && run.visits.length) {
+    const n = new Set(run.visits.map(v => v.id)).size;
+    if (run.rehearse || n >= 2) saveRun({ ...run, title: deck.title });
+    if (run.rehearse) rehearsalSummary(run);
+    else if (n >= 3) toastAct('Done. A handout of the talk you just gave?', 'Make handout', () => openHandout(run));
+  }
 }
 function layoutPlayer() {
   const r = $('#pstage').getBoundingClientRect();
@@ -3471,7 +3693,7 @@ async function go(toId, how, detour) {
   CV.delete(to.id); DVV.delete(to.id);
   const cur = pbox.querySelector(':scope > .slide'), nxt = makeSlide(to, { num: slideNum(to), at: to.id, present: true });
   if (how === 'back') PR.hist.pop(); else PR.hist.push({ id: from.id, tr });
-  PR.id = toId; hud();
+  logVisit(); PR.id = toId; hud(); rehearseHud();
   try { await runTransition(pbox, cur, nxt, tr, from, to); } finally { PR.busy = false; }
 }
 const goNext = () => { const s = S(PR.id); if (s.next) go(s.next, 'next'); else toast('End of the presentation'); };
@@ -3491,11 +3713,11 @@ function hud() {
 }
 function thumb(s, w = 112) { const el = makeSlide(s, { at: s.id }); el.style.transform = `scale(${w / W})`; return el.outerHTML; }
 function renderPanel() {
-  const s = S(PR.id), q = A.quest.get(s.id), next = S(s.next), mins = Math.floor((Date.now() - PR.t0) / 60000), secs = Math.floor((Date.now() - PR.t0) / 1000) % 60;
-  $('#ppanel').innerHTML = `<div class="ps"><h5>Elapsed <span>${slideNum(s)} · ${esc(sceneName(s))}</span></h5><div class="timer" id="ptimer">${mins}:${String(secs).padStart(2, '0')}</div></div>
+  const s = S(PR.id), q = A.quest.get(s.id), next = S(s.next), p = pace();
+  $('#ppanel').innerHTML = `<div class="ps" id="ptime"><h5>Elapsed <span>${slideNum(s)} · ${esc(sceneName(s))} · ${fmtM(slideT(s))}</span></h5><div class="timer">${fmtM(p.el)}</div><div class="pfin">${finishLine(p)}</div></div>
     <div class="ps"><h5>Paths from here</h5>
       ${next ? `<button class="pgo" data-pgo="next" style="--qc:${A.quest.get(next.id)?.color || '#818cf8'}"><div class="pth">${thumb(next)}</div><div><span class="pk">→</span><b>${esc(sceneName(next))}</b><small>${q && A.tIdx.has(next.id) ? 'Rejoin the trunk' : 'Continue'}</small></div></button>` : '<p style="color:#8d96a7;margin:0">End of the talk.</p>'}
-      ${s.detours.map((d, i) => { const t = S(d.to), qi = A.quest.get(d.to); return t ? `<button class="pgo" data-pgo="${i}" style="--qc:${qi?.color || '#818cf8'}"><div class="pth">${thumb(t)}</div><div><span class="pk">${i + 1}</span><b>${esc(d.label || sceneName(t))}</b><small>${qi ? esc(kindName(qi) + ' · ' + questNote(qi)) : 'Detour'}</small></div></button>` : ''; }).join('')}</div>
+      ${s.detours.map((d, i) => { const t = S(d.to), qi = A.quest.get(d.to); return t ? `<button class="pgo" data-pgo="${i}" style="--qc:${qi?.color || '#818cf8'}"><div class="pth">${thumb(t)}</div><div><span class="pk">${i + 1}</span><b>${esc(d.label || sceneName(t))}</b><small>${qi ? esc(kindName(qi) + ' · ' + questNote(qi)) : 'Detour'}</small>${costNote(qi, p)}</div></button>` : ''; }).join('')}</div>
     <div class="ps"><h5>Notes</h5><div class="notes">${esc(s.c.notes || '—')}</div></div>
     <div class="ps"><h5>Map <span>click to fly</span></h5><div class="minimap" id="minimap"></div></div>
     <div class="ps"><div class="pbtns"><button data-pcmd="map">Pull back to map (G)</button><button data-pcmd="search">Search (/)</button><button data-pcmd="black">Black (B)</button><button data-pcmd="audience">Audience window</button><button data-pcmd="exit">Exit (Esc)</button></div></div>`;
@@ -3505,7 +3727,6 @@ function renderPanel() {
   mm.innerHTML = `<svg width="${r.width}" height="${r.height}">${deck.scenes.flatMap(a => [a.next, ...a.detours.map(d => d.to)].filter(Boolean).map(b => S(b)).filter(Boolean).map(b => `<line x1="${8 + (a.x - x0 + CW / 2) * k}" y1="${8 + (a.y - y0 + CH / 2) * k}" x2="${8 + (b.x - x0 + CW / 2) * k}" y2="${8 + (b.y - y0 + CH / 2) * k}" stroke="${A.quest.get(b.id)?.color || '#6366f1'}" stroke-width="2" opacity=".6"/>`)).join('')}
     ${deck.scenes.map(a => `<rect data-pjump="${a.id}" x="${8 + (a.x - x0) * k}" y="${8 + (a.y - y0) * k}" width="${CW * k}" height="${CH * k}" rx="3" fill="${a.id === PR.id ? '#fbbf24' : walked.has(a.id) ? '#10b981' : A.quest.get(a.id)?.color || '#6366f1'}" opacity="${a.id === PR.id || walked.has(a.id) ? 1 : .55}" style="cursor:pointer"><title>${esc(sceneName(a))}</title></rect>`).join('')}</svg>`;
 }
-setInterval(() => { if (PR.on && PR.panel) { const t = $('#ptimer'); if (t) { const s = Math.floor((Date.now() - PR.t0) / 1000); t.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; } } }, 1000);
 /* ------------------------------------------------------------------ fast travel: pull back to the map
    G (or M, a pinch on the slide, or a trackpad pinch) pulls the camera out of the slide: it shrinks
    into its card on the live map. Point at a scene, tap it, or step with the arrow keys; Enter or a
@@ -3588,7 +3809,7 @@ async function diveTo(id, remote) {
   try {
     await tvAnim(focusCam(to), id === PR.id ? 750 : 1000);
     if (id !== PR.id) {
-      PR.hist.push({ id: PR.id, tr: { kind: 'fly' } }); PR.id = id;
+      PR.hist.push({ id: PR.id, tr: { kind: 'fly' } }); logVisit(); PR.id = id; rehearseHud();
       const cur = pbox.querySelector(':scope > .slide'), nx = makeSlide(to, { num: slideNum(to), at: to.id, present: true });
       cur ? cur.replaceWith(nx) : pbox.prepend(nx); hud();
     }
@@ -3675,9 +3896,9 @@ function sideOption() {
   const s = S(PR.id), ds = s.detours.map((d, i) => ({ d, i, t: S(d.to) })).filter(x => x.t && x.i < 9);
   if (!ds.length) { toast('No side quest from this scene'); return; }
   if (ds.length === 1) { goDetour(ds[0].i); return; }
-  const o = $('#pchoose');
-  o.innerHTML = `<div class="choose"><h3>Take a side quest or detail path<small>Press its number or click it · Esc or right-click stays on the trunk</small></h3>${ds.map(x => { const qi = A.quest.get(x.d.to);
-    return `<button class="pgo" data-pchoice="${x.i}" style="--qc:${qi?.color || '#818cf8'}"><div class="pth">${thumb(x.t)}</div><div><span class="pk">${x.i + 1}</span><b>${esc(x.d.label || sceneName(x.t))}</b><small>${qi ? esc(kindName(qi) + ' · ' + questNote(qi)) : 'Detour'}</small></div></button>`; }).join('')}</div>`;
+  const o = $('#pchoose'), p = pace();
+  o.innerHTML = `<div class="choose"><h3>Take a side quest or detail path<small>Press its number or click it · Esc or right-click stays on the trunk${p.B ? ` · ${p.slack < 0 ? fmtM(-p.slack) + ' over already' : fmtM(p.slack) + ' spare'}` : ''}</small></h3>${ds.map(x => { const qi = A.quest.get(x.d.to);
+    return `<button class="pgo" data-pchoice="${x.i}" style="--qc:${qi?.color || '#818cf8'}"><div class="pth">${thumb(x.t)}</div><div><span class="pk">${x.i + 1}</span><b>${esc(x.d.label || sceneName(x.t))}</b><small>${qi ? esc(kindName(qi) + ' · ' + questNote(qi)) : 'Detour'}</small>${costNote(qi, p)}</div></button>`; }).join('')}</div>`;
   o.classList.add('on');
 }
 
@@ -3787,6 +4008,7 @@ function presenterCmd(c) {
   else if (c === 'black') { presentEl.classList.toggle('black'); bc?.postMessage({ t: 'black', on: presentEl.classList.contains('black') }); }
   else if (c === 'audience') { window.open(location.pathname + '?audience=1', 'sq-audience', 'popup,width=1280,height=760'); toast('Audience window opened: drag it to the projector and press F there for full screen'); }
   else if (c === 'exit') exitPresent();
+  else if (c === 'pause') togglePause();
   else if (c === 'panel') { PR.panel = !PR.panel; presentEl.classList.toggle('panel', PR.panel); layoutPlayer(); showNow(); }
 }
 let idleT; presentEl.addEventListener('pointermove', () => { presentEl.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => presentEl.classList.add('idle'), 1800); });
@@ -3803,6 +4025,7 @@ document.addEventListener('keydown', e => {
       case 'p': case 'P': presenterCmd('panel'); break;
       case 'i': case 'I': toggleInter(); break;
       case 'b': case 'B': presenterCmd('black'); break;
+      case 'h': case 'H': togglePause(); break;
       case 'f': case 'F': document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); break;
       case 'Escape': if ($('.ovl.on')) closeOverlays(); else exitPresent(); break;
       default: if (/^[1-9]$/.test(e.key)) goDetour(+e.key - 1);
@@ -3822,7 +4045,7 @@ document.addEventListener('keydown', e => {
   if (e.key === '-' || e.key === '_') { zoomStep(1 / 1.25); return; }
   if (e.key === '0') { zoomFit(); return; }
   if (e.key === 'k' || e.key === 'K') command('toggle-key');
-  if (e.key === 'Escape') { if (appsMenu()?.classList.contains('on')) { closeApps(); return; } if ($('#library').classList.contains('on')) { closeLibrary(); return; } if ($('#imgtool').classList.contains('on')) { $('#imgtool').classList.remove('on'); return; } st.edSel = null; render(); }
+  if (e.key === 'Escape') { if (appsMenu()?.classList.contains('on')) { closeApps(); return; } if ($('#library').classList.contains('on')) { closeLibrary(); return; } if ($('#rehearsal').classList.contains('on')) { $('#rehearsal').classList.remove('on'); return; } if ($('#imgtool').classList.contains('on')) { $('#imgtool').classList.remove('on'); return; } st.edSel = null; render(); }
 });
 addEventListener('resize', () => { if ($('#library').classList.contains('on')) fitThumbs(); if (PR.on) { layoutPlayer(); showNow(); } else if (st.view === 'scene') renderEditor(); });
 /* The audience window follows the presenter: same transitions, nothing else on screen. */
@@ -4189,7 +4412,12 @@ function setupApps() {
   document.addEventListener('pointerdown', e => { if (appsMenu()?.classList.contains('on') && !e.target.closest('#appsw,#titlebar .logo')) closeApps(); }, true);
 }
 /* ------------------------------------------------------------------ toast + boot */
-let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2800); }
+let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.remove('act'); t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2800); }
+function toastAct(m, label, fn) {
+  const t = $('#toast'); t.innerHTML = `${esc(m)} <button>${esc(label)}</button><button class="x" title="Close">✕</button>`; t.classList.add('show', 'act'); clearTimeout(toastT);
+  t.querySelector('button').onclick = () => { t.classList.remove('show'); fn(); }; t.querySelector('.x').onclick = () => t.classList.remove('show');
+  toastT = setTimeout(() => t.classList.remove('show'), 9000);
+}
 function boot() {
   if (EMB?._files) unpackFiles(EMB, !VIEWER && !AUDIENCE);
   let d = EMB;
@@ -4210,7 +4438,7 @@ function boot() {
   render(); syncDemoChip(); setupApps(); requestAnimationFrame(fitMap);
 }
 addEventListener('pagehide', () => { if (saveT && !VIEWER && !AUDIENCE && deck && !deck.demo) { clearTimeout(saveT); LIB.save(deck); } });
-window.SideQuest = { get deck() { return deck; }, present, go: id => jump(id), openDemo: k => openDeck(demoDeck(k)), library: () => LIB.list() };
+window.SideQuest = { get deck() { return deck; }, present, rehearse, exit: exitPresent, lastRun, handoutHTML, wholeDeckRun, go: id => jump(id), openDemo: k => openDeck(demoDeck(k)), library: () => LIB.list() };
 boot();
 })();
 </script>
