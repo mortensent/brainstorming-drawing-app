@@ -23,6 +23,7 @@
     </svg>
     <input id="rename" spellcheck="false">
     <div id="explode-bar" class="float" hidden></div>
+    <div id="net-bar" class="float" hidden></div>
     <div id="event-bar" class="float" hidden></div>
     <div id="rail-controls" class="float" hidden></div>
     <div id="hint"></div>
@@ -75,10 +76,10 @@
   </div>
 
   <aside id="left" class="float panel edit-only">
-    <div class="ltabs"><button data-ltab="shapes">Shapes</button><button data-ltab="parts">Parts</button><button data-ltab="tags">Tags</button></div>
+    <div class="ltabs"><button data-ltab="shapes">Shapes</button><button data-ltab="parts">Parts</button><button data-ltab="tags">Tags</button><button data-ltab="signals">Signals</button></div>
     <div class="lpane" data-pane="shapes">
     <div class="sec">
-      <h4>Boxes <span class="aside">click, then place</span></h4>
+      <h4>Boxes <span class="aside">drag onto the drawing, or click to place several</span></h4>
       <div class="shape-grid" id="shape-grid"></div>
       <div class="swatches" id="color-row"></div>
       <p class="hint-sm">Drag a box fully inside another to nest it.</p>
@@ -87,7 +88,7 @@
     <div class="lpane" data-pane="parts">
       <div class="sec"><h4>Parts library <span class="aside">boxes &amp; subsystems</span></h4>
         <div class="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3 3"/></svg><input id="part-search" placeholder="Search parts, ports, types…" autocomplete="off"></div>
-        <p class="hint-sm">Click a part, then the canvas. Its ports come with it, so connections are checked.</p>
+        <p class="hint-sm">Drag a part onto the drawing, or click it and click the canvas (each click places another). Its ports come with it, so connections are checked.</p>
         <div class="btns" style="margin-top:8px"><button class="btn sm primary" data-cmd="part-new">＋ New part</button><button class="btn sm" data-cmd="system-save">Save subsystem</button><button class="btn sm" data-cmd="iface-mgr">Interfaces</button></div>
         <p class="hint-sm">Select a container or several boxes to save their layout and wiring. Place a subsystem to edit a copy.</p></div>
       <div id="part-ed"></div>
@@ -102,6 +103,14 @@
     </div>
     <div id="tag-groups"></div>
     <div class="sec"><button class="btn sm" data-cmd="new-tag">+ New custom tag</button></div>
+    </div>
+    <div class="lpane" data-pane="signals">
+    <div class="sec">
+      <h4>Signals <span class="aside">single wires</span></h4>
+      <p class="hint-sm">A signal is one named wire, such as an interrupt line. Drag it onto a box, or click it and then click boxes. On a box with a GPIO port it uses that port.</p>
+      <form id="sig-new" style="margin-top:8px;display:flex;gap:6px"><input class="inp" style="flex:1;min-width:0" id="sig-new-name" placeholder="New signal, e.g. IMU_INT" autocomplete="off" aria-label="New signal name"><button class="btn sm primary" type="submit">Add</button></form>
+    </div>
+    <div class="sec" id="sig-list"></div>
     </div>
   </aside>
 
@@ -135,6 +144,10 @@
 /* @inline linkboard/path-drawing.js */
 /* @inline linkboard/left-palette.js */
 /* @inline linkboard/signal-trace.js */
+/* @inline linkboard/nets.js */
+/* @inline linkboard/signal-menus.js */
+/* @inline linkboard/pin-signals.js */
+/* @inline linkboard/palette-drag.js */
 /* @inline linkboard/power-inputs.js */
 /* @inline linkboard/rails.js */
 /* @inline linkboard/profiles.js */

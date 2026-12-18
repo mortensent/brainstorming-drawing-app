@@ -148,6 +148,9 @@ function previewInto(s) { const m = moveInto(s); if (!m) { toast('Nothing comes 
 let pvRun = 0;
 async function previewMove(from, to, how, det) {
   const run = ++pvRun, tr = pickTransition(from, to, how, det), panel = $('#tprev'); let box;
+  /* with the audience window open, the preview plays there, full size, rather than in a small window */
+  if (audienceLive && bc) { audienceShown = to.id; bc.postMessage({ t: 'show', id: from.id }); setTimeout(() => bc.postMessage({ t: 'go', from: from.id, to: to.id, tr }), 350);
+    if (st.view !== 'scene') { panel.classList.remove('on'); toast(`Playing ${TR_NAME[tr.kind] || tr.kind} in the audience window`); return; } }
   if (st.view === 'scene') { renderEditor(); box = $('#edbox'); panel.classList.remove('on'); }
   else {
     panel.innerHTML = `<div class="tpcap"><span>${esc(slideNum(from))} ${esc(sceneName(from))} → ${esc(slideNum(to))} ${esc(sceneName(to))}</span><span>${esc(TR_NAME[tr.kind] || tr.kind)}</span></div><div class="tphost"><div class="stagebox"></div></div>`;

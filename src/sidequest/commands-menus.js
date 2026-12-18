@@ -24,6 +24,7 @@ function command(cmd, el, ev) {
     case 'toggle-key': if (s) mutate(() => { s.key = !s.key; }); break;
     case 'edit-scene': if (s) { st.view = 'scene'; render(); } break;
     case 'present-here': if (s) present(s.id); break;
+    case 'audience-window': presenterCmd('audience'); break;
     case 'present-start': present(ev?.shiftKey && s ? s.id : deck.start); break;
     case 'rehearse': rehearse(ev?.shiftKey && s ? s.id : deck.start); break;
     case 'layout': mutate(autoLayout); fitMap(); break;
@@ -42,7 +43,7 @@ function command(cmd, el, ev) {
     case 'ed-preview': previewInto(s); break;
     case 'ed-prev': { const p = sceneBefore(s); if (p) { st.sel = p.id; st.edSel = null; render(); } break; }
     case 'ed-next': if (s?.next) { st.sel = s.next; st.edSel = null; render(); } break;
-    case 'theme-menu': openMenu(el, [{ h: 'Slide theme' }, ...THEMES.map(([k, l]) => ({ label: (deck.theme === k ? '✓ ' : '') + l, fn: () => mutate(() => { deck.theme = k; }) }))]); break;
+    case 'theme-menu': themeMenu(el); break;
     case 'app-theme': { const r = document.documentElement, cur = r.dataset.theme || 'auto', nx = cur === 'auto' ? 'dark' : cur === 'dark' ? 'light' : 'auto'; if (nx === 'auto') delete r.dataset.theme; else r.dataset.theme = nx; toast('App: ' + nx); break; }
     case 'library': openLibrary(); break;
     case 'fork': copyDeck(deck); break;

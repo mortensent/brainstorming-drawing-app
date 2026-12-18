@@ -82,7 +82,7 @@ function buildRoutes() {
     it.ends.forEach((en, k) => {
       const pin = it.hand ? (k === 0 ? it.hand.sa : it.hand.sb) : (!en.remapped && en.side0);
       en.pinned = !!pin;
-      en.side = pin || (keepSides ? c.sides[k] : autoSide(en.box, en.aimBox));
+      en.side = pin || (keepSides ? c.sides[k] : autoSide(en.box, en.aimBox, en.n));
     });
     it.trial = it.kind === 'edge' && it.style === 'ortho' && !it.hand && !isDragging && !it.wps.length && it.ends.some(en => !en.pinned) && !(keepSides && !c.provisional);
   }
@@ -127,6 +127,7 @@ function buildRoutes() {
     used.push(...resultSegs(it.result, it.width / 2, it.id));
   }
   if (!isDragging && toRoute.length) repairPass(full ? items : toRoute, items, vis, vb);
+  if (!isDragging && toRoute.length) orderLanes(items, vis, vb);
   /* Routing a bus may have moved one of its ends to another side, which re-slots that side.
      Settle once: lay the ports out again and re-route anything whose ends no longer meet them. */
   if (toRoute.some(it => it.kind === 'bus')) {
@@ -180,6 +181,94 @@ function repairPass(cands, items, vis, vb) {
       if (crossOf(it) < before) better = true; else { it.result = old; segs.set(it, oldSegs); }
     }
     if (!better) return;
+  }
+}
+/* Connections that share a corridor run in parallel lanes, but the router places them one after
+   another, so two can swap sides inside the corridor and cross on the way in or out. Here each group
+   of parallel runs is put in order: a run that turns towards one side at its end takes the lane on
+   that side. Only inner runs move (never the lead-outs), each lane keeps its spacing, and the new
+   order is kept only when the drawing has fewer crossings and every moved run stays clear of boxes. */
+function orderLanes(items, vis, vb) {
+  const ortho = items.filter(it => (it.style === 'ortho' || it.kind === 'busline') && it.result);
+  const movable = ortho.filter(it => it.kind === 'edge' && !it.hand && it.result.paths.length === 1);
+  const runs = [];
+  for (const it of movable) {
+    const q = it.result.paths[0].pts;
+    for (let i = 1; i <= q.length - 3; i++) {
+      const a = q[i], b = q[i + 1], h = Math.abs(a.y - b.y) < .5, v = Math.abs(a.x - b.x) < .5;
+      if (h === v) continue;
+      const ax = h ? 'y' : 'x', al = h ? 'x' : 'y', lo = Math.min(a[al], b[al]), hi = Math.max(a[al], b[al]);
+      if (hi - lo < 20) continue;
+      /* Which way the line turns at each end of the run: -1 towards smaller x or y, +1 towards larger. */
+      const loEnd = a[al] < b[al] ? i : i + 1, nb = k => k === i ? q[i - 1] : q[i + 2];
+      const turnLo = Math.sign(nb(loEnd)[ax] - q[loEnd][ax]), turnHi = Math.sign(nb(loEnd === i ? i + 1 : i)[ax] - q[loEnd === i ? i + 1 : i][ax]);
+      runs.push({ it, i, h, ax, c: a[ax], lo, hi, turnLo, turnHi });
+    }
+  }
+  if (runs.length < 2) return;
+  const par = runs.map((_, k) => k), find = k => { while (par[k] !== k) k = par[k] = par[par[k]]; return k; };
+  for (let x = 0; x < runs.length; x++) for (let y = x + 1; y < runs.length; y++) {
+    const A = runs[x], B = runs[y];
+    if (A.h !== B.h || A.it === B.it) continue;
+    const gap = LANE + (A.it.width + B.it.width) / 2 + 3;
+    if (Math.abs(A.c - B.c) > gap || Math.abs(A.c - B.c) < .5) continue;
+    if (Math.min(A.hi, B.hi) - Math.max(A.lo, B.lo) < 20) continue;
+    par[find(y)] = find(x);
+  }
+  const groups = new Map();
+  runs.forEach((r, k) => { const g = find(k); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(r); });
+  const segsOf = new Map(ortho.map(it => [it, resultSegs(it.result, it.width / 2, it.id)]));
+  for (const group of groups.values()) {
+    if (group.length < 2 || group.length > 8 || new Set(group.map(r => r.it)).size < group.length) continue;
+    group.sort((a, b) => a.c - b.c);
+    /* vote(A, B) > 0: A should take the lower lane (smaller x or y). */
+    const vote = (A, B) => {
+      let v = 0;
+      if (Math.abs(A.lo - B.lo) >= 1) { const inner = A.lo > B.lo ? A : B, t = inner.turnLo; if (t) v += (inner === A ? 1 : -1) * (t < 0 ? 1 : -1); }
+      if (Math.abs(A.hi - B.hi) >= 1) { const inner = A.hi < B.hi ? A : B, t = inner.turnHi; if (t) v += (inner === A ? 1 : -1) * (t < 0 ? 1 : -1); }
+      return v;
+    };
+    const bad = order => { let n = 0; for (let x = 0; x < order.length; x++) for (let y = x + 1; y < order.length; y++) if (vote(order[x], order[y]) < 0) n++; return n; };
+    let best = group, bestBad = bad(group);
+    if (!bestBad) continue;
+    if (group.length <= 6) {
+      const perm = (rest, acc) => { if (!rest.length) { const b = bad(acc); if (b < bestBad) { bestBad = b; best = acc; } return; } rest.forEach((r, k) => perm(rest.filter((_, j) => j !== k), [...acc, r])); };
+      perm(group, []);
+    } else {
+      const wins = r => group.reduce((s, o) => s + (o === r ? 0 : Math.sign(vote(r, o))), 0);
+      best = [...group].sort((a, b) => wins(b) - wins(a) || a.c - b.c); bestBad = bad(best);
+    }
+    if (best === group || best.every((r, k) => r === group[k])) continue;
+    /* Try it: move each run to its new lane, check the result, keep it only if it is better. */
+    const slots = group.map(r => r.c), before = new Map(group.map(r => [r.it, r.it.result]));
+    let ok = true;
+    const touched = [];
+    best.forEach((r, k) => {
+      if (!ok || Math.abs(slots[k] - r.c) < .5) return;
+      const q = r.it.result.paths[0].pts.map(p => ({ ...p })), i = r.i, v = slots[k];
+      q[i][r.ax] = v; q[i + 1][r.ax] = v;
+      for (const [m, n, lead] of [[i - 1, i, i - 1 === 0], [i + 2, i + 1, i + 2 === q.length - 1]]) {
+        const old = r.it.result.paths[0].pts, was = old[n][r.ax] - old[m][r.ax], now = q[n][r.ax] - q[m][r.ax];
+        if (Math.sign(was) !== Math.sign(now) || Math.abs(now) < (lead ? 8 : 6)) ok = false;
+      }
+      const skip = new Set(r.it.ends.flatMap(en => [en.nid, ...ancestors(byId(en.nid)).map(a => a.id)]));
+      const rects = vis.filter(n => !skip.has(n.id)).map(n => vb.get(n.id)).concat(zonesOf('keepout'));
+      for (let j = i - 1; j <= i + 1; j++) for (const rc of rects) if (segHitsRect(q[j], q[j + 1], rc, 2)) ok = false;
+      r.it.result = { ...r.it.result, paths: [{ ...r.it.result.paths[0], pts: q }] };
+      touched.push(r.it);
+    });
+    const restore = () => { for (const [it, res] of before) it.result = res; };
+    if (!ok || !touched.length) { restore(); continue; }
+    const after = new Map(touched.map(it => [it, resultSegs(it.result, it.width / 2, it.id)]));
+    const segs = it => after.get(it) || segsOf.get(it);
+    /* No moved run may land on top of another line. */
+    const collinear = (a, b) => a.h === b.h && Math.abs(a.c - b.c) < 2 && Math.min(a.hi, b.hi) - Math.max(a.lo, b.lo) > 1;
+    for (const it of touched) for (const o of ortho) if (o !== it) for (const a of segs(it)) for (const b of segs(o)) if (collinear(a, b)) ok = false;
+    const crossings = pick => { let n = 0; const done = new Set();
+      for (const it of touched) { done.add(it); for (const o of ortho) if (!done.has(o) || o === it) { if (o !== it) n += crossCount(pick(it), pick(o)); } }
+      return n; };
+    if (ok && crossings(segs) < crossings(it => segsOf.get(it))) { for (const it of touched) segsOf.set(it, after.get(it)); }
+    else restore();
   }
 }
 function computeHops(items) {

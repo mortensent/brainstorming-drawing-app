@@ -16,7 +16,7 @@ document.addEventListener('click', e => {
   const ti = e.target.closest('[data-tpl],[data-tag]');
   if (ti && ti.closest('#tag-groups')) { pickTag(ti.dataset.tpl ? { kind: 'tpl', id: ti.dataset.tpl } : { kind: 'tag', id: ti.dataset.tag }, ti); return; }
   const fo = e.target.closest('[data-focus]');
-  if (fo) { view.trace = null; view.focusTag = view.focusTag === fo.dataset.focus ? null : fo.dataset.focus; renderCanvas(); renderLegend(); renderInspector(); return; }
+  if (fo) { view.trace = null; view.netHi = null; view.focusTag = view.focusTag === fo.dataset.focus ? null : fo.dataset.focus; renderCanvas(); renderLegend(); renderInspector(); return; }
   const mi = e.target.closest('#menu [data-mi]');
   if (mi) { const fn = menuFns[+mi.dataset.mi]; const del = e.target.closest('[data-del]'); closeMenu(); fn && fn(!!del); return; }
   const c = e.target.closest('[data-cmd]');

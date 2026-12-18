@@ -87,9 +87,31 @@ Connections are routed one after another, so the first one placed knows nothing 
 
 Hand routes are never re-routed.
 
+## Lane order
+
+The routes are placed one after another, so two connections sharing a corridor can end up on the wrong sides of each other and cross on the way in or out. After the repair pass, each group of parallel runs is put in order:
+- **Where a run turns, it takes the lane on that side.** At each end of a shared stretch, the run that turns off first takes the lane on the side it turns towards, so it doesn't cross its neighbours. Up to six runs are ordered exactly; larger groups are ranked.
+- **Only inner runs move.** Lead-outs never do, and lanes keep their spacing: the runs swap the lanes they already had.
+- **It is kept only if it helps.** The new order is kept only if every moved run stays clear of boxes and keep-outs and lands on no other line, and the drawing has fewer crossings than before.
+
+Hand routes and buses are never reordered.
+
+## Labels
+
+Tag names, signal names and pin labels are placed after the routes. Each one is scored against:
+- boxes
+- labels already placed
+- other connections' lines
+
+The usual spot (the middle of the longest run) is kept whenever it is clear, so a clear drawing looks the same as before. When it is covered, the label moves to a clear spot along its own route, or just beside it. A fanned-out bundle's signal names move together as one block, and its tag name stays beside the lanes rather than on them.
+
+## Breakouts
+
+A breakout is a bar. Connections use its two long faces, so the bundle arrives on one face and its parts leave from the other.
+
 ## Not done yet (compare MDG §8 and §15)
 
 - **Not every crossing is equal.** A crossing on a connection's way out of a box costs more in MDG (§15). Here every crossing costs the same.
 - **No exact clearance check.** Parallel spacing is encouraged by cost, not enforced.
-- **Labels can still collide.** Tag pills and signal labels avoid junction dots, but not other labels.
-- **No corridor planning.** Groups of connections are not reserved a track in destination order (MDG routing study, rule 4). The repair pass covers most of what that would give.
+- **Labels can still collide with each other in very dense areas.** A label takes the least covered spot it is offered, which is not always a clear one.
+- **No corridor planning.** Groups of connections are not reserved a track in destination order before routing (MDG routing study, rule 4). The repair pass and lane order cover most of what that would give.

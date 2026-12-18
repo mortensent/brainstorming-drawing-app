@@ -59,14 +59,18 @@ function routeItems() {
   }
   return out;
 }
-function autoSide(b, tb) {
-  const c = ctr(b), o = ctr(tb), dx = o.x - c.x, dy = o.y - c.y;
+/* A breakout is a bar: connections use its two long faces, so the bundle arrives on one and its parts leave from the other. */
+const longFaces = n => n?.shape !== 'breakout' ? null : n.h >= n.w ? ['left', 'right'] : ['top', 'bottom'];
+function autoSide(b, tb, n = null) {
+  const c = ctr(b), o = ctr(tb), dx = o.x - c.x, dy = o.y - c.y, faces = longFaces(n);
+  if (faces) return faces[0] === 'left' ? (dx >= 0 ? 'right' : 'left') : (dy >= 0 ? 'bottom' : 'top');
   const gx = Math.abs(dx) - (b.w + tb.w) / 2, gy = Math.abs(dy) - (b.h + tb.h) / 2;
   if (gx >= gy) return dx >= 0 ? 'right' : 'left';
   return dy >= 0 ? 'bottom' : 'top';
 }
 function sideCandidates(en) {
-  const p = autoSide(en.box, en.aimBox), c = ctr(en.box), a = en.aim, horiz = p === 'left' || p === 'right';
+  const p = autoSide(en.box, en.aimBox, en.n), c = ctr(en.box), a = en.aim, horiz = p === 'left' || p === 'right';
+  if (longFaces(en.n)) return [p];
   return [p, horiz ? (a.y < c.y ? 'top' : 'bottom') : (a.x < c.x ? 'left' : 'right')];
 }
 /* @inline shared/ports.js */
@@ -286,7 +290,7 @@ function routeBusOrtho(it, ctx) {
     /* A branch tries every free side of its box and joins the tree from the cheapest. */
     if (!E[k].pinned && !dragging() && !it.noTrial) {
       let pick = null; const orig = E[k].side;
-      for (const side of ['top', 'right', 'bottom', 'left']) { setSide(k, side); const c = pathCost(plan(k).path) + (side === orig ? 0 : 1); if (!pick || c < pick.c) pick = { c, side }; }
+      for (const side of longFaces(E[k].n) || ['top', 'right', 'bottom', 'left']) { setSide(k, side); const c = pathCost(plan(k).path) + (side === orig ? 0 : 1); if (!pick || c < pick.c) pick = { c, side }; }
       setSide(k, pick.side);
     }
     const { best, P, path } = plan(k);

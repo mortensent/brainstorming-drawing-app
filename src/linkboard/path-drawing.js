@@ -74,13 +74,15 @@ function pillSVG(attrs, cls, x, y, name, color, count, sub, sel, vert, flag) {
   if (sub) s += vert ? `<text class="elabel" x="${r1(W / 2 + 6)}" y="4">${esc(sub)}</text>` : `<text class="elabel" x="0" y="25" text-anchor="middle">${esc(sub)}</text>`;
   return s + '</g>';
 }
-function endLabels(it) {
+function endLabels(it, field) {
   let s = '';
   const put = (p, q, text) => {
-    const u = unit(p, q); let x, y, anchor = 'start';
-    if (Math.abs(u.x) >= Math.abs(u.y)) { x = p.x + u.x * 10; y = p.y - 7; anchor = u.x > 0 ? 'start' : 'end'; }
-    else { x = p.x + 7; y = p.y + u.y * 14 + (u.y > 0 ? 4 : 0); }
-    return `<text class="endlbl" x="${r1(x)}" y="${r1(y)}" text-anchor="${anchor}">${esc(text)}</text>`;
+    const u = unit(p, q), w = text.length * 6 + 2;
+    const opts = Math.abs(u.x) >= Math.abs(u.y)
+      ? [[p.x + u.x * 10, p.y - 7, u.x > 0 ? 'start' : 'end'], [p.x + u.x * 10, p.y + 15, u.x > 0 ? 'start' : 'end'], [p.x + u.x * 26, p.y - 7, u.x > 0 ? 'start' : 'end']]
+      : [[p.x + 7, p.y + u.y * 14 + (u.y > 0 ? 4 : 0), 'start'], [p.x - 7, p.y + u.y * 14 + (u.y > 0 ? 4 : 0), 'end'], [p.x + 7, p.y + u.y * 30 + (u.y > 0 ? 4 : 0), 'start']];
+    const best = field ? field.pick(opts.map(([x, y, a]) => ({ x, y, a, r: textRect(x, y, w, a) })), it.id) : { x: opts[0][0], y: opts[0][1], a: opts[0][2] };
+    return `<text class="endlbl" x="${r1(best.x)}" y="${r1(best.y)}" text-anchor="${best.a}">${esc(text)}</text>`;
   };
   it.ends.forEach((en, k) => {
     if (!en.label || en.remapped) return;
@@ -89,6 +91,94 @@ function endLabels(it) {
     s += p.ea === k ? put(g[0], g[Math.min(2, g.length - 1)], en.label) : put(g[g.length - 1], g[Math.max(0, g.length - 3)], en.label);
   });
   return s;
+}
+const textRect = (x, y, w, a) => ({ x: a === 'start' ? x : a === 'end' ? x - w : x - w / 2, y: y - 9, w, h: 12 });
+/* Labels are rectangles scored against boxes, the labels already placed and other connections'
+   runs. The first candidate is where the label has always gone; others are tried only when it is
+   covered, so a clear drawing looks exactly as before. */
+function labelField(items) {
+  const placed = [], boxes = doc.nodes.filter(n => !isHidden(n) && !isContainer(n)).map(box), runs = [];
+  for (const it of items) for (const p of it.result?.paths || []) for (let i = 0; i < p.pts.length - 1; i++) runs.push({ a: p.pts[i], b: p.pts[i + 1], owner: it.id });
+  const over = (r, o) => Math.max(0, Math.min(r.x + r.w, o.x + o.w) - Math.max(r.x, o.x)) * Math.max(0, Math.min(r.y + r.h, o.y + o.h) - Math.max(r.y, o.y));
+  const cuts = (r, a, b) => {
+    if (Math.max(a.x, b.x) < r.x || Math.min(a.x, b.x) > r.x + r.w || Math.max(a.y, b.y) < r.y || Math.min(a.y, b.y) > r.y + r.h) return false;
+    let t0 = 0, t1 = 1; const dx = b.x - a.x, dy = b.y - a.y;
+    for (const [pp, q] of [[-dx, a.x - r.x], [dx, r.x + r.w - a.x], [-dy, a.y - r.y], [dy, r.y + r.h - a.y]]) {
+      if (Math.abs(pp) < 1e-9) { if (q < 0) return false; continue; }
+      const t = q / pp; if (pp < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t);
+      if (t0 > t1) return false;
+    }
+    return true;
+  };
+  const score = (rs, owner) => { let s = 0;
+    for (const r of rs) {
+      for (const o of placed) { const a = over(r, o); if (a > 0) s += 100 + a / 4; }
+      for (const b of boxes) { const a = over(r, b); if (a > 0) s += 40 + a / 20; }
+      for (const g of runs) if (g.owner !== owner && cuts(r, g.a, g.b)) s += 14;
+    }
+    return s; };
+  return {
+    score,
+    add: (...rs) => placed.push(...rs),
+    /* Candidates are {r|rs, ...}; the first clear one wins, otherwise the least covered (ties go to the earlier). */
+    pick(cands, owner, keep = true) {
+      let best = null;
+      for (let k = 0; k < cands.length; k++) {
+        const c = cands[k], s = score(c.rs || [c.r], owner) + k * .01;
+        if (!best || s < best.s) best = { ...c, s };
+        if (s < 1) break;
+      }
+      if (keep) placed.push(...(best.rs || [best.r]));
+      return best;
+    },
+  };
+}
+/* Points along a route's runs where a label of length len fits, the longest runs first. */
+function alongRoute(res, len) {
+  const out = [];
+  for (const p of res.paths) { const q = p.pts;
+    const runs = q.slice(0, -1).map((a, i) => ({ a, b: q[i + 1], L: dist(a, q[i + 1]) })).filter(r => r.L >= len + 2 * CORNER).sort((x, y) => y.L - x.L).slice(0, 4);
+    for (const r of runs) for (const f of [.5, .3, .7, .15, .85]) {
+      const u = unit(r.a, r.b), t = clamp(r.L * f, len / 2 + CORNER, r.L - len / 2 - CORNER);
+      out.push({ x: r.a.x + u.x * t, y: r.a.y + u.y * t, u, n: { x: -u.y, y: u.x } });
+    }
+  }
+  return out;
+}
+/* The text beside one lane of a fanned-out bundle: its name, the name it has at the far end
+   when that differs (TX at one end is RX at the other), and an arrow for the way it flows. */
+function laneText(it, p, s, u) {
+  const t = tagOf(it.e), plain = it.kind !== 'edge';
+  if (plain) return s.name;
+  /* A breakout is passive: the conductor keeps the bundle's name there, so only a real box's end swaps. */
+  const [a, b] = [it.e.from, it.e.to].map(isBreakout);
+  const near = a && !b ? farName(s.name) : s.name, far = a || b ? near : farName(s.name), dir = sigDir(t, s);
+  const fwd = u.x > .3 || (Math.abs(u.x) <= .3 && u.y > 0), horiz = Math.abs(u.x) >= Math.abs(u.y);
+  const along = dir === 'out' ? 1 : dir === 'in' ? -1 : 0, screen = along * (fwd ? 1 : -1);
+  const arrow = !along ? '' : horiz ? (screen > 0 ? '→' : '←') : (screen > 0 ? '↓' : '↑');
+  const parts = far !== near ? [near, arrow || '·', far] : arrow ? [near, arrow] : [near];
+  return (fwd ? parts : parts.reverse()).join('');
+}
+/* The names beside a fanned-out bundle, kept together as one block and moved along the route if
+   the usual spot is covered. A label is clickable: click to highlight its net, double-click to name it. */
+function signalLabels(it, list, lp, lane, field) {
+  const N = list.length, p = it.result.paths[0];
+  const block = base => list.map((sg, i) => {
+    const o = i * SP - (N - 1) / 2 * SP, al = (i - (N - 1) / 2) * 24, text = laneText(it, p, sg, base.u);
+    const x = base.x + base.n.x * o + base.u.x * al, y = base.y + base.n.y * o + base.u.y * al + 3.5;
+    return { sg, i, x, y, text, r: textRect(x, y, text.length * 6 + 2, 'middle') };
+  });
+  const width = Math.max(...list.map(sg => laneText(it, p, sg, lp.u).length)) * 6 + Math.abs(N - 1) * 24 + 8;
+  const bases = [lp, ...(it.kind === 'busline' ? [] : alongRoute(it.result, width))];
+  const best = field.pick(bases.map(b => { const ls = block(b); return { ls, rs: ls.map(l => l.r) }; }), it.id);
+  return best.ls.map(l => `<text class="siglbl${lane(l.i)}" data-sig="${it.e.id}|${l.sg.id}" x="${r1(l.x)}" y="${r1(l.y)}" text-anchor="middle">${esc(l.text)}</text>`).join('');
+}
+/* Lanes a branch does not carry: a signal left out at that end of the connection. */
+function laneSkipped(it, p, s) {
+  const e = it.e; if (!e.omit?.length || p.spine) return false;
+  const ends = endsOf(e), node = k => k >= 0 ? ends.find(x => x.idx === it.ends[k]?.idx)?.node : null;
+  if (it.kind === 'edge') return omittedAt(e, s.id, node(p.ea)) || omittedAt(e, s.id, node(p.eb));
+  return p.eb < 0 && omittedAt(e, s.id, node(p.ea));
 }
 /* Handles on the selected connection: a grip on every elbow run, or bend points for curved and
    straight lines. */
@@ -114,31 +204,13 @@ function wpHandles(it) {
 function edgesSVG(items, focusEdges) {
   aggMap = new Map();
   let lines = '', pills = '', extra = '';
-  const placedPills = [];
-  const obsBoxes = doc.nodes.filter(n => !isHidden(n) && !isContainer(n)).map(box);
-  const hitsRect = (r, o) => r.x < o.x + o.w && r.x + r.w > o.x && r.y < o.y + o.h && r.y + r.h > o.y;
-  const placePill = (px, py, pw, lp) => {
-    const score = (cx, cy) => {
-      const r = { x: cx - pw / 2 - 4, y: cy - 13, w: pw + 8, h: 26 };
-      let pen = 0;
-      for (const o of placedPills) if (hitsRect(r, o)) pen += 100;
-      for (const b of obsBoxes) if (hitsRect(r, b)) pen += 40;
-      return pen;
-    };
-    let best = { x: px, y: py, s: score(px, py) };
-    if (best.s > 0) {
-      const cands = [
-        [px + lp.n.x * 26, py + lp.n.y * 26], [px - lp.n.x * 26, py - lp.n.y * 26],
-        [px + lp.u.x * 36, py + lp.u.y * 36], [px - lp.u.x * 36, py - lp.u.y * 36],
-        [px + lp.n.x * 52, py + lp.n.y * 52], [px - lp.n.x * 52, py - lp.n.y * 52],
-      ];
-      for (const [cx, cy] of cands) {
-        const s = score(cx, cy);
-        if (s < best.s) { best = { x: cx, y: cy, s }; if (s === 0) break; }
-      }
-    }
-    placedPills.push({ x: best.x - pw / 2 - 4, y: best.y - 13, w: pw + 8, h: 26 });
-    return best;
+  const field = labelField(items);
+  /* side: how far a fanned-out bundle's pill sits beside its lanes. */
+  const placePill = (px, py, pw, lp, res, owner, side = 0) => {
+    const rect = (x, y) => ({ x: x - pw / 2 - 4, y: y - 13, w: pw + 8, h: 26 });
+    const cands = [{ x: px, y: py }, ...alongRoute(res, pw + 8).flatMap(c => side ? [{ x: c.x - c.n.x * side, y: c.y - c.n.y * side }, { x: c.x + c.n.x * side, y: c.y + c.n.y * side }] : [{ x: c.x, y: c.y }]),
+      ...[[lp.n, 26], [lp.n, -26], [lp.u, 36], [lp.u, -36], [lp.n, 52], [lp.n, -52]].map(([v, k]) => ({ x: px + v.x * k, y: py + v.y * k }))];
+    return field.pick(cands.map(c => ({ ...c, r: rect(c.x, c.y) })), owner);
   };
   const one = view.sel.size === 1 ? [...view.sel][0] : null, selNode = one && byId(one) ? one : null;
   const touches = it => it.ends.some(en => en.nid === selNode);
@@ -154,7 +226,7 @@ function edgesSVG(items, focusEdges) {
       pills += pillSVG(`data-agg="${it.id}"`, faint + muted, lp.x, lp.y, `${it.edges.length} links`, 'slate', 0, '', false);
       continue;
     }
-    const e = it.e, tag = tagOf(e), col = tag?.color || 'slate', N = tag?.signals.length || 0, exp = isExploded(e);
+    const e = it.e, tag = tagOf(e), col = tag?.color || 'slate', list = sigs(e), N = list.length, exp = isExploded(e);
     const trunk=it.kind==='bus' && it.edges;
     if(trunk) aggMap.set(it.id,it);
     const active = view.traced?.links.get(e.id);
@@ -172,25 +244,26 @@ function edgesSVG(items, focusEdges) {
       if (!exp) { lines += `<path class="hit"${sp} d="${d}"/><path class="line ${e.style} s-${col}" stroke-width="${r1(sw)}" d="${d}"${mk(p)}/>`; continue; }
       const half = (N - 1) / 2 * SP;
       lines += `<path class="hit"${sp} style="stroke-width:${N * SP + 10}px" d="${d}"/>`;
-      for (let i = 0; i < N; i++) { const L = offsetLine(p, i * SP - half, rad);
+      for (let i = 0; i < N; i++) { if (laneSkipped(it, p, list[i])) continue; const L = offsetLine(p, i * SP - half, rad);
         lines += `<path class="line ${e.style} s-${col}${lane(i)}" stroke-width="1.5" d="${L.d}"${mk(p)}/>`;
         if (L.tee) lines += `<circle class="teedot t-${col}${lane(i)}" cx="${r1(L.tee.x)}" cy="${r1(L.tee.y)}" r="2.4"/>`; }
     }
     for (const j of res.dots) if (!exp || !res.paths.some(p => p.tee)) lines += `<circle class="jdot t-${col}" cx="${r1(j.x)}" cy="${r1(j.y)}" r="${r1(4.5 + Math.min(N, 8) * .3)}"/>`;
-    if (exp) tag.signals.forEach((sg, i) => { const o = i * SP - (N - 1) / 2 * SP, al = (i - (N - 1) / 2) * 24;
-      lines += `<text class="siglbl${lane(i)}" x="${r1(lp.x + lp.n.x * o + lp.u.x * al)}" y="${r1(lp.y + lp.n.y * o + lp.u.y * al + 3.5)}" text-anchor="middle">${esc(sg.name)}</text>`; });
     if (it.kind === 'busline') lines += busCaps(it, col, N, exp);
-    lines += endLabels(it) + '</g>';
+    let tail = '';
     if (EDIT && !trunk) for (const j of res.dots) extra += `<circle class="jhit${sel ? ' on' : ''}" data-junction="${e.id}" cx="${r1(j.x)}" cy="${r1(j.y)}" r="9"><title>Drag to place the junction · double-click to let the router place it</title></circle>`;
     const name = trunk?trunkLabel(it):budgetBadges?.wires?.get(e.id)?.label || (tag ? tag.name : e.label);
     if (name) {
       let px = lp.x, py = lp.y;
-      if (exp) { const o = (N - 1) / 2 * SP + 20; px -= lp.n.x * o; py -= lp.n.y * o; }
+      const side = exp ? (N - 1) / 2 * SP + 20 : 0;
+      if (exp) { px -= lp.n.x * side; py -= lp.n.y * side; }
       if (res.dots.some(j => Math.hypot(j.x - px, j.y - py) < 40)) { const sh = name.length * 3.2 + 40; px += lp.u.x * sh; py += lp.u.y * sh; }
       const pw = name.length * 6.4 + 28 + (N > 1 && !exp ? 20 : 0);
-      const best = placePill(px, py, pw, lp);
+      const best = placePill(px, py, pw, lp, res, it.id, side);
       pills += pillSVG(`${trunk?'data-agg':'data-pill'}="${e.id}"`, dim + faint, best.x, best.y, name, tag ? col : 'slate', N > 1 && !exp ? N : 0, tag ? e.label : '', sel, Math.abs(lp.u.y) > Math.abs(lp.u.x), worst(lastChecks.byEdge.get(e.id)));
     } else { const fl = worst(lastChecks.byEdge.get(e.id)); if (fl) pills += `<g class="flag ${fl}" transform="translate(${r1(lp.x)},${r1(lp.y)})"><circle r="7.5"/><text y="3.6" text-anchor="middle">!</text></g>`; }
+    if (exp) tail += signalLabels(it, list, lp, lane, field);
+    lines += tail + endLabels(it, field) + '</g>';
     if (sel && EDIT && view.sel.size === 1 && it.kind === 'busline') extra += busHandles(it);
     else if (sel && EDIT && view.sel.size === 1 && it.kind === 'edge') extra += it.style === 'ortho' ? segHandles(it) : wpHandles(it);
   }
@@ -245,8 +318,9 @@ function renderTop() {
   cb.classList.toggle('has-err', lastChecks.errors > 0); cb.classList.toggle('has-warn', !lastChecks.errors && lastChecks.warnings > 0);
   const hint = $('#hint');
   if (!EDIT) hint.textContent = 'Hover or tap a connection tag to see its signals · drag to pan · pinch or scroll to zoom';
-  else if (view.tool === 'box' && view.newPart) hint.textContent = `Click the canvas to place “${partById(view.newPart)?.name || 'part'}” · Esc to stop`;
-  else if (view.tool === 'box') hint.textContent = `Click the canvas to place a ${SHAPES.find(s => s[0] === view.newShape)?.[1].split(' /')[0].toLowerCase()} — click inside a box to nest it · Esc to stop`;
+  else if (view.tool === 'box' && view.newPart) hint.textContent = `Click to place “${partById(view.newPart)?.name || 'part'}”, and again for another · Esc to stop`;
+  else if (view.tool === 'box') hint.textContent = `Click to place a ${SHAPES.find(s => s[0] === view.newShape)?.[1].split(' /')[0].toLowerCase()}, and again for another — inside a box to nest it · Esc to stop`;
+  else if (view.armSig && sigById(view.armSig)) hint.textContent = `Click boxes to give them ${sigById(view.armSig).name} · Esc to stop`;
   else if (view.tool === 'busline') hint.textContent = 'Drag on the canvas to draw a bus line, then click ＋ beside it to add boxes · Esc to stop';
   else if (view.tool === 'zone') hint.textContent = view.zoneKind === 'keepout' ? 'Drag on the canvas to draw a keep-out — no connection may pass through it · Esc to stop' : 'Drag on the canvas to draw a routing channel — connections nearby gather into it · Esc to stop';
   else if (view.tool === 'connect' && view.branchFor) hint.textContent = 'Tap the box to branch the selected connection to · Esc to cancel';

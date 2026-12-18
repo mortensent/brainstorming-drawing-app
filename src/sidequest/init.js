@@ -7,7 +7,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const W = 1600, H = 900, CW = 240, CH = 135;
 const PAL = { slate: '#64748b', red: '#ef4444', orange: '#f97316', amber: '#f59e0b', lime: '#84cc16', green: '#22c55e', teal: '#14b8a6', sky: '#0ea5e9', blue: '#3b82f6', indigo: '#6366f1', violet: '#8b5cf6', pink: '#ec4899' };
 const QCOL = ['#f59e0b', '#ec4899', '#14b8a6', '#8b5cf6', '#0ea5e9', '#84cc16', '#f97316'];
-const THEMES = [['midnight', 'Midnight'], ['paper', 'Paper'], ['ocean', 'Ocean'], ['ember', 'Ember'], ['mono', 'Mono']];
+const THEMES = [['midnight', 'Midnight'], ['paper', 'Paper'], ['ocean', 'Ocean'], ['ember', 'Ember'], ['mono', 'Mono'], ['slate', 'Slate'], ['forest', 'Forest'], ['sand', 'Sand'], ['blueprint', 'Blueprint'], ['contrast', 'High contrast'], ['clean', 'Clean (brand colours)']];
 const TEMPLATES = [
   ['title', 'Title', [[10, 30, 50, 10], [10, 46, 34, 6]]], ['section', 'Section', [[10, 25, 26, 22], [10, 55, 50, 8]]],
   ['bullets', 'Points', [[8, 12, 40, 8], [8, 32, 70, 5], [8, 44, 60, 5], [8, 56, 66, 5]]], ['diagram', 'Diagram', [[8, 10, 34, 7], [10, 38, 18, 18], [41, 38, 18, 18], [72, 38, 18, 18]]],

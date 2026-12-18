@@ -15,8 +15,8 @@ async function main() {
     await ctx.route(origin + '/**', route => {
       const path = new URL(route.request().url()).pathname;
       if (!['/','/sidequest/'].includes(path)) return route.fulfill({status:404});
-      const hooks = path === '/' ? 'view,render,userParts,saveNow,runChecks,i2cAddress,railAnalysis,batteryRuntime,budgetTotals,evidenceArchive,quantity' :
-        'build,PR,pbDecode,pbSplit,parseProto,pzScore,expertIssues,runTakes,runTotals,openDeck,changed,flushDeck,LIB,FILES,writeExport,session,wholeDeckRun,openHandout,traceGraph,walkSignal,lbToDiagram,diagramHTML,recoverCopies,loadDeck,showAssets';
+      const hooks = path === '/' ? 'view,render,userParts,saveNow,runChecks,i2cAddress,railAnalysis,batteryRuntime,budgetTotals,evidenceArchive,quantity,computeNets,orderLanes,resultSegs,crossCount,box,byId' :
+        'build,PR,st,render,S,synthCAN,decodeCAN,levelAt,canPayloadDecoder,blankDeck,companyTemplate,pbDecode,pbSplit,parseProto,pzScore,expertIssues,runTakes,runTotals,openDeck,changed,flushDeck,LIB,FILES,writeExport,session,wholeDeckRun,openHandout,traceGraph,walkSignal,lbToDiagram,diagramHTML,recoverCopies,loadDeck,showAssets';
       const html = readFileSync('app' + path + 'index.html','utf8');
       const body = html.replace(/\}\)\(\);\s*<\/script>\s*<\/body>/, 'window.testHooks={' + hooks + '};})();</script></body>');
       return route.fulfill({contentType:'text/html',body});
@@ -875,6 +875,261 @@ async function main() {
       await qsq.close();
       await p.close();
       console.log('PASS interface definitions, subsystem variants, review annotations and Side quest templates');
+    }
+    {
+      // Breakouts, nets, signal directions, signals left out, label placement and lane order.
+      const p = await ctx.newPage();
+      await p.goto(origin);
+      const N = (id, name, x, y, w = 140, h = 60, extra = {}) => ({ id, name, shape: 'rounded', color: 'slate', x, y, w, h, ...extra });
+      const sensor = { id: 'tS', src: 'com-sensor', name: 'Sensor Connection', cat: 'Communications', color: 'teal', style: 'solid', arrow: 'both',
+        signals: [{ id: 's5', name: '5V' }, { id: 'sg', name: 'GND' }, { id: 'srx', name: 'RX' }, { id: 'stx', name: 'TX' }] };
+      const p5 = { id: 'tP', src: 'pwr-5v', name: '5V Power', cat: 'Power', color: 'red', style: 'solid', arrow: 'end', signals: [{ id: 'p5', name: '+5V' }, { id: 'pg', name: 'GND' }] };
+      const uart = { id: 'tU', src: 'com-uart', name: 'UART', cat: 'Communications', color: 'sky', style: 'solid', arrow: 'both', signals: [{ id: 'utx', name: 'TX' }, { id: 'urx', name: 'RX' }] };
+      await p.evaluate(d => Linkboard.load(d), { id: 'bo1', title: 'Breakout', tags: [sensor, p5, uart],
+        nodes: [N('sen', 'Sensor', 40, 200), N('pwr', 'Power rail', 700, 80), N('mcu', 'MCU', 700, 320)],
+        edges: [{ id: 'e1', from: 'sen', to: 'mcu', tag: 'tS', expanded: true, style: 'solid', arrow: 'both' }] });
+
+      // Right-click the bundle: Add breakout here splits it into two connections through a breakout box.
+      const mid = await p.evaluate(() => { const r = document.querySelector('[data-edge="e1"] .hit').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+      const hitAt = await p.evaluate(({ x, y }) => { for (let dx = -60; dx <= 60; dx += 4) for (let dy = -60; dy <= 60; dy += 2) { const el = document.elementFromPoint(x + dx, y + dy); if (el?.closest('[data-edge="e1"]') && el.classList.contains('hit')) return { x: x + dx, y: y + dy }; } return null; }, mid);
+      assert.ok(hitAt, 'found the bundle under the pointer');
+      await p.mouse.click(hitAt.x, hitAt.y, { button: 'right' });
+      await p.locator('#menu .mi', { hasText: 'Add breakout here' }).click();
+      const split = await p.evaluate(() => { const d = Linkboard.doc, bo = d.nodes.find(n => n.shape === 'breakout');
+        return { bo: bo.id, edges: d.edges.map(e => [e.from, e.to, e.tag]) }; });
+      assert.deepEqual(split.edges, [['sen', split.bo, 'tS'], [split.bo, 'mcu', 'tS']]);
+      // Split the parts off: power to the rail, data to the MCU. Conductors join by name through the breakout.
+      await p.evaluate(bo => { const d = structuredClone(Linkboard.doc);
+        d.edges[1].tag = 'tU'; d.edges.push({ id: 'e3', from: bo, to: 'pwr', tag: 'tP', expanded: true, style: 'solid', arrow: 'end' }); Linkboard.load(d); }, split.bo);
+      const nets = await p.evaluate(() => testHooks.computeNets().nets.map(n => [n.name, n.rows.length].join(':')).sort());
+      assert.deepEqual(nets, ['5V:2', 'GND:2', 'RX:2', 'TX:2']);
+      assert.deepEqual(await p.evaluate(() => testHooks.runChecks().all.map(x => x.msg)), []);
+      // Labels name each end: the MCU's end of the sensor's TX wire is RX, and the arrows show the flow.
+      const lbl = await p.evaluate(() => [...document.querySelectorAll('[data-edge] .siglbl')].map(t => t.textContent));
+      assert.ok(lbl.includes('RX→') && lbl.includes('TX←'), lbl.join(' '));
+
+      // Double-click the breakout for its wiring; stop RX there and the check says so.
+      const boBox = await p.locator(`[data-node="${split.bo}"] .shape`).boundingBox();
+      await p.mouse.dblclick(boBox.x + boBox.width / 2, boBox.y + boBox.height / 2);
+      await p.waitForSelector('#bo-pop:not([hidden])');
+      assert.equal(await p.locator('#bo-pop .bo-r').count(), 8);
+      const rxSel = p.locator('#bo-pop .bo-r').filter({ has: p.locator('.bo-s', { hasText: /^RX$/ }) }).first().locator('select');
+      await rxSel.selectOption('none');
+      assert.ok(await p.evaluate(() => testHooks.runChecks().all.some(x => /RX from Sensor Connection stops at Breakout/.test(x.msg))));
+      assert.ok((await p.textContent('#bo-pop')).includes('stops here'));
+      await rxSel.selectOption('auto');
+      assert.deepEqual(await p.evaluate(() => testHooks.runChecks().all.map(x => x.msg)), []);
+      await p.keyboard.press('Escape');
+      assert.ok(await p.locator('#bo-pop').isHidden());
+
+      // Click a signal's name to highlight its net, double-click to name it.
+      await p.locator('[data-edge="e1"] .siglbl', { hasText: '5V' }).click();
+      await p.waitForSelector('#net-bar:not([hidden])');
+      assert.ok((await p.textContent('#net-bar')).includes('5V'));
+      assert.equal(await p.evaluate(() => [...testHooks.view.traced.links.keys()].sort().join()), ['e1', 'e3'].join());
+      await p.locator('#net-bar [data-net-act="rename"]').click();
+      await p.fill('#float-input', 'VSENSE');
+      await p.keyboard.press('Enter');
+      assert.deepEqual(await p.evaluate(() => Linkboard.doc.edges.map(e => e.netNames ? Object.values(e.netNames)[0] : '').filter(Boolean)), ['VSENSE', 'VSENSE']);
+      assert.ok((await p.textContent('#net-bar')).includes('VSENSE'));
+      await p.keyboard.press('Escape');
+      assert.ok(await p.locator('#net-bar').isHidden());
+
+      // A breakout pin that joins 5V to GND shorts two rails.
+      await p.evaluate(bo => { const d = structuredClone(Linkboard.doc); d.edges.forEach(e => delete e.netNames);
+        d.edges[0].pinMap = [{ node: bo, port: '', signalId: 's5', pinId: 'j1' }]; d.edges[2].pinMap = [{ node: bo, port: '', signalId: 'pg', pinId: 'j1' }]; Linkboard.load(d); }, split.bo);
+      assert.ok(await p.evaluate(() => testHooks.runChecks().all.some(x => x.sev === 'error' && /5V and GND are joined/.test(x.msg))));
+
+      // TX wired to TX through a breakout: two outputs on one net, and nothing drives RX.
+      await p.evaluate(() => Linkboard.load({ id: 'tx', title: 'TX', tags: [{ id: 'tU', src: 'com-uart', name: 'UART', cat: 'Communications', color: 'sky', signals: [{ id: 'utx', name: 'TX' }, { id: 'urx', name: 'RX' }] }],
+        nodes: [{ id: 'a', name: 'MCU', x: 0, y: 0, w: 120, h: 60 }, { id: 'b', name: 'BO', shape: 'breakout', x: 300, y: 0, w: 16, h: 60 }, { id: 'c', name: 'GPS', x: 600, y: 0, w: 120, h: 60 }],
+        edges: [{ id: 'e1', from: 'a', to: 'b', tag: 'tU' }, { id: 'e2', from: 'c', to: 'b', tag: 'tU' }] }));
+      const tx = await p.evaluate(() => testHooks.runChecks().all.map(x => x.msg));
+      assert.ok(tx.some(m => /Net TX is driven from 2 places \(MCU, GPS\)/.test(m)) && tx.some(m => /Nothing drives net RX/.test(m)), tx.join('\n'));
+      // Reversing the GPS connection wires its TX to the MCU's RX: clean.
+      await p.evaluate(() => { const d = structuredClone(Linkboard.doc); Object.assign(d.edges[1], { from: 'b', to: 'c' }); Linkboard.load(d); });
+      assert.deepEqual(await p.evaluate(() => testHooks.runChecks().all.map(x => x.msg)), []);
+
+      // Signals left out: the whole connection (right-click > Signals carried), or one box on a bus.
+      await p.evaluate(() => Linkboard.load({ id: 'i2c', title: 'I2C', tags: [{ id: 'tI', src: 'com-i2c', name: 'I2C', cat: 'Communications', color: 'blue', signals: [{ id: 'c', name: 'SCL' }, { id: 'd', name: 'SDA' }, { id: 'i', name: 'INT' }] }],
+        nodes: [{ id: 'm', name: 'MCU', x: 0, y: 200, w: 140, h: 60 }, { id: 's1', name: 'IMU', x: 420, y: 40, w: 140, h: 60 }, { id: 's2', name: 'EEPROM', x: 420, y: 360, w: 140, h: 60 }],
+        edges: [{ id: 'e1', from: 'm', to: 's1', taps: [{ node: 's2' }], tag: 'tI', expanded: true, route: 'ortho' }] }));
+      const lanes = () => p.evaluate(() => document.querySelectorAll('[data-edge="e1"] path.line').length);
+      const all = await lanes();
+      await p.evaluate(() => { const d = structuredClone(Linkboard.doc); d.edges[0].omit = [{ signalId: 'i', node: 's2' }]; Linkboard.load(d); });
+      assert.equal(await lanes(), all - 1, 'the EEPROM branch has no INT lane');
+      assert.deepEqual(await p.evaluate(() => [...testHooks.computeNets().graph.rows.values()].find(r => r.signal.name === 'INT').ends.map(x => x.node).sort()), ['m', 's1']);
+      await p.evaluate(() => { testHooks.view.sel = new Set(['e1']); testHooks.render(); });
+      const line = await p.locator('[data-edge="e1"] .hit').first().boundingBox();
+      const spot = await p.evaluate(({ x, y, w, h }) => { for (let i = 0; i < 400; i++) { const px = x + Math.random() * w, py = y + Math.random() * h, el = document.elementFromPoint(px, py); if (el?.closest('[data-edge="e1"]') && el.classList.contains('hit')) return { px, py }; } return null; }, { x: line.x, y: line.y, w: line.width, h: line.height });
+      await p.mouse.click(spot.px, spot.py, { button: 'right' });
+      await p.locator('#menu .mi', { hasText: 'Signals carried' }).click();
+      await p.locator('#menu .mi', { hasText: 'INT' }).click();
+      assert.deepEqual(await p.evaluate(() => Linkboard.doc.edges[0].omit.filter(o => !o.node).map(o => o.signalId)), ['i']);
+      await p.locator('#menu .mi', { hasText: '☐  INT' }).waitFor(); // the list stays open and shows INT unticked
+      await p.keyboard.press('Escape');
+      assert.ok(!(await p.evaluate(() => [...document.querySelectorAll('[data-edge="e1"] .siglbl')].some(t => t.textContent.includes('INT')))));
+      await p.evaluate(() => { testHooks.view.sel = new Set(); testHooks.render(); });
+
+      // A tag pill whose usual spot is covered by a box moves to a clear spot on its route.
+      await p.evaluate(() => Linkboard.load({ id: 'lbl', title: 'Labels', tags: [{ id: 'tU', src: 'com-uart', name: 'UART', cat: 'Communications', color: 'sky', signals: [{ id: 'utx', name: 'TX' }, { id: 'urx', name: 'RX' }] }],
+        nodes: [{ id: 'a', name: 'A', x: 0, y: 0, w: 100, h: 40 }, { id: 'b', name: 'B', x: 600, y: 0, w: 100, h: 40 }, { id: 'c', name: 'Cover', x: 280, y: -50, w: 140, h: 40 }],
+        edges: [{ id: 'e1', from: 'a', to: 'b', tag: 'tU', expanded: true }] }));
+      const clash = await p.evaluate(() => {
+        const ctm = document.querySelector('#viewport').getScreenCTM(), boxes = Linkboard.doc.nodes.map(n => testHooks.box(n));
+        const world = el => { const r = el.getBoundingClientRect(); return { x: (r.left - ctm.e) / ctm.a, y: (r.top - ctm.f) / ctm.d, w: r.width / ctm.a, h: r.height / ctm.d }; };
+        const hit = (r, o) => r.x < o.x + o.w && r.x + r.w > o.x && r.y < o.y + o.h && r.y + r.h > o.y;
+        const labels = [...document.querySelectorAll('.pill .pbg, .siglbl')].map(world);
+        return labels.flatMap(l => boxes.filter(b => hit(l, b))).length + labels.filter((l, i) => labels.some((m, j) => j > i && hit(l, m))).length;
+      });
+      assert.equal(clash, 0, 'no label covers a box or another label');
+
+      // Two connections that swap lanes inside a corridor are put back in order: 2 crossings become 0.
+      const order = await p.evaluate(() => {
+        const N = (id, x, y) => ({ id, name: id, x, y, w: 40, h: 40 });
+        Linkboard.load({ id: 'ln', title: 'Lanes', nodes: [N('a', 0, 0), N('b', 0, 180), N('t1', 380, 300), N('t2', 280, 300)], edges: [], tags: [] });
+        const P = (...xs) => xs.map(([x, y]) => ({ x, y })), { orderLanes, resultSegs, crossCount, box, byId } = testHooks;
+        const mk = (id, f, t, pts) => ({ kind: 'edge', style: 'ortho', id, width: 0, ends: [{ nid: f }, { nid: t }], result: { paths: [{ pts, ea: 0, eb: 1 }], dots: [] } });
+        const items = [mk('r1', 'a', 't1', P([40, 20], [56, 20], [56, 100], [400, 100], [400, 300])), mk('r2', 'b', 't2', P([40, 200], [60, 200], [60, 90], [300, 90], [300, 300]))];
+        const cross = () => crossCount(resultSegs(items[0].result, 0, 1), resultSegs(items[1].result, 0, 2));
+        const vis = ['a', 'b', 't1', 't2'].map(byId), before = cross();
+        orderLanes(items, vis, new Map(vis.map(n => [n.id, box(n)])));
+        return { before, after: cross(), lanes: items.map(it => it.result.paths[0].pts[2].y) };
+      });
+      assert.deepEqual(order, { before: 2, after: 0, lanes: [90, 100] });
+      await p.close();
+      console.log('PASS breakouts, nets, directions, signals left out, label placement and lane order');
+    }
+    {
+      // Dragging from the palette, clicking to place several, and single-wire signals on boxes.
+      const p = await ctx.newPage();
+      await p.goto(origin);
+      await p.evaluate(() => Linkboard.load({ id: 'dnd', title: 'Drag', tags: [],
+        nodes: [{ id: 'mcu', name: 'MCU', shape: 'chip', x: 0, y: 0, w: 200, h: 110, ports: [{ id: 'gpio', name: 'GPIO', type: 'sig-gpio' }, { id: 'i2c', name: 'I2C', type: 'com-i2c' }] },
+                { id: 'imu', name: 'IMU', x: 420, y: 20, w: 150, h: 70 }],
+        edges: [{ id: 'e1', from: 'mcu', to: 'imu', tag: null }] }));
+      const count = () => p.evaluate(() => Linkboard.doc.nodes.length);
+      const stage = await p.locator('#canvas').boundingBox(), spot = (dx, dy) => ({ x: stage.x + stage.width / 2 + dx, y: stage.y + stage.height / 2 + dy });
+      // A shape dragged onto the drawing lands where it is dropped; the tool goes back to select.
+      await p.click('[data-ltab="shapes"]');
+      const at = spot(-150, 260);
+      await p.dragAndDrop('[data-shape="hexagon"]', '#canvas', { targetPosition: { x: at.x - stage.x, y: at.y - stage.y } });
+      assert.equal(await count(), 3);
+      const placed = await p.evaluate(({ x, y }) => { const n = Linkboard.doc.nodes.at(-1), r = document.querySelector(`[data-node="${n.id}"] .shape`).getBoundingClientRect();
+        return { shape: n.shape, near: Math.hypot(r.left + r.width / 2 - x, r.top + r.height / 2 - y) < 20, tool: testHooks.view.tool }; }, at);
+      assert.deepEqual(placed, { shape: 'hexagon', near: true, tool: 'select' });
+      await p.keyboard.press('Escape');
+      // Clicking a shape keeps it picked: each click places another, Esc stops.
+      await p.click('[data-shape="rect"]');
+      for (const dx of [-250, -50]) { const q = spot(dx, 160); await p.mouse.click(q.x, q.y); await p.keyboard.press('Enter'); }
+      assert.equal(await count(), 5);
+      assert.equal(await p.evaluate(() => testHooks.view.tool), 'box');
+      await p.keyboard.press('Escape');
+      assert.equal(await p.evaluate(() => testHooks.view.tool), 'select');
+      // A part dragged from the library brings its ports.
+      await p.click('[data-ltab="parts"]');
+      const q = spot(250, 260);
+      await p.dragAndDrop('[data-part="mcu-generic"]', '#canvas', { targetPosition: { x: q.x - stage.x, y: q.y - stage.y } });
+      assert.ok(await p.evaluate(() => Linkboard.doc.nodes.at(-1).ports.some(x => x.type === 'sig-gpio')));
+      await p.keyboard.press('Escape');
+      // A tag dragged onto a connection applies to it.
+      await p.click('[data-ltab="tags"]');
+      await p.locator('details[data-cat="Communications"]').evaluate(d => { d.open = true; });
+      const hit = await p.evaluate(() => { const r = document.querySelector('[data-edge="e1"] .hit').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+      const st2 = await p.locator('#canvas').boundingBox();
+      await p.dragAndDrop('#tag-groups [data-tpl="com-i2c"]', '#canvas', { targetPosition: { x: hit.x - st2.x, y: hit.y - st2.y } });
+      assert.equal(await p.evaluate(() => testHooks.view.sel.size && Linkboard.doc.tags.find(t => t.id === Linkboard.doc.edges[0].tag)?.src), 'com-i2c');
+      await p.keyboard.press('Escape');
+
+      // Signals: make IMU_INT, drag it onto the IMU (it drives it), click-assign it to the MCU (it takes the GPIO).
+      await p.click('[data-ltab="signals"]');
+      await p.fill('#sig-new-name', 'IMU INT');
+      await p.press('#sig-new-name', 'Enter');
+      assert.equal(await p.evaluate(() => Linkboard.doc.signals.map(s => s.name).join()), 'IMU_INT');
+      await p.click('#sig-list [data-sigdef]'); // unpick (adding picked it)
+      const imu = await p.locator('[data-node="imu"] .shape').boundingBox(), st3 = await p.locator('#canvas').boundingBox();
+      await p.dragAndDrop('#sig-list [data-sigdef]', '#canvas', { targetPosition: { x: imu.x + imu.width / 2 - st3.x, y: imu.y + 20 - st3.y } });
+      assert.deepEqual(await p.evaluate(() => Linkboard.doc.nodes.find(n => n.id === 'imu').sigs.map(a => a.role)), ['out']);
+      assert.ok(await p.evaluate(() => testHooks.runChecks().all.some(x => /IMU_INT is only on IMU/.test(x.msg))));
+      await p.click('#sig-list [data-sigdef]');
+      const mcu = await p.locator('[data-node="mcu"] .shape').boundingBox();
+      await p.mouse.click(mcu.x + mcu.width / 2, mcu.y + 30);
+      assert.deepEqual(await p.evaluate(() => Linkboard.doc.nodes.find(n => n.id === 'mcu').sigs.map(a => [a.role, a.port])), [['in', 'gpio']]);
+      assert.ok(!(await p.evaluate(() => testHooks.runChecks().all.some(x => /IMU_INT/.test(x.msg)))));
+      await p.keyboard.press('Escape');
+      assert.equal(await p.locator('[data-sigflag]').count(), 2);
+      assert.ok((await p.textContent('[data-sigflag^="mcu|"]')).includes('IMU_INT · GPIO'));
+      // Double-click a flag to set the pin; click it to light up every box on the signal.
+      const flag = await p.locator('[data-sigflag^="mcu|"] rect').boundingBox();
+      await p.mouse.dblclick(flag.x + flag.width / 2, flag.y + flag.height / 2);
+      await p.fill('#float-input', 'PA3'); await p.keyboard.press('Enter');
+      assert.equal(await p.evaluate(() => Linkboard.doc.nodes.find(n => n.id === 'mcu').sigs[0].pin), 'PA3');
+      await p.mouse.click(flag.x + flag.width / 2, flag.y + flag.height / 2);
+      assert.ok(await p.evaluate(() => !!testHooks.view.focusSig && document.querySelectorAll('.node.dim').length === Linkboard.doc.nodes.length - 2));
+      // Right-click the flag: make the MCU drive it too, and the check flags two outputs.
+      await p.mouse.click(flag.x + flag.width / 2, flag.y + flag.height / 2, { button: 'right' });
+      await p.locator('#menu .mi', { hasText: 'Drives it' }).click();
+      assert.ok(await p.evaluate(() => testHooks.runChecks().all.some(x => /IMU_INT is driven by (MCU and IMU|IMU and MCU)/.test(x.msg))));
+      // Copying the IMU takes its signal along, so it can be pasted into another drawing.
+      await p.evaluate(() => { testHooks.view.sel = new Set(['imu']); });
+      const sigCopy = await p.evaluate(() => { document.execCommand('copy'); return JSON.parse(localStorage.getItem('linkboard.clip')).signals.map(s => s.name); });
+      assert.deepEqual(sigCopy, ['IMU_INT']);
+      await p.close();
+      console.log('PASS palette drag and drop, repeated placing, signals on boxes, GPIO ports and signal checks');
+    }
+    {
+      // Side quest: editing shortcuts, the live audience window, CAN and CAN FD with a proto payload, density, the document slide and the company look.
+      const p = await ctx.newPage();
+      await p.goto(origin + '/sidequest/');
+      const pb = 'syntax = "proto3";\nmessage MotorStatus {\n  enum State { IDLE = 0; RUN = 1; FAULT = 2; }\n  uint32 rpm = 1;\n  sint32 current_ma = 2;\n  float temp_c = 3;\n  State state = 4;\n}';
+      await p.evaluate(pb => {
+        const { build, openDeck } = testHooks;
+        const d = build('CAN review', 'clean', [
+          { k: 'a', t: 'bullets', key: true, next: 'b', c: { title: 'Points', body: 'One\nTwo\nThree' } },
+          { k: 'b', t: 'document', next: 'c', c: { title: 'Schematic', doc: {} } },
+          { k: 'c', t: 'signal', c: { title: 'Motor status', signal: { proto: 'can', rate: '500k / 2M', text: '0x210: 01 00\nfd brs 0x18FF50E5: 0D 08 DC 0B 10 DF 12 1D 00 00 26 42 20 01', pbSchema: pb, pbType: 'MotorStatus', pbMap: '0x18FF50E5 = MotorStatus' } } }]);
+        openDeck(d, { save: false });
+      }, pb);
+      const sel = () => p.evaluate(() => testHooks.S(testHooks.st.sel)?.c.title);
+      // Shortcuts while editing: M map, S scene, arrows along the path, ? the list.
+      await p.evaluate(() => { const { st, render } = testHooks; st.sel = SideQuest.deck.scenes[0].id; st.view = 'scene'; render(); });
+      await p.keyboard.press('m'); assert.equal(await p.evaluate(() => testHooks.st.view), 'map');
+      await p.keyboard.press('ArrowRight'); assert.equal(await sel(), 'Schematic');
+      await p.keyboard.press('ArrowRight'); assert.equal(await sel(), 'Motor status');
+      await p.keyboard.press('ArrowLeft'); assert.equal(await sel(), 'Schematic');
+      await p.keyboard.press('s'); assert.equal(await p.evaluate(() => testHooks.st.view), 'scene');
+      await p.keyboard.press('?'); assert.ok(await p.locator('#keyhelp[open]').isVisible());
+      await p.keyboard.press('Escape'); assert.ok(!(await p.locator('#keyhelp[open]').count()));
+      // The document slide gives the document nearly the whole slide.
+      assert.ok(await p.evaluate(() => document.querySelector('#edbox .slide.docfull .dv-document').offsetWidth >= 1500 && document.querySelector('#edbox .slide.docfull .dv-document').offsetHeight >= 760));
+      // CAN: frames typed as bytes go on the wire and decode back field by field, CRC and stuff count included.
+      const can = await p.evaluate(() => {
+        const { synthCAN, decodeCAN, levelAt, canPayloadDecoder } = testHooks, g = SideQuest.deck.scenes[2].c.signal;
+        const d = synthCAN('0x123: 11 22 33\n0x18FF0001: 01 02\nfd brs 0x7FF: ' + Array(64).fill('FF').join(' ') + '\n' + g.text, '500k / 2M');
+        const ann = decodeCAN(t => levelAt(d.chans[1], t), d.T, d.dec.arb, d.dec.data, canPayloadDecoder(g));
+        return { pair: !!d.chans[0].pts2, ids: ann.filter(a => a.kind === 'id' && a.text).map(a => a.text), crcs: ann.filter(a => a.kind === 'crc').map(a => /matches/.test(a.detail)),
+          sc: ann.filter(a => a.kind === 'stuffc').every(a => /matches/.test(a.detail)), msgs: ann.filter(a => a.row === 2).map(a => a.text + ' ' + a.detail), lens: ann.filter(a => a.kind === 'len').map(a => a.text) };
+      });
+      assert.deepEqual(can, { pair: true, ids: ['ID 0x123', 'ID 0x18FF0001', 'ID 0x7FF', 'ID 0x210', 'ID 0x18FF50E5'], crcs: [true, true, true, true, true], sc: true,
+        msgs: ['MotorStatus rpm: 1500 · current_ma: -1200 · temp_c: 41.5 · state: RUN'], lens: ['len 13'] });
+      // The slide shows CAN_H and CAN_L in one lane and the decoded message in a row of its own.
+      await p.keyboard.press('ArrowRight');
+      await p.waitForFunction(() => document.querySelector('#edbox .dv-signal .dvsvg'));
+      assert.ok(await p.evaluate(() => [...document.querySelectorAll('#edbox .dvch')].map(t => t.textContent).join('|').includes('CAN_H / CAN_L|Bus (RX)|CAN|PROTO')));
+      // Density, and the company look: logo, brand colour, footer, saved as the template for new decks.
+      await p.evaluate(() => { const s = SideQuest.deck.scenes[0]; s.c.density = 'dense'; SideQuest.deck.brand = { logo: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', accent: '#C2410C', footer: 'Example Co' }; testHooks.st.sel = s.id; testHooks.render(); });
+      const look = await p.evaluate(() => { const el = document.querySelector('#edbox .slide'); return [el.classList.contains('dens-dense'), !!el.querySelector('.blogo img'), el.querySelector('.bfoot')?.textContent, el.style.getPropertyValue('--s-accent')]; });
+      assert.deepEqual(look, [true, true, 'Example Co', '#C2410C']);
+      await p.click('[data-cmd="theme-menu"]');
+      await p.locator('#menu .mi', { hasText: 'Save as company template' }).click();
+      assert.equal(await p.evaluate(() => { const d = testHooks.blankDeck(); return [d.theme, d.brand.footer].join(); }), 'clean,Example Co');
+      // The audience window while editing: it shows the selected slide and follows the selection.
+      const [aud] = await Promise.all([p.waitForEvent('popup'), p.keyboard.press('w')]);
+      await aud.waitForFunction(() => window.SideQuest?.deck?.title === 'CAN review' && document.querySelector('#pbox .slide'));
+      await p.evaluate(() => { testHooks.st.sel = SideQuest.deck.scenes[1].id; testHooks.render(); });
+      await aud.waitForFunction(() => document.querySelector('#pbox > .slide')?.classList.contains('docfull'));
+      await aud.close(); await p.close();
+      console.log('PASS editing shortcuts, live audience window, CAN and CAN FD with proto payloads, density, document slide and company look');
     }
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }

@@ -107,7 +107,7 @@ document.addEventListener('keydown', e => {
   if (mod) return;
   switch (e.key) {
     case 'Delete': case 'Backspace': if (EDIT) { e.preventDefault(); deleteSel(); } break;
-    case 'Escape': if (view.eventPlay) { stopEvent(); break; } if (view.exploded) { collapseExplode(); break; } view.trace = null; view.sel.clear(); view.pendingFrom = null; view.branchFor = null; view.focusTag = null; if (EDIT) view.tool = 'select'; closeMenu(); render(); break;
+    case 'Escape': if (view.eventPlay) { stopEvent(); break; } if (view.exploded) { collapseExplode(); break; } view.trace = null; view.netHi = null; view.armSig = null; view.focusSig = null; view.sel.clear(); view.pendingFrom = null; view.branchFor = null; view.focusTag = null; if (EDIT) view.tool = 'select'; closeMenu(); render(); break;
     case ' ': if (view.eventPlay) { e.preventDefault(); toggleEventPlay(); } break;
     case 'v': case 'V': if (EDIT) setTool('select'); break;
     case 'b': case 'B': if (EDIT) setTool('box'); break;

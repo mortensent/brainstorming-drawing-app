@@ -46,7 +46,7 @@ function togglePowerVisibility() {
   if(view.hidePower) {
     for(const e of doc.edges) if(powerConnection(e)) view.sel.delete(e.id);
     if(doc.edges.some(e=>powerConnection(e) && e.tag===view.focusTag)) view.focusTag=null;
-    if(view.traced && doc.edges.some(e=>powerConnection(e) && view.traced.links.has(e.id))) view.trace=null;
+    if(view.traced && doc.edges.some(e=>powerConnection(e) && view.traced.links.has(e.id))) { view.trace=null; view.netHi=null; }
     hideTip();
   }
   render();

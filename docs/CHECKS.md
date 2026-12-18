@@ -52,6 +52,11 @@ These run on every change. A ! flag appears on the problem box or connection, an
 | A required port left unconnected | warning |
 | A task planned to finish after its due date | warning |
 | Two boxes with ports joined, with no type they share | error |
+| Two outputs on one net, from separate connections (TX wired to TX) | warning |
+| A net where every end only listens | warning |
+| Two rails joined: 5V to 3V3, or a rail to GND | error (a short) |
+| One net given two different names | warning |
+| A signal that reaches a breakout and goes no further | warning |
 
 **Accepting a warning.** A warning can be accepted on the connection or box it belongs to, much like the `accepts` override on a net in the module tool. It then stops counting but stays listed, under Accepted. Errors cannot be accepted.
 
@@ -63,6 +68,29 @@ These run on every change. A ! flag appears on the problem box or connection, an
 - `serial`: UART, Sensor Connection
 
 Every other type is its own family. Project links (Then, Depends on…) are never checked.
+
+## Nets, directions and breakouts
+
+These checks work signal by signal, not port by port. They apply to electrical tags: Power, Communications, Signals and custom tags. Mechanical, fluid and project tags are never checked.
+
+**A net** is every conductor joined to every other:
+- at a connector, by the same pin ID (Trace signal)
+- at a box port, by the same port and the same signal name
+- at a breakout, by the same signal name
+
+Rails and ground are global, like net labels on a schematic: every conductor called 5V, `+5V`, 3V3, GND, VBUS, VSYS, VBAT, VCC, VDD or VIN is one net. Signal names are compared loosely, so `+5V` is 5V, `+3.3V` is 3V3, and `0V` is GND. A net can be given a name (click a signal's name to highlight its net, then double-click to name it). Conductors with the same name are one net wherever they are. A typed name wins over the automatic rail name, so a 5V branch named `5V_SENSOR` is its own net.
+
+**Direction.** Each signal of a tag is *out*, *in*, *both*, *power* or *ground*, seen from the connection's first end:
+- *out*: the first end drives it and the other ends listen
+- *in*: the other ends drive it
+
+Built-in tags have their directions set: UART TX out, RX in; SPI SCK, MOSI and CS out, MISO in; I2C SCL out, SDA both. Change one with right-click on a lane → **Direction**, or in the tag's signal list. An end where the signal passes through (a breakout, or a connector pin joined to another conductor) neither drives nor listens.
+
+**Swapped names.** TX and RX, TXD and RXD, TX± and RX±, SDO and SDI, DOUT and DIN, and RTS and CTS swap between the ends of a connection. A UART lane called TX is the first box's TX and the other box's RX. A breakout is passive, so names do not swap there: conductors pass through it under the bundle's own names.
+
+**Two outputs on one net** is reported only when the drivers are on separate connections. Several boxes driving one lane of a single bus connection (MISO on an SPI bus with two chips) is how a shared bus works.
+
+**Signals carried.** A connection can leave signals of its tag out: all of it, or one box on a bus. Right-click it → **Signals carried**, or **Signals at one box**. Signals left out are not drawn, traced or checked, and they are struck through in the tooltip.
 
 ## The parts library
 

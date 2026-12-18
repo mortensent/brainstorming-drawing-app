@@ -35,7 +35,23 @@ function box(n) {
   return { x: n.x, y: n.y, w: n.w, h: n.h };
 }
 const ctr = b => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
-const sigs = e => tagOf(e)?.signals || [];
+/* The signals a connection carries: its tag's signals, less any it leaves out (e.omit without a node). */
+const carried = (e, t) => { const all = t?.signals || []; return e.omit?.length ? all.filter(s => !e.omit.some(o => !o.node && o.signalId === s.id)) : all; };
+const sigs = e => carried(e, tagOf(e));
+/* Direction of a signal, seen from the first end of its connection: out (the first end drives it),
+   in (the other ends drive it), bidir, power or gnd. Tags made before directions existed take
+   them from their palette template. */
+const SIG_DIRS = [['', 'Not set'], ['out', 'Out →'], ['in', '← In'], ['bidir', 'Both ↔'], ['power', 'Power'], ['gnd', 'Ground']];
+function sigDir(t, s) {
+  if (!s) return '';
+  if (s.dir != null) return s.dir;
+  return TPL.get(t?.src)?.signals.find(x => x.name === s.name)?.dir || '';
+}
+const NON_ELECTRICAL = new Set(['Mechanical', 'Fluid & Thermal', 'Project']);
+/* Tags whose signals are wires: nets, directions and conductor checks apply only to these. */
+const conductive = t => !!t && t.signals?.length > 0 && !NON_ELECTRICAL.has(t.cat || TPL.get(t.src)?.cat);
+/* A breakout is a passive box: conductors pass through it and join by name unless a pin says otherwise. */
+const isBreakout = id => byId(id)?.shape === 'breakout';
 const isExploded = e => sigs(e).length > 0 && (e.expanded || view.explodeAll || view.traced?.links.has(e.id));
 const hours = n => (+n.hours || 0) + kids(n.id).reduce((s, c) => s + hours(c), 0);
 function treeOrder() { const out = []; const walk = (p, d) => doc.nodes.filter(n => (n.parent || null) === p).forEach(n => { out.push([n, d]); walk(n.id, d + 1); }); walk(null, 0); return out; }
@@ -63,10 +79,15 @@ function normalize(d) {
     if (e.ok && ends.length !== 2 + e.taps.length) setEnds(e, ends);
     e.style = e.style || 'solid'; e.arrow = e.arrow || 'none'; e.waypoints = Array.isArray(e.waypoints) ? e.waypoints : [];
     if (e.path && !(Array.isArray(e.path.pts) && e.path.pts.length >= 2)) e.path = null;
+    if (e.omit) { e.omit = Array.isArray(e.omit) ? e.omit.filter(o => o && typeof o.signalId === 'string' && (!o.node || ids.has(o.node))) : []; if (!e.omit.length) delete e.omit; }
+    if (e.netNames) { e.netNames = e.netNames && typeof e.netNames === 'object' && !Array.isArray(e.netNames) ? Object.fromEntries(Object.entries(e.netNames).filter(([k, v]) => typeof v === 'string' && v.trim())) : {}; if (!Object.keys(e.netNames).length) delete e.netNames; }
   }
   d.edges = d.edges.filter(e => { const ok = e.ok; delete e.ok; return ok; });
   d.zones = (Array.isArray(d.zones) ? d.zones : []).filter(z => z && z.w > 0 && z.h > 0);
   d.events = Array.isArray(d.events) ? d.events.filter(ev => ev && typeof ev.id === 'string').map(ev => ({ ...ev, steps: Array.isArray(ev.steps) ? ev.steps : [] })) : [];
+  d.signals = Array.isArray(d.signals) ? d.signals.filter(s => s && typeof s.id === 'string' && s.name).map(s => ({ ...s, color: COLOR_DEF[s.color] ? s.color : 'amber' })) : [];
+  { const sids = new Set(d.signals.map(s => s.id));
+    for (const n of d.nodes) if (n.sigs) { n.sigs = Array.isArray(n.sigs) ? n.sigs.filter(a => a && sids.has(a.signal)).map(a => ({ role: 'in', pin: '', port: null, ...a })) : []; if (!n.sigs.length) delete n.sigs; } }
   d.annotations = Array.isArray(d.annotations) ? d.annotations.filter(a => a && typeof a.id === 'string') : [];
   d.pm = { hoursPerDay: 6, capacity: 30, ...(d.pm || {}) };
   d.routeOpts = { ...ROUTE_DEFAULTS, ...(d.routeOpts || {}) };
@@ -89,7 +110,7 @@ function ensureDcTag(v) {
   v = cleanVolts(v); if (!v) return ensureTagFromTemplate('pwr-dc');
   const ex = doc.tags.find(t => t.src === 'pwr-dc' && cleanVolts(t.volts) === v); if (ex) return ex.id;
   const tag = { id: uid('t'), src: 'pwr-dc', volts: v, name: dcTagName(v), cat: 'Power', color: 'red', style: 'solid', arrow: 'end',
-    signals: [{ name: `+${v}V`, detail: `+${v} V supply` }, { name: 'GND', detail: 'Ground return' }], note: '' };
+    signals: [{ name: `+${v}V`, detail: `+${v} V supply`, dir: 'power' }, { name: 'GND', detail: 'Ground return', dir: 'gnd' }], note: '' };
   doc.tags.push(tag); return tag.id;
 }
 function askVolts(anchor, done) {

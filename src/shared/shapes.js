@@ -27,6 +27,9 @@ function shapeSVG(shape, w, h) {
         for (const [f, r] of [[0, .84], [.2, 1], [.5, 1], [.7, .84]]) pts.push([rx + Math.cos(a0 + st * f) * rx * r, ry + Math.sin(a0 + st * f) * ry * r]); }
       return P(pts); }
     case 'person': return `<rect class="shape" width="${w}" height="${h}" rx="10"/><g class="icon" transform="translate(9,9)"><circle class="pins" cx="6" cy="4.5" r="3.2"/><path class="pins" d="M0,15 C0,9 12,9 12,15"/></g>`;
+    case 'breakout': { const bw = w <= 24 ? w : Math.min(w, 16), x0 = (w - bw) / 2;
+      const fan = w > 24 ? `<path class="pins" d="M0,${h / 2}H${x0}M${x0 + bw},${h * .25}H${w}M${x0 + bw},${h / 2}H${w}M${x0 + bw},${h * .75}H${w}"/>` : '';
+      return `${fan}<rect class="shape" x="${r1(x0)}" width="${r1(bw)}" height="${h}" rx="3"/>`; }
     case 'rounded': default: return `<rect class="shape" width="${w}" height="${h}" rx="12"/>`;
   }
 }

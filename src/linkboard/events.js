@@ -41,7 +41,7 @@ function startEvent(id, autoPlay = false) {
   const ev = (doc.events || []).find(x => x.id === id);
   if (!ev || !ev.steps?.length) { toast('Add at least one step to play this walkthrough.'); return; }
   stopEventTimer();
-  view.trace = null; view.focusTag = null;
+  view.trace = null; view.netHi = null; view.focusTag = null;
   view.eventPlay = { id: ev.id, step: 0, playing: autoPlay };
   render();
   if (autoPlay) scheduleEventTick();

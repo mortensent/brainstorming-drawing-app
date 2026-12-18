@@ -46,7 +46,7 @@ Named revisions live in IndexedDB for this browser and origin, separately from r
 
 ## What it does
 
-- **Boxes**: 15 shapes (rectangle, rounded, pill, ellipse, diamond, hexagon, parallelogram, triangle, cylinder, document, note, IC/chip, connector, gear, person) in 12 colours. You can name them, add notes and key/value properties, and resize them.
+- **Boxes**: 16 shapes (rectangle, rounded, pill, ellipse, diamond, hexagon, parallelogram, triangle, cylinder, document, note, IC/chip, connector, gear, person, breakout) in 12 colours. You can name them, add notes and key/value properties, and resize them.
 - **Nesting**: drag a box fully inside another to nest it, or use the inspector's *Inside* field. Containers can be collapsed. Connections to hidden children re-route to the collapsed box, and several of them merge into one "N links" line.
 - **Connections**: solid, dashed or dotted lines, with no arrow, a one-way arrow or a two-way arrow.
 - **Bus lines**: a straight backbone with boxes hanging off it on either side, like a CAN bus, power rail or timeline.
@@ -56,7 +56,8 @@ Named revisions live in IndexedDB for this browser and origin, separately from r
   - Trees (T-branches) and Ys remain available by choosing Elbow or Curved for a multi-end connection.
 - **Routing** ([docs/ROUTING.md](docs/ROUTING.md)):
   - Elbow routes avoid boxes and settle one lane apart. Crossings get line jumps.
-  - Exit sides are chosen by trying them, and a repair pass reduces crossings.
+  - Exit sides are chosen by trying them, and a repair pass reduces crossings. Connections sharing a corridor are put in lane order, so they don't cross on the way in or out.
+  - Tag names, signal names and pin labels move along their route when their usual spot is covered by a box, another label or another line.
   - Routes stay put until something they touch moves, and they are saved with the diagram.
 - **Steering the routes by hand**:
   - Drag any run of a selected elbow route; dragging an end run pulls a bend into it. A hand-edited route is kept exactly, and its ends follow when boxes move.
@@ -65,10 +66,18 @@ Named revisions live in IndexedDB for this browser and origin, separately from r
   - Curved and straight routes take bend points.
 - **Trace signal.** Select a connection or box and choose a conductor. The matching lanes light up across branches, shared ports and mapped connector pins. Try **New → Trace a signal**. Select the controller and choose SDA, then preview either path at J2. Enter the same pin ID in the two J2 fields to save a join. Use different IDs for independent paths. Pin IDs are local to a box and can join differently named conductors across ports. Without explicit pins, the same unambiguous signal name on the same assigned port carries through. A shared name alone only offers a preview. **Clear** ends the trace.
 - **Tags (signal bundles)**: a connection carries a tag such as `I2C` (SCL, SDA) or `Sensor Connection` (5V, GND, RX, TX). The canvas shows the tag name, a signal count and a line weight. Hovering lists the signals. Clicking the tag fans the line out into one labelled line per signal, and the **Signals** toolbar button does this for every connection.
+- **Signals on the canvas.** Right-click a connection for everything about its signals. Right-click one lane of a fanned-out bundle, or its name, for that one signal.
+  - **Signals carried**: tick off the ones this connection doesn't use, such as INT on a sensor that only wires SDA and SCL. On a bus, **Signals at one box** leaves a signal out of one branch only. Lanes that aren't carried aren't drawn, traced or checked.
+  - **Direction**: each signal is out, in, both, power or ground, seen from the connection's first end. Built-in tags come with directions already set (UART TX out, RX in; SPI MISO in…). A fanned-out lane shows its flow with an arrow, and the name it has at each end: the first box's TX is the other box's RX, shown as `TX→RX`.
+  - **Breakouts**: **Add breakout here** puts a breakout on a bundle, splitting it into two connections. Draw connections from the breakout's other side to split signals off. For example, a Sensor Connection (5V, GND, RX, TX) arrives, then 5V and GND go on to the power rail and RX and TX go on to the UART. Conductors join by name through a breakout (5V to 5V, `+5V` to `5V`, TX to TX). Double-click a breakout to see its wiring, cross-wire one signal or stop it there. A breakout is also in the shape palette, and **New breakout here** is on the canvas menu.
+  - **Nets**: a net is everything electrically joined, across connections, connectors, shared ports and breakouts. Rails and ground (5V, 3V3, GND, VBUS…) are one net wherever they appear. Click a signal's name to highlight its net, and double-click to name it. Every conductor in the net takes the name, and conductors given the same name are one net. Right-click empty canvas → **Nets** lists them all.
+- **Placing from the palette.** Drag a shape or part straight onto the drawing (into a container if you drop it in one). Or click it, then click the canvas: it stays picked, so each click places another, until `Esc`. Drag a tag onto a connection to apply it.
+- **Signals (single wires).** The **Signals** tab holds named wires that aren't part of a bundle, such as `IMU_INT`. Drag one onto a box, or click it and then click boxes. Each box shows a flag: `→ IMU_INT · INT1` drives it, `← IMU_INT · PA3` listens. On a box with ports it takes a free GPIO, so the MCU's interrupt input uses one of its GPIOs and counts against it. Click a flag to highlight every box on the signal, double-click it to set the pin, and right-click it for drive/listen, port, or removal. Right-click a box → **Add signal** too. Checks: a signal on only one box, two boxes driving it, nothing driving it, and a GPIO port over its limit.
 - **Palettes**: built-in tags for Power, Communications, Signals, Mechanical (gear mesh, couplings, bolted joints, bearings and so on), Fluid & Thermal, and Project (then, depends on, verifies, delivers, assigned to and so on). You can also add custom tags. Every tag a diagram uses is copied into the diagram, so exported files are self-contained.
 - **Logic tracking** ([docs/CHECKS.md](docs/CHECKS.md)):
   - Boxes carry hidden *ports* (type, direction, voltage, address, capacity).
   - Connections attach to ports and are checked: families, voltage, two supplies, nothing driving a line, address clashes, capacity and CAN termination. Problems are flagged with ! and listed under **Checks**.
+  - Nets are checked too: two outputs driving one net (TX wired to TX), a net nobody drives, two rails joined (5V to GND), a net with two names, and a signal that stops at a breakout.
   - Boxes that can take a connection light up green while you drag it.
 - **Parts library**: about 25 built-in parts with their ports already tagged, plus your own: **＋ New part** in the Parts tab makes one from scratch (shape, colour, size, ports, properties), ✎ edits it, ⧉ starts one from a built-in part, and **Save as new part** turns any box into one. Export and import the library as JSON.
 - **Alignment**:
@@ -93,13 +102,16 @@ Named revisions live in IndexedDB for this browser and origin, separately from r
 | `V` / `B` / `C` / `L` | Select / place box / connect / bus line tool |
 | double-click canvas | Add a box |
 | double-click box, `Enter` | Rename |
+| double-click breakout | See and change its wiring |
+| click / double-click a signal name | Highlight its net / name the net |
+| right-click a connection or lane | Signals carried, direction, nets, add a breakout |
 | `Del` | Delete the selection (a container is deleted with its contents) |
 | `Ctrl+Z` / `Ctrl+Shift+Z` | Undo / redo |
 | `Ctrl+D` | Duplicate |
 | arrow keys | Nudge (hold `Shift` for larger steps) |
 | `E` | Expand or collapse the selected connection's signals |
 | `F` | Fit to screen |
-| `Esc` | Clear the selection and return to the select tool |
+| `Esc` | Clear the selection, a net highlight or the breakout wiring, and return to the select tool |
 
 ## Running it
 

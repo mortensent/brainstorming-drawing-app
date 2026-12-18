@@ -30,6 +30,7 @@ function duplicateSel() {
     const sv = v => v == null ? v : v + 30;
     for (const e of doc.edges.slice()) if (endNodes(e).length && endNodes(e).every(id => map.has(id))) doc.edges.push({ ...JSON.parse(JSON.stringify(e)), id: uid('e'), from: map.get(e.from) || null, to: map.get(e.to) || null, bus: e.bus ? { ...e.bus, pos: sv(e.bus.pos), a: sv(e.bus.a), b: sv(e.bus.b) } : undefined,
       pinMap:e.pinMap?.filter(m=>map.has(m.node)).map(m=>({...m,node:map.get(m.node)})),
+      omit:e.omit?.filter(o=>!o.node || map.has(o.node)).map(o=>o.node ? {...o,node:map.get(o.node)} : {...o}),
       taps: (e.taps || []).map(t => ({ ...t, node: map.get(t.node) })), waypoints: (e.waypoints || []).map(sh), hub: e.hub ? sh(e.hub) : null, path: e.path ? { ...e.path, pts: e.path.pts.map(sh) } : null });
     copies.forEach(c => { if (c.parent) growToFit(c); });
     view.sel = new Set(roots.map(r => map.get(r.id)));
@@ -83,22 +84,30 @@ function containerAt(pt, exclude = new Set()) {
   }
   return best;
 }
-function placeBox(pt, shape = view.newShape) {
+/* Placing a box. keep: the shape or part stays picked, so each click places another (Esc stops);
+   a box dragged from the palette or made by double-click places just one. */
+function placeBox(pt, shape = view.newShape, { part: partId = view.newPart, keep = false } = {}) {
   const parent = containerAt(pt);
-  const part = view.newPart && partById(view.newPart);
-  if (part?.system) return placeSystem(part,pt,parent);
+  const part = partId && partById(partId);
+  const after = () => { if (keep) { view.tool = 'box'; view.newPart = part ? part.id : null; view.newShape = shape; } else { view.tool = 'select'; view.newPart = null; } };
+  if (part?.system) { placeSystem(part, pt, parent); if (keep) { after(); render(); } return; }
   if (part) {
     const n = nodeFromPart(part, pt); n.parent = parent && !parent.collapsed ? parent.id : null;
     mutate(() => { doc.nodes.push(n); if (n.parent) growToFit(n); view.sel = new Set([n.id]); });
-    view.tool = 'select'; view.newPart = null; render();
+    after(); render();
     inlineRename(n.id, true);
     return;
+  }
+  if (shape === 'breakout') {
+    const n = breakoutNode(pt, 3);
+    mutate(() => { doc.nodes.push(n); if (n.parent) growToFit(n); view.sel = new Set([n.id]); });
+    after(); render(); if (!keep) toast('Breakout placed: connect a bundle to one side and its parts to the other.'); return;
   }
   const big = ['ellipse', 'diamond', 'gear', 'hexagon', 'triangle'].includes(shape);
   const n = { id: uid('n'), name: 'New box', shape, color: view.newColor, x: 0, y: 0, w: shape === 'gear' ? 110 : big ? 150 : 150, h: shape === 'gear' ? 110 : big ? 90 : 60, parent: parent && !parent.collapsed ? parent.id : null, props: [], notes: '' };
   n.x = snap(pt.x - n.w / 2); n.y = snap(pt.y - n.h / 2);
   mutate(() => { doc.nodes.push(n); if (n.parent) growToFit(n); view.sel = new Set([n.id]); });
-  view.tool = 'select'; render();
+  after(); render();
   inlineRename(n.id, true);
 }
 function inlineRename(id, selectAll) {

@@ -166,14 +166,57 @@ document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a' && st.view === 'scene' && S(st.sel)?.c.diagram.boxes.length) { e.preventDefault(); st.edSel = 'dg'; renderEditor(); renderInspector(); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') { e.preventDefault(); if (st.view === 'scene' && st.edSel?.startsWith('b:')) dupBox(); else if (S(st.sel)) dupScene(S(st.sel)); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (editKey(e)) return;
   if (e.key === '+' || e.key === '=') { zoomStep(1.25); return; }
   if (e.key === '-' || e.key === '_') { zoomStep(1 / 1.25); return; }
   if (e.key === '0') { zoomFit(); return; }
   if (e.key === 'k' || e.key === 'K') command('toggle-key');
   if (e.key === 'Escape') { if (appsMenu()?.classList.contains('on')) { closeApps(); return; } if ($('#library').classList.contains('on')) { closeLibrary(); return; } if ($('#rehearsal').classList.contains('on')) { $('#rehearsal').classList.remove('on'); return; } if ($('#imgtool').classList.contains('on')) { $('#imgtool').classList.remove('on'); return; } st.edSel = null; render(); }
 });
+/* Editing shortcuts. They stay out of the way while typing, and while a menu or panel is open. */
+const EDIT_KEYS = [['M', 'Map view'], ['S or Enter', 'Scene view of the selected slide'], ['← →', 'Previous / next slide on its path'], ['↓ ↑', 'Into the first side quest / back to where it left'],
+  ['P', 'Present from the selected slide'], ['Shift+P', 'Present from the start'], ['R', 'Rehearse from the selected slide'], ['T', 'Preview the transition into the selected slide'],
+  ['W', 'Audience window: a second window showing what the audience sees, live'], ['K', 'Key point on or off'], ['Ctrl+D', 'Duplicate'], ['Del', 'Delete'], ['Ctrl+Z', 'Undo'], ['+ − 0', 'Zoom in, out, fit'], ['?', 'This list']];
+function setView(v) { if (st.view === v) return; st.view = v; if (v === 'scene' && !S(st.sel)) st.sel = A.T[0]?.id; render(); if (v === 'map') requestAnimationFrame(fitMap); }
+function selectScene(s) { if (!s) return; st.sel = s.id; st.edSel = null; render(); if (st.view === 'map') revealOnMap(s); }
+/* Keep the selected card on screen when the keyboard moves to it. */
+function revealOnMap(s) {
+  const r = $('#map').getBoundingClientRect(), l = innerWidth > 1100 ? 290 : 20, rr = innerWidth > 820 ? 344 : 20, k = st.mt.k;
+  const x0 = s.x * k + st.mt.x, y0 = s.y * k + st.mt.y, x1 = x0 + CW * k, y1 = y0 + CH * k;
+  if (x0 >= l && x1 <= r.width - rr && y0 >= 80 && y1 <= r.height - 90) return;
+  st.mt = { k, x: l + (r.width - l - rr) / 2 - (s.x + CW / 2) * k, y: r.height / 2 - (s.y + CH / 2) * k };
+  applyMapT();
+}
+function editKey(e) {
+  if ($('#menu').style.display === 'block' || $('#library').classList.contains('on') || document.querySelector('dialog[open]')) return false;
+  const k = e.key, s = S(st.sel);
+  if (k === 'm' || k === 'M') { setView('map'); return true; }
+  if (k === 's' || k === 'S' || (k === 'Enter' && st.view === 'map' && s)) { setView('scene'); return true; }
+  if (k === 'p' || k === 'P' || k === 'F5') { e.preventDefault(); present(e.shiftKey || !s ? deck.start : s.id); return true; }
+  if (k === 'r' || k === 'R') { rehearse(e.shiftKey || !s ? deck.start : s.id); return true; }
+  if ((k === 't' || k === 'T') && s) { previewInto(s); return true; }
+  if (k === 'w' || k === 'W') { presenterCmd('audience'); return true; }
+  if (k === '?') { showEditKeys(); return true; }
+  if (st.edSel || !s) return false;
+  if (k === 'ArrowRight') { e.preventDefault(); selectScene(S(s.next)); return true; }
+  if (k === 'ArrowLeft') { e.preventDefault(); selectScene(sceneBefore(s)); return true; }
+  if (k === 'ArrowDown') { e.preventDefault(); selectScene(S(s.detours.find(d => S(d.to))?.to)); return true; }
+  if (k === 'ArrowUp') { e.preventDefault(); const q = A.quest.get(s.id); selectScene(q ? q.from : null); return true; }
+  return false;
+}
+function showEditKeys() {
+  let d = $('#keyhelp');
+  if (!d) { d = document.createElement('dialog'); d.id = 'keyhelp'; document.body.appendChild(d); d.addEventListener('click', ev => { if (ev.target === d || ev.target.closest('[data-close]')) d.close(); }); }
+  d.innerHTML = `<div class="kh"><h3>Editing shortcuts</h3><dl>${EDIT_KEYS.map(([a, b]) => `<dt><kbd>${esc(a)}</kbd></dt><dd>${esc(b)}</dd>`).join('')}</dl>
+    <p>Presenting: Space or → next, ← back, 1–9 side quests, G map, / search, P presenter panel, B black, F full screen, Esc stop.</p><button class="btn" data-close>Close</button></div>`;
+  d.showModal();
+}
 addEventListener('resize', () => { if ($('#library').classList.contains('on')) fitThumbs(); if (PR.on) { layoutPlayer(); showNow(); } else if (st.view === 'scene') renderEditor(); });
-/* The audience window follows the presenter: same transitions, nothing else on screen. */
+/* The audience window follows the presenter: same transitions, nothing else on screen. While
+   editing it shows the selected slide as the audience will see it, and plays previews. */
+let audienceLive = false, audienceShown = null;
+if (AUDIENCE) addEventListener('pagehide', () => bc?.postMessage({ t: 'bye' }));
+function audienceFollow() { if (!audienceLive || PR.on || AUDIENCE || !S(st.sel) || audienceShown === st.sel) return; audienceShown = st.sel; bc?.postMessage({ t: 'show', id: st.sel }); }
 if (bc) bc.onmessage = ev => {
   const m = ev.data || {};
   if (AUDIENCE) {
@@ -190,9 +233,17 @@ if (bc) bc.onmessage = ev => {
     if (m.t === 'dv') { m.view ? DVV.set(m.sid, m.view) : DVV.delete(m.sid); const el = pbox?.querySelector(`.dv[data-sid="${m.sid}"]`); if (el) dvDraw(el, false); }
     if (m.t === 'pz') { m.z ? PZ.set(m.sid, m.z) : PZ.delete(m.sid); const sl = pbox?.querySelector(`:scope > .slide[data-sid="${m.sid}"]`); if (sl) pzDraw(sl); }
     if (m.t === 'chart') { m.view ? CV.set(m.sid, m.view) : CV.delete(m.sid); const c = pbox?.querySelector(`.chart[data-sid="${m.sid}"]`); if (c) chartDraw(c, false); }
+    if (m.t === 'deck' && PR.on && !PR.busy && !TV.on && S(PR.id)) showNow();
+    if (m.t === 'show' && PR.on && !PR.busy && S(m.id)) { if (TV.on) closeTravel(); PR.id = m.id; showNow(); }
   } else if (m.t === 'hello' && PR.on) {
+    audienceLive = true;
     bc.postMessage({t:'state',id:PR.id,deck});
     bc.postMessage({t:'hl',hl:PR.hl,inter:PR.inter});
-  }
+  } else if (m.t === 'hello') {
+    /* opened while editing: it shows the selected slide, follows edits, and plays previews */
+    audienceLive = true; audienceShown = st.sel;
+    bc.postMessage({ t: 'state', id: S(st.sel) ? st.sel : deck.start, deck });
+    toast('Audience window connected: it follows the selected slide and plays transition previews');
+  } else if (m.t === 'bye') audienceLive = false;
 };
 

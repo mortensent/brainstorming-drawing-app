@@ -121,7 +121,8 @@ document.addEventListener('pointermove', e => {
   const el = liveDV(e.target); if (!el || e.pointerType === 'touch' || S(el.dataset.sid)?.template !== 'signal') return;
   const sid = el.dataset.sid, v = DVV.get(sid) || {}, d = DVD.get(sid)?.data, svg = el.querySelector('.dvsvg'); if (!d || !svg) return;
   const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * 1408, t = v.t0 + (px - 112) / (1408 - 128) * (v.t1 - v.t0);
-  const hv = px > 112 && e.clientY >= r.top && e.clientY <= r.bottom ? d.ann.findIndex(a => a.kind !== 'start' && a.kind !== 'stop' && a.t0 <= t && a.t1 >= t) : -1, nv = hv < 0 ? null : hv;
+  const py = (e.clientY - r.top) / r.height * 610, inRow2 = d.row2y && py >= d.row2y[0] && py <= d.row2y[1];
+  const hv = px > 112 && e.clientY >= r.top && e.clientY <= r.bottom ? d.ann.findIndex(a => a.kind !== 'start' && a.kind !== 'stop' && !!inRow2 === (a.row === 2) && a.t0 <= t && a.t1 >= t) : -1, nv = hv < 0 ? null : hv;
   const nt = d.chans.some(c => c.analog) && px > 112 && px < 1392 && e.clientY >= r.top && e.clientY <= r.bottom ? t : null;
   if (nv !== v.hover || nt !== v.hoverT) { v.hover = nv; v.hoverT = nt; DVV.set(sid, v); dvDraw(el, false); }
 }, true);

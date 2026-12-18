@@ -261,16 +261,18 @@ function decodeSPI(chans, d) {
 }
 /* the trace for a slide: synthesised from bytes, or a capture from the file store (async) */
 async function signalData(s) {
-  const g = s.c.signal || {}, key = JSON.stringify([g.source, g.proto, g.text, g.rate, g.fileId, g.decoder, g.map]);
+  const g = s.c.signal || {}, key = JSON.stringify([g.source, g.proto, g.text, g.rate, g.fileId, g.decoder, g.map, g.pbSchema, g.pbType, g.pbLen, g.pbMap]);
   if (DVD.get(s.id)?.key === key) return DVD.get(s.id).data;
   let d = null;
   if (g.source === 'capture') {
     const b = await FILES.get(g.fileId); if (!b) return null;
     d = parseCapture(await b.text()); if (!d) return null;
     const m = g.map || {}, dk = g.decoder || 'none';
+    if (dk === 'can') { const r = canRates(g.rate); d.dec = { kind: 'can' }; d.ann = canFromCapture(d, +(m.rx ?? 0), m.canl === '' || m.canl == null ? null : +m.canl, r, canPayloadDecoder(g)); DVD.set(s.id, { key, data: d }); return d; }
     d.dec = dk === 'i2c' ? { kind: 'i2c', sda: +(m.sda ?? 0), scl: +(m.scl ?? 1) } : dk === 'uart' ? { kind: 'uart', rx: +(m.rx ?? 0), baud: parseRate(g.rate, 115200) } : dk === 'spi' ? { kind: 'spi', cs: +(m.cs ?? 0), clk: +(m.clk ?? 1), mosi: +(m.mosi ?? 2), miso: +(m.miso ?? 3) } : null;
   } else {
     const p = g.proto || 'i2c', text = g.text || '';
+    if (p === 'can') { d = synthCAN(text, g.rate); d.ann = decodeCAN(t => levelAt(d.chans[1], t), d.T, d.dec.arb, d.dec.data, canPayloadDecoder(g)); DVD.set(s.id, { key, data: d }); return d; }
     d = p === 'analog' ? synthAnalog(text, parseRate(g.rate, 500e3)) : p === 'uart' ? synthUART(text, parseRate(g.rate, 115200)) : p === 'spi' ? synthSPI(text, parseRate(g.rate, 1e6)) : p === 'raw' ? synthRaw(text, parseRate(g.rate, 1e3)) : synthI2C(text, parseRate(g.rate, 1e5));
   }
   const dc = d.dec;
@@ -291,8 +293,8 @@ function signalInner(s, d, v) {
   const nC = d.chans.length, hasAnalog = d.chans.some(c => c.analog), lane = clamp((Hd - top - 150) / Math.max(1, nC), hasAnalog ? 62 : 42, hasAnalog ? 128 : 86), y0 = top + 34;
   let g2 = '';
   /* decoded bands behind the lanes, as in a protocol diagram */
-  const vis = d.ann.filter(a => a.t1 >= t0 && a.t0 <= t1), labelled = vis.length < 140;
-  for (const a of vis) { const x0 = Math.max(gut, X(a.t0)), x1 = Math.min(gut + pw, X(a.t1)); if (x1 - x0 < .5) continue; const q = v.match === d.ann.indexOf(a);
+  const vis = d.ann.filter(a => a.t1 >= t0 && a.t0 <= t1), labelled = vis.length < 140, row2 = vis.filter(a => a.row === 2);
+  for (const a of vis) { if (a.row === 2) continue; const x0 = Math.max(gut, X(a.t0)), x1 = Math.min(gut + pw, X(a.t1)); if (x1 - x0 < .5) continue; const q = v.match === d.ann.indexOf(a);
     g2 += `<rect x="${x0.toFixed(1)}" y="${top + 28}" width="${(x1 - x0).toFixed(1)}" height="${(nC * lane + 10).toFixed(1)}" fill="${ANNCOL[a.kind] || '#e5e7eb'}" fill-opacity="${q ? .55 : .3}"${q ? ` stroke="var(--s-accent)" stroke-width="3"` : ''}/>`;
     if (labelled && x1 - x0 > a.text.length * 9 + 8) g2 += `<text x="${((x0 + x1) / 2).toFixed(1)}" y="${top + 20}" text-anchor="middle" class="dvlab">${esc(a.kind === 'data' || a.kind === 'addr' ? a.text.split(' ')[0] : a.text)}</text>`; }
   /* lanes */
@@ -315,6 +317,14 @@ function signalInner(s, d, v) {
         }
       } else if (visPts.length >= 2) {
         path = visPts.map((p, k) => `${k ? 'L' : 'M'}${clamp(X(p.t), gut, gut + pw).toFixed(1)} ${Y(p.v).toFixed(1)}`).join('');
+      }
+      if (ch.pts2) { /* a differential pair: both conductors in one lane, the gap between them is the signal */
+        const line = pts => { const c = { pts }; let p = ''; for (let px = 0; px <= pw; px += 1) { const vv = analogAt(c, t0 + px / pw * (t1 - t0)); p += `${px ? 'L' : 'M'}${gut + px} ${Y(vv).toFixed(1)}`; } return p; };
+        const pa = line(ch.pts), pb = line(ch.pts2);
+        g2 += `<path d="${pa}" fill="none" stroke="${ch.color}" stroke-width="2.4" stroke-linejoin="round" class="dvan"/><path d="${pb}" fill="none" stroke="${ch.color2}" stroke-width="2.4" stroke-linejoin="round" class="dvan"/>`;
+        const [n1, n2] = ch.name.split(' / ');
+        g2 += `<text x="${gut + pw - 6}" y="${yH + 12}" text-anchor="end" class="dvt" style="fill:${ch.color};font-size:11px">${esc(n1 || '')}</text><text x="${gut + pw - 6}" y="${yL - 4}" text-anchor="end" class="dvt" style="fill:${ch.color2};font-size:11px">${esc(n2 || '')}</text>`;
+        return;
       }
       if (path) {
         g2 += `<path d="${path}L${gut + pw} ${yL}L${gut} ${yL}Z" fill="${ch.color}" fill-opacity=".12"/>`;
@@ -339,10 +349,16 @@ function signalInner(s, d, v) {
   /* the decoded values in a row of their own */
   const yd = y0 + nC * lane + 8;
   if (d.ann.length) { g2 += `<text x="${gut - 16}" y="${yd + 26}" text-anchor="end" class="dvch">${esc((d.dec?.kind || '').toUpperCase())}</text>`;
-    for (const a of vis) { const x0 = Math.max(gut, X(a.t0)), x1 = Math.min(gut + pw, X(a.t1)); if (x1 - x0 < 2 || a.kind === 'start' || a.kind === 'stop') continue;
+    for (const a of vis) { const x0 = Math.max(gut, X(a.t0)), x1 = Math.min(gut + pw, X(a.t1)); if (a.row === 2 || x1 - x0 < 2 || a.kind === 'start' || a.kind === 'stop') continue;
       g2 += `<rect x="${x0.toFixed(1)}" y="${yd + 6}" width="${(x1 - x0).toFixed(1)}" height="30" rx="7" fill="${ANNCOL[a.kind]}" fill-opacity=".85"/>${x1 - x0 > a.text.length * 9 ? `<text x="${((x0 + x1) / 2).toFixed(1)}" y="${yd + 27}" text-anchor="middle" class="dvval">${esc(a.text.replace(/^(Address|Data) /, ''))}</text>` : ''}`; } }
+  /* a second row for decoded payloads (a protobuf message across a CAN frame's data bytes) */
+  const yd2 = yd + 40; d.row2y = [yd2, yd2 + 40];
+  if (d.ann.some(a => a.row === 2)) { g2 += `<text x="${gut - 16}" y="${yd2 + 26}" text-anchor="end" class="dvch">PROTO</text>`;
+    for (const a of row2) { const x0 = Math.max(gut, X(a.t0)), x1 = Math.min(gut + pw, X(a.t1)); if (x1 - x0 < 2) continue;
+      const room = Math.floor((x1 - x0 - 16) / 8.5), txt = x1 - x0 > a.text.length * 9 ? (a.text + (a.detail && room > a.text.length + 6 ? ' · ' + a.detail : '')).slice(0, Math.max(a.text.length, room)) : '';
+      g2 += `<rect x="${x0.toFixed(1)}" y="${yd2 + 6}" width="${(x1 - x0).toFixed(1)}" height="30" rx="7" fill="${ANNCOL[a.kind]}" fill-opacity=".9"/>${txt ? `<text x="${(x0 + 10).toFixed(1)}" y="${yd2 + 27}" class="dvval">${esc(txt)}</text>` : ''}`; } }
   /* time axis */
-  const ya = yd + 52, ticks = niceTicks(t0, t1, 8);
+  const ya = (d.ann.some(a => a.row === 2) ? yd2 : yd) + 52, ticks = niceTicks(t0, t1, 8);
   for (const tk of ticks) { const x = X(tk); if (x < gut || x > gut + pw) continue; g2 += `<line x1="${x}" x2="${x}" y1="${ya - 6}" y2="${ya}" class="dvax"/><text x="${x}" y="${ya + 20}" text-anchor="middle" class="dvt">${esc(fmtT(tk, t1 - t0))}</text>`; }
   g2 += `<line x1="${gut}" x2="${gut + pw}" y1="${ya - 6}" y2="${ya - 6}" class="dvax"/>`;
   /* overview of the whole trace with the part in view */
@@ -362,7 +378,7 @@ function signalInner(s, d, v) {
   const bar = `<div class="dvbar"><div class="dvmarks">${(g.marks || []).map((m, i) => `<button class="dvmark" data-dvmark="${i}">${esc(m.name)}</button>`).join('') || '<span class="dvhint">drag to pan · scroll to zoom · double-click for all</span>'}</div>
     <div class="dvfind"><input class="dvq" data-dvq placeholder="Search: 0x48, NACK, 'A'…" value="${esc(v.q || '')}"><span class="dvn">${v.q ? (ms.length ? `${ms.indexOf(v.match) + 1 || '–'} of ${ms.length}` : 'none') : ''}</span><button data-dvstep="-1" title="Previous">‹</button><button data-dvstep="1" title="Next">›</button><button data-dvfit title="Show it all">⤢</button></div></div>`;
   const tip = v.hover != null && d.ann[v.hover] ? (() => { const a = d.ann[v.hover], x = clamp(X((a.t0 + a.t1) / 2), 200, Wd - 220); return `<div class="dvtip" style="left:${x}px;top:${y0 - 6}px"><b>${esc(a.text)}</b>${esc(a.detail || '')}<small>${esc(fmtT(a.t0, t1 - t0))} – ${esc(fmtT(a.t1, t1 - t0))}</small></div>`; })()
-    : hasAnalog && v.hoverT != null && v.hoverT >= t0 && v.hoverT <= t1 ? (() => { const x = clamp(X(v.hoverT), 200, Wd - 220); const vals = d.chans.map(c => c.analog ? `${c.name}: ${fmtV(analogAt(c, v.hoverT), c.unit)}` : `${c.name}: ${levelAt(c, v.hoverT)}`).join(' · '); return `<div class="dvtip" style="left:${x}px;top:${y0 - 6}px"><b>${esc(fmtT(v.hoverT, t1 - t0))}</b>${esc(vals)}</div>`; })() : '';
+    : hasAnalog && v.hoverT != null && v.hoverT >= t0 && v.hoverT <= t1 ? (() => { const x = clamp(X(v.hoverT), 200, Wd - 220); const vals = d.chans.map(c => c.pts2 ? (() => { const a = analogAt(c, v.hoverT), b = analogAt({ pts: c.pts2 }, v.hoverT); return `${c.name}: ${fmtV(a, c.unit)} / ${fmtV(b, c.unit)}, difference ${fmtV(a - b, c.unit)}`; })() : c.analog ? `${c.name}: ${fmtV(analogAt(c, v.hoverT), c.unit)}` : `${c.name}: ${levelAt(c, v.hoverT)}`).join(' · '); return `<div class="dvtip" style="left:${x}px;top:${y0 - 6}px"><b>${esc(fmtT(v.hoverT, t1 - t0))}</b>${esc(vals)}</div>`; })() : '';
   return `${bar}<svg viewBox="0 0 ${Wd} ${Hd}" class="dvsvg">${g2}</svg>${tip}`;
 }
 

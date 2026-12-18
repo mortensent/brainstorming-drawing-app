@@ -31,7 +31,7 @@ function refreshSoft() { if (st.view === 'map') renderMap(); else renderEditor()
 insp.addEventListener('change', e => {
   const el = e.target, s = S(st.sel); if (!s) return;
   if (el.tagName === 'SELECT' && el.dataset.dv) { const [o, k] = el.dataset.dv.split('.'); mutate(() => { s.c[o] = { ...(s.c[o] || {}), [k]: el.value }; }); return; }
-  if (el.tagName === 'SELECT' && el.dataset.dvmap) { mutate(() => { s.c.signal = { ...(s.c.signal || {}), map: { ...(s.c.signal?.map || {}), [el.dataset.dvmap]: +el.value } }; }); return; }
+  if (el.tagName === 'SELECT' && el.dataset.dvmap) { mutate(() => { s.c.signal = { ...(s.c.signal || {}), map: { ...(s.c.signal?.map || {}), [el.dataset.dvmap]: el.value === '' ? '' : +el.value } }; }); return; }
   if (el.type === 'checkbox' && el.dataset.ch) { mutate(() => { s.c.chart = { ...(s.c.chart || {}), [el.dataset.ch]: el.checked }; }); return; }
   if (el.type === 'checkbox') { if (el.dataset.l) { const l = s.c.diagram.links.find(x => 'l:' + x.id === st.edSel); mutate(() => { l.arrow = el.checked; l.direction = el.checked ? 'end' : 'none'; }); } else mutate(() => { s[el.dataset.f] = el.checked; }); return; }
   if (el.dataset.f === 'time') { const v = parseD(el.value); if (isNaN(v)) { toast('A time like 1:30, 90s or 2m'); renderInspector(); return; } mutate(() => { if (v) s.time = v; else delete s.time; }); return; }
@@ -78,8 +78,11 @@ insp.addEventListener('click', e => {
     case 'dg-shrink': dgFit(s, 'shrink'); break;
     case 'dg-del': deleteDiagram(s); break;
     case 'dv-src': mutate(() => { s.c.signal = { ...(s.c.signal || {}), source: v }; }); break;
-    case 'dv-proto': mutate(() => { const ex = { i2c: '0x48 W 0x01 0xA5\n0x48 R 0x3C 0x9A', uart: '"Hello, CAN"', spi: 'MOSI: 9F 00 00 00\nMISO: FF EF 40 18', raw: 'CLK: 0101010101010101\nDATA: 0011110000111100', analog: 'V_3V3 (V): ramp 0..3.3 + ripple 0.08 8kHz\nI_LOAD (A): pulse 0.1..1.4 1.5kHz\nV_RING (V): damped 1.6 4kHz' }, was = s.c.signal || {};
-      s.c.signal = { ...was, proto: v, text: !was.text || Object.values(ex).includes(was.text) ? ex[v] : was.text, rate: { i2c: '100k', uart: '115200', spi: '1M', raw: '1k', analog: '500k' }[v] }; }); break;
+    case 'dv-proto': mutate(() => { const ex = { i2c: '0x48 W 0x01 0xA5\n0x48 R 0x3C 0x9A', uart: '"Hello, CAN"', spi: 'MOSI: 9F 00 00 00\nMISO: FF EF 40 18', raw: 'CLK: 0101010101010101\nDATA: 0011110000111100', can: '0x210: 01 00\nfd brs 0x18FF50E5: 00 11 22 33 44 55 66 77 88 99 AA BB', analog: 'V_3V3 (V): ramp 0..3.3 + ripple 0.08 8kHz\nI_LOAD (A): pulse 0.1..1.4 1.5kHz\nV_RING (V): damped 1.6 4kHz' }, was = s.c.signal || {};
+      s.c.signal = { ...was, proto: v, text: !was.text || Object.values(ex).includes(was.text) ? ex[v] : was.text, rate: { i2c: '100k', uart: '115200', spi: '1M', raw: '1k', analog: '500k', can: '500k / 2M' }[v] }; }); break;
+    case 'can-pb-example': mutate(() => { s.c.signal = { ...(s.c.signal || {}), pbLen: 'prefix', pbType: 'MotorStatus',
+      pbSchema: 'syntax = "proto3";\nmessage MotorStatus {\n  enum State { IDLE = 0; RUN = 1; FAULT = 2; }\n  uint32 rpm = 1;\n  sint32 current_ma = 2;\n  float temp_c = 3;\n  State state = 4;\n}',
+      text: (s.c.signal?.text || '').includes('0D 08 DC 0B') ? s.c.signal.text : ((s.c.signal?.text || '').trim() + '\nfd brs 0x18FF50E5: 0D 08 DC 0B 10 DF 12 1D 00 00 26 42 20 01').trim() }; }); break;
     case 'dv-dec': mutate(() => { s.c.signal = { ...(s.c.signal || {}), decoder: v, rate: v === 'uart' ? (s.c.signal?.rate || '115200') : s.c.signal?.rate }; }); break;
     case 'dv-pbfmt': mutate(() => { s.c.proto = { ...(s.c.proto || {}), format: v }; }); break;
     case 'dv-release': chooseReleases(s); break;
@@ -125,6 +128,7 @@ insp.addEventListener('click', e => {
     case 'edit': st.view = 'scene'; render(); break;
     case 'dup': dupScene(s); break;
     case 'present-here': present(s.id); break;
+    case 'density': mutate(() => { deck.density = v; }); break;
     case 'signposts': mutate(() => { deck.signposts = v; }); break;
     case 'interactive': mutate(() => { deck.interactive = v; }); break;
     case 'mapmoves': mutate(() => { deck.mapmoves = v; }); break;

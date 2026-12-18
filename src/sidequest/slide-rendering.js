@@ -211,8 +211,9 @@ function slideHTML(s, opt = {}) {
 }
 function makeSlide(s, opt = {}) {
   const el = document.createElement('div');
-  el.className = `slide th-${deck.theme} signs-${deck.signposts || 'badges'}${opt.edit ? ' edit' : ''}${opt.edit && st.lbPick && s.c.lb ? ' lbpick' : ''}`; el.dataset.sid = s.id;
-  el.innerHTML = slideHTML(s, opt);
+  el.className = `slide th-${deck.theme} signs-${deck.signposts || 'badges'} dens-${densityOf(s)}${s.template === 'document' ? ' docfull' : ''}${opt.edit ? ' edit' : ''}${opt.edit && st.lbPick && s.c.lb ? ' lbpick' : ''}`; el.dataset.sid = s.id;
+  const bs = brandStyle(); if (bs) el.style.cssText = bs;
+  el.innerHTML = slideHTML(s, opt) + brandHTML(s, opt);
   if (opt.present && isPuzzle(s) && el.querySelector('.dg')) {
     el.classList.add('pzon'); el.querySelector('.dg .dlinks').insertAdjacentHTML('afterend', `<svg class="pzwires" viewBox="0 0 ${W} ${H}"></svg>`);
     el.insertAdjacentHTML('beforeend', `<div class="pzbar"><b>Wire it yourself</b><span class="pzs"></span><button data-pz="check">Check</button><button data-pz="reveal">Show the answer</button><button data-pz="reset" title="Take every wire away">Start again</button></div>`);

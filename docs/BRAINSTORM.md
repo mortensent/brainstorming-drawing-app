@@ -45,13 +45,13 @@ Routing makes or breaks this kind of tool. A diagram with 15 boxes is easy. One 
 - ✅ **Stable re-routing.** Moving one box should only re-route its own connections. The mockup recomputes every route on every frame, so distant lines can jump around. That's the most noticeable gap.
 - **A production router.** `libavoid` (from the Adaptagrams project, used by Inkscape and Dunnart) is the standard answer: orthogonal routing with ports, nudging, crossing minimisation and incremental updates. It has a WebAssembly port (`libavoid-js`). The other option is to keep the custom A* router and harden it. It's about 300 lines today and fast enough (about 5 ms for the PCB example).
 - **Run routing in a Web Worker** for big diagrams, so dragging stays smooth.
-- **Label collision avoidance.** Tags and signal labels can still land on boxes or on each other. Score a few candidate positions along each route and pick the clearest one.
-- **Better ordering inside lanes.** Order parallel lanes so bundles don't cross each other inside a shared corridor.
+- ✅ **Label collision avoidance.** Tags and signal labels can still land on boxes or on each other. Score a few candidate positions along each route and pick the clearest one.
+- ✅ **Better ordering inside lanes.** Order parallel lanes so bundles don't cross each other inside a shared corridor.
 
 **Bundles that split and merge** (the biggest functional gap for electronics)
 - ✅ **Bus or trunk lines.** One I2C trunk from the MCU with taps to the IMU, the SHT40 and an EEPROM. That's one tag with several endpoints, drawn as a trunk with branches and junction dots. Today it takes several separate connections.
-- **Breakouts.** A bundle such as Sensor Connection (5V, GND, RX, TX) arrives at a connector and splits: 5V and GND go to the power rail, RX and TX go to the UART. You'd draw it as one fat line into a breakout point, then thin lines out.
-- **Signal-level edits inside a bundle.** For example, "this sensor only uses SDA and SCL, not INT".
+- ✅ **Breakouts.** A bundle such as Sensor Connection (5V, GND, RX, TX) arrives at a connector and splits: 5V and GND go to the power rail, RX and TX go to the UART. You'd draw it as one fat line into a breakout point, then thin lines out.
+- ✅ **Signal-level edits inside a bundle.** For example, "this sensor only uses SDA and SCL, not INT".
 
 **Manual control**
 - ✅ Drag a whole elbow segment sideways, rather than adding a point.
@@ -70,8 +70,8 @@ Routing makes or breaks this kind of tool. A diagram with 15 boxes is easy. One 
 ## 2. Richer connections (the data model)
 
 - **Pin mapping per end.** Each signal in a bundle records the pin at each end, e.g. `SCL: PB6 → pin 3`. Shown when the bundle is fanned out, and exportable.
-- **Nets.** A signal keeps its identity across several bundles. `3V3` is one net even when it appears in five connections, so you can highlight everything on it.
-- **Direction per signal.** In, out or bidirectional. TX and RX swap automatically between the two ends.
+- ✅ **Nets.** A signal keeps its identity across several bundles. `3V3` is one net even when it appears in five connections, so you can highlight everything on it.
+- ✅ **Direction per signal.** In, out or bidirectional. TX and RX swap automatically between the two ends.
 - **Physical properties of a connection**: cable type, length, gauge, connector part numbers, shielding.
 - **Protocol parameters**: I2C address and speed, UART baud rate, CAN bitrate, gear ratio, bolt torque. These could be typed fields on the tag instead of free text.
 - **Validation rules**:

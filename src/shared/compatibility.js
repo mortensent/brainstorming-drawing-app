@@ -38,6 +38,7 @@ const voltsFit = (src, snk) => !src || !snk || !(src[1] < snk[0] - 1e-9 || src[0
 function portUses() {
   const m = new Map();
   for (const e of doc.edges) for (const en of endsOf(e)) if (en.port) { const k = en.node + ':' + en.port; m.set(k, (m.get(k) || 0) + 1); }
+  for (const n of doc.nodes) for (const a of n.sigs || []) if (a.port) { const k = n.id + ':' + a.port; m.set(k, (m.get(k) || 0) + 1); }
   return m;
 }
 /* The best port on a box for a type: exact type first, then same family, free before full. */

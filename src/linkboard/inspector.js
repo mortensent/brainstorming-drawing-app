@@ -107,8 +107,11 @@ function roNode(n) {
     ${cont ? `<div class="btns"><button class="btn sm" data-act="explode-view">${view.exploded?.rootId === n.id ? 'Collapse exploded view' : 'Explode view'}</button><button class="btn sm" data-act="toggle-collapse">${n.collapsed ? 'Expand contents' : 'Collapse contents'}</button></div>` : ''}
     ${connList(n)}</div>`;
 }
-function sigTable(t) {
-  return t.signals.length ? `<table class="sigs">${t.signals.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.detail)}</td></tr>`).join('')}</table>` : '';
+const DIR_GLYPH = { out: '→', in: '←', bidir: '↔' };
+/* With a connection given, signals it leaves out are struck through. */
+function sigTable(t, e = null) {
+  return t.signals.length ? `<table class="sigs">${t.signals.map(s => { const off = e && omittedAt(e, s.id, null);
+    return `<tr${off ? ' class="off" title="Not carried by this connection"' : ''}><td>${esc(s.name)}${DIR_GLYPH[sigDir(t, s)] ? ` <span class="dirg">${DIR_GLYPH[sigDir(t, s)]}</span>` : ''}</td><td>${esc(s.detail)}</td></tr>`; }).join('')}</table>` : '';
 }
 const endsText = e => { const ns = endNodes(e).map(id => esc(byId(id)?.name)); if (routeOf(e) === 'bus') return ns.length ? `Bus line · ${ns.join(', ')}` : 'Bus line, no boxes yet'; return ns.length > 2 ? `${ns[0]} ⑂ ${ns.slice(1).join(', ')}` : `${ns[0]} ${e.arrow === 'both' ? '↔' : e.arrow === 'end' ? '→' : '—'} ${ns[1]}`; };
 function endsSection(e) {
@@ -191,7 +194,7 @@ function tagEditor(t, uses) {
     ${isPowerType(typeKeyOfTag(t)) ? `<label class="fld"><span>Voltage <small style="font-weight:500">${t.src === 'pwr-dc' ? 'the rail every load is checked against' : 'overrides the default for this rail'}</small></span><input data-f="t.volts" data-tag="${t.id}" value="${esc(t.volts || '')}" placeholder="${esc(DEFAULT_VOLTS[t.src] || 'e.g. 24 or 20-28')} V"></label>` : ''}
     <div class="fld"><span>Colour</span>${swatches('tcolor', t.color)}</div>
     <div class="sub-h">Signals <small>${t.signals.length}</small></div>
-    ${t.signals.map((s, i) => `<div class="sigrow"><input data-f="t.sig" data-tag="${t.id}" data-i="${i}" data-part="name" value="${esc(s.name)}" placeholder="Name"><input data-f="t.sig" data-tag="${t.id}" data-i="${i}" data-part="detail" value="${esc(s.detail)}" placeholder="Detail"><button class="x" data-act="sig-del" data-tag="${t.id}" data-i="${i}" title="Remove">✕</button></div>`).join('')}
+    ${t.signals.map((s, i) => `<div class="sigrow"><input data-f="t.sig" data-tag="${t.id}" data-i="${i}" data-part="name" value="${esc(s.name)}" placeholder="Name"><input data-f="t.sig" data-tag="${t.id}" data-i="${i}" data-part="detail" value="${esc(s.detail)}" placeholder="Detail">${conductive(t) ? `<select data-f="t.sig" data-tag="${t.id}" data-i="${i}" data-part="dir" title="Direction, seen from the first end">${SIG_DIRS.map(([v, l]) => `<option value="${v}"${sigDir(t, s) === v ? ' selected' : ''}>${DIR_GLYPH[v] || (v ? l : '–')}</option>`).join('')}</select>` : ''}<button class="x" data-act="sig-del" data-tag="${t.id}" data-i="${i}" title="Remove">✕</button></div>`).join('')}
     <div class="row" style="margin-top:6px"><input class="inp" id="sig-bulk" placeholder="Add: SCL, SDA, INT…"><button class="btn sm x" style="width:auto" data-act="sig-add" data-tag="${t.id}">Add</button></div>
     <label class="fld"><span>Tag notes</span><textarea data-f="t.note" data-tag="${t.id}" placeholder="Voltage levels, pull-ups, standards…">${esc(t.note || '')}</textarea></label>
     <div class="btns">${uses > 1 && view.sel.size === 1 && edgeById([...view.sel][0]) ? `<button class="btn sm" data-act="tag-detach" data-tag="${t.id}" title="Edit signals for this connection only">Make unique copy</button>` : ''}
@@ -316,7 +319,7 @@ insp.addEventListener('click', e => {
     case 'tag-default': { const ed = edgeById(sel[0]); mutate(() => { if (ed) { tg.style = ed.style; tg.arrow = ed.arrow; } for (const x of doc.edges) if (x.tag === tg.id) { x.style = tg.style; x.arrow = tg.arrow; } }); toast('Line style applied to all ' + tg.name + ' connections'); break; }
     case 'tag-new': newTag(); break;
     case 'tag-del': mutate(() => { doc.tags = doc.tags.filter(t => t !== tg); for (const x of doc.edges) if (x.tag === tg.id) x.tag = null; view.sel.clear(); if (view.focusTag === tg.id) view.focusTag = null; }); break;
-    case 'focus-tag': view.trace = null; view.focusTag = tg.id; render(); break;
+    case 'focus-tag': view.trace = null; view.netHi = null; view.focusTag = tg.id; render(); break;
     case 'toggle-collapse': o.collapsed = !o.collapsed; render(); break;
     case 'toggle-expand': o.expanded = !o.expanded; render(); break;
   }

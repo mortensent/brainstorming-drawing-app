@@ -12,7 +12,8 @@ function clipOfSel() {
   const edges = doc.edges.filter(e => endNodes(e).length && endNodes(e).every(x => ids.has(x)));
   const tagIds = new Set(edges.map(e => e.tag).filter(Boolean));
   return JSON.parse(JSON.stringify({ linkboard: 1, kind: 'boxes', doc: doc.id,
-    nodes: nodes.map(n => ({ ...n, parent: ids.has(n.parent) ? n.parent : null, _parent: ids.has(n.parent) ? undefined : n.parent || undefined })), edges, tags: doc.tags.filter(t => tagIds.has(t.id)) }));
+    nodes: nodes.map(n => ({ ...n, parent: ids.has(n.parent) ? n.parent : null, _parent: ids.has(n.parent) ? undefined : n.parent || undefined })), edges, tags: doc.tags.filter(t => tagIds.has(t.id)),
+    signals: (doc.signals || []).filter(s => nodes.some(n => n.sigs?.some(a => a.signal === s.id))) }));
 }
 /* From a menu there is no copy event, so one is raised: over plain http that is the only way
    to reach the system clipboard. */
@@ -61,6 +62,9 @@ function pasteData(c, at, asIs, system=null) {
       const hit = same && compatibleTag(same) ? same : doc.tags.find(compatibleTag);
       if (hit) tmap.set(t.id, hit.id); else { const nt = { ...structuredClone(t), id: uid('t') }; doc.tags.push(nt); tmap.set(t.id, nt.id); }
     }
+    /* Signals join by name: pasted boxes go onto the drawing's signal of the same name. */
+    const smap = new Map();
+    for (const s of c.signals || []) { const hit = (doc.signals ||= []).find(x => x.name.toUpperCase() === String(s.name).toUpperCase()); if (hit) smap.set(s.id, hit.id); else { const ns = { ...structuredClone(s), id: uid('g') }; doc.signals.push(ns); smap.set(s.id, ns.id); } }
     const x0 = Math.min(...c.nodes.map(n => n.x)), y0 = Math.min(...c.nodes.map(n => n.y));
     let dx = 0, dy = 0;
     if (asIs) { /* placed already */ }
@@ -71,6 +75,7 @@ function pasteData(c, at, asIs, system=null) {
       if(system && !o.parent) { o.parent=system.parent; o.systemId=system.id; }
       if (!o.parent && !at && n._parent && byId(n._parent)) o.parent = n._parent;
       delete o._parent; o.ports = Array.isArray(o.ports) ? o.ports : []; o.props = o.props || [];
+      if (o.sigs) { o.sigs = o.sigs.filter(a => smap.has(a.signal)).map(a => ({ ...a, signal: smap.get(a.signal) })); if (!o.sigs.length) delete o.sigs; }
       if (!map.has(n.parent)) roots.push(o.id); return o; });
     doc.nodes.push(...copies);
     for (const e0 of c.edges || []) {
@@ -85,6 +90,13 @@ function pasteData(c, at, asIs, system=null) {
           const signalId = next?.signals?.find(s => s.id === m.signalId)?.id || (matches?.length === 1 && matches[0].id);
           return signalId && map.has(m.node) ? [{...m, signalId, node:map.get(m.node)}] : [];
         });
+      }
+      if (e.omit || e.netNames) {
+        const prev = c.tags.find(t => t.id === e0.tag), next = tagById(e.tag);
+        const sid = id => { const sig = prev?.signals?.find(s => s.id === id), m = next?.signals?.filter(s => s.name === sig?.name);
+          return next?.signals?.find(s => s.id === id)?.id || (m?.length === 1 && m[0].id); };
+        if (e.omit) { e.omit = e.omit.flatMap(o => { const s = sid(o.signalId); return s && (!o.node || map.has(o.node)) ? [o.node ? { signalId: s, node: map.get(o.node) } : { signalId: s }] : []; }); if (!e.omit.length) delete e.omit; }
+        if (e.netNames) { e.netNames = Object.fromEntries(Object.entries(e.netNames).map(([k, v]) => [sid(k), v]).filter(([k]) => k)); if (!Object.keys(e.netNames).length) delete e.netNames; }
       }
       if (e.bus) { const along = H ? dx : dy, across = H ? dy : dx; e.bus = { ...e.bus, pos: e.bus.pos == null ? e.bus.pos : e.bus.pos + across, a: e.bus.a == null ? e.bus.a : e.bus.a + along, b: e.bus.b == null ? e.bus.b : e.bus.b + along }; }
       e.style = e.style || 'solid'; e.arrow = e.arrow || 'none';
@@ -141,13 +153,13 @@ function updatePinch() {
 /* hover tooltip */
 function updateHover(e) {
   const t = e.target;
-  const el = t.closest('[data-pill],[data-edge],[data-agg],[data-node]');
+  const el = t.closest('[data-sig],[data-pill],[data-edge],[data-agg],[data-node]');
   if (!el || t.closest('[data-handle],[data-resize],[data-collapse]')) { hideTip(); return; }
-  const key = el.dataset.pill ? 'e:' + el.dataset.pill : el.dataset.edge ? 'e:' + el.dataset.edge : el.dataset.agg ? 'a:' + el.dataset.agg : 'n:' + el.dataset.node;
+  const key = el.dataset.sig ? 's:' + el.dataset.sig : el.dataset.pill ? 'e:' + el.dataset.pill : el.dataset.edge ? 'e:' + el.dataset.edge : el.dataset.agg ? 'a:' + el.dataset.agg : 'n:' + el.dataset.node;
   if (key !== hoverKey) {
     hoverKey = key;
     const [k, id] = [key[0], key.slice(2)];
-    const html = k === 'e' ? tipEdge(edgeById(id)) : k === 'a' ? tipAgg(aggMap.get(id)) : tipNode(byId(id));
+    const html = k === 's' ? tipSignal(id) : k === 'e' ? tipEdge(edgeById(id)) : k === 'a' ? tipAgg(aggMap.get(id)) : tipNode(byId(id));
     if (!html) { hideTip(); return; }
     tip.innerHTML = html; tip.style.display = 'block';
   }
@@ -163,9 +175,18 @@ function tipEdge(e) {
   const t = tagOf(e), col = t?.color || 'slate';
   return `<div class="tt-h"><span class="sw" style="background:var(--c-${col})"></span><b>${esc(t?.name || e.label || 'Connection')}</b>${t?.cat ? `<span class="muted">${esc(t.cat)}</span>` : ''}</div>
     <div class="tt-r">${endsText(e)}</div>${t && e.label ? `<div>${esc(e.label)}</div>` : ''}
-    ${t ? sigTable(t) : ''}${t?.note ? `<div class="tt-note">${esc(t.note)}</div>` : ''}${e.note ? `<div class="tt-note">${esc(e.note)}</div>` : ''}
+    ${t ? sigTable(t, e) : ''}${t?.note ? `<div class="tt-note">${esc(t.note)}</div>` : ''}${e.note ? `<div class="tt-note">${esc(e.note)}</div>` : ''}
     ${(lastChecks.byEdge.get(e.id) || []).length ? problemsHTML(lastChecks.byEdge.get(e.id)) : ''}
-    ${t && t.signals.length ? `<div class="tt-hint">Click the tag to ${isExploded(e) ? 'hide' : 'show'} signals on the canvas</div>` : ''}`;
+    ${t && t.signals.length ? `<div class="tt-hint">Click the tag to ${isExploded(e) ? 'hide' : 'show'} signals · right-click for signals, nets and breakouts</div>` : ''}`;
+}
+function tipSignal(id) {
+  const [eid, sid] = id.split('|'), e = edgeById(eid), t = tagOf(e), s = e && sigs(e).find(x => x.id === sid); if (!s) return '';
+  const net = conductive(t) && computeNets().byRow.get(rowKeyOf(e, s)), dir = SIG_DIRS.find(x => x[0] === sigDir(t, s))?.[1];
+  const ends = endsOf(e).map((en, k) => `${esc(byId(en.node)?.name || '')} · ${esc(k ? farName(s.name) : s.name)}`).join('<br>');
+  return `<div class="tt-h"><span class="sw" style="background:var(--c-${t?.color || 'slate'})"></span><b>${esc(s.name)}</b><span class="muted">${esc(t?.name || '')}</span></div>
+    ${s.detail ? `<div>${esc(s.detail)}</div>` : ''}${net ? `<div class="tt-r">Net <b>${esc(net.name)}</b>${net.named ? '' : ' (unnamed)'} · ${net.edges.size} connection${net.edges.size === 1 ? '' : 's'}</div>` : ''}
+    ${dir && sigDir(t, s) ? `<div class="tt-r">Direction: ${esc(dir)}</div>` : ''}<div class="tt-r">${ends}</div>
+    ${net ? `<div class="tt-hint">Click to highlight the net${EDIT ? ' · double-click to name it' : ''} · right-click for more</div>` : ''}`;
 }
 function tipAgg(it) {
   if(it?.kind==='bus') return `<div class="tt-h"><b>${esc(byId(it.e.from).name)} · ${esc(trunkLabel(it))}</b></div>

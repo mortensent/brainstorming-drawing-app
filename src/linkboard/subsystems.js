@@ -42,6 +42,7 @@ function systemSelection(name) {
     copy.path=null; copy.waypoints=[]; copy.hub=null;
     if(copy.bus) copy.bus={axis:copy.bus.axis};
     if(copy.pinMap) copy.pinMap=copy.pinMap.filter(m=>ids.has(m.node));
+    if(copy.omit) copy.omit=copy.omit.filter(o=>!o.node || ids.has(o.node));
     c.edges.push(copy);
     if(tag && !c.tags.some(t=>t.id===tag.id)) c.tags.push(structuredClone(tag));
   }

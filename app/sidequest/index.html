@@ -230,7 +230,44 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 .th-ocean{--s-bg:#05293a;--s-ink:#ecfeff;--s-muted:#8fc7d4;--s-accent:#38bdf8;--s-accent2:#facc15;--s-card:rgba(255,255,255,.07);--s-line:rgba(255,255,255,.16);--s-box:#0a3a50}
 .th-ember{--s-bg:#16110e;--s-ink:#fff7ed;--s-muted:#c2a593;--s-accent:#fb923c;--s-accent2:#f43f5e;--s-card:rgba(255,255,255,.06);--s-line:rgba(255,255,255,.14);--s-box:#231a15}
 .th-mono{--s-bg:#ffffff;--s-ink:#0f172a;--s-muted:#64748b;--s-accent:#6366f1;--s-accent2:#0ea5e9;--s-card:#f5f6f8;--s-line:rgba(0,0,0,.1);--s-box:#ffffff}
-.th-paper::before,.th-mono::before{opacity:.6}
+.th-slate{--s-bg:#1e232b;--s-ink:#f1f5f9;--s-muted:#a3adbb;--s-accent:#60a5fa;--s-accent2:#34d399;--s-card:rgba(255,255,255,.06);--s-line:rgba(255,255,255,.15);--s-box:#272e38}
+.th-forest{--s-bg:#0f1f19;--s-ink:#ecfdf5;--s-muted:#9cc3b2;--s-accent:#4ade80;--s-accent2:#fbbf24;--s-card:rgba(255,255,255,.06);--s-line:rgba(255,255,255,.14);--s-box:#16302a}
+.th-sand{--s-bg:#f3ece0;--s-ink:#2b2420;--s-muted:#76685b;--s-accent:#b45309;--s-accent2:#0f766e;--s-card:#fbf7f0;--s-line:rgba(0,0,0,.12);--s-box:#fbf7f0}
+.th-blueprint{--s-bg:#0b3a75;--s-ink:#f0f7ff;--s-muted:#a9c7ee;--s-accent:#ffffff;--s-accent2:#7dd3fc;--s-card:rgba(255,255,255,.08);--s-line:rgba(255,255,255,.28);--s-box:#0d4589}
+.th-blueprint::before{background:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px) 0 0/40px 40px}
+.th-contrast{--s-bg:#000000;--s-ink:#ffffff;--s-muted:#e5e5e5;--s-accent:#ffd400;--s-accent2:#5ce1ff;--s-card:#141414;--s-line:rgba(255,255,255,.5);--s-box:#111111}
+.th-clean{--s-bg:#ffffff;--s-ink:#111827;--s-muted:#4b5563;--s-accent:#1d4ed8;--s-accent2:#0f766e;--s-card:#f6f7f9;--s-line:rgba(0,0,0,.12);--s-box:#ffffff}
+.th-clean::before,.th-contrast::before{opacity:0}
+.th-paper::before,.th-mono::before,.th-sand::before{opacity:.6}
+/* company look: a logo in a corner and a footer line */
+.slide .blogo{position:absolute;width:220px;height:84px;display:flex;pointer-events:none;z-index:5}
+.slide .blogo img{max-width:100%;max-height:100%;object-fit:contain}
+.slide .bl-tr{right:40px;top:30px;justify-content:flex-end}.slide .bl-tl{left:40px;top:30px}
+.slide .bl-br{right:40px;bottom:26px;justify-content:flex-end;align-items:flex-end}.slide .bl-bl{left:40px;bottom:26px;align-items:flex-end}
+.slide .bfoot{position:absolute;left:96px;bottom:30px;font:600 18px var(--font);color:var(--s-muted);opacity:.85;pointer-events:none;max-width:1000px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slide:has(.bl-tl) .hd{left:290px}.slide:has(.bl-tr) .hd{right:290px}
+.slide:has(.bl-br) .slno{right:280px}.slide:has(.bl-bl) .bfoot{left:290px}
+/* density: sizes and spacing change, positions stay */
+.slide.dens-dense .hd{top:44px}.slide.dens-dense h2{font-size:46px}.slide.dens-dense .hsub{font-size:23px;margin-top:4px}.slide.dens-dense .kick{font-size:18px}
+.slide.dens-dense .pts{top:196px}.slide.dens-dense .pts li{font-size:28px;margin-bottom:12px;padding-left:36px}.slide.dens-dense .pts li::before{width:13px;height:13px;top:11px}
+.slide.dens-dense .pts.side{top:180px;width:520px}.slide.dens-dense .pts.side li{font-size:23px;margin-bottom:10px}
+.slide.dens-dense .cmp{top:180px;gap:28px}.slide.dens-dense .cmp .col{padding:26px 30px;min-height:0}.slide.dens-dense .cmp .col h3{font-size:31px;margin-bottom:14px}.slide.dens-dense .cmp .col li{font-size:23px;margin-bottom:8px}
+.slide.dens-dense .agenda{top:180px;gap:10px}.slide.dens-dense .agenda .ai{font-size:29px;padding:10px 20px}
+.slide.dens-dense .choices{top:200px;gap:18px}.slide.dens-dense .choice{padding:22px 26px}.slide.dens-dense .choice b{font-size:28px}
+.slide.dens-dense .dv{top:160px;height:690px;left:64px;width:1472px}
+.slide.dens-dense .quote{font-size:54px;top:180px}.slide.dens-dense .cite{top:560px}
+.slide.dens-sparse .hd{top:96px}.slide.dens-sparse h2{font-size:68px}
+.slide.dens-sparse .pts{top:320px;left:150px;right:150px}.slide.dens-sparse .pts li{font-size:44px;margin-bottom:40px;padding-left:54px}.slide.dens-sparse .pts li::before{width:20px;height:20px;top:19px}
+.slide.dens-sparse .cmp{top:320px;left:150px;right:150px;gap:60px}.slide.dens-sparse .cmp .col li{font-size:34px;margin-bottom:24px}
+.slide.dens-sparse .agenda{top:320px;left:150px;right:150px;gap:26px}
+/* a document slide gives the document the whole slide but a slim title strip */
+.slide.docfull .hd{top:22px;left:40px;right:300px;white-space:nowrap;overflow:hidden}
+.slide.docfull .hd br{display:none}.slide.docfull .kick{font-size:15px;margin-right:14px}
+.slide.docfull h2{font-size:32px;margin:0}.slide.docfull .hsub{font-size:19px;margin:0 0 0 14px}
+.slide.docfull .dv-document{left:24px;top:76px;width:1552px;height:800px}
+.slide.docfull .slno{top:28px;bottom:auto;right:24px}.slide.docfull .bfoot{display:none}
+.slide.docfull .blogo{transform:scale(.55);transform-origin:top right}.slide.docfull .bl-tr{top:14px;right:70px}.slide.docfull .bl-tl,.slide.docfull .bl-bl,.slide.docfull .bl-br{display:none}
+.float-input{position:fixed;z-index:80;width:290px;display:none;font:14px var(--font);padding:8px 12px;border-radius:10px;border:2px solid var(--accent,#6366f1);background:var(--panel,#fff);color:var(--ink,#111);box-shadow:0 12px 30px -10px rgba(0,0,0,.4);outline:0}
 .slide .hd{position:absolute;left:96px;top:72px;right:96px}
 .slide .kick{font:700 22px var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--s-accent);display:inline-block}
 .slide h1{font:800 104px/1.02 var(--font);letter-spacing:-.035em;margin:18px 0 0;display:inline-block}
@@ -678,6 +715,13 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 
 /* accessibility focus indicators */
 button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* editing shortcuts list */
+#keyhelp{border:0;border-radius:16px;padding:0;background:var(--panel);color:var(--ink);box-shadow:var(--shadow);max-width:560px;width:calc(100vw - 32px)}
+#keyhelp::backdrop{background:rgba(0,0,0,.35)}
+#keyhelp .kh{padding:20px 22px}#keyhelp h3{margin:0 0 12px;font-size:16px}
+#keyhelp dl{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;margin:0;font-size:13px}#keyhelp dt{white-space:nowrap}#keyhelp dd{margin:0;color:var(--ink2,inherit)}
+#keyhelp p{font-size:12.5px;color:var(--muted);margin:14px 0}
 </style>
 </head>
 <body>
@@ -701,6 +745,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     <button class="tb" data-cmd="library" title="Your presentations and the examples: open, copy, start a new one"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="1.5" y="3" width="9" height="7" rx="1.5"/><path d="M4 12.5h9.5a1 1 0 0 0 1-1V6"/></svg><span class="hide-sm">Presentations</span></button>
     <button class="tb" data-cmd="export-menu"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 10V2.5M5 5.5l3-3 3 3M3 9.5v4h10v-4"/></svg><span class="hide-sm">Export</span></button>
     <button class="tb" data-cmd="app-theme" title="App light/dark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 9.5A5.5 5.5 0 0 1 6.5 3a5.5 5.5 0 1 0 6.5 6.5z"/></svg></button>
+    <button class="tb" data-cmd="audience-window" title="Audience window (W): a second window showing what the audience sees. While editing it follows the selected slide and plays transition previews; drag it to a second screen."><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14h5M8 11.5V14"/></svg><span class="hide-sm">Audience</span></button>
     <button class="tb" data-cmd="rehearse" title="Rehearse: present with a stopwatch on every slide (Shift: from the selected scene)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="9" r="5.5"/><path d="M8 9V6M6.5 1.8h3"/></svg><span class="hide-sm">Rehearse</span></button>
     <button class="tb primary" data-cmd="present-start" title="Present from the start (or the selected scene with Shift)"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8v10.4L13 8z"/></svg>Present</button>
   </div>
@@ -756,7 +801,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const W = 1600, H = 900, CW = 240, CH = 135;
 const PAL = { slate: '#64748b', red: '#ef4444', orange: '#f97316', amber: '#f59e0b', lime: '#84cc16', green: '#22c55e', teal: '#14b8a6', sky: '#0ea5e9', blue: '#3b82f6', indigo: '#6366f1', violet: '#8b5cf6', pink: '#ec4899' };
 const QCOL = ['#f59e0b', '#ec4899', '#14b8a6', '#8b5cf6', '#0ea5e9', '#84cc16', '#f97316'];
-const THEMES = [['midnight', 'Midnight'], ['paper', 'Paper'], ['ocean', 'Ocean'], ['ember', 'Ember'], ['mono', 'Mono']];
+const THEMES = [['midnight', 'Midnight'], ['paper', 'Paper'], ['ocean', 'Ocean'], ['ember', 'Ember'], ['mono', 'Mono'], ['slate', 'Slate'], ['forest', 'Forest'], ['sand', 'Sand'], ['blueprint', 'Blueprint'], ['contrast', 'High contrast'], ['clean', 'Clean (brand colours)']];
 const TEMPLATES = [
   ['title', 'Title', [[10, 30, 50, 10], [10, 46, 34, 6]]], ['section', 'Section', [[10, 25, 26, 22], [10, 55, 50, 8]]],
   ['bullets', 'Points', [[8, 12, 40, 8], [8, 32, 70, 5], [8, 44, 60, 5], [8, 56, 66, 5]]], ['diagram', 'Diagram', [[8, 10, 34, 7], [10, 38, 18, 18], [41, 38, 18, 18], [72, 38, 18, 18]]],
@@ -1086,6 +1131,9 @@ function shapeSVG(shape, w, h) {
         for (const [f, r] of [[0, .84], [.2, 1], [.5, 1], [.7, .84]]) pts.push([rx + Math.cos(a0 + st * f) * rx * r, ry + Math.sin(a0 + st * f) * ry * r]); }
       return P(pts); }
     case 'person': return `<rect class="shape" width="${w}" height="${h}" rx="10"/><g class="icon" transform="translate(9,9)"><circle class="pins" cx="6" cy="4.5" r="3.2"/><path class="pins" d="M0,15 C0,9 12,9 12,15"/></g>`;
+    case 'breakout': { const bw = w <= 24 ? w : Math.min(w, 16), x0 = (w - bw) / 2;
+      const fan = w > 24 ? `<path class="pins" d="M0,${h / 2}H${x0}M${x0 + bw},${h * .25}H${w}M${x0 + bw},${h / 2}H${w}M${x0 + bw},${h * .75}H${w}"/>` : '';
+      return `${fan}<rect class="shape" x="${r1(x0)}" width="${r1(bw)}" height="${h}" rx="3"/>`; }
     case 'rounded': default: return `<rect class="shape" width="${w}" height="${h}" rx="12"/>`;
   }
 }
@@ -1259,6 +1307,7 @@ const voltsFit = (src, snk) => !src || !snk || !(src[1] < snk[0] - 1e-9 || src[0
 function portUses() {
   const m = new Map();
   for (const e of doc.edges) for (const en of endsOf(e)) if (en.port) { const k = en.node + ':' + en.port; m.set(k, (m.get(k) || 0) + 1); }
+  for (const n of doc.nodes) for (const a of n.sigs || []) if (a.port) { const k = n.id + ':' + a.port; m.set(k, (m.get(k) || 0) + 1); }
   return m;
 }
 /* The best port on a box for a type: exact type first, then same family, free before full. */
@@ -1354,6 +1403,8 @@ function runChecks() {
     if (fam === 'com-can' && routeOf(e) === 'bus' && endNodes(e).length >= 2 && !busTerminated(e))
       add('warning', 'A CAN bus should be terminated at both ends. Set each end to Terminated, or make it a Device with the terminator built in.', { edge: e.id }, 'canterm');
   }
+  if (typeof netProblems === 'function') for (const p of netProblems()) add(p.sev, p.msg, p.where, p.key);
+  if (typeof signalProblems === 'function') for (const p of signalProblems()) add(p.sev, p.msg, p.where, p.key);
   for (const n of doc.nodes) for (const p of n.ports || []) if (p.req && !uses.get(n.id + ':' + p.id)) add('warning', `${n.name} · ${p.name} must be connected.`, { node: n.id }, `req:${p.id}`);
   for (const s of schedule().problems) probs.push({ ...s, accepted: !!byId(s.node)?.accept?.includes(s.key) });
   const live = probs.filter(p => !p.accepted), byEdge = new Map(), byNode = new Map();
@@ -1374,9 +1425,31 @@ function runChecks() {
 }
 const checkWiring = d => drawingTools(d).check();
 const {shapeSVG,endsOf} = drawingTools({nodes:[]});
+/* Signal names compared across bundles: "+5V" and "5V", "+3.3V" and "3V3", "0V" and "GND" agree. */
+function normSig(name) {
+  const s = String(name || '').trim().toUpperCase().replace(/[\s_]+/g, '').replace(/^\+/, '').replace(/^(\d+)\.(\d+)V$/, '$1V$2');
+  return ['0V', 'GROUND', 'VSS'].includes(s) ? 'GND' : s;
+}
+/* A conductor a connection does not carry: the whole connection (no node), or one end of a bus. */
+const omittedAt = (e, signalId, node) => !!signalId && !!e.omit?.some(o => o.signalId === signalId && (!o.node || o.node === node));
+/* Swapped pairs: the conductor called TX at the first end of a connection is RX at the other ends. */
+const SWAP_PAIRS = [['TX', 'RX'], ['TXD', 'RXD'], ['TX+', 'RX+'], ['TX-', 'RX-'], ['TX−', 'RX−'], ['SDO', 'SDI'], ['DOUT', 'DIN'], ['RTS', 'CTS']];
+function farName(name) {
+  const n = String(name || '').trim(), u = n.toUpperCase();
+  for (const [a, b] of SWAP_PAIRS) { if (u === a) return b; if (u === b) return a; }
+  return n;
+}
+/* Two conductor ends at one box are joined when they share a pin ID, or share a port and a signal
+   name. A breakout box (port '*') joins conductors by name. An explicit pin wins over the name. */
+function endsJoin(end, other) {
+  if (other.key === end.key) return false;
+  if (end.pin || other.pin) return !!end.pin && end.pin === other.pin;
+  return !!end.port && end.port === other.port && !!end.lane && end.lane === other.lane;
+}
 /* One row per physical conductor. A multi-drop bus can be represented by
-   several slide links. Its drops all belong to the same conductor. */
-function traceGraph(edges, signalsOf) {
+   several slide links. Its drops all belong to the same conductor.
+   opts.breakout(nodeId): true for a passive box that joins conductors by name. */
+function traceGraph(edges, signalsOf, opts = {}) {
   const rows = new Map(), at = new Map();
   for (const e of edges) {
     if (e.ghost) continue;
@@ -1392,11 +1465,12 @@ function traceGraph(edges, signalsOf) {
       const name = signal.name?.trim();
       const unique = name && signals.filter(x => x.name?.trim() === name).length === 1;
       for (const en of endsOf(e)) {
-        const port = en.port || '';
+        if (omittedAt(e, signal.id, en.node)) continue;
+        const through = !!opts.breakout?.(en.node), port = through ? '*' : en.port || '';
         if (row.ends.some(x => x.node === en.node && x.port === port)) continue;
         const pin = signal.id && e.pinMap?.find(m => m.signalId === signal.id &&
-          m.node === en.node && m.port === port)?.pinId;
-        const end = {node:en.node, port, pin, key, lane:unique ? name : null};
+          m.node === en.node && (through || (m.port || '') === port))?.pinId;
+        const end = {node:en.node, port, pin, key, idx:en.idx, through, lane:unique ? (through ? normSig(name) : name) : null};
         row.ends.push(end);
         if (!at.has(en.node)) at.set(en.node,[]);
         at.get(en.node).push(end);
@@ -1425,10 +1499,8 @@ function walkSignal(graph, start, choices = []) {
         const possible = [];
         for (const other of graph.at.get(end.node)) {
           if (other.key === key || other.pin && end.pin && other.pin !== end.pin) continue;
-          if (end.pin && end.pin === other.pin ||
-              !end.pin && !other.pin && end.port && end.port === other.port && end.lane && end.lane === other.lane) {
-            queue.push(other.key);
-          } else if (other.lane && other.lane === end.lane) possible.push(other.key);
+          if (endsJoin(end, other)) queue.push(other.key);
+          else if (other.lane && other.lane === end.lane) possible.push(other.key);
         }
         if (possible.length) stops.push({end,possible});
       }
@@ -1549,8 +1621,9 @@ function slideHTML(s, opt = {}) {
 }
 function makeSlide(s, opt = {}) {
   const el = document.createElement('div');
-  el.className = `slide th-${deck.theme} signs-${deck.signposts || 'badges'}${opt.edit ? ' edit' : ''}${opt.edit && st.lbPick && s.c.lb ? ' lbpick' : ''}`; el.dataset.sid = s.id;
-  el.innerHTML = slideHTML(s, opt);
+  el.className = `slide th-${deck.theme} signs-${deck.signposts || 'badges'} dens-${densityOf(s)}${s.template === 'document' ? ' docfull' : ''}${opt.edit ? ' edit' : ''}${opt.edit && st.lbPick && s.c.lb ? ' lbpick' : ''}`; el.dataset.sid = s.id;
+  const bs = brandStyle(); if (bs) el.style.cssText = bs;
+  el.innerHTML = slideHTML(s, opt) + brandHTML(s, opt);
   if (opt.present && isPuzzle(s) && el.querySelector('.dg')) {
     el.classList.add('pzon'); el.querySelector('.dg .dlinks').insertAdjacentHTML('afterend', `<svg class="pzwires" viewBox="0 0 ${W} ${H}"></svg>`);
     el.insertAdjacentHTML('beforeend', `<div class="pzbar"><b>Wire it yourself</b><span class="pzs"></span><button data-pz="check">Check</button><button data-pz="reveal">Show the answer</button><button data-pz="reset" title="Take every wire away">Start again</button></div>`);
@@ -1988,16 +2061,18 @@ function decodeSPI(chans, d) {
 }
 /* the trace for a slide: synthesised from bytes, or a capture from the file store (async) */
 async function signalData(s) {
-  const g = s.c.signal || {}, key = JSON.stringify([g.source, g.proto, g.text, g.rate, g.fileId, g.decoder, g.map]);
+  const g = s.c.signal || {}, key = JSON.stringify([g.source, g.proto, g.text, g.rate, g.fileId, g.decoder, g.map, g.pbSchema, g.pbType, g.pbLen, g.pbMap]);
   if (DVD.get(s.id)?.key === key) return DVD.get(s.id).data;
   let d = null;
   if (g.source === 'capture') {
     const b = await FILES.get(g.fileId); if (!b) return null;
     d = parseCapture(await b.text()); if (!d) return null;
     const m = g.map || {}, dk = g.decoder || 'none';
+    if (dk === 'can') { const r = canRates(g.rate); d.dec = { kind: 'can' }; d.ann = canFromCapture(d, +(m.rx ?? 0), m.canl === '' || m.canl == null ? null : +m.canl, r, canPayloadDecoder(g)); DVD.set(s.id, { key, data: d }); return d; }
     d.dec = dk === 'i2c' ? { kind: 'i2c', sda: +(m.sda ?? 0), scl: +(m.scl ?? 1) } : dk === 'uart' ? { kind: 'uart', rx: +(m.rx ?? 0), baud: parseRate(g.rate, 115200) } : dk === 'spi' ? { kind: 'spi', cs: +(m.cs ?? 0), clk: +(m.clk ?? 1), mosi: +(m.mosi ?? 2), miso: +(m.miso ?? 3) } : null;
   } else {
     const p = g.proto || 'i2c', text = g.text || '';
+    if (p === 'can') { d = synthCAN(text, g.rate); d.ann = decodeCAN(t => levelAt(d.chans[1], t), d.T, d.dec.arb, d.dec.data, canPayloadDecoder(g)); DVD.set(s.id, { key, data: d }); return d; }
     d = p === 'analog' ? synthAnalog(text, parseRate(g.rate, 500e3)) : p === 'uart' ? synthUART(text, parseRate(g.rate, 115200)) : p === 'spi' ? synthSPI(text, parseRate(g.rate, 1e6)) : p === 'raw' ? synthRaw(text, parseRate(g.rate, 1e3)) : synthI2C(text, parseRate(g.rate, 1e5));
   }
   const dc = d.dec;
@@ -2018,8 +2093,8 @@ function signalInner(s, d, v) {
   const nC = d.chans.length, hasAnalog = d.chans.some(c => c.analog), lane = clamp((Hd - top - 150) / Math.max(1, nC), hasAnalog ? 62 : 42, hasAnalog ? 128 : 86), y0 = top + 34;
   let g2 = '';
   /* decoded bands behind the lanes, as in a protocol diagram */
-  const vis = d.ann.filter(a => a.t1 >= t0 && a.t0 <= t1), labelled = vis.length < 140;
-  for (const a of vis) { const x0 = Math.max(gut, X(a.t0)), x1 = Math.min(gut + pw, X(a.t1)); if (x1 - x0 < .5) continue; const q = v.match === d.ann.indexOf(a);
+  const vis = d.ann.filter(a => a.t1 >= t0 && a.t0 <= t1), labelled = vis.length < 140, row2 = vis.filter(a => a.row === 2);
+  for (const a of vis) { if (a.row === 2) continue; const x0 = Math.max(gut, X(a.t0)), x1 = Math.min(gut + pw, X(a.t1)); if (x1 - x0 < .5) continue; const q = v.match === d.ann.indexOf(a);
     g2 += `<rect x="${x0.toFixed(1)}" y="${top + 28}" width="${(x1 - x0).toFixed(1)}" height="${(nC * lane + 10).toFixed(1)}" fill="${ANNCOL[a.kind] || '#e5e7eb'}" fill-opacity="${q ? .55 : .3}"${q ? ` stroke="var(--s-accent)" stroke-width="3"` : ''}/>`;
     if (labelled && x1 - x0 > a.text.length * 9 + 8) g2 += `<text x="${((x0 + x1) / 2).toFixed(1)}" y="${top + 20}" text-anchor="middle" class="dvlab">${esc(a.kind === 'data' || a.kind === 'addr' ? a.text.split(' ')[0] : a.text)}</text>`; }
   /* lanes */
@@ -2042,6 +2117,14 @@ function signalInner(s, d, v) {
         }
       } else if (visPts.length >= 2) {
         path = visPts.map((p, k) => `${k ? 'L' : 'M'}${clamp(X(p.t), gut, gut + pw).toFixed(1)} ${Y(p.v).toFixed(1)}`).join('');
+      }
+      if (ch.pts2) { /* a differential pair: both conductors in one lane, the gap between them is the signal */
+        const line = pts => { const c = { pts }; let p = ''; for (let px = 0; px <= pw; px += 1) { const vv = analogAt(c, t0 + px / pw * (t1 - t0)); p += `${px ? 'L' : 'M'}${gut + px} ${Y(vv).toFixed(1)}`; } return p; };
+        const pa = line(ch.pts), pb = line(ch.pts2);
+        g2 += `<path d="${pa}" fill="none" stroke="${ch.color}" stroke-width="2.4" stroke-linejoin="round" class="dvan"/><path d="${pb}" fill="none" stroke="${ch.color2}" stroke-width="2.4" stroke-linejoin="round" class="dvan"/>`;
+        const [n1, n2] = ch.name.split(' / ');
+        g2 += `<text x="${gut + pw - 6}" y="${yH + 12}" text-anchor="end" class="dvt" style="fill:${ch.color};font-size:11px">${esc(n1 || '')}</text><text x="${gut + pw - 6}" y="${yL - 4}" text-anchor="end" class="dvt" style="fill:${ch.color2};font-size:11px">${esc(n2 || '')}</text>`;
+        return;
       }
       if (path) {
         g2 += `<path d="${path}L${gut + pw} ${yL}L${gut} ${yL}Z" fill="${ch.color}" fill-opacity=".12"/>`;
@@ -2066,10 +2149,16 @@ function signalInner(s, d, v) {
   /* the decoded values in a row of their own */
   const yd = y0 + nC * lane + 8;
   if (d.ann.length) { g2 += `<text x="${gut - 16}" y="${yd + 26}" text-anchor="end" class="dvch">${esc((d.dec?.kind || '').toUpperCase())}</text>`;
-    for (const a of vis) { const x0 = Math.max(gut, X(a.t0)), x1 = Math.min(gut + pw, X(a.t1)); if (x1 - x0 < 2 || a.kind === 'start' || a.kind === 'stop') continue;
+    for (const a of vis) { const x0 = Math.max(gut, X(a.t0)), x1 = Math.min(gut + pw, X(a.t1)); if (a.row === 2 || x1 - x0 < 2 || a.kind === 'start' || a.kind === 'stop') continue;
       g2 += `<rect x="${x0.toFixed(1)}" y="${yd + 6}" width="${(x1 - x0).toFixed(1)}" height="30" rx="7" fill="${ANNCOL[a.kind]}" fill-opacity=".85"/>${x1 - x0 > a.text.length * 9 ? `<text x="${((x0 + x1) / 2).toFixed(1)}" y="${yd + 27}" text-anchor="middle" class="dvval">${esc(a.text.replace(/^(Address|Data) /, ''))}</text>` : ''}`; } }
+  /* a second row for decoded payloads (a protobuf message across a CAN frame's data bytes) */
+  const yd2 = yd + 40; d.row2y = [yd2, yd2 + 40];
+  if (d.ann.some(a => a.row === 2)) { g2 += `<text x="${gut - 16}" y="${yd2 + 26}" text-anchor="end" class="dvch">PROTO</text>`;
+    for (const a of row2) { const x0 = Math.max(gut, X(a.t0)), x1 = Math.min(gut + pw, X(a.t1)); if (x1 - x0 < 2) continue;
+      const room = Math.floor((x1 - x0 - 16) / 8.5), txt = x1 - x0 > a.text.length * 9 ? (a.text + (a.detail && room > a.text.length + 6 ? ' · ' + a.detail : '')).slice(0, Math.max(a.text.length, room)) : '';
+      g2 += `<rect x="${x0.toFixed(1)}" y="${yd2 + 6}" width="${(x1 - x0).toFixed(1)}" height="30" rx="7" fill="${ANNCOL[a.kind]}" fill-opacity=".9"/>${txt ? `<text x="${(x0 + 10).toFixed(1)}" y="${yd2 + 27}" class="dvval">${esc(txt)}</text>` : ''}`; } }
   /* time axis */
-  const ya = yd + 52, ticks = niceTicks(t0, t1, 8);
+  const ya = (d.ann.some(a => a.row === 2) ? yd2 : yd) + 52, ticks = niceTicks(t0, t1, 8);
   for (const tk of ticks) { const x = X(tk); if (x < gut || x > gut + pw) continue; g2 += `<line x1="${x}" x2="${x}" y1="${ya - 6}" y2="${ya}" class="dvax"/><text x="${x}" y="${ya + 20}" text-anchor="middle" class="dvt">${esc(fmtT(tk, t1 - t0))}</text>`; }
   g2 += `<line x1="${gut}" x2="${gut + pw}" y1="${ya - 6}" y2="${ya - 6}" class="dvax"/>`;
   /* overview of the whole trace with the part in view */
@@ -2089,11 +2178,299 @@ function signalInner(s, d, v) {
   const bar = `<div class="dvbar"><div class="dvmarks">${(g.marks || []).map((m, i) => `<button class="dvmark" data-dvmark="${i}">${esc(m.name)}</button>`).join('') || '<span class="dvhint">drag to pan · scroll to zoom · double-click for all</span>'}</div>
     <div class="dvfind"><input class="dvq" data-dvq placeholder="Search: 0x48, NACK, 'A'…" value="${esc(v.q || '')}"><span class="dvn">${v.q ? (ms.length ? `${ms.indexOf(v.match) + 1 || '–'} of ${ms.length}` : 'none') : ''}</span><button data-dvstep="-1" title="Previous">‹</button><button data-dvstep="1" title="Next">›</button><button data-dvfit title="Show it all">⤢</button></div></div>`;
   const tip = v.hover != null && d.ann[v.hover] ? (() => { const a = d.ann[v.hover], x = clamp(X((a.t0 + a.t1) / 2), 200, Wd - 220); return `<div class="dvtip" style="left:${x}px;top:${y0 - 6}px"><b>${esc(a.text)}</b>${esc(a.detail || '')}<small>${esc(fmtT(a.t0, t1 - t0))} – ${esc(fmtT(a.t1, t1 - t0))}</small></div>`; })()
-    : hasAnalog && v.hoverT != null && v.hoverT >= t0 && v.hoverT <= t1 ? (() => { const x = clamp(X(v.hoverT), 200, Wd - 220); const vals = d.chans.map(c => c.analog ? `${c.name}: ${fmtV(analogAt(c, v.hoverT), c.unit)}` : `${c.name}: ${levelAt(c, v.hoverT)}`).join(' · '); return `<div class="dvtip" style="left:${x}px;top:${y0 - 6}px"><b>${esc(fmtT(v.hoverT, t1 - t0))}</b>${esc(vals)}</div>`; })() : '';
+    : hasAnalog && v.hoverT != null && v.hoverT >= t0 && v.hoverT <= t1 ? (() => { const x = clamp(X(v.hoverT), 200, Wd - 220); const vals = d.chans.map(c => c.pts2 ? (() => { const a = analogAt(c, v.hoverT), b = analogAt({ pts: c.pts2 }, v.hoverT); return `${c.name}: ${fmtV(a, c.unit)} / ${fmtV(b, c.unit)}, difference ${fmtV(a - b, c.unit)}`; })() : c.analog ? `${c.name}: ${fmtV(analogAt(c, v.hoverT), c.unit)}` : `${c.name}: ${levelAt(c, v.hoverT)}`).join(' · '); return `<div class="dvtip" style="left:${x}px;top:${y0 - 6}px"><b>${esc(fmtT(v.hoverT, t1 - t0))}</b>${esc(vals)}</div>`; })() : '';
   return `${bar}<svg viewBox="0 0 ${Wd} ${Hd}" class="dvsvg">${g2}</svg>${tip}`;
 }
 
 /* ================================================================ protobuf messages */
+
+/* ================================================================ CAN and CAN FD
+   Frames typed as bytes become the real bus: CAN_H and CAN_L drawn together in one lane (a
+   differential pair), and the logic level the transceiver sees. Bit stuffing, CRC, the CAN FD
+   stuff count with its fixed stuff bits, and the faster data phase after BRS are all generated.
+   The decoder reads the bus back field by field, so a capture decodes the same way.
+
+   One frame per line:   0x123: 11 22 33            classic, 11-bit identifier
+                         0x18FF50E5: 01 02          29-bit identifier (more than 0x7FF, or 8 hex digits)
+                         fd 0x123: 00 11 … (≤ 64)   CAN FD;  fd brs …  switches to the data rate
+                         0x123 r                    remote frame (classic)
+   Rate: "500k" or, for CAN FD, "500k / 2M" (arbitration / data).                               */
+const FD_LEN = [0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 16, 20, 24, 32, 48, 64];
+const fdDlc = n => FD_LEN.findIndex(x => x >= n);
+function canRates(s) { const [a, b] = String(s || '500k').split('/'); const arb = parseRate(a, 500e3); return { arb, data: parseRate(b, arb * 4) }; }
+function crcBits(bits, poly, width, init = 0) {
+  let crc = init; const top = 1 << (width - 1), mask = (1 << width) - 1;
+  for (const b of bits) { const x = b ^ ((crc & top) ? 1 : 0); crc = (crc << 1) & mask; if (x) crc ^= poly; }
+  return crc;
+}
+const toBits = (v, n) => Array.from({ length: n }, (_, i) => (v >> (n - 1 - i)) & 1);
+const fromBits = bs => bs.reduce((a, b) => a * 2 + b, 0);
+function parseCanLine(line) {
+  const m = line.trim().match(/^(fd\s+)?(brs\s+)?(0x)?([0-9a-f]+)(x)?\s*(r)?\s*:?\s*(.*)$/i); if (!m) return null;
+  const fd = !!m[1], brs = !!m[2], id = parseInt(m[4], 16), ext = !!m[5] || id > 0x7ff || m[4].length === 8;
+  const data = (m[7] || '').split(/[\s,]+/).filter(Boolean).map(x => parseInt(x.replace(/^0x/i, ''), 16) & 255);
+  return { fd, brs: fd && brs, id: id & (ext ? 0x1fffffff : 0x7ff), ext, rtr: !fd && !!m[6], data: data.slice(0, fd ? 64 : 8) };
+}
+/* The bits of one frame on the wire, each with the rate it is sent at. */
+function canFrameBits(f) {
+  const out = [], body = [];
+  const id = f.ext ? [...toBits(f.id >> 18, 11), 1, 1, ...toBits(f.id & 0x3ffff, 18)] : toBits(f.id, 11);
+  let dlc, len;
+  if (f.fd) { dlc = fdDlc(f.data.length); len = FD_LEN[dlc]; } else { len = f.rtr ? 0 : f.data.length; dlc = f.rtr ? f.data.length || 0 : len; }
+  const data = f.fd ? [...f.data, ...Array(len - f.data.length).fill(0xcc)] : f.data.slice(0, len);
+  body.push(0, ...id);
+  if (f.fd) body.push(0, ...(f.ext ? [] : [0]), 1, 0, f.brs ? 1 : 0, 0);   // RRS, (IDE), FDF, res, BRS, ESI
+  else body.push(f.rtr ? 1 : 0, ...(f.ext ? [] : [0]), 0);                 // RTR, (IDE), r0  (extended: r1 r0)
+  if (f.ext && !f.fd) body.push(0);
+  body.push(...toBits(dlc, 4));
+  for (const b of data) body.push(...toBits(b, 8));
+  /* where the data rate starts and stops, counted in body bits: after BRS, through the CRC delimiter */
+  const brsAt = f.fd ? 1 + id.length + (f.ext ? 1 : 2) + 2 : -1;
+  const fast = i => f.brs && i > brsAt;
+  /* dynamic stuffing */
+  let run = 0, last = -1, stuffs = 0;
+  const wire = [];
+  const push = (b, k, fastBit) => { wire.push({ b, k, fast: fastBit }); };
+  body.forEach((b, i) => {
+    push(b, 'bit', fast(i));
+    if (b === last) run++; else { run = 1; last = b; }
+    if (run === 5) { const s = 1 - b; push(s, 'stuff', fast(i)); stuffs++; last = s; run = 1; }
+  });
+  if (!f.fd) {
+    const crc = toBits(crcBits(body, 0x4599, 15), 15);
+    for (const b of crc) { push(b, 'bit', false); if (b === last) run++; else { run = 1; last = b; } if (run === 5) { const s = 1 - b; push(s, 'stuff', false); last = s; run = 1; } }
+  } else {
+    const gray = (stuffs % 8) ^ ((stuffs % 8) >> 1), sc = [...toBits(gray, 3)]; sc.push(sc.reduce((a, b) => a ^ b, 0));
+    const width = len > 16 ? 21 : 17, poly = width === 17 ? 0x1685b : 0x102899;
+    const crcIn = [...wire.map(w => w.b), ...sc];
+    const crc = toBits(crcBits(crcIn, poly, width, 1 << (width - 1)), width);
+    const tail = [...sc, ...crc];
+    let prev = wire[wire.length - 1].b;
+    tail.forEach((b, i) => { if (i % 4 === 0) { push(1 - prev, 'fixed', f.brs); } push(b, 'bit', f.brs); prev = b; });
+  }
+  push(1, 'bit', f.brs);                          // CRC delimiter (still at the data rate)
+  push(0, 'bit', false); push(1, 'bit', false);   // ACK slot (a receiver pulls it dominant), ACK delimiter
+  for (let i = 0; i < 10; i++) push(1, 'bit', false); // EOF and intermission
+  return { wire, len, dlc };
+}
+function synthCAN(text, rateText) {
+  const { arb, data } = canRates(rateText), H = [], L = [], ev = [];
+  let t = 4 / arb, level = 1;
+  const edge = (at, v) => { const ramp = Math.min(.04 / arb, .25 / data);
+    const [h0, l0] = level ? [2.5, 2.5] : [3.5, 1.5], [h1, l1] = v ? [2.5, 2.5] : [3.5, 1.5];
+    H.push({ t: at, v: h0 }, { t: at + ramp, v: h1 }); L.push({ t: at, v: l0 }, { t: at + ramp, v: l1 }); ev.push([at, 0, v]); level = v; };
+  H.push({ t: 0, v: 2.5 }); L.push({ t: 0, v: 2.5 });
+  for (const line of String(text).split(/\n|;/).map(x => x.trim()).filter(Boolean)) {
+    const f = parseCanLine(line); if (!f) continue;
+    for (const w of canFrameBits(f).wire) { if (w.b !== level) edge(t, w.b); t += 1 / (w.fast ? data : arb); }
+    t += 3 / arb;
+  }
+  H.push({ t, v: level ? 2.5 : 3.5 }); L.push({ t, v: level ? 2.5 : 1.5 });
+  const pair = { name: 'CAN_H / CAN_L', unit: 'V', color: '#0ea5e9', color2: '#f97316', analog: true, pts: H, pts2: L, min: 1, max: 4 };
+  const bus = buildChans(['Bus (RX)'], ev, [1])[0]; bus.color = '#6366f1';
+  return { chans: [pair, bus], T: t, dec: { kind: 'can', rx: 1, arb, data } };
+}
+/* ---- decoding: sample the logic level in the middle of each bit */
+/* payload(id, bytes, anns): optional, decodes the data field (see canPayloadDecoder) */
+function decodeCAN(level, T, arb, dataRate, payload = null) {
+  const out = [], Ta = 1 / arb, Td = 1 / dataRate;
+  let t = 0;
+  /* the start of frame: the first fall to dominant, found coarsely and then to a hundredth of a bit */
+  const nextFall = from => { let x = from; const step = Math.min(Ta, Td) / 8; while (x < T) { if (level(x) === 0) { let lo = Math.max(from, x - step), hi = x; while (hi - lo > Math.min(Ta, Td) / 100) { const m = (lo + hi) / 2; if (level(m) === 0) hi = m; else lo = m; } return hi; } x += step; } return null; };
+  while (t < T) {
+    const sof = nextFall(t); if (sof == null) break;
+    let cur = sof, fastNow = false;
+    const take = () => { const w = fastNow ? Td : Ta, b = level(cur + w * .5), at = cur; cur += w; return { b, t0: at, t1: cur }; };
+    const fields = [], raw = [];
+    let run = 0, last = -1, stuffs = 0, err = '';
+    const bit = (dyn = true) => {
+      const x = take(); raw.push(x.b);
+      if (dyn) {
+        if (x.b === last) run++; else { run = 1; last = x.b; }
+        if (run === 5) { const s = take(); if (s.b === x.b) err ||= 'stuff error'; out.push({ t0: s.t0, t1: s.t1, kind: 'stuff', text: '', detail: 'Stuff bit: inserted after five equal bits' }); stuffs++; last = s.b; run = 1; raw.push(s.b); }
+      }
+      return x;
+    };
+    const field = (n, kind, mk, dyn = true) => { const bs = []; for (let i = 0; i < n; i++) bs.push(bit(dyn)); const v = fromBits(bs.map(x => x.b)); const a = { t0: bs[0].t0, t1: bs[bs.length - 1].t1, kind, ...mk(v) }; out.push(a); fields.push(a); return v; };
+    const body = [];
+    const bodyBit = () => { const x = bit(); body.push(x.b); return x; };
+    const bodyField = (n, kind, mk) => { const bs = []; for (let i = 0; i < n; i++) bs.push(bodyBit()); const v = fromBits(bs.map(x => x.b)); out.push({ t0: bs[0].t0, t1: bs[bs.length - 1].t1, kind, ...mk(v) }); return v; };
+    bodyField(1, 'sof', () => ({ text: 'SOF', detail: 'Start of frame' }));
+    const idA = bodyField(11, 'id', v => ({ text: 'ID 0x' + v.toString(16).toUpperCase(), detail: '' }));
+    const ctl = []; const c1 = bodyBit(), ide = bodyBit(); ctl.push(c1, ide);
+    let id = idA, ext = ide.b === 1, fd = false, brs = false, rtr = false, ctlEnd;
+    if (ext) {
+      const idB = bodyField(18, 'id', v => ({ text: 'ID ext', detail: '' })); id = (idA << 18) | idB;
+      const r = bodyBit(), f1 = bodyBit(); ctl.push(r, f1); rtr = r.b === 1; fd = f1.b === 1;
+    } else { rtr = c1.b === 1; const f1 = bodyBit(); ctl.push(f1); fd = f1.b === 1; }
+    if (fd) { const res = bodyBit(), b = bodyBit(); ctl.push(res, b); brs = b.b === 1; if (brs) fastNow = true; const esi = bodyBit(); ctl.push(esi); }
+    else if (ext) { const r0 = bodyBit(); ctl.push(r0); }
+    ctlEnd = ctl[ctl.length - 1].t1;
+    const idAnn = out.filter(a => a.kind === 'id' && a.t0 >= sof);
+    idAnn.forEach((a, i) => { a.text = i ? '' : 'ID 0x' + id.toString(16).toUpperCase(); a.detail = `${ext ? '29-bit extended' : '11-bit standard'} identifier ${'0x' + id.toString(16).toUpperCase()} = ${id}`; });
+    out.push({ t0: ctl[0].t0, t1: ctlEnd, kind: 'ctl', text: fd ? 'FD' + (brs ? ' BRS' : '') : rtr ? 'RTR' : 'Ctrl',
+      detail: fd ? `FDF = 1: a CAN FD frame${brs ? '. BRS = 1: the data phase runs at ' + (dataRate / 1e6) + ' Mbit/s' : '. BRS = 0: one rate throughout'}. ESI = 0: the sender is error active.` : `${rtr ? 'RTR = 1: a remote frame, asking for data' : 'RTR = 0: a data frame'}, ${ext ? 'IDE = 1 (extended)' : 'IDE = 0 (standard)'}, reserved bit dominant.` });
+    const dlc = bodyField(4, 'dlc', v => ({ text: 'DLC ' + v, detail: `Data length code ${v}: ${fd ? FD_LEN[v] : Math.min(v, 8)} bytes` }));
+    const len = rtr ? 0 : fd ? FD_LEN[dlc] : Math.min(dlc, 8);
+    const bytes = [], byteAnns = [];
+    for (let i = 0; i < len; i++) { bodyField(8, 'data', v => { bytes.push(v); const hx = '0x' + v.toString(16).toUpperCase().padStart(2, '0'); return { text: hx, detail: `Byte ${i}: ${hx} = ${v}` }; }); byteAnns.push(out[out.length - 1]); }
+    if (payload && bytes.length) out.push(...payload(id, bytes, byteAnns, fd));
+    let crcOk;
+    if (!fd) {
+      const want = crcBits(body, 0x4599, 15);
+      const got = field(15, 'crc', v => ({ text: 'CRC', detail: '' }));
+      crcOk = got === want; out[out.length - 1].detail = `CRC-15 0x${got.toString(16).toUpperCase()}: ${crcOk ? 'matches' : 'does not match (0x' + want.toString(16).toUpperCase() + ' expected)'}`;
+    } else {
+      const dyn = raw.slice();   // everything on the wire so far, dynamic stuff bits included
+      let prev = raw[raw.length - 1];
+      const fixed = () => { const x = take(); if (x.b === prev) err ||= 'fixed stuff bit error'; out.push({ t0: x.t0, t1: x.t1, kind: 'stuff', text: '', detail: 'Fixed stuff bit (CAN FD)' }); };
+      const width = len > 16 ? 21 : 17, tail = [];
+      let k = 0;
+      const tbit = () => { if (k % 4 === 0) fixed(); const x = take(); tail.push(x); prev = x.b; k++; return x; };
+      const scBits = [tbit(), tbit(), tbit(), tbit()], g = fromBits(scBits.slice(0, 3).map(x => x.b)), par = scBits.slice(0, 3).reduce((a, x) => a ^ x.b, 0);
+      let n = g; for (let s = g >> 1; s; s >>= 1) n ^= s;
+      out.push({ t0: scBits[0].t0, t1: scBits[3].t1, kind: 'stuffc', text: 'SC ' + n, detail: `Stuff count ${n} (dynamic stuff bits mod 8, Gray coded${par === scBits[3].b ? ', parity ok' : ', parity wrong'}); ${stuffs % 8 === n ? 'matches' : 'counted ' + (stuffs % 8)}` });
+      const cb = []; for (let i = 0; i < width; i++) cb.push(tbit());
+      const got = fromBits(cb.map(x => x.b)), want = crcBits([...dyn, ...scBits.map(x => x.b)], width === 17 ? 0x1685b : 0x102899, width, 1 << (width - 1));
+      crcOk = got === want;
+      out.push({ t0: cb[0].t0, t1: cb[cb.length - 1].t1, kind: 'crc', text: 'CRC', detail: `CRC-${width} 0x${got.toString(16).toUpperCase()}: ${crcOk ? 'matches' : 'does not match (0x' + want.toString(16).toUpperCase() + ' expected)'}` });
+    }
+    const del = take(); fastNow = false;
+    if (!del.b) err ||= 'CRC delimiter not recessive';
+    const ack = take(), ackd = take();
+    out.push({ t0: ack.t0, t1: ackd.t1, kind: ack.b ? 'nack' : 'ack', text: ack.b ? 'No ACK' : 'ACK', detail: ack.b ? 'Nobody acknowledged the frame' : 'A receiver pulled the ACK slot dominant' });
+    const eof0 = cur; for (let i = 0; i < 7; i++) take();
+    out.push({ t0: eof0, t1: cur, kind: 'eof', text: 'EOF', detail: `End of frame${err ? ' · ' + err : ''}${crcOk ? '' : ' · CRC error'}` });
+    t = cur;
+  }
+  return out;
+}
+/* Captures: a logic RX channel, or a CAN_H / CAN_L pair read as a difference (dominant above 0.9 V). */
+function canFromCapture(d, rx, canl, rates, payload = null) {
+  d.src = d.chans;   // the channels as captured, for the editor's pickers
+  const H = d.chans[rx], Lc = canl != null && canl !== '' && canl !== rx ? d.chans[canl] : null;
+  let level;
+  if (H?.analog && Lc?.analog) {
+    level = t => analogAt(H, t) - analogAt(Lc, t) > .9 ? 0 : 1;
+    const pair = { name: `${H.name} / ${Lc.name}`, unit: H.unit || 'V', color: H.color, color2: Lc.color, analog: true, pts: H.pts, pts2: Lc.pts, min: Math.min(H.min, Lc.min), max: Math.max(H.max, Lc.max) };
+    d.chans = [pair, ...d.chans.filter(c => c !== H && c !== Lc)];
+  } else if (H?.analog) { const mid = (H.min + H.max) / 2; level = t => analogAt(H, t) > mid ? 1 : 0; }
+  else if (H) level = t => levelAt(H, t);
+  else return [];
+  return decodeCAN(level, d.T, rates.arb, rates.data, payload);
+}
+/* A payload as protobuf. With a length prefix, the first byte says how many bytes the message
+   takes: CAN FD only has fixed lengths (12, 16, 20 … 64), so the rest is padding. The message type
+   comes from an ID map ("0x18FF50E5 = MotorStatus", one per line) or the default type. */
+function canPayloadDecoder(g) {
+  if (!g.pbSchema?.trim()) return null;
+  let S; try { S = parseProto(g.pbSchema); } catch (e) { return () => []; }
+  const map = new Map(String(g.pbMap || '').split('\n').map(l => l.match(/^\s*(0x[0-9a-f]+|\d+)\s*[=:]\s*([\w.]+)/i)).filter(Boolean).map(m => [Number(m[1]), m[2]]));
+  const prefix = (g.pbLen || 'prefix') === 'prefix';
+  /* With an ID map, only the frames it names; without one, every CAN FD frame. */
+  return (id, bytes, anns, fd) => {
+    if (map.size ? !map.has(id) : !fd) return [];
+    const typeName = map.get(id) || g.pbType || S.messages[0], msgT = typeName && S.resolve(typeName, '');
+    if (!msgT) return [];
+    let n = bytes.length, from = 0;
+    if (prefix) {
+      n = Math.min(bytes[0], bytes.length - 1); from = 1;
+      Object.assign(anns[0], { kind: 'len', text: 'len ' + bytes[0], detail: `Length prefix: the message is ${bytes[0]} bytes${bytes[0] > bytes.length - 1 ? `, but only ${bytes.length - 1} follow` : bytes.length - 1 - bytes[0] ? `; the last ${bytes.length - 1 - bytes[0]} are padding to the CAN FD length` : ''}` });
+      for (let i = 1 + n; i < anns.length; i++) Object.assign(anns[i], { kind: 'pad', text: 'pad', detail: 'Padding: not part of the message' });
+    }
+    if (!n) return [];
+    const a0 = anns[from], a1 = anns[from + n - 1];
+    try {
+      const fields = pbDecode(new Uint8Array(bytes.slice(from, from + n)), msgT, S);
+      return [{ t0: a0.t0, t1: a1.t1, kind: 'msg', row: 2, text: msgT.name.split('.').pop(), detail: pbFlat(fields).join(' · ') }];
+    } catch (e) { return [{ t0: a0.t0, t1: a1.t1, kind: 'err', row: 2, text: 'not ' + msgT.name.split('.').pop(), detail: `Does not decode as ${msgT.name}: ${e.message}` }]; }
+  };
+}
+Object.assign(ANNCOL, { len: '#a7f3d0', pad: '#e5e7eb', msg: '#bae6fd', sof: '#86efac', id: '#d1d5db', ctl: '#c4b5fd', dlc: '#93c5fd', crc: '#fde68a', stuffc: '#fbcfe8', eof: '#fda4af', stuff: '#f87171' });
+
+/* ------------------------------------------------------------------ brand, themes and density
+   A company look: a logo in a corner of every slide, a brand colour or two in place of the
+   theme's accents, and a footer line. Saved as the company template, it can be applied to any
+   presentation and is used for new ones. Density: Sparse gives a point room to breathe; Dense
+   fits more on one slide. Set it for the whole presentation and override it on one slide. The
+   layout itself stays fixed: density changes sizes and spacing, never where things go. */
+const DENSITIES = [['sparse', 'Sparse'], ['normal', 'Normal'], ['dense', 'Dense']];
+const COMPANY_KEY = 'sidequest.company';
+const LOGO_POS = [['tr', 'Top right'], ['tl', 'Top left'], ['br', 'Bottom right'], ['bl', 'Bottom left']];
+const densityOf = s => s?.c?.density || deck.density || 'normal';
+/* Hex colours only: they go into a style attribute. */
+const hexOk = c => /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(String(c || ''));
+function brandStyle() {
+  const b = deck.brand || {};
+  return [hexOk(b.accent) && `--s-accent:${b.accent}`, hexOk(b.accent2) && `--s-accent2:${b.accent2}`].filter(Boolean).join(';');
+}
+function brandHTML(s, opt) {
+  const b = deck.brand || {}; if (!b.logo && !b.footer) return '';
+  const title = s.template === 'title' && b.logoOnTitle === false;
+  const logo = b.logo && !title ? `<div class="blogo bl-${b.logoPos || 'tr'}"><img src="${b.logo}" alt="" draggable="false"></div>` : '';
+  const foot = b.footer ? `<div class="bfoot">${esc(b.footer)}</div>` : '';
+  return logo + foot;
+}
+function companyTemplate() { try { return JSON.parse(localStorage.getItem(COMPANY_KEY) || 'null'); } catch (_) { return null; } }
+function saveCompanyTemplate() {
+  const t = { theme: deck.theme, density: deck.density || 'normal', brand: structuredClone(deck.brand || {}), forNew: companyTemplate()?.forNew ?? true };
+  try { localStorage.setItem(COMPANY_KEY, JSON.stringify(t)); toast('Saved as the company template: new presentations start with it'); } catch (_) { toast('This browser could not save it (storage full?)'); }
+}
+function applyCompanyTemplate(d = null) {
+  const t = companyTemplate(); if (!t) { if (!d) toast('No company template yet: set a logo and colours, then save one'); return false; }
+  const apply = x => { x.theme = t.theme || x.theme; x.density = t.density || 'normal'; x.brand = structuredClone(t.brand || {}); };
+  if (d) { apply(d); return true; }
+  mutate(() => apply(deck)); toast('Company template applied'); return true;
+}
+function pickLogo() {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = async () => { const f = inp.files[0]; if (!f) return; let r; try { r = await readImageFile(f); } catch (_) { toast('That file could not be read as a picture'); return; }
+    mutate(() => { deck.brand = { ...(deck.brand || {}), logo: r.src }; }); toast('Logo added to every slide. Right-click the Theme button to move it'); };
+  inp.click();
+}
+function askColour(anchor, key, label) {
+  floatInput(anchor, deck.brand?.[key] || '', `${label}, e.g. #E4572E (empty: the theme's)`, v => {
+    v = v.trim(); if (v && !hexOk(v)) { toast('Use a hex colour like #E4572E'); return; }
+    mutate(() => { deck.brand = { ...(deck.brand || {}) }; if (v) deck.brand[key] = v; else delete deck.brand[key]; });
+  });
+}
+/* The Theme button: themes, density, the logo and the company template, all in one menu. */
+function themeMenu(el) {
+  const b = deck.brand || {}, a = el.getBoundingClientRect ? el : { x: el.x, y: el.y }, t = companyTemplate(), again = fn => () => setTimeout(fn, 0);
+  openMenu(el, [{ h: 'Slide theme' }, ...THEMES.map(([k, l]) => ({ label: (deck.theme === k ? '✓ ' : '') + l, fn: () => mutate(() => { deck.theme = k; }) })),
+    { sep: true }, { h: 'Layout for every slide' }, ...DENSITIES.map(([k, l]) => ({ label: ((deck.density || 'normal') === k ? '✓ ' : '') + l, d: k === 'sparse' ? 'room to breathe' : k === 'dense' ? 'fits more' : '', fn: () => mutate(() => { deck.density = k; }) })),
+    { sep: true }, { h: 'Company look' },
+    { label: b.logo ? 'Replace the logo…' : 'Add a logo…', fn: pickLogo },
+    ...(b.logo ? [{ label: 'Logo position', d: (LOGO_POS.find(p => p[0] === (b.logoPos || 'tr'))?.[1] || '') + ' ›', fn: again(() => openMenu(el, LOGO_POS.map(([k, l]) => ({ label: ((b.logoPos || 'tr') === k ? '✓ ' : '') + l, fn: () => mutate(() => { deck.brand.logoPos = k; }) })))) },
+      { label: (b.logoOnTitle === false ? '' : '✓ ') + 'Logo on title slides', fn: () => mutate(() => { deck.brand.logoOnTitle = b.logoOnTitle === false; }) },
+      { label: 'Remove the logo', fn: () => mutate(() => { delete deck.brand.logo; }) }] : []),
+    { label: 'Brand colour…', d: b.accent || 'theme', fn: () => askColour(a, 'accent', 'Brand colour') },
+    { label: 'Second colour…', d: b.accent2 || 'theme', fn: () => askColour(a, 'accent2', 'Second colour') },
+    { label: 'Footer text…', d: b.footer ? b.footer.slice(0, 18) : 'none', fn: () => floatInput(a, b.footer || '', 'e.g. Company name · Confidential', v => mutate(() => { deck.brand = { ...(deck.brand || {}), footer: v.trim() }; })) },
+    { sep: true },
+    { label: 'Save as company template', d: 'used for new presentations', fn: saveCompanyTemplate },
+    ...(t ? [{ label: 'Apply the company template', fn: () => applyCompanyTemplate() },
+      { label: (t.forNew === false ? '' : '✓ ') + 'Use it for new presentations', fn: () => { t.forNew = t.forNew === false; localStorage.setItem(COMPANY_KEY, JSON.stringify(t)); } }] : [])]);
+}
+/* Right-click a slide: its own density, over the presentation's. */
+function slideLayoutItems(s) {
+  return [{ label: 'Layout', d: (DENSITIES.find(x => x[0] === densityOf(s))?.[1] || '') + (s.c.density ? '' : ' (all)') + ' ›', fn: () => setTimeout(() => openMenu({ x: innerWidth / 2 - 100, y: innerHeight / 3 }, [{ h: `Layout of slide ${slideNum(s)}` },
+    { label: (!s.c.density ? '✓ ' : '') + `Same as the presentation (${DENSITIES.find(x => x[0] === (deck.density || 'normal'))[1]})`, fn: () => mutate(() => { delete s.c.density; }) },
+    ...DENSITIES.map(([k, l]) => ({ label: (s.c.density === k ? '✓ ' : '') + l, fn: () => mutate(() => { s.c.density = k; }) }))]), 0) }];
+}
+/* A small text box floating where the person is looking. */
+function floatInput(anchor, value, placeholder, done) {
+  let inp = $('#float-input');
+  if (!inp) { inp = document.createElement('input'); inp.id = 'float-input'; inp.className = 'float-input'; document.body.appendChild(inp); }
+  const r = anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : { left: anchor.x, bottom: anchor.y };
+  inp.style.left = Math.max(8, Math.min(r.left, innerWidth - 300)) + 'px'; inp.style.top = Math.max(8, Math.min(r.bottom + 4, innerHeight - 44)) + 'px';
+  inp.value = value || ''; inp.placeholder = placeholder || ''; inp.style.display = 'block';
+  let open = true;
+  const finish = ok => { if (!open) return; open = false; inp.onkeydown = inp.onblur = null; inp.blur(); inp.style.display = 'none'; if (ok) done(inp.value); };
+  inp.onkeydown = ev => { ev.stopPropagation(); if (ev.key === 'Enter') finish(true); else if (ev.key === 'Escape') finish(false); };
+  inp.onblur = () => finish(true);
+  inp.focus(); inp.select();
+}
 
 const PB_SCALAR = new Set(['double', 'float', 'int32', 'int64', 'uint32', 'uint64', 'sint32', 'sint64', 'fixed32', 'fixed64', 'sfixed32', 'sfixed64', 'bool', 'string', 'bytes']);
 /* the .proto subset that matters for reading data: packages, nested messages and enums, oneofs, maps, repeated */
@@ -2610,7 +2987,8 @@ document.addEventListener('pointermove', e => {
   const el = liveDV(e.target); if (!el || e.pointerType === 'touch' || S(el.dataset.sid)?.template !== 'signal') return;
   const sid = el.dataset.sid, v = DVV.get(sid) || {}, d = DVD.get(sid)?.data, svg = el.querySelector('.dvsvg'); if (!d || !svg) return;
   const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * 1408, t = v.t0 + (px - 112) / (1408 - 128) * (v.t1 - v.t0);
-  const hv = px > 112 && e.clientY >= r.top && e.clientY <= r.bottom ? d.ann.findIndex(a => a.kind !== 'start' && a.kind !== 'stop' && a.t0 <= t && a.t1 >= t) : -1, nv = hv < 0 ? null : hv;
+  const py = (e.clientY - r.top) / r.height * 610, inRow2 = d.row2y && py >= d.row2y[0] && py <= d.row2y[1];
+  const hv = px > 112 && e.clientY >= r.top && e.clientY <= r.bottom ? d.ann.findIndex(a => a.kind !== 'start' && a.kind !== 'stop' && !!inRow2 === (a.row === 2) && a.t0 <= t && a.t1 >= t) : -1, nv = hv < 0 ? null : hv;
   const nt = d.chans.some(c => c.analog) && px > 112 && px < 1392 && e.clientY >= r.top && e.clientY <= r.bottom ? t : null;
   if (nv !== v.hover || nt !== v.hoverT) { v.hover = nv; v.hoverT = nt; DVV.set(sid, v); dvDraw(el, false); }
 }, true);
@@ -3407,6 +3785,7 @@ function render() {
   renderOutline();
   if (st.view === 'map') renderMap(); else renderEditor();
   renderInspector();
+  audienceFollow();
 }
 function renderOutline() {
   const T = A.T, B = budgetS(), tt = trunkTime(); let h = T.length ? `<div class="oltime" title="The main path${B ? ', against the time for the talk' : ''}">⏱ Main path <b>${fmtM(tt)}</b>${B ? ` of ${fmtM(B)}${tt > B ? ' <b class="over">over</b>' : ''}` : ''}</div>` : '';
@@ -3458,7 +3837,9 @@ function renderInspector() {
   const s = S(st.sel); let h = '';
   if (st.view === 'map' || !s) {
     if (!s) { h = `<div class="sec"><h4>${esc(deck.title)}</h4><p class="hint" style="margin-top:0">${A.T.length} trunk scenes, ${A.quest.size} side-quest scenes, ${deck.scenes.filter(x => x.key).length} key points.</p>
-      <div class="fld"><span>Slide theme</span>${segH('theme', deck.theme, THEMES)}</div></div>
+      <div class="fld"><span>Slide theme</span>${segH('theme', deck.theme, THEMES)}</div>
+      <div class="fld"><span>Layout</span>${segH('density', deck.density || 'normal', DENSITIES)}</div>
+      <p class="hint">Dense fits more on a slide; Sparse gives a point room to breathe. Right-click a slide to set its own. Logo, brand colours, footer and the company template are in the Theme menu.</p></div>
       <div class="sec"><h4>Presenting</h4>
       <div class="fld" style="margin-top:0"><span>Side-quest signposts on slides</span>${segH('signposts', deck.signposts, [['badges', 'Badges'], ['subtle', 'Subtle'], ['off', 'Off']])}</div>
       <p class="hint">Badges: the box a side quest explains glows with its number, and the others show as numbered tabs at the edge. Subtle: numbers only.</p>
@@ -3513,17 +3894,29 @@ function viewSection(s, d) {
     <div class="btns"><button class="btn sm" data-act="lbv-refresh">Refresh drawing</button><button class="btn sm" data-act="lbv-next">＋ Next slide: another view</button></div>
     <p class="hint">Show part of the drawing on this slide; another slide can show another part. Boxes keep their identity, so stepping between views of the same drawing morphs like a camera move, and every save in Linkboard updates every view.</p></div>`;
 }
+/* CAN payloads decoded with a .proto: schema, message type, length prefix and an optional ID map. */
+function canPayloadFields(s, g, fld) {
+  let types = []; try { types = g.pbSchema ? parseProto(g.pbSchema).messages : []; } catch (_) {}
+  return `<div class="sub-h">Payload <small>decode with a .proto</small></div>
+    ${fld('signal', 'pbSchema', 'Schema (.proto)', 'message MotorStatus { uint32 rpm = 1; … }', 100)}
+    ${types.length ? `<label class="fld"><span>Message type</span><select data-dv="signal.pbType">${types.map(x => `<option${x === (g.pbType || types[0]) ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
+    <label class="fld"><span>Payload</span><select data-dv="signal.pbLen"><option value="prefix"${(g.pbLen || 'prefix') === 'prefix' ? ' selected' : ''}>First byte is the message length</option><option value="whole"${g.pbLen === 'whole' ? ' selected' : ''}>The whole data field</option></select></label>
+    ${fld('signal', 'pbMap', 'Type per ID (optional: without it, every CAN FD frame is decoded)', '0x18FF50E5 = MotorStatus', 44)}` : ''}
+    <p class="hint">${g.pbSchema ? 'Each frame’s message shows in a row of its own; hover it for the fields. CAN FD lengths are fixed (12, 16, 20 … 64), so a length byte says where the message ends and the padding starts.' : '<button class="linkbtn" data-act="can-pb-example">Use an example schema</button> to see it work.'}</p>`;
+}
 function dvInspector(s) {
   const t = s.template, fld = (o, k, label, ph = '', ta) => `<label class="fld"><span>${label}</span>${ta ? `<textarea data-dv="${o}.${k}" spellcheck="false" placeholder="${esc(ph)}" style="min-height:${ta}px;font:12.5px/1.45 var(--mono);white-space:pre;overflow-x:auto">${esc(s.c[o]?.[k] || '')}</textarea>` : `<input data-dv="${o}.${k}" value="${esc(s.c[o]?.[k] || '')}" placeholder="${esc(ph)}">`}</label>`;
   const marks = (o, what, val) => `<div class="sub-h">Waypoints <small>buttons on the slide</small></div>${(s.c[o]?.marks || []).map((m, i) => `<div class="sigrow"><input data-dvmark-name="${o}" data-i="${i}" value="${esc(m.name)}"><input value="${esc(val(m))}" disabled><button class="x" data-act="dv-mark-del" data-v="${o}" data-i="${i}" title="Remove">✕</button></div>`).join('')}<div class="btns" style="margin-top:6px"><button class="btn sm" data-act="dv-mark-add" data-v="${o}">＋ Waypoint: ${what}</button></div>`;
   if (t === 'signal') { const g = s.c.signal || {}, cap = g.source === 'capture', d = DVD.get(s.id)?.data;
     return `<div class="sec"><h4>Signals</h4>${segH('dv-src', cap ? 'capture' : 'bytes', [['bytes', 'From bytes'], ['capture', 'Logic capture']])}
       ${cap ? `<div class="btns"><button class="btn sm primary" data-act="dv-file" data-v="signal">${g.fileId ? 'Replace the capture…' : 'Bring in a capture (CSV)…'}</button></div>${g.fileId ? `<p class="hint">${esc(g.name || '')} · ${d ? `${d.chans.length} channels, ${fmtT(d.T)}` : ''}</p>` : '<p class="hint">A CSV export from a logic analyser (Saleae Logic, sigrok/PulseView): time in seconds, then a 0/1 column per channel.</p>'}
-        <div class="fld"><span>Decode as</span>${segH('dv-dec', g.decoder || 'none', [['none', 'Nothing'], ['i2c', 'I2C'], ['uart', 'UART'], ['spi', 'SPI']])}</div>
-        ${g.decoder && g.decoder !== 'none' && d ? `<div class="pe-size" style="flex-wrap:wrap;gap:6px;margin-top:8px">${(g.decoder === 'i2c' ? ['sda', 'scl'] : g.decoder === 'uart' ? ['rx'] : ['cs', 'clk', 'mosi', 'miso']).map((k, j) => `<label style="font-size:11px;font-weight:600;color:var(--muted)">${k.toUpperCase()} <select data-dvmap="${k}">${d.chans.map((ch, i) => `<option value="${i}"${+((g.map || {})[k] ?? j) === i ? ' selected' : ''}>${esc(ch.name)}</option>`).join('')}</select></label>`).join('')}</div>${g.decoder === 'uart' ? fld('signal', 'rate', 'Baud rate', '115200') : ''}` : ''}`
-      : `<div class="fld"><span>As</span>${segH('dv-proto', g.proto || 'i2c', [['i2c', 'I2C'], ['uart', 'UART'], ['spi', 'SPI'], ['raw', 'Raw bits'], ['analog', 'Analogue']])}</div>
-        ${fld('signal', 'text', 'Data', '', 110)}<p class="hint" style="margin-top:4px">${{ i2c: 'A transaction per line: address, R or W, then the bytes, in hex: <code>0x48 W 01 A5</code>. A read’s last byte is not acknowledged; put ! after a byte to NACK it.', uart: 'Bytes in hex (<code>48 65 6C</code>) or text in quotes (<code>"Hello"</code>).', spi: '<code>MOSI: 9F 00 00</code> and, if you like, <code>MISO: FF EF 40</code>.', raw: 'A line per signal: <code>CLK: 01010101</code>.', analog: 'A channel per line: <code>V_3V3 (V): ramp 0..3.3 + ripple 0.08 8kHz</code>, <code>pulse</code>, <code>damped</code>, <code>sine</code>, or comma-separated samples. Oscilloscope CSVs auto-detect analogue columns too.' }[g.proto || 'i2c']}</p>
-        ${fld('signal', 'rate', g.proto === 'uart' ? 'Baud rate' : g.proto === 'analog' ? 'Sample rate' : 'Clock', g.proto === 'uart' ? '115200' : g.proto === 'spi' ? '1M' : g.proto === 'raw' ? '1k' : g.proto === 'analog' ? '500k' : '100k')}`}
+        <div class="fld"><span>Decode as</span>${segH('dv-dec', g.decoder || 'none', [['none', 'Nothing'], ['i2c', 'I2C'], ['uart', 'UART'], ['spi', 'SPI'], ['can', 'CAN']])}</div>
+        ${g.decoder === 'can' && d ? `<div class="pe-size" style="flex-wrap:wrap;gap:6px;margin-top:8px"><label style="font-size:11px;font-weight:600;color:var(--muted)">CAN_H or RX <select data-dvmap="rx">${(d.src || d.chans).map((ch, i) => `<option value="${i}"${+((g.map || {}).rx ?? 0) === i ? ' selected' : ''}>${esc(ch.name)}</option>`).join('')}</select></label><label style="font-size:11px;font-weight:600;color:var(--muted)">CAN_L <select data-dvmap="canl"><option value="">— none: RX is a logic level —</option>${(d.src || d.chans).map((ch, i) => `<option value="${i}"${String((g.map || {}).canl ?? '') === String(i) ? ' selected' : ''}>${esc(ch.name)}</option>`).join('')}</select></label></div>${fld('signal', 'rate', 'Bit rate (arbitration / data)', '500k / 2M')}<p class="hint">Pick CAN_H and CAN_L to read the bus as a differential pair (dominant when CAN_H is 0.9 V above CAN_L); they are drawn together in one lane.</p>` : ''}
+        ${g.decoder && !['none', 'can'].includes(g.decoder) && d ? `<div class="pe-size" style="flex-wrap:wrap;gap:6px;margin-top:8px">${(g.decoder === 'i2c' ? ['sda', 'scl'] : g.decoder === 'uart' ? ['rx'] : ['cs', 'clk', 'mosi', 'miso']).map((k, j) => `<label style="font-size:11px;font-weight:600;color:var(--muted)">${k.toUpperCase()} <select data-dvmap="${k}">${d.chans.map((ch, i) => `<option value="${i}"${+((g.map || {})[k] ?? j) === i ? ' selected' : ''}>${esc(ch.name)}</option>`).join('')}</select></label>`).join('')}</div>${g.decoder === 'uart' ? fld('signal', 'rate', 'Baud rate', '115200') : ''}` : ''}`
+      : `<div class="fld"><span>As</span>${segH('dv-proto', g.proto || 'i2c', [['i2c', 'I2C'], ['uart', 'UART'], ['spi', 'SPI'], ['can', 'CAN / FD'], ['raw', 'Raw bits'], ['analog', 'Analogue']])}</div>
+        ${fld('signal', 'text', 'Data', '', 110)}<p class="hint" style="margin-top:4px">${{ i2c: 'A transaction per line: address, R or W, then the bytes, in hex: <code>0x48 W 01 A5</code>. A read’s last byte is not acknowledged; put ! after a byte to NACK it.', uart: 'Bytes in hex (<code>48 65 6C</code>) or text in quotes (<code>"Hello"</code>).', spi: '<code>MOSI: 9F 00 00</code> and, if you like, <code>MISO: FF EF 40</code>.', raw: 'A line per signal: <code>CLK: 01010101</code>.', can: 'A frame per line: <code>0x123: 11 22 33</code>, a 29-bit ID <code>0x18FF50E5: 01 02</code>, CAN FD <code>fd 0x123: …</code> (up to 64 bytes) or <code>fd brs 0x123: …</code> to switch to the data rate, a remote frame <code>0x123 r</code>. Drawn as CAN_H and CAN_L with stuff bits, CRC and ACK.', analog: 'A channel per line: <code>V_3V3 (V): ramp 0..3.3 + ripple 0.08 8kHz</code>, <code>pulse</code>, <code>damped</code>, <code>sine</code>, or comma-separated samples. Oscilloscope CSVs auto-detect analogue columns too.' }[g.proto || 'i2c']}</p>
+        ${fld('signal', 'rate', g.proto === 'uart' ? 'Baud rate' : g.proto === 'analog' ? 'Sample rate' : g.proto === 'can' ? 'Bit rate (arbitration / data)' : 'Clock', g.proto === 'uart' ? '115200' : g.proto === 'spi' ? '1M' : g.proto === 'raw' ? '1k' : g.proto === 'analog' ? '500k' : g.proto === 'can' ? '500k / 2M' : '100k')}`}
+      ${(cap ? g.decoder === 'can' : g.proto === 'can') ? canPayloadFields(s, g, fld) : ''}
       ${marks('signal', 'this view', m => `${fmtT(m.t0)} – ${fmtT(m.t1)}`)}
       <p class="hint">Presenting: drag to pan, scroll to zoom, double-click for everything, click the strip at the bottom to jump. Search the decoded values; waypoints jump straight to a moment. The audience window follows.</p></div>`; }
   if (t === 'proto') { const g = s.c.proto || {}, d = DVD.get(s.id)?.data;
@@ -4159,7 +4552,7 @@ function refreshSoft() { if (st.view === 'map') renderMap(); else renderEditor()
 insp.addEventListener('change', e => {
   const el = e.target, s = S(st.sel); if (!s) return;
   if (el.tagName === 'SELECT' && el.dataset.dv) { const [o, k] = el.dataset.dv.split('.'); mutate(() => { s.c[o] = { ...(s.c[o] || {}), [k]: el.value }; }); return; }
-  if (el.tagName === 'SELECT' && el.dataset.dvmap) { mutate(() => { s.c.signal = { ...(s.c.signal || {}), map: { ...(s.c.signal?.map || {}), [el.dataset.dvmap]: +el.value } }; }); return; }
+  if (el.tagName === 'SELECT' && el.dataset.dvmap) { mutate(() => { s.c.signal = { ...(s.c.signal || {}), map: { ...(s.c.signal?.map || {}), [el.dataset.dvmap]: el.value === '' ? '' : +el.value } }; }); return; }
   if (el.type === 'checkbox' && el.dataset.ch) { mutate(() => { s.c.chart = { ...(s.c.chart || {}), [el.dataset.ch]: el.checked }; }); return; }
   if (el.type === 'checkbox') { if (el.dataset.l) { const l = s.c.diagram.links.find(x => 'l:' + x.id === st.edSel); mutate(() => { l.arrow = el.checked; l.direction = el.checked ? 'end' : 'none'; }); } else mutate(() => { s[el.dataset.f] = el.checked; }); return; }
   if (el.dataset.f === 'time') { const v = parseD(el.value); if (isNaN(v)) { toast('A time like 1:30, 90s or 2m'); renderInspector(); return; } mutate(() => { if (v) s.time = v; else delete s.time; }); return; }
@@ -4206,8 +4599,11 @@ insp.addEventListener('click', e => {
     case 'dg-shrink': dgFit(s, 'shrink'); break;
     case 'dg-del': deleteDiagram(s); break;
     case 'dv-src': mutate(() => { s.c.signal = { ...(s.c.signal || {}), source: v }; }); break;
-    case 'dv-proto': mutate(() => { const ex = { i2c: '0x48 W 0x01 0xA5\n0x48 R 0x3C 0x9A', uart: '"Hello, CAN"', spi: 'MOSI: 9F 00 00 00\nMISO: FF EF 40 18', raw: 'CLK: 0101010101010101\nDATA: 0011110000111100', analog: 'V_3V3 (V): ramp 0..3.3 + ripple 0.08 8kHz\nI_LOAD (A): pulse 0.1..1.4 1.5kHz\nV_RING (V): damped 1.6 4kHz' }, was = s.c.signal || {};
-      s.c.signal = { ...was, proto: v, text: !was.text || Object.values(ex).includes(was.text) ? ex[v] : was.text, rate: { i2c: '100k', uart: '115200', spi: '1M', raw: '1k', analog: '500k' }[v] }; }); break;
+    case 'dv-proto': mutate(() => { const ex = { i2c: '0x48 W 0x01 0xA5\n0x48 R 0x3C 0x9A', uart: '"Hello, CAN"', spi: 'MOSI: 9F 00 00 00\nMISO: FF EF 40 18', raw: 'CLK: 0101010101010101\nDATA: 0011110000111100', can: '0x210: 01 00\nfd brs 0x18FF50E5: 00 11 22 33 44 55 66 77 88 99 AA BB', analog: 'V_3V3 (V): ramp 0..3.3 + ripple 0.08 8kHz\nI_LOAD (A): pulse 0.1..1.4 1.5kHz\nV_RING (V): damped 1.6 4kHz' }, was = s.c.signal || {};
+      s.c.signal = { ...was, proto: v, text: !was.text || Object.values(ex).includes(was.text) ? ex[v] : was.text, rate: { i2c: '100k', uart: '115200', spi: '1M', raw: '1k', analog: '500k', can: '500k / 2M' }[v] }; }); break;
+    case 'can-pb-example': mutate(() => { s.c.signal = { ...(s.c.signal || {}), pbLen: 'prefix', pbType: 'MotorStatus',
+      pbSchema: 'syntax = "proto3";\nmessage MotorStatus {\n  enum State { IDLE = 0; RUN = 1; FAULT = 2; }\n  uint32 rpm = 1;\n  sint32 current_ma = 2;\n  float temp_c = 3;\n  State state = 4;\n}',
+      text: (s.c.signal?.text || '').includes('0D 08 DC 0B') ? s.c.signal.text : ((s.c.signal?.text || '').trim() + '\nfd brs 0x18FF50E5: 0D 08 DC 0B 10 DF 12 1D 00 00 26 42 20 01').trim() }; }); break;
     case 'dv-dec': mutate(() => { s.c.signal = { ...(s.c.signal || {}), decoder: v, rate: v === 'uart' ? (s.c.signal?.rate || '115200') : s.c.signal?.rate }; }); break;
     case 'dv-pbfmt': mutate(() => { s.c.proto = { ...(s.c.proto || {}), format: v }; }); break;
     case 'dv-release': chooseReleases(s); break;
@@ -4253,6 +4649,7 @@ insp.addEventListener('click', e => {
     case 'edit': st.view = 'scene'; render(); break;
     case 'dup': dupScene(s); break;
     case 'present-here': present(s.id); break;
+    case 'density': mutate(() => { deck.density = v; }); break;
     case 'signposts': mutate(() => { deck.signposts = v; }); break;
     case 'interactive': mutate(() => { deck.interactive = v; }); break;
     case 'mapmoves': mutate(() => { deck.mapmoves = v; }); break;
@@ -4425,7 +4822,7 @@ rightClick(mapEl, e => {
   const c = e.target.closest?.('[data-card]'), s = c && S(c.dataset.card);
   if (s) { st.sel = s.id; render(); }
   const sel = S(st.sel);
-  openMenu(pt(e), s ? [{ h: sceneName(s) }, { label: '▶ Present from here', fn: () => present(s.id) }, { label: 'Edit scene', d: 'double-click', fn: () => { st.view = 'scene'; render(); } }, { label: 'Rename', d: 'double-click the name', fn: () => renameScene(s) }, { sep: true },
+  openMenu(pt(e), s ? [{ h: sceneName(s) }, { label: '▶ Present from here', fn: () => present(s.id) }, { label: 'Edit scene', d: 'double-click', fn: () => { st.view = 'scene'; render(); } }, { label: 'Rename', d: 'double-click the name', fn: () => renameScene(s) }, ...slideLayoutItems(s), { sep: true },
     { label: 'Copy', d: 'Ctrl+C', fn: () => copyNow() }, { label: 'Cut', d: 'Ctrl+X', fn: () => copyNow(true) }, { label: 'Paste after this', d: 'Ctrl+V', fn: pasteFromMenu }, { label: 'Duplicate', d: 'Ctrl+D', fn: () => dupScene(s) }, { sep: true },
     { label: 'Scene after', fn: () => addAfter(s.id) }, { label: 'Stub from here (extra slides)', fn: () => addQuest(s.id) }, ...(A.tIdx.has(s.id) ? [{ label: 'Detail path from here', fn: () => addQuest(s.id, null, 'alt') }] : []), { label: (s.key ? 'Unmark' : 'Mark') + ' as key point', d: 'K', fn: () => mutate(() => { s.key = !s.key; }) }, { sep: true }, { label: 'Delete', d: 'Del', fn: () => deleteScene(s.id) }]
     : [{ label: sel ? `Paste after “${sceneName(sel)}”` : 'Paste', d: 'Ctrl+V', fn: pasteFromMenu }, { label: 'Tidy map', fn: () => command('layout') }, { label: 'Fit to screen', d: '0', fn: fitMap }]);
@@ -4454,7 +4851,7 @@ rightClick($('#scene'), e => {
   openMenu(pt(e), box ? [{ h: box.label || 'Box' }, { label: 'Copy', d: 'Ctrl+C', fn: () => copyNow() }, { label: 'Cut', d: 'Ctrl+X', fn: () => copyNow(true) }, { label: 'Paste', d: 'Ctrl+V', fn: pasteFromMenu }, { label: 'Duplicate', d: 'Ctrl+D', fn: dupBox },
       { label: 'Rename', d: 'double-tap', fn: () => { const lab = $(`#edbox [data-bid="${box.id}"] .dl1`); if (lab) startTextEdit(lab, box.id); } }, { label: 'Select the whole diagram', d: 'Ctrl+A', fn: () => { st.edSel = 'dg'; renderEditor(); renderInspector(); } }, { sep: true }, { label: 'Side quest from this box', fn: () => { addQuest(s.id, box); st.view = 'scene'; render(); } }, { sep: true }, { label: 'Delete', d: 'Del', fn: del }]
     : lk ? [{ h: 'Connection' }, { label: 'Reverse', fn: () => { const l = s.c.diagram.links.find(x => x.id === lk.dataset.link); mutate(() => { [l.from, l.to] = [l.to, l.from]; }); } }, { label: 'Delete', d: 'Del', fn: del }]
-    : [{ label: 'Paste', d: 'Ctrl+V', fn: pasteFromMenu }, { label: 'Add a picture…', fn: () => pickImage() }, { label: 'New box here', fn: () => { addBox(); const b = s.c.diagram.boxes[s.c.diagram.boxes.length - 1]; b.x = Math.round((p.x - b.w / 2) / 10) * 10; b.y = Math.round((p.y - b.h / 2) / 10) * 10; changed(); } }, { label: 'Copy this scene', fn: () => { st.edSel = null; copyNow(); } }, { label: '✎ Edit the drawing in Linkboard', fn: () => editInLinkboard(s) }, { sep: true }, { label: 'Stub about this slide', d: 'extra slides', fn: () => addQuest(s.id) }, ...(A.tIdx.has(s.id) ? [{ label: 'Detail path from here', fn: () => addQuest(s.id, null, 'alt') }] : []), { label: '▶ Preview the transition into it', fn: () => previewInto(s) }, { sep: true }, { label: '▶ Present from here', fn: () => present(s.id) }]);
+    : [{ label: 'Paste', d: 'Ctrl+V', fn: pasteFromMenu }, { label: 'Add a picture…', fn: () => pickImage() }, { label: 'New box here', fn: () => { addBox(); const b = s.c.diagram.boxes[s.c.diagram.boxes.length - 1]; b.x = Math.round((p.x - b.w / 2) / 10) * 10; b.y = Math.round((p.y - b.h / 2) / 10) * 10; changed(); } }, { label: 'Copy this scene', fn: () => { st.edSel = null; copyNow(); } }, { label: '✎ Edit the drawing in Linkboard', fn: () => editInLinkboard(s) }, { sep: true }, { label: 'Stub about this slide', d: 'extra slides', fn: () => addQuest(s.id) }, ...(A.tIdx.has(s.id) ? [{ label: 'Detail path from here', fn: () => addQuest(s.id, null, 'alt') }] : []), { label: '▶ Preview the transition into it', d: 'T', fn: () => previewInto(s) }, ...slideLayoutItems(s), { label: 'Theme and logo', d: '›', fn: () => setTimeout(() => themeMenu(pt(e)), 0) }, { sep: true }, { label: '▶ Present from here', fn: () => present(s.id) }]);
 });
 
 function dgMenu(s) {
@@ -4589,6 +4986,7 @@ function command(cmd, el, ev) {
     case 'toggle-key': if (s) mutate(() => { s.key = !s.key; }); break;
     case 'edit-scene': if (s) { st.view = 'scene'; render(); } break;
     case 'present-here': if (s) present(s.id); break;
+    case 'audience-window': presenterCmd('audience'); break;
     case 'present-start': present(ev?.shiftKey && s ? s.id : deck.start); break;
     case 'rehearse': rehearse(ev?.shiftKey && s ? s.id : deck.start); break;
     case 'layout': mutate(autoLayout); fitMap(); break;
@@ -4607,7 +5005,7 @@ function command(cmd, el, ev) {
     case 'ed-preview': previewInto(s); break;
     case 'ed-prev': { const p = sceneBefore(s); if (p) { st.sel = p.id; st.edSel = null; render(); } break; }
     case 'ed-next': if (s?.next) { st.sel = s.next; st.edSel = null; render(); } break;
-    case 'theme-menu': openMenu(el, [{ h: 'Slide theme' }, ...THEMES.map(([k, l]) => ({ label: (deck.theme === k ? '✓ ' : '') + l, fn: () => mutate(() => { deck.theme = k; }) }))]); break;
+    case 'theme-menu': themeMenu(el); break;
     case 'app-theme': { const r = document.documentElement, cur = r.dataset.theme || 'auto', nx = cur === 'auto' ? 'dark' : cur === 'dark' ? 'light' : 'auto'; if (nx === 'auto') delete r.dataset.theme; else r.dataset.theme = nx; toast('App: ' + nx); break; }
     case 'library': openLibrary(); break;
     case 'fork': copyDeck(deck); break;
@@ -4786,6 +5184,9 @@ function previewInto(s) { const m = moveInto(s); if (!m) { toast('Nothing comes 
 let pvRun = 0;
 async function previewMove(from, to, how, det) {
   const run = ++pvRun, tr = pickTransition(from, to, how, det), panel = $('#tprev'); let box;
+  /* with the audience window open, the preview plays there, full size, rather than in a small window */
+  if (audienceLive && bc) { audienceShown = to.id; bc.postMessage({ t: 'show', id: from.id }); setTimeout(() => bc.postMessage({ t: 'go', from: from.id, to: to.id, tr }), 350);
+    if (st.view !== 'scene') { panel.classList.remove('on'); toast(`Playing ${TR_NAME[tr.kind] || tr.kind} in the audience window`); return; } }
   if (st.view === 'scene') { renderEditor(); box = $('#edbox'); panel.classList.remove('on'); }
   else {
     panel.innerHTML = `<div class="tpcap"><span>${esc(slideNum(from))} ${esc(sceneName(from))} → ${esc(slideNum(to))} ${esc(sceneName(to))}</span><span>${esc(TR_NAME[tr.kind] || tr.kind)}</span></div><div class="tphost"><div class="stagebox"></div></div>`;
@@ -5914,14 +6315,57 @@ document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a' && st.view === 'scene' && S(st.sel)?.c.diagram.boxes.length) { e.preventDefault(); st.edSel = 'dg'; renderEditor(); renderInspector(); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') { e.preventDefault(); if (st.view === 'scene' && st.edSel?.startsWith('b:')) dupBox(); else if (S(st.sel)) dupScene(S(st.sel)); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (editKey(e)) return;
   if (e.key === '+' || e.key === '=') { zoomStep(1.25); return; }
   if (e.key === '-' || e.key === '_') { zoomStep(1 / 1.25); return; }
   if (e.key === '0') { zoomFit(); return; }
   if (e.key === 'k' || e.key === 'K') command('toggle-key');
   if (e.key === 'Escape') { if (appsMenu()?.classList.contains('on')) { closeApps(); return; } if ($('#library').classList.contains('on')) { closeLibrary(); return; } if ($('#rehearsal').classList.contains('on')) { $('#rehearsal').classList.remove('on'); return; } if ($('#imgtool').classList.contains('on')) { $('#imgtool').classList.remove('on'); return; } st.edSel = null; render(); }
 });
+/* Editing shortcuts. They stay out of the way while typing, and while a menu or panel is open. */
+const EDIT_KEYS = [['M', 'Map view'], ['S or Enter', 'Scene view of the selected slide'], ['← →', 'Previous / next slide on its path'], ['↓ ↑', 'Into the first side quest / back to where it left'],
+  ['P', 'Present from the selected slide'], ['Shift+P', 'Present from the start'], ['R', 'Rehearse from the selected slide'], ['T', 'Preview the transition into the selected slide'],
+  ['W', 'Audience window: a second window showing what the audience sees, live'], ['K', 'Key point on or off'], ['Ctrl+D', 'Duplicate'], ['Del', 'Delete'], ['Ctrl+Z', 'Undo'], ['+ − 0', 'Zoom in, out, fit'], ['?', 'This list']];
+function setView(v) { if (st.view === v) return; st.view = v; if (v === 'scene' && !S(st.sel)) st.sel = A.T[0]?.id; render(); if (v === 'map') requestAnimationFrame(fitMap); }
+function selectScene(s) { if (!s) return; st.sel = s.id; st.edSel = null; render(); if (st.view === 'map') revealOnMap(s); }
+/* Keep the selected card on screen when the keyboard moves to it. */
+function revealOnMap(s) {
+  const r = $('#map').getBoundingClientRect(), l = innerWidth > 1100 ? 290 : 20, rr = innerWidth > 820 ? 344 : 20, k = st.mt.k;
+  const x0 = s.x * k + st.mt.x, y0 = s.y * k + st.mt.y, x1 = x0 + CW * k, y1 = y0 + CH * k;
+  if (x0 >= l && x1 <= r.width - rr && y0 >= 80 && y1 <= r.height - 90) return;
+  st.mt = { k, x: l + (r.width - l - rr) / 2 - (s.x + CW / 2) * k, y: r.height / 2 - (s.y + CH / 2) * k };
+  applyMapT();
+}
+function editKey(e) {
+  if ($('#menu').style.display === 'block' || $('#library').classList.contains('on') || document.querySelector('dialog[open]')) return false;
+  const k = e.key, s = S(st.sel);
+  if (k === 'm' || k === 'M') { setView('map'); return true; }
+  if (k === 's' || k === 'S' || (k === 'Enter' && st.view === 'map' && s)) { setView('scene'); return true; }
+  if (k === 'p' || k === 'P' || k === 'F5') { e.preventDefault(); present(e.shiftKey || !s ? deck.start : s.id); return true; }
+  if (k === 'r' || k === 'R') { rehearse(e.shiftKey || !s ? deck.start : s.id); return true; }
+  if ((k === 't' || k === 'T') && s) { previewInto(s); return true; }
+  if (k === 'w' || k === 'W') { presenterCmd('audience'); return true; }
+  if (k === '?') { showEditKeys(); return true; }
+  if (st.edSel || !s) return false;
+  if (k === 'ArrowRight') { e.preventDefault(); selectScene(S(s.next)); return true; }
+  if (k === 'ArrowLeft') { e.preventDefault(); selectScene(sceneBefore(s)); return true; }
+  if (k === 'ArrowDown') { e.preventDefault(); selectScene(S(s.detours.find(d => S(d.to))?.to)); return true; }
+  if (k === 'ArrowUp') { e.preventDefault(); const q = A.quest.get(s.id); selectScene(q ? q.from : null); return true; }
+  return false;
+}
+function showEditKeys() {
+  let d = $('#keyhelp');
+  if (!d) { d = document.createElement('dialog'); d.id = 'keyhelp'; document.body.appendChild(d); d.addEventListener('click', ev => { if (ev.target === d || ev.target.closest('[data-close]')) d.close(); }); }
+  d.innerHTML = `<div class="kh"><h3>Editing shortcuts</h3><dl>${EDIT_KEYS.map(([a, b]) => `<dt><kbd>${esc(a)}</kbd></dt><dd>${esc(b)}</dd>`).join('')}</dl>
+    <p>Presenting: Space or → next, ← back, 1–9 side quests, G map, / search, P presenter panel, B black, F full screen, Esc stop.</p><button class="btn" data-close>Close</button></div>`;
+  d.showModal();
+}
 addEventListener('resize', () => { if ($('#library').classList.contains('on')) fitThumbs(); if (PR.on) { layoutPlayer(); showNow(); } else if (st.view === 'scene') renderEditor(); });
-/* The audience window follows the presenter: same transitions, nothing else on screen. */
+/* The audience window follows the presenter: same transitions, nothing else on screen. While
+   editing it shows the selected slide as the audience will see it, and plays previews. */
+let audienceLive = false, audienceShown = null;
+if (AUDIENCE) addEventListener('pagehide', () => bc?.postMessage({ t: 'bye' }));
+function audienceFollow() { if (!audienceLive || PR.on || AUDIENCE || !S(st.sel) || audienceShown === st.sel) return; audienceShown = st.sel; bc?.postMessage({ t: 'show', id: st.sel }); }
 if (bc) bc.onmessage = ev => {
   const m = ev.data || {};
   if (AUDIENCE) {
@@ -5938,10 +6382,18 @@ if (bc) bc.onmessage = ev => {
     if (m.t === 'dv') { m.view ? DVV.set(m.sid, m.view) : DVV.delete(m.sid); const el = pbox?.querySelector(`.dv[data-sid="${m.sid}"]`); if (el) dvDraw(el, false); }
     if (m.t === 'pz') { m.z ? PZ.set(m.sid, m.z) : PZ.delete(m.sid); const sl = pbox?.querySelector(`:scope > .slide[data-sid="${m.sid}"]`); if (sl) pzDraw(sl); }
     if (m.t === 'chart') { m.view ? CV.set(m.sid, m.view) : CV.delete(m.sid); const c = pbox?.querySelector(`.chart[data-sid="${m.sid}"]`); if (c) chartDraw(c, false); }
+    if (m.t === 'deck' && PR.on && !PR.busy && !TV.on && S(PR.id)) showNow();
+    if (m.t === 'show' && PR.on && !PR.busy && S(m.id)) { if (TV.on) closeTravel(); PR.id = m.id; showNow(); }
   } else if (m.t === 'hello' && PR.on) {
+    audienceLive = true;
     bc.postMessage({t:'state',id:PR.id,deck});
     bc.postMessage({t:'hl',hl:PR.hl,inter:PR.inter});
-  }
+  } else if (m.t === 'hello') {
+    /* opened while editing: it shows the selected slide, follows edits, and plays previews */
+    audienceLive = true; audienceShown = st.sel;
+    bc.postMessage({ t: 'state', id: S(st.sel) ? st.sel : deck.start, deck });
+    toast('Audience window connected: it follows the selected slide and plays transition previews');
+  } else if (m.t === 'bye') audienceLive = false;
 };
 
 
@@ -6151,7 +6603,7 @@ function demoDeck(key) {
   const m = DEMOS.find(x => x.key === key) || DEMOS[0], d = m.make();
   d.id = 'demo-' + m.key; d.demo = m.key; d.seed = 'demo-' + m.key; return d;
 }
-function blankDeck() { return build('Untitled presentation', 'midnight', [{ k: 'a', t: 'title', key: true, c: { title: 'Untitled presentation', sub: 'Subtitle' } }]); }
+function blankDeck() { const d = build('Untitled presentation', 'midnight', [{ k: 'a', t: 'title', key: true, c: { title: 'Untitled presentation', sub: 'Subtitle' } }]); if (companyTemplate()?.forNew !== false) applyCompanyTemplate(d); return d; }
 function autoLayoutDeck(d) { const keep = deck; deck = d; A = null; autoLayout(); deck = keep; A = null; }
 function normalize(d) {
   migrate(d, 'deck');

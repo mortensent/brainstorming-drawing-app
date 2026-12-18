@@ -1,11 +1,12 @@
 /* ------------------------------------------------------------------ rendering */
-function render() { renderCanvas(); renderLegend(); renderPalette(); renderInspector(); renderTop(); }
+function render() { renderCanvas(); renderLegend(); renderPalette(); renderInspector(); renderTop(); renderBreakoutPop(); }
 
 function applyTransform() {
   const t = `translate(${r1(view.tx)},${r1(view.ty)}) scale(${view.k})`;
   vp.setAttribute('transform', t);
   $('#grid').setAttribute('patternTransform', t);
   $('#zoom-lbl').textContent = Math.round(view.k * 100) + '%';
+  if (view.boPop) placeBreakoutPop();
 }
 
 function renderCanvas() {
@@ -16,9 +17,11 @@ function renderCanvas() {
   applyTransform();
   const moving = drag && drag.type === 'node' && drag.moved ? drag.moveSet : null;
   view.traced = currentTrace();
+  renderNetBar();
   const evFocus = eventFocus();
-  const focusEdges = evFocus ? evFocus.edges : view.traced ? new Set(view.traced.links.keys()) : view.focusTag ? new Set(doc.edges.filter(e => e.tag === view.focusTag).map(e => e.id)) : null;
-  const focusNodes = evFocus ? evFocus.nodes : focusEdges ? new Set(doc.edges.filter(e => focusEdges.has(e.id)).flatMap(e => endNodes(e).flatMap(id => [visibleId(id), ...ancestors(byId(id)).map(a => a.id)]))) : null;
+  const sigFocus = view.focusSig && sigById(view.focusSig) ? new Set(boxesWith(view.focusSig).map(n => n.id)) : (view.focusSig = null);
+  const focusEdges = sigFocus ? new Set() : evFocus ? evFocus.edges : view.traced ? new Set(view.traced.links.keys()) : view.focusTag ? new Set(doc.edges.filter(e => e.tag === view.focusTag).map(e => e.id)) : null;
+  const focusNodes = sigFocus ? sigFocus : evFocus ? evFocus.nodes : focusEdges ? new Set(doc.edges.filter(e => focusEdges.has(e.id)).flatMap(e => endNodes(e).flatMap(id => [visibleId(id), ...ancestors(byId(id)).map(a => a.id)]))) : null;
   const nodes = doc.nodes.filter(n => !isHidden(n))
     .map((n, i) => [n, (moving && moving.has(n.id) ? 1000 : 0) + depth(n), i])
     .sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(x => x[0]);
@@ -60,6 +63,8 @@ function nodeSVG(n, focusNodes) {
       if (hasPM) s += `<text class="badge" x="14" y="30">${badgeText(n)}</text>`;
     }
     s += `<g class="cbtn-g" data-collapse="${n.id}" transform="translate(${w - 30},8)"><rect class="cbtn" width="22" height="22" rx="7"/><path class="cbtn-i" d="${col ? 'M7,11H15M11,7V15' : 'M7,11H15'}"/></g>`;
+  } else if (n.shape === 'breakout') {
+    s += `<text class="lbl bo-lbl" x="${w / 2}" y="-9" text-anchor="middle">${esc(n.name)}</text>`;
   } else {
     const f = textFactor[n.shape] || .9, iw = w * f - 8;
     const extra = n.shape === 'person' ? 6 : 0;
@@ -82,7 +87,7 @@ function nodeSVG(n, focusNodes) {
     if (sel && view.sel.size === 1 && !col) s += `<rect class="rz" data-resize="${n.id}" x="${w + 1.5}" y="${h + 1.5}" width="7" height="7" rx="2"/>`;
     for (const [x, y] of [[w / 2, 0], [w, h / 2], [w / 2, h], [0, h / 2]]) s += `<circle class="handle" data-handle="${n.id}" cx="${x}" cy="${y}" r="4.5"/>`;
   }
-  return s + budgetBadge(n,w,h) + '</g>';
+  return s + budgetBadge(n,w,h) + sigFlagsSVG(n, w, h) + '</g>';
 }
 const fmtH = v => (Math.round(v * 10) / 10) + 'h';
 function badgeText(n) {

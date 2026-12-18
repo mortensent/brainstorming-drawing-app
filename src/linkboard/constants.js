@@ -16,7 +16,7 @@ const COLORS = Object.keys(COLOR_DEF);
 const SHAPES = [
   ['rect', 'Rectangle'], ['rounded', 'Rounded'], ['pill', 'Pill / bus'], ['ellipse', 'Ellipse'], ['diamond', 'Diamond / milestone'],
   ['hexagon', 'Hexagon / test'], ['parallelogram', 'Parallelogram / I/O'], ['triangle', 'Triangle'], ['cylinder', 'Cylinder / storage / cell'],
-  ['document', 'Document / deliverable'], ['note', 'Note'], ['chip', 'IC / chip'], ['connector', 'Connector / header'], ['gear', 'Gear'], ['person', 'Person'],
+  ['document', 'Document / deliverable'], ['note', 'Note'], ['chip', 'IC / chip'], ['connector', 'Connector / header'], ['gear', 'Gear'], ['person', 'Person'], ['breakout', 'Breakout / splice'],
 ];
 const STATUSES = [['', '—'], ['todo', 'To do'], ['doing', 'In progress'], ['done', 'Done'], ['blocked', 'Blocked']];
 
@@ -95,7 +95,24 @@ const PALETTE = [
     ['pm-inform', 'Informs', 'slate', 'dotted', 'end', ['Info|Input / reference']],
   ]},
 ];
+/* Signal directions for the built-in tags, seen from the first end of a connection. */
+const SIG_DIR_DEFAULT = {
+  'com-i2c': { SCL: 'out', SDA: 'bidir' }, 'com-spi': { SCK: 'out', MOSI: 'out', MISO: 'in', CS: 'out' },
+  'com-uart': { TX: 'out', RX: 'in' }, 'com-sensor': { RX: 'in', TX: 'out' },
+  'com-can': { CANH: 'bidir', CANL: 'bidir' }, 'com-canio': { TXD: 'out', RXD: 'in', STB: 'out' },
+  'com-485': { A: 'bidir', B: 'bidir' }, 'com-usb': { 'D+': 'bidir', 'D−': 'bidir' },
+  'com-usbc': { CC1: 'bidir', CC2: 'bidir', 'D+': 'bidir', 'D−': 'bidir' },
+  'com-eth': { 'TX+': 'out', 'TX−': 'out', 'RX+': 'in', 'RX−': 'in' },
+  'com-swd': { SWDIO: 'bidir', SWCLK: 'out', nRESET: 'out' }, 'com-jtag': { TCK: 'out', TMS: 'out', TDI: 'out', TDO: 'in', nTRST: 'out' },
+  'pwr-vbat': { NTC: '' }, 'com-1w': { DQ: 'bidir' }, 'com-rf': { RF: 'bidir' }, 'sig-gpio': { IO: 'bidir' },
+};
+function defaultSigDir(name, cat, arrow) {
+  if (/^(A?GND|GND|PE|VBAT−|V−)$/.test(name)) return 'gnd';
+  if (cat === 'Power' || /^(\+?\d+V\d*|3V3|VBUS|VSYS|V\+|VBAT\+)$/.test(name)) return 'power';
+  if (cat === 'Signals' || cat === 'Communications') return arrow === 'end' ? 'out' : '';
+  return '';
+}
 const TPL = new Map();
 for (const g of PALETTE) for (const [id, name, color, style, arrow, sigs] of g.items)
-  TPL.set(id, { id, name, cat: g.cat, color, style, arrow, signals: sigs.map(s => { const [n, d] = s.split('|'); return { name: n, detail: d || '' }; }) });
+  TPL.set(id, { id, name, cat: g.cat, color, style, arrow, signals: sigs.map(s => { const [n, d] = s.split('|'); return { name: n, detail: d || '', dir: SIG_DIR_DEFAULT[id]?.[n] ?? defaultSigDir(n, g.cat, arrow) }; }) });
 

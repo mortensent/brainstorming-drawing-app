@@ -22,6 +22,8 @@ svg.addEventListener('pointerdown', e => {
   const st = { sx: e.clientX, sy: e.clientY, w, moved: false, shift: e.shiftKey || e.metaKey || e.ctrlKey, pt: e.pointerType };
   const ann = t.closest('[data-ann-target]'); if (ann) { view.sel = new Set([ann.dataset.annTarget]); render(); showPanel('right'); return; }
   const c = t.closest('[data-collapse]'); if (c) { drag = { type: 'tap-collapse', id: c.dataset.collapse, ...st }; return; }
+  const sfl = t.closest('[data-sigflag]'); if (sfl) { drag = { type: 'tap-sigflag', id: sfl.dataset.sigflag, ...st }; return; }
+  const sgl = t.closest('[data-sig]'); if (sgl) { drag = { type: 'tap-sig', id: sgl.dataset.sig, ...st }; return; }
   const pill = t.closest('[data-pill]'); if (pill) { drag = { type: 'tap-pill', id: pill.dataset.pill, ...st }; return; }
   const agg = t.closest('[data-agg]'); if (agg) { drag = { type: 'tap-agg', id: agg.dataset.agg, ...st }; return; }
   if (EDIT) {
@@ -163,14 +165,15 @@ function endPointer(e) {
   switch (d.type) {
     case 'pan':
       if (!d.moved) {
-        if (dbl && EDIT) { lastTap = null; placeBox(d.w); return; }
+        if (dbl && EDIT) { lastTap = null; placeBox(d.w, view.newShape, { part: null }); return; }
         if (!d.shift) { view.sel.clear(); view.pendingFrom = null; } render(); hidePanelsSm();
       } else renderCanvas();
       break;
-    case 'place': if (!d.moved) placeBox(d.w); break;
+    case 'place': if (!d.moved) placeBox(d.w, view.newShape, { keep: true }); break;
     case 'node':
       if (!d.moved) {
-        if (dbl && EDIT) { lastTap = null; inlineRename(d.id, true); return; }
+        if (view.armSig && EDIT && !d.shift) { lastTap = null; assignSignal(d.id, view.armSig); return; }
+        if (dbl && EDIT) { lastTap = null; if (isBreakout(d.id)) openBreakoutWiring(d.id); else inlineRename(d.id, true); return; }
         if (d.shift) { view.sel.has(d.id) ? view.sel.delete(d.id) : view.sel.add(d.id); } else view.sel = new Set([d.id]);
         render(); if (!EDIT) showPanel('right');
       } else {
@@ -229,6 +232,20 @@ function endPointer(e) {
       if (d.shift && EDIT) { view.sel.has(d.id) ? view.sel.delete(d.id) : view.sel.add(d.id); } else view.sel = new Set([d.id]);
       render(); if (!EDIT) showPanel('right');
       break;
+    case 'tap-sigflag': {
+      const [nid, sid] = d.id.split('|');
+      if (dbl && EDIT) { lastTap = null; if (view.focusSig === sid) { view.focusSig = null; render(); } promptSigPin(nid, sid, { x: e.clientX, y: e.clientY }); break; }  // the first click of a double-click highlighted it: undo that
+      if (view.armSig && EDIT) { assignSignal(nid, view.armSig); break; }
+      focusSignal(sid); break;
+    }
+    case 'tap-sig': {
+      const [eid, sid] = d.id.split('|'), ed = edgeById(eid), s = ed && sigs(ed).find(x => x.id === sid); if (!s) break;
+      const key = rowKeyOf(ed, s);
+      if (!conductive(tagOf(ed))) { view.sel = new Set([eid]); render(); break; }
+      if (dbl && EDIT) { lastTap = null; promptNetName(key, { x: e.clientX, y: e.clientY }); break; }
+      if (view.netHi && view.traced?.seen.has(key)) clearNet(); else highlightNet(key);
+      break;
+    }
     case 'tap-pill': view.sel = new Set([d.id]); toggleExpand(d.id); break;
     case 'tap-agg': { const it = aggMap.get(d.id); if (!it) break; if(it.kind==='bus') { trunkMenu(it,{x:e.clientX,y:e.clientY}); break; } const ids = it.ends.map(en => byId(en.nid)).filter(n => n.collapsed);
       if (EDIT) mutate(() => ids.forEach(n => { n.collapsed = false; })); else { ids.forEach(n => { n.collapsed = false; }); render(); } break; }
@@ -258,12 +275,19 @@ function eraseAt(e) {
 }
 /* Right-click, the pen's barrel button or a long press. */
 function canvasMenu(e) {
+  hideTip();
   const t = e.target, w = toWorld(e.clientX, e.clientY);
   const nd = t.closest?.('[data-node]'), ed = t.closest?.('[data-edge],[data-pill]');
   const id = nd?.dataset.node || ed?.dataset.edge || ed?.dataset.pill;
   if (id && !view.sel.has(id)) { view.sel = new Set([id]); render(); }
   const nodes = [...view.sel].filter(x => byId(x)).length, any = view.sel.size > 0 && !!id || nodes;
-  const items = [];
+  const items = [], one = view.sel.size === 1 ? [...view.sel][0] : null, anchor = { x: e.clientX, y: e.clientY };
+  const sigEl = t.closest?.('[data-sig]'), flagEl = t.closest?.('[data-sigflag]');
+  if (flagEl) { const [nid, sid] = flagEl.dataset.sigflag.split('|'); sigFlagMenu(nid, sid, anchor); return; }
+  if (sigEl) { const [eid, sid] = sigEl.dataset.sig.split('|'), ed0 = edgeById(eid), s = ed0 && sigs(ed0).find(x => x.id === sid); if (s) items.push(...signalItems(ed0, s, anchor), { sep: true }); }
+  else if (ed && one && edgeById(one)) items.push(...connectionMenuItems(edgeById(one), w, anchor));
+  if (nd && one && isBreakout(one)) items.push({ label: 'Wiring…', d: 'double-click', fn: () => openBreakoutWiring(one) });
+  if (EDIT && nd && one && byId(one)) items.push(...boxSignalItems(byId(one), anchor));
   if(EDIT && nd) {
     const boxes=[...view.sel].map(byId).filter(Boolean);
     if(boxes.every(n=>!isContainer(n))) items.push({label:'Power rail',d:'›',fn:()=>boxRailMenu(boxes,{x:e.clientX,y:e.clientY})});
@@ -276,8 +300,9 @@ function canvasMenu(e) {
   if (nodes) items.push({ label: 'Copy', d: 'Ctrl+C', fn: () => { if (copySel(false)) toast(`Copied ${nodes} box${nodes > 1 ? 'es' : ''}`); } });
   if (nodes && EDIT) items.push({ label: 'Cut', d: 'Ctrl+X', fn: () => copySel(true) }, { label: 'Duplicate', d: 'Ctrl+D', fn: duplicateSel });
   if (EDIT) items.push({ label: 'Paste here', d: 'Ctrl+V', fn: () => readClip().then(tx => { if (!pasteText(tx, w)) toast('Nothing to paste: copy some boxes first'); }) });
-  if (EDIT && nd) items.push({ label: 'Rename', d: 'Enter', fn: () => inlineRename(nd.dataset.node, true) });
-  if (EDIT && !id) items.push({ label: 'New box here', fn: () => placeBox(w) });
+  if (EDIT && nd) items.push({ label: 'Rename', d: isBreakout(nd.dataset.node) ? 'Enter' : 'double-click', fn: () => inlineRename(nd.dataset.node, true) });
+  if (EDIT && !id) items.push({ label: 'New box here', d: 'double-click', fn: () => placeBox(w, view.newShape, { part: null }) }, { label: 'New breakout here', fn: () => placeBox(w, 'breakout', { part: null }) });
+  if (!id && doc.edges.some(x => conductive(tagOf(x)))) items.push({ label: 'Nets', d: '›', fn: () => setTimeout(() => allNetsMenu(anchor), 0) });
   if (EDIT && any) items.push({ sep: true }, { label: 'Delete', d: 'Del', fn: deleteSel });
   if (items.length) openMenu({ x: e.clientX, y: e.clientY }, items);
 }

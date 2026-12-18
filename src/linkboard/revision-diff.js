@@ -10,7 +10,7 @@ function revisionModel(d) {
   const nodes = revIndex(d.nodes), tags = revIndex(d.tags), edges = revIndex(d.edges);
   const node = id => nodes.get(id)?.name || 'Unconnected';
   const tag = e => tags.get(e.tag);
-  const graph = traceGraph(d.edges,e=>tag(e)?.signals || []);
+  const graph = traceGraph(d.edges,e=>carried(e,tag(e)),{breakout:id=>nodes.get(id)?.shape === 'breakout'});
   const port = end => nodes.get(end.node)?.ports?.find(p=>p.id === end.port)?.name;
   function edgeName(e) {
     return [tag(e)?.name || e.label || 'Connection',endsOf(e).map(x=>node(x.node)).join(' ↔ ')].join(' · ');
@@ -44,6 +44,8 @@ function revisionDiff(before,after) {
         for (const k of ['name','notes','props','owner','hours','start','due','status','part','volts','budget','limits','rail'])
           compare(k,x[k],y[k]);
         if (x.parent !== y.parent) details.push(delta('Group',x.parent && a.node(x.parent),y.parent && b.node(y.parent)));
+        const sigsOf = (d,n) => (n.sigs || []).map(s=>[(d.signals || []).find(g=>g.id===s.signal)?.name,s.role,s.pin].filter(Boolean).join(' ')).sort();
+        compare('Signals',sigsOf(before.doc,x),sigsOf(after.doc,y),v=>v.join(', ') || 'none');
         const oldPorts = revIndex(x.ports || []), newPorts = revIndex(y.ports || []);
         for (const p of union(oldPorts,newPorts)) {
           const from = oldPorts.get(p), to = newPorts.get(p);
@@ -59,7 +61,7 @@ function revisionDiff(before,after) {
         for (const k of ['label','arrow','note','railInput']) compare(k,x[k],y[k]);
         const t = a.tag(x), u = b.tag(y);
         for (const k of ['name','src','volts','note']) compare('Bundle '+k,t?.[k],u?.[k]);
-        const signals = z => (z?.signals || []).map(s=>[s.name,s.detail].filter(Boolean).join(' · '));
+        const signals = z => (z?.signals || []).map(s=>[s.name,s.detail,DIR_GLYPH[sigDir(z,s)]].filter(Boolean).join(' · '));
         compare('Signals',signals(t),signals(u),v=>v.join(', '));
         const ends = e => endsOf(e).map(p=>[p.node,p.port || '',p.label || '']);
         const describe = (m,e) => endsOf(e).map(p=>[m.node(p.node),m.port(p),p.label].filter(Boolean).join(' / ')).join(' ↔ ');
@@ -71,6 +73,11 @@ function revisionDiff(before,after) {
           const sig = [...(u?.signals || []),...(t?.signals || [])].find(v=>v.id===id);
           compare((b.nodes.get(n) || a.nodes.get(n))?.name+' · '+sig.name+' pin',fromPins.get(pin),toPins.get(pin));
         }
+        const sigName = id => [...(u?.signals || []),...(t?.signals || [])].find(v=>v.id===id)?.name || 'signal';
+        const left = (m,e) => (e.omit || []).map(o=>sigName(o.signalId)+(o.node ? ' at '+m.node(o.node) : '')).sort();
+        compare('Signals left out',left(a,x),left(b,y),v=>v.join(', ') || 'none');
+        const nets = e => Object.entries(e.netNames || {}).map(([k,v])=>sigName(k)+' '+v).sort();
+        compare('Net names',nets(x),nets(y),v=>v.join(', ') || 'none');
         compare('Bus ends',x.bus?.ends,y.bus?.ends);
         compare('Termination',x.bus?.cap,y.bus?.cap);
         const route = (e,tag) => [e.style,tag?.color,e.route,e.waypoints,e.path,e.hub,e.expanded,

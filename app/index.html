@@ -160,6 +160,8 @@ table.sigs{border-collapse:collapse;width:100%;margin-top:4px}
 table.sigs td{padding:3px 8px 3px 0;vertical-align:top;border-top:1px solid var(--line)}
 table.sigs td:first-child{font-family:var(--mono);font-weight:600;white-space:nowrap;font-size:11.5px}
 table.sigs td:last-child{color:var(--muted)}
+table.sigs tr.off td{text-decoration:line-through;opacity:.5}
+table.sigs .dirg{color:var(--muted);font-weight:500}
 #rename{position:absolute;z-index:5;border:0;box-shadow:0 0 0 2px var(--accent),var(--shadow);border-radius:8px;padding:4px 8px;background:var(--surface);text-align:center;font-weight:600;display:none}
 #rename:focus{outline:none}
 
@@ -199,7 +201,8 @@ table.sigs td:last-child{color:var(--muted)}
 .pill text{font:600 11px var(--font);pointer-events:none}
 .pill .cnt-t{fill:#fff;font:700 9.5px var(--font)}
 .elabel{fill:var(--muted);font:500 10.5px var(--font);paint-order:stroke;stroke:var(--canvas);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
-.siglbl{font:600 10px var(--mono);fill:var(--ink2);paint-order:stroke;stroke:var(--canvas);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+.siglbl{font:600 10px var(--mono);fill:var(--ink2);paint-order:stroke;stroke:var(--canvas);stroke-width:4px;stroke-linejoin:round;cursor:pointer}
+.siglbl:hover{fill:var(--accent-ink);text-decoration:underline}
 .endlbl{font:500 10px var(--mono);fill:var(--muted);paint-order:stroke;stroke:var(--canvas);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
 .agg .line{stroke:var(--faint)}
 .wp{fill:var(--surface);stroke:var(--accent);stroke-width:2;cursor:move}
@@ -367,6 +370,8 @@ dialog.wide{width:min(1180px,96vw)}
 .sub-h{margin:18px 0 0;font-size:12px;font-weight:650;display:flex;align-items:center;gap:6px}
 .sub-h small{font-weight:500;color:var(--muted);margin-left:auto}
 .sigrow{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) 26px;gap:4px;margin-top:5px}
+.sigrow:has(select){grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) 52px 26px}
+.sigrow select{border:1px solid transparent;border-radius:7px;padding:4px 2px;background:var(--field);font-size:12px;min-width:0}
 .sigrow input{border:1px solid transparent;border-radius:7px;padding:5px 7px;background:var(--field);min-width:0;font-size:12px}
 .sigrow input:first-child{font-family:var(--mono);font-weight:600}
 .sigrow input:focus{outline:none;border-color:var(--accent);background:var(--surface)}
@@ -510,6 +515,27 @@ dialog.power-dialog{width:min(940px,95vw)}
 #explode-bar[hidden]{display:none}
 #explode-bar .ex-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
 #explode-bar .ex-meta{color:var(--muted);font-size:12px}
+.node .bo-lbl{font-size:11.5px;paint-order:stroke;stroke:var(--canvas);stroke-width:4px;stroke-linejoin:round}
+#bo-pop{position:fixed;z-index:40;width:380px;max-height:60vh;overflow:auto;padding:10px 12px;border-radius:14px;font-size:12.5px}
+#bo-pop[hidden]{display:none}
+#bo-pop .bo-h{display:flex;align-items:center;gap:8px;margin-bottom:6px}#bo-pop .bo-h span{color:var(--muted)}#bo-pop .bo-h .x{margin-left:auto}
+#bo-pop .bo-g{font-size:11px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+#bo-pop .bo-r{display:grid;grid-template-columns:48px 1fr 118px;gap:8px;align-items:center;padding:4px 0;border-top:1px solid var(--line)}
+#bo-pop .bo-j small{color:var(--muted)}
+#bo-pop .bo-s{font:600 11.5px var(--mono)}#bo-pop .bo-j{color:var(--ink2);font-size:12px}
+#bo-pop select{width:100%;font-size:12px;padding:3px 6px;border-radius:7px;border:1px solid var(--line);background:var(--field);color:var(--ink)}
+#bo-pop .bo-stop{color:var(--st-blocked);font-weight:600}
+.sigflag{cursor:pointer}.sigflag text{font:600 10.5px var(--mono);pointer-events:none}.sigflag rect{stroke-width:1.2}
+.sigflag:hover rect,.sigflag.on rect{stroke-width:2.2}.sigflag.quiet{opacity:.35}
+.edge.droptarget .hit{stroke:var(--accent-soft);stroke-width:22}
+.node.droptarget>.body .shape{stroke:var(--accent);stroke-width:3;stroke-dasharray:6 4}
+[draggable="true"]{-webkit-user-drag:element}
+#net-bar{position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:26;display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:12px;font-size:13px}
+#net-bar[hidden]{display:none}
+#net-bar .ex-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+#net-bar .ex-meta{color:var(--muted);font-size:12px}
+#net-bar strong{font-family:var(--mono);cursor:text}
+.float-input{position:fixed;z-index:70;width:220px;display:none;box-shadow:var(--shadow)}
 
 /* follow the event */
 .ev-ring{fill:none;stroke-width:3;stroke-dasharray:8 4;animation:ev-dash 1.2s linear infinite;pointer-events:none}
@@ -606,6 +632,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     </svg>
     <input id="rename" spellcheck="false">
     <div id="explode-bar" class="float" hidden></div>
+    <div id="net-bar" class="float" hidden></div>
     <div id="event-bar" class="float" hidden></div>
     <div id="rail-controls" class="float" hidden></div>
     <div id="hint"></div>
@@ -658,10 +685,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
   </div>
 
   <aside id="left" class="float panel edit-only">
-    <div class="ltabs"><button data-ltab="shapes">Shapes</button><button data-ltab="parts">Parts</button><button data-ltab="tags">Tags</button></div>
+    <div class="ltabs"><button data-ltab="shapes">Shapes</button><button data-ltab="parts">Parts</button><button data-ltab="tags">Tags</button><button data-ltab="signals">Signals</button></div>
     <div class="lpane" data-pane="shapes">
     <div class="sec">
-      <h4>Boxes <span class="aside">click, then place</span></h4>
+      <h4>Boxes <span class="aside">drag onto the drawing, or click to place several</span></h4>
       <div class="shape-grid" id="shape-grid"></div>
       <div class="swatches" id="color-row"></div>
       <p class="hint-sm">Drag a box fully inside another to nest it.</p>
@@ -670,7 +697,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     <div class="lpane" data-pane="parts">
       <div class="sec"><h4>Parts library <span class="aside">boxes &amp; subsystems</span></h4>
         <div class="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3 3"/></svg><input id="part-search" placeholder="Search parts, ports, types…" autocomplete="off"></div>
-        <p class="hint-sm">Click a part, then the canvas. Its ports come with it, so connections are checked.</p>
+        <p class="hint-sm">Drag a part onto the drawing, or click it and click the canvas (each click places another). Its ports come with it, so connections are checked.</p>
         <div class="btns" style="margin-top:8px"><button class="btn sm primary" data-cmd="part-new">＋ New part</button><button class="btn sm" data-cmd="system-save">Save subsystem</button><button class="btn sm" data-cmd="iface-mgr">Interfaces</button></div>
         <p class="hint-sm">Select a container or several boxes to save their layout and wiring. Place a subsystem to edit a copy.</p></div>
       <div id="part-ed"></div>
@@ -685,6 +712,14 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     </div>
     <div id="tag-groups"></div>
     <div class="sec"><button class="btn sm" data-cmd="new-tag">+ New custom tag</button></div>
+    </div>
+    <div class="lpane" data-pane="signals">
+    <div class="sec">
+      <h4>Signals <span class="aside">single wires</span></h4>
+      <p class="hint-sm">A signal is one named wire, such as an interrupt line. Drag it onto a box, or click it and then click boxes. On a box with a GPIO port it uses that port.</p>
+      <form id="sig-new" style="margin-top:8px;display:flex;gap:6px"><input class="inp" style="flex:1;min-width:0" id="sig-new-name" placeholder="New signal, e.g. IMU_INT" autocomplete="off" aria-label="New signal name"><button class="btn sm primary" type="submit">Add</button></form>
+    </div>
+    <div class="sec" id="sig-list"></div>
     </div>
   </aside>
 
@@ -948,7 +983,7 @@ const COLORS = Object.keys(COLOR_DEF);
 const SHAPES = [
   ['rect', 'Rectangle'], ['rounded', 'Rounded'], ['pill', 'Pill / bus'], ['ellipse', 'Ellipse'], ['diamond', 'Diamond / milestone'],
   ['hexagon', 'Hexagon / test'], ['parallelogram', 'Parallelogram / I/O'], ['triangle', 'Triangle'], ['cylinder', 'Cylinder / storage / cell'],
-  ['document', 'Document / deliverable'], ['note', 'Note'], ['chip', 'IC / chip'], ['connector', 'Connector / header'], ['gear', 'Gear'], ['person', 'Person'],
+  ['document', 'Document / deliverable'], ['note', 'Note'], ['chip', 'IC / chip'], ['connector', 'Connector / header'], ['gear', 'Gear'], ['person', 'Person'], ['breakout', 'Breakout / splice'],
 ];
 const STATUSES = [['', '—'], ['todo', 'To do'], ['doing', 'In progress'], ['done', 'Done'], ['blocked', 'Blocked']];
 
@@ -1027,9 +1062,26 @@ const PALETTE = [
     ['pm-inform', 'Informs', 'slate', 'dotted', 'end', ['Info|Input / reference']],
   ]},
 ];
+/* Signal directions for the built-in tags, seen from the first end of a connection. */
+const SIG_DIR_DEFAULT = {
+  'com-i2c': { SCL: 'out', SDA: 'bidir' }, 'com-spi': { SCK: 'out', MOSI: 'out', MISO: 'in', CS: 'out' },
+  'com-uart': { TX: 'out', RX: 'in' }, 'com-sensor': { RX: 'in', TX: 'out' },
+  'com-can': { CANH: 'bidir', CANL: 'bidir' }, 'com-canio': { TXD: 'out', RXD: 'in', STB: 'out' },
+  'com-485': { A: 'bidir', B: 'bidir' }, 'com-usb': { 'D+': 'bidir', 'D−': 'bidir' },
+  'com-usbc': { CC1: 'bidir', CC2: 'bidir', 'D+': 'bidir', 'D−': 'bidir' },
+  'com-eth': { 'TX+': 'out', 'TX−': 'out', 'RX+': 'in', 'RX−': 'in' },
+  'com-swd': { SWDIO: 'bidir', SWCLK: 'out', nRESET: 'out' }, 'com-jtag': { TCK: 'out', TMS: 'out', TDI: 'out', TDO: 'in', nTRST: 'out' },
+  'pwr-vbat': { NTC: '' }, 'com-1w': { DQ: 'bidir' }, 'com-rf': { RF: 'bidir' }, 'sig-gpio': { IO: 'bidir' },
+};
+function defaultSigDir(name, cat, arrow) {
+  if (/^(A?GND|GND|PE|VBAT−|V−)$/.test(name)) return 'gnd';
+  if (cat === 'Power' || /^(\+?\d+V\d*|3V3|VBUS|VSYS|V\+|VBAT\+)$/.test(name)) return 'power';
+  if (cat === 'Signals' || cat === 'Communications') return arrow === 'end' ? 'out' : '';
+  return '';
+}
 const TPL = new Map();
 for (const g of PALETTE) for (const [id, name, color, style, arrow, sigs] of g.items)
-  TPL.set(id, { id, name, cat: g.cat, color, style, arrow, signals: sigs.map(s => { const [n, d] = s.split('|'); return { name: n, detail: d || '' }; }) });
+  TPL.set(id, { id, name, cat: g.cat, color, style, arrow, signals: sigs.map(s => { const [n, d] = s.split('|'); return { name: n, detail: d || '', dir: SIG_DIR_DEFAULT[id]?.[n] ?? defaultSigDir(n, g.cat, arrow) }; }) });
 
 
 /* ------------------------------------------------------------------ state */
@@ -1069,7 +1121,23 @@ function box(n) {
   return { x: n.x, y: n.y, w: n.w, h: n.h };
 }
 const ctr = b => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
-const sigs = e => tagOf(e)?.signals || [];
+/* The signals a connection carries: its tag's signals, less any it leaves out (e.omit without a node). */
+const carried = (e, t) => { const all = t?.signals || []; return e.omit?.length ? all.filter(s => !e.omit.some(o => !o.node && o.signalId === s.id)) : all; };
+const sigs = e => carried(e, tagOf(e));
+/* Direction of a signal, seen from the first end of its connection: out (the first end drives it),
+   in (the other ends drive it), bidir, power or gnd. Tags made before directions existed take
+   them from their palette template. */
+const SIG_DIRS = [['', 'Not set'], ['out', 'Out →'], ['in', '← In'], ['bidir', 'Both ↔'], ['power', 'Power'], ['gnd', 'Ground']];
+function sigDir(t, s) {
+  if (!s) return '';
+  if (s.dir != null) return s.dir;
+  return TPL.get(t?.src)?.signals.find(x => x.name === s.name)?.dir || '';
+}
+const NON_ELECTRICAL = new Set(['Mechanical', 'Fluid & Thermal', 'Project']);
+/* Tags whose signals are wires: nets, directions and conductor checks apply only to these. */
+const conductive = t => !!t && t.signals?.length > 0 && !NON_ELECTRICAL.has(t.cat || TPL.get(t.src)?.cat);
+/* A breakout is a passive box: conductors pass through it and join by name unless a pin says otherwise. */
+const isBreakout = id => byId(id)?.shape === 'breakout';
 const isExploded = e => sigs(e).length > 0 && (e.expanded || view.explodeAll || view.traced?.links.has(e.id));
 const hours = n => (+n.hours || 0) + kids(n.id).reduce((s, c) => s + hours(c), 0);
 function treeOrder() { const out = []; const walk = (p, d) => doc.nodes.filter(n => (n.parent || null) === p).forEach(n => { out.push([n, d]); walk(n.id, d + 1); }); walk(null, 0); return out; }
@@ -1097,10 +1165,15 @@ function normalize(d) {
     if (e.ok && ends.length !== 2 + e.taps.length) setEnds(e, ends);
     e.style = e.style || 'solid'; e.arrow = e.arrow || 'none'; e.waypoints = Array.isArray(e.waypoints) ? e.waypoints : [];
     if (e.path && !(Array.isArray(e.path.pts) && e.path.pts.length >= 2)) e.path = null;
+    if (e.omit) { e.omit = Array.isArray(e.omit) ? e.omit.filter(o => o && typeof o.signalId === 'string' && (!o.node || ids.has(o.node))) : []; if (!e.omit.length) delete e.omit; }
+    if (e.netNames) { e.netNames = e.netNames && typeof e.netNames === 'object' && !Array.isArray(e.netNames) ? Object.fromEntries(Object.entries(e.netNames).filter(([k, v]) => typeof v === 'string' && v.trim())) : {}; if (!Object.keys(e.netNames).length) delete e.netNames; }
   }
   d.edges = d.edges.filter(e => { const ok = e.ok; delete e.ok; return ok; });
   d.zones = (Array.isArray(d.zones) ? d.zones : []).filter(z => z && z.w > 0 && z.h > 0);
   d.events = Array.isArray(d.events) ? d.events.filter(ev => ev && typeof ev.id === 'string').map(ev => ({ ...ev, steps: Array.isArray(ev.steps) ? ev.steps : [] })) : [];
+  d.signals = Array.isArray(d.signals) ? d.signals.filter(s => s && typeof s.id === 'string' && s.name).map(s => ({ ...s, color: COLOR_DEF[s.color] ? s.color : 'amber' })) : [];
+  { const sids = new Set(d.signals.map(s => s.id));
+    for (const n of d.nodes) if (n.sigs) { n.sigs = Array.isArray(n.sigs) ? n.sigs.filter(a => a && sids.has(a.signal)).map(a => ({ role: 'in', pin: '', port: null, ...a })) : []; if (!n.sigs.length) delete n.sigs; } }
   d.annotations = Array.isArray(d.annotations) ? d.annotations.filter(a => a && typeof a.id === 'string') : [];
   d.pm = { hoursPerDay: 6, capacity: 30, ...(d.pm || {}) };
   d.routeOpts = { ...ROUTE_DEFAULTS, ...(d.routeOpts || {}) };
@@ -1123,7 +1196,7 @@ function ensureDcTag(v) {
   v = cleanVolts(v); if (!v) return ensureTagFromTemplate('pwr-dc');
   const ex = doc.tags.find(t => t.src === 'pwr-dc' && cleanVolts(t.volts) === v); if (ex) return ex.id;
   const tag = { id: uid('t'), src: 'pwr-dc', volts: v, name: dcTagName(v), cat: 'Power', color: 'red', style: 'solid', arrow: 'end',
-    signals: [{ name: `+${v}V`, detail: `+${v} V supply` }, { name: 'GND', detail: 'Ground return' }], note: '' };
+    signals: [{ name: `+${v}V`, detail: `+${v} V supply`, dir: 'power' }, { name: 'GND', detail: 'Ground return', dir: 'gnd' }], note: '' };
   doc.tags.push(tag); return tag.id;
 }
 function askVolts(anchor, done) {
@@ -1219,7 +1292,7 @@ function loadDoc(d, { fit = true } = {}) {
   doc = normalize(JSON.parse(JSON.stringify(d)));
   routeCache = new Map(Object.entries(doc.layoutCache || {})); delete doc.layoutCache; lastZones = null;
   stopEventTimer();
-  view.hidePower = false; view.budget = null; view.trace = null; view.exploded = null; view.eventPlay = null; view.sel.clear(); view.focusTag = null; view.pendingFrom = null;
+  view.hidePower = false; view.budget = null; view.trace = null; view.netHi = null; view.exploded = null; view.eventPlay = null; view.sel.clear(); view.focusTag = null; view.pendingFrom = null;
   undoStack.length = 0; redoStack.length = 0; lastKey = null;
   render(); if (fit) requestAnimationFrame(fitView);
   if (EDIT) ls.set('linkboard.current', doc.id);
@@ -1264,7 +1337,7 @@ function revisionModel(d) {
   const nodes = revIndex(d.nodes), tags = revIndex(d.tags), edges = revIndex(d.edges);
   const node = id => nodes.get(id)?.name || 'Unconnected';
   const tag = e => tags.get(e.tag);
-  const graph = traceGraph(d.edges,e=>tag(e)?.signals || []);
+  const graph = traceGraph(d.edges,e=>carried(e,tag(e)),{breakout:id=>nodes.get(id)?.shape === 'breakout'});
   const port = end => nodes.get(end.node)?.ports?.find(p=>p.id === end.port)?.name;
   function edgeName(e) {
     return [tag(e)?.name || e.label || 'Connection',endsOf(e).map(x=>node(x.node)).join(' ↔ ')].join(' · ');
@@ -1298,6 +1371,8 @@ function revisionDiff(before,after) {
         for (const k of ['name','notes','props','owner','hours','start','due','status','part','volts','budget','limits','rail'])
           compare(k,x[k],y[k]);
         if (x.parent !== y.parent) details.push(delta('Group',x.parent && a.node(x.parent),y.parent && b.node(y.parent)));
+        const sigsOf = (d,n) => (n.sigs || []).map(s=>[(d.signals || []).find(g=>g.id===s.signal)?.name,s.role,s.pin].filter(Boolean).join(' ')).sort();
+        compare('Signals',sigsOf(before.doc,x),sigsOf(after.doc,y),v=>v.join(', ') || 'none');
         const oldPorts = revIndex(x.ports || []), newPorts = revIndex(y.ports || []);
         for (const p of union(oldPorts,newPorts)) {
           const from = oldPorts.get(p), to = newPorts.get(p);
@@ -1313,7 +1388,7 @@ function revisionDiff(before,after) {
         for (const k of ['label','arrow','note','railInput']) compare(k,x[k],y[k]);
         const t = a.tag(x), u = b.tag(y);
         for (const k of ['name','src','volts','note']) compare('Bundle '+k,t?.[k],u?.[k]);
-        const signals = z => (z?.signals || []).map(s=>[s.name,s.detail].filter(Boolean).join(' · '));
+        const signals = z => (z?.signals || []).map(s=>[s.name,s.detail,DIR_GLYPH[sigDir(z,s)]].filter(Boolean).join(' · '));
         compare('Signals',signals(t),signals(u),v=>v.join(', '));
         const ends = e => endsOf(e).map(p=>[p.node,p.port || '',p.label || '']);
         const describe = (m,e) => endsOf(e).map(p=>[m.node(p.node),m.port(p),p.label].filter(Boolean).join(' / ')).join(' ↔ ');
@@ -1325,6 +1400,11 @@ function revisionDiff(before,after) {
           const sig = [...(u?.signals || []),...(t?.signals || [])].find(v=>v.id===id);
           compare((b.nodes.get(n) || a.nodes.get(n))?.name+' · '+sig.name+' pin',fromPins.get(pin),toPins.get(pin));
         }
+        const sigName = id => [...(u?.signals || []),...(t?.signals || [])].find(v=>v.id===id)?.name || 'signal';
+        const left = (m,e) => (e.omit || []).map(o=>sigName(o.signalId)+(o.node ? ' at '+m.node(o.node) : '')).sort();
+        compare('Signals left out',left(a,x),left(b,y),v=>v.join(', ') || 'none');
+        const nets = e => Object.entries(e.netNames || {}).map(([k,v])=>sigName(k)+' '+v).sort();
+        compare('Net names',nets(x),nets(y),v=>v.join(', ') || 'none');
         compare('Bus ends',x.bus?.ends,y.bus?.ends);
         compare('Termination',x.bus?.cap,y.bus?.cap);
         const route = (e,tag) => [e.style,tag?.color,e.route,e.waypoints,e.path,e.hub,e.expanded,
@@ -1847,6 +1927,9 @@ function shapeSVG(shape, w, h) {
         for (const [f, r] of [[0, .84], [.2, 1], [.5, 1], [.7, .84]]) pts.push([rx + Math.cos(a0 + st * f) * rx * r, ry + Math.sin(a0 + st * f) * ry * r]); }
       return P(pts); }
     case 'person': return `<rect class="shape" width="${w}" height="${h}" rx="10"/><g class="icon" transform="translate(9,9)"><circle class="pins" cx="6" cy="4.5" r="3.2"/><path class="pins" d="M0,15 C0,9 12,9 12,15"/></g>`;
+    case 'breakout': { const bw = w <= 24 ? w : Math.min(w, 16), x0 = (w - bw) / 2;
+      const fan = w > 24 ? `<path class="pins" d="M0,${h / 2}H${x0}M${x0 + bw},${h * .25}H${w}M${x0 + bw},${h / 2}H${w}M${x0 + bw},${h * .75}H${w}"/>` : '';
+      return `${fan}<rect class="shape" x="${r1(x0)}" width="${r1(bw)}" height="${h}" rx="3"/>`; }
     case 'rounded': default: return `<rect class="shape" width="${w}" height="${h}" rx="12"/>`;
   }
 }
@@ -1881,13 +1964,14 @@ const textFactor = { diamond: .55, ellipse: .75, gear: .6, hexagon: .72, triangl
 
 
 /* ------------------------------------------------------------------ rendering */
-function render() { renderCanvas(); renderLegend(); renderPalette(); renderInspector(); renderTop(); }
+function render() { renderCanvas(); renderLegend(); renderPalette(); renderInspector(); renderTop(); renderBreakoutPop(); }
 
 function applyTransform() {
   const t = `translate(${r1(view.tx)},${r1(view.ty)}) scale(${view.k})`;
   vp.setAttribute('transform', t);
   $('#grid').setAttribute('patternTransform', t);
   $('#zoom-lbl').textContent = Math.round(view.k * 100) + '%';
+  if (view.boPop) placeBreakoutPop();
 }
 
 function renderCanvas() {
@@ -1898,9 +1982,11 @@ function renderCanvas() {
   applyTransform();
   const moving = drag && drag.type === 'node' && drag.moved ? drag.moveSet : null;
   view.traced = currentTrace();
+  renderNetBar();
   const evFocus = eventFocus();
-  const focusEdges = evFocus ? evFocus.edges : view.traced ? new Set(view.traced.links.keys()) : view.focusTag ? new Set(doc.edges.filter(e => e.tag === view.focusTag).map(e => e.id)) : null;
-  const focusNodes = evFocus ? evFocus.nodes : focusEdges ? new Set(doc.edges.filter(e => focusEdges.has(e.id)).flatMap(e => endNodes(e).flatMap(id => [visibleId(id), ...ancestors(byId(id)).map(a => a.id)]))) : null;
+  const sigFocus = view.focusSig && sigById(view.focusSig) ? new Set(boxesWith(view.focusSig).map(n => n.id)) : (view.focusSig = null);
+  const focusEdges = sigFocus ? new Set() : evFocus ? evFocus.edges : view.traced ? new Set(view.traced.links.keys()) : view.focusTag ? new Set(doc.edges.filter(e => e.tag === view.focusTag).map(e => e.id)) : null;
+  const focusNodes = sigFocus ? sigFocus : evFocus ? evFocus.nodes : focusEdges ? new Set(doc.edges.filter(e => focusEdges.has(e.id)).flatMap(e => endNodes(e).flatMap(id => [visibleId(id), ...ancestors(byId(id)).map(a => a.id)]))) : null;
   const nodes = doc.nodes.filter(n => !isHidden(n))
     .map((n, i) => [n, (moving && moving.has(n.id) ? 1000 : 0) + depth(n), i])
     .sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(x => x[0]);
@@ -1942,6 +2028,8 @@ function nodeSVG(n, focusNodes) {
       if (hasPM) s += `<text class="badge" x="14" y="30">${badgeText(n)}</text>`;
     }
     s += `<g class="cbtn-g" data-collapse="${n.id}" transform="translate(${w - 30},8)"><rect class="cbtn" width="22" height="22" rx="7"/><path class="cbtn-i" d="${col ? 'M7,11H15M11,7V15' : 'M7,11H15'}"/></g>`;
+  } else if (n.shape === 'breakout') {
+    s += `<text class="lbl bo-lbl" x="${w / 2}" y="-9" text-anchor="middle">${esc(n.name)}</text>`;
   } else {
     const f = textFactor[n.shape] || .9, iw = w * f - 8;
     const extra = n.shape === 'person' ? 6 : 0;
@@ -1964,7 +2052,7 @@ function nodeSVG(n, focusNodes) {
     if (sel && view.sel.size === 1 && !col) s += `<rect class="rz" data-resize="${n.id}" x="${w + 1.5}" y="${h + 1.5}" width="7" height="7" rx="2"/>`;
     for (const [x, y] of [[w / 2, 0], [w, h / 2], [w / 2, h], [0, h / 2]]) s += `<circle class="handle" data-handle="${n.id}" cx="${x}" cy="${y}" r="4.5"/>`;
   }
-  return s + budgetBadge(n,w,h) + '</g>';
+  return s + budgetBadge(n,w,h) + sigFlagsSVG(n, w, h) + '</g>';
 }
 const fmtH = v => (Math.round(v * 10) / 10) + 'h';
 function badgeText(n) {
@@ -2026,7 +2114,7 @@ function togglePowerVisibility() {
   if(view.hidePower) {
     for(const e of doc.edges) if(powerConnection(e)) view.sel.delete(e.id);
     if(doc.edges.some(e=>powerConnection(e) && e.tag===view.focusTag)) view.focusTag=null;
-    if(view.traced && doc.edges.some(e=>powerConnection(e) && view.traced.links.has(e.id))) view.trace=null;
+    if(view.traced && doc.edges.some(e=>powerConnection(e) && view.traced.links.has(e.id))) { view.trace=null; view.netHi=null; }
     hideTip();
   }
   render();
@@ -2068,9 +2156,31 @@ function endsOf(e) {
 }
 const endNodes = e => endsOf(e).map(x => x.node);
 
+/* Signal names compared across bundles: "+5V" and "5V", "+3.3V" and "3V3", "0V" and "GND" agree. */
+function normSig(name) {
+  const s = String(name || '').trim().toUpperCase().replace(/[\s_]+/g, '').replace(/^\+/, '').replace(/^(\d+)\.(\d+)V$/, '$1V$2');
+  return ['0V', 'GROUND', 'VSS'].includes(s) ? 'GND' : s;
+}
+/* A conductor a connection does not carry: the whole connection (no node), or one end of a bus. */
+const omittedAt = (e, signalId, node) => !!signalId && !!e.omit?.some(o => o.signalId === signalId && (!o.node || o.node === node));
+/* Swapped pairs: the conductor called TX at the first end of a connection is RX at the other ends. */
+const SWAP_PAIRS = [['TX', 'RX'], ['TXD', 'RXD'], ['TX+', 'RX+'], ['TX-', 'RX-'], ['TX−', 'RX−'], ['SDO', 'SDI'], ['DOUT', 'DIN'], ['RTS', 'CTS']];
+function farName(name) {
+  const n = String(name || '').trim(), u = n.toUpperCase();
+  for (const [a, b] of SWAP_PAIRS) { if (u === a) return b; if (u === b) return a; }
+  return n;
+}
+/* Two conductor ends at one box are joined when they share a pin ID, or share a port and a signal
+   name. A breakout box (port '*') joins conductors by name. An explicit pin wins over the name. */
+function endsJoin(end, other) {
+  if (other.key === end.key) return false;
+  if (end.pin || other.pin) return !!end.pin && end.pin === other.pin;
+  return !!end.port && end.port === other.port && !!end.lane && end.lane === other.lane;
+}
 /* One row per physical conductor. A multi-drop bus can be represented by
-   several slide links. Its drops all belong to the same conductor. */
-function traceGraph(edges, signalsOf) {
+   several slide links. Its drops all belong to the same conductor.
+   opts.breakout(nodeId): true for a passive box that joins conductors by name. */
+function traceGraph(edges, signalsOf, opts = {}) {
   const rows = new Map(), at = new Map();
   for (const e of edges) {
     if (e.ghost) continue;
@@ -2086,11 +2196,12 @@ function traceGraph(edges, signalsOf) {
       const name = signal.name?.trim();
       const unique = name && signals.filter(x => x.name?.trim() === name).length === 1;
       for (const en of endsOf(e)) {
-        const port = en.port || '';
+        if (omittedAt(e, signal.id, en.node)) continue;
+        const through = !!opts.breakout?.(en.node), port = through ? '*' : en.port || '';
         if (row.ends.some(x => x.node === en.node && x.port === port)) continue;
         const pin = signal.id && e.pinMap?.find(m => m.signalId === signal.id &&
-          m.node === en.node && m.port === port)?.pinId;
-        const end = {node:en.node, port, pin, key, lane:unique ? name : null};
+          m.node === en.node && (through || (m.port || '') === port))?.pinId;
+        const end = {node:en.node, port, pin, key, idx:en.idx, through, lane:unique ? (through ? normSig(name) : name) : null};
         row.ends.push(end);
         if (!at.has(en.node)) at.set(en.node,[]);
         at.get(en.node).push(end);
@@ -2119,10 +2230,8 @@ function walkSignal(graph, start, choices = []) {
         const possible = [];
         for (const other of graph.at.get(end.node)) {
           if (other.key === key || other.pin && end.pin && other.pin !== end.pin) continue;
-          if (end.pin && end.pin === other.pin ||
-              !end.pin && !other.pin && end.port && end.port === other.port && end.lane && end.lane === other.lane) {
-            queue.push(other.key);
-          } else if (other.lane && other.lane === end.lane) possible.push(other.key);
+          if (endsJoin(end, other)) queue.push(other.key);
+          else if (other.lane && other.lane === end.lane) possible.push(other.key);
         }
         if (possible.length) stops.push({end,possible});
       }
@@ -2170,14 +2279,18 @@ function routeItems() {
   }
   return out;
 }
-function autoSide(b, tb) {
-  const c = ctr(b), o = ctr(tb), dx = o.x - c.x, dy = o.y - c.y;
+/* A breakout is a bar: connections use its two long faces, so the bundle arrives on one and its parts leave from the other. */
+const longFaces = n => n?.shape !== 'breakout' ? null : n.h >= n.w ? ['left', 'right'] : ['top', 'bottom'];
+function autoSide(b, tb, n = null) {
+  const c = ctr(b), o = ctr(tb), dx = o.x - c.x, dy = o.y - c.y, faces = longFaces(n);
+  if (faces) return faces[0] === 'left' ? (dx >= 0 ? 'right' : 'left') : (dy >= 0 ? 'bottom' : 'top');
   const gx = Math.abs(dx) - (b.w + tb.w) / 2, gy = Math.abs(dy) - (b.h + tb.h) / 2;
   if (gx >= gy) return dx >= 0 ? 'right' : 'left';
   return dy >= 0 ? 'bottom' : 'top';
 }
 function sideCandidates(en) {
-  const p = autoSide(en.box, en.aimBox), c = ctr(en.box), a = en.aim, horiz = p === 'left' || p === 'right';
+  const p = autoSide(en.box, en.aimBox, en.n), c = ctr(en.box), a = en.aim, horiz = p === 'left' || p === 'right';
+  if (longFaces(en.n)) return [p];
   return [p, horiz ? (a.y < c.y ? 'top' : 'bottom') : (a.x < c.x ? 'left' : 'right')];
 }
 function sideInset(shape, b, side, t) {
@@ -2415,7 +2528,7 @@ function routeBusOrtho(it, ctx) {
     /* A branch tries every free side of its box and joins the tree from the cheapest. */
     if (!E[k].pinned && !dragging() && !it.noTrial) {
       let pick = null; const orig = E[k].side;
-      for (const side of ['top', 'right', 'bottom', 'left']) { setSide(k, side); const c = pathCost(plan(k).path) + (side === orig ? 0 : 1); if (!pick || c < pick.c) pick = { c, side }; }
+      for (const side of longFaces(E[k].n) || ['top', 'right', 'bottom', 'left']) { setSide(k, side); const c = pathCost(plan(k).path) + (side === orig ? 0 : 1); if (!pick || c < pick.c) pick = { c, side }; }
       setSide(k, pick.side);
     }
     const { best, P, path } = plan(k);
@@ -2587,7 +2700,7 @@ function buildRoutes() {
     it.ends.forEach((en, k) => {
       const pin = it.hand ? (k === 0 ? it.hand.sa : it.hand.sb) : (!en.remapped && en.side0);
       en.pinned = !!pin;
-      en.side = pin || (keepSides ? c.sides[k] : autoSide(en.box, en.aimBox));
+      en.side = pin || (keepSides ? c.sides[k] : autoSide(en.box, en.aimBox, en.n));
     });
     it.trial = it.kind === 'edge' && it.style === 'ortho' && !it.hand && !isDragging && !it.wps.length && it.ends.some(en => !en.pinned) && !(keepSides && !c.provisional);
   }
@@ -2632,6 +2745,7 @@ function buildRoutes() {
     used.push(...resultSegs(it.result, it.width / 2, it.id));
   }
   if (!isDragging && toRoute.length) repairPass(full ? items : toRoute, items, vis, vb);
+  if (!isDragging && toRoute.length) orderLanes(items, vis, vb);
   /* Routing a bus may have moved one of its ends to another side, which re-slots that side.
      Settle once: lay the ports out again and re-route anything whose ends no longer meet them. */
   if (toRoute.some(it => it.kind === 'bus')) {
@@ -2685,6 +2799,94 @@ function repairPass(cands, items, vis, vb) {
       if (crossOf(it) < before) better = true; else { it.result = old; segs.set(it, oldSegs); }
     }
     if (!better) return;
+  }
+}
+/* Connections that share a corridor run in parallel lanes, but the router places them one after
+   another, so two can swap sides inside the corridor and cross on the way in or out. Here each group
+   of parallel runs is put in order: a run that turns towards one side at its end takes the lane on
+   that side. Only inner runs move (never the lead-outs), each lane keeps its spacing, and the new
+   order is kept only when the drawing has fewer crossings and every moved run stays clear of boxes. */
+function orderLanes(items, vis, vb) {
+  const ortho = items.filter(it => (it.style === 'ortho' || it.kind === 'busline') && it.result);
+  const movable = ortho.filter(it => it.kind === 'edge' && !it.hand && it.result.paths.length === 1);
+  const runs = [];
+  for (const it of movable) {
+    const q = it.result.paths[0].pts;
+    for (let i = 1; i <= q.length - 3; i++) {
+      const a = q[i], b = q[i + 1], h = Math.abs(a.y - b.y) < .5, v = Math.abs(a.x - b.x) < .5;
+      if (h === v) continue;
+      const ax = h ? 'y' : 'x', al = h ? 'x' : 'y', lo = Math.min(a[al], b[al]), hi = Math.max(a[al], b[al]);
+      if (hi - lo < 20) continue;
+      /* Which way the line turns at each end of the run: -1 towards smaller x or y, +1 towards larger. */
+      const loEnd = a[al] < b[al] ? i : i + 1, nb = k => k === i ? q[i - 1] : q[i + 2];
+      const turnLo = Math.sign(nb(loEnd)[ax] - q[loEnd][ax]), turnHi = Math.sign(nb(loEnd === i ? i + 1 : i)[ax] - q[loEnd === i ? i + 1 : i][ax]);
+      runs.push({ it, i, h, ax, c: a[ax], lo, hi, turnLo, turnHi });
+    }
+  }
+  if (runs.length < 2) return;
+  const par = runs.map((_, k) => k), find = k => { while (par[k] !== k) k = par[k] = par[par[k]]; return k; };
+  for (let x = 0; x < runs.length; x++) for (let y = x + 1; y < runs.length; y++) {
+    const A = runs[x], B = runs[y];
+    if (A.h !== B.h || A.it === B.it) continue;
+    const gap = LANE + (A.it.width + B.it.width) / 2 + 3;
+    if (Math.abs(A.c - B.c) > gap || Math.abs(A.c - B.c) < .5) continue;
+    if (Math.min(A.hi, B.hi) - Math.max(A.lo, B.lo) < 20) continue;
+    par[find(y)] = find(x);
+  }
+  const groups = new Map();
+  runs.forEach((r, k) => { const g = find(k); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(r); });
+  const segsOf = new Map(ortho.map(it => [it, resultSegs(it.result, it.width / 2, it.id)]));
+  for (const group of groups.values()) {
+    if (group.length < 2 || group.length > 8 || new Set(group.map(r => r.it)).size < group.length) continue;
+    group.sort((a, b) => a.c - b.c);
+    /* vote(A, B) > 0: A should take the lower lane (smaller x or y). */
+    const vote = (A, B) => {
+      let v = 0;
+      if (Math.abs(A.lo - B.lo) >= 1) { const inner = A.lo > B.lo ? A : B, t = inner.turnLo; if (t) v += (inner === A ? 1 : -1) * (t < 0 ? 1 : -1); }
+      if (Math.abs(A.hi - B.hi) >= 1) { const inner = A.hi < B.hi ? A : B, t = inner.turnHi; if (t) v += (inner === A ? 1 : -1) * (t < 0 ? 1 : -1); }
+      return v;
+    };
+    const bad = order => { let n = 0; for (let x = 0; x < order.length; x++) for (let y = x + 1; y < order.length; y++) if (vote(order[x], order[y]) < 0) n++; return n; };
+    let best = group, bestBad = bad(group);
+    if (!bestBad) continue;
+    if (group.length <= 6) {
+      const perm = (rest, acc) => { if (!rest.length) { const b = bad(acc); if (b < bestBad) { bestBad = b; best = acc; } return; } rest.forEach((r, k) => perm(rest.filter((_, j) => j !== k), [...acc, r])); };
+      perm(group, []);
+    } else {
+      const wins = r => group.reduce((s, o) => s + (o === r ? 0 : Math.sign(vote(r, o))), 0);
+      best = [...group].sort((a, b) => wins(b) - wins(a) || a.c - b.c); bestBad = bad(best);
+    }
+    if (best === group || best.every((r, k) => r === group[k])) continue;
+    /* Try it: move each run to its new lane, check the result, keep it only if it is better. */
+    const slots = group.map(r => r.c), before = new Map(group.map(r => [r.it, r.it.result]));
+    let ok = true;
+    const touched = [];
+    best.forEach((r, k) => {
+      if (!ok || Math.abs(slots[k] - r.c) < .5) return;
+      const q = r.it.result.paths[0].pts.map(p => ({ ...p })), i = r.i, v = slots[k];
+      q[i][r.ax] = v; q[i + 1][r.ax] = v;
+      for (const [m, n, lead] of [[i - 1, i, i - 1 === 0], [i + 2, i + 1, i + 2 === q.length - 1]]) {
+        const old = r.it.result.paths[0].pts, was = old[n][r.ax] - old[m][r.ax], now = q[n][r.ax] - q[m][r.ax];
+        if (Math.sign(was) !== Math.sign(now) || Math.abs(now) < (lead ? 8 : 6)) ok = false;
+      }
+      const skip = new Set(r.it.ends.flatMap(en => [en.nid, ...ancestors(byId(en.nid)).map(a => a.id)]));
+      const rects = vis.filter(n => !skip.has(n.id)).map(n => vb.get(n.id)).concat(zonesOf('keepout'));
+      for (let j = i - 1; j <= i + 1; j++) for (const rc of rects) if (segHitsRect(q[j], q[j + 1], rc, 2)) ok = false;
+      r.it.result = { ...r.it.result, paths: [{ ...r.it.result.paths[0], pts: q }] };
+      touched.push(r.it);
+    });
+    const restore = () => { for (const [it, res] of before) it.result = res; };
+    if (!ok || !touched.length) { restore(); continue; }
+    const after = new Map(touched.map(it => [it, resultSegs(it.result, it.width / 2, it.id)]));
+    const segs = it => after.get(it) || segsOf.get(it);
+    /* No moved run may land on top of another line. */
+    const collinear = (a, b) => a.h === b.h && Math.abs(a.c - b.c) < 2 && Math.min(a.hi, b.hi) - Math.max(a.lo, b.lo) > 1;
+    for (const it of touched) for (const o of ortho) if (o !== it) for (const a of segs(it)) for (const b of segs(o)) if (collinear(a, b)) ok = false;
+    const crossings = pick => { let n = 0; const done = new Set();
+      for (const it of touched) { done.add(it); for (const o of ortho) if (!done.has(o) || o === it) { if (o !== it) n += crossCount(pick(it), pick(o)); } }
+      return n; };
+    if (ok && crossings(segs) < crossings(it => segsOf.get(it))) { for (const it of touched) segsOf.set(it, after.get(it)); }
+    else restore();
   }
 }
 function computeHops(items) {
@@ -2981,13 +3183,15 @@ function pillSVG(attrs, cls, x, y, name, color, count, sub, sel, vert, flag) {
   if (sub) s += vert ? `<text class="elabel" x="${r1(W / 2 + 6)}" y="4">${esc(sub)}</text>` : `<text class="elabel" x="0" y="25" text-anchor="middle">${esc(sub)}</text>`;
   return s + '</g>';
 }
-function endLabels(it) {
+function endLabels(it, field) {
   let s = '';
   const put = (p, q, text) => {
-    const u = unit(p, q); let x, y, anchor = 'start';
-    if (Math.abs(u.x) >= Math.abs(u.y)) { x = p.x + u.x * 10; y = p.y - 7; anchor = u.x > 0 ? 'start' : 'end'; }
-    else { x = p.x + 7; y = p.y + u.y * 14 + (u.y > 0 ? 4 : 0); }
-    return `<text class="endlbl" x="${r1(x)}" y="${r1(y)}" text-anchor="${anchor}">${esc(text)}</text>`;
+    const u = unit(p, q), w = text.length * 6 + 2;
+    const opts = Math.abs(u.x) >= Math.abs(u.y)
+      ? [[p.x + u.x * 10, p.y - 7, u.x > 0 ? 'start' : 'end'], [p.x + u.x * 10, p.y + 15, u.x > 0 ? 'start' : 'end'], [p.x + u.x * 26, p.y - 7, u.x > 0 ? 'start' : 'end']]
+      : [[p.x + 7, p.y + u.y * 14 + (u.y > 0 ? 4 : 0), 'start'], [p.x - 7, p.y + u.y * 14 + (u.y > 0 ? 4 : 0), 'end'], [p.x + 7, p.y + u.y * 30 + (u.y > 0 ? 4 : 0), 'start']];
+    const best = field ? field.pick(opts.map(([x, y, a]) => ({ x, y, a, r: textRect(x, y, w, a) })), it.id) : { x: opts[0][0], y: opts[0][1], a: opts[0][2] };
+    return `<text class="endlbl" x="${r1(best.x)}" y="${r1(best.y)}" text-anchor="${best.a}">${esc(text)}</text>`;
   };
   it.ends.forEach((en, k) => {
     if (!en.label || en.remapped) return;
@@ -2996,6 +3200,94 @@ function endLabels(it) {
     s += p.ea === k ? put(g[0], g[Math.min(2, g.length - 1)], en.label) : put(g[g.length - 1], g[Math.max(0, g.length - 3)], en.label);
   });
   return s;
+}
+const textRect = (x, y, w, a) => ({ x: a === 'start' ? x : a === 'end' ? x - w : x - w / 2, y: y - 9, w, h: 12 });
+/* Labels are rectangles scored against boxes, the labels already placed and other connections'
+   runs. The first candidate is where the label has always gone; others are tried only when it is
+   covered, so a clear drawing looks exactly as before. */
+function labelField(items) {
+  const placed = [], boxes = doc.nodes.filter(n => !isHidden(n) && !isContainer(n)).map(box), runs = [];
+  for (const it of items) for (const p of it.result?.paths || []) for (let i = 0; i < p.pts.length - 1; i++) runs.push({ a: p.pts[i], b: p.pts[i + 1], owner: it.id });
+  const over = (r, o) => Math.max(0, Math.min(r.x + r.w, o.x + o.w) - Math.max(r.x, o.x)) * Math.max(0, Math.min(r.y + r.h, o.y + o.h) - Math.max(r.y, o.y));
+  const cuts = (r, a, b) => {
+    if (Math.max(a.x, b.x) < r.x || Math.min(a.x, b.x) > r.x + r.w || Math.max(a.y, b.y) < r.y || Math.min(a.y, b.y) > r.y + r.h) return false;
+    let t0 = 0, t1 = 1; const dx = b.x - a.x, dy = b.y - a.y;
+    for (const [pp, q] of [[-dx, a.x - r.x], [dx, r.x + r.w - a.x], [-dy, a.y - r.y], [dy, r.y + r.h - a.y]]) {
+      if (Math.abs(pp) < 1e-9) { if (q < 0) return false; continue; }
+      const t = q / pp; if (pp < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t);
+      if (t0 > t1) return false;
+    }
+    return true;
+  };
+  const score = (rs, owner) => { let s = 0;
+    for (const r of rs) {
+      for (const o of placed) { const a = over(r, o); if (a > 0) s += 100 + a / 4; }
+      for (const b of boxes) { const a = over(r, b); if (a > 0) s += 40 + a / 20; }
+      for (const g of runs) if (g.owner !== owner && cuts(r, g.a, g.b)) s += 14;
+    }
+    return s; };
+  return {
+    score,
+    add: (...rs) => placed.push(...rs),
+    /* Candidates are {r|rs, ...}; the first clear one wins, otherwise the least covered (ties go to the earlier). */
+    pick(cands, owner, keep = true) {
+      let best = null;
+      for (let k = 0; k < cands.length; k++) {
+        const c = cands[k], s = score(c.rs || [c.r], owner) + k * .01;
+        if (!best || s < best.s) best = { ...c, s };
+        if (s < 1) break;
+      }
+      if (keep) placed.push(...(best.rs || [best.r]));
+      return best;
+    },
+  };
+}
+/* Points along a route's runs where a label of length len fits, the longest runs first. */
+function alongRoute(res, len) {
+  const out = [];
+  for (const p of res.paths) { const q = p.pts;
+    const runs = q.slice(0, -1).map((a, i) => ({ a, b: q[i + 1], L: dist(a, q[i + 1]) })).filter(r => r.L >= len + 2 * CORNER).sort((x, y) => y.L - x.L).slice(0, 4);
+    for (const r of runs) for (const f of [.5, .3, .7, .15, .85]) {
+      const u = unit(r.a, r.b), t = clamp(r.L * f, len / 2 + CORNER, r.L - len / 2 - CORNER);
+      out.push({ x: r.a.x + u.x * t, y: r.a.y + u.y * t, u, n: { x: -u.y, y: u.x } });
+    }
+  }
+  return out;
+}
+/* The text beside one lane of a fanned-out bundle: its name, the name it has at the far end
+   when that differs (TX at one end is RX at the other), and an arrow for the way it flows. */
+function laneText(it, p, s, u) {
+  const t = tagOf(it.e), plain = it.kind !== 'edge';
+  if (plain) return s.name;
+  /* A breakout is passive: the conductor keeps the bundle's name there, so only a real box's end swaps. */
+  const [a, b] = [it.e.from, it.e.to].map(isBreakout);
+  const near = a && !b ? farName(s.name) : s.name, far = a || b ? near : farName(s.name), dir = sigDir(t, s);
+  const fwd = u.x > .3 || (Math.abs(u.x) <= .3 && u.y > 0), horiz = Math.abs(u.x) >= Math.abs(u.y);
+  const along = dir === 'out' ? 1 : dir === 'in' ? -1 : 0, screen = along * (fwd ? 1 : -1);
+  const arrow = !along ? '' : horiz ? (screen > 0 ? '→' : '←') : (screen > 0 ? '↓' : '↑');
+  const parts = far !== near ? [near, arrow || '·', far] : arrow ? [near, arrow] : [near];
+  return (fwd ? parts : parts.reverse()).join('');
+}
+/* The names beside a fanned-out bundle, kept together as one block and moved along the route if
+   the usual spot is covered. A label is clickable: click to highlight its net, double-click to name it. */
+function signalLabels(it, list, lp, lane, field) {
+  const N = list.length, p = it.result.paths[0];
+  const block = base => list.map((sg, i) => {
+    const o = i * SP - (N - 1) / 2 * SP, al = (i - (N - 1) / 2) * 24, text = laneText(it, p, sg, base.u);
+    const x = base.x + base.n.x * o + base.u.x * al, y = base.y + base.n.y * o + base.u.y * al + 3.5;
+    return { sg, i, x, y, text, r: textRect(x, y, text.length * 6 + 2, 'middle') };
+  });
+  const width = Math.max(...list.map(sg => laneText(it, p, sg, lp.u).length)) * 6 + Math.abs(N - 1) * 24 + 8;
+  const bases = [lp, ...(it.kind === 'busline' ? [] : alongRoute(it.result, width))];
+  const best = field.pick(bases.map(b => { const ls = block(b); return { ls, rs: ls.map(l => l.r) }; }), it.id);
+  return best.ls.map(l => `<text class="siglbl${lane(l.i)}" data-sig="${it.e.id}|${l.sg.id}" x="${r1(l.x)}" y="${r1(l.y)}" text-anchor="middle">${esc(l.text)}</text>`).join('');
+}
+/* Lanes a branch does not carry: a signal left out at that end of the connection. */
+function laneSkipped(it, p, s) {
+  const e = it.e; if (!e.omit?.length || p.spine) return false;
+  const ends = endsOf(e), node = k => k >= 0 ? ends.find(x => x.idx === it.ends[k]?.idx)?.node : null;
+  if (it.kind === 'edge') return omittedAt(e, s.id, node(p.ea)) || omittedAt(e, s.id, node(p.eb));
+  return p.eb < 0 && omittedAt(e, s.id, node(p.ea));
 }
 /* Handles on the selected connection: a grip on every elbow run, or bend points for curved and
    straight lines. */
@@ -3021,31 +3313,13 @@ function wpHandles(it) {
 function edgesSVG(items, focusEdges) {
   aggMap = new Map();
   let lines = '', pills = '', extra = '';
-  const placedPills = [];
-  const obsBoxes = doc.nodes.filter(n => !isHidden(n) && !isContainer(n)).map(box);
-  const hitsRect = (r, o) => r.x < o.x + o.w && r.x + r.w > o.x && r.y < o.y + o.h && r.y + r.h > o.y;
-  const placePill = (px, py, pw, lp) => {
-    const score = (cx, cy) => {
-      const r = { x: cx - pw / 2 - 4, y: cy - 13, w: pw + 8, h: 26 };
-      let pen = 0;
-      for (const o of placedPills) if (hitsRect(r, o)) pen += 100;
-      for (const b of obsBoxes) if (hitsRect(r, b)) pen += 40;
-      return pen;
-    };
-    let best = { x: px, y: py, s: score(px, py) };
-    if (best.s > 0) {
-      const cands = [
-        [px + lp.n.x * 26, py + lp.n.y * 26], [px - lp.n.x * 26, py - lp.n.y * 26],
-        [px + lp.u.x * 36, py + lp.u.y * 36], [px - lp.u.x * 36, py - lp.u.y * 36],
-        [px + lp.n.x * 52, py + lp.n.y * 52], [px - lp.n.x * 52, py - lp.n.y * 52],
-      ];
-      for (const [cx, cy] of cands) {
-        const s = score(cx, cy);
-        if (s < best.s) { best = { x: cx, y: cy, s }; if (s === 0) break; }
-      }
-    }
-    placedPills.push({ x: best.x - pw / 2 - 4, y: best.y - 13, w: pw + 8, h: 26 });
-    return best;
+  const field = labelField(items);
+  /* side: how far a fanned-out bundle's pill sits beside its lanes. */
+  const placePill = (px, py, pw, lp, res, owner, side = 0) => {
+    const rect = (x, y) => ({ x: x - pw / 2 - 4, y: y - 13, w: pw + 8, h: 26 });
+    const cands = [{ x: px, y: py }, ...alongRoute(res, pw + 8).flatMap(c => side ? [{ x: c.x - c.n.x * side, y: c.y - c.n.y * side }, { x: c.x + c.n.x * side, y: c.y + c.n.y * side }] : [{ x: c.x, y: c.y }]),
+      ...[[lp.n, 26], [lp.n, -26], [lp.u, 36], [lp.u, -36], [lp.n, 52], [lp.n, -52]].map(([v, k]) => ({ x: px + v.x * k, y: py + v.y * k }))];
+    return field.pick(cands.map(c => ({ ...c, r: rect(c.x, c.y) })), owner);
   };
   const one = view.sel.size === 1 ? [...view.sel][0] : null, selNode = one && byId(one) ? one : null;
   const touches = it => it.ends.some(en => en.nid === selNode);
@@ -3061,7 +3335,7 @@ function edgesSVG(items, focusEdges) {
       pills += pillSVG(`data-agg="${it.id}"`, faint + muted, lp.x, lp.y, `${it.edges.length} links`, 'slate', 0, '', false);
       continue;
     }
-    const e = it.e, tag = tagOf(e), col = tag?.color || 'slate', N = tag?.signals.length || 0, exp = isExploded(e);
+    const e = it.e, tag = tagOf(e), col = tag?.color || 'slate', list = sigs(e), N = list.length, exp = isExploded(e);
     const trunk=it.kind==='bus' && it.edges;
     if(trunk) aggMap.set(it.id,it);
     const active = view.traced?.links.get(e.id);
@@ -3079,25 +3353,26 @@ function edgesSVG(items, focusEdges) {
       if (!exp) { lines += `<path class="hit"${sp} d="${d}"/><path class="line ${e.style} s-${col}" stroke-width="${r1(sw)}" d="${d}"${mk(p)}/>`; continue; }
       const half = (N - 1) / 2 * SP;
       lines += `<path class="hit"${sp} style="stroke-width:${N * SP + 10}px" d="${d}"/>`;
-      for (let i = 0; i < N; i++) { const L = offsetLine(p, i * SP - half, rad);
+      for (let i = 0; i < N; i++) { if (laneSkipped(it, p, list[i])) continue; const L = offsetLine(p, i * SP - half, rad);
         lines += `<path class="line ${e.style} s-${col}${lane(i)}" stroke-width="1.5" d="${L.d}"${mk(p)}/>`;
         if (L.tee) lines += `<circle class="teedot t-${col}${lane(i)}" cx="${r1(L.tee.x)}" cy="${r1(L.tee.y)}" r="2.4"/>`; }
     }
     for (const j of res.dots) if (!exp || !res.paths.some(p => p.tee)) lines += `<circle class="jdot t-${col}" cx="${r1(j.x)}" cy="${r1(j.y)}" r="${r1(4.5 + Math.min(N, 8) * .3)}"/>`;
-    if (exp) tag.signals.forEach((sg, i) => { const o = i * SP - (N - 1) / 2 * SP, al = (i - (N - 1) / 2) * 24;
-      lines += `<text class="siglbl${lane(i)}" x="${r1(lp.x + lp.n.x * o + lp.u.x * al)}" y="${r1(lp.y + lp.n.y * o + lp.u.y * al + 3.5)}" text-anchor="middle">${esc(sg.name)}</text>`; });
     if (it.kind === 'busline') lines += busCaps(it, col, N, exp);
-    lines += endLabels(it) + '</g>';
+    let tail = '';
     if (EDIT && !trunk) for (const j of res.dots) extra += `<circle class="jhit${sel ? ' on' : ''}" data-junction="${e.id}" cx="${r1(j.x)}" cy="${r1(j.y)}" r="9"><title>Drag to place the junction · double-click to let the router place it</title></circle>`;
     const name = trunk?trunkLabel(it):budgetBadges?.wires?.get(e.id)?.label || (tag ? tag.name : e.label);
     if (name) {
       let px = lp.x, py = lp.y;
-      if (exp) { const o = (N - 1) / 2 * SP + 20; px -= lp.n.x * o; py -= lp.n.y * o; }
+      const side = exp ? (N - 1) / 2 * SP + 20 : 0;
+      if (exp) { px -= lp.n.x * side; py -= lp.n.y * side; }
       if (res.dots.some(j => Math.hypot(j.x - px, j.y - py) < 40)) { const sh = name.length * 3.2 + 40; px += lp.u.x * sh; py += lp.u.y * sh; }
       const pw = name.length * 6.4 + 28 + (N > 1 && !exp ? 20 : 0);
-      const best = placePill(px, py, pw, lp);
+      const best = placePill(px, py, pw, lp, res, it.id, side);
       pills += pillSVG(`${trunk?'data-agg':'data-pill'}="${e.id}"`, dim + faint, best.x, best.y, name, tag ? col : 'slate', N > 1 && !exp ? N : 0, tag ? e.label : '', sel, Math.abs(lp.u.y) > Math.abs(lp.u.x), worst(lastChecks.byEdge.get(e.id)));
     } else { const fl = worst(lastChecks.byEdge.get(e.id)); if (fl) pills += `<g class="flag ${fl}" transform="translate(${r1(lp.x)},${r1(lp.y)})"><circle r="7.5"/><text y="3.6" text-anchor="middle">!</text></g>`; }
+    if (exp) tail += signalLabels(it, list, lp, lane, field);
+    lines += tail + endLabels(it, field) + '</g>';
     if (sel && EDIT && view.sel.size === 1 && it.kind === 'busline') extra += busHandles(it);
     else if (sel && EDIT && view.sel.size === 1 && it.kind === 'edge') extra += it.style === 'ortho' ? segHandles(it) : wpHandles(it);
   }
@@ -3152,8 +3427,9 @@ function renderTop() {
   cb.classList.toggle('has-err', lastChecks.errors > 0); cb.classList.toggle('has-warn', !lastChecks.errors && lastChecks.warnings > 0);
   const hint = $('#hint');
   if (!EDIT) hint.textContent = 'Hover or tap a connection tag to see its signals · drag to pan · pinch or scroll to zoom';
-  else if (view.tool === 'box' && view.newPart) hint.textContent = `Click the canvas to place “${partById(view.newPart)?.name || 'part'}” · Esc to stop`;
-  else if (view.tool === 'box') hint.textContent = `Click the canvas to place a ${SHAPES.find(s => s[0] === view.newShape)?.[1].split(' /')[0].toLowerCase()} — click inside a box to nest it · Esc to stop`;
+  else if (view.tool === 'box' && view.newPart) hint.textContent = `Click to place “${partById(view.newPart)?.name || 'part'}”, and again for another · Esc to stop`;
+  else if (view.tool === 'box') hint.textContent = `Click to place a ${SHAPES.find(s => s[0] === view.newShape)?.[1].split(' /')[0].toLowerCase()}, and again for another — inside a box to nest it · Esc to stop`;
+  else if (view.armSig && sigById(view.armSig)) hint.textContent = `Click boxes to give them ${sigById(view.armSig).name} · Esc to stop`;
   else if (view.tool === 'busline') hint.textContent = 'Drag on the canvas to draw a bus line, then click ＋ beside it to add boxes · Esc to stop';
   else if (view.tool === 'zone') hint.textContent = view.zoneKind === 'keepout' ? 'Drag on the canvas to draw a keep-out — no connection may pass through it · Esc to stop' : 'Drag on the canvas to draw a routing channel — connections nearby gather into it · Esc to stop';
   else if (view.tool === 'connect' && view.branchFor) hint.textContent = 'Tap the box to branch the selected connection to · Esc to cancel';
@@ -3171,7 +3447,8 @@ function renderPalette() {
   document.querySelectorAll('[data-ltab]').forEach(b => b.classList.toggle('on', b.dataset.ltab === tab));
   document.querySelectorAll('.lpane').forEach(p => p.classList.toggle('on', p.dataset.pane === tab));
   renderParts();
-  $('#shape-grid').innerHTML = SHAPES.map(([s, l]) => `<button class="shape-btn${view.tool === 'box' && view.newShape === s ? ' on' : ''}" data-shape="${s}" title="${l}">${shapeIcon(s)}</button>`).join('');
+  renderSignalPane();
+  $('#shape-grid').innerHTML = SHAPES.map(([s, l]) => `<button class="shape-btn${view.tool === 'box' && !view.newPart && view.newShape === s ? ' on' : ''}" draggable="true" data-shape="${s}" title="${l}: drag onto the drawing, or click to place several">${shapeIcon(s)}</button>`).join('');
   $('#color-row').innerHTML = COLORS.map(c => `<button class="sw-btn${view.newColor === c ? ' on' : ''}" data-color="${c}" title="${c}" style="background:var(--c-${c})"></button>`).join('');
   const at = $('#active-tag');
   at.className = 'active-tag' + (view.activeTag ? ' set' : '');
@@ -3181,7 +3458,7 @@ function renderPalette() {
   const item = (t, kind) => {
     const on = view.activeTag && view.activeTag.kind === kind && view.activeTag.id === t.id;
     const dash = t.style === 'dashed' ? '5 3' : t.style === 'dotted' ? '1 3' : '';
-    return `<button class="tag-item${on ? ' on' : ''}" data-${kind}="${t.id}"><span class="dot" style="background:var(--c-${t.color})"></span><span><span class="nm">${esc(t.name)}</span><span class="sg">${esc(t.signals.map(s => s.name).join(' · '))}</span></span><svg class="ln" width="22" height="8"><line x1="1" y1="4" x2="${t.arrow === 'none' ? 21 : 17}" y2="4" stroke="var(--c-${t.color})" stroke-width="2" stroke-dasharray="${dash}"/>${t.arrow !== 'none' ? `<path d="M16,0.5 L22,4 L16,7.5z" fill="var(--c-${t.color})"/>` : ''}${t.arrow === 'both' ? `<path d="M6,0.5 L0,4 L6,7.5z" fill="var(--c-${t.color})"/>` : ''}</svg></button>`;
+    return `<button class="tag-item${on ? ' on' : ''}" draggable="true" data-${kind}="${t.id}" title="Drag onto a connection, or click to use for new connections"><span class="dot" style="background:var(--c-${t.color})"></span><span><span class="nm">${esc(t.name)}</span><span class="sg">${esc(t.signals.map(s => s.name).join(' · '))}</span></span><svg class="ln" width="22" height="8"><line x1="1" y1="4" x2="${t.arrow === 'none' ? 21 : 17}" y2="4" stroke="var(--c-${t.color})" stroke-width="2" stroke-dasharray="${dash}"/>${t.arrow !== 'none' ? `<path d="M16,0.5 L22,4 L16,7.5z" fill="var(--c-${t.color})"/>` : ''}${t.arrow === 'both' ? `<path d="M6,0.5 L0,4 L6,7.5z" fill="var(--c-${t.color})"/>` : ''}</svg></button>`;
   };
   let h = '';
   const mine = doc.tags.filter(match);
@@ -3198,8 +3475,9 @@ const openCats = new Set(['Power', 'Communications']);
 
 
 function currentTrace() {
+  if (view.netHi) { const t = netTrace(view.netHi); if (t) return t; view.netHi = null; }
   if (!view.trace) return null;
-  const graph = traceGraph(doc.edges.filter(visibleConnection),sigs);
+  const graph = traceGraph(doc.edges.filter(visibleConnection),sigs,{breakout:isBreakout});
   const result = walkSignal(graph,view.trace.start,view.trace.choices);
   if (!result.seen.size) { view.trace = null; return null; }
   view.trace.choices = result.previews;
@@ -3207,7 +3485,7 @@ function currentTrace() {
 }
 function traceInspector(ids) {
   const trace = view.traced;
-  const graph = trace?.graph || (ids.length === 1 && traceGraph(doc.edges.filter(visibleConnection),sigs));
+  const graph = trace?.graph || (ids.length === 1 && traceGraph(doc.edges.filter(visibleConnection),sigs,{breakout:isBreakout}));
   if (!graph) return '';
   const nodeName = id => byId(id)?.name || 'Unnamed';
   const buttons = [...graph.rows.values()].filter(r => ids.length === 1 &&
@@ -3224,12 +3502,13 @@ function traceInspector(ids) {
         ${row.ends.map((en,i) => {
           const n = byId(en.node), port = n?.ports?.find(p => p.id === en.port);
           const path = n ? [...ancestors(n).reverse(),n].map(x=>x.name).join(' › ') : '';
-          return `<div class="trace-end"><span title="${esc(path)}">${esc(path)}${port ? ' · '+esc(port.name) : ''}</span>
+          const local = endSignalName(row,en), named = local !== row.signal.name ? ' · '+esc(local) : '';
+          return `<div class="trace-end"><span title="${esc(path)}">${esc(path)}${port ? ' · '+esc(port.name) : ''}${named}</span>
             ${EDIT ? `<input class="inp" aria-label="Pin on ${esc(path)}" data-pin-key="${esc(key)}" data-end="${i}" value="${esc(en.pin || '')}" placeholder="Pin">` : esc(en.pin || '')}</div>`;
         }).join('')}</div>`;
     }).join('');
-    detail = `<div class="trace-header"><b>${trace.nodes.size} boxes · ${seen.size} connections</b><button class="btn sm" data-trace-clear>Clear</button></div>
-      ${view.trace.choices.length ? '<p class="hint-sm">Includes a temporary continuation. <button class="btn sm" data-trace-back>Step back</button></p>' : ''}
+    detail = `<div class="trace-header"><b>${trace.net ? 'Net '+esc(trace.net.name)+' · ' : ''}${trace.nodes.size} boxes · ${seen.size} connections</b><button class="btn sm" data-trace-clear>Clear</button></div>
+      ${view.trace?.choices.length ? '<p class="hint-sm">Includes a temporary continuation. <button class="btn sm" data-trace-back>Step back</button></p>' : ''}
       ${rows}
       ${options.size ? '<div class="sub-h">Unconfirmed paths</div><p class="hint-sm">Preview a possible continuation without changing the drawing.</p>' + [...options].map(([key,node]) => {
         const r = graph.rows.get(key);
@@ -3237,7 +3516,7 @@ function traceInspector(ids) {
       }).join('') : ''}
       ${EDIT ? '<p class="hint-sm">At a connector, give both conductors the same pin ID to join them. Pins are local to each box. Leave blank to use the matching signal on a shared port.</p>' : ''}`;
   }
-  return `<div class="sec trace-panel"><h3>Trace signal</h3>${start ? '<div class="btns">'+start+'</div>' : ''}${detail}</div>`;
+  return `<div class="sec trace-panel"><h3>${trace?.net ? 'Net' : 'Trace signal'}</h3>${start ? '<div class="btns">'+start+'</div>' : ''}${detail}</div>`;
 }
 
 insp.addEventListener('click', e => {
@@ -3246,7 +3525,8 @@ insp.addEventListener('click', e => {
   if (b.dataset.trace) view.trace = {start:b.dataset.trace,choices:[]};
   else if (b.dataset.traceNext) view.trace?.choices.push(b.dataset.traceNext);
   else if (b.hasAttribute('data-trace-back')) view.trace?.choices.pop();
-  else view.trace = null;
+  else { view.trace = null; view.netHi = null; }
+  if (b.dataset.trace) view.netHi = null;
   view.focusTag = null;
   render();
 });
@@ -3259,9 +3539,536 @@ insp.addEventListener('change', e => {
   mutate(() => {
     const id = row.signal.id;
     const edge = row.edge;
-    edge.pinMap = (edge.pinMap || []).filter(m => m.node !== en.node || m.port !== en.port || m.signalId !== id);
-    if (pinId) edge.pinMap.push({node:en.node,port:en.port,signalId:id,pinId});
+    const port = en.through ? '' : en.port;
+    edge.pinMap = (edge.pinMap || []).filter(m => m.node !== en.node || (!en.through && m.port !== port) || m.signalId !== id);
+    if (pinId) edge.pinMap.push({node:en.node,port,signalId:id,pinId});
   });
+});
+
+/* ------------------------------------------------------------------ nets
+   A net is one electrical node: every conductor joined to every other, through connectors (same pin),
+   shared ports (same port and signal name) and breakouts (same name). Rails and ground are global:
+   every conductor called 5V, 3V3 or GND is one net, as with net labels on a schematic. A net can be
+   named; conductors given the same name are one net wherever they are. A name typed by hand wins
+   over the automatic rail name. */
+const RAIL_NAME = /^([ADP]?GND|\d+V\d*|VBUS|VSYS|VBAT[+−-]?|VCC|VDD|VIN|VEE)$/;
+const netKey = name => String(name || '').trim().toUpperCase();
+const rowNetName = row => row.edge.netNames?.[row.signal.id]?.trim() || '';
+const autoNetName = row => { const n = normSig(row.signal.name); return RAIL_NAME.test(n) ? n : ''; };
+/* The name of a conductor at one end of its connection: TX at the first end is RX at the others. */
+const endSignalName = (row, end) => end && end.idx > 0 && !end.through ? farName(row.signal.name) : row.signal.name;
+
+function computeNets(edges = doc.edges) {
+  const graph = traceGraph(edges.filter(e => conductive(tagOf(e))), sigs, { breakout: isBreakout });
+  const rows = [...graph.rows.values()], at = new Map(rows.map((r, i) => [r.key, i])), par = rows.map((_, i) => i);
+  const find = i => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; };
+  const join = (a, b) => { a = find(a); b = find(b); if (a !== b) par[Math.max(a, b)] = Math.min(a, b); };
+  for (const ends of graph.at.values()) for (let i = 0; i < ends.length; i++) for (let j = i + 1; j < ends.length; j++)
+    if (endsJoin(ends[i], ends[j])) join(at.get(ends[i].key), at.get(ends[j].key));
+  /* Physical pieces first, so a hand-typed name can override the automatic rail names of its own piece. */
+  const pieces = new Map();
+  rows.forEach((r, i) => { const k = find(i); if (!pieces.has(k)) pieces.set(k, { root: k, rows: [], explicit: new Map(), auto: new Map() });
+    const p = pieces.get(k), ex = rowNetName(r), au = autoNetName(r); p.rows.push(r);
+    if (ex && !p.explicit.has(netKey(ex))) p.explicit.set(netKey(ex), ex);
+    if (au && !p.auto.has(netKey(au))) p.auto.set(netKey(au), au); });
+  const byName = new Map();
+  for (const p of pieces.values()) for (const k of (p.explicit.size ? p.explicit : p.auto).keys()) {
+    if (byName.has(k)) join(byName.get(k), p.root); else byName.set(k, p.root);
+  }
+  const groups = new Map();
+  for (const p of pieces.values()) { const k = find(p.root); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
+  const nets = [];
+  for (const [k, ps] of [...groups].sort((a, b) => a[0] - b[0])) {
+    const netRows = ps.flatMap(p => p.rows), names = new Map();
+    for (const p of ps) for (const [nk, n] of p.explicit.size ? p.explicit : p.auto) if (!names.has(nk)) names.set(nk, n);
+    const net = { key: rows[k].key, rows: netRows, pieces: ps, named: names.size > 0, explicit: ps.some(p => p.explicit.size),
+      name: [...names.values()][0] || '', edges: new Set(netRows.flatMap(r => [...r.links])), nodes: new Set(netRows.flatMap(r => r.ends.map(x => x.node))) };
+    nets.push(net);
+  }
+  /* Unnamed nets take their signal's name, and a box name when two would read the same. */
+  const base = new Map();
+  for (const n of nets) if (!n.named) { const b = n.rows[0].signal.name || 'Net'; if (!base.has(b)) base.set(b, []); base.get(b).push(n); }
+  const taken = new Set(nets.filter(n => n.named).map(n => netKey(n.name)));
+  for (const [b, list] of base) for (const n of list) {
+    let nm = b;
+    if (list.length > 1 || taken.has(netKey(nm))) { const first = [...n.nodes].map(id => byId(id)?.name || '').filter(Boolean).sort()[0]; nm = first ? `${b} · ${first}` : b; }
+    for (let i = 2; taken.has(netKey(nm)); i++) nm = `${b} (${i})`;
+    taken.add(netKey(nm)); n.name = nm;
+  }
+  const byRow = new Map();
+  for (const n of nets) for (const r of n.rows) byRow.set(r.key, n);
+  return { nets, byRow, graph };
+}
+
+/* An end is where a signal starts or stops, rather than passing through a connector or breakout. */
+function endRole(graph, row, end) {
+  if (end.through || graph.at.get(end.node).some(o => endsJoin(end, o))) return 'through';
+  const d = sigDir(tagOf(row.edge), row.signal);
+  if (d === 'out') return end.idx === 0 ? 'drive' : 'listen';
+  if (d === 'in') return end.idx === 0 ? 'listen' : 'drive';
+  return d === 'bidir' ? 'both' : '';
+}
+function netProblems() {
+  const out = [], { nets, graph } = computeNets(), nm = id => byId(id)?.name || 'a box';
+  const edgeName = e => tagOf(e)?.name || e.label || 'connection';
+  for (const net of nets) {
+    const drivers = [], listeners = [];
+    let both = 0;
+    for (const row of net.rows) for (const end of row.ends) {
+      const r = endRole(graph, row, end);
+      if (r === 'drive') drivers.push({ row, end }); else if (r === 'listen') listeners.push({ row, end }); else if (r === 'both') both++;
+      if (end.through && isBreakout(end.node) && !graph.at.get(end.node).some(o => endsJoin(end, o)))
+        out.push({ sev: 'warning', msg: `${endSignalName(row, end)} from ${edgeName(row.edge)} stops at ${nm(end.node)}: nothing carries it on.`, where: { node: end.node }, key: `bo:${row.edge.id}:${row.signal.id}` });
+    }
+    /* Several drivers on one bus connection is a shared bus (SPI MISO, say); drivers on separate
+       connections are two outputs fighting, such as TX wired to TX. */
+    if (new Set(drivers.map(d => d.row.key)).size > 1) {
+      const who = [...new Set(drivers.map(d => nm(d.end.node)))];
+      out.push({ sev: 'warning', msg: `Net ${net.name} is driven from ${drivers.length} places (${who.join(', ')}). Two outputs on one wire: check for TX wired to TX.`,
+        where: { edge: drivers[0].row.edge.id }, key: 'drv:' + drivers.map(d => d.end.node).sort().join(',') });
+    }
+    if (!drivers.length && !both && listeners.length > 1)
+      out.push({ sev: 'warning', msg: `Nothing drives net ${net.name}: ${[...new Set(listeners.map(l => nm(l.end.node)))].join(', ')} only listen.`,
+        where: { edge: listeners[0].row.edge.id }, key: 'undriven:' + listeners.map(l => l.end.node).sort().join(',') });
+    for (const p of net.pieces) {
+      if (p.explicit.size > 1) {
+        const row = p.rows.find(r => rowNetName(r));
+        out.push({ sev: 'warning', msg: `One net has two names: ${[...p.explicit.values()].join(' and ')}. They are joined, so they are one net.`, where: { edge: row.edge.id }, key: 'names:' + [...p.explicit.keys()].sort().join(',') });
+      } else if (!p.explicit.size && p.auto.size > 1) {
+        const row = p.rows.find(r => autoNetName(r));
+        out.push({ sev: 'error', msg: `${[...p.auto.values()].join(' and ')} are joined: that shorts ${p.auto.size > 2 ? 'several rails' : 'two rails'}.`, where: { edge: row.edge.id }, key: 'short:' + [...p.auto.keys()].sort().join(',') });
+      }
+    }
+  }
+  return out;
+}
+
+/* Highlighting a net: drawn exactly like a signal trace, and listed in the same panel. */
+function netTrace(rowKey) {
+  const N = computeNets(doc.edges.filter(visibleConnection)), net = N.byRow.get(rowKey);
+  if (!net) return null;
+  const links = new Map(), nodes = new Set(), seen = new Set();
+  for (const row of net.rows) {
+    seen.add(row.key);
+    for (const id of row.links) { if (!links.has(id)) links.set(id, new Set()); links.get(id).add(row.i); }
+    for (const en of row.ends) nodes.add(en.node);
+  }
+  return { seen, nodes, links, options: new Map(), previews: [], graph: N.graph, net };
+}
+function highlightNet(rowKey) { view.netHi = rowKey; view.trace = null; view.focusTag = null; render(); }
+function clearNet() { if (!view.netHi) return; view.netHi = null; render(); }
+function renderNetBar() {
+  const bar = $('#net-bar'); if (!bar) return;
+  const t = view.traced?.net ? view.traced : null;
+  bar.hidden = !t;
+  if (!t) { bar.innerHTML = ''; return; }
+  const n = t.net, boxes = [...t.nodes].filter(id => !isBreakout(id)).length;
+  bar.innerHTML = `<span class="ex-dot"></span><strong title="${n.named ? 'Named net' : 'Unnamed: double-click to name it'}" data-net-rename>${esc(n.name)}</strong><span class="ex-meta">net · ${t.links.size} connection${t.links.size === 1 ? '' : 's'} · ${boxes} box${boxes === 1 ? '' : 'es'}</span>
+    ${EDIT ? '<button class="btn sm" data-net-act="rename">Rename</button>' : ''}<button class="btn sm primary" data-net-act="close">Done</button>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('#net-bar [data-net-act]'); if (!b) return;
+  if (b.dataset.netAct === 'close') clearNet();
+  else promptNetName(view.netHi, b);
+});
+document.addEventListener('dblclick', e => { if (EDIT && e.target.closest?.('#net-bar [data-net-rename]')) promptNetName(view.netHi, e.target); });
+
+/* Naming sets the name on every conductor of the net, so the whole net keeps it together. An empty
+   name clears hand-typed names and gives the net back its automatic name. */
+function setNetName(rowKey, name) {
+  const N = computeNets(), net = N.byRow.get(rowKey); if (!net) return;
+  name = String(name || '').trim();
+  mutate(() => {
+    for (const row of net.rows) {
+      const e = row.edge;
+      if (name) e.netNames = { ...(e.netNames || {}), [row.signal.id]: name };
+      else if (e.netNames) { delete e.netNames[row.signal.id]; if (!Object.keys(e.netNames).length) delete e.netNames; }
+    }
+  });
+  if (name) toast(`Net named ${name}`);
+}
+/* A small text box floating where the person is looking, for names typed on the canvas. */
+function floatInput(anchor, value, placeholder, done) {
+  let inp = $('#float-input');
+  if (!inp) { inp = document.createElement('input'); inp.id = 'float-input'; inp.className = 'inp float-input'; document.body.appendChild(inp); }
+  const r = anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : { left: anchor.x, top: anchor.y, bottom: anchor.y };
+  inp.style.left = Math.max(8, Math.min(r.left, innerWidth - 228)) + 'px'; inp.style.top = Math.max(8, Math.min(r.bottom + 4, innerHeight - 44)) + 'px';
+  inp.value = value || ''; inp.placeholder = placeholder || ''; inp.style.display = 'block';
+  let open = true;
+  const finish = ok => { if (!open) return; open = false; inp.onkeydown = inp.onblur = null; inp.blur(); inp.style.display = 'none'; if (ok) done(inp.value); };
+  inp.onkeydown = ev => { ev.stopPropagation(); if (ev.key === 'Enter') finish(true); else if (ev.key === 'Escape') finish(false); };
+  inp.onblur = () => finish(true);
+  inp.focus(); inp.select();
+}
+function promptNetName(rowKey, anchor) {
+  if (!EDIT || !rowKey) return;
+  const net = computeNets().byRow.get(rowKey); if (!net) return;
+  floatInput(anchor, net.explicit ? net.name : '', net.named ? `${net.name} (empty: automatic name)` : 'Net name, e.g. SDA_IMU', v => { if (v.trim() !== (net.explicit ? net.name : '')) setNetName(rowKey, v); });
+}
+const rowKeyOf = (e, s) => JSON.stringify([e.id, s.id]);
+function allNetsMenu(anchor) {
+  const { nets } = computeNets(doc.edges.filter(visibleConnection));
+  const list = [...nets].sort((a, b) => (b.named - a.named) || b.edges.size - a.edges.size || a.name.localeCompare(b.name));
+  openMenu(anchor, [{ h: `${nets.length} net${nets.length === 1 ? '' : 's'} · click one to highlight it` },
+    ...list.slice(0, 80).map(n => ({ label: n.name, cur: view.traced?.net?.key === n.key, d: `${n.edges.size} conn · ${[...n.nodes].filter(id => !isBreakout(id)).length} boxes`, fn: () => highlightNet(n.rows[0].key) }))]);
+}
+
+/* ------------------------------------------------------------------ signals on the canvas
+   Everything about a connection's signals is reached from the connection itself: right-click a line
+   for the signals it carries, its nets and a breakout; right-click one lane of a fanned-out bundle
+   for that signal; click a signal's name to highlight its net and double-click to name it.
+   Double-click a breakout to see and change how its conductors join. */
+
+/* The signal under the pointer on a fanned-out bundle, from the lane's offset to the route. */
+function laneAt(eid, w) {
+  const it = lastRoutes.get(eid), e = edgeById(eid);
+  if (!it?.result || !e || !isExploded(e)) return null;
+  const list = sigs(e), N = list.length, half = (N - 1) / 2 * SP;
+  let best = null;
+  for (const p of it.result.paths) for (let i = 0; i < p.pts.length - 1; i++) {
+    const a = p.pts[i], b = p.pts[i + 1], L = dist(a, b); if (L < 1) continue;
+    const u = unit(a, b), t = (w.x - a.x) * u.x + (w.y - a.y) * u.y, o = -(w.x - a.x) * u.y + (w.y - a.y) * u.x;
+    const miss = Math.max(0, -t, t - L) + Math.max(0, Math.abs(o) - half - SP / 2);
+    if (miss > 6 || (best && miss >= best.miss)) continue;
+    const k = clamp(Math.round((o + half) / SP), 0, N - 1);
+    if (laneSkipped(it, p, list[k])) continue;
+    best = { miss, s: list[k] };
+  }
+  return best?.s || null;
+}
+const reopen = fn => setTimeout(fn, 0);
+function toggleOmit(e, s, node = null) {
+  const on = !omittedAt(e, s.id, node);
+  if (on && !node && sigs(e).length <= 1) { toast('A connection carries at least one signal. Delete it instead.'); return false; }
+  mutate(() => {
+    const list = (e.omit || []).filter(o => !(o.signalId === s.id && (o.node || null) === node));
+    if (on) list.push(node ? { signalId: s.id, node } : { signalId: s.id });
+    if (list.length) e.omit = list; else delete e.omit;
+  });
+  return true;
+}
+/* Signals carried: a check list that stays open while you tick. */
+function carriedMenu(e, anchor, node = null) {
+  const t = tagOf(e); if (!t) return;
+  const nm = node && byId(node)?.name;
+  const list = node ? sigs(e) : t.signals;
+  openMenu(anchor, [{ h: node ? `Signals at ${nm}` : 'Signals this connection carries' },
+    ...list.map(s => { const on = !omittedAt(e, s.id, node); return { label: `${on ? '☑' : '☐'}  ${s.name}`, d: s.detail, fn: () => { if (toggleOmit(e, s, node)) reopen(() => carriedMenu(e, anchor, node)); } }; }),
+    { sep: true }, { label: 'Done', fn: () => {} }]);
+}
+function endPickMenu(e, anchor) {
+  openMenu(anchor, [{ h: 'Which box leaves signals out?' }, ...endsOf(e).map(en => {
+    const left = sigs(e).filter(s => omittedAt(e, s.id, en.node)).length;
+    return { label: byId(en.node)?.name || 'Box', d: left ? `${left} left out ›` : '›', fn: () => reopen(() => carriedMenu(e, anchor, en.node)) };
+  })]);
+}
+function dirMenu(t, s, anchor) {
+  const cur = sigDir(t, s);
+  openMenu(anchor, [{ h: `${s.name}: direction, for every ${t.name} connection` },
+    ...SIG_DIRS.map(([v, l]) => ({ label: l, cur: cur === v, d: v === 'out' ? 'first end drives it' : v === 'in' ? 'the other end drives it' : '', fn: () => mutate(() => { s.dir = v; }) }))]);
+}
+function netsOfMenu(e, anchor) {
+  const N = computeNets();
+  openMenu(anchor, [{ h: 'Nets on this connection' }, ...sigs(e).map(s => {
+    const net = N.byRow.get(rowKeyOf(e, s));
+    return { label: s.name, d: net ? net.name + (net.named ? '' : ' (unnamed)') : '', fn: () => highlightNet(rowKeyOf(e, s)) };
+  })]);
+}
+/* Items for one signal: the lane or label that was right-clicked. */
+function signalItems(e, s, anchor) {
+  const t = tagOf(e), key = rowKeyOf(e, s), net = conductive(t) && computeNets().byRow.get(key), items = [{ h: `${s.name}${net ? ' · net ' + net.name : ''}` }];
+  if (net) items.push({ label: view.netHi && view.traced?.seen.has(key) ? 'Stop highlighting' : 'Highlight net', d: 'click', fn: () => view.netHi && view.traced?.seen.has(key) ? clearNet() : highlightNet(key) });
+  if (net && EDIT) items.push({ label: net.explicit ? 'Rename net…' : 'Name this net…', d: 'double-click', fn: () => promptNetName(key, anchor) });
+  if (EDIT && conductive(t)) items.push({ label: 'Direction', d: (SIG_DIRS.find(x => x[0] === sigDir(t, s))?.[1] || '') + ' ›', fn: () => reopen(() => dirMenu(t, s, anchor)) });
+  if (EDIT) items.push({ label: `Leave ${s.name} out of this connection`, fn: () => toggleOmit(e, s) });
+  return items;
+}
+function connectionMenuItems(e, w, anchor) {
+  const t = tagOf(e), items = [], lane = laneAt(e.id, w);
+  if (lane) items.push(...signalItems(e, lane, anchor), { sep: true });
+  if (!t?.signals.length) return items;
+  items.push({ label: isExploded(e) ? 'Hide signals' : 'Show signals', d: 'double-click', fn: () => toggleExpand(e.id) });
+  if (EDIT) items.push({ label: 'Signals carried', d: `${sigs(e).length} of ${t.signals.length} ›`, fn: () => reopen(() => carriedMenu(e, anchor)) });
+  if (EDIT && endsOf(e).length > 2) items.push({ label: 'Signals at one box', d: '›', fn: () => reopen(() => endPickMenu(e, anchor)) });
+  if (conductive(t)) items.push({ label: 'Nets', d: '›', fn: () => reopen(() => netsOfMenu(e, anchor)) });
+  if (EDIT && conductive(t) && endsOf(e).length === 2 && routeOf(e) !== 'bus' && sigs(e).length > 1 && !isBreakout(e.from) && !isBreakout(e.to))
+    items.push({ label: 'Add breakout here', d: 'split the bundle', fn: () => addBreakout(e, w) });
+  return items;
+}
+
+/* ------------------------------------------------------------------ breakouts
+   A breakout splits a bundle: the bundle arrives on one side, and thinner connections leave with
+   some of its signals. Conductors join by name (5V to 5V, TX to TX) unless the wiring says otherwise. */
+const BREAKOUT_W = 16;
+function breakoutNode(pt, n) {
+  const h = Math.max(56, n * SP + 22), parent = containerAt(pt);
+  return { id: uid('n'), name: 'Breakout', shape: 'breakout', color: 'slate', x: snap(pt.x - BREAKOUT_W / 2), y: snap(pt.y - h / 2), w: BREAKOUT_W, h,
+    parent: parent && !parent.collapsed ? parent.id : null, props: [], notes: '', ports: [] };
+}
+function addBreakout(e, w) {
+  const bo = breakoutNode(w, sigs(e).length), to = e.to;
+  mutate(() => {
+    doc.nodes.push(bo); if (bo.parent) growToFit(bo);
+    const tail = { ...JSON.parse(JSON.stringify(e)), id: uid('e'), from: bo.id, fromSide: null, fromLabel: '', fromPort: null,
+      waypoints: [], path: null, hub: null, pinMap: (e.pinMap || []).filter(m => m.node === to) };
+    if (!tail.pinMap.length) delete tail.pinMap;
+    Object.assign(e, { to: bo.id, toSide: null, toLabel: '', toPort: null, waypoints: [], path: null });
+    if (e.pinMap) { e.pinMap = e.pinMap.filter(m => m.node !== to); if (!e.pinMap.length) delete e.pinMap; }
+    if (e.omit) e.omit = e.omit.filter(o => !o.node || o.node !== to);
+    if (tail.omit) tail.omit = tail.omit.filter(o => !o.node || o.node === to);
+    doc.edges.push(tail);
+    view.sel = new Set([bo.id]);
+  });
+  toast('Breakout added. Draw a connection from it to split signals off; double-click it to see the wiring.');
+}
+
+/* The wiring of one breakout: every conductor that reaches it, and what it joins. */
+function breakoutRows(id) {
+  const graph = traceGraph(doc.edges, sigs, { breakout: isBreakout }), ends = graph.at.get(id) || [];
+  const items = ends.map(end => {
+    const row = graph.rows.get(end.key);
+    const far = endsOf(row.edge).filter(x => x.node !== id).map(x => byId(x.node)?.name).filter(Boolean).join(', ');
+    return { end, row, far, label: `${tagOf(row.edge)?.name || 'Connection'} · ${row.signal.name}`, group: `${tagOf(row.edge)?.name || 'Connection'} ↔ ${far || '…'}` };
+  });
+  for (const x of items) x.others = items.filter(o => endsJoin(x.end, o.end));
+  return { graph, ends: items };
+}
+function setBreakoutPin(id, item, choice, all) {
+  const e = item.row.edge, sid = item.row.signal.id;
+  const write = (edge, signalId, pin) => {
+    edge.pinMap = (edge.pinMap || []).filter(m => !(m.node === id && m.signalId === signalId));
+    if (pin) edge.pinMap.push({ node: id, port: '', signalId, pinId: pin });
+    if (!edge.pinMap.length) delete edge.pinMap;
+  };
+  mutate(() => {
+    if (choice === 'auto') {
+      const mates = all.filter(x => x !== item && x.end.pin && x.end.pin === item.end.pin);
+      write(e, sid, null);
+      if (mates.length === 1) write(mates[0].row.edge, mates[0].row.signal.id, null);
+    } else if (choice === 'none') write(e, sid, 'x' + uid('').slice(-6));
+    else {
+      const other = all[+choice]; if (!other) return;
+      const pin = other.end.pin || 'j' + uid('').slice(-6);
+      write(e, sid, pin);
+      if (!other.end.pin) write(other.row.edge, other.row.signal.id, pin);
+    }
+  });
+}
+function renderBreakoutPop() {
+  let pop = $('#bo-pop');
+  const n = view.boPop && byId(view.boPop);
+  if (!n || !isBreakout(n.id)) { if (pop) pop.hidden = true; view.boPop = null; return; }
+  if (!pop) { pop = document.createElement('div'); pop.id = 'bo-pop'; pop.className = 'float'; document.body.appendChild(pop); }
+  const { ends } = breakoutRows(n.id), groups = new Map();
+  ends.forEach((x, i) => { x.i = i; if (!groups.has(x.group)) groups.set(x.group, []); groups.get(x.group).push(x); });
+  const joinText = x => x.others.length ? x.others.map(o => `${esc(o.row.signal.name)} <small>to ${esc(o.far)}</small>`).join(', ') : '<span class="bo-stop">stops here</span>';
+  const options = x => [`<option value="auto"${!x.end.pin ? ' selected' : ''}>By name</option>`,
+    ...ends.filter(o => o.row.edge !== x.row.edge).map(o => `<option value="${o.i}"${x.end.pin && o.end.pin === x.end.pin ? ' selected' : ''}>${esc(o.label)}</option>`),
+    `<option value="none"${x.end.pin && !x.others.length ? ' selected' : ''}>Nothing: stops here</option>`].join('');
+  pop.innerHTML = `<div class="bo-h"><b>${esc(n.name)}</b><span>wiring</span><button class="x" data-bo-close title="Close (Esc)">✕</button></div>
+    ${ends.length ? [...groups].map(([g, xs]) => `<div class="bo-g">${esc(g)}</div>${xs.map(x => `<div class="bo-r"><span class="bo-s">${esc(x.row.signal.name)}</span><span class="bo-j">${x.others.length ? '↔ ' : ''}${joinText(x)}</span>
+      ${EDIT ? `<select data-bo-pin="${x.i}" aria-label="Join ${esc(x.label)} to">${options(x)}</select>` : ''}</div>`).join('')}`).join('')
+      : '<p class="hint-sm">Nothing reaches this breakout yet. Connect a bundle to one side and its parts to the other.</p>'}
+    <p class="hint-sm">Signals join by name: 5V to 5V, TX to TX. Pick another to cross-wire one, or Nothing to stop it here.</p>`;
+  pop.hidden = false;
+  placeBreakoutPop();
+  pop.onchange = ev => { const s = ev.target.closest('[data-bo-pin]'); if (s) setBreakoutPin(n.id, ends[+s.dataset.boPin], s.value, ends); };
+  pop.onclick = ev => { if (ev.target.closest('[data-bo-close]')) { view.boPop = null; renderBreakoutPop(); } };
+}
+function placeBreakoutPop() {
+  const pop = $('#bo-pop'), n = view.boPop && byId(view.boPop); if (!pop || pop.hidden || !n) return;
+  const r = stageRect(), b = box(n), x = r.left + view.tx + (b.x + b.w) * view.k + 14, y = r.top + view.ty + b.y * view.k;
+  pop.style.left = Math.max(8, Math.min(x, innerWidth - pop.offsetWidth - 8)) + 'px';
+  pop.style.top = Math.max(70, Math.min(y, innerHeight - pop.offsetHeight - 8)) + 'px';
+}
+function openBreakoutWiring(id) { view.boPop = id; view.sel = new Set([id]); render(); }
+document.addEventListener('pointerdown', ev => { if (view.boPop && !ev.target.closest?.('#bo-pop') && !ev.target.closest?.(`[data-node="${view.boPop}"]`)) { view.boPop = null; renderBreakoutPop(); } }, true);
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && view.boPop) { view.boPop = null; renderBreakoutPop(); } }, true);
+
+/* ------------------------------------------------------------------ signals: single named wires
+   A signal belongs to the drawing (doc.signals) and is given to boxes (n.sigs). Every box that has
+   it is on the same wire, so nothing needs drawing between them: each box shows a flag. On a box
+   with ports it takes one, a GPIO first, so an MCU's interrupt input uses one of its GPIOs.
+   Make one in the Signals tab; drag it onto a box, or click it and click boxes. */
+const sigById = id => (doc.signals || []).find(s => s.id === id);
+const boxesWith = id => doc.nodes.filter(n => n.sigs?.some(x => x.signal === id));
+const SIG_ROLES = [['out', 'Drives it'], ['in', 'Listens'], ['both', 'Both']];
+const roleGlyph = r => r === 'out' ? '→' : r === 'in' ? '←' : '↔';
+const SIG_PORT_TYPES = ['sig-gpio', 'sig-int', 'sig-rst', 'sig-pwm', 'sig-clk', 'sig-an'];
+
+function newSignal(name) {
+  name = String(name || '').trim().replace(/\s+/g, '_');
+  if (!name) return null;
+  const ex = (doc.signals || []).find(s => s.name.toUpperCase() === name.toUpperCase());
+  if (ex) { toast(`${ex.name} already exists`); return ex.id; }
+  const used = new Set((doc.signals || []).map(s => s.color)), color = ['amber', 'pink', 'violet', 'teal', 'lime', 'sky', 'orange'].find(c => !used.has(c)) || 'amber';
+  const s = { id: uid('g'), name, color, note: '' };
+  mutate(() => { (doc.signals ||= []).push(s); });
+  return s.id;
+}
+/* The port a signal uses on a box: a free GPIO first, then any signal-type port. */
+function signalPort(n, uses = portUses()) {
+  const free = p => { const m = portMax(p); return !m || (uses.get(n.id + ':' + p.id) || 0) < m; };
+  const ok = (n.ports || []).filter(p => SIG_PORT_TYPES.includes(p.type));
+  return ok.find(p => p.type === 'sig-gpio' && free(p)) || ok.find(free) || null;
+}
+function assignSignal(nodeId, sigId) {
+  const n = byId(nodeId), s = sigById(sigId); if (!n || !s) return;
+  if (n.sigs?.some(x => x.signal === sigId)) { toast(`${n.name} already has ${s.name}`); return; }
+  const port = signalPort(n), first = !boxesWith(sigId).length;
+  mutate(() => { (n.sigs ||= []).push({ signal: sigId, role: first ? 'out' : 'in', port: port?.id || null, pin: '' }); });
+  toast(`${n.name} ${first ? 'drives' : 'listens to'} ${s.name}${port ? ` on ${port.name}` : ''}`);
+}
+function removeSignalFrom(nodeId, sigId) { const n = byId(nodeId); if (n) mutate(() => { n.sigs = n.sigs.filter(x => x.signal !== sigId); if (!n.sigs.length) delete n.sigs; }); }
+function deleteSignal(id) {
+  const s = sigById(id), n = boxesWith(id).length; if (!s) return;
+  if (n && !confirm(`Delete ${s.name}? It comes off ${n} box${n === 1 ? '' : 'es'}.`)) return;
+  mutate(() => { doc.signals = doc.signals.filter(x => x.id !== id); for (const b of doc.nodes) if (b.sigs) { b.sigs = b.sigs.filter(x => x.signal !== id); if (!b.sigs.length) delete b.sigs; } });
+  if (view.armSig === id) view.armSig = null;
+  if (view.focusSig === id) view.focusSig = null;
+}
+function armSignal(id) { view.armSig = view.armSig === id ? null : id; if (view.armSig && view.tool !== 'select') setTool('select'); else { renderPalette(); renderTop(); } }
+
+/* ---- the Signals tab */
+function renderSignalPane() {
+  const el = $('#sig-list'); if (!el) return;
+  const list = doc.signals || [];
+  el.innerHTML = list.length ? `<div class="tag-list">${list.map(s => { const on = boxesWith(s.id);
+    return `<button class="tag-item sig-item${view.armSig === s.id ? ' on' : ''}" draggable="true" data-sigdef="${s.id}" title="Drag onto a box, or click and then click boxes · double-click to rename · right-click for more">
+      <span class="dot" style="background:var(--c-${s.color})"></span><span><span class="nm">${esc(s.name)}</span><span class="sg">${on.length ? esc(on.map(n => n.name).join(' · ')) : 'on no boxes yet'}</span></span></button>`; }).join('')}</div>`
+    : '<p class="hint-sm">No signals yet. Name one above, such as IMU_INT or LED_EN.</p>';
+}
+$('#sig-new')?.addEventListener('submit', e => {
+  e.preventDefault(); const inp = $('#sig-new-name'), id = newSignal(inp.value);
+  if (id) { inp.value = ''; view.armSig = id; renderPalette(); renderTop(); toast('Drag it onto a box, or click boxes to give it to them'); }
+});
+document.addEventListener('click', e => {
+  const it = e.target.closest?.('#sig-list [data-sigdef]'); if (!it) return;
+  armSignal(it.dataset.sigdef);
+});
+document.addEventListener('dblclick', e => {
+  const it = e.target.closest?.('#sig-list [data-sigdef]'); if (!it || !EDIT) return;
+  const s = sigById(it.dataset.sigdef); view.armSig = null;
+  floatInput(it, s.name, 'Signal name', v => { v = v.trim().replace(/\s+/g, '_'); if (v && v !== s.name) mutate(() => { s.name = v; }); });
+});
+document.addEventListener('contextmenu', e => {
+  const it = e.target.closest?.('#sig-list [data-sigdef]'); if (!it || !EDIT) return;
+  e.preventDefault(); const s = sigById(it.dataset.sigdef), a = { x: e.clientX, y: e.clientY };
+  openMenu(a, [{ h: s.name },
+    { label: 'Highlight its boxes', fn: () => focusSignal(s.id) },
+    { label: 'Rename…', d: 'double-click', fn: () => floatInput(a, s.name, 'Signal name', v => { v = v.trim().replace(/\s+/g, '_'); if (v) mutate(() => { s.name = v; }); }) },
+    { label: 'Colour', d: '›', fn: () => setTimeout(() => openMenu(a, COLORS.map(c => ({ label: c, cur: s.color === c, fn: () => mutate(() => { s.color = c; }) }))), 0) },
+    { sep: true }, { label: 'Delete signal', fn: () => deleteSignal(s.id) }]);
+});
+
+/* ---- on the canvas: one flag per signal along the bottom edge of the box */
+function sigFlagsSVG(n, w, h) {
+  if (!n.sigs?.length) return '';
+  let x = 10, s = '';
+  n.sigs.forEach((a, i) => {
+    const d = sigById(a.signal); if (!d) return;
+    const port = a.port && n.ports?.find(p => p.id === a.port), where = a.pin || port?.name || '';
+    const text = `${roleGlyph(a.role)} ${d.name}${where ? ' · ' + where : ''}`, fw = text.length * 6.1 + 16;
+    if (x + fw > w + 40 && i) return;
+    const dim = view.focusSig && view.focusSig !== a.signal ? ' quiet' : '';
+    s += `<g class="sigflag${dim}${view.focusSig === a.signal ? ' on' : ''}" data-sigflag="${n.id}|${a.signal}" transform="translate(${r1(x)},${r1(h - 9)})"><title>${esc(d.name)}: ${esc(SIG_ROLES.find(r => r[0] === a.role)?.[1] || '')}${where ? ' on ' + esc(where) : ''} · click to see every box on it · double-click to set the pin · right-click for more</title>
+      <rect class="pbg pf-${d.color} ps-${d.color}" width="${r1(fw)}" height="18" rx="9"/><text class="pt-${d.color}" x="8" y="12.5">${esc(text)}</text></g>`;
+    x += fw + 4;
+  });
+  return s;
+}
+function focusSignal(id) { view.focusSig = view.focusSig === id ? null : id; view.trace = null; view.netHi = null; view.focusTag = null; render(); }
+function sigFlagMenu(nodeId, sigId, anchor) {
+  const n = byId(nodeId), a = n?.sigs?.find(x => x.signal === sigId), d = sigById(sigId); if (!a || !d) return;
+  const ports = (n.ports || []).filter(p => SIG_PORT_TYPES.includes(p.type));
+  const items = [{ h: `${d.name} on ${n.name}` }, { label: view.focusSig === sigId ? 'Stop highlighting' : 'Highlight every box on it', d: 'click', fn: () => focusSignal(sigId) }];
+  if (EDIT) {
+    items.push(...SIG_ROLES.map(([v, l]) => ({ label: l, cur: a.role === v, fn: () => mutate(() => { a.role = v; }) })));
+    if (ports.length) items.push({ label: 'Port', d: (ports.find(p => p.id === a.port)?.name || 'none') + ' ›', fn: () => setTimeout(() => openMenu(anchor, [{ h: `Which port carries ${d.name}?` },
+      ...ports.map(p => ({ label: p.name, d: typeName(p.type), cur: a.port === p.id, fn: () => mutate(() => { a.port = p.id; }) })), { label: 'None', cur: !a.port, fn: () => mutate(() => { a.port = null; }) }]), 0) });
+    items.push({ label: 'Pin…', d: a.pin || 'double-click', fn: () => promptSigPin(nodeId, sigId, anchor) },
+      { sep: true }, { label: `Take ${d.name} off ${n.name}`, fn: () => removeSignalFrom(nodeId, sigId) });
+  }
+  openMenu(anchor, items);
+}
+function promptSigPin(nodeId, sigId, anchor) {
+  const n = byId(nodeId), a = n?.sigs?.find(x => x.signal === sigId); if (!a || !EDIT) return;
+  floatInput(anchor, a.pin || '', 'Pin, e.g. PA3 or INT1', v => { v = v.trim(); if (v !== (a.pin || '')) mutate(() => { a.pin = v; }); });
+}
+/* Right-click a box: give it a signal. */
+function boxSignalItems(n, anchor) {
+  if (!EDIT) return [];
+  return [{ label: 'Add signal', d: '›', fn: () => setTimeout(() => openMenu(anchor, [{ h: `Signal for ${n.name}` },
+    ...(doc.signals || []).filter(s => !n.sigs?.some(x => x.signal === s.id)).map(s => ({ label: s.name, d: boxesWith(s.id).map(b => b.name).join(', ') || 'new', fn: () => assignSignal(n.id, s.id) })),
+    { label: 'New signal…', fn: () => floatInput(anchor, '', 'Signal name, e.g. IMU_INT', v => { const id = newSignal(v); if (id) assignSignal(n.id, id); }) }]), 0) }];
+}
+
+/* ---- checks */
+function signalProblems() {
+  const out = [], uses = portUses();
+  for (const s of doc.signals || []) {
+    const on = boxesWith(s.id); if (!on.length) continue;
+    const roles = on.map(n => ({ n, a: n.sigs.find(x => x.signal === s.id) }));
+    if (on.length === 1) out.push({ sev: 'warning', msg: `${s.name} is only on ${on[0].name}. Give it to the box at the other end.`, where: { node: on[0].id }, key: `sig1:${s.id}` });
+    const drivers = roles.filter(r => r.a.role === 'out');
+    if (drivers.length > 1) out.push({ sev: 'warning', msg: `${s.name} is driven by ${drivers.map(r => r.n.name).join(' and ')}: two outputs on one wire.`, where: { node: drivers[1].n.id }, key: `sigdrv:${s.id}` });
+    if (on.length > 1 && !drivers.length && roles.every(r => r.a.role === 'in')) out.push({ sev: 'warning', msg: `Nothing drives ${s.name}: ${on.map(n => n.name).join(', ')} only listen.`, where: { node: on[0].id }, key: `signod:${s.id}` });
+    for (const { n, a } of roles) {
+      const p = a.port && n.ports?.find(q => q.id === a.port), max = p && portMax(p);
+      if (max && (uses.get(n.id + ':' + p.id) || 0) > max) out.push({ sev: 'error', msg: `${n.name} · ${p.name} takes ${max} and is also carrying ${s.name}.`, where: { node: n.id }, key: `sigport:${s.id}:${n.id}` });
+    }
+  }
+  return out;
+}
+
+/* ------------------------------------------------------------------ dragging from the palette
+   Shapes, parts, tags and signals can be dragged straight onto the drawing. A shape or part
+   lands where it is dropped (inside a container if dropped in one); a tag applies to the
+   connection it is dropped on; a signal goes to the box it is dropped on. Clicking still works,
+   and stays picked so each click places another. */
+const DND = 'application/x-linkboard';
+/* Drop targets are marked with a class, never by redrawing: replacing the element under the
+   pointer mid-drag makes the browser cancel the drop. */
+let palDrag = null, dropEdgeEl = null, dropBoxEl = null;
+const markDrop = (cur, el) => { if (cur !== el) { cur?.classList.remove('droptarget'); el?.classList.add('droptarget'); } return el; };
+const palPayload = el => el.dataset.shape ? { kind: 'shape', id: el.dataset.shape } : el.dataset.part ? { kind: 'part', id: el.dataset.part }
+  : el.dataset.sigdef ? { kind: 'signal', id: el.dataset.sigdef } : el.dataset.tpl ? { kind: 'tpl', id: el.dataset.tpl } : el.dataset.tag ? { kind: 'tag', id: el.dataset.tag } : null;
+$('#left').addEventListener('dragstart', e => {
+  const el = e.target.closest?.('[data-shape],#part-list [data-part],#tag-groups [data-tpl],#tag-groups [data-tag],#sig-list [data-sigdef]');
+  const p = el && EDIT && palPayload(el); if (!p) return;
+  palDrag = p; hideTip(); closeMenu();
+  e.dataTransfer.setData(DND, JSON.stringify(p)); e.dataTransfer.setData('text/plain', ''); e.dataTransfer.effectAllowed = 'copy';
+});
+function endPalDrag() {
+  palDrag = null; dropEdgeEl = markDrop(dropEdgeEl, null); dropBoxEl = markDrop(dropBoxEl, null);
+}
+$('#left').addEventListener('dragend', endPalDrag);
+function palDropAt(e) {
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  return { node: el?.closest('[data-node]')?.dataset.node || null, edgeEl: el?.closest('[data-edge],[data-pill]') || null };
+}
+svg.addEventListener('dragover', e => {
+  if (!palDrag) return;
+  e.preventDefault(); e.dataTransfer.dropEffect = 'copy';
+  const at = palDropAt(e), tag = palDrag.kind === 'tag' || palDrag.kind === 'tpl';
+  const box = palDrag.kind === 'signal' ? at.node : (palDrag.kind === 'shape' || palDrag.kind === 'part') ? containerAt(toWorld(e.clientX, e.clientY))?.id || null : null;
+  dropBoxEl = markDrop(dropBoxEl, box ? layer.querySelector(`[data-node="${box}"]`) : null);
+  dropEdgeEl = markDrop(dropEdgeEl, tag && at.edgeEl ? layer.querySelector(`[data-edge="${at.edgeEl.dataset.edge || at.edgeEl.dataset.pill}"]`) : null);
+});
+svg.addEventListener('dragleave', e => { if (palDrag && !svg.contains(e.relatedTarget)) { dropEdgeEl = markDrop(dropEdgeEl, null); dropBoxEl = markDrop(dropBoxEl, null); } });
+svg.addEventListener('drop', e => {
+  if (!palDrag) return;
+  e.preventDefault();
+  const p = palDrag, at = palDropAt(e), w = toWorld(e.clientX, e.clientY), anchor = { x: e.clientX, y: e.clientY };
+  endPalDrag();
+  if (p.kind === 'shape') placeBox(w, p.id, { part: null });
+  else if (p.kind === 'part') placeBox(w, view.newShape, { part: p.id });
+  else if (p.kind === 'signal') { if (at.node) assignSignal(at.node, p.id); else toast('Drop a signal on a box'); }
+  else {
+    const eid = at.edgeEl?.dataset.edge || at.edgeEl?.dataset.pill;
+    if (!eid || !edgeById(eid)) { toast('Drop a tag on a connection to apply it'); return; }
+    view.sel = new Set([eid]); pickTag({ kind: p.kind, id: p.id }, anchor);
+  }
 });
 
 // Keep the original load on the box for compatibility. Additional feeds
@@ -4525,8 +5332,11 @@ function roNode(n) {
     ${cont ? `<div class="btns"><button class="btn sm" data-act="explode-view">${view.exploded?.rootId === n.id ? 'Collapse exploded view' : 'Explode view'}</button><button class="btn sm" data-act="toggle-collapse">${n.collapsed ? 'Expand contents' : 'Collapse contents'}</button></div>` : ''}
     ${connList(n)}</div>`;
 }
-function sigTable(t) {
-  return t.signals.length ? `<table class="sigs">${t.signals.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.detail)}</td></tr>`).join('')}</table>` : '';
+const DIR_GLYPH = { out: '→', in: '←', bidir: '↔' };
+/* With a connection given, signals it leaves out are struck through. */
+function sigTable(t, e = null) {
+  return t.signals.length ? `<table class="sigs">${t.signals.map(s => { const off = e && omittedAt(e, s.id, null);
+    return `<tr${off ? ' class="off" title="Not carried by this connection"' : ''}><td>${esc(s.name)}${DIR_GLYPH[sigDir(t, s)] ? ` <span class="dirg">${DIR_GLYPH[sigDir(t, s)]}</span>` : ''}</td><td>${esc(s.detail)}</td></tr>`; }).join('')}</table>` : '';
 }
 const endsText = e => { const ns = endNodes(e).map(id => esc(byId(id)?.name)); if (routeOf(e) === 'bus') return ns.length ? `Bus line · ${ns.join(', ')}` : 'Bus line, no boxes yet'; return ns.length > 2 ? `${ns[0]} ⑂ ${ns.slice(1).join(', ')}` : `${ns[0]} ${e.arrow === 'both' ? '↔' : e.arrow === 'end' ? '→' : '—'} ${ns[1]}`; };
 function endsSection(e) {
@@ -4609,7 +5419,7 @@ function tagEditor(t, uses) {
     ${isPowerType(typeKeyOfTag(t)) ? `<label class="fld"><span>Voltage <small style="font-weight:500">${t.src === 'pwr-dc' ? 'the rail every load is checked against' : 'overrides the default for this rail'}</small></span><input data-f="t.volts" data-tag="${t.id}" value="${esc(t.volts || '')}" placeholder="${esc(DEFAULT_VOLTS[t.src] || 'e.g. 24 or 20-28')} V"></label>` : ''}
     <div class="fld"><span>Colour</span>${swatches('tcolor', t.color)}</div>
     <div class="sub-h">Signals <small>${t.signals.length}</small></div>
-    ${t.signals.map((s, i) => `<div class="sigrow"><input data-f="t.sig" data-tag="${t.id}" data-i="${i}" data-part="name" value="${esc(s.name)}" placeholder="Name"><input data-f="t.sig" data-tag="${t.id}" data-i="${i}" data-part="detail" value="${esc(s.detail)}" placeholder="Detail"><button class="x" data-act="sig-del" data-tag="${t.id}" data-i="${i}" title="Remove">✕</button></div>`).join('')}
+    ${t.signals.map((s, i) => `<div class="sigrow"><input data-f="t.sig" data-tag="${t.id}" data-i="${i}" data-part="name" value="${esc(s.name)}" placeholder="Name"><input data-f="t.sig" data-tag="${t.id}" data-i="${i}" data-part="detail" value="${esc(s.detail)}" placeholder="Detail">${conductive(t) ? `<select data-f="t.sig" data-tag="${t.id}" data-i="${i}" data-part="dir" title="Direction, seen from the first end">${SIG_DIRS.map(([v, l]) => `<option value="${v}"${sigDir(t, s) === v ? ' selected' : ''}>${DIR_GLYPH[v] || (v ? l : '–')}</option>`).join('')}</select>` : ''}<button class="x" data-act="sig-del" data-tag="${t.id}" data-i="${i}" title="Remove">✕</button></div>`).join('')}
     <div class="row" style="margin-top:6px"><input class="inp" id="sig-bulk" placeholder="Add: SCL, SDA, INT…"><button class="btn sm x" style="width:auto" data-act="sig-add" data-tag="${t.id}">Add</button></div>
     <label class="fld"><span>Tag notes</span><textarea data-f="t.note" data-tag="${t.id}" placeholder="Voltage levels, pull-ups, standards…">${esc(t.note || '')}</textarea></label>
     <div class="btns">${uses > 1 && view.sel.size === 1 && edgeById([...view.sel][0]) ? `<button class="btn sm" data-act="tag-detach" data-tag="${t.id}" title="Edit signals for this connection only">Make unique copy</button>` : ''}
@@ -4734,7 +5544,7 @@ insp.addEventListener('click', e => {
     case 'tag-default': { const ed = edgeById(sel[0]); mutate(() => { if (ed) { tg.style = ed.style; tg.arrow = ed.arrow; } for (const x of doc.edges) if (x.tag === tg.id) { x.style = tg.style; x.arrow = tg.arrow; } }); toast('Line style applied to all ' + tg.name + ' connections'); break; }
     case 'tag-new': newTag(); break;
     case 'tag-del': mutate(() => { doc.tags = doc.tags.filter(t => t !== tg); for (const x of doc.edges) if (x.tag === tg.id) x.tag = null; view.sel.clear(); if (view.focusTag === tg.id) view.focusTag = null; }); break;
-    case 'focus-tag': view.trace = null; view.focusTag = tg.id; render(); break;
+    case 'focus-tag': view.trace = null; view.netHi = null; view.focusTag = tg.id; render(); break;
     case 'toggle-collapse': o.collapsed = !o.collapsed; render(); break;
     case 'toggle-expand': o.expanded = !o.expanded; render(); break;
   }
@@ -4784,6 +5594,7 @@ function duplicateSel() {
     const sv = v => v == null ? v : v + 30;
     for (const e of doc.edges.slice()) if (endNodes(e).length && endNodes(e).every(id => map.has(id))) doc.edges.push({ ...JSON.parse(JSON.stringify(e)), id: uid('e'), from: map.get(e.from) || null, to: map.get(e.to) || null, bus: e.bus ? { ...e.bus, pos: sv(e.bus.pos), a: sv(e.bus.a), b: sv(e.bus.b) } : undefined,
       pinMap:e.pinMap?.filter(m=>map.has(m.node)).map(m=>({...m,node:map.get(m.node)})),
+      omit:e.omit?.filter(o=>!o.node || map.has(o.node)).map(o=>o.node ? {...o,node:map.get(o.node)} : {...o}),
       taps: (e.taps || []).map(t => ({ ...t, node: map.get(t.node) })), waypoints: (e.waypoints || []).map(sh), hub: e.hub ? sh(e.hub) : null, path: e.path ? { ...e.path, pts: e.path.pts.map(sh) } : null });
     copies.forEach(c => { if (c.parent) growToFit(c); });
     view.sel = new Set(roots.map(r => map.get(r.id)));
@@ -4837,22 +5648,30 @@ function containerAt(pt, exclude = new Set()) {
   }
   return best;
 }
-function placeBox(pt, shape = view.newShape) {
+/* Placing a box. keep: the shape or part stays picked, so each click places another (Esc stops);
+   a box dragged from the palette or made by double-click places just one. */
+function placeBox(pt, shape = view.newShape, { part: partId = view.newPart, keep = false } = {}) {
   const parent = containerAt(pt);
-  const part = view.newPart && partById(view.newPart);
-  if (part?.system) return placeSystem(part,pt,parent);
+  const part = partId && partById(partId);
+  const after = () => { if (keep) { view.tool = 'box'; view.newPart = part ? part.id : null; view.newShape = shape; } else { view.tool = 'select'; view.newPart = null; } };
+  if (part?.system) { placeSystem(part, pt, parent); if (keep) { after(); render(); } return; }
   if (part) {
     const n = nodeFromPart(part, pt); n.parent = parent && !parent.collapsed ? parent.id : null;
     mutate(() => { doc.nodes.push(n); if (n.parent) growToFit(n); view.sel = new Set([n.id]); });
-    view.tool = 'select'; view.newPart = null; render();
+    after(); render();
     inlineRename(n.id, true);
     return;
+  }
+  if (shape === 'breakout') {
+    const n = breakoutNode(pt, 3);
+    mutate(() => { doc.nodes.push(n); if (n.parent) growToFit(n); view.sel = new Set([n.id]); });
+    after(); render(); if (!keep) toast('Breakout placed: connect a bundle to one side and its parts to the other.'); return;
   }
   const big = ['ellipse', 'diamond', 'gear', 'hexagon', 'triangle'].includes(shape);
   const n = { id: uid('n'), name: 'New box', shape, color: view.newColor, x: 0, y: 0, w: shape === 'gear' ? 110 : big ? 150 : 150, h: shape === 'gear' ? 110 : big ? 90 : 60, parent: parent && !parent.collapsed ? parent.id : null, props: [], notes: '' };
   n.x = snap(pt.x - n.w / 2); n.y = snap(pt.y - n.h / 2);
   mutate(() => { doc.nodes.push(n); if (n.parent) growToFit(n); view.sel = new Set([n.id]); });
-  view.tool = 'select'; render();
+  after(); render();
   inlineRename(n.id, true);
 }
 function inlineRename(id, selectAll) {
@@ -4922,6 +5741,8 @@ svg.addEventListener('pointerdown', e => {
   const st = { sx: e.clientX, sy: e.clientY, w, moved: false, shift: e.shiftKey || e.metaKey || e.ctrlKey, pt: e.pointerType };
   const ann = t.closest('[data-ann-target]'); if (ann) { view.sel = new Set([ann.dataset.annTarget]); render(); showPanel('right'); return; }
   const c = t.closest('[data-collapse]'); if (c) { drag = { type: 'tap-collapse', id: c.dataset.collapse, ...st }; return; }
+  const sfl = t.closest('[data-sigflag]'); if (sfl) { drag = { type: 'tap-sigflag', id: sfl.dataset.sigflag, ...st }; return; }
+  const sgl = t.closest('[data-sig]'); if (sgl) { drag = { type: 'tap-sig', id: sgl.dataset.sig, ...st }; return; }
   const pill = t.closest('[data-pill]'); if (pill) { drag = { type: 'tap-pill', id: pill.dataset.pill, ...st }; return; }
   const agg = t.closest('[data-agg]'); if (agg) { drag = { type: 'tap-agg', id: agg.dataset.agg, ...st }; return; }
   if (EDIT) {
@@ -5063,14 +5884,15 @@ function endPointer(e) {
   switch (d.type) {
     case 'pan':
       if (!d.moved) {
-        if (dbl && EDIT) { lastTap = null; placeBox(d.w); return; }
+        if (dbl && EDIT) { lastTap = null; placeBox(d.w, view.newShape, { part: null }); return; }
         if (!d.shift) { view.sel.clear(); view.pendingFrom = null; } render(); hidePanelsSm();
       } else renderCanvas();
       break;
-    case 'place': if (!d.moved) placeBox(d.w); break;
+    case 'place': if (!d.moved) placeBox(d.w, view.newShape, { keep: true }); break;
     case 'node':
       if (!d.moved) {
-        if (dbl && EDIT) { lastTap = null; inlineRename(d.id, true); return; }
+        if (view.armSig && EDIT && !d.shift) { lastTap = null; assignSignal(d.id, view.armSig); return; }
+        if (dbl && EDIT) { lastTap = null; if (isBreakout(d.id)) openBreakoutWiring(d.id); else inlineRename(d.id, true); return; }
         if (d.shift) { view.sel.has(d.id) ? view.sel.delete(d.id) : view.sel.add(d.id); } else view.sel = new Set([d.id]);
         render(); if (!EDIT) showPanel('right');
       } else {
@@ -5129,6 +5951,20 @@ function endPointer(e) {
       if (d.shift && EDIT) { view.sel.has(d.id) ? view.sel.delete(d.id) : view.sel.add(d.id); } else view.sel = new Set([d.id]);
       render(); if (!EDIT) showPanel('right');
       break;
+    case 'tap-sigflag': {
+      const [nid, sid] = d.id.split('|');
+      if (dbl && EDIT) { lastTap = null; if (view.focusSig === sid) { view.focusSig = null; render(); } promptSigPin(nid, sid, { x: e.clientX, y: e.clientY }); break; }  // the first click of a double-click highlighted it: undo that
+      if (view.armSig && EDIT) { assignSignal(nid, view.armSig); break; }
+      focusSignal(sid); break;
+    }
+    case 'tap-sig': {
+      const [eid, sid] = d.id.split('|'), ed = edgeById(eid), s = ed && sigs(ed).find(x => x.id === sid); if (!s) break;
+      const key = rowKeyOf(ed, s);
+      if (!conductive(tagOf(ed))) { view.sel = new Set([eid]); render(); break; }
+      if (dbl && EDIT) { lastTap = null; promptNetName(key, { x: e.clientX, y: e.clientY }); break; }
+      if (view.netHi && view.traced?.seen.has(key)) clearNet(); else highlightNet(key);
+      break;
+    }
     case 'tap-pill': view.sel = new Set([d.id]); toggleExpand(d.id); break;
     case 'tap-agg': { const it = aggMap.get(d.id); if (!it) break; if(it.kind==='bus') { trunkMenu(it,{x:e.clientX,y:e.clientY}); break; } const ids = it.ends.map(en => byId(en.nid)).filter(n => n.collapsed);
       if (EDIT) mutate(() => ids.forEach(n => { n.collapsed = false; })); else { ids.forEach(n => { n.collapsed = false; }); render(); } break; }
@@ -5158,12 +5994,19 @@ function eraseAt(e) {
 }
 /* Right-click, the pen's barrel button or a long press. */
 function canvasMenu(e) {
+  hideTip();
   const t = e.target, w = toWorld(e.clientX, e.clientY);
   const nd = t.closest?.('[data-node]'), ed = t.closest?.('[data-edge],[data-pill]');
   const id = nd?.dataset.node || ed?.dataset.edge || ed?.dataset.pill;
   if (id && !view.sel.has(id)) { view.sel = new Set([id]); render(); }
   const nodes = [...view.sel].filter(x => byId(x)).length, any = view.sel.size > 0 && !!id || nodes;
-  const items = [];
+  const items = [], one = view.sel.size === 1 ? [...view.sel][0] : null, anchor = { x: e.clientX, y: e.clientY };
+  const sigEl = t.closest?.('[data-sig]'), flagEl = t.closest?.('[data-sigflag]');
+  if (flagEl) { const [nid, sid] = flagEl.dataset.sigflag.split('|'); sigFlagMenu(nid, sid, anchor); return; }
+  if (sigEl) { const [eid, sid] = sigEl.dataset.sig.split('|'), ed0 = edgeById(eid), s = ed0 && sigs(ed0).find(x => x.id === sid); if (s) items.push(...signalItems(ed0, s, anchor), { sep: true }); }
+  else if (ed && one && edgeById(one)) items.push(...connectionMenuItems(edgeById(one), w, anchor));
+  if (nd && one && isBreakout(one)) items.push({ label: 'Wiring…', d: 'double-click', fn: () => openBreakoutWiring(one) });
+  if (EDIT && nd && one && byId(one)) items.push(...boxSignalItems(byId(one), anchor));
   if(EDIT && nd) {
     const boxes=[...view.sel].map(byId).filter(Boolean);
     if(boxes.every(n=>!isContainer(n))) items.push({label:'Power rail',d:'›',fn:()=>boxRailMenu(boxes,{x:e.clientX,y:e.clientY})});
@@ -5176,8 +6019,9 @@ function canvasMenu(e) {
   if (nodes) items.push({ label: 'Copy', d: 'Ctrl+C', fn: () => { if (copySel(false)) toast(`Copied ${nodes} box${nodes > 1 ? 'es' : ''}`); } });
   if (nodes && EDIT) items.push({ label: 'Cut', d: 'Ctrl+X', fn: () => copySel(true) }, { label: 'Duplicate', d: 'Ctrl+D', fn: duplicateSel });
   if (EDIT) items.push({ label: 'Paste here', d: 'Ctrl+V', fn: () => readClip().then(tx => { if (!pasteText(tx, w)) toast('Nothing to paste: copy some boxes first'); }) });
-  if (EDIT && nd) items.push({ label: 'Rename', d: 'Enter', fn: () => inlineRename(nd.dataset.node, true) });
-  if (EDIT && !id) items.push({ label: 'New box here', fn: () => placeBox(w) });
+  if (EDIT && nd) items.push({ label: 'Rename', d: isBreakout(nd.dataset.node) ? 'Enter' : 'double-click', fn: () => inlineRename(nd.dataset.node, true) });
+  if (EDIT && !id) items.push({ label: 'New box here', d: 'double-click', fn: () => placeBox(w, view.newShape, { part: null }) }, { label: 'New breakout here', fn: () => placeBox(w, 'breakout', { part: null }) });
+  if (!id && doc.edges.some(x => conductive(tagOf(x)))) items.push({ label: 'Nets', d: '›', fn: () => setTimeout(() => allNetsMenu(anchor), 0) });
   if (EDIT && any) items.push({ sep: true }, { label: 'Delete', d: 'Del', fn: deleteSel });
   if (items.length) openMenu({ x: e.clientX, y: e.clientY }, items);
 }
@@ -5197,7 +6041,8 @@ function clipOfSel() {
   const edges = doc.edges.filter(e => endNodes(e).length && endNodes(e).every(x => ids.has(x)));
   const tagIds = new Set(edges.map(e => e.tag).filter(Boolean));
   return JSON.parse(JSON.stringify({ linkboard: 1, kind: 'boxes', doc: doc.id,
-    nodes: nodes.map(n => ({ ...n, parent: ids.has(n.parent) ? n.parent : null, _parent: ids.has(n.parent) ? undefined : n.parent || undefined })), edges, tags: doc.tags.filter(t => tagIds.has(t.id)) }));
+    nodes: nodes.map(n => ({ ...n, parent: ids.has(n.parent) ? n.parent : null, _parent: ids.has(n.parent) ? undefined : n.parent || undefined })), edges, tags: doc.tags.filter(t => tagIds.has(t.id)),
+    signals: (doc.signals || []).filter(s => nodes.some(n => n.sigs?.some(a => a.signal === s.id))) }));
 }
 /* From a menu there is no copy event, so one is raised: over plain http that is the only way
    to reach the system clipboard. */
@@ -5246,6 +6091,9 @@ function pasteData(c, at, asIs, system=null) {
       const hit = same && compatibleTag(same) ? same : doc.tags.find(compatibleTag);
       if (hit) tmap.set(t.id, hit.id); else { const nt = { ...structuredClone(t), id: uid('t') }; doc.tags.push(nt); tmap.set(t.id, nt.id); }
     }
+    /* Signals join by name: pasted boxes go onto the drawing's signal of the same name. */
+    const smap = new Map();
+    for (const s of c.signals || []) { const hit = (doc.signals ||= []).find(x => x.name.toUpperCase() === String(s.name).toUpperCase()); if (hit) smap.set(s.id, hit.id); else { const ns = { ...structuredClone(s), id: uid('g') }; doc.signals.push(ns); smap.set(s.id, ns.id); } }
     const x0 = Math.min(...c.nodes.map(n => n.x)), y0 = Math.min(...c.nodes.map(n => n.y));
     let dx = 0, dy = 0;
     if (asIs) { /* placed already */ }
@@ -5256,6 +6104,7 @@ function pasteData(c, at, asIs, system=null) {
       if(system && !o.parent) { o.parent=system.parent; o.systemId=system.id; }
       if (!o.parent && !at && n._parent && byId(n._parent)) o.parent = n._parent;
       delete o._parent; o.ports = Array.isArray(o.ports) ? o.ports : []; o.props = o.props || [];
+      if (o.sigs) { o.sigs = o.sigs.filter(a => smap.has(a.signal)).map(a => ({ ...a, signal: smap.get(a.signal) })); if (!o.sigs.length) delete o.sigs; }
       if (!map.has(n.parent)) roots.push(o.id); return o; });
     doc.nodes.push(...copies);
     for (const e0 of c.edges || []) {
@@ -5270,6 +6119,13 @@ function pasteData(c, at, asIs, system=null) {
           const signalId = next?.signals?.find(s => s.id === m.signalId)?.id || (matches?.length === 1 && matches[0].id);
           return signalId && map.has(m.node) ? [{...m, signalId, node:map.get(m.node)}] : [];
         });
+      }
+      if (e.omit || e.netNames) {
+        const prev = c.tags.find(t => t.id === e0.tag), next = tagById(e.tag);
+        const sid = id => { const sig = prev?.signals?.find(s => s.id === id), m = next?.signals?.filter(s => s.name === sig?.name);
+          return next?.signals?.find(s => s.id === id)?.id || (m?.length === 1 && m[0].id); };
+        if (e.omit) { e.omit = e.omit.flatMap(o => { const s = sid(o.signalId); return s && (!o.node || map.has(o.node)) ? [o.node ? { signalId: s, node: map.get(o.node) } : { signalId: s }] : []; }); if (!e.omit.length) delete e.omit; }
+        if (e.netNames) { e.netNames = Object.fromEntries(Object.entries(e.netNames).map(([k, v]) => [sid(k), v]).filter(([k]) => k)); if (!Object.keys(e.netNames).length) delete e.netNames; }
       }
       if (e.bus) { const along = H ? dx : dy, across = H ? dy : dx; e.bus = { ...e.bus, pos: e.bus.pos == null ? e.bus.pos : e.bus.pos + across, a: e.bus.a == null ? e.bus.a : e.bus.a + along, b: e.bus.b == null ? e.bus.b : e.bus.b + along }; }
       e.style = e.style || 'solid'; e.arrow = e.arrow || 'none';
@@ -5326,13 +6182,13 @@ function updatePinch() {
 /* hover tooltip */
 function updateHover(e) {
   const t = e.target;
-  const el = t.closest('[data-pill],[data-edge],[data-agg],[data-node]');
+  const el = t.closest('[data-sig],[data-pill],[data-edge],[data-agg],[data-node]');
   if (!el || t.closest('[data-handle],[data-resize],[data-collapse]')) { hideTip(); return; }
-  const key = el.dataset.pill ? 'e:' + el.dataset.pill : el.dataset.edge ? 'e:' + el.dataset.edge : el.dataset.agg ? 'a:' + el.dataset.agg : 'n:' + el.dataset.node;
+  const key = el.dataset.sig ? 's:' + el.dataset.sig : el.dataset.pill ? 'e:' + el.dataset.pill : el.dataset.edge ? 'e:' + el.dataset.edge : el.dataset.agg ? 'a:' + el.dataset.agg : 'n:' + el.dataset.node;
   if (key !== hoverKey) {
     hoverKey = key;
     const [k, id] = [key[0], key.slice(2)];
-    const html = k === 'e' ? tipEdge(edgeById(id)) : k === 'a' ? tipAgg(aggMap.get(id)) : tipNode(byId(id));
+    const html = k === 's' ? tipSignal(id) : k === 'e' ? tipEdge(edgeById(id)) : k === 'a' ? tipAgg(aggMap.get(id)) : tipNode(byId(id));
     if (!html) { hideTip(); return; }
     tip.innerHTML = html; tip.style.display = 'block';
   }
@@ -5348,9 +6204,18 @@ function tipEdge(e) {
   const t = tagOf(e), col = t?.color || 'slate';
   return `<div class="tt-h"><span class="sw" style="background:var(--c-${col})"></span><b>${esc(t?.name || e.label || 'Connection')}</b>${t?.cat ? `<span class="muted">${esc(t.cat)}</span>` : ''}</div>
     <div class="tt-r">${endsText(e)}</div>${t && e.label ? `<div>${esc(e.label)}</div>` : ''}
-    ${t ? sigTable(t) : ''}${t?.note ? `<div class="tt-note">${esc(t.note)}</div>` : ''}${e.note ? `<div class="tt-note">${esc(e.note)}</div>` : ''}
+    ${t ? sigTable(t, e) : ''}${t?.note ? `<div class="tt-note">${esc(t.note)}</div>` : ''}${e.note ? `<div class="tt-note">${esc(e.note)}</div>` : ''}
     ${(lastChecks.byEdge.get(e.id) || []).length ? problemsHTML(lastChecks.byEdge.get(e.id)) : ''}
-    ${t && t.signals.length ? `<div class="tt-hint">Click the tag to ${isExploded(e) ? 'hide' : 'show'} signals on the canvas</div>` : ''}`;
+    ${t && t.signals.length ? `<div class="tt-hint">Click the tag to ${isExploded(e) ? 'hide' : 'show'} signals · right-click for signals, nets and breakouts</div>` : ''}`;
+}
+function tipSignal(id) {
+  const [eid, sid] = id.split('|'), e = edgeById(eid), t = tagOf(e), s = e && sigs(e).find(x => x.id === sid); if (!s) return '';
+  const net = conductive(t) && computeNets().byRow.get(rowKeyOf(e, s)), dir = SIG_DIRS.find(x => x[0] === sigDir(t, s))?.[1];
+  const ends = endsOf(e).map((en, k) => `${esc(byId(en.node)?.name || '')} · ${esc(k ? farName(s.name) : s.name)}`).join('<br>');
+  return `<div class="tt-h"><span class="sw" style="background:var(--c-${t?.color || 'slate'})"></span><b>${esc(s.name)}</b><span class="muted">${esc(t?.name || '')}</span></div>
+    ${s.detail ? `<div>${esc(s.detail)}</div>` : ''}${net ? `<div class="tt-r">Net <b>${esc(net.name)}</b>${net.named ? '' : ' (unnamed)'} · ${net.edges.size} connection${net.edges.size === 1 ? '' : 's'}</div>` : ''}
+    ${dir && sigDir(t, s) ? `<div class="tt-r">Direction: ${esc(dir)}</div>` : ''}<div class="tt-r">${ends}</div>
+    ${net ? `<div class="tt-hint">Click to highlight the net${EDIT ? ' · double-click to name it' : ''} · right-click for more</div>` : ''}`;
 }
 function tipAgg(it) {
   if(it?.kind==='bus') return `<div class="tt-h"><b>${esc(byId(it.e.from).name)} · ${esc(trunkLabel(it))}</b></div>
@@ -5394,7 +6259,7 @@ document.addEventListener('click', e => {
   const ti = e.target.closest('[data-tpl],[data-tag]');
   if (ti && ti.closest('#tag-groups')) { pickTag(ti.dataset.tpl ? { kind: 'tpl', id: ti.dataset.tpl } : { kind: 'tag', id: ti.dataset.tag }, ti); return; }
   const fo = e.target.closest('[data-focus]');
-  if (fo) { view.trace = null; view.focusTag = view.focusTag === fo.dataset.focus ? null : fo.dataset.focus; renderCanvas(); renderLegend(); renderInspector(); return; }
+  if (fo) { view.trace = null; view.netHi = null; view.focusTag = view.focusTag === fo.dataset.focus ? null : fo.dataset.focus; renderCanvas(); renderLegend(); renderInspector(); return; }
   const mi = e.target.closest('#menu [data-mi]');
   if (mi) { const fn = menuFns[+mi.dataset.mi]; const del = e.target.closest('[data-del]'); closeMenu(); fn && fn(!!del); return; }
   const c = e.target.closest('[data-cmd]');
@@ -5660,7 +6525,7 @@ document.addEventListener('keydown', e => {
   if (mod) return;
   switch (e.key) {
     case 'Delete': case 'Backspace': if (EDIT) { e.preventDefault(); deleteSel(); } break;
-    case 'Escape': if (view.eventPlay) { stopEvent(); break; } if (view.exploded) { collapseExplode(); break; } view.trace = null; view.sel.clear(); view.pendingFrom = null; view.branchFor = null; view.focusTag = null; if (EDIT) view.tool = 'select'; closeMenu(); render(); break;
+    case 'Escape': if (view.eventPlay) { stopEvent(); break; } if (view.exploded) { collapseExplode(); break; } view.trace = null; view.netHi = null; view.armSig = null; view.focusSig = null; view.sel.clear(); view.pendingFrom = null; view.branchFor = null; view.focusTag = null; if (EDIT) view.tool = 'select'; closeMenu(); render(); break;
     case ' ': if (view.eventPlay) { e.preventDefault(); toggleEventPlay(); } break;
     case 'v': case 'V': if (EDIT) setTool('select'); break;
     case 'b': case 'B': if (EDIT) setTool('box'); break;
@@ -5773,6 +6638,7 @@ const voltsFit = (src, snk) => !src || !snk || !(src[1] < snk[0] - 1e-9 || src[0
 function portUses() {
   const m = new Map();
   for (const e of doc.edges) for (const en of endsOf(e)) if (en.port) { const k = en.node + ':' + en.port; m.set(k, (m.get(k) || 0) + 1); }
+  for (const n of doc.nodes) for (const a of n.sigs || []) if (a.port) { const k = n.id + ':' + a.port; m.set(k, (m.get(k) || 0) + 1); }
   return m;
 }
 /* The best port on a box for a type: exact type first, then same family, free before full. */
@@ -5895,6 +6761,8 @@ function runChecks() {
     if (fam === 'com-can' && routeOf(e) === 'bus' && endNodes(e).length >= 2 && !busTerminated(e))
       add('warning', 'A CAN bus should be terminated at both ends. Set each end to Terminated, or make it a Device with the terminator built in.', { edge: e.id }, 'canterm');
   }
+  if (typeof netProblems === 'function') for (const p of netProblems()) add(p.sev, p.msg, p.where, p.key);
+  if (typeof signalProblems === 'function') for (const p of signalProblems()) add(p.sev, p.msg, p.where, p.key);
   for (const n of doc.nodes) for (const p of n.ports || []) if (p.req && !uses.get(n.id + ':' + p.id)) add('warning', `${n.name} · ${p.name} must be connected.`, { node: n.id }, `req:${p.id}`);
   for (const s of schedule().problems) probs.push({ ...s, accepted: !!byId(s.node)?.accept?.includes(s.key) });
   const live = probs.filter(p => !p.accepted), byEdge = new Map(), byNode = new Map();
@@ -6012,6 +6880,7 @@ function systemSelection(name) {
     copy.path=null; copy.waypoints=[]; copy.hub=null;
     if(copy.bus) copy.bus={axis:copy.bus.axis};
     if(copy.pinMap) copy.pinMap=copy.pinMap.filter(m=>ids.has(m.node));
+    if(copy.omit) copy.omit=copy.omit.filter(o=>!o.node || ids.has(o.node));
     c.edges.push(copy);
     if(tag && !c.tags.some(t=>t.id===tag.id)) c.tags.push(structuredClone(tag));
   }
@@ -6832,7 +7701,7 @@ function startEvent(id, autoPlay = false) {
   const ev = (doc.events || []).find(x => x.id === id);
   if (!ev || !ev.steps?.length) { toast('Add at least one step to play this walkthrough.'); return; }
   stopEventTimer();
-  view.trace = null; view.focusTag = null;
+  view.trace = null; view.netHi = null; view.focusTag = null;
   view.eventPlay = { id: ev.id, step: 0, playing: autoPlay };
   render();
   if (autoPlay) scheduleEventTick();
@@ -7201,7 +8070,7 @@ function renderParts() {
   const rank=c=>c==='Subsystems'?0:c==='My parts'?1:2;
   const cats = [...new Set(list.map(p => p.cat || 'My parts'))].sort((a,b)=>rank(a)-rank(b));
   el.innerHTML = cats.map(c => { const its = list.filter(p => (p.cat || 'My parts') === c);
-    return `<details class="cat"${q || openPartCats.has(c) ? ' open' : ''} data-pcat="${esc(c)}"><summary>${esc(c)} <span class="n">${its.length}</span></summary><div class="tag-list">${its.map(p => `<button class="part-item${view.newPart === p.id ? ' on' : ''}" data-part="${p.id}" title="Click, then click the canvas to place">
+    return `<details class="cat"${q || openPartCats.has(c) ? ' open' : ''} data-pcat="${esc(c)}"><summary>${esc(c)} <span class="n">${its.length}</span></summary><div class="tag-list">${its.map(p => `<button class="part-item${view.newPart === p.id ? ' on' : ''}" draggable="true" data-part="${p.id}" title="Drag onto the drawing, or click and then click the canvas (each click places another)">
       <svg viewBox="-5 -4 42 30" class="f-${p.color}"><g class="node">${shapeSVG(p.shape, 32, 22)}</g></svg>
       <span><span class="nm">${esc(p.name)}</span><span class="sg">${p.system?p.system.nodes.length+' boxes · '+p.system.edges.length+' links':(p.ports || []).length ? esc((p.ports || []).map(x => x.name).join(' · ')) : 'no ports'}</span></span>
       ${p.system ? (p.builtin?'':`<span class="pdel" data-part-del="${p.id}" title="Remove from library">✕</span>`) : p.builtin ? `<span class="pedit" data-part-copy="${p.id}" title="Make a new part starting from this one">⧉</span>` : `<span class="pedit" data-part-edit="${p.id}" title="Edit this part">✎</span><span class="pdel" data-part-del="${p.id}" title="Remove from library">✕</span>`}</button>`).join('')}</div></details>`; }).join('') || '<p class="hint-sm" style="padding:0 16px">No parts match.</p>';

@@ -66,6 +66,8 @@ function runChecks() {
     if (fam === 'com-can' && routeOf(e) === 'bus' && endNodes(e).length >= 2 && !busTerminated(e))
       add('warning', 'A CAN bus should be terminated at both ends. Set each end to Terminated, or make it a Device with the terminator built in.', { edge: e.id }, 'canterm');
   }
+  if (typeof netProblems === 'function') for (const p of netProblems()) add(p.sev, p.msg, p.where, p.key);
+  if (typeof signalProblems === 'function') for (const p of signalProblems()) add(p.sev, p.msg, p.where, p.key);
   for (const n of doc.nodes) for (const p of n.ports || []) if (p.req && !uses.get(n.id + ':' + p.id)) add('warning', `${n.name} · ${p.name} must be connected.`, { node: n.id }, `req:${p.id}`);
   for (const s of schedule().problems) probs.push({ ...s, accepted: !!byId(s.node)?.accept?.includes(s.key) });
   const live = probs.filter(p => !p.accepted), byEdge = new Map(), byNode = new Map();
