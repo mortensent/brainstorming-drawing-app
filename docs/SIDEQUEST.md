@@ -99,7 +99,12 @@ Three templates hold more than fits on a slide and are browsed in place while pr
   - *Logic capture:* bring in a CSV export from a logic analyser (Saleae Logic, sigrok/PulseView: time in seconds, then a 0/1 column per channel) and decode it as I2C, UART or SPI, choosing which channel is which.
   - Drag to pan, scroll to zoom, double-click (or ⤢) for everything; the strip at the bottom shows the whole trace with the part in view, and clicking or dragging on it jumps. Search the decoded values (`0x77`, `NACK`, `'A'`) and step through the matches with Enter, ‹ and ›. **＋ Waypoint: this view** in the panel saves what is framed.
 - **Messages (protobuf).** Paste the `.proto` schema and the saved messages (hex or base64, one per line), or bring in a file (length-prefixed messages, or a single message). Messages, nested messages, enums, repeated and packed fields, maps and oneofs decode with their names; fields the schema doesn't know still show, by number. The list scrolls through any number of messages; click one to open it, search any field or value, and bookmark messages as waypoints.
-- **Document.** A PDF, picture or text file shows on the slide (the PDF in the browser's own viewer, with its pages, zoom and search); waypoints jump to pages. For a **STEP model or an Altium release**, paste its viewer link from the Releases program (or any page that shows it): the slide shows that page and the file stays downloadable. A browser cannot draw STEP or Altium files by itself, and some sites refuse to be shown inside another page; the **Open** button covers that.
+- **Document.** A PDF, picture or text file shows on the slide (the PDF in the browser's own viewer, with its pages, zoom and search); waypoints jump to pages. A viewer link also works for hosted pages.
+- **Altium boards.** On a Document slide, choose **Import Altium release ZIPs…**. Drop a ZIP into Current release and optionally another into Earlier release. Choose matching assembly paths from both menus. Each ZIP needs an IPC-2581 output. The importer uses a single matching BOM spreadsheet in the assembly folder when available. Zoom or pan either board to move both. Use Flip side, Probe and the Changes panel to inspect parts and nets. Choose One board to overlay changes.
+- **Import and sharing.** ZIP import runs on the Linkboard host started with `./serve.sh`. The browser sends the archives to the host for discovery and conversion (200 MB combined). The host processes them in memory. Saved HTML includes the board viewer and selected board and component data, including hidden layers. Open the exported presentation offline to review it. New imports require the hosted editor.
+- **Saved views.** In the editor, frame the STEP model or board and choose **Save current view**. Name the view and use its button during the talk. The first view opens by default. Rename or remove views in the inspector. STEP saves camera position, orientation and target. PCB saves zoom, pan, face, layers, comparison mode and the selected net or component. Temporary measurement picks are excluded.
+- **STEP models.** On a Document slide, attach a .step or .stp file to use the Releases 3D viewer directly in the editor and presentation. If a link is also present you can switch between the model and linked page. Drag to rotate, right-drag to pan, scroll to zoom and double-click to centre. Select **Measure** and pick a hole, edge or face, then a second feature for the distance and X/Y/Z components. Shift-click picks a surface point. Esc clears the pick and then leaves Measure. Parts lists the overall dimensions and lets you hide bodies. Use X-ray or Section to inspect inside. Distances are in millimetres and depend on the tessellated mesh. Try Finer mesh for small features.
+- **Sharing STEP slides.** The browser reads the file locally with OpenCascade in a worker. The viewer requires WebGL 2. HTML exports containing a STEP attachment include the reader, renderer and model for offline playback. Older exported files need re-exporting from the updated app. The projector mirrors the presenter's view when the browser permits access between the two windows.
 - **Where the files live.** Captures, PDFs and message files are kept in the browser's file store beside the presentation (they can be far bigger than the deck's storage allows) and are packed into exported files, so a presentation file carries them.
 
 ## Copy and paste
@@ -156,6 +161,10 @@ Deck settings: **Badges** (default), **Subtle** (numbers only, no glow) or **Off
 
 **Exploring a diagram (I).** Off by default; the deck setting is **Off**, **Press I** (default) or **Always on**. While exploring, pointing at (or tapping) a box lights it, its connections and what it connects to, dims the rest, and shows a card with its detail and connections. A connection shows its signals. Clicking pins the card; clicking the background unpins it, and the next click moves on. The audience window mirrors it.
 
+**Trace a conductor.** Try slide 3 of *How a CAN bus works*. Shift-click Present, press I, click the engine ECU and choose Trace CANH. Reveal endpoints lights the other connected boxes. Hide them again, choose another sender, or Reset without advancing the talk. The display shows connectivity. It does not simulate message filtering or which device is driving the bus.
+
+A refreshed Linkboard slide includes the signal and pin mappings for its visible connections. Hidden and faded connections are excluded from the trace. Possible continuations are labelled as previews. Edit the original drawing to make a mapping permanent. Native slides can use one signal per line in Signals or detail, for example `SDA — data`. Existing standalone presentations need a fresh export to include these controls.
+
 **Tablets and pens.**
 
 - Swipe left or right to continue or go back; tap to continue; long-press for the side quests.
@@ -165,18 +174,19 @@ Deck settings: **Badges** (default), **Subtle** (numbers only, no glow) or **Off
 
 **Audience window.** Opens a second window that follows the presenter through a `BroadcastChannel`: same transitions, and nothing on screen except the slides. When you pull back to the map, the audience sees the same camera, the chosen scene and the dive. The presenter view stays on the presenter's screen.
 
-**Export.** Downloads a single HTML file that opens as a viewer (map plus Present) or as the editor.
+**Export.** Download a single HTML file that opens as a viewer or editor, or a portable JSON backup. Each includes referenced attachments. Export stops and names a missing file if it cannot be included. Use **Attachments and storage** to check file usage. **Recovery copies** restores a separate copy from this browser.
+
+The presenter opens its audience window with a unique session identifier. Other open decks have separate channels. Reopen an old projector window from the active presenter after reloading.
 
 ## Wire it yourself
 
-A diagram slide can be a puzzle: tick **Wire it yourself** in its settings. Presenting, the slide shows its boxes without their connections, and a bar at the top counts how many there are to find.
+Tick **Wire it yourself** on a diagram slide and choose a grading level. In presentation mode drag between boxes, click a wire to remove it and choose **Check** or **Show the answer**.
 
-- **Wiring.** Drag from a box to the box it connects to. Direction does not matter. Long wires bow so they clear the boxes in between. Click a wire to take it away; dragging the same pair again also removes it.
-- **Check.** Each wire turns green (a real connection) or red and dashed (not one), and the bar says "3 of 5 right · 1 wrong · 2 still to find". Change anything and Check again.
-- **Show the answer.** The real connections come back, faded under your wires; press again to hide them. **Start again** clears every wire.
-- Clicks and drags on the boxes and the bar never move the talk on; a click on empty space does. The audience window follows the wiring.
+- **Connectivity** counts distinct box pairs. Direction and type are ignored. This remains the default for existing puzzles.
+- **Engineering** asks for the type and direction of every wire. Parallel links count separately and a duplicate cannot earn credit twice.
+- **Expert** also asks for ports. Linkboard checks the attempted wiring for issues such as voltage mismatches, missing required ports and bus address clashes. The exercise uses the visible boxes, so a partial view can generate warnings about omitted connections. Bus termination settings come from the original drawing. Hover over the result to see the full issue list.
 
-It grades against the drawing itself. Linkboard's rule checks (termination, power, buses) are not run on the slide.
+Use **Refresh drawing** on older linked slides to import port metadata and the new shapes. Whole drawings use the shared bus geometry, end caps and shape renderer. Filtered views keep the slide routing when some devices are omitted. Slide typography, colours and morphs still belong to Side quest.
 
 ## Timing, rehearsal and the handout
 
@@ -186,9 +196,9 @@ It grades against the drawing itself. Linkboard's rule checks (termination, powe
 
 **Time for the talk.** Set the minutes in deck settings → Timing. While presenting, the presenter view (**P**) shows when the talk will end at the current rate ("ends about 17:40 of 20:00 · 2:20 spare for side quests"), and each path's cost. Side quests that no longer fit grey out and say "won't fit"; they can still be taken.
 
-**Rehearse.** The **Rehearse** button (Shift: from the selected scene) presents with a stopwatch bar: the time on this slide against its time, the talk so far, and the time to spare. **H** pauses. At the end (Esc or **Finish**) a summary shows each slide's time against what was expected; **Keep these times** adds them to each slide's last five. Rehearsing an example keeps the times in your own copy.
+**Rehearse.** The **Rehearse** button (Shift: from the selected scene) presents with a stopwatch bar: the time on this slide against its time, the talk so far, and the time to spare. **H** pauses. Press **Q** to start and stop an audience discussion. Q&A consumes the talk budget but is excluded from the slide estimate. First visits set the slide time. A return to a questions hub has a separate estimate, initially five seconds, then based on rehearsed return visits. At the end (Esc or **Finish**) a summary shows each slide's time against what was expected; **Keep these times** adds them to each slide's last five. Rehearsing an example keeps the times in your own copy.
 
-**The handout.** Presenting or rehearsing remembers the route taken. Export → **Handout: the talk you gave** opens a page with the map and the route drawn on it, the slides in the order they were shown (with time spent, and speaker notes that can be switched off), the side quests not taken as an appendix, and main-path slides that were skipped. **The whole deck** makes the same page from the main path with every side quest after it. The page prints or saves as PDF, and downloads as a single HTML file. After a talk of three or more slides, a prompt offers it straight away.
+**The handout.** Presenting or rehearsing remembers the route taken. Export → **Handout: the talk you gave** opens a page with the map and the route drawn on it, the slides in the order they were shown (with time spent, and speaker notes that can be switched off), the side quests not taken as an appendix, and main-path slides that were skipped. **The whole deck** makes the same page from the main path with every side quest after it. The page prints or saves as PDF, and downloads as a single HTML file. Choose **Exclude speaker notes** before **Download this page** to remove the notes from the downloaded HTML. The live preview keeps them available until you close it. Deck exports and backups contain authoring data, including notes. After a talk of three or more slides, a prompt offers the handout straight away.
 
 ## Fast travel: pull back to the map
 
@@ -205,8 +215,8 @@ Other ideas considered: a metro-line diagram, a radial menu of key points (still
 
 ## Not in the mock-up yet
 
-- Showing Linkboard's full rendering (ports, bus routing) on the slide. Today a slide draws the Linkboard drawing with its own lighter renderer; editing happens in Linkboard.
+- Full visual parity for filtered drawings, including every manual routing detail and expanded signal lane.
 - Builds within a scene (step-by-step reveals). Today the progression is scene to scene, using morph.
 - Video.
-- Drawing STEP models or Altium files without a viewer page; analogue traces in captures (digital channels only for now).
+- Raw PcbDoc and SchDoc rendering, and analogue traces in captures (digital channels only for now).
 - Several decks, sharing and storage on the platform (the Linkboard storage adapter would carry over).

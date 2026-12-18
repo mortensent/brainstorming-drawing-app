@@ -87,3 +87,7 @@ Power has a **DC Supply · any voltage** tag for rails without a fixed tag of th
 - **Other power tags.** The same field overrides their default voltage.
 - **Ports.** A port can have the type *DC Supply · any voltage* and its own voltage or range. Connecting two such ports without a tag picks the supply's voltage.
 - **Library parts that use it:** 48V battery pack, 48V → 12V DC-DC and 24V DIN-rail supply.
+
+## I²C addresses
+
+Enter decimal or hexadecimal with a `0x` prefix. The addresses `72`, `0x48` and `0x048` identify the same device on a bus. Values up to 127 default to seven bits. Higher values through 1023 default to ten bits. Use `10:72` to specify a ten-bit address with a low numeric value, or `7:72` to require seven bits. Invalid addresses are errors.

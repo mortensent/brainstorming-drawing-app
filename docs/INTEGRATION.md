@@ -4,10 +4,13 @@ These notes cover how to embed Linkboard in another platform and how to save dra
 
 ## Document format
 
-A diagram is a single JSON document:
+New drawings have `schemaKind: "drawing"` and decks have `schemaKind: "deck"`. Both use `schemaVersion: 1`. The shared migration function accepts unversioned documents, validates IDs and drawing nesting, then applies the version before the existing per-app defaults run. Unknown versions are rejected before editing. Keep future migrations in [storage.js](../src/shared/storage.js).
+
+A drawing contains these fields
 
 ```jsonc
 {
+  "schemaKind": "drawing", "schemaVersion": 1,
   "id": "d8k2…",            // stable id, also used as the draft key
   "title": "Sensor Node PCB",
   "desc": "…",
@@ -87,11 +90,12 @@ When the app runs inside an iframe, it sends this message to the parent page on 
 { source: 'linkboard', type: 'change', doc }
 ```
 
-The parent page can send it messages too:
+Linkboard accepts messages only from its direct parent. Both directions use the app's own origin by default. For a trusted cross-origin host, set `window.LINKBOARD_CONFIG.hostOrigin` in the app before startup to the exact parent origin including scheme and port. Opaque origins are rejected. On the host, check both `event.source === iframe.contentWindow` and `event.origin === appOrigin` before handling a reply.
 
 ```js
-iframe.contentWindow.postMessage({ source: 'linkboard-host', type: 'load', doc }, '*');
-iframe.contentWindow.postMessage({ source: 'linkboard-host', type: 'get', requestId: 1 }, '*');
+const appOrigin = new URL(iframe.src).origin;
+iframe.contentWindow.postMessage({ source: 'linkboard-host', type: 'load', doc }, appOrigin);
+iframe.contentWindow.postMessage({ source: 'linkboard-host', type: 'get', requestId: 1 }, appOrigin);
 // replies with { source: 'linkboard', type: 'doc', doc, requestId: 1 }
 ```
 

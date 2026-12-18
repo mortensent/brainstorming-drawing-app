@@ -4,6 +4,17 @@ This is a working list to decide scope before the full build. ✅ marks features
 
 ---
 
+## Design direction after the reliability review
+
+Signal tracing and interactive reveals are now in the mock-up. Recovery copies are local backups and do not establish revision history.
+
+- **Signal tracing.** ✅ Choose a conductor, follow its drops and connector pins through nested boxes, and preview unresolved routes. Linkboard uses node-local pin IDs and stable signal IDs.
+- **Revision comparisons.** ✅ Named local revisions, comparison by stable IDs, separate layout changes, signal and check deltas, and editable Side quest change reviews. See the Revisions section in the README.
+- **Evidence.** Keep source files and test records with the engineering work. A summary slide should communicate the conclusion and the relevant figure.
+- **Progressive explanation.** ✅ Try the interactive CAN diagram on slide 3 of How a CAN bus works. The speaker can select any transmitter, illuminate the active bus and reveal the receivers in response to a question, then reset in place. Use existing linked slides for a planned sequence. Consider adding in-slide steps only when live, out-of-order exploration adds value.
+- **Engineering budgets.** Try one optional property such as current. Enter a value with units directly on a selected part, inherit saved part defaults and paste a column of values to update a group. Show a subtotal and the count of missing values. Keep unknowns distinct from zero. Leave the drawing unchanged until a budget overlay is enabled.
+- **Time machine.** Defer until the revision system can export a sequence of changes. Avoid manual event entry.
+
 ## 1. Connection routing and pathing (the core problem)
 
 > **Update.** The router now follows the module drawing generator's rules: costs instead of walls, exit sides chosen by trial, stable routes, hand edits kept exactly, and a crossing repair pass. Buses with T- and Y-junctions, routing channels and keep-outs are built. See [ROUTING.md](ROUTING.md).
@@ -183,3 +194,8 @@ Routing makes or breaks this kind of tool. A diagram with 15 boxes is easy. One 
 4. **One model or several views?** Should the electrical, mechanical and project perspectives live in one diagram, or in linked diagrams?
 5. **Host platform constraints.** What framework is it built in? What does authentication look like? Does it need multi-tenant access rules in Postgres?
 6. **Offline use.** Should the standalone editable HTML be able to sync back to the database later, or stay a one-way export?
+
+## Backlog for interactive architecture reviews
+
+- **Exploded architecture view.** Expand a nested box into a temporary spread of its contents while keeping external connections attached. Collapse back to the original layout after the explanation.
+- **Follow the event.** Step through or play a sequence of events across hardware and firmware. For example, follow a button press through an interrupt, CAN transmission, remote output and motor start. Highlight the active component and connection at each step.

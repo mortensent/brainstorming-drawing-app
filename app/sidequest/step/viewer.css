@@ -1,0 +1,52 @@
+.measure-out { position: absolute; left: 12px; bottom: 12px; background: rgba(23, 32, 42, .88); color: #fff; padding: 8px 12px; border-radius: 8px; font-size: 13px; max-width: 420px; pointer-events: none; }
+.measure-out b { font-size: 15px; }
+.axes-hint { position: absolute; right: 12px; bottom: 12px; color: #dfe7ef; font-size: 11px; background: rgba(23,32,42,.6); padding: 3px 8px; border-radius: 4px; pointer-events: none; }
+.cmp-lab { position: absolute; top: 10px; color: #fff; font-size: 12px; font-weight: 600; background: rgba(23,32,42,.7); padding: 3px 8px; border-radius: 4px; }
+.label3d { position: absolute; background: rgba(23,32,42,.9); color: #fff; font: 600 12px var(--font); padding: 2px 6px; border-radius: 4px; pointer-events: none; transform: translate(-50%, -130%); white-space: nowrap; }
+.label3d.diff { background: #b26a00; }
+.tree3d { list-style: none; padding-left: 14px; margin: 0; } .tree3d li { padding: 1px 0; } .tree3d label { display: flex; gap: 6px; align-items: center; cursor: pointer; font-size: 12.5px; }
+/* STEP measure: snap markers, the X/Y/Z readout, the axis triad */
+.snap { position: absolute; width: 7px; height: 7px; transform: translate(-50%, -50%); border-radius: 50%; background: #fff; border: 1.5px solid #1b2732; opacity: .85; }
+.snap.mid { width: 6px; height: 6px; border-radius: 1px; background: #cfe3f2; }
+.snap.centre { width: 12px; height: 12px; background: none; border: none; border-radius: 0; }
+.snap.centre::before, .snap.centre::after { content: ''; position: absolute; background: #5fd0ff; box-shadow: 0 0 0 1px #1b2732; }
+.snap.centre::before { left: 5px; top: 0; width: 2px; height: 12px; }
+.snap.centre::after { top: 5px; left: 0; height: 2px; width: 12px; }
+.snap.centre.on::before, .snap.centre.on::after { background: #ffd24c; }
+.snap.target { width: 16px; height: 16px; background: none; border: 2px solid #ffd24c; box-shadow: 0 0 0 1px #1b2732; opacity: 1; }
+.snap.target span { position: absolute; left: 14px; top: -22px; white-space: nowrap; background: #ffd24c; color: #17202a; font: 600 11px var(--font); padding: 1px 6px; border-radius: 3px; }
+.measure-out .xyz { border-collapse: collapse; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.measure-out .xyz td { padding: 1px 10px 1px 0; }
+.measure-out .xyz td:last-child { text-align: right; padding-right: 0; }
+.measure-out .xyz tr.tot td { border-top: 1px solid rgba(255,255,255,.3); padding-top: 3px; }
+.ax-x { color: #ff7b72; font-weight: 700; } .ax-y { color: #7ee787; font-weight: 700; } .ax-z { color: #79c0ff; font-weight: 700; }
+.measure-out .modes { margin-top: 6px; display: flex; gap: 4px; pointer-events: auto; }
+.measure-out .modes button { font-size: 12px; padding: 2px 8px; background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.3); border-radius: 4px; cursor: pointer; }
+.measure-out .modes button.on { background: #ffd24c; color: #17202a; border-color: #ffd24c; }
+.axlab { position: absolute; transform: translate(-50%, -50%); font: 700 11px var(--font); pointer-events: none; text-shadow: 0 0 3px #000; }
+:root { --font: system-ui,sans-serif; font: 17px/1.35 var(--font); color:#26384a; background:#f3f6fa }
+* { box-sizing:border-box }
+body { margin:0; height:100vh; display:flex; flex-direction:column; overflow:hidden }
+.hidden,[hidden] { display:none!important }
+header { display:flex; align-items:center; gap:6px; padding:9px 12px; flex-wrap:wrap }
+header:empty { display:none }
+button,select,a { font:600 16px var(--font); background:white; border:1px solid #cdd5df; border-radius:7px; color:inherit; padding:6px 9px; cursor:pointer; text-decoration:none }
+button:hover, a:hover { background:#e4eaf2 }
+button.on { background:#2455a5; color:white; border-color:#2455a5 }
+button:disabled { opacity:.62 }
+label { cursor:pointer; white-space:nowrap }
+input { vertical-align:middle; accent-color:#2455a5 }
+input[type=checkbox] { width:17px; height:17px }
+.sep { height:23px; border-left:1px solid #cdd5df; margin:0 3px }
+main { display:flex; flex:1; min-height:0 }
+section { flex:1; min-width:0; position:relative; background:#3a4652 }
+aside { width:292px; overflow:auto; padding:0 15px 12px; overflow-wrap:anywhere }
+aside h3 { font-size:17px; margin:14px 0 5px }
+aside .small,aside .tree3d label,aside small { font-size:15px }
+aside small { display:block }
+aside .muted,aside small { color:#53697d }
+.loading { position:absolute; inset:0; display:grid; align-content:center; justify-items:center; gap:20px; padding:40px; text-align:center; color:white; font-size:22px }
+.loading a { color:#2455a5 }
+.measure-out { font-size:18px; max-width:520px }
+.measure-out b,.measure-out .modes button { font-size:18px }
+.axes-hint,.label3d,.snap.target span { font-size:16px }

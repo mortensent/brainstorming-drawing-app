@@ -26,7 +26,7 @@ After=network-online.target
 
 [Service]
 # Wait for Tailscale to have an address, then bind to it only.
-ExecStart=/bin/sh -c 'IP=\$(tailscale ip -4 | head -1); [ -n "\$IP" ] || exit 1; exec python3 -m http.server $PORT --bind "\$IP" --directory "$ROOT/app"'
+ExecStart=/bin/sh -c 'IP=\$(tailscale ip -4 | head -1); [ -n "\$IP" ] || exit 1; exec python3 "$ROOT/serve.py" "\$IP" $PORT'
 Restart=always
 RestartSec=5
 
