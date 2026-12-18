@@ -167,6 +167,17 @@ Deck settings: **Badges** (default), **Subtle** (numbers only, no glow) or **Off
 
 **Export.** Downloads a single HTML file that opens as a viewer (map plus Present) or as the editor.
 
+## Wire it yourself
+
+A diagram slide can be a puzzle: tick **Wire it yourself** in its settings. Presenting, the slide shows its boxes without their connections, and a bar at the top counts how many there are to find.
+
+- **Wiring.** Drag from a box to the box it connects to. Direction does not matter. Long wires bow so they clear the boxes in between. Click a wire to take it away; dragging the same pair again also removes it.
+- **Check.** Each wire turns green (a real connection) or red and dashed (not one), and the bar says "3 of 5 right · 1 wrong · 2 still to find". Change anything and Check again.
+- **Show the answer.** The real connections come back, faded under your wires; press again to hide them. **Start again** clears every wire.
+- Clicks and drags on the boxes and the bar never move the talk on; a click on empty space does. The audience window follows the wiring.
+
+It grades against the drawing itself. Linkboard's rule checks (termination, power, buses) are not run on the slide.
+
 ## Timing, rehearsal and the handout
 
 **A time for every slide.** Each slide's time is the one typed in its settings (`1:30`, `90s`, `2m`), else the middle of its last five rehearsals, else a guess from its kind (a title 0:30, points 1:00, a diagram 1:15, a data viewer 1:30). Guesses show faint in the Journey list and on the map cards.

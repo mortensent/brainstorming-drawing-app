@@ -92,6 +92,8 @@ See [docs/INTEGRATION.md](docs/INTEGRATION.md) for the storage adapter (local st
 
 **Timing.** Every slide has a time (typed, rehearsed, or guessed), so the main path and each side quest show what they cost. Rehearse to time each slide; set a time for the talk and the presenter view says when you will finish and which side quests still fit. Export a handout of the talk as given: the route on the map, the slides in order, and the side quests not taken as an appendix.
 
+**Wire it yourself.** A diagram slide can be presented without its connections: drag from box to box to wire it, then Check marks each wire and counts what is missing.
+
 **Fast travel.** While presenting, G (or a pinch) shrinks the slide into its card on the map; choose any scene and the camera dives into it. Stepping onto or off a side quest rises briefly to the map, lights up the quest's region and names it (deck setting: off, side quests, or every step). The map has a backdrop drawn from the deck (islands, old map, nebula, circuit board, watercolour, silk, or quieter contours, blueprint and plain, or your own image) with named side-quest regions and soft edges.
 
 **Both apps:**

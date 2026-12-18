@@ -593,6 +593,23 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 #toast.act{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:7px 8px 7px 14px}
 #toast.act button{border:0;border-radius:7px;padding:5px 10px;font:600 12.5px var(--font);background:var(--accent);color:#fff;cursor:pointer}
 #toast.act button.x{background:transparent;color:inherit;opacity:.6;padding:5px 6px}
+/* wire it yourself */
+.slide.pzon:not(.pzreveal) .dlinks g,.slide.pzon:not(.pzreveal) .dpill{display:none}
+.slide.pzon.pzreveal .dlinks g{opacity:.5}
+.slide.pzon .dbox:not(.sh-group){cursor:crosshair}
+.slide .dbox.pzover{box-shadow:0 0 0 5px var(--s-accent),0 0 30px color-mix(in srgb,var(--s-accent) 50%,transparent)!important}
+.pzwires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.pzw path{fill:none}.pzw .w{stroke:var(--s-accent);stroke-width:7;stroke-linecap:round}
+.pzw .hit{stroke:transparent;stroke-width:30;pointer-events:stroke;cursor:pointer}
+.pzw:hover .w{stroke-dasharray:3 12}
+.pzw.right .w{stroke:#22c55e}.pzw.wrong .w{stroke:#ef4444;stroke-dasharray:16 12}
+.pztemp{stroke:var(--s-accent);stroke-width:6;stroke-dasharray:2 14;stroke-linecap:round}
+.pzbar{position:absolute;right:44px;top:34px;z-index:4;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 20px;border-radius:18px;background:color-mix(in srgb,var(--s-card) 92%,transparent);box-shadow:0 0 0 2px var(--s-line),0 10px 30px rgba(0,0,0,.25);color:var(--s-ink);font-size:19px;max-width:1100px}
+.pzbar b{color:var(--s-accent);font-size:15px;letter-spacing:.06em;text-transform:uppercase}
+.pzbar .pzs{color:var(--s-muted)}.pzbar.done .pzs{color:#22c55e;font-weight:700}
+.pzbar button{border:0;border-radius:11px;padding:8px 14px;font:600 17px var(--font);background:color-mix(in srgb,var(--s-accent) 16%,transparent);color:var(--s-ink);cursor:pointer}
+.pzbar button:hover{background:color-mix(in srgb,var(--s-accent) 30%,transparent)}
+.pzbar button[data-pz="check"]{background:var(--s-accent);color:#fff}
 /* timing */
 .oltime{font-size:12px;color:var(--muted);padding:2px 8px 8px}.oltime b{color:var(--ink)}.oltime b.over{color:#ef4444}
 .oli .tm{font:500 10.5px var(--mono);color:var(--muted);flex:none}.oli .tm.g{color:var(--faint);font-style:italic}.oli .tm.qc{color:var(--qc);font-weight:700}
@@ -941,6 +958,11 @@ function makeSlide(s, opt = {}) {
   const el = document.createElement('div');
   el.className = `slide th-${deck.theme} signs-${deck.signposts || 'badges'}${opt.edit ? ' edit' : ''}${opt.edit && st.lbPick && s.c.lb ? ' lbpick' : ''}`; el.dataset.sid = s.id;
   el.innerHTML = slideHTML(s, opt);
+  if (opt.present && isPuzzle(s) && el.querySelector('.dg')) {
+    el.classList.add('pzon'); el.querySelector('.dg .dlinks').insertAdjacentHTML('afterend', `<svg class="pzwires" viewBox="0 0 ${W} ${H}"></svg>`);
+    el.insertAdjacentHTML('beforeend', `<div class="pzbar"><b>Wire it yourself</b><span class="pzs"></span><button data-pz="check">Check</button><button data-pz="reveal">Show the answer</button><button data-pz="reset" title="Take every wire away">Start again</button></div>`);
+    pzDraw(el);
+  }
   return el;
 }
 function slideNum(s) { const a = A || reA(); if (a.tIdx.has(s.id)) return String(a.tIdx.get(s.id) + 1); const q = a.quest.get(s.id), L = n => String.fromCharCode(97 + n); return q ? `${a.tIdx.get(q.from.id) + 1}${q.many ? L(q.qn) + (q.step ? q.step + 1 : '') : L(q.step)}` : ''; }
@@ -2211,6 +2233,7 @@ function sceneSettings(s) {
     <label class="fld"><span>Title</span><input data-f="title" value="${esc(s.c.title)}"></label>
     <div class="fld"><span>Template</span><div class="tpls">${TEMPLATES.map(([k, l]) => `<button class="tpl${s.template === k ? ' on' : ''}" data-act="tpl" data-v="${k}">${tplMini(k)}${l}</button>`).join('')}</div></div>
     <label class="chk"><input type="checkbox" data-f="key"${s.key ? ' checked' : ''}> ★ Key point: on the agenda and in fast travel</label>
+    ${['diagram', 'diagram-notes'].includes(s.template) ? `<label class="chk"><input type="checkbox" data-f="puzzle"${s.puzzle ? ' checked' : ''}> Wire it yourself</label><p class="hint" style="margin-top:2px">Presenting hides the connections: the room (or you) drag from box to box to wire it, then <b>Check</b> marks each wire and counts what is missing. <b>Show the answer</b> brings the real connections back.</p>` : ''}
     ${(() => { const x = secs(s), g = { ...s, time: 0 }, gx = secs(g); return `<label class="fld"><span>Time on this slide <small class="autok">${x.src === 'plan' ? 'set by hand' : x.src === 'take' ? 'from rehearsals' : 'a guess'}</small></span><input data-f="time" value="${s.time ? fmtM(s.time) : ''}" placeholder="${fmtM(gx.v)}${gx.src === 'guess' ? ' (a guess)' : ' (rehearsed)'}"></label>
       <p class="hint" style="margin-top:4px">${s.takes?.length ? `Rehearsed: ${s.takes.map(t => fmtM(t)).join(', ')} · middle ${fmtM(median(s.takes))}. <a href="#" data-act="takes-clear1">Forget</a>` : 'Not rehearsed yet. Type a time (1:30, 90s, 2m) or rehearse to measure it.'}</p>`; })()}
     <div class="fld"><span>Transition into this scene${(() => { const m = moveInto(s); return m ? `<small class="autok">plays as ${esc(TR_NAME[pickTransition(m.from, s, m.how, m.det).kind] || '')}</small>` : ''; })()}</span>${segH('trans', s.transition || 'auto', TRANS)}</div>
@@ -2329,6 +2352,7 @@ function editorInspector(s) {
   h += f('kicker', t === 'section' ? 'Number' : 'Kicker', false, t === 'section' ? '02' : 'Small heading') + f('title', 'Title');
   if (t !== 'quote') h += f('sub', t === 'stat' ? 'Supporting text' : 'Subtitle', true, t === 'title' || t === 'section' || t === 'stat' ? '' : 'Optional line under the title');
   if (['bullets', 'diagram-notes'].includes(t)) h += f('body', 'Points (one per line)', true);
+  if (['diagram', 'diagram-notes'].includes(t) && !sel) h += `<label class="chk"><input type="checkbox" data-f="puzzle"${s.puzzle ? ' checked' : ''}> Wire it yourself</label><p class="hint" style="margin-top:2px">Presenting hides the connections: the room (or you) drag from box to box to wire it, then <b>Check</b> marks each wire and counts what is missing. <b>Show the answer</b> brings the real connections back.</p>`;
   if (t === 'stat') h += f('stat', 'Big number') + f('statLabel', 'Label');
   if (t === 'quote') h += f('quote', 'Quote', true) + f('cite', 'Who said it');
   if (t === 'compare') h += f('leftTitle', 'Left heading') + f('left', 'Left points', true) + f('rightTitle', 'Right heading') + f('right', 'Right points', true);
@@ -3649,6 +3673,7 @@ const presentEl = $('#present'), player = $('#player');
 let pbox = null;
 function present(startId, opt = {}) {
   reA(); PR.on = true; PR.id = startId; PR.hist = []; PR.t0 = PR.arr = Date.now(); PR.pauseAt = 0; PR.panel = PR.panel && !AUDIENCE;
+  if (!AUDIENCE) PZ.clear();
   PR.run = AUDIENCE ? null : { rehearse: !!opt.rehearse, at: Date.now(), budget: deck.budget || 0, visits: [] };
   presentEl.classList.toggle('rehearsing', !!opt.rehearse); presentEl.classList.remove('paused');
   PR.inter = deck.interactive === 'on'; PR.hl = PR.pin = null; hidePeek(); $('#menu').style.display = 'none';
@@ -3890,6 +3915,90 @@ $('#pstage').addEventListener('wheel', e => { if (TV.on || AUDIENCE || !PR.on ||
 $('#present').addEventListener('pointermove', e => { if (e.target.closest('#minimap') && e.pointerType !== 'touch') peekAt(e, { travel: true, dark: true }); else if (peekId && !$('#peek').classList.contains('touch')) hidePeek(); });
 document.addEventListener('click', e => { const g = e.target.closest('[data-peekgo]'); if (g) { const id = g.dataset.peekgo; closeOverlays(); jump(id); } });
 
+/* ------------------------------------------------------------------ wire it yourself
+   A diagram slide set to "Wire it yourself" is presented without its connections. Drag from a
+   box to the box it connects to; click a wire to take it away. Check marks each wire right or
+   wrong and counts what is still missing; Show the answer brings the real connections back.
+   The audience window follows. */
+const PZ = new Map();
+function isPuzzle(s) { return !!s?.puzzle && ['diagram', 'diagram-notes'].includes(s.template); }
+const pzState = sid => PZ.get(sid) || (PZ.set(sid, { wires: [], checked: false, reveal: false }), PZ.get(sid));
+const pairKey = (a, b) => a < b ? a + '|' + b : b + '|' + a;
+const pzBoxes = s => s.c.diagram.boxes.filter(b => !b.ghost && b.shape !== 'group');
+function pzAnswer(s) { const ok = new Set(pzBoxes(s).map(b => b.id)), m = new Set(); for (const l of s.c.diagram.links) if (!l.ghost && ok.has(l.from) && ok.has(l.to) && l.from !== l.to) m.add(pairKey(l.from, l.to)); return m; }
+/* where the line from a box's centre towards a point leaves the box */
+function edgeOf(b, p) {
+  const cx = b.x + b.w / 2, cy = b.y + b.h / 2, dx = p.x - cx, dy = p.y - cy;
+  if (!dx && !dy) return { x: cx, y: cy };
+  const t = Math.min(dx ? (b.w / 2) / Math.abs(dx) : Infinity, dy ? (b.h / 2) / Math.abs(dy) : Infinity);
+  return { x: cx + dx * Math.min(1, t), y: cy + dy * Math.min(1, t) };
+}
+function pzScore(s, z) {
+  const ans = pzAnswer(s), got = new Set(z.wires.map(w => pairKey(w.a, w.b)));
+  const right = [...got].filter(k => ans.has(k)).length;
+  return { total: ans.size, right, wrong: got.size - right, missing: ans.size - right };
+}
+function pzWiresSVG(s, z, temp) {
+  const bx = new Map(pzBoxes(s).map(b => [b.id, b])), ans = z.checked || z.reveal ? pzAnswer(s) : null;
+  /* a long wire bows (upwards, or sideways when it runs up and down) so it clears the boxes in between */
+  const line = (a, b, cls) => { const ca = { x: a.x + a.w / 2, y: a.y + a.h / 2 }, cb = { x: b.x + b.w / 2, y: b.y + b.h / 2 }, dx = cb.x - ca.x, dy = cb.y - ca.y, len = Math.hypot(dx, dy) || 1;
+    const bend = len < 320 ? 0 : Math.min(len * .22, 170); let nx = dy / len, ny = -dx / len; if (ny > 0) { nx = -nx; ny = -ny; }
+    const c = { x: (ca.x + cb.x) / 2 + nx * bend, y: (ca.y + cb.y) / 2 + ny * bend }, pa = edgeOf(a, bend ? c : cb), pb = edgeOf(b, bend ? c : ca);
+    return `<path class="${cls}" d="M${pa.x.toFixed(1)},${pa.y.toFixed(1)} Q${c.x.toFixed(1)},${c.y.toFixed(1)} ${pb.x.toFixed(1)},${pb.y.toFixed(1)}"/>`; };
+  let h = z.wires.map((w, i) => { const a = bx.get(w.a), b = bx.get(w.b); if (!a || !b) return '';
+    const st = ans ? (ans.has(pairKey(w.a, w.b)) ? ' right' : ' wrong') : '';
+    return `<g class="pzw${st}" data-pzw="${i}">${line(a, b, 'hit')}${line(a, b, 'w')}</g>`; }).join('');
+  if (temp) { const a = bx.get(temp.a); if (a) { const pa = edgeOf(a, temp); h += `<line class="pztemp" x1="${pa.x}" y1="${pa.y}" x2="${temp.x}" y2="${temp.y}"/>`; } }
+  return h;
+}
+function pzDraw(slideEl, temp) {
+  const s = S(slideEl?.dataset.sid); if (!s || !isPuzzle(s)) return;
+  const z = pzState(s.id), sc = pzScore(s, z);
+  slideEl.classList.toggle('pzreveal', z.reveal);
+  slideEl.querySelector('.pzwires').innerHTML = pzWiresSVG(s, z, temp);
+  const msg = z.reveal ? `The answer: ${sc.total} connection${sc.total === 1 ? '' : 's'}${z.wires.length ? ` · you had ${sc.right} right${sc.wrong ? `, ${sc.wrong} wrong` : ''}` : ''}`
+    : z.checked ? (sc.right === sc.total && !sc.wrong ? `All ${sc.total} connections right ✓` : `${sc.right} of ${sc.total} right${sc.wrong ? ` · ${sc.wrong} wrong` : ''}${sc.missing ? ` · ${sc.missing} still to find` : ''}`)
+    : z.wires.length ? `${z.wires.length} wire${z.wires.length === 1 ? '' : 's'} drawn · ${sc.total} to find` : `${sc.total} connection${sc.total === 1 ? '' : 's'} to find: drag from box to box`;
+  const bar = slideEl.querySelector('.pzbar');
+  bar.classList.toggle('done', z.checked && sc.right === sc.total && !sc.wrong);
+  bar.querySelector('.pzs').textContent = msg;
+  bar.querySelector('[data-pz="reveal"]').textContent = z.reveal ? 'Hide the answer' : 'Show the answer';
+}
+function pzSend(sid) { if (!AUDIENCE) bc?.postMessage({ t: 'pz', sid, z: PZ.get(sid) || null }); }
+function pzCmd(sid, c) {
+  const z = pzState(sid);
+  if (c === 'check') { z.checked = true; }
+  else if (c === 'reveal') z.reveal = !z.reveal;
+  else if (c === 'reset') { z.wires = []; z.checked = false; z.reveal = false; }
+  pzDraw(pbox.querySelector(`:scope > .slide[data-sid="${sid}"]`)); pzSend(sid);
+}
+let pzDrag = null, pzEat = 0;
+function pzPoint(slideEl, e) { const r = slideEl.getBoundingClientRect(), k = r.width / W; return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k }; }
+$('#pstage').addEventListener('pointerdown', e => {
+  if (!PR.on || AUDIENCE || TV.on || PR.busy || e.button !== 0) return;
+  const box = e.target.closest?.('#pbox > .slide.pzon .dbox'); if (!box || box.classList.contains('sh-group')) return;
+  const sl = box.closest('.slide'); e.stopPropagation(); e.preventDefault();
+  pzDrag = { sid: sl.dataset.sid, a: box.dataset.bid, el: sl, moved: false, sx: e.clientX, sy: e.clientY };
+}, true);
+addEventListener('pointermove', e => {
+  if (!pzDrag) return;
+  if (!pzDrag.moved && Math.hypot(e.clientX - pzDrag.sx, e.clientY - pzDrag.sy) < 6) return;
+  pzDrag.moved = true; const p = pzPoint(pzDrag.el, e); pzDraw(pzDrag.el, { a: pzDrag.a, ...p });
+  pzDrag.el.querySelectorAll('.dbox.pzover').forEach(x => x.classList.remove('pzover'));
+  const over = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.dbox'); if (over && over.dataset.bid !== pzDrag.a && !over.classList.contains('sh-group')) over.classList.add('pzover');
+});
+addEventListener('pointerup', e => {
+  const d = pzDrag; if (!d) return; pzDrag = null; pzEat = d.moved ? Date.now() : 0;   /* the click that ends a drag does not move the talk on */
+  d.el.querySelectorAll('.dbox.pzover').forEach(x => x.classList.remove('pzover'));
+  const over = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.dbox'), b = over?.dataset.bid, z = pzState(d.sid);
+  if (d.moved && b && b !== d.a && !over.classList.contains('sh-group')) {
+    const k = pairKey(d.a, b), i = z.wires.findIndex(w => pairKey(w.a, w.b) === k);
+    if (i >= 0) z.wires.splice(i, 1); else z.wires.push({ a: d.a, b });
+    z.checked = false;
+  }
+  pzDraw(d.el); pzSend(d.sid);
+});
+
 /* ------------------------------------------------------------------ side quests while presenting
    Right-click (or a long press) takes the side quest; with more than one it lists them by number. */
 function sideOption() {
@@ -3962,7 +4071,7 @@ pstage.addEventListener('pointerup', e => {
   const dx = e.clientX - d.x, dy = e.clientY - d.y;
   if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.4 && Date.now() - d.t < 700) { noClickUntil = Date.now() + 500; dx < 0 ? goNext() : goBack(); }
 });
-longPress(pstage, ev => { if (AUDIENCE || TV.on || ev.target?.closest?.('.chart,.dv')) return; noClickUntil = Date.now() + 700; sw = null; sideOption(); });
+longPress(pstage, ev => { if (AUDIENCE || TV.on || ev.target?.closest?.('.chart,.dv,.pzon .dbox,.pzbar')) return; noClickUntil = Date.now() + 700; sw = null; sideOption(); });
 presentEl.addEventListener('contextmenu', e => {
   e.preventDefault(); if (AUDIENCE || TV.on || Date.now() - lpAt < 900) return;
   if ($('#pchoose').classList.contains('on')) { closeOverlays(); return; }
@@ -3998,6 +4107,10 @@ presentEl.addEventListener('click', e => {
   const pal = e.target.closest('[data-pal]'); if (pal) { const s = palItems[+pal.dataset.pal]; closeOverlays(); if (s) travelTo(s.id); return; }
   const pcmd = e.target.closest('[data-pcmd]'); if (pcmd) { presenterCmd(pcmd.dataset.pcmd); return; }
   if (e.target.closest('.ovl')) { if (e.target.id === 'palette' || e.target.id === 'pchoose') closeOverlays(); return; }
+  if (pzEat) { const t = pzEat; pzEat = 0; if (Date.now() - t < 400) return; }
+  const pz = e.target.closest('[data-pz]'); if (pz) { pzCmd(pz.closest('.slide').dataset.sid, pz.dataset.pz); return; }
+  const pw = e.target.closest('[data-pzw]'); if (pw) { const sl = pw.closest('.slide'), z = pzState(sl.dataset.sid); z.wires.splice(+pw.dataset.pzw, 1); z.checked = false; pzDraw(sl); pzSend(sl.dataset.sid); return; }
+  if (e.target.closest('.pzon .dbox,.pzbar')) return;
   if (PR.inter && e.target.closest('#pbox')) { const k = hlKeyOf(e.target); if (k) { PR.pin = PR.pin && sameHL(PR.pin, k) ? null : k; setHL(PR.pin || k); return; } }
   if (e.target.closest('.chart,.dv')) return;
   if (e.target.closest('#pstage') && !e.target.closest('.choice')) { if (PR.pin) { PR.pin = null; setHL(null); return; } goNext(); }
@@ -4063,6 +4176,7 @@ if (bc) bc.onmessage = ev => {
     if (m.t === 'hl' && PR.on) { PR.inter = !!m.inter; presentEl.classList.toggle('inter', PR.inter); PR.hl = m.hl; applyHL(); }
     if (m.t === 'black') presentEl.classList.toggle('black', m.on);
     if (m.t === 'dv') { m.view ? DVV.set(m.sid, m.view) : DVV.delete(m.sid); const el = pbox?.querySelector(`.dv[data-sid="${m.sid}"]`); if (el) dvDraw(el, false); }
+    if (m.t === 'pz') { m.z ? PZ.set(m.sid, m.z) : PZ.delete(m.sid); const sl = pbox?.querySelector(`:scope > .slide[data-sid="${m.sid}"]`); if (sl) pzDraw(sl); }
     if (m.t === 'chart') { m.view ? CV.set(m.sid, m.view) : CV.delete(m.sid); const c = pbox?.querySelector(`.chart[data-sid="${m.sid}"]`); if (c) chartDraw(c, false); }
   } else if (m.t === 'hello' && PR.on) bc.postMessage({ t: 'state', id: PR.id, deck });
 };
