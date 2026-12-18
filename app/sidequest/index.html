@@ -346,6 +346,47 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 #pbox .chart,#edbox .chart{cursor:crosshair;touch-action:none}
 .chart [data-ser]{cursor:pointer}
 .simg{position:absolute}
+/* data viewers */
+.sub-h{margin:16px 0 0;font-size:12px;font-weight:650;display:flex;align-items:center;gap:6px}
+.sub-h small{font-weight:500;color:var(--muted);margin-left:auto}
+.sigrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) 26px;gap:4px;margin-top:5px}
+.sigrow input{border:1px solid transparent;border-radius:7px;padding:5px 7px;background:var(--field);min-width:0;font-size:12px;color:var(--ink)}
+.pe-size select{border:0;border-radius:7px;padding:4px 6px;background:var(--field);font-size:12px;color:var(--ink)}
+.dv{position:absolute;left:96px;top:222px;width:1408px;height:614px;font-family:var(--font);color:var(--s-ink)}
+.dv .dvsvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dvlab{font:700 18px var(--font);fill:var(--s-ink);opacity:.8}.dvch{font:700 22px var(--font);fill:var(--s-muted)}.dvval{font:700 16px var(--mono);fill:#1f2937}
+.dvt{font:500 16px var(--font);fill:var(--s-muted)}.dvax{stroke:var(--s-line);stroke-width:2}.dvov{fill:var(--s-card);stroke:var(--s-line);stroke-width:2}.dvwin{fill:var(--s-accent);fill-opacity:.18;stroke:var(--s-accent);stroke-width:2.5;cursor:grab}
+.dvbar{position:absolute;left:0;right:0;top:0;height:50px;display:flex;align-items:center;gap:14px;z-index:2}
+.dvmarks{flex:1;min-width:0;display:flex;gap:8px;overflow:hidden;align-items:center}
+.dvmark{border:2px solid var(--s-line);background:var(--s-card);color:var(--s-ink);font:600 17px var(--font);border-radius:99px;padding:6px 16px;white-space:nowrap;cursor:pointer}
+.dvmark:hover,.dvmark.on{border-color:var(--s-accent);color:var(--s-accent)}
+.dvhint{font:500 17px var(--font);color:var(--s-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dvfind{display:flex;align-items:center;gap:6px}
+.dvfind input{width:300px;font:500 18px var(--font);padding:8px 14px;border-radius:12px;border:2px solid var(--s-line);background:var(--s-card);color:var(--s-ink);outline:0}
+.dvfind input:focus{border-color:var(--s-accent)}
+.dvfind button{width:40px;height:40px;border-radius:11px;border:2px solid var(--s-line);background:var(--s-card);color:var(--s-ink);font:700 20px var(--font);cursor:pointer}
+.dvn{font:600 16px var(--font);color:var(--s-muted);min-width:70px;text-align:right}
+.dvtip{position:absolute;transform:translate(-50%,-100%);background:color-mix(in srgb,var(--s-bg) 88%,var(--s-ink));border:2px solid var(--s-line);border-radius:14px;padding:10px 16px;font:500 18px/1.35 var(--font);white-space:nowrap;pointer-events:none;z-index:3;box-shadow:0 14px 34px -12px rgba(0,0,0,.5)}
+.dvtip b{display:block;font-size:20px}.dvtip small{display:block;color:var(--s-muted);font-size:15px;margin-top:2px}
+.dvmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:0 120px;font:500 26px/1.4 var(--font);color:var(--s-muted);border:3px dashed var(--s-line);border-radius:28px}
+.dvframe{position:absolute;left:0;right:0;top:58px;bottom:0;width:100%;height:calc(100% - 58px);border:0;border-radius:18px;background:#fff}
+.dv:not(:has(.dvbar)) .dvframe{top:0;height:100%}
+.dvimg{position:absolute;left:0;right:0;top:58px;bottom:0;width:100%;height:calc(100% - 58px);object-fit:contain}
+.dvtext{position:absolute;left:0;right:0;top:0;bottom:0;margin:0;overflow:auto;font:500 17px/1.5 var(--mono);background:var(--s-card);border:2px solid var(--s-line);border-radius:18px;padding:18px 22px;white-space:pre-wrap}
+.dvfile{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:3px dashed var(--s-line);border-radius:28px;text-align:center;padding:0 120px}
+.dvfile .dvfi{width:120px;height:120px;border-radius:28px;background:var(--s-card);border:2px solid var(--s-line);display:grid;place-items:center;font:800 46px var(--font);color:var(--s-accent)}
+.dvfile b{font:700 34px var(--font)}.dvfile span{font:500 22px var(--font);color:var(--s-muted)}.dvfile p{font:500 20px/1.4 var(--font);color:var(--s-muted);margin:6px 0 0}
+.dvopen{font:700 18px var(--font);color:var(--s-accent);border:2px solid var(--s-accent);border-radius:12px;padding:8px 16px;text-decoration:none;white-space:nowrap}
+.pblist{position:absolute;left:0;top:62px;bottom:0;width:560px;overflow:auto;border:2px solid var(--s-line);border-radius:18px;background:var(--s-card)}
+.pbspace{position:relative}
+.pbrow{position:absolute;left:0;right:0;height:46px;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--s-line);cursor:pointer;font:500 17px var(--font);white-space:nowrap;overflow:hidden}
+.pbrow i{font:700 15px var(--mono);color:var(--s-muted);font-style:normal;min-width:44px}.pbrow span{overflow:hidden;text-overflow:ellipsis}
+.pbrow.hit{background:color-mix(in srgb,var(--s-accent2) 18%,transparent)}.pbrow.on{background:color-mix(in srgb,var(--s-accent) 28%,transparent);box-shadow:inset 4px 0 0 var(--s-accent)}.pbrow.bad i{color:#ef4444}
+.pbdet{position:absolute;left:582px;right:0;top:62px;bottom:0;overflow:auto;border:2px solid var(--s-line);border-radius:18px;background:var(--s-card);padding:16px 22px}
+.pbh{font:800 24px var(--font);margin-bottom:10px}.pbh small{font:500 16px var(--font);color:var(--s-muted);margin-left:8px}
+.pbf{display:flex;align-items:baseline;gap:10px;padding:5px 0 5px calc(var(--d) * 28px);font:500 19px var(--font);border-bottom:1px dashed var(--s-line)}
+.pbf b{font-weight:700}.pbf small{font:500 14px var(--mono);color:var(--s-muted)}.pbf span{margin-left:auto;font:600 19px var(--mono);color:var(--s-accent);text-align:right;word-break:break-all}
+.slide.edit .dv.live{cursor:grab}
 .simg img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
 .simg.tint{-webkit-mask:var(--im) center/contain no-repeat;mask:var(--im) center/contain no-repeat;background:var(--tc)}
 .slide.edit .simg{cursor:move}
@@ -634,7 +675,9 @@ const TEMPLATES = [
   ['diagram-notes', 'Diagram + points', [[8, 10, 34, 7], [8, 38, 18, 18], [34, 38, 18, 18], [68, 34, 24, 5], [68, 46, 20, 5], [68, 58, 22, 5]]],
   ['stat', 'Big number', [[8, 22, 44, 34], [8, 64, 30, 6]]], ['quote', 'Quote', [[12, 26, 74, 10], [12, 42, 58, 10], [12, 66, 22, 5]]],
   ['compare', 'Compare', [[8, 10, 34, 7], [8, 32, 40, 54], [52, 32, 40, 54]]], ['agenda', 'Agenda', [[8, 10, 30, 7], [8, 30, 70, 8], [8, 44, 70, 8], [8, 58, 70, 8]]],
-  ['questions', 'Questions hub', [[8, 10, 34, 7], [8, 36, 40, 22], [52, 36, 40, 22], [8, 64, 40, 22]]], ['chart', 'Chart', [[8, 10, 34, 7], [10, 32, 4, 50], [10, 80, 80, 3], [18, 52, 10, 28], [32, 40, 10, 40], [46, 60, 10, 20], [60, 34, 10, 46]]]];
+  ['questions', 'Questions hub', [[8, 10, 34, 7], [8, 36, 40, 22], [52, 36, 40, 22], [8, 64, 40, 22]]], ['chart', 'Chart', [[8, 10, 34, 7], [10, 32, 4, 50], [10, 80, 80, 3], [18, 52, 10, 28], [32, 40, 10, 40], [46, 60, 10, 20], [60, 34, 10, 46]]],
+  ['signal', 'Signals', [[8, 10, 34, 7], [8, 34, 84, 3], [8, 42, 10, 12], [22, 42, 30, 12], [56, 42, 36, 12], [8, 62, 84, 3], [8, 70, 84, 12]]], ['proto', 'Messages', [[8, 10, 34, 7], [8, 30, 34, 8], [8, 42, 34, 8], [8, 54, 34, 8], [46, 30, 46, 56]]], ['document', 'Document', [[8, 10, 34, 7], [22, 28, 56, 62]]]];
+const PB_SAMPLE_SCHEMA = "syntax = \"proto3\";\n// One report from a sensor node\nmessage Reading {\n  uint32 node = 1;\n  float temperature = 2;   // \u00b0C\n  float humidity = 3;      // %RH\n  Status status = 4;\n  repeated sint32 accel = 5 [packed = true];  // mg, x y z\n  string note = 6;\n}\nenum Status { OK = 0; LOW_BATTERY = 1; FAULT = 2; }", PB_SAMPLE_DATA = "08 07 15 00 00 AC 41 1D CD CC 40 42 2A 04 18 07 D6 0F\n08 07 15 CD CC AC 41 1D 00 00 40 42 2A 04 14 05 D2 0F\n08 09 15 66 66 9E 41 1D 66 66 5C 42 20 01 2A 04 03 10 CC 0F 32 0E 62 61 74 74 65 72 79 20 33 2E 34 31 20 56\n08 07 15 33 33 AF 41 1D CD CC 3E 42 2A 04 1E 0B DA 0F\n08 09 15 9A 99 9D 41 1D 9A 99 5D 42 20 02 2A 03 00 00 00 32 12 49 4D 55 20 6E 6F 74 20 72 65 73 70 6F 6E 64 69 6E 67\n08 07 15 00 00 B0 41 1D 00 00 3E 42 2A 04 16 09 D4 0F";
 const TRANS = [['auto', 'Auto'], ['morph', 'Morph'], ['slide', 'Slide'], ['fade', 'Fade'], ['zoom', 'Zoom'], ['map', 'Map'], ['fly', 'Fly']];
 const EMB_EL = document.getElementById('embedded-deck');
 let EMB = null; try { EMB = JSON.parse(EMB_EL.textContent); } catch (_) {}
@@ -695,7 +738,8 @@ function syncStubs() {
 const sceneName = s => s ? (s.c.title || TEMPLATES.find(t => t[0] === s.template)?.[1] || 'Scene') : '—';
 function blankScene(template = 'bullets', c = {}) {
   return { id: uid('s'), template, key: false, x: 0, y: 0, transition: 'auto', next: null, detours: [], showChoices: false,
-    c: { kicker: '', title: '', sub: '', body: '', stat: '', statLabel: '', quote: '', cite: '', leftTitle: '', left: '', rightTitle: '', right: '', notes: '', diagram: { boxes: [], links: [] }, images: [], chart: { type: 'line', data: 'Month,Plan,Actual\nJan,10,8\nFeb,20,17\nMar,30,31\nApr,40,38\nMay,50,55\nJun,60,63', x: '', y: '', unit: '', zero: true }, ...c } };
+    c: { kicker: '', title: '', sub: '', body: '', stat: '', statLabel: '', quote: '', cite: '', leftTitle: '', left: '', rightTitle: '', right: '', notes: '', diagram: { boxes: [], links: [] }, images: [], signal: { source: 'bytes', proto: 'i2c', text: '0x48 W 0x01 0xA5\n0x48 R 0x3C 0x9A', rate: '100k', marks: [] },
+    proto: { schema: PB_SAMPLE_SCHEMA, type: 'Reading', format: 'hex', text: PB_SAMPLE_DATA, marks: [] }, doc: { marks: [] }, chart: { type: 'line', data: 'Month,Plan,Actual\nJan,10,8\nFeb,20,17\nMar,30,31\nApr,40,38\nMay,50,55\nJun,60,63', x: '', y: '', unit: '', zero: true }, ...c } };
 }
 
 /* ------------------------------------------------------------------ slide rendering */
@@ -837,7 +881,8 @@ function slideHTML(s, opt = {}) {
   else if (t === 'agenda') {
     const T = (A || reA()).T, keys = T.filter(x => x.key && x.template !== 'title' && x.template !== 'agenda'), pos = opt.at ? (A.tIdx.get(opt.at) ?? -1) : -1;
     h = hd(c) + `<div class="agenda" data-mid="body">${keys.map((k, i) => { const ki = A.tIdx.get(k.id); return `<div class="ai${pos > ki ? ' done' : ''}${pos === ki ? ' now' : ''}"><span class="n">${String(i + 1).padStart(2, '0')}</span>${esc(sceneName(k))}</div>`; }).join('') || '<div class="ai">Mark trunk scenes as key points to fill the agenda</div>'}</div>`;
-  } else if (t === 'chart') h = hd(c) + `<div class="chart" data-mid="chart" data-sid="${s.id}">${chartInner(s, opt.present || opt.edit ? CV.get(s.id) : null)}</div>`;
+  } else if (t === 'signal' || t === 'proto' || t === 'document') h = hd(c) + `<div class="dv dv-${t}" data-mid="dv" data-sid="${s.id}">${dvStatic(s)}</div>`;
+  else if (t === 'chart') h = hd(c) + `<div class="chart" data-mid="chart" data-sid="${s.id}">${chartInner(s, opt.present || opt.edit ? CV.get(s.id) : null)}</div>`;
   else if (t === 'questions') {
     /* A card's title and subtitle are its stub's own title and subtitle, so editing either here edits that slide. */
     const q = (A || reA()).quest, n = s.detours.length + (s.next ? 1 : 0) + (opt.edit ? 1 : 0), seen = opt.present && PR.on ? new Set([...PR.hist.map(h => h.id), PR.id]) : new Set();
@@ -996,6 +1041,426 @@ document.addEventListener('wheel', e => {
   const cx = G.x0 + (clamp(p.x, G.m.l, G.m.l + G.pw) - G.m.l) / G.pw * (G.x1 - G.x0); v.x0 = cx - (cx - G.x0) * f; v.x1 = cx + (G.x1 - cx) * f; delete v.y0; delete v.y1;
   CV.set(sid, v); chartDraw(c);
 }, { passive: false, capture: true });
+
+/* ------------------------------------------------------------------ data viewers
+   Slides that hold more than fits on the screen: a document (PDF, image, text, or a viewer page
+   such as the Releases program's view of a STEP model or an Altium release), digital signals
+   (bytes decoded as I2C, UART or SPI, or a logic analyser capture), and protobuf messages. Each
+   is browsed in place while presenting: pan and zoom, named waypoints, search. The audience
+   window follows. Big files live beside the deck in the browser's file store and are packed into
+   exported files. */
+
+/* ---- files: kept in IndexedDB (they can be far bigger than the deck's storage allows) */
+const FILES = {
+  mem: new Map(), urls: new Map(), dbp: null,
+  db() { return this.dbp || (this.dbp = new Promise((res, rej) => { const r = indexedDB.open('sidequest-files', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); },
+  async store(id, blob) { try { const db = await this.db(); await new Promise((res, rej) => { const tx = db.transaction('f', 'readwrite'); tx.objectStore('f').put(blob, id); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); return true; } catch (_) { return false; } },
+  async put(blob) { const id = uid('f'); this.mem.set(id, blob); if (!(await this.store(id, blob))) toast('This browser could not keep the file: it lasts until the page is closed'); return id; },
+  async get(id) {
+    if (!id) return null; if (this.mem.has(id)) return this.mem.get(id);
+    try { const db = await this.db(); const b = await new Promise((res, rej) => { const r = db.transaction('f').objectStore('f').get(id); r.onsuccess = () => res(r.result || null); r.onerror = () => rej(r.error); }); if (b) this.mem.set(id, b); return b; } catch (_) { return null; }
+  },
+  async url(id) { if (this.urls.has(id)) return this.urls.get(id); const b = await this.get(id); if (!b) return null; const u = URL.createObjectURL(b); this.urls.set(id, u); return u; },
+};
+const fileIds = d => [...new Set(d.scenes.flatMap(s => [s.c.doc?.fileId, s.c.signal?.fileId, s.c.proto?.fileId]).filter(Boolean))];
+const blobToDataURL = b => new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(b); });
+function dataURLToBlob(u) { const [h, b64] = u.split(','), type = (h.match(/^data:([^;]+)/) || [])[1] || 'application/octet-stream', bin = atob(b64), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type }); }
+/* files packed into an exported or imported deck come out of it into the store */
+function unpackFiles(d, keep) { if (!d?._files) return; for (const [id, u] of Object.entries(d._files)) { const b = dataURLToBlob(u); FILES.mem.set(id, b); if (keep) FILES.store(id, b); } delete d._files; }
+function pickFile(accept) { return new Promise(res => { const inp = document.createElement('input'); inp.type = 'file'; if (accept) inp.accept = accept; inp.onchange = () => res(inp.files[0] || null); inp.click(); }); }
+const fmtSize = n => n > 1e6 ? (n / 1e6).toFixed(1) + ' MB' : n > 1e3 ? Math.round(n / 1e3) + ' kB' : n + ' B';
+
+/* ---- the live state of each viewer on screen (and what the audience is sent) */
+const DVV = new Map(), DVD = new Map();
+let dvSendQ = new Set();
+function dvSend(sid) { if (!PR.on || AUDIENCE || !bc) return; if (!dvSendQ.size) requestAnimationFrame(() => { for (const id of dvSendQ) bc.postMessage({ t: 'dv', sid: id, view: DVV.get(id) }); dvSendQ.clear(); }); dvSendQ.add(sid); }
+const liveDV = t => { const c = t?.closest?.('.dv'); return c && c.closest('#pbox > .slide, #edbox > .slide') ? c : null; };
+
+/* ================================================================ digital signals
+   A trace is channels of level changes over time: { name, color, e: times of changes, v0 }. */
+const levelAt = (ch, t) => { let lo = 0, hi = ch.e.length; while (lo < hi) { const m = (lo + hi) >> 1; if (ch.e[m] <= t) lo = m + 1; else hi = m; } return (ch.v0 + lo) & 1; };
+const firstAfter = (arr, t) => { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m] < t) lo = m + 1; else hi = m; } return lo; };
+const SIGCOL = ['#0ea5e9', '#f97316', '#22c55e', '#a855f7', '#ef4444', '#eab308', '#14b8a6', '#ec4899'];
+const ANNCOL = { start: '#86efac', addr: '#d1d5db', rw: '#c4b5fd', ack: '#93c5fd', nack: '#fca5a5', data: '#fdd9b5', stop: '#fda4af', frame: '#fdd9b5', err: '#f87171' };
+function parseRate(s, def) { const m = String(s || '').trim().match(/^([\d.]+)\s*([kKmM]?)/); if (!m) return def; return +m[1] * (m[2].toLowerCase() === 'k' ? 1e3 : m[2].toLowerCase() === 'm' ? 1e6 : 1) || def; }
+/* channels from a list of level-setting events */
+function buildChans(names, events, init = []) {
+  const cur = names.map((_, i) => init[i] ?? 1), chans = names.map((n, i) => ({ name: n, color: SIGCOL[i % SIGCOL.length], v0: cur[i], e: [] }));
+  events.sort((a, b) => a[0] - b[0]);
+  for (const [t, c, v] of events) if (cur[c] !== v) { cur[c] = v; chans[c].e.push(t); }
+  return chans;
+}
+const hexBytes = s => (String(s).match(/0x[0-9a-f]{1,2}|[0-9a-f]{1,2}!?/gi) || []);
+/* bytes as I2C: "0x48 W 01 A5" (a line per transaction; R reads, the last read byte is NACKed; ! after a byte NACKs it) */
+function synthI2C(text, rate) {
+  const P = 1 / rate, ev = [], SDA = 0, SCL = 1; let t = P * 2;
+  const set = (c, v, at) => ev.push([at, c, v]);
+  for (const line of String(text).split(/[\n;]+/).map(x => x.trim()).filter(Boolean)) {
+    const toks = line.split(/[\s,]+/).filter(Boolean); if (!toks.length) continue;
+    const addr = parseInt(toks[0].replace(/^0x/i, ''), 16) & 0x7f, rw = /^r/i.test(toks[1] || '') ? 1 : 0;
+    const data = toks.slice(/^[rw]$/i.test(toks[1] || '') ? 2 : 1).map(x => ({ b: parseInt(x.replace(/^0x/i, '').replace('!', ''), 16) & 255, nack: x.endsWith('!') }));
+    set(SDA, 0, t); set(SCL, 0, t + P / 2); t += P;
+    const byte = (v, ack) => { for (let i = 7; i >= 0; i--) { set(SDA, (v >> i) & 1, t + P / 4); set(SCL, 1, t + P / 2); set(SCL, 0, t + P); t += P; } set(SDA, ack ? 0 : 1, t + P / 4); set(SCL, 1, t + P / 2); set(SCL, 0, t + P); t += P; };
+    byte((addr << 1) | rw, true);
+    data.forEach((d, i) => byte(d.b, !(d.nack || (rw && i === data.length - 1))));
+    set(SDA, 0, t + P / 4); set(SCL, 1, t + P / 2); set(SDA, 1, t + P * .75); t += P * 3;
+  }
+  return { chans: buildChans(['SDA', 'SCL'], ev), T: t + P, dec: { kind: 'i2c', sda: 0, scl: 1 } };
+}
+const textBytes = s => { const q = String(s).match(/^"([\s\S]*)"$|^'([\s\S]*)'$/); if (q) return [...new TextEncoder().encode(q[1] ?? q[2])]; return hexBytes(s).map(x => parseInt(x.replace(/^0x/i, '').replace('!', ''), 16)); };
+function synthUART(text, baud) {
+  const P = 1 / baud, ev = []; let t = P * 3;
+  for (const b of textBytes(text.trim())) { ev.push([t, 0, 0]); for (let i = 0; i < 8; i++) ev.push([t + P * (i + 1), 0, (b >> i) & 1]); ev.push([t + P * 9, 0, 1]); t += P * 12; }
+  return { chans: buildChans(['TX'], ev), T: t + P * 2, dec: { kind: 'uart', rx: 0, baud } };
+}
+/* bytes as SPI (mode 0): "MOSI: 9F 00 00" and an optional "MISO: FF EF 40" line */
+function synthSPI(text, rate) {
+  const P = 1 / rate, ev = [], lines = String(text).split('\n'), get = k => textBytes((lines.find(l => new RegExp('^\\s*' + k, 'i').test(l)) || '').replace(/^\s*\w+\s*:/, ''));
+  const mosi = get('mosi').length ? get('mosi') : textBytes(lines[0] || ''), miso = get('miso'); let t = P * 2;
+  ev.push([t, 0, 0]); t += P;
+  mosi.forEach((b, k) => { for (let i = 7; i >= 0; i--) { ev.push([t, 2, (b >> i) & 1]); ev.push([t, 3, ((miso[k] ?? 0xff) >> i) & 1]); ev.push([t + P / 2, 1, 1]); ev.push([t + P, 1, 0]); t += P; } t += P / 2; });
+  ev.push([t + P / 2, 0, 1]); t += P * 2;
+  return { chans: buildChans(['CS', 'CLK', 'MOSI', 'MISO'], ev, [1, 0, 0, 1]), T: t, dec: { kind: 'spi', cs: 0, clk: 1, mosi: 2, miso: 3 } };
+}
+/* raw bits: "CLK: 0101 0101" and so on, a line per channel */
+function synthRaw(text, rate) {
+  const P = 1 / rate, lines = String(text).split('\n').map(l => l.trim()).filter(Boolean), names = [], ev = [], init = []; let T = 0;
+  lines.forEach((l, c) => { const m = l.match(/^([^:]+):\s*(.*)$/); names.push(m ? m[1].trim() : 'D' + c); const bits = (m ? m[2] : l).replace(/[^01]/g, ''); init.push(+(bits[0] || 0)); [...bits].forEach((b, i) => ev.push([i * P, c, +b])); T = Math.max(T, bits.length * P); });
+  return { chans: buildChans(names, ev, init), T: T || P, dec: null };
+}
+/* a logic analyser export: Saleae/sigrok-style CSV (time in seconds, then a 0/1 column per channel) */
+function parseCapture(csv) {
+  const rows = csv.split(/\r?\n/).filter(Boolean); if (rows.length < 2) return null;
+  const head = rows[0].split(',').map(x => x.trim().replace(/^"|"$/g, '')), n = head.length - 1; if (n < 1) return null;
+  const chans = head.slice(1).map((h, i) => ({ name: h.replace(/^Channel\s*/i, 'D'), color: SIGCOL[i % SIGCOL.length], v0: 0, e: [] })), cur = new Array(n).fill(null);
+  let t0 = null, tl = 0;
+  for (let r = 1; r < rows.length; r++) {
+    const c = rows[r].split(','); const t = +c[0]; if (!Number.isFinite(t)) continue; if (t0 === null) t0 = t;
+    for (let i = 0; i < n; i++) { const v = +c[i + 1] ? 1 : 0; if (cur[i] === null) { cur[i] = v; chans[i].v0 = v; } else if (cur[i] !== v) { cur[i] = v; chans[i].e.push(t - t0); } }
+    tl = t - t0;
+  }
+  return { chans, T: Math.max(tl, ...chans.map(c => c.e[c.e.length - 1] || 0)) * 1.02 || 1 };
+}
+/* ---- decoders: from levels to annotations { t0, t1, kind, text, detail } */
+function decodeI2C(chans, sda, scl) {
+  const A = chans[sda], C = chans[scl], out = []; if (!A || !C) return out;
+  const evs = [...A.e.map(t => [t, 'd']), ...C.e.map(t => [t, 'c'])].sort((a, b) => a[0] - b[0]);
+  let bits = [], inTx = false, first = true, lastFall = 0, bitStart = 0, byteStart = 0, nBytes = 0, txStart = 0;
+  for (const [t, k] of evs) {
+    if (k === 'd' && levelAt(C, t) === 1) {
+      const v = levelAt(A, t);
+      if (v === 0) { out.push({ t0: t, t1: t, kind: 'start', text: inTx ? 'Sr' : 'Start', w: true }); inTx = true; first = true; bits = []; txStart = t; }
+      else if (inTx) { out.push({ t0: t, t1: t, kind: 'stop', text: 'Stop', w: true }); inTx = false; }
+      continue;
+    }
+    if (k === 'c' && inTx) {
+      if (levelAt(C, t) === 1) { if (!bits.length) byteStart = lastFall; bits.push({ v: levelAt(A, t + 1e-12), t }); }
+      else { lastFall = t; if (bits.length === 8 || bits.length === 9) bitStart = t;
+        if (bits.length === 9) {
+          const v = bits.slice(0, 8).reduce((a, b) => (a << 1) | b.v, 0), ack = bits[8].v === 0, t8 = bits[7].t, end8 = bitStart;
+          const hx = '0x' + v.toString(16).toUpperCase().padStart(2, '0');
+          if (first) { const ad = '0x' + (v >> 1).toString(16).toUpperCase().padStart(2, '0'), rw = v & 1 ? 'R' : 'W', tRW = bits[7].t - (bits[7].t - bits[6].t) / 2;
+            out.push({ t0: byteStart, t1: tRW, kind: 'addr', text: 'Address ' + ad, detail: `7-bit address ${ad} (${v >> 1})` });
+            out.push({ t0: tRW, t1: tRW + (bits[7].t - bits[6].t), kind: 'rw', text: rw, detail: rw === 'R' ? 'Read: the device sends' : 'Write: the controller sends' }); }
+          else { nBytes++; out.push({ t0: byteStart, t1: bits[7].t + (bits[7].t - bits[6].t) / 2, kind: 'data', text: 'Data ' + hx, detail: `${hx} = ${v} = 0b${v.toString(2).padStart(8, '0')}${v >= 32 && v < 127 ? ` = '${String.fromCharCode(v)}'` : ''}` }); }
+          const ta = bits[8].t, half = (bits[8].t - bits[7].t) / 2;
+          out.push({ t0: ta - half, t1: ta + half, kind: ack ? 'ack' : 'nack', text: ack ? 'Ack' : 'NACK', detail: ack ? 'Acknowledged' : 'Not acknowledged' });
+          bits = []; first = false;
+        }
+      }
+    }
+  }
+  /* widen the instant start/stop marks to a little band either side */
+  const span = out.filter(a => a.kind === 'ack').map(a => a.t1 - a.t0)[0] || 1e-6;
+  for (const a of out) if (a.w) { a.t0 -= span * .6; a.t1 += span * .6; delete a.w; }
+  return out;
+}
+function decodeUART(chans, rx, baud) {
+  const C = chans[rx], out = [], P = 1 / baud; if (!C) return out;
+  let i = 0, t = 0;
+  while (true) {
+    i = firstAfter(C.e, t); while (i < C.e.length && levelAt(C, C.e[i]) !== 0) i++; if (i >= C.e.length) break;
+    const t0 = C.e[i]; let v = 0; for (let b = 0; b < 8; b++) v |= levelAt(C, t0 + P * (b + 1.5)) << b;
+    const ok = levelAt(C, t0 + P * 9.5) === 1, hx = '0x' + v.toString(16).toUpperCase().padStart(2, '0'), ch = v >= 32 && v < 127 ? ` '${String.fromCharCode(v)}'` : '';
+    out.push({ t0, t1: t0 + P * 10, kind: ok ? 'frame' : 'err', text: hx + ch, detail: `${hx} = ${v}${ch}${ok ? '' : ' · framing error'}` });
+    t = t0 + P * 9.6;
+  }
+  return out;
+}
+function decodeSPI(chans, d) {
+  const CS = chans[d.cs], CK = chans[d.clk], MO = chans[d.mosi], MI = chans[d.miso], out = []; if (!CK || !MO) return out;
+  let bits = [], ins = [], t0 = 0, last = 0;
+  for (const t of CK.e) {
+    if (CS && levelAt(CS, t) === 1) { bits = []; ins = []; continue; }
+    if (levelAt(CK, t + 1e-12) === 1) { if (!bits.length) t0 = t; bits.push(levelAt(MO, t)); if (MI) ins.push(levelAt(MI, t)); last = t;
+      if (bits.length === 8) { const v = bits.reduce((a, b) => (a << 1) | b, 0), w = MI ? ins.reduce((a, b) => (a << 1) | b, 0) : null, hx = x => '0x' + x.toString(16).toUpperCase().padStart(2, '0'), half = (last - t0) / 14;
+        out.push({ t0: t0 - half, t1: last + half, kind: 'data', text: hx(v) + (w !== null ? ' / ' + hx(w) : ''), detail: `MOSI ${hx(v)}${w !== null ? ` · MISO ${hx(w)}` : ''}` }); bits = []; ins = []; } }
+  }
+  return out;
+}
+/* the trace for a slide: synthesised from bytes, or a capture from the file store (async) */
+async function signalData(s) {
+  const g = s.c.signal || {}, key = JSON.stringify([g.source, g.proto, g.text, g.rate, g.fileId, g.decoder, g.map]);
+  if (DVD.get(s.id)?.key === key) return DVD.get(s.id).data;
+  let d = null;
+  if (g.source === 'capture') {
+    const b = await FILES.get(g.fileId); if (!b) return null;
+    d = parseCapture(await b.text()); if (!d) return null;
+    const m = g.map || {}, dk = g.decoder || 'none';
+    d.dec = dk === 'i2c' ? { kind: 'i2c', sda: +(m.sda ?? 0), scl: +(m.scl ?? 1) } : dk === 'uart' ? { kind: 'uart', rx: +(m.rx ?? 0), baud: parseRate(g.rate, 115200) } : dk === 'spi' ? { kind: 'spi', cs: +(m.cs ?? 0), clk: +(m.clk ?? 1), mosi: +(m.mosi ?? 2), miso: +(m.miso ?? 3) } : null;
+  } else {
+    const p = g.proto || 'i2c', text = g.text || '';
+    d = p === 'uart' ? synthUART(text, parseRate(g.rate, 115200)) : p === 'spi' ? synthSPI(text, parseRate(g.rate, 1e6)) : p === 'raw' ? synthRaw(text, parseRate(g.rate, 1e3)) : synthI2C(text, parseRate(g.rate, 1e5));
+  }
+  const dc = d.dec;
+  if (g.source === 'capture' && dc) for (const [role, i] of Object.entries(dc)) if (role !== 'kind' && role !== 'baud' && d.chans[i]) d.chans[i].name = d.chans[i].name.split(' · ')[0] + ' · ' + role.toUpperCase();
+  d.ann = !dc ? [] : dc.kind === 'i2c' ? decodeI2C(d.chans, dc.sda, dc.scl) : dc.kind === 'uart' ? decodeUART(d.chans, dc.rx, dc.baud) : decodeSPI(d.chans, dc);
+  DVD.set(s.id, { key, data: d });
+  return d;
+}
+const fmtT = (t, span) => { const a = Math.abs(span || t); return a >= 1 ? +t.toFixed(3) + ' s' : a >= 1e-3 ? +(t * 1e3).toFixed(3) + ' ms' : a >= 1e-6 ? +(t * 1e6).toFixed(2) + ' µs' : +(t * 1e9).toFixed(1) + ' ns'; };
+/* draw the signal viewer: toolbar, the lanes with decoded bands, a decode row, and an overview of the whole trace */
+function signalInner(s, d, v) {
+  const g = s.c.signal || {}, Wd = 1408, Hd = 610, top = 64, gut = 112, pw = Wd - gut - 16;
+  if (!d) return `<div class="dvmsg">${g.source === 'capture' ? (g.fileId ? 'Loading the capture…' : 'Bring in a logic analyser capture (CSV) in the side panel') : 'Type some bytes in the side panel'}</div>`;
+  const t0 = v.t0 ?? 0, t1 = v.t1 ?? d.T, X = t => gut + (t - t0) / (t1 - t0) * pw;
+  const nC = d.chans.length, lane = clamp((Hd - top - 150) / Math.max(1, nC), 42, 86), y0 = top + 34;
+  let g2 = '';
+  /* decoded bands behind the lanes, as in a protocol diagram */
+  const vis = d.ann.filter(a => a.t1 >= t0 && a.t0 <= t1), labelled = vis.length < 140;
+  for (const a of vis) { const x0 = Math.max(gut, X(a.t0)), x1 = Math.min(gut + pw, X(a.t1)); if (x1 - x0 < .5) continue; const q = v.match === d.ann.indexOf(a);
+    g2 += `<rect x="${x0.toFixed(1)}" y="${top + 28}" width="${(x1 - x0).toFixed(1)}" height="${(nC * lane + 10).toFixed(1)}" fill="${ANNCOL[a.kind] || '#e5e7eb'}" fill-opacity="${q ? .55 : .3}"${q ? ` stroke="var(--s-accent)" stroke-width="3"` : ''}/>`;
+    if (labelled && x1 - x0 > a.text.length * 9 + 8) g2 += `<text x="${((x0 + x1) / 2).toFixed(1)}" y="${top + 20}" text-anchor="middle" class="dvlab">${esc(a.kind === 'data' || a.kind === 'addr' ? a.text.split(' ')[0] : a.text)}</text>`; }
+  /* lanes */
+  d.chans.forEach((ch, i) => {
+    const yH = y0 + i * lane + 6, yL = y0 + (i + 1) * lane - 12;
+    g2 += `<text x="${gut - 16}" y="${(yH + yL) / 2 + 8}" text-anchor="end" class="dvch" style="fill:${ch.color}">${esc(ch.name)}</text>`;
+    let i0 = firstAfter(ch.e, t0), lv = levelAt(ch, t0), path = `M${gut} ${lv ? yH : yL}`, px = gut;
+    const cnt = firstAfter(ch.e, t1) - i0;
+    if (cnt > pw * 1.5) { /* too dense to draw each change: show activity per pixel */
+      let x = gut; while (x < gut + pw) { const ta = t0 + (x - gut) / pw * (t1 - t0), tb = t0 + (x + 2 - gut) / pw * (t1 - t0), n = firstAfter(ch.e, tb) - firstAfter(ch.e, ta); path += n ? `M${x} ${yH}V${yL}` : `M${x} ${levelAt(ch, ta) ? yH : yL}h2`; x += 2; }
+    } else {
+      for (let k = i0; k < ch.e.length && ch.e[k] <= t1; k++) { const x = X(ch.e[k]); path += `H${x.toFixed(1)}`; lv ^= 1; path += `V${lv ? yH : yL}`; px = x; }
+      path += `H${gut + pw}`;
+    }
+    g2 += `<path d="${path}" fill="none" stroke="${ch.color}" stroke-width="3.5" stroke-linejoin="round"/>`;
+  });
+  /* the decoded values in a row of their own */
+  const yd = y0 + nC * lane + 8;
+  if (d.ann.length) { g2 += `<text x="${gut - 16}" y="${yd + 26}" text-anchor="end" class="dvch">${esc((d.dec?.kind || '').toUpperCase())}</text>`;
+    for (const a of vis) { const x0 = Math.max(gut, X(a.t0)), x1 = Math.min(gut + pw, X(a.t1)); if (x1 - x0 < 2 || a.kind === 'start' || a.kind === 'stop') continue;
+      g2 += `<rect x="${x0.toFixed(1)}" y="${yd + 6}" width="${(x1 - x0).toFixed(1)}" height="30" rx="7" fill="${ANNCOL[a.kind]}" fill-opacity=".85"/>${x1 - x0 > a.text.length * 9 ? `<text x="${((x0 + x1) / 2).toFixed(1)}" y="${yd + 27}" text-anchor="middle" class="dvval">${esc(a.text.replace(/^(Address|Data) /, ''))}</text>` : ''}`; } }
+  /* time axis */
+  const ya = yd + 52, ticks = niceTicks(t0, t1, 8);
+  for (const tk of ticks) { const x = X(tk); if (x < gut || x > gut + pw) continue; g2 += `<line x1="${x}" x2="${x}" y1="${ya - 6}" y2="${ya}" class="dvax"/><text x="${x}" y="${ya + 20}" text-anchor="middle" class="dvt">${esc(fmtT(tk, t1 - t0))}</text>`; }
+  g2 += `<line x1="${gut}" x2="${gut + pw}" y1="${ya - 6}" y2="${ya - 6}" class="dvax"/>`;
+  /* overview of the whole trace with the part in view */
+  const yo = Hd - 34, OX = t => gut + t / d.T * pw, c0 = d.chans[0];
+  let op = ''; for (let x = 0; x < pw; x += 3) { const ta = x / pw * d.T, tb = (x + 3) / pw * d.T, n = firstAfter(c0.e, tb) - firstAfter(c0.e, ta); if (n) op += `M${gut + x} ${yo + 4}v18`; }
+  g2 += `<rect x="${gut}" y="${yo}" width="${pw}" height="26" rx="6" class="dvov"/><path d="${op}" stroke="${c0.color}" stroke-width="2" opacity=".6"/>`;
+  for (const m of g.marks || []) { const x = OX((m.t0 + m.t1) / 2); g2 += `<path d="M${x} ${yo - 2}l-5 -8h10z" fill="var(--s-accent)"/>`; }
+  g2 += `<rect x="${OX(t0).toFixed(1)}" y="${yo - 1}" width="${Math.max(3, OX(t1) - OX(t0)).toFixed(1)}" height="28" rx="5" class="dvwin" data-dvov/>`;
+  /* the bar: waypoints, search */
+  const ms = v.q ? d.ann.map((a, i) => i).filter(i => (d.ann[i].text + ' ' + (d.ann[i].detail || '')).toLowerCase().includes(v.q.toLowerCase())) : [];
+  const bar = `<div class="dvbar"><div class="dvmarks">${(g.marks || []).map((m, i) => `<button class="dvmark" data-dvmark="${i}">${esc(m.name)}</button>`).join('') || '<span class="dvhint">drag to pan · scroll to zoom · double-click for all</span>'}</div>
+    <div class="dvfind"><input class="dvq" data-dvq placeholder="Search: 0x48, NACK, 'A'…" value="${esc(v.q || '')}"><span class="dvn">${v.q ? (ms.length ? `${ms.indexOf(v.match) + 1 || '–'} of ${ms.length}` : 'none') : ''}</span><button data-dvstep="-1" title="Previous">‹</button><button data-dvstep="1" title="Next">›</button><button data-dvfit title="Show it all">⤢</button></div></div>`;
+  const tip = v.hover != null && d.ann[v.hover] ? (() => { const a = d.ann[v.hover], x = clamp(X((a.t0 + a.t1) / 2), 200, Wd - 220); return `<div class="dvtip" style="left:${x}px;top:${y0 - 6}px"><b>${esc(a.text)}</b>${esc(a.detail || '')}<small>${esc(fmtT(a.t0, t1 - t0))} – ${esc(fmtT(a.t1, t1 - t0))}</small></div>`; })() : '';
+  return `${bar}<svg viewBox="0 0 ${Wd} ${Hd}" class="dvsvg">${g2}</svg>${tip}`;
+}
+
+/* ================================================================ protobuf messages */
+const PB_SCALAR = new Set(['double', 'float', 'int32', 'int64', 'uint32', 'uint64', 'sint32', 'sint64', 'fixed32', 'fixed64', 'sfixed32', 'sfixed64', 'bool', 'string', 'bytes']);
+/* the .proto subset that matters for reading data: packages, nested messages and enums, oneofs, maps, repeated */
+function parseProto(src) {
+  const toks = String(src).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '').match(/"[^"]*"|[A-Za-z_.][\w.]*|-?\d+|[{}=;<>\[\],()]/g) || [];
+  let i = 0, pkg = '';
+  const types = new Map(), peek = () => toks[i], next = () => toks[i++], skipTo = c => { let depth = 0; while (i < toks.length) { const t = next(); if (t === '{') depth++; else if (t === '}') { if (--depth <= 0 && c === '}') return; } else if (t === c && depth === 0) return; } };
+  function msg(prefix) {
+    const name = next(), full = prefix ? prefix + '.' + name : name, m = { kind: 'message', name: full, fields: new Map() }; types.set(full, m); next();
+    while (i < toks.length && peek() !== '}') {
+      const t = next();
+      if (t === 'message') msg(full); else if (t === 'enum') en(full);
+      else if (t === 'oneof') { next(); next(); while (peek() !== '}' && i < toks.length) field(m, null); next(); }
+      else if (t === 'option' || t === 'reserved' || t === 'extensions') skipTo(';');
+      else if (t === ';') continue;
+      else { i--; field(m, null); }
+    }
+    next();
+  }
+  function field(m) {
+    let label = null, t = next();
+    if (t === 'repeated' || t === 'optional' || t === 'required') { label = t; t = next(); }
+    if (t === 'map') { next(); const k = next(); next(); const val = next(); next(); const nm = next(); next(); const num = +next(); if (peek() === '[') skipTo(']'); if (peek() === ';') next(); m.fields.set(num, { name: nm, type: val, keyType: k, map: true, repeated: true, scope: m.name }); return; }
+    const nm = next(); next(); const num = +next(); if (peek() === '[') skipTo(']'); if (peek() === ';') next();
+    m.fields.set(num, { name: nm, type: t, repeated: label === 'repeated', scope: m.name });
+  }
+  function en(prefix) { const name = next(), full = prefix ? prefix + '.' + name : name, e = { kind: 'enum', name: full, values: new Map() }; types.set(full, e); next();
+    while (i < toks.length && peek() !== '}') { const k = next(); if (k === 'option' || k === 'reserved') { skipTo(';'); continue; } if (k === ';') continue; next(); const v = +next(); if (peek() === '[') skipTo(']'); if (peek() === ';') next(); e.values.set(v, k); } next(); }
+  while (i < toks.length) { const t = next(); if (t === 'package') { pkg = next(); next(); } else if (t === 'message') msg(''); else if (t === 'enum') en(''); else if (t === 'syntax' || t === 'import' || t === 'option') skipTo(';'); else if (t === 'service') skipTo('}'); }
+  const resolve = (name, scope) => { name = name.replace(/^\./, '').replace(pkg ? new RegExp('^' + pkg.replace(/\./g, '\\.') + '\\.') : /^$/, ''); let sc = scope; while (sc) { if (types.has(sc + '.' + name)) return types.get(sc + '.' + name); sc = sc.includes('.') ? sc.slice(0, sc.lastIndexOf('.')) : ''; } return types.get(name) || null; };
+  return { types, resolve, pkg, messages: [...types.values()].filter(t => t.kind === 'message').map(t => t.name) };
+}
+function pbVarint(b, p) { let r = 0n, s = 0n; for (;;) { if (p.i >= b.length) throw new Error('truncated'); const x = b[p.i++]; r |= BigInt(x & 127) << s; if (!(x & 128)) return r; s += 7n; if (s > 70n) throw new Error('bad varint'); } }
+const pbNum = v => v >= -9007199254740991n && v <= 9007199254740991n ? Number(v) : v.toString();
+const hexOf = (b, n = 24) => [...b.slice(0, n)].map(x => x.toString(16).padStart(2, '0')).join(' ') + (b.length > n ? ` … (${b.length} bytes)` : '');
+const printable = u => { try { const s = new TextDecoder('utf-8', { fatal: true }).decode(u); return /^[\x09\x0a\x0d\x20-\x7e\u00a0-\uffff]*$/.test(s) ? s : null; } catch (_) { return null; } };
+/* decode one message: a list of { name, num, type, value } or { …, kids } */
+function pbDecode(b, msgT, S, depth = 0) {
+  const out = [], p = { i: 0 };
+  while (p.i < b.length) {
+    const key = pbNum(pbVarint(b, p)), num = Math.floor(key / 8), wt = key & 7, f = msgT?.fields.get(num);
+    const name = f ? f.name : '#' + num, ft = f?.type, sub = ft && !PB_SCALAR.has(ft) ? S.resolve(ft, f.scope) : null;
+    let rec = { name, num, type: f ? (f.map ? `map<${f.keyType},${ft}>` : ft) : ['varint', 'fixed64', 'bytes', '', '', 'fixed32'][wt] || '?' };
+    if (wt === 0) { let v = pbVarint(b, p);
+      if (ft === 'sint32' || ft === 'sint64') v = (v >> 1n) ^ -(v & 1n); else if (ft === 'int32' || ft === 'int64') v = BigInt.asIntN(64, v);
+      rec.value = ft === 'bool' ? (v ? 'true' : 'false') : sub?.kind === 'enum' ? (sub.values.get(pbNum(v)) || pbNum(v)) : pbNum(v); }
+    else if (wt === 1) { const dv = new DataView(b.buffer, b.byteOffset + p.i, 8); p.i += 8; rec.value = ft === 'double' ? dv.getFloat64(0, true) : ft === 'sfixed64' ? pbNum(dv.getBigInt64(0, true)) : pbNum(dv.getBigUint64(0, true)); }
+    else if (wt === 5) { const dv = new DataView(b.buffer, b.byteOffset + p.i, 4); p.i += 4; rec.value = ft === 'float' ? +dv.getFloat32(0, true).toPrecision(7) : ft === 'sfixed32' ? dv.getInt32(0, true) : dv.getUint32(0, true); }
+    else if (wt === 2) { const n = pbNum(pbVarint(b, p)), u = b.subarray(p.i, p.i + n); p.i += n;
+      if (ft === 'string') rec.value = new TextDecoder().decode(u);
+      else if (ft === 'bytes') rec.value = hexOf(u);
+      else if (sub?.kind === 'message' || (f?.map)) { rec.kids = depth < 12 ? pbDecode(u, f?.map ? null : sub, S, depth + 1) : []; if (f?.map) rec.kids = rec.kids.map(k => ({ ...k, name: k.num === 1 ? 'key' : k.num === 2 ? 'value' : k.name })); }
+      else if (ft && PB_SCALAR.has(ft)) { /* packed repeated numbers */ const q = { i: 0 }, vals = []; while (q.i < u.length) { if (ft === 'float') { vals.push(+new DataView(u.buffer, u.byteOffset + q.i, 4).getFloat32(0, true).toPrecision(7)); q.i += 4; } else if (ft === 'double') { vals.push(new DataView(u.buffer, u.byteOffset + q.i, 8).getFloat64(0, true)); q.i += 8; } else { let v = pbVarint(u, q); if (ft.startsWith('sint')) v = (v >> 1n) ^ -(v & 1n); vals.push(pbNum(v)); } } rec.value = '[' + vals.join(', ') + ']'; }
+      else if (sub?.kind === 'enum') rec.value = hexOf(u);
+      else { /* no schema: a nested message if it reads as one, else text, else bytes */ let kids = null; try { kids = depth < 6 && u.length ? pbDecode(u, null, S, depth + 1) : null; if (kids && !kids.length) kids = null; } catch (_) { kids = null; } const txt = printable(u); if (txt !== null && (!kids || txt.length > 2)) rec.value = txt; else if (kids) rec.kids = kids; else rec.value = hexOf(u); }
+    }
+    else throw new Error('unsupported wire type ' + wt);
+    out.push(rec);
+  }
+  return out;
+}
+/* the messages from pasted text or a file: length-delimited, one per line (hex or base64), or a single message */
+function pbSplit(bytes, text, format) {
+  if (format === 'hex' || format === 'base64') return String(text).split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => format === 'hex' ? Uint8Array.from((l.replace(/0x|[^0-9a-f]/gi, '').match(/../g) || []).map(h => parseInt(h, 16))) : Uint8Array.from(atob(l), c => c.charCodeAt(0)));
+  if (!bytes) return [];
+  if (format === 'single') return [bytes];
+  const out = [], p = { i: 0 }; while (p.i < bytes.length) { const n = pbNum(pbVarint(bytes, p)); if (n <= 0 || p.i + n > bytes.length) break; out.push(bytes.subarray(p.i, p.i + n)); p.i += n; } return out;
+}
+const pbFlat = (fs, pre = '') => fs.flatMap(f => f.kids ? pbFlat(f.kids, pre + f.name + '.') : [`${pre}${f.name}: ${f.value}`]);
+async function protoData(s) {
+  const g = s.c.proto || {}, key = JSON.stringify([g.schema, g.type, g.format, g.text, g.fileId]);
+  if (DVD.get(s.id)?.key === key) return DVD.get(s.id).data;
+  let S = { resolve: () => null, messages: [] }, err = null; try { S = parseProto(g.schema || ''); } catch (e) { err = 'The .proto file could not be read: ' + e.message; }
+  const T = S.types?.get(g.type) || S.types?.get(S.messages?.[0]) || null;
+  let bytes = null; if (g.fileId && g.format !== 'hex' && g.format !== 'base64') { const b = await FILES.get(g.fileId); bytes = b ? new Uint8Array(await b.arrayBuffer()) : null; }
+  let raws = []; try { raws = pbSplit(bytes, g.text || '', g.format || 'hex'); } catch (e) { err = 'The data could not be split into messages: ' + e.message; }
+  const msgs = raws.map((u, i) => { try { const f = pbDecode(u, T, S); return { i, size: u.length, fields: f, flat: pbFlat(f).join('\n') }; } catch (e) { return { i, size: u.length, fields: [{ name: 'error', value: e.message }], flat: 'error ' + e.message, bad: true }; } });
+  const d = { msgs, type: T?.name || '(no schema)', types: S.messages || [], err };
+  DVD.set(s.id, { key, data: d }); return d;
+}
+function pbTree(fs, depth = 0) { return fs.map(f => f.kids ? `<div class="pbf" style="--d:${depth}"><b>${esc(f.name)}</b><small>${esc(f.type || '')}</small></div>${pbTree(f.kids, depth + 1)}` : `<div class="pbf" style="--d:${depth}"><b>${esc(f.name)}</b><small>${esc(f.type || '')}</small><span>${esc(String(f.value))}</span></div>`).join(''); }
+const PBROW = 46;
+function protoInner(s, d, v) {
+  const g = s.c.proto || {};
+  if (!d) return '<div class="dvmsg">Loading the messages…</div>';
+  if (!d.msgs.length) return `<div class="dvmsg">${esc(d.err || 'Paste messages, or bring in a file of them, in the side panel')}</div>`;
+  const sel = clamp(v.sel ?? 0, 0, d.msgs.length - 1), m = d.msgs[sel], q = (v.q || '').toLowerCase(), hits = q ? d.msgs.filter(x => x.flat.toLowerCase().includes(q)).map(x => x.i) : [];
+  const top = clamp(v.scroll ?? Math.max(0, sel * PBROW - 200), 0, Math.max(0, d.msgs.length * PBROW - 470)), first = Math.floor(top / PBROW), rows = d.msgs.slice(first, first + 14);
+  const sum = x => x.flat.split('\n').slice(0, 3).map(l => l.replace(/^[\w.]*\./, '')).join(' · ');
+  return `<div class="dvbar"><div class="dvmarks">${(g.marks || []).map((k, i) => `<button class="dvmark" data-dvmark="${i}">${esc(k.name)}</button>`).join('') || `<span class="dvhint">${d.msgs.length} ${esc(d.type)} message${d.msgs.length === 1 ? '' : 's'} · click one to open it</span>`}</div>
+    <div class="dvfind"><input class="dvq" data-dvq placeholder="Search any field or value…" value="${esc(v.q || '')}"><span class="dvn">${q ? (hits.length ? `${hits.indexOf(sel) + 1 || '–'} of ${hits.length}` : 'none') : ''}</span><button data-dvstep="-1" title="Previous">‹</button><button data-dvstep="1" title="Next">›</button></div></div>
+    <div class="pblist" data-pblist style="--top:${top}px"><div class="pbspace" style="height:${d.msgs.length * PBROW}px">${rows.map(x => `<div class="pbrow${x.i === sel ? ' on' : ''}${hits.includes(x.i) ? ' hit' : ''}${x.bad ? ' bad' : ''}" data-pbrow="${x.i}" style="top:${x.i * PBROW}px"><i>#${x.i + 1}</i><span>${esc(sum(x))}</span></div>`).join('')}</div></div>
+    <div class="pbdet"><div class="pbh">#${m.i + 1} · ${esc(d.type)} <small>${m.size} bytes</small></div>${pbTree(m.fields)}</div>`;
+}
+
+/* ================================================================ documents */
+const DOCKIND = n => { const x = String(n || '').toLowerCase(); return /\.pdf$/.test(x) ? 'pdf' : /\.(png|jpe?g|gif|webp|svg)$/.test(x) ? 'image' : /\.(txt|csv|json|md|log|xml|ya?ml|h|c|cpp|py|js|ts)$/.test(x) ? 'text' : /\.(step|stp)$/.test(x) ? 'step' : /\.(pcbdoc|schdoc|prjpcb|outjob|zip)$/.test(x) ? 'altium' : 'file'; };
+const DOCNAME = { pdf: 'PDF', image: 'Picture', text: 'Text', step: '3D model (STEP)', altium: 'Altium release', file: 'File' };
+async function docInner(s, v) {
+  const g = s.c.doc || {}, k = g.fileId ? DOCKIND(g.name) : null, page = v.page || 1;
+  const marks = (g.marks || []).length ? `<div class="dvbar"><div class="dvmarks">${g.marks.map((m, i) => `<button class="dvmark${m.page === page ? ' on' : ''}" data-dvmark="${i}">${esc(m.name)}</button>`).join('')}</div>${g.url ? `<a class="dvopen" href="${esc(g.url)}" target="_blank" rel="noopener">Open ↗</a>` : ''}</div>` : (g.url ? `<div class="dvbar"><div class="dvmarks"><span class="dvhint">${esc(g.url)}</span></div><a class="dvopen" href="${esc(g.url)}" target="_blank" rel="noopener">Open in a new tab ↗</a></div>` : '');
+  if (g.url) return `${marks}<iframe class="dvframe" src="${esc(g.url)}" referrerpolicy="no-referrer" allow="fullscreen"></iframe>`;
+  if (!g.fileId) return '<div class="dvmsg">Bring in a PDF, picture or file, or give a viewer link (the Releases program’s page for a STEP model or an Altium release), in the side panel</div>';
+  const u = await FILES.url(g.fileId); if (!u) return '<div class="dvmsg">The file is not in this browser</div>';
+  if (k === 'pdf') return `${marks}<iframe class="dvframe" src="${u}#page=${page}&view=FitH" title="${esc(g.name)}"></iframe>`;
+  if (k === 'image') return `${marks}<img class="dvimg" src="${u}" alt="${esc(g.name)}">`;
+  if (k === 'text') { const t = await (await FILES.get(g.fileId)).text(); return `${marks}<pre class="dvtext">${esc(t.slice(0, 200000))}</pre>`; }
+  return `${marks}<div class="dvfile"><div class="dvfi">${k === 'step' ? '⬡' : k === 'altium' ? '▦' : '▤'}</div><b>${esc(g.name)}</b><span>${DOCNAME[k]} · ${fmtSize(g.size || 0)}</span><p>${k === 'step' || k === 'altium' ? 'Give its viewer link from the Releases program in the side panel to show it here.' : 'This kind of file cannot be shown in the browser.'}</p><a class="dvopen" href="${u}" download="${esc(g.name)}">Download</a></div>`;
+}
+
+/* ================================================================ putting a viewer on the slide */
+/* what a slide card or thumbnail shows: a still, cheap stand-in */
+function dvStatic(s) {
+  const t = s.template;
+  if (t === 'document') { const g = s.c.doc || {}, k = g.url ? 'link' : g.fileId ? DOCKIND(g.name) : null; return `<div class="dvfile still"><div class="dvfi">${k === 'pdf' ? 'PDF' : k === 'step' ? '⬡' : k === 'altium' ? '▦' : k === 'link' ? '↗' : '▤'}</div><b>${esc(g.name || (g.url ? g.url.replace(/^https?:\/\//, '').slice(0, 60) : 'Document'))}</b><span>${k ? (k === 'link' ? 'Viewer page' : DOCNAME[k] || 'File') : 'nothing chosen yet'}</span></div>`; }
+  if (t === 'signal') { const g = s.c.signal || {}; if (g.source !== 'capture') { try { const d = g.proto === 'uart' ? synthUART(g.text || '', parseRate(g.rate, 115200)) : g.proto === 'spi' ? synthSPI(g.text || '', parseRate(g.rate, 1e6)) : g.proto === 'raw' ? synthRaw(g.text || '', parseRate(g.rate, 1e3)) : synthI2C(g.text || '', parseRate(g.rate, 1e5)); const dc = d.dec; d.ann = !dc ? [] : dc.kind === 'i2c' ? decodeI2C(d.chans, dc.sda, dc.scl) : dc.kind === 'uart' ? decodeUART(d.chans, dc.rx, dc.baud) : decodeSPI(d.chans, dc); return signalInner(s, d, {}); } catch (_) {} }
+    return `<div class="dvfile still"><div class="dvfi">⎍</div><b>${esc(g.name || 'Logic capture')}</b><span>${g.fileId ? 'capture' : 'nothing chosen yet'}</span></div>`; }
+  if (t === 'proto') { const g = s.c.proto || {}; return `<div class="dvfile still"><div class="dvfi">{ }</div><b>${esc(g.type || 'Protobuf messages')}</b><span>${esc(g.name || (g.text ? 'pasted messages' : 'nothing chosen yet'))}</span></div>`; }
+  return '';
+}
+/* fill a live viewer (slide being presented or edited) */
+async function dvDraw(el, send = true) {
+  const sid = el.dataset.sid, s = S(sid); if (!s) return;
+  const v = DVV.get(sid) || {}, t = s.template;
+  let html;
+  if (t === 'signal') { const d = await signalData(s); if (d && v.t0 == null) { v.t0 = 0; v.t1 = d.T; } html = signalInner(s, d, v); }
+  else if (t === 'proto') { const d = await protoData(s); html = protoInner(s, d, v); }
+  else if (t === 'document') { if (el.dataset.dockey === JSON.stringify([s.c.doc, v.page])) return; el.dataset.dockey = JSON.stringify([s.c.doc, v.page]); html = await docInner(s, v); }
+  if (!el.isConnected) return;
+  const q = el.querySelector('[data-dvq]'), focused = q && document.activeElement === q, caret = q?.selectionStart;
+  el.innerHTML = html; el.classList.add('live');
+  if (focused) { const n = el.querySelector('[data-dvq]'); n?.focus(); n?.setSelectionRange(caret, caret); }
+  const L = el.querySelector('[data-pblist]'); if (L) { L.scrollTop = parseFloat(L.style.getPropertyValue('--top')) || 0; L.addEventListener('scroll', () => { const vv = DVV.get(sid) || {}; vv.scroll = L.scrollTop; DVV.set(sid, vv); clearTimeout(L._t); L._t = setTimeout(() => dvDraw(el), 60); }, { passive: true }); }
+  DVV.set(sid, v); if (send) dvSend(sid);
+}
+/* viewers appear whenever a slide is put on the stage or in the editor */
+const dvObserver = new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) for (const el of [n, ...n.querySelectorAll?.('.dv') || []]) if (el.classList?.contains('dv') && liveDV(el) && !el.classList.contains('live')) dvDraw(el, false); });
+/* animate the signal view to a span */
+function dvGo(el, t0, t1) {
+  const sid = el.dataset.sid, v = DVV.get(sid) || {}, a0 = v.t0, a1 = v.t1, st0 = performance.now();
+  const step = n => { const k = Math.min(1, (n - st0) / 450), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; v.t0 = a0 + (t0 - a0) * e; v.t1 = a1 + (t1 - a1) * e; DVV.set(sid, v); dvDraw(el, k === 1); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function dvMatch(el, dir) {
+  const sid = el.dataset.sid, s = S(sid), v = DVV.get(sid) || {}, d = DVD.get(sid)?.data; if (!d || !v.q) return;
+  const q = v.q.toLowerCase();
+  /* the next (or previous) match after the current one, wrapping round */
+  const step = (hits, cur) => dir > 0 ? (hits.find(h => h > cur) ?? hits[0]) : ([...hits].reverse().find(h => h < cur) ?? hits[hits.length - 1]);
+  if (s.template === 'signal') { const hits = d.ann.map((a, i) => i).filter(i => (d.ann[i].text + ' ' + (d.ann[i].detail || '')).toLowerCase().includes(q)); if (!hits.length) { dvDraw(el); return; }
+    const i = step(hits, v.match ?? (dir > 0 ? -1 : Infinity)), a = d.ann[i], w = Math.min(v.t1 - v.t0, Math.max((a.t1 - a.t0) * 8, (v.t1 - v.t0) / 4));
+    v.match = i; DVV.set(sid, v); dvGo(el, (a.t0 + a.t1) / 2 - w / 2, (a.t0 + a.t1) / 2 + w / 2); }
+  else if (s.template === 'proto') { const hits = d.msgs.filter(x => x.flat.toLowerCase().includes(q)).map(x => x.i); if (!hits.length) { dvDraw(el); return; }
+    v.sel = step(hits, v.sel ?? (dir > 0 ? -1 : Infinity)); v.scroll = null; DVV.set(sid, v); dvDraw(el); }
+}
+let dvDrag = null;
+document.addEventListener('pointerdown', e => {
+  const el = liveDV(e.target); if (!el || e.button !== 0) return;
+  const sid = el.dataset.sid, s = S(sid), v = DVV.get(sid) || {};
+  if (e.target.closest('input,iframe,a,.pblist,.dvtext,.pbdet')) { e.stopPropagation(); if (e.target.closest('[data-pbrow]')) { v.sel = +e.target.closest('[data-pbrow]').dataset.pbrow; DVV.set(sid, v); dvDraw(el); } return; }
+  e.stopPropagation(); e.preventDefault();
+  const mk = e.target.closest('[data-dvmark]'); if (mk) { const m = (s.template === 'signal' ? s.c.signal : s.template === 'proto' ? s.c.proto : s.c.doc)?.marks?.[+mk.dataset.dvmark]; if (!m) return;
+    if (s.template === 'signal') dvGo(el, m.t0, m.t1); else if (s.template === 'proto') { v.sel = m.i; v.scroll = null; DVV.set(sid, v); dvDraw(el); } else { v.page = m.page; DVV.set(sid, v); dvDraw(el); } return; }
+  const stp = e.target.closest('[data-dvstep]'); if (stp) { dvMatch(el, +stp.dataset.dvstep); return; }
+  if (e.target.closest('[data-dvfit]')) { const d = DVD.get(sid)?.data; if (d) dvGo(el, 0, d.T); return; }
+  if (s.template !== 'signal') return;
+  const svg = el.querySelector('.dvsvg'); if (!svg) return; const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * 1408, d = DVD.get(sid)?.data; if (!d) return;
+  if (e.target.closest('[data-dvov]') || (e.clientY - r.top) / r.height * 610 > 570) { const ctr = clamp((px - 112) / (1408 - 128), 0, 1) * d.T, w = v.t1 - v.t0; v.t0 = ctr - w / 2; v.t1 = ctr + w / 2; DVV.set(sid, v); dvDraw(el); dvDrag = { el, ov: true, r, d }; return; }
+  dvDrag = { el, x: e.clientX, t0: v.t0, t1: v.t1, r };
+}, true);
+document.addEventListener('pointermove', e => {
+  if (dvDrag) { const { el } = dvDrag, sid = el.dataset.sid, v = DVV.get(sid) || {};
+    if (dvDrag.ov) { const px = (e.clientX - dvDrag.r.left) / dvDrag.r.width * 1408, ctr = clamp((px - 112) / (1408 - 128), 0, 1) * dvDrag.d.T, w = v.t1 - v.t0; v.t0 = ctr - w / 2; v.t1 = ctr + w / 2; }
+    else { const dt = (e.clientX - dvDrag.x) / dvDrag.r.width * 1408 / (1408 - 128) * (dvDrag.t1 - dvDrag.t0); v.t0 = dvDrag.t0 - dt; v.t1 = dvDrag.t1 - dt; }
+    DVV.set(sid, v); dvDraw(el); return; }
+  const el = liveDV(e.target); if (!el || e.pointerType === 'touch' || S(el.dataset.sid)?.template !== 'signal') return;
+  const sid = el.dataset.sid, v = DVV.get(sid) || {}, d = DVD.get(sid)?.data, svg = el.querySelector('.dvsvg'); if (!d || !svg) return;
+  const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * 1408, t = v.t0 + (px - 112) / (1408 - 128) * (v.t1 - v.t0);
+  const hv = px > 112 ? d.ann.findIndex(a => a.kind !== 'start' && a.kind !== 'stop' && a.t0 <= t && a.t1 >= t) : -1, nv = hv < 0 ? null : hv;
+  if (nv !== v.hover) { v.hover = nv; DVV.set(sid, v); dvDraw(el); }
+}, true);
+document.addEventListener('pointerup', e => { if (dvDrag) { dvDrag = null; noClickUntil = Date.now() + 250; e.stopPropagation(); } }, true);
+document.addEventListener('wheel', e => {
+  const el = liveDV(e.target); if (!el || S(el.dataset.sid)?.template !== 'signal' || e.ctrlKey && !PR.on) return;
+  if (!PR.on && st.view !== 'scene') return;
+  e.preventDefault(); e.stopPropagation();
+  const sid = el.dataset.sid, v = DVV.get(sid) || {}, svg = el.querySelector('.dvsvg'); if (!svg || v.t0 == null) return;
+  const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * 1408, f = e.deltaY > 0 ? 1.25 : 1 / 1.25, c = v.t0 + clamp((px - 112) / (1408 - 128), 0, 1) * (v.t1 - v.t0);
+  if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { const dt = e.deltaX / 1000 * (v.t1 - v.t0); v.t0 += dt; v.t1 += dt; } else { v.t0 = c - (c - v.t0) * f; v.t1 = c + (v.t1 - c) * f; }
+  DVV.set(sid, v); dvDraw(el);
+}, { passive: false, capture: true });
+document.addEventListener('dblclick', e => { const el = liveDV(e.target); if (!el || S(el.dataset.sid)?.template !== 'signal') return; const d = DVD.get(el.dataset.sid)?.data; if (d) dvGo(el, 0, d.T); }, true);
+document.addEventListener('input', e => { const q = e.target.closest?.('[data-dvq]'); if (!q) return; const el = liveDV(q); if (!el) return; const v = DVV.get(el.dataset.sid) || {}; v.q = q.value; v.match = null; DVV.set(el.dataset.sid, v); dvDraw(el); }, true);
+document.addEventListener('keydown', e => { const q = e.target.closest?.('[data-dvq]'); if (!q) return; if (e.key === 'Enter') { e.preventDefault(); dvMatch(liveDV(q), e.shiftKey ? -1 : 1); } else if (e.key === 'Escape') q.blur(); }, true);
 
 /* ------------------------------------------------------------------ the stage: a 1600×900 box fitted into a host */
 function fitStage(host, box, maxW, maxH) {
@@ -1770,6 +2235,36 @@ function viewSection(s, d) {
     <div class="btns"><button class="btn sm" data-act="lbv-next">＋ Next slide: another view</button></div>
     <p class="hint">Show part of the drawing on this slide; another slide can show another part. Boxes keep their identity, so stepping between views of the same drawing morphs like a camera move, and every save in Linkboard updates every view.</p></div>`;
 }
+function dvInspector(s) {
+  const t = s.template, fld = (o, k, label, ph = '', ta) => `<label class="fld"><span>${label}</span>${ta ? `<textarea data-dv="${o}.${k}" spellcheck="false" placeholder="${esc(ph)}" style="min-height:${ta}px;font:12.5px/1.45 var(--mono);white-space:pre;overflow-x:auto">${esc(s.c[o]?.[k] || '')}</textarea>` : `<input data-dv="${o}.${k}" value="${esc(s.c[o]?.[k] || '')}" placeholder="${esc(ph)}">`}</label>`;
+  const marks = (o, what, val) => `<div class="sub-h">Waypoints <small>buttons on the slide</small></div>${(s.c[o]?.marks || []).map((m, i) => `<div class="sigrow"><input data-dvmark-name="${o}" data-i="${i}" value="${esc(m.name)}"><input value="${esc(val(m))}" disabled><button class="x" data-act="dv-mark-del" data-v="${o}" data-i="${i}" title="Remove">✕</button></div>`).join('')}<div class="btns" style="margin-top:6px"><button class="btn sm" data-act="dv-mark-add" data-v="${o}">＋ Waypoint: ${what}</button></div>`;
+  if (t === 'signal') { const g = s.c.signal || {}, cap = g.source === 'capture', d = DVD.get(s.id)?.data;
+    return `<div class="sec"><h4>Signals</h4>${segH('dv-src', cap ? 'capture' : 'bytes', [['bytes', 'From bytes'], ['capture', 'Logic capture']])}
+      ${cap ? `<div class="btns"><button class="btn sm primary" data-act="dv-file" data-v="signal">${g.fileId ? 'Replace the capture…' : 'Bring in a capture (CSV)…'}</button></div>${g.fileId ? `<p class="hint">${esc(g.name || '')} · ${d ? `${d.chans.length} channels, ${fmtT(d.T)}` : ''}</p>` : '<p class="hint">A CSV export from a logic analyser (Saleae Logic, sigrok/PulseView): time in seconds, then a 0/1 column per channel.</p>'}
+        <div class="fld"><span>Decode as</span>${segH('dv-dec', g.decoder || 'none', [['none', 'Nothing'], ['i2c', 'I2C'], ['uart', 'UART'], ['spi', 'SPI']])}</div>
+        ${g.decoder && g.decoder !== 'none' && d ? `<div class="pe-size" style="flex-wrap:wrap;gap:6px;margin-top:8px">${(g.decoder === 'i2c' ? ['sda', 'scl'] : g.decoder === 'uart' ? ['rx'] : ['cs', 'clk', 'mosi', 'miso']).map((k, j) => `<label style="font-size:11px;font-weight:600;color:var(--muted)">${k.toUpperCase()} <select data-dvmap="${k}">${d.chans.map((ch, i) => `<option value="${i}"${+((g.map || {})[k] ?? j) === i ? ' selected' : ''}>${esc(ch.name)}</option>`).join('')}</select></label>`).join('')}</div>${g.decoder === 'uart' ? fld('signal', 'rate', 'Baud rate', '115200') : ''}` : ''}`
+      : `<div class="fld"><span>As</span>${segH('dv-proto', g.proto || 'i2c', [['i2c', 'I2C'], ['uart', 'UART'], ['spi', 'SPI'], ['raw', 'Raw bits']])}</div>
+        ${fld('signal', 'text', 'Data', '', 110)}<p class="hint" style="margin-top:4px">${{ i2c: 'A transaction per line: address, R or W, then the bytes, in hex: <code>0x48 W 01 A5</code>. A read’s last byte is not acknowledged; put ! after a byte to NACK it.', uart: 'Bytes in hex (<code>48 65 6C</code>) or text in quotes (<code>"Hello"</code>).', spi: '<code>MOSI: 9F 00 00</code> and, if you like, <code>MISO: FF EF 40</code>.', raw: 'A line per signal: <code>CLK: 01010101</code>.' }[g.proto || 'i2c']}</p>
+        ${fld('signal', 'rate', g.proto === 'uart' ? 'Baud rate' : 'Clock', g.proto === 'uart' ? '115200' : g.proto === 'spi' ? '1M' : g.proto === 'raw' ? '1k' : '100k')}`}
+      ${marks('signal', 'this view', m => `${fmtT(m.t0)} – ${fmtT(m.t1)}`)}
+      <p class="hint">Presenting: drag to pan, scroll to zoom, double-click for everything, click the strip at the bottom to jump. Search the decoded values; waypoints jump straight to a moment. The audience window follows.</p></div>`; }
+  if (t === 'proto') { const g = s.c.proto || {}, d = DVD.get(s.id)?.data;
+    return `<div class="sec"><h4>Protobuf messages</h4>${fld('proto', 'schema', 'Schema (.proto)', 'message Reading { … }', 120)}
+      ${d?.types?.length ? `<label class="fld"><span>Each message is a</span><select data-dv="proto.type">${d.types.map(x => `<option${x === (g.type || d.type) ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>` : ''}
+      <div class="fld"><span>The data</span>${segH('dv-pbfmt', g.format || 'hex', [['hex', 'Hex lines'], ['base64', 'Base64 lines'], ['delimited', 'File: length-prefixed'], ['single', 'File: one message']])}</div>
+      ${g.format === 'delimited' || g.format === 'single' ? `<div class="btns"><button class="btn sm primary" data-act="dv-file" data-v="proto">${g.fileId ? 'Replace the file…' : 'Bring in a file…'}</button></div>${g.fileId ? `<p class="hint">${esc(g.name || '')}</p>` : ''}` : fld('proto', 'text', 'Messages, one per line', '08 07 15 00 00 AC 41 …', 110)}
+      ${d ? `<p class="hint">${d.msgs.length} message${d.msgs.length === 1 ? '' : 's'} decoded${d.err ? ' · ' + esc(d.err) : ''}.</p>` : ''}
+      ${marks('proto', 'the open message', m => '#' + (m.i + 1))}
+      <p class="hint">Presenting: click a message to open it, scroll the list, search any field or value (Enter for the next). Fields the schema does not know still show, by number.</p></div>`; }
+  const g = s.c.doc || {};
+  return `<div class="sec"><h4>Document</h4><div class="btns" style="margin-top:0"><button class="btn sm primary" data-act="dv-file" data-v="doc">${g.fileId ? 'Replace the file…' : 'Bring in a file…'}</button>${g.fileId ? '<button class="btn sm" data-act="dv-file-del" data-v="doc">Remove the file</button>' : ''}</div>
+    ${g.fileId ? `<p class="hint">${esc(g.name)} · ${DOCNAME[DOCKIND(g.name)]} · ${fmtSize(g.size || 0)}</p>` : ''}
+    ${fld('doc', 'url', 'Viewer link (optional)', 'https://…/releases/…')}
+    <p class="hint">PDFs, pictures and text show on the slide. For a STEP model or an Altium release, paste its viewer link from the Releases program (or any page that shows it); the slide shows that page, and the file is there to download. Some sites refuse to be shown inside another page: then use “Open”.</p>
+    <div class="sub-h">Waypoints <small>pages to jump to</small></div>${(g.marks || []).map((m, i) => `<div class="sigrow"><input data-dvmark-name="doc" data-i="${i}" value="${esc(m.name)}"><input data-dvmark-page data-i="${i}" type="number" min="1" value="${m.page}"><button class="x" data-act="dv-mark-del" data-v="doc" data-i="${i}" title="Remove">✕</button></div>`).join('')}
+    <div class="btns" style="margin-top:6px"><button class="btn sm" data-act="dv-mark-add" data-v="doc">＋ Waypoint: a page</button></div>
+    <p class="hint">Presenting: the document scrolls and zooms in place; click outside it on the slide (or press → after clicking the slide’s edge) to move on.</p></div>`;
+}
 function editorInspector(s) {
   const c = s.c, t = s.template, sel = st.edSel, dg = c.diagram;
   const f = (k, l, ta, ph = '') => `<label class="fld"><span>${l}</span>${ta ? `<textarea data-c="${k}" placeholder="${esc(ph)}">${esc(c[k])}</textarea>` : `<input data-c="${k}" value="${esc(c[k])}" placeholder="${esc(ph)}">`}</label>`;
@@ -1793,6 +2288,7 @@ function editorInspector(s) {
   if (t === 'questions') h += `<p class="hint"><b>On the slide:</b> click a card’s title or subtitle to edit it (they are its stub’s own title and subtitle, so its slide changes too; Tab moves on), drag a card to reorder (its number is its key when presenting), <b>＋ Add a choice</b> adds a stub without leaving this slide. Click the number to find it under Paths; Ctrl+click (Cmd+click) a card to open its slide.</p>`;
   if (t === 'questions-old') h += `<p class="hint">Each detour from this scene becomes a choice card. Add them under Paths in the Map view or with <b>Side quest</b> below.</p>`;
   h += `<p class="hint">Click text on the slide to edit it in place.</p></div>`;
+  if (t === 'signal' || t === 'proto' || t === 'document') h += dvInspector(s);
   if (sel === 'dg' && dg.boxes.length) { const f = dgBounds(dg);
     h = `<div class="sec"><h4>Whole diagram <small>${dg.boxes.length} boxes · ${dg.links.length} connections · ${Math.round(f.w)} × ${Math.round(f.h)}</small></h4>
       <div class="btns" style="margin-top:0"><button class="btn sm primary" data-act="dg-fit">Fit to the slide</button><button class="btn sm" data-act="dg-centre">Centre</button><button class="btn sm" data-act="dg-shrink">− Smaller</button><button class="btn sm" data-act="dg-grow">＋ Larger</button></div>
@@ -1870,7 +2366,7 @@ document.addEventListener('pointerdown', e => {
     renderEditor(); renderInspector(); return;
   }
   if (s.template === 'questions' && e.target.closest('.choices')) {
-    if (e.target.closest('[data-hubadd]')) { e.preventDefault(); hubAdd(s); return; }
+    if (e.target.closest('[data-hubadd]')) { e.preventDefault(); lpAt = Date.now(); openMenu(pt(e), [{ h: 'Add a choice: a stub that is…' }, ...[['bullets', 'Points'], ['diagram', 'A diagram'], ['chart', 'A chart'], ['document', 'A document', 'PDF, STEP or Altium viewer link'], ['signal', 'Signals', 'bytes decoded, or a logic capture'], ['proto', 'Protobuf messages', 'saved data, browsed'], ['stat', 'A big number']].map(([tp, l, dd]) => ({ label: l, d: dd || '', fn: () => hubAdd(s, tp) }))]); return; }
     const ch = e.target.closest('.choice[data-choice]');
     if (ch) {
       const i = ch.dataset.choice;
@@ -2065,8 +2561,8 @@ function hubEditSub(s, i, el) {
     { ph: 'Add a subtitle', tab: back => { if (back) { const c = $(`#edbox .choice[data-choice="${i}"] [data-ct]`); if (c) hubEditTitle(S(st.sel), i, c); return; }
       const c = $(`#edbox .choice[data-choice="${i + 1}"] [data-ct]`); if (c) hubEditTitle(S(st.sel), i + 1, c); else hubAdd(S(st.sel)); } });
 }
-function hubAdd(s) {
-  const n = addQuest(s.id, null, 'stub', { sketch: true, stay: true }); if (!n) return;
+function hubAdd(s, tpl) {
+  const n = addQuest(s.id, null, 'stub', { sketch: true, stay: true, tpl }); if (!n) return;
   if (st.view !== 'scene') return;
   requestAnimationFrame(() => { const i = s.detours.findIndex(d => d.to === n.id), el = $(`#edbox .choice[data-choice="${i}"] [data-ct]`); if (el) hubEditTitle(s, i, el); });
 }
@@ -2277,7 +2773,7 @@ function addQuest(fromId, anchorBox, kind = 'stub', o = {}) {
   let n;
   mutate(() => {
     const title = o.sketch ? '' : anchorBox ? anchorBox.label : kind === 'alt' ? 'In depth' : 'Going deeper';
-    n = blankScene(anchorBox ? 'diagram' : 'bullets', { kicker: kind === 'alt' ? 'In depth' : 'Side quest', title, body: o.sketch ? '' : kind === 'alt' ? 'The full story, step by step\nThe numbers behind it\nWhat we decided and why' : 'The detail behind the headline\nWhat we measured\nWhat it means', notes: kind === 'alt' ? 'Take this path when there is time for the detail; it covers what the next slides say briefly.' : 'Take this if someone asks for the detail.' });
+    n = blankScene(o.tpl || (anchorBox ? 'diagram' : 'bullets'), { kicker: kind === 'alt' ? 'In depth' : 'Side quest', title, body: o.sketch ? '' : kind === 'alt' ? 'The full story, step by step\nThe numbers behind it\nWhat we decided and why' : 'The detail behind the headline\nWhat we measured\nWhat it means', notes: kind === 'alt' ? 'Take this path when there is time for the detail; it covers what the next slides say briefly.' : 'Take this if someone asks for the detail.' });
     if (anchorBox) n.c.diagram = { boxes: [{ ...anchorBox, id: anchorBox.id, x: 560, y: 300, w: 480, h: 220, sub: anchorBox.sub || '' }], links: [] };
     n.next = rejoin; n.x = kind === 'alt' && S(s.next) ? S(s.next).x + 20 : s.x + 40; n.y = questSpot(s, n.x);
     s.detours.push({ id: uid('d'), to: n.id, label: o.sketch || o.stay ? '' : title, anchor: anchorBox?.id || null, kind: inT ? kind : 'stub' });
@@ -2348,12 +2844,17 @@ insp.addEventListener('input', e => {
   else if (el.dataset.f === 'dsub') { const d = s.detours[+el.dataset.i]; S(d.to).c.sub = el.value; changed(true); refreshSoft(); }
   else if (el.dataset.b) { const b = s.c.diagram.boxes.find(x => 'b:' + x.id === st.edSel); b[el.dataset.b] = el.value; changed(true); refreshSoft(); }
   else if (el.dataset.l) { const l = s.c.diagram.links.find(x => 'l:' + x.id === st.edSel); l[el.dataset.l] = el.value; changed(true); refreshSoft(); }
+  else if (el.dataset.dv && el.tagName !== 'SELECT') { const [o, k] = el.dataset.dv.split('.'); s.c[o] = { ...(s.c[o] || {}), [k]: el.value }; changed(true); refreshSoft(); }
+  else if (el.dataset.dvmarkName) { const o = el.dataset.dvmarkName; s.c[o].marks[+el.dataset.i].name = el.value; changed(true); refreshSoft(); }
+  else if (el.dataset.dvmarkPage !== undefined) { s.c.doc.marks[+el.dataset.i].page = Math.max(1, +el.value || 1); changed(true); refreshSoft(); }
   else if (el.dataset.ch) { s.c.chart = { ...(s.c.chart || {}), [el.dataset.ch]: el.value }; changed(true); refreshSoft(); }
 });
 insp.addEventListener('focusin', e => { if (e.target.matches('input,textarea')) undoStack.push(JSON.stringify(deck)); });
 function refreshSoft() { if (st.view === 'map') renderMap(); else renderEditor(); renderOutline(); }
 insp.addEventListener('change', e => {
   const el = e.target, s = S(st.sel); if (!s) return;
+  if (el.tagName === 'SELECT' && el.dataset.dv) { const [o, k] = el.dataset.dv.split('.'); mutate(() => { s.c[o] = { ...(s.c[o] || {}), [k]: el.value }; }); return; }
+  if (el.tagName === 'SELECT' && el.dataset.dvmap) { mutate(() => { s.c.signal = { ...(s.c.signal || {}), map: { ...(s.c.signal?.map || {}), [el.dataset.dvmap]: +el.value } }; }); return; }
   if (el.type === 'checkbox' && el.dataset.ch) { mutate(() => { s.c.chart = { ...(s.c.chart || {}), [el.dataset.ch]: el.checked }; }); return; }
   if (el.type === 'checkbox') { if (el.dataset.l) { const l = s.c.diagram.links.find(x => 'l:' + x.id === st.edSel); mutate(() => { l.arrow = el.checked; }); } else mutate(() => { s[el.dataset.f] = el.checked; }); return; }
   if (el.tagName !== 'SELECT') return;
@@ -2396,6 +2897,21 @@ insp.addEventListener('click', e => {
     case 'dg-grow': dgFit(s, 'grow'); break;
     case 'dg-shrink': dgFit(s, 'shrink'); break;
     case 'dg-del': deleteDiagram(s); break;
+    case 'dv-src': mutate(() => { s.c.signal = { ...(s.c.signal || {}), source: v }; }); break;
+    case 'dv-proto': mutate(() => { const ex = { i2c: '0x48 W 0x01 0xA5\n0x48 R 0x3C 0x9A', uart: '"Hello, CAN"', spi: 'MOSI: 9F 00 00 00\nMISO: FF EF 40 18', raw: 'CLK: 0101010101010101\nDATA: 0011110000111100' }, was = s.c.signal || {};
+      s.c.signal = { ...was, proto: v, text: !was.text || Object.values(ex).includes(was.text) ? ex[v] : was.text, rate: { i2c: '100k', uart: '115200', spi: '1M', raw: '1k' }[v] }; }); break;
+    case 'dv-dec': mutate(() => { s.c.signal = { ...(s.c.signal || {}), decoder: v, rate: v === 'uart' ? (s.c.signal?.rate || '115200') : s.c.signal?.rate }; }); break;
+    case 'dv-pbfmt': mutate(() => { s.c.proto = { ...(s.c.proto || {}), format: v }; }); break;
+    case 'dv-file': (async () => { const o = v, f = await pickFile(o === 'signal' ? '.csv,text/csv' : o === 'proto' ? '' : ''); if (!f) return; const id = await FILES.put(f);
+      mutate(() => { s.c[o] = { ...(s.c[o] || {}), fileId: id, name: f.name, size: f.size, type: f.type, ...(o === 'signal' ? { source: 'capture' } : {}), ...(o === 'proto' && !['delimited', 'single'].includes(s.c.proto?.format) ? { format: 'delimited' } : {}) }; });
+      toast(`${f.name} (${fmtSize(f.size)}) is kept with this presentation`); })(); break;
+    case 'dv-file-del': mutate(() => { s.c[v] = { ...(s.c[v] || {}), fileId: null, name: '', size: 0 }; }); break;
+    case 'dv-mark-add': { const sid = s.id, vv = DVV.get(sid) || {}, o = v, list = [...(s.c[o]?.marks || [])];
+      if (o === 'signal') { if (vv.t0 == null) { toast('Open the slide in the editor and frame the moment first'); break; } list.push({ name: 'Waypoint ' + (list.length + 1), t0: vv.t0, t1: vv.t1 }); }
+      else if (o === 'proto') list.push({ name: 'Message ' + ((vv.sel ?? 0) + 1), i: vv.sel ?? 0 });
+      else list.push({ name: 'Page ' + (list.length + 1), page: list.length + 1 });
+      mutate(() => { s.c[o] = { ...(s.c[o] || {}), marks: list }; }); break; }
+    case 'dv-mark-del': mutate(() => { s.c[v].marks.splice(+b.dataset.i, 1); }); break;
     case 'ch-type': mutate(() => { s.c.chart = { ...(s.c.chart || {}), type: v }; }); break;
     case 'lb-unlink': unlinkLinkboard(s); break;
     case 'lb-pick': importMenu(b); break;
@@ -2952,7 +3468,7 @@ async function go(toId, how, detour) {
   if (TV.on) closeTravel();
   PR.busy = true; closeOverlays(); PR.hl = PR.pin = null; applyHL();
   if (!AUDIENCE) bc?.postMessage({ t: 'go', to: toId, tr, from: from.id });
-  CV.delete(to.id);
+  CV.delete(to.id); DVV.delete(to.id);
   const cur = pbox.querySelector(':scope > .slide'), nxt = makeSlide(to, { num: slideNum(to), at: to.id, present: true });
   if (how === 'back') PR.hist.pop(); else PR.hist.push({ id: from.id, tr });
   PR.id = toId; hud();
@@ -3225,7 +3741,7 @@ pstage.addEventListener('pointerup', e => {
   const dx = e.clientX - d.x, dy = e.clientY - d.y;
   if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.4 && Date.now() - d.t < 700) { noClickUntil = Date.now() + 500; dx < 0 ? goNext() : goBack(); }
 });
-longPress(pstage, ev => { if (AUDIENCE || TV.on || ev.target?.closest?.('.chart')) return; noClickUntil = Date.now() + 700; sw = null; sideOption(); });
+longPress(pstage, ev => { if (AUDIENCE || TV.on || ev.target?.closest?.('.chart,.dv')) return; noClickUntil = Date.now() + 700; sw = null; sideOption(); });
 presentEl.addEventListener('contextmenu', e => {
   e.preventDefault(); if (AUDIENCE || TV.on || Date.now() - lpAt < 900) return;
   if ($('#pchoose').classList.contains('on')) { closeOverlays(); return; }
@@ -3262,7 +3778,7 @@ presentEl.addEventListener('click', e => {
   const pcmd = e.target.closest('[data-pcmd]'); if (pcmd) { presenterCmd(pcmd.dataset.pcmd); return; }
   if (e.target.closest('.ovl')) { if (e.target.id === 'palette' || e.target.id === 'pchoose') closeOverlays(); return; }
   if (PR.inter && e.target.closest('#pbox')) { const k = hlKeyOf(e.target); if (k) { PR.pin = PR.pin && sameHL(PR.pin, k) ? null : k; setHL(PR.pin || k); return; } }
-  if (e.target.closest('.chart')) return;
+  if (e.target.closest('.chart,.dv')) return;
   if (e.target.closest('#pstage') && !e.target.closest('.choice')) { if (PR.pin) { PR.pin = null; setHL(null); return; } goNext(); }
 });
 function presenterCmd(c) {
@@ -3323,6 +3839,7 @@ if (bc) bc.onmessage = ev => {
     if (m.t === 'go' && PR.on) { if (TV.on) closeTravel(); const from = S(m.from), to = S(m.to); PR.hl = null; applyHL(); const cur = pbox.querySelector(':scope > .slide'), nxt = makeSlide(to, { num: slideNum(to), at: to.id, present: true }); PR.id = m.to; hud(); runTransition(pbox, cur, nxt, m.tr, from, to); }
     if (m.t === 'hl' && PR.on) { PR.inter = !!m.inter; presentEl.classList.toggle('inter', PR.inter); PR.hl = m.hl; applyHL(); }
     if (m.t === 'black') presentEl.classList.toggle('black', m.on);
+    if (m.t === 'dv') { m.view ? DVV.set(m.sid, m.view) : DVV.delete(m.sid); const el = pbox?.querySelector(`.dv[data-sid="${m.sid}"]`); if (el) dvDraw(el, false); }
     if (m.t === 'chart') { m.view ? CV.set(m.sid, m.view) : CV.delete(m.sid); const c = pbox?.querySelector(`.chart[data-sid="${m.sid}"]`); if (c) chartDraw(c, false); }
   } else if (m.t === 'hello' && PR.on) bc.postMessage({ t: 'state', id: PR.id, deck });
 };
@@ -3330,8 +3847,10 @@ if (bc) bc.onmessage = ev => {
 /* ------------------------------------------------------------------ export */
 function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 const fileBase = () => (deck.title || 'presentation').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'presentation';
-function exportHTML(mode) {
-  const json = JSON.stringify(deck).replace(/</g, '\\u003c'), SC = '<' + '/script>';
+async function exportHTML(mode) {
+  const ids = fileIds(deck), files = {};
+  for (const id of ids) { const b = await FILES.get(id); if (b) files[id] = await blobToDataURL(b); }
+  const json = JSON.stringify(ids.length ? { ...deck, _files: files } : deck).replace(/</g, '\\u003c'), SC = '<' + '/script>';
   const html = PRISTINE.replace(new RegExp('<script id="embedded-deck"[\\s\\S]*?<\\/script>'), () => `<script id="embedded-deck" type="application/json" data-mode="${mode}">${json}${SC}`).replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(deck.title)}</title>`);
   download(`${fileBase()}${mode === 'view' ? '' : '-editable'}.html`, html, 'text/html');
   toast(mode === 'view' ? 'Presentation file downloaded: open it and press Present' : 'Editable file downloaded');
@@ -3607,6 +4126,7 @@ function importDeckFile() {
     const f = inp.files[0]; if (!f) return; const t = await f.text(); let d = null;
     try { d = JSON.parse(t); } catch (_) { const m = t.match(/<script id="embedded-deck"[^>]*>([\s\S]*?)<\/script>/); try { d = m && JSON.parse(m[1]); } catch (_) {} }
     if (!d?.scenes?.length) { toast('That file does not hold a Side quest presentation'); return; }
+    unpackFiles(d, true);
     if (LIB.load(d.id)) d = { ...d, id: uid('k'), seed: d.seed || d.id };
     delete d.demo; openDeck(d, { save: true }); closeLibrary(); toast(`Opened “${d.title}” and added it to your presentations`);
   };
@@ -3671,6 +4191,7 @@ function setupApps() {
 /* ------------------------------------------------------------------ toast + boot */
 let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2800); }
 function boot() {
+  if (EMB?._files) unpackFiles(EMB, !VIEWER && !AUDIENCE);
   let d = EMB;
   if (EMB && !VIEWER && !AUDIENCE) { const mine = LIB.load(EMB.id); if (mine && (mine.updatedAt || 0) >= 0) { d = mine; } }
   if (!d) {
@@ -3682,8 +4203,9 @@ function boot() {
     if (!d) d = demoDeck(DEMOS[0].key);
   }
   deck = normalize(d); syncStubs(); reA();
-  if (AUDIENCE) { document.title = deck.title + ' · audience'; $('#app').style.display = 'none'; present(deck.start); bc?.postMessage({ t: 'hello' }); return; }
+  if (AUDIENCE) { dvObserver.observe($('#player'), { childList: true, subtree: true }); document.title = deck.title + ' · audience'; $('#app').style.display = 'none'; present(deck.start); bc?.postMessage({ t: 'hello' }); return; }
   if (VIEWER) $('#app').classList.add('viewer');
+  dvObserver.observe($('#edhost'), { childList: true, subtree: true }); dvObserver.observe($('#player'), { childList: true, subtree: true });
   const want = QS.get('scene'); if (want && S(want)) { st.sel = want; st.view = 'scene'; }
   render(); syncDemoChip(); setupApps(); requestAnimationFrame(fitMap);
 }

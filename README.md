@@ -88,6 +88,8 @@ See [docs/INTEGRATION.md](docs/INTEGRATION.md) for the storage adapter (local st
 
 **Building a talk.** Side quests are stubs (extra slides, back to the next one) or detail paths (the in-depth version of the next slides, taken instead of them). Click, double-click or right-click anything to edit it; choosing a transition previews it. Slides take pictures (with background removal), interactive charts (hover to read values, drag to zoom; the audience window follows) and diagrams drawn in Linkboard, which stay linked so every save in Linkboard updates the slide.
 
+**Data viewers.** Slides that hold more than the screen and are browsed while presenting: **Signals** (bytes or a logic-analyser capture decoded as I2C, UART or SPI, with pan, zoom, search and waypoints), **Messages** (saved protobuf data decoded against its `.proto`, searchable), and **Document** (PDFs on the slide, or the Releases viewer page for a STEP model or Altium release). Stubs from a questions hub return to the hub.
+
 **Fast travel.** While presenting, G (or a pinch) shrinks the slide into its card on the map; choose any scene and the camera dives into it. Stepping onto or off a side quest rises briefly to the map, lights up the quest's region and names it (deck setting: off, side quests, or every step). The map has a backdrop drawn from the deck (islands, old map, nebula, circuit board, watercolour, silk, or quieter contours, blueprint and plain, or your own image) with named side-quest regions and soft edges.
 
 **Both apps:**

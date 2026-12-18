@@ -63,7 +63,7 @@ Codename **Side quest**. These are presentations made of scenes on a map. There 
 
 ## Scene view (editing)
 
-- **Templates:** Title, Section, Points, Diagram, Diagram + points, Big number, Quote, Compare, Agenda (built from the key points), Questions hub (the detours shown as choice cards) and Chart.
+- **Templates:** Title, Section, Points, Diagram, Diagram + points, Big number, Quote, Compare, Agenda (built from the key points), Questions hub (the detours shown as choice cards), Chart, and three data viewers: Signals, Messages and Document (below).
 - **Subtitles.** Any slide can have a subtitle (inspector, or click it on the slide); it shows as a line under the title.
 - **Questions hub.** Each side quest from the hub is a choice card, numbered by its key when presenting.
   - **Fleshing it out without leaving the hub:** **＋ Add a choice** (on the slide, in the editor) adds a stub and puts you straight into naming it; **Tab** moves to its subtitle, then to the next card. A card's title and subtitle *are* its stub's title and subtitle, so the stub slide updates as you type (the inspector's Paths rows edit the same two fields). Side-panel **＋ Stub** and **＋ Detail path** also leave you where you are.
@@ -89,6 +89,18 @@ Codename **Side quest**. These are presentations made of scenes on a map. There 
 - **Zoom** works as on the map; drag the grey around a zoomed slide to pan it.
 - **Right-click or long-press a box** for Copy, Cut, Paste, Duplicate, Rename, Side quest from this box and Delete. Double-tap a box to rename it (pens and fingers too). Right-click an empty part of the slide for Paste, Add a picture, New box, Edit the drawing in Linkboard, Stub about this slide, Detail path from here and Preview the transition.
 - **Detail for exploring.** A box has *More detail*; a connection has *Signals or detail* (one per line, e.g. `SCL — clock`). They are what the audience sees when the diagram is explored with I.
+
+## Data viewers: slides bigger than the screen
+
+Three templates hold more than fits on a slide and are browsed in place while presenting. Each has **waypoints** (named buttons along the top that jump straight to a moment, a message or a page), most have **search**, and the audience window follows. On a questions hub, **＋ Add a choice** asks what kind of stub to make, so a hub can offer "the datasheet", "the bench capture" and "what the node sends" side by side. Clicks and drags inside a viewer never move the talk on; click the slide outside it, or use the keys, to continue.
+
+- **Signals.** Digital waveforms with the decoding drawn under them, like a protocol diagram: coloured bands for Start, Address, R/W, Ack, Data and Stop, and the values in a row of their own.
+  - *From bytes:* type hex (or text, for UART) and pick **I2C**, **UART**, **SPI** or **Raw bits**: `0x48 W 01 A5` is a write of two bytes to 0x48, `0x48 R 3C 9A` a read (its last byte NACKed); put `!` after a byte to NACK it. Set the clock or baud rate and the time axis is in real units.
+  - *Logic capture:* bring in a CSV export from a logic analyser (Saleae Logic, sigrok/PulseView: time in seconds, then a 0/1 column per channel) and decode it as I2C, UART or SPI, choosing which channel is which.
+  - Drag to pan, scroll to zoom, double-click (or ⤢) for everything; the strip at the bottom shows the whole trace with the part in view, and clicking or dragging on it jumps. Search the decoded values (`0x77`, `NACK`, `'A'`) and step through the matches with Enter, ‹ and ›. **＋ Waypoint: this view** in the panel saves what is framed.
+- **Messages (protobuf).** Paste the `.proto` schema and the saved messages (hex or base64, one per line), or bring in a file (length-prefixed messages, or a single message). Messages, nested messages, enums, repeated and packed fields, maps and oneofs decode with their names; fields the schema doesn't know still show, by number. The list scrolls through any number of messages; click one to open it, search any field or value, and bookmark messages as waypoints.
+- **Document.** A PDF, picture or text file shows on the slide (the PDF in the browser's own viewer, with its pages, zoom and search); waypoints jump to pages. For a **STEP model or an Altium release**, paste its viewer link from the Releases program (or any page that shows it): the slide shows that page and the file stays downloadable. A browser cannot draw STEP or Altium files by itself, and some sites refuse to be shown inside another page; the **Open** button covers that.
+- **Where the files live.** Captures, PDFs and message files are kept in the browser's file store beside the presentation (they can be far bigger than the deck's storage allows) and are packed into exported files, so a presentation file carries them.
 
 ## Copy and paste
 
@@ -172,6 +184,7 @@ Other ideas considered: a metro-line diagram, a radial menu of key points (still
 
 - Showing Linkboard's full rendering (ports, bus routing) on the slide. Today a slide draws the Linkboard drawing with its own lighter renderer; editing happens in Linkboard.
 - Builds within a scene (step-by-step reveals). Today the progression is scene to scene, using morph.
-- Video, and speaker-timing targets per path (how long the brief way and each detail path take).
+- Video, and speaker-timing targets per path (how long the brief way and each detail path take): next on the list.
+- Drawing STEP models or Altium files without a viewer page; analogue traces in captures (digital channels only for now).
 - Several decks, sharing and storage on the platform (the Linkboard storage adapter would carry over).
 - Rehearsal mode: practising the different paths and timing each one.
