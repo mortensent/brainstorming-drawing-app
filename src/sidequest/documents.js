@@ -28,7 +28,7 @@ async function docInner(s, v) {
 function dvStatic(s) {
   const t = s.template;
   if (t === 'document') { const g = s.c.doc || {}, k = g.url && !(g.fileId && ['review','step'].includes(DOCKIND(g.name)) && !g.useLink) ? 'link' : g.fileId ? DOCKIND(g.name) : null; return `<div class="dvfile still"><div class="dvfi">${k === 'pdf' ? 'PDF' : k === 'step' ? '⬡' : k === 'altium' ? '▦' : k === 'link' ? '↗' : '▤'}</div><b>${esc(g.name || (g.url ? g.url.replace(/^https?:\/\//, '').slice(0, 60) : 'Document'))}</b><span>${k ? (k === 'link' ? 'Viewer page' : DOCNAME[k] || 'File') : 'nothing chosen yet'}</span></div>`; }
-  if (t === 'signal') { const g = s.c.signal || {}; if (g.source !== 'capture') { try { const d = g.proto === 'uart' ? synthUART(g.text || '', parseRate(g.rate, 115200)) : g.proto === 'spi' ? synthSPI(g.text || '', parseRate(g.rate, 1e6)) : g.proto === 'raw' ? synthRaw(g.text || '', parseRate(g.rate, 1e3)) : synthI2C(g.text || '', parseRate(g.rate, 1e5)); const dc = d.dec; d.ann = !dc ? [] : dc.kind === 'i2c' ? decodeI2C(d.chans, dc.sda, dc.scl) : dc.kind === 'uart' ? decodeUART(d.chans, dc.rx, dc.baud) : decodeSPI(d.chans, dc); return signalInner(s, d, {}); } catch (_) {} }
+  if (t === 'signal') { const g = s.c.signal || {}; if (g.source !== 'capture') { try { const d = g.proto === 'analog' ? synthAnalog(g.text || '', parseRate(g.rate, 500e3)) : g.proto === 'uart' ? synthUART(g.text || '', parseRate(g.rate, 115200)) : g.proto === 'spi' ? synthSPI(g.text || '', parseRate(g.rate, 1e6)) : g.proto === 'raw' ? synthRaw(g.text || '', parseRate(g.rate, 1e3)) : synthI2C(g.text || '', parseRate(g.rate, 1e5)); const dc = d.dec; d.ann = !dc ? [] : dc.kind === 'i2c' ? decodeI2C(d.chans, dc.sda, dc.scl) : dc.kind === 'uart' ? decodeUART(d.chans, dc.rx, dc.baud) : decodeSPI(d.chans, dc); return signalInner(s, d, {}); } catch (_) {} }
     return `<div class="dvfile still"><div class="dvfi">⎍</div><b>${esc(g.name || 'Logic capture')}</b><span>${g.fileId ? 'capture' : 'nothing chosen yet'}</span></div>`; }
   if (t === 'proto') { const g = s.c.proto || {}; return `<div class="dvfile still"><div class="dvfi">{ }</div><b>${esc(g.type || 'Protobuf messages')}</b><span>${esc(g.name || (g.text ? 'pasted messages' : 'nothing chosen yet'))}</span></div>`; }
   return '';
@@ -122,7 +122,8 @@ document.addEventListener('pointermove', e => {
   const sid = el.dataset.sid, v = DVV.get(sid) || {}, d = DVD.get(sid)?.data, svg = el.querySelector('.dvsvg'); if (!d || !svg) return;
   const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * 1408, t = v.t0 + (px - 112) / (1408 - 128) * (v.t1 - v.t0);
   const hv = px > 112 && e.clientY >= r.top && e.clientY <= r.bottom ? d.ann.findIndex(a => a.kind !== 'start' && a.kind !== 'stop' && a.t0 <= t && a.t1 >= t) : -1, nv = hv < 0 ? null : hv;
-  if (nv !== v.hover) { v.hover = nv; DVV.set(sid, v); dvDraw(el); }
+  const nt = d.chans.some(c => c.analog) && px > 112 && px < 1392 && e.clientY >= r.top && e.clientY <= r.bottom ? t : null;
+  if (nv !== v.hover || nt !== v.hoverT) { v.hover = nv; v.hoverT = nt; DVV.set(sid, v); dvDraw(el, false); }
 }, true);
 document.addEventListener('pointerup', e => { if (dvDrag) { dvDrag = null; noClickUntil = Date.now() + 250; e.stopPropagation(); } }, true);
 document.addEventListener('wheel', e => {

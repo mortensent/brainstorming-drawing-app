@@ -771,6 +771,50 @@ async function main() {
       await p.close();
       console.log('PASS exploded architecture view, follow-the-event playback and automatic subsystem presentation');
     }
+    {
+      // Phase 6 Revision time machine + Phase 8 Analogue/mixed-signal waveforms & STEP compare packing.
+      const rev = await ctx.newPage();
+      await rev.goto(origin + '/?example=revisions');
+      await rev.waitForSelector('[data-timemachine]');
+      await rev.click('[data-timemachine]');
+      await rev.waitForSelector('.tm-wrap');
+      assert.equal(await rev.locator('.tm-tick').count(), 3);
+      assert.ok((await rev.textContent('.tm-delta')).includes('Baseline'));
+      await rev.click('[data-tm="next"]');
+      const deltaTxt = await rev.textContent('.tm-delta');
+      assert.ok(deltaTxt.includes('added') && deltaTxt.includes('modified'));
+      await rev.click('[data-tm="diff"]');
+      await rev.waitForSelector('.rev-compare iframe');
+      await rev.close();
+
+      const sq = await ctx.newPage();
+      await sq.goto(origin + '/sidequest/');
+      const analogOk = await sq.evaluate(async () => {
+        const { build, openDeck, FILES } = testHooks;
+        const csv = 'Time,SDA,V_3V3 (V)\n0,1,0.0\n0.0005,0,1.65\n0.001,1,3.32\n0.0015,1,3.28\n';
+        const fid = await FILES.put(new Blob([csv], { type: 'text/csv' }));
+        const d = build('Waveforms', 'midnight', [
+          { k: 'a1', t: 'signal', key: true, next: 'a2', c: { title: 'Analogue synth', signal: { source: 'bytes', proto: 'analog', rate: '500k', text: 'V_3V3 (V): ramp 0..3.3 + ripple 0.08 8kHz\nI_LOAD (A): pulse 0.1..1.4 1.5kHz' } } },
+          { k: 'a2', t: 'signal', key: true, c: { title: 'Mixed CSV', signal: { source: 'capture', fileId: fid, name: 'mixed.csv' } } },
+        ]);
+        d.scenes[0].x = 80; d.scenes[0].y = 120;
+        d.scenes[1].x = 460; d.scenes[1].y = 120;
+        openDeck(d);
+        return true;
+      });
+      assert.equal(analogOk, true);
+      await sq.click('[data-card] >> nth=0', { clickCount: 2 });
+      await sq.waitForSelector('#edbox .dvsvg .dvan');
+      assert.equal(await sq.locator('#edbox .dvsvg .dvan').count(), 2);
+      assert.ok((await sq.locator('#edbox .dvsvg').textContent()).includes('V_3V3'));
+      await sq.click('[data-view="map"]');
+      await sq.click('[data-card] >> nth=1', { clickCount: 2 });
+      await sq.waitForSelector('#edbox .dvsvg .dvan');
+      assert.equal(await sq.locator('#edbox .dvsvg .dvan').count(), 1);
+      assert.ok((await sq.locator('#edbox .dvsvg').textContent()).includes('SDA'));
+      await sq.close();
+      console.log('PASS revision time machine, analogue synthesis and mixed-signal CSV waveforms');
+    }
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 }

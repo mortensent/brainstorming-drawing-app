@@ -78,20 +78,25 @@ insp.addEventListener('click', e => {
     case 'dg-shrink': dgFit(s, 'shrink'); break;
     case 'dg-del': deleteDiagram(s); break;
     case 'dv-src': mutate(() => { s.c.signal = { ...(s.c.signal || {}), source: v }; }); break;
-    case 'dv-proto': mutate(() => { const ex = { i2c: '0x48 W 0x01 0xA5\n0x48 R 0x3C 0x9A', uart: '"Hello, CAN"', spi: 'MOSI: 9F 00 00 00\nMISO: FF EF 40 18', raw: 'CLK: 0101010101010101\nDATA: 0011110000111100' }, was = s.c.signal || {};
-      s.c.signal = { ...was, proto: v, text: !was.text || Object.values(ex).includes(was.text) ? ex[v] : was.text, rate: { i2c: '100k', uart: '115200', spi: '1M', raw: '1k' }[v] }; }); break;
+    case 'dv-proto': mutate(() => { const ex = { i2c: '0x48 W 0x01 0xA5\n0x48 R 0x3C 0x9A', uart: '"Hello, CAN"', spi: 'MOSI: 9F 00 00 00\nMISO: FF EF 40 18', raw: 'CLK: 0101010101010101\nDATA: 0011110000111100', analog: 'V_3V3 (V): ramp 0..3.3 + ripple 0.08 8kHz\nI_LOAD (A): pulse 0.1..1.4 1.5kHz\nV_RING (V): damped 1.6 4kHz' }, was = s.c.signal || {};
+      s.c.signal = { ...was, proto: v, text: !was.text || Object.values(ex).includes(was.text) ? ex[v] : was.text, rate: { i2c: '100k', uart: '115200', spi: '1M', raw: '1k', analog: '500k' }[v] }; }); break;
     case 'dv-dec': mutate(() => { s.c.signal = { ...(s.c.signal || {}), decoder: v, rate: v === 'uart' ? (s.c.signal?.rate || '115200') : s.c.signal?.rate }; }); break;
     case 'dv-pbfmt': mutate(() => { s.c.proto = { ...(s.c.proto || {}), format: v }; }); break;
     case 'dv-release': chooseReleases(s); break;
     case 'dv-view-save': saveViewerPosition(s); break;
     case 'dv-view-del': mutate(() => { s.c.doc.views.splice(+b.dataset.i,1); }); break;
     case 'dv-step-source': mutate(() => { s.c.doc.useLink = !s.c.doc.useLink; }); break;
+    case 'dv-step-compare': (async () => { const f = await pickFile('.step,.stp'); if (!f) return;
+      const id = await FILES.put(f);
+      mutate(() => { s.c.doc = { ...(s.c.doc || {}), compareFileId: id, compareName: f.name, useLink: false }; });
+      toast(`Comparing against ${f.name}`); })(); break;
+    case 'dv-step-compare-del': mutate(() => { if (s.c.doc) { delete s.c.doc.compareFileId; delete s.c.doc.compareName; } }); break;
     case 'dv-file': (async () => { const o = v, f = await pickFile(o === 'signal' ? '.csv,text/csv' : o === 'proto' ? '' : ''); if (!f) return;
       if (o === 'doc' && /\.zip$/i.test(f.name)) return chooseReleases(s,f);
       const id = await FILES.put(f);
       mutate(() => { s.c[o] = { ...(s.c[o] || {}), fileId: id, name: f.name, size: f.size, type: f.type, ...(o === 'doc' ? { useLink:false, views:[], review:false, sources:[], marks:[] } : {}), ...(o === 'signal' ? { source: 'capture' } : {}), ...(o === 'proto' && !['delimited', 'single'].includes(s.c.proto?.format) ? { format: 'delimited' } : {}) }; });
       toast(`${f.name} (${fmtSize(f.size)}) is kept with this presentation`); })(); break;
-    case 'dv-file-del': mutate(() => { s.c[v] = { ...(s.c[v] || {}), fileId: null, name: '', size: 0, views:[], review:false, sources:[] }; }); break;
+    case 'dv-file-del': mutate(() => { s.c[v] = { ...(s.c[v] || {}), fileId: null, name: '', size: 0, compareFileId: null, compareName: '', views:[], review:false, sources:[] }; }); break;
     case 'dv-mark-add': { const sid = s.id, vv = DVV.get(sid) || {}, o = v, list = [...(s.c[o]?.marks || [])];
       if (o === 'signal') { if (vv.t0 == null) { toast('Open the slide in the editor and frame the moment first'); break; } list.push({ name: 'Waypoint ' + (list.length + 1), t0: vv.t0, t1: vv.t1 }); }
       else if (o === 'proto') list.push({ name: 'Message ' + ((vv.sel ?? 0) + 1), i: vv.sel ?? 0 });

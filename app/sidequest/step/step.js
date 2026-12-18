@@ -610,6 +610,48 @@ export async function mount({ stage, tools, file, extra, readModel, compare, onD
     render();
   };
 
+  /* Exploded assembly: group meshes by their parent assembly node so multi-body
+     components move together along a radial vector from the model's centre. */
+  const buildExplodeDirs = (mdl, list) => {
+    const dirs = list.map(() => new THREE.Vector3());
+    if (list.length < 2) return dirs;
+    const total = new THREE.Box3();
+    list.forEach(m => total.expandByObject(m));
+    const mid = total.getCenter(new THREE.Vector3());
+    const rad = Math.max(1, total.getSize(new THREE.Vector3()).length() * 0.5);
+    const groups = [];
+    const collect = node => {
+      if (!node) return;
+      if (node.meshes?.length) groups.push(node.meshes);
+      (node.children || []).forEach(collect);
+    };
+    collect(mdl.root);
+    const buckets = groups.length > 1 ? groups : list.map((_, i) => [i]);
+    buckets.forEach((idxs, bi) => {
+      const gb = new THREE.Box3();
+      idxs.forEach(i => { if (list[i]) gb.expandByObject(list[i]); });
+      const gc = gb.getCenter(new THREE.Vector3());
+      const v = gc.sub(mid);
+      if (v.length() < rad * 0.02) {
+        const ang = (bi / Math.max(1, buckets.length)) * Math.PI * 2;
+        v.set(Math.cos(ang) * rad * 0.35, Math.sin(ang) * rad * 0.35, rad * 0.45);
+      }
+      idxs.forEach(i => { if (dirs[i]) dirs[i].copy(v); });
+    });
+    return dirs;
+  };
+  const explodeDirs = buildExplodeDirs(model, meshes);
+  const oldExplodeDirs = prev ? buildExplodeDirs(prev, oldMeshes) : [];
+  let explodeAmt = 0;
+  const setExplode = amt => {
+    explodeAmt = Math.max(0, Math.min(1, +amt || 0));
+    meshes.forEach((m, i) => m.position.copy(explodeDirs[i]).multiplyScalar(explodeAmt * 0.85));
+    oldMeshes.forEach((m, i) => m.position.copy(oldExplodeDirs[i]).multiplyScalar(explodeAmt * 0.85));
+    const sl = tools.querySelector('[data-explode]');
+    if (sl && Math.abs(+sl.value - explodeAmt * 100) > 0.5) sl.value = Math.round(explodeAmt * 100);
+    render();
+  };
+
   setHtml(tools, html`
     ${prev ? html`<span class="small">Rev ${compare.rev.label}:</span>
       <button data-cm="side" class="on" title="The earlier revision on the left, this one on the right; they turn together">Side by side</button>
@@ -622,6 +664,7 @@ export async function mount({ stage, tools, file, extra, readModel, compare, onD
     ${Object.keys(VIEWS).map(k => html`<button data-v="${k}" class="small">${k[0].toUpperCase() + k.slice(1)}</button>`)}
     <span class="sep"></span><label class="small"><input type="checkbox" data-edges checked> Edges</label>
     <label class="small"><input type="checkbox" data-xray> X-ray</label>
+    ${meshes.length > 1 ? html`<span class="sep"></span><label class="small" title="Spread assembly parts radially outward">Explode <input type="range" data-explode min="0" max="100" value="0" style="width:86px;vertical-align:middle"></label>` : ''}
     <span class="sep"></span><label class="small"><input type="checkbox" data-secon> Section</label>
     <select data-axis class="small"><option value="0">X</option><option value="1">Y</option><option value="2">Z</option></select>
     <input type="range" data-sec min="0" max="1000" value="500" style="width:110px"><label class="small"><input type="checkbox" data-flip> Flip</label>
@@ -645,6 +688,7 @@ export async function mount({ stage, tools, file, extra, readModel, compare, onD
   tools.querySelectorAll('[data-v]').forEach(b => b.onclick = () => view(...VIEWS[b.dataset.v]));
   tools.querySelector('[data-edges]').onchange = e => { edgesOn = e.target.checked; [...meshes, ...oldMeshes].forEach(m => { m.userData.edges.visible = edgesOn; }); if (prev) setGhost(); render(); };
   tools.querySelector('[data-xray]').onchange = e => { xray = e.target.checked; [...meshes, ...oldMeshes].map(o => ({ material: o.userData.solid || o.material })).forEach(m => { m.material.transparent = xray; m.material.opacity = xray ? 0.35 : 1; m.material.depthWrite = !xray; m.material.needsUpdate = true; }); render(); };
+  tools.querySelector('[data-explode]')?.addEventListener('input', e => setExplode(+e.target.value / 100));
   tools.querySelector('[data-secon]').onchange = e => { sectionOn = e.target.checked; setSection(); };
   tools.querySelector('[data-axis]').onchange = e => { sectionAxis = +e.target.value; setSection(); };
   tools.querySelector('[data-sec]').oninput = () => { if (sectionOn) setSection(); };
@@ -734,9 +778,10 @@ export async function mount({ stage, tools, file, extra, readModel, compare, onD
   return {
     render,
     focusBody,
-    snapshot: () => ({body:selectedBody,position:camera.position.toArray(), up:camera.up.toArray(), target:controls.target.toArray()}),
+    snapshot: () => ({body:selectedBody,explode:explodeAmt,position:camera.position.toArray(), up:camera.up.toArray(), target:controls.target.toArray()}),
     restore(state) {
       if (![state?.position, state?.up, state?.target].every(a => Array.isArray(a) && a.length === 3 && a.every(Number.isFinite))) return;
+      if (Number.isFinite(state.explode)) setExplode(state.explode);
       focusBody(state.body,false);
       camera.position.fromArray(state.position);
       camera.up.fromArray(state.up);

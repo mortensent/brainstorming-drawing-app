@@ -42,18 +42,22 @@ async function openRevisions(showSaved = false) {
     <div class="rev-main"><div class="rev-history"></div>
     <div class="rev-work"><div class="rev-tools">
       <select class="inp" aria-label="Earlier version"></select> → <select class="inp" aria-label="Later version"></select>
+      <button class="btn sm" data-timemachine>Time machine</button>
       <button class="btn sm" data-review>Generate change review</button></div>
       <div class="rev-summary"></div><div class="rev-compare"></div>
     </div></div>
     <p class="hint-sm">Revisions stay in this browser. Release status is a label. Restore saves a copy of your current draft first.</p>`;
   const form = body.querySelector('form'), status = body.querySelector('[role=status]');
   const historyList = body.querySelector('.rev-history'), work = body.querySelector('.rev-compare');
-  const [left,right] = body.querySelectorAll('select'), review = body.querySelector('[data-review]');
+  const [left,right] = body.querySelectorAll('select'), review = body.querySelector('[data-review]'), tmBtn = body.querySelector('[data-timemachine]');
   const get = id => id === 'draft' ? draft : records.find(r=>r.id===id);
-  let pair;
+  let pair, stopTM = null, tmOpen = false;
+  function closeTM() { if (stopTM) { stopTM(); stopTM = null; } tmOpen = false; tmBtn.classList.remove('on'); }
   function compare() {
+    closeTM();
     const a = get(left.value), b = get(right.value);
     review.disabled = !a || a===b;
+    tmBtn.disabled = !records.length;
     const summary = body.querySelector('.rev-summary');
     if (review.disabled) {
       work.innerHTML = '<p class="hint-sm">'+(a ? 'Choose two different versions.' : 'Save your first revision to compare it with future edits.')+'</p>';
@@ -70,6 +74,17 @@ async function openRevisions(showSaved = false) {
     work.replaceChildren(f);
   }
   left.onchange = right.onchange = compare;
+  tmBtn.onclick = () => {
+    if (tmOpen) { compare(); return; }
+    const timeline = [...records].reverse().concat([draft]);
+    if (timeline.length < 2) return;
+    tmOpen = true; tmBtn.classList.add('on');
+    body.querySelector('.rev-summary').textContent = `${timeline.length} snapshots in chronological order · scrub or play to trace how the design evolved`;
+    stopTM = mountTimeMachine(work, timeline, {
+      onComparePair: (aId, bId) => { left.value = aId; right.value = bId; compare(); },
+      onClose: () => compare(),
+    });
+  };
   function refresh(saved = false) {
     historyList.replaceChildren(); left.replaceChildren(); right.replaceChildren();
     for (const [i,r] of records.entries()) {
@@ -122,7 +137,7 @@ async function openRevisions(showSaved = false) {
   }
   let busy = false;
   dlg.oncancel = e=>{ if (busy) e.preventDefault(); };
-  dlg.addEventListener('close',()=>{ dlg.oncancel = null; },{once:true});
+  dlg.addEventListener('close',()=>{ closeTM(); dlg.oncancel = null; },{once:true});
   async function run(action) {
     if (busy || doc !== source) return;
     busy=true; dlg.inert=true; status.textContent='';

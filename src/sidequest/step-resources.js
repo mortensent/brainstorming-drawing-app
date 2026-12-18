@@ -106,8 +106,10 @@ async function mountStep(frame, g, url) {
           }
         }
         const file = {id:g.fileId, name:g.name, blob:await FILES.get(g.fileId)};
+        const cmpBlob = g.compareFileId ? await FILES.get(g.compareFileId) : null;
+        const compare = cmpBlob ? {file:{id:g.compareFileId, name:g.compareName || 'Earlier.step', blob:cmpBlob}, rev:{label:(g.compareName || 'Earlier').replace(/\.(step|stp)$/i,'')}} : null;
         if (!frame.isConnected) return;
-        win.stepOptions = { file, readModel:readStep, stage:doc.querySelector('section'), tools:doc.querySelector('header'),
+        win.stepOptions = { file, compare, readModel:readStep, stage:doc.querySelector('section'), tools:doc.querySelector('header'),
           extra:() => doc.querySelector('aside'),
           onPick:body=>matchReverse(frame.closest('.dv'),body==null?'':'body:'+body), onDraw:() => frame.dispatchEvent(new Event('stepdraw')) };
         win.stepReady = viewer => {

@@ -545,6 +545,36 @@ dialog.power-dialog{width:min(940px,95vw)}
 .ev-step-h input{flex:1}
 .ev-step-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 .ev-detail{width:100%}
+
+/* revision time machine */
+.tm-wrap{display:flex;flex-direction:column;gap:10px;height:100%}
+.tm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tm-ctrl{display:flex;align-items:center;gap:6px}
+.tm-meta{font-size:12.5px;color:var(--muted)}
+.tm-meta strong{color:var(--ink)}
+.tm-rel{background:var(--accent-soft);color:var(--accent-ink);font-weight:650;font-size:11px;padding:1px 7px;border-radius:99px}
+.tm-stage{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:center;min-height:260px;max-height:44vh;overflow:hidden}
+.tm-img{max-width:100%;max-height:40vh;object-fit:contain;border-radius:6px;background:#fff;box-shadow:var(--shadow)}
+.tm-fade{animation:tm-in .22s ease-out}
+@keyframes tm-in{from{opacity:.35;transform:scale(.985)}to{opacity:1;transform:none}}
+.tm-scrub{display:flex;flex-direction:column;gap:6px}
+.tm-range{width:100%;accent-color:var(--accent)}
+.tm-ticks{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.tm-tick{display:flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--field);color:var(--muted);border-radius:99px;padding:3px 9px;font-size:11.5px;cursor:pointer}
+.tm-tick.done{color:var(--ink);border-color:var(--line2)}
+.tm-tick.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:650}
+.tm-dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.65}
+.tm-dot.rel{background:#f59e0b;opacity:1}
+.tm-delta{background:var(--field);border-radius:10px;padding:9px 12px;font-size:12.5px}
+.tm-badges{display:flex;gap:6px;flex-wrap:wrap}
+.tm-b{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px}
+.tm-b.add{background:rgba(16,185,129,.16);color:#047857}
+.tm-b.rem{background:rgba(239,68,68,.16);color:#b91c1c}
+.tm-b.chg{background:rgba(245,158,11,.18);color:#b45309}
+.tm-b.lay{background:rgba(59,130,246,.16);color:#1d4ed8}
+.tm-b.base{background:var(--surface);color:var(--muted);border:1px solid var(--line)}
+.tm-list{margin:6px 0 0;padding-left:18px;font-size:12px;color:var(--ink2)}
+.tm-list li{margin:2px 0}
 </style>
 </head>
 <body>
@@ -1457,6 +1487,119 @@ function comparisonHTML(a,b,diff) {
     <script>(${revisionViewer.toString()})(${data})<`+'/script>';
 }
 
+/* ------------------------------------------------------------------ revision time machine
+   Interactive timeline scrubber and animated design-evolution playback across named
+   revisions and the working draft. */
+function mountTimeMachine(container, timeline, { onComparePair, onClose }) {
+  let idx = 0, playing = false, speed = 1600, timer = null;
+  const stop = () => { if (timer) { clearTimeout(timer); timer = null; } playing = false; };
+
+  container.innerHTML = `<div class="tm-wrap">
+    <div class="tm-head">
+      <div class="tm-ctrl">
+        <button class="btn sm" data-tm="prev" title="Previous revision">◀</button>
+        <button class="btn sm primary" data-tm="play">▶ Play history</button>
+        <button class="btn sm" data-tm="next" title="Next revision">▶</button>
+        <select class="inp tm-speed" aria-label="Playback speed"><option value="1600">1× speed</option><option value="850">2× speed</option><option value="2600">0.6× slow</option></select>
+      </div>
+      <div class="tm-meta"></div>
+      <div class="tm-ctrl">
+        <button class="btn sm" data-tm="diff" title="Open side-by-side comparison with previous revision">Compare step</button>
+        <button class="btn sm" data-tm="exit">Back to compare</button>
+      </div>
+    </div>
+    <div class="tm-stage"><img class="tm-img" alt="Revision preview"></div>
+    <div class="tm-scrub">
+      <input type="range" class="tm-range" min="0" max="${Math.max(0, timeline.length - 1)}" value="0" aria-label="Revision timeline">
+      <div class="tm-ticks">${timeline.map((r, i) => `<button class="tm-tick" data-tmi="${i}" title="${esc(r.name)}"><span class="tm-dot${r.released ? ' rel' : ''}"></span><span>${esc(r.name)}</span></button>`).join('')}</div>
+    </div>
+    <div class="tm-delta"></div>
+  </div>`;
+
+  const img = container.querySelector('.tm-img');
+  const range = container.querySelector('.tm-range');
+  const meta = container.querySelector('.tm-meta');
+  const delta = container.querySelector('.tm-delta');
+  const playBtn = container.querySelector('[data-tm="play"]');
+  const prevBtn = container.querySelector('[data-tm="prev"]');
+  const nextBtn = container.querySelector('[data-tm="next"]');
+  const diffBtn = container.querySelector('[data-tm="diff"]');
+  const speedSel = container.querySelector('.tm-speed');
+  const ticks = [...container.querySelectorAll('.tm-tick')];
+
+  function renderStep() {
+    const cur = timeline[idx], prev = idx > 0 ? timeline[idx - 1] : null;
+    range.value = String(idx);
+    playBtn.textContent = playing ? '⏸ Pause' : '▶ Play history';
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx >= timeline.length - 1;
+    diffBtn.disabled = !prev;
+    ticks.forEach((b, i) => {
+      b.classList.toggle('on', i === idx);
+      b.classList.toggle('done', i < idx);
+    });
+    img.classList.remove('tm-fade');
+    void img.offsetWidth;
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(cur.image.svg);
+    img.classList.add('tm-fade');
+    const stamp = cur.at ? new Date(cur.at).toLocaleString() : 'Live';
+    meta.innerHTML = `<strong>${esc(cur.name)}</strong>${cur.released ? ' <span class="tm-rel">Released</span>' : ''} · <span>${esc([cur.author, stamp].filter(Boolean).join(' · '))}</span>`;
+
+    if (!prev) {
+      delta.innerHTML = `<div class="tm-badges"><span class="tm-b base">Baseline · ${cur.doc.nodes.length} boxes · ${cur.doc.edges.length} connections</span></div>${cur.note ? `<p class="hint-sm">${esc(cur.note)}</p>` : ''}`;
+    } else {
+      const diff = revisionDiff(prev, cur);
+      const cnt = k => diff.changes.filter(x => x.kind === k).length;
+      const eng = diff.changes.filter(x => x.kind !== 'layout');
+      const items = eng.slice(0, 5).map(c => `<li><b>${esc(c.kind)}</b> · ${esc(c.name)}${c.details?.[0] ? ' — ' + esc(c.details[0]) : ''}</li>`).join('');
+      delta.innerHTML = `<div class="tm-badges">
+          ${cnt('added') ? `<span class="tm-b add">+${cnt('added')} added</span>` : ''}
+          ${cnt('removed') ? `<span class="tm-b rem">−${cnt('removed')} removed</span>` : ''}
+          ${cnt('changed') ? `<span class="tm-b chg">~${cnt('changed')} modified</span>` : ''}
+          ${cnt('layout') ? `<span class="tm-b lay">↔${cnt('layout')} layout</span>` : ''}
+          ${!diff.changes.length ? '<span class="tm-b base">No changes from previous</span>' : ''}
+        </div>
+        ${cur.note ? `<p class="hint-sm" style="margin:4px 0">${esc(cur.note)}</p>` : ''}
+        ${items ? `<ul class="tm-list">${items}${eng.length > 5 ? `<li>+${eng.length - 5} more changes…</li>` : ''}</ul>` : ''}`;
+    }
+  }
+
+  function tick() {
+    if (!playing) return;
+    timer = setTimeout(() => {
+      if (!playing) return;
+      if (idx + 1 < timeline.length) {
+        idx++;
+        renderStep();
+        tick();
+      } else {
+        stop();
+        renderStep();
+      }
+    }, speed);
+  }
+
+  playBtn.onclick = () => {
+    if (playing) { stop(); renderStep(); }
+    else {
+      if (idx >= timeline.length - 1) idx = 0;
+      playing = true;
+      renderStep();
+      tick();
+    }
+  };
+  prevBtn.onclick = () => { stop(); idx = Math.max(0, idx - 1); renderStep(); };
+  nextBtn.onclick = () => { stop(); idx = Math.min(timeline.length - 1, idx + 1); renderStep(); };
+  range.oninput = () => { stop(); idx = +range.value; renderStep(); };
+  speedSel.onchange = () => { speed = +speedSel.value; };
+  ticks.forEach(b => b.onclick = () => { stop(); idx = +b.dataset.tmi; renderStep(); });
+  diffBtn.onclick = () => { stop(); if (idx > 0) onComparePair(timeline[idx - 1].id, timeline[idx].id); };
+  container.querySelector('[data-tm="exit"]').onclick = () => { stop(); onClose(); };
+
+  renderStep();
+  return stop;
+}
+
 function captureRevision(name,author='',note='',released=false,parent=null) {
   const prior = {...view};
   try {
@@ -1501,18 +1644,22 @@ async function openRevisions(showSaved = false) {
     <div class="rev-main"><div class="rev-history"></div>
     <div class="rev-work"><div class="rev-tools">
       <select class="inp" aria-label="Earlier version"></select> → <select class="inp" aria-label="Later version"></select>
+      <button class="btn sm" data-timemachine>Time machine</button>
       <button class="btn sm" data-review>Generate change review</button></div>
       <div class="rev-summary"></div><div class="rev-compare"></div>
     </div></div>
     <p class="hint-sm">Revisions stay in this browser. Release status is a label. Restore saves a copy of your current draft first.</p>`;
   const form = body.querySelector('form'), status = body.querySelector('[role=status]');
   const historyList = body.querySelector('.rev-history'), work = body.querySelector('.rev-compare');
-  const [left,right] = body.querySelectorAll('select'), review = body.querySelector('[data-review]');
+  const [left,right] = body.querySelectorAll('select'), review = body.querySelector('[data-review]'), tmBtn = body.querySelector('[data-timemachine]');
   const get = id => id === 'draft' ? draft : records.find(r=>r.id===id);
-  let pair;
+  let pair, stopTM = null, tmOpen = false;
+  function closeTM() { if (stopTM) { stopTM(); stopTM = null; } tmOpen = false; tmBtn.classList.remove('on'); }
   function compare() {
+    closeTM();
     const a = get(left.value), b = get(right.value);
     review.disabled = !a || a===b;
+    tmBtn.disabled = !records.length;
     const summary = body.querySelector('.rev-summary');
     if (review.disabled) {
       work.innerHTML = '<p class="hint-sm">'+(a ? 'Choose two different versions.' : 'Save your first revision to compare it with future edits.')+'</p>';
@@ -1529,6 +1676,17 @@ async function openRevisions(showSaved = false) {
     work.replaceChildren(f);
   }
   left.onchange = right.onchange = compare;
+  tmBtn.onclick = () => {
+    if (tmOpen) { compare(); return; }
+    const timeline = [...records].reverse().concat([draft]);
+    if (timeline.length < 2) return;
+    tmOpen = true; tmBtn.classList.add('on');
+    body.querySelector('.rev-summary').textContent = `${timeline.length} snapshots in chronological order · scrub or play to trace how the design evolved`;
+    stopTM = mountTimeMachine(work, timeline, {
+      onComparePair: (aId, bId) => { left.value = aId; right.value = bId; compare(); },
+      onClose: () => compare(),
+    });
+  };
   function refresh(saved = false) {
     historyList.replaceChildren(); left.replaceChildren(); right.replaceChildren();
     for (const [i,r] of records.entries()) {
@@ -1581,7 +1739,7 @@ async function openRevisions(showSaved = false) {
   }
   let busy = false;
   dlg.oncancel = e=>{ if (busy) e.preventDefault(); };
-  dlg.addEventListener('close',()=>{ dlg.oncancel = null; },{once:true});
+  dlg.addEventListener('close',()=>{ closeTM(); dlg.oncancel = null; },{once:true});
   async function run(action) {
     if (busy || doc !== source) return;
     busy=true; dlg.inert=true; status.textContent='';
