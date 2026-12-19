@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Side quest</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236366f1'/%3E%3Cpath d='M12 40h40' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M22 40c0-14 20-14 20 0' stroke='%23fbbf24' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='40' r='5' fill='white'/%3E%3Ccircle cx='52' cy='40' r='5' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>/* @inline sidequest/style.css */</style>
+</head>
+<body>
+<div id="app">
+  <section id="map" class="view"><div class="grid"></div><div class="world" id="mworld"><div id="mbg"></div><div id="mcontent"></div></div></section>
+  <section id="scene" class="view"><div class="stagewrap"><div class="stagehost" id="edhost"></div></div></section>
+
+  <header id="titlebar" class="float">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M3 15h18" stroke="#fff" stroke-width="2.2"/><path d="M7.5 15c0-6 9-6 9 0" stroke="#fbbf24" stroke-width="2.2"/><circle cx="3.5" cy="15" r="1.8" fill="#fff"/><circle cx="20.5" cy="15" r="1.8" fill="#fff"/></svg></div>
+    <div class="brand">Side quest<small>mock-up</small></div>
+    <input id="deck-title" spellcheck="false" aria-label="Presentation title">
+    <span id="demochip" hidden title="Examples never change: editing this one makes your own copy">Example<button class="tb" data-cmd="fork">Make a copy to edit</button></span>
+  </header>
+  <div id="actions" class="float">
+    <div class="segv" id="viewseg"><button data-view="map">Map</button><button data-view="scene">Scene</button></div>
+    <div class="vsep"></div>
+    <button class="tb" data-cmd="mz-out" title="Zoom out (−)" style="min-width:30px;padding:0 6px">−</button><button class="tb zoomlbl" id="zlbl" data-cmd="mz-fit" title="Fit (0). Pinch, Ctrl+scroll or the mouse wheel zoom too">100%</button><button class="tb" data-cmd="mz-in" title="Zoom in (+)" style="min-width:30px;padding:0 6px">+</button>
+    <div class="vsep"></div>
+    <button class="tb" data-cmd="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 4L2 7l3 3"/><path d="M2.5 7H10a3.5 3.5 0 0 1 0 7H7"/></svg></button>
+    <button class="tb" data-cmd="theme-menu" title="Slide theme"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11a5.5 5.5 0 0 0 0-11z" fill="currentColor"/></svg><span class="hide-sm">Theme</span></button>
+    <button class="tb" data-cmd="library" title="Your presentations and the examples: open, copy, start a new one"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="1.5" y="3" width="9" height="7" rx="1.5"/><path d="M4 12.5h9.5a1 1 0 0 0 1-1V6"/></svg><span class="hide-sm">Presentations</span></button>
+    <button class="tb" data-cmd="export-menu"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 10V2.5M5 5.5l3-3 3 3M3 9.5v4h10v-4"/></svg><span class="hide-sm">Export</span></button>
+    <button class="tb" data-cmd="app-theme" title="App light/dark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 9.5A5.5 5.5 0 0 1 6.5 3a5.5 5.5 0 1 0 6.5 6.5z"/></svg></button>
+    <button class="tb" data-cmd="audience-window" title="Audience window (W): a second window showing what the audience sees. While editing it follows the selected slide and plays transition previews; drag it to a second screen."><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14h5M8 11.5V14"/></svg><span class="hide-sm">Audience</span></button>
+    <button class="tb" data-cmd="rehearse" title="Rehearse: present with a stopwatch on every slide (Shift: from the selected scene)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="9" r="5.5"/><path d="M8 9V6M6.5 1.8h3"/></svg><span class="hide-sm">Rehearse</span></button>
+    <button class="tb primary" data-cmd="present-start" title="Present from the start (or the selected scene with Shift)"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8v10.4L13 8z"/></svg>Present</button>
+  </div>
+
+  <aside id="left" class="float panel"><div class="sec"><h4>Journey <small>trunk & side quests</small></h4><p class="hint" style="margin-top:0">The trunk is the main talk. Side quests branch off for detail and rejoin further on, so nothing is ever backtracked.</p></div><div class="ol" id="outline"></div></aside>
+  <aside id="right" class="float panel"><div id="insp"></div></aside>
+
+  <div id="dock" class="float">
+    <button class="tb" data-cmd="add-after" title="New scene after the selected one, on the same path"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="1.5" y="4" width="7" height="8" rx="1.5"/><path d="M11 8h4M13 6v4"/></svg>Scene after</button>
+    <button class="tb" data-cmd="add-quest" title="Branch a side quest off the selected scene"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 5h13"/><path d="M4 5c0 6 8 6 8 0" stroke="#f59e0b"/></svg>Side quest</button>
+    <button class="tb" data-cmd="toggle-key" title="Mark as key point for fast travel (K)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/></svg>Key point</button>
+    <div class="vsep"></div>
+    <button class="tb" data-cmd="edit-scene" title="Edit the selected scene (double-click a card)">Edit scene</button>
+    <button class="tb" data-cmd="present-here" title="Present from the selected scene"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8v10.4L13 8z"/></svg>From here</button>
+    <div class="vsep"></div>
+    <button class="tb" data-cmd="layout" title="Tidy the map: trunk in a line, side quests in lanes">Tidy map</button>
+  </div>
+  <div id="edtools" class="float">
+    <button class="tb" data-cmd="ed-prev" title="Previous scene on this path">‹</button>
+    <button class="tb" data-cmd="ed-box" title="Add a box to the diagram"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3.5" width="12" height="9" rx="2.5"/><path d="M8 6v4M6 8h4"/></svg>Box</button>
+    <button class="tb" data-cmd="ed-group" title="Add a group frame">Group</button>
+    <button class="tb" data-cmd="ed-bar" title="Add a bus line">Bus</button>
+    <button class="tb" data-cmd="ed-image" title="Add a picture (or paste one, or drop a file on the slide)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><circle cx="5.5" cy="6.5" r="1.3"/><path d="M2 12l4-4 3 3 2-2 3.5 3.5"/></svg>Picture</button>
+    <button class="tb" data-cmd="ed-chart" title="Turn this scene into an interactive chart">Chart</button>
+    <button class="tb" data-cmd="ed-copy-prev" title="Copy the diagram from the scene before, so shared boxes morph">Continue diagram</button>
+    <button class="tb" data-cmd="ed-lb" title="Draw or tweak this slide's diagram in Linkboard, the full drawing app">✎ Edit in Linkboard</button>
+    <button class="tb" data-cmd="ed-import" title="Use a drawing saved in Linkboard">Use a drawing…</button>
+    <div class="vsep"></div>
+    <button class="tb" data-cmd="ed-preview" title="Play the transition into this scene">▶ Transition</button>
+    <button class="tb primary" data-cmd="present-here" title="Start the presentation from this scene"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8v10.4L13 8z"/></svg>Present from here</button>
+    <button class="tb" data-cmd="ed-next" title="Next scene on this path">›</button>
+  </div>
+</div>
+
+<section id="present">
+  <div id="pstage"><div class="player" id="player"></div></div>
+  <div id="phud"></div><div id="prehearse"></div>
+  <aside id="ppanel"></aside>
+  <div class="ovl" id="pchoose"></div>
+  <div class="ovl" id="palette"><div class="pal"><input id="palq" placeholder="Search for a scene… (key points first)" autocomplete="off"><div class="pl" id="pall"></div></div></div>
+</section>
+<div id="menu"></div><div id="toast"></div><div id="peek"></div><div id="tprev"></div><div id="imgtool"></div><div id="library"></div><div id="rehearsal"></div>
+<script id="step-assets" type="application/json"></script>
+<script id="embedded-deck" type="application/json" data-mode="edit">null</script>
+<script>
+(() => {
+/* @inline sidequest/init.js */
+/* @inline sidequest/the-deck-model.js */
+/* @inline sidequest/slide-rendering.js */
+/* @inline sidequest/charts.js */
+/* @inline sidequest/data-viewers.js */
+/* @inline sidequest/can-signals.js */
+/* @inline sidequest/brand.js */
+/* @inline sidequest/protobuf.js */
+/* @inline sidequest/step-resources.js */
+/* @inline sidequest/release-import.js */
+/* @inline sidequest/documents.js */
+/* @inline sidequest/the-stage.js */
+/* @inline sidequest/the-map.js */
+/* @inline sidequest/editing-deck.js */
+/* @inline sidequest/the-scene-editor.js */
+/* @inline sidequest/pictures.js */
+/* @inline sidequest/structure-edits.js */
+/* @inline sidequest/inspector-events.js */
+/* @inline sidequest/map-interaction.js */
+/* @inline sidequest/copy-and-paste.js */
+/* @inline sidequest/commands-menus.js */
+/* @inline sidequest/linkboard.js */
+/* @inline sidequest/timing-rehearsals.js */
+/* @inline sidequest/handout.js */
+/* @inline sidequest/presenting.js */
+/* @inline sidequest/fast-travel.js */
+/* @inline sidequest/wire-it-yourself.js */
+/* @inline sidequest/signal-trace.js */
+/* @inline sidequest/probes.js */
+/* @inline sidequest/presentation-controls.js */
+/* @inline sidequest/export.js */
+/* @inline sidequest/sample-decks.js */
+/* @inline sidequest/templates.js */
+/* @inline sidequest/your-presentations.js */
+/* @inline sidequest/the-app-switcher.js */
+/* @inline shared/revision-store.js */
+/* @inline sidequest/revision-review.js */
+/* @inline sidequest/toast-boot.js */})();
+</script>
+</body>
+</html>

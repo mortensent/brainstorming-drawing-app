@@ -1,0 +1,6 @@
+.serve.pid
+.serve.log
+
+node_modules/
+__pycache__/
+/app/sidequest/demos/

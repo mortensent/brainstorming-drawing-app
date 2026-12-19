@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Linkboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23059669'/%3E%3Crect x='12' y='14' width='16' height='12' rx='3' fill='white'/%3E%3Crect x='36' y='38' width='16' height='12' rx='3' fill='white'/%3E%3Cpath d='M20 26v10h24v2' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>/* @inline linkboard/style.css */</style>
+</head>
+<body>
+<div id="app" class="mode-edit tool-select">
+  <main id="stage">
+    <svg id="canvas" xmlns="http://www.w3.org/2000/svg" role="application" aria-label="Linkboard diagram canvas">
+      <defs id="defs">
+        <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1.1" style="fill:var(--dot)"/></pattern>
+        <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" style="fill:color-mix(in srgb,var(--st-blocked) 5%,transparent)"/><rect width="2" height="9" style="fill:color-mix(in srgb,var(--st-blocked) 22%,transparent)"/></pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#grid)"/>
+      <g id="viewport"><g id="layer"></g><g id="overlay"></g></g>
+    </svg>
+    <input id="rename" spellcheck="false">
+    <div id="explode-bar" class="float" hidden></div>
+    <div id="net-bar" class="float" hidden></div>
+    <div id="event-bar" class="float" hidden></div>
+    <div id="rail-controls" class="float" hidden></div>
+    <div id="hint"></div>
+    <div id="legend"></div>
+  </main>
+
+  <header id="titlebar" class="float">
+    <button class="tb edit-only" data-cmd="toggle-left" title="Show / hide palettes"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="12" height="11" rx="2.5"/><path d="M6.5 2.5v11"/></svg></button>
+    <div class="logo"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8"><rect x="2" y="3" width="7" height="5" rx="1.5" fill="#fff" stroke="none"/><rect x="11" y="12" width="7" height="5" rx="1.5" fill="#fff" stroke="none"/><path d="M5.5 8v4a2.5 2.5 0 0 0 2.5 2.5h3"/></svg></div>
+    <input id="doc-title" class="edit-only" spellcheck="false" aria-label="Diagram title">
+    <b id="doc-title-ro" class="view-only"></b>
+    <span class="view-badge view-only">View only</span>
+    <span id="save-state" class="edit-only"></span>
+    <button id="sqback" class="tb edit-only" data-cmd="sq-back" title="Save and go back to the slide" hidden></button>
+  </header>
+
+  <div id="actions" class="float">
+    <button class="tb" data-cmd="power-visibility" aria-label="Show power connections" aria-pressed="true" title="Hide power connections"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M9 1 3 9h4l-1 6 7-9H9z"/></svg><span class="hide-sm">Power</span></button>
+    <button class="tb" data-cmd="detail" title="Show every bundle's individual signals"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h12M2 8h12M2 11h12"/></svg><span class="hide-sm">Signals</span></button>
+    <button class="tb edit-only" data-cmd="menu-route" title="Connection routing"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12.5h4.5v-9h6.5"/><circle cx="2.5" cy="12.5" r="1.2" fill="currentColor"/><circle cx="13.5" cy="3.5" r="1.2" fill="currentColor"/></svg><span class="hide-sm">Routing</span></button>
+    <div class="vsep"></div>
+    <button class="tb" data-cmd="zoom-out" title="Zoom out"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h8"/></svg></button>
+    <button class="tb" id="zoom-lbl" data-cmd="zoom-reset" title="Reset zoom">100%</button>
+    <button class="tb" data-cmd="zoom-in" title="Zoom in"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h8M8 4v8"/></svg></button>
+    <button class="tb" data-cmd="fit" title="Fit to screen (F)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg></button>
+    <div class="vsep"></div>
+    <button class="tb" data-cmd="checks" id="checks-btn" title="Checks: connections against the ports on boxes"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.8l5.2 2v4.1c0 3-2.2 5.3-5.2 6.3-3-1-5.2-3.3-5.2-6.3V3.8z"/><path d="M5.6 8.1l1.7 1.7 3.2-3.4"/></svg><span class="hide-sm">Checks</span><span class="cnt" id="checks-cnt"></span></button>
+    <button class="tb" data-cmd="summary" title="Plan: hours, timeline and workload"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13.5V9M6.5 13.5V3M10 13.5V6.5M13.5 13.5V10.5"/></svg><span class="hide-sm">Summary</span></button>
+    <button class="tb edit-only" data-cmd="menu-new" title="New diagram / templates"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5v9M3.5 8h9"/></svg><span class="hide-sm">New</span></button>
+    <button class="tb" data-cmd="events" id="events-btn" title="Follow the event: animate hardware & firmware walkthroughs"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="5,3 13,8 5,13" fill="currentColor" stroke="none"/></svg><span class="hide-sm">Events</span></button>
+    <button class="tb" data-cmd="annotations" id="review-btn" title="Design review annotations & open questions"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.5h11v8H6l-3.5 2.5z"/></svg><span class="hide-sm">Review</span></button>
+    <button class="tb edit-only" data-cmd="budget" title="Engineering budgets">∑ <span class="hide-sm">Budgets</span></button>
+    <button class="tb edit-only" data-cmd="revisions" title="Revisions and comparisons"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 7a6 6 0 1 1 1 5M2 3v4h4M8 5v4l2 1"/></svg><span class="hide-sm">Revisions</span></button>
+    <button class="tb edit-only" data-cmd="menu-drafts" title="Saved drafts"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5a1.5 1.5 0 0 1 1.5-1.5h2.5l1.5 1.5h4a1.5 1.5 0 0 1 1.5 1.5v5.5a1.5 1.5 0 0 1-1.5 1.5H4a1.5 1.5 0 0 1-1.5-1.5z"/></svg><span class="hide-sm">Drafts</span></button>
+    <button class="tb view-only" data-cmd="download-json" title="Download diagram data (JSON)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8M5 7.5l3 3 3-3M3 13.5h10"/></svg><span class="hide-sm">JSON</span></button>
+    <button class="tb" data-cmd="theme" title="Theme"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11a5.5 5.5 0 0 0 0-11z" fill="currentColor"/></svg></button>
+    <button class="tb" data-cmd="toggle-right" title="Show / hide details"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="12" height="11" rx="2.5"/><path d="M9.5 2.5v11"/></svg></button>
+    <button class="tb primary edit-only" data-cmd="menu-share" title="Share & export"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10V2.5M5 5.5l3-3 3 3M3 9.5v4h10v-4"/></svg><span>Share</span></button>
+  </div>
+
+  <div id="dock" class="float edit-only">
+    <button class="tb" data-tool="select" title="Select & move (V)"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M3.2 2.2l9.3 5.3-4 1 2.3 4.2-1.6.9-2.3-4.2L3.6 12z"/></svg></button>
+    <button class="tb" data-tool="box" title="Add box (B) — or double-click the canvas"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3.5" width="12" height="9" rx="2.5"/><path d="M8 6v4M6 8h4"/></svg></button>
+    <button class="tb" data-tool="busline" title="Bus line (L) — draw a line, then add boxes along it"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 8h13M4.5 8V3.5M8 8v4.5M11.5 8V3.5"/><rect x="0.5" y="6.5" width="2" height="3" rx=".6" fill="currentColor" stroke="none"/><rect x="13.5" y="6.5" width="2" height="3" rx=".6" fill="currentColor" stroke="none"/></svg></button>
+    <button class="tb" data-tool="connect" title="Connect (C) — tap a box, then another"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="3.5" cy="12.5" r="1.8"/><circle cx="12.5" cy="3.5" r="1.8"/><path d="M5 12.5h3.5V3.5H11"/></svg></button>
+    <div class="vsep"></div>
+    <button class="tb" data-cmd="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4L2 7l3 3"/><path d="M2.5 7H10a3.5 3.5 0 0 1 0 7H7"/></svg></button>
+    <button class="tb" data-cmd="redo" title="Redo (Ctrl+Shift+Z)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4l3 3-3 3"/><path d="M13.5 7H6a3.5 3.5 0 0 0 0 7h3"/></svg></button>
+    <button class="tb" data-cmd="delete" title="Delete selection (Del)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 9h5.6l.7-9"/></svg></button>
+  </div>
+
+  <aside id="left" class="float panel edit-only">
+    <div class="ltabs"><button data-ltab="shapes">Shapes</button><button data-ltab="parts">Parts</button><button data-ltab="tags">Tags</button><button data-ltab="signals">Signals</button></div>
+    <div class="lpane" data-pane="shapes">
+    <div class="sec">
+      <h4>Boxes <span class="aside">drag onto the drawing, or click to place several</span></h4>
+      <div class="shape-grid" id="shape-grid"></div>
+      <div class="swatches" id="color-row"></div>
+      <p class="hint-sm">Drag a box fully inside another to nest it.</p>
+    </div>
+    </div>
+    <div class="lpane" data-pane="parts">
+      <div class="sec"><h4>Parts library <span class="aside">boxes &amp; subsystems</span></h4>
+        <div class="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3 3"/></svg><input id="part-search" placeholder="Search parts, ports, types…" autocomplete="off"></div>
+        <p class="hint-sm">Drag a part onto the drawing, or click it and click the canvas (each click places another). Its ports come with it, so connections are checked.</p>
+        <div class="btns" style="margin-top:8px"><button class="btn sm primary" data-cmd="part-new">＋ New part</button><button class="btn sm" data-cmd="system-save">Save subsystem</button><button class="btn sm" data-cmd="iface-mgr">Interfaces</button></div>
+        <p class="hint-sm">Select a container or several boxes to save their layout and wiring. Place a subsystem to edit a copy.</p></div>
+      <div id="part-ed"></div>
+      <div id="part-list"></div>
+      <div class="sec"><div class="btns" style="margin-top:0"><button class="btn sm" data-cmd="parts-export">Export library</button><button class="btn sm" data-cmd="parts-import">Import…</button></div></div>
+    </div>
+    <div class="lpane" data-pane="tags">
+    <div class="sec">
+      <h4>Connection tags</h4>
+      <div class="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3 3"/></svg><input id="tag-search" placeholder="Search I2C, power, gear…" autocomplete="off"></div>
+      <div class="active-tag" id="active-tag"></div>
+    </div>
+    <div id="tag-groups"></div>
+    <div class="sec"><button class="btn sm" data-cmd="new-tag">+ New custom tag</button></div>
+    </div>
+    <div class="lpane" data-pane="signals">
+    <div class="sec">
+      <h4>Signals <span class="aside">single wires</span></h4>
+      <p class="hint-sm">A signal is one named wire, such as an interrupt line. Drag it onto a box, or click it and then click boxes. On a box with a GPIO port it uses that port.</p>
+      <form id="sig-new" style="margin-top:8px;display:flex;gap:6px"><input class="inp" style="flex:1;min-width:0" id="sig-new-name" placeholder="New signal, e.g. IMU_INT" autocomplete="off" aria-label="New signal name"><button class="btn sm primary" type="submit">Add</button></form>
+    </div>
+    <div class="sec" id="sig-list"></div>
+    </div>
+  </aside>
+
+  <aside id="right" class="float panel"><div id="insp"></div></aside>
+</div>
+<div id="tooltip"></div>
+<div id="menu"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg"><div class="dlg-h"><h2 id="dlg-title"></h2><button class="x" data-cmd="close-dlg" aria-label="Close">✕</button></div><div class="dlg-b" id="dlg-body"></div></dialog>
+<input type="file" id="file-in" accept=".json,application/json,.html" hidden>
+<input type="file" id="parts-in" accept=".json,application/json" hidden>
+<script id="embedded-doc" type="application/json" data-mode="edit">null</script>
+<script>
+(() => {
+/* @inline linkboard/init.js */
+/* @inline linkboard/config-storage.js */
+/* @inline linkboard/constants.js */
+/* @inline linkboard/state.js */
+/* @inline linkboard/history-persistence.js */
+/* @inline shared/revision-store.js */
+/* @inline linkboard/revision-diff.js */
+/* @inline linkboard/revision-viewer.js */
+/* @inline linkboard/time-machine.js */
+/* @inline linkboard/revisions.js */
+/* @inline linkboard/shapes.js */
+/* @inline linkboard/rendering.js */
+/* @inline linkboard/power-display.js */
+/* @inline linkboard/connection-routing.js */
+/* @inline linkboard/the-routing-pass.js */
+/* @inline linkboard/bus-lines.js */
+/* @inline linkboard/path-drawing.js */
+/* @inline linkboard/left-palette.js */
+/* @inline linkboard/signal-trace.js */
+/* @inline linkboard/nets.js */
+/* @inline linkboard/signal-menus.js */
+/* @inline linkboard/pin-signals.js */
+/* @inline linkboard/palette-drag.js */
+/* @inline linkboard/power-inputs.js */
+/* @inline linkboard/rails.js */
+/* @inline linkboard/profiles.js */
+/* @inline linkboard/rail-planner.js */
+/* @inline linkboard/budget.js */
+/* @inline linkboard/box-rails.js */
+/* @inline linkboard/inspector.js */
+/* @inline linkboard/actions.js */
+/* @inline linkboard/pointer-interaction.js */
+/* @inline linkboard/copy-and-paste.js */
+/* @inline linkboard/toolbar-palette.js */
+/* @inline linkboard/export-import.js */
+/* @inline linkboard/colour-css.js */
+/* @inline linkboard/subsystems.js */
+/* @inline linkboard/interfaces.js */
+/* @inline linkboard/variants.js */
+/* @inline linkboard/annotations.js */
+/* @inline linkboard/explode-view.js */
+/* @inline linkboard/events.js */
+/* @inline linkboard/present-gen.js */
+/* @inline linkboard/the-parts-library.js */
+/* @inline linkboard/alignment.js */
+/* @inline linkboard/routing-settings.js */
+/* @inline linkboard/schedule.js */
+/* @inline linkboard/graphic-exports.js */
+/* @inline linkboard/examples.js */
+/* @inline linkboard/the-app-switcher.js */
+/* @inline linkboard/boot.js */})();
+</script>
+</body>
+</html>

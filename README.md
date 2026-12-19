@@ -1,5 +1,244 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# Brainstorming-Drawing-App
+# Linkboard (brainstorming drawing app)
 
-Created in [T3 Code](https://t3.codes).
+An interactive diagram mockup for brainstorming how the parts of a system connect: PCB components, mechanical assemblies, or project plans.
+
+Open the generated [Linkboard page](app/index.html) directly or use the existing server. Side quest loads its optional STEP reader from [app/sidequest/step](app/sidequest/step) on demand. Exported HTML files are self-contained, apart from external links and hosted viewers.
+
+## Development
+
+Edit the templates and JavaScript in [src](src). Each app has its own index template, stylesheet and source modules. The build expands `/* @inline … */` markers in order, including shared drawing geometry, wiring checks, storage and attachment management. Keep both generated pages in sync with the source.
+
+```sh
+python3 build.py
+python3 build.py --check
+```
+
+The build uses Python's standard library. The browser tests use Node 22 and Playwright. They serve the generated pages through an isolated browser route and use a fresh browser profile. No development server or personal drafts are needed.
+
+```sh
+npm install --no-save --no-package-lock playwright@1.66.1
+npx playwright install chromium
+node tests/regression.cjs
+```
+
+Set `CHROME_PATH` to use an existing Chromium installation. GitHub Actions runs the build check and browser tests on pushes and pull requests.
+
+## Recovery and backups
+
+Linkboard **Share → Recovery copies** and Side quest **Export → Recovery copies** open a previous save as a new document. The local store keeps up to five copies per document in IndexedDB, including the latest and up to four earlier points. Deleting a draft leaves its history available until you choose **Forget history**. Clearing site data removes both drafts and recovery copies. Download backups for independent storage.
+
+If a save fails, use **Download backup** before leaving the page. Retry after freeing storage. Linkboard offers drawing JSON. Side quest offers editable HTML and also has **Export → Portable backup (JSON)**. Both Side quest formats include locally attached files. A hosted viewer link still requires access to its site.
+
+**Attachments and storage** in Side quest's Export menu and **Presentation attachments** in Linkboard's Share menu show attachment sizes and references from saved decks and recovery copies. The inventory flags missing files and files with no saved references. It leaves unused files intact.
+
+## Revisions and change reviews
+
+Choose **Revisions** in Linkboard to save a named snapshot with an author, a note and optional release status. Autosave continues on the working drawing. Select a thumbnail to compare it with the draft, or select any two versions in the menus. Try **New → Revision comparison** for a sensor module example.
+
+- Pan and zoom either drawing. **Overlay** aligns both versions using the drawing coordinates. Click a change to focus it. Search by name, signal or pin. **Layout changes** hides or shows cosmetic edits in the change list.
+- Green means added, red removed, amber modified and blue layout only. Comparisons use stable IDs and confirmed signal paths. The connected components list is a starting point for engineering review. New and cleared checks reflect unaccepted findings recorded at capture time.
+- **Restore** records a backup revision before replacing the working draft. **Branch** copies the selected version into a new drawing. Marking a release records a label, without an approval workflow.
+- **Generate change review** opens an editable Side quest deck on the same host. It contains frozen diagrams and a searchable comparison. Export it as HTML for offline use.
+
+Named revisions live in IndexedDB for this browser and origin, separately from recovery copies. Use the same host name to find them again. Browser data removal clears them. Drawing exports include the current drawing only. The review export includes the selected versions' visible drawings and change details. The REST draft adapter does not synchronise history.
+
+## What it does
+
+- **Boxes**: 16 shapes (rectangle, rounded, pill, ellipse, diamond, hexagon, parallelogram, triangle, cylinder, document, note, IC/chip, connector, gear, person, breakout) in 12 colours. You can name them, add notes and key/value properties, and resize them.
+- **Nesting**: drag a box fully inside another to nest it, or use the inspector's *Inside* field. Containers can be collapsed. Connections to hidden children re-route to the collapsed box, and several of them merge into one "N links" line.
+- **Connections**: solid, dashed or dotted lines, with no arrow, a one-way arrow or a two-way arrow.
+- **Bus lines**: a straight backbone with boxes hanging off it on either side, like a CAN bus, power rail or timeline.
+  - Draw one with the Bus line tool (`L`), then click ＋ beside it to drop a new box right next to the line.
+  - Drag the line to move it, and its end grips to lengthen it. Each end can be plain, terminated, an arrow, a dot, or a **device**: a box at the end that the line runs into, such as a master controller or gateway, optionally with the terminator built in.
+  - In signal view each drop's conductors tee into the matching backbone conductors.
+  - Trees (T-branches) and Ys remain available by choosing Elbow or Curved for a multi-end connection.
+- **Routing** ([docs/ROUTING.md](docs/ROUTING.md)):
+  - Elbow routes avoid boxes and settle one lane apart. Crossings get line jumps.
+  - Exit sides are chosen by trying them, and a repair pass reduces crossings. Connections sharing a corridor are put in lane order, so they don't cross on the way in or out.
+  - Tag names, signal names and pin labels move along their route when their usual spot is covered by a box, another label or another line.
+  - Routes stay put until something they touch moves, and they are saved with the diagram.
+- **Steering the routes by hand**:
+  - Drag any run of a selected elbow route; dragging an end run pulls a bend into it. A hand-edited route is kept exactly, and its ends follow when boxes move.
+  - Draw **routing channels**, which attract connections, and **keep-outs**, which nothing may cross.
+  - Pin the side a connection leaves from or arrives at, and add pin labels at each end.
+  - Curved and straight routes take bend points.
+- **Trace signal.** Select a connection or box and choose a conductor. The matching lanes light up across branches, shared ports and mapped connector pins. Try **New → Trace a signal**. Select the controller and choose SDA, then preview either path at J2. Enter the same pin ID in the two J2 fields to save a join. Use different IDs for independent paths. Pin IDs are local to a box and can join differently named conductors across ports. Without explicit pins, the same unambiguous signal name on the same assigned port carries through. A shared name alone only offers a preview. **Clear** ends the trace.
+- **Tags (signal bundles)**: a connection carries a tag such as `I2C` (SCL, SDA) or `Sensor Connection` (5V, GND, RX, TX). The canvas shows the tag name, a signal count and a line weight. Hovering lists the signals. Clicking the tag fans the line out into one labelled line per signal, and the **Signals** toolbar button does this for every connection.
+- **Signals on the canvas.** Right-click a connection for everything about its signals. Right-click one lane of a fanned-out bundle, or its name, for that one signal.
+  - **Signals carried**: tick off the ones this connection doesn't use, such as INT on a sensor that only wires SDA and SCL. On a bus, **Signals at one box** leaves a signal out of one branch only. Lanes that aren't carried aren't drawn, traced or checked.
+  - **Direction**: each signal is out, in, both, power or ground, seen from the connection's first end. Built-in tags come with directions already set (UART TX out, RX in; SPI MISO in…). A fanned-out lane shows its flow with an arrow, and the name it has at each end: the first box's TX is the other box's RX, shown as `TX→RX`.
+  - **Breakouts**: **Add breakout here** puts a breakout on a bundle, splitting it into two connections. Draw connections from the breakout's other side to split signals off. For example, a Sensor Connection (5V, GND, RX, TX) arrives, then 5V and GND go on to the power rail and RX and TX go on to the UART. Conductors join by name through a breakout (5V to 5V, `+5V` to `5V`, TX to TX). Double-click a breakout to see its wiring, cross-wire one signal or stop it there. A breakout is also in the shape palette, and **New breakout here** is on the canvas menu.
+  - **Nets**: a net is everything electrically joined, across connections, connectors, shared ports and breakouts. Rails and ground (5V, 3V3, GND, VBUS…) are one net wherever they appear. Click a signal's name to highlight its net, and double-click to name it. Every conductor in the net takes the name, and conductors given the same name are one net. Right-click empty canvas → **Nets** lists them all.
+- **Placing from the palette.** Drag a shape or part straight onto the drawing (into a container if you drop it in one). Or click it, then click the canvas: it stays picked, so each click places another, until `Esc`. Drag a tag onto a connection to apply it.
+- **Signals (single wires).** The **Signals** tab holds named wires that aren't part of a bundle, such as `IMU_INT`. Drag one onto a box, or click it and then click boxes. Each box shows a flag: `→ IMU_INT · INT1` drives it, `← IMU_INT · PA3` listens. On a box with ports it takes a free GPIO, so the MCU's interrupt input uses one of its GPIOs and counts against it. Click a flag to highlight every box on the signal, double-click it to set the pin, and right-click it for drive/listen, port, or removal. Right-click a box → **Add signal** too. Checks: a signal on only one box, two boxes driving it, nothing driving it, and a GPIO port over its limit.
+- **Palettes**: built-in tags for Power, Communications, Signals, Mechanical (gear mesh, couplings, bolted joints, bearings and so on), Fluid & Thermal, and Project (then, depends on, verifies, delivers, assigned to and so on). You can also add custom tags. Every tag a diagram uses is copied into the diagram, so exported files are self-contained.
+- **Logic tracking** ([docs/CHECKS.md](docs/CHECKS.md)):
+  - Boxes carry hidden *ports* (type, direction, voltage, address, capacity).
+  - Connections attach to ports and are checked: families, voltage, two supplies, nothing driving a line, address clashes, capacity and CAN termination. Problems are flagged with ! and listed under **Checks**.
+  - Nets are checked too: two outputs driving one net (TX wired to TX), a net nobody drives, two rails joined (5V to GND), a net with two names, and a signal that stops at a breakout.
+  - Boxes that can take a connection light up green while you drag it.
+- **Parts library**: about 25 built-in parts with their ports already tagged, plus your own: **＋ New part** in the Parts tab makes one from scratch (shape, colour, size, ports, properties), ✎ edits it, ⧉ starts one from a built-in part, and **Save as new part** turns any box into one. Export and import the library as JSON.
+- **Alignment**:
+  - Dragged boxes snap level with connected boxes (green guide) and to other boxes' edges and middles (blue guide). Dragged runs snap to take out a kink or to sit one lane from their neighbour. Hold Alt to drag freely.
+  - Align, distribute, row and column for a selection.
+- **Routing settings**: corner radius, lane spacing, lead-out length and how strongly corners are avoided.
+- **Plan**: start dates, a schedule worked out from Then, Depends on and Verifies links, a timeline with the critical path, weekly workload per person, and percent-done roll-ups on containers.
+- **Export**: PNG (1–4×), PDF (A4, A3, Letter or fit), print to vector PDF, SVG, and interactive HTML. Each can include a title block and legend, in light or dark colours.
+- **Project fields**: each box can have an owner, hours, a status and a due date. Containers show the hours of everything inside them, and **Summary** breaks the hours down by person and by status.
+- **Legend**: click a tag to highlight its connections and dim the rest.
+- **Sharing**:
+  - *Share → Export view-only HTML* makes a single file anyone can open to pan, zoom, hover and expand. It cannot be edited.
+  - *Share → Export editable HTML* makes a single file that opens straight into the editor with the diagram loaded.
+  - The menu can also download JSON or an SVG image. *New → Open file…* re-imports JSON or either kind of exported HTML.
+- **Drafts**: changes autosave to the browser's local storage. Open earlier drafts from **Drafts**.
+- Undo and redo, keyboard shortcuts, dark mode, and touch support (pinch to zoom, tap-tap to connect).
+
+### Shortcuts
+
+| Key | Action |
+| --- | --- |
+| `V` / `B` / `C` / `L` | Select / place box / connect / bus line tool |
+| double-click canvas | Add a box |
+| double-click box, `Enter` | Rename |
+| double-click breakout | See and change its wiring |
+| click / double-click a signal name | Highlight its net / name the net |
+| right-click a connection or lane | Signals carried, direction, nets, add a breakout |
+| `Del` | Delete the selection (a container is deleted with its contents) |
+| `Ctrl+Z` / `Ctrl+Shift+Z` | Undo / redo |
+| `Ctrl+D` | Duplicate |
+| arrow keys | Nudge (hold `Shift` for larger steps) |
+| `E` | Expand or collapse the selected connection's signals |
+| `F` | Fit to screen |
+| `Esc` | Clear the selection, a net highlight or the breakout wiring, and return to the select tool |
+
+## Running it
+
+```bash
+./serve.sh          # serves app/ on your tailnet at http://<machine>.<tailnet>.ts.net:4200
+./serve.sh off      # stops serving
+./serve.sh status   # shows whether it is running
+```
+
+You can also open `app/index.html` directly in a browser.
+
+## Embedding and storage
+
+The feature brainstorm and roadmap is in [docs/BRAINSTORM.md](docs/BRAINSTORM.md).
+
+See [docs/INTEGRATION.md](docs/INTEGRATION.md) for the storage adapter (local storage now, REST or Postgres later), the suggested database schema, and the `postMessage` embedding API.
+
+## Side quest (presentations mock-up)
+
+`app/sidequest/` is a non-linear presentation app built around Linkboard-style diagrams. It is served at `/sidequest/`, and Linkboard links to it from **New → Side quest**. See [docs/SIDEQUEST.md](docs/SIDEQUEST.md).
+
+**Switching apps.** Click the logo at the top left of either app to switch between them. The list lives in `app/apps.json`, so a new app in the series needs one entry there.
+
+**Presentations.** A gallery of seven example talks (design review, teaching, business review, data story, onboarding, pitch, update) and your own presentations. Examples never change: the first edit makes your own copy, and any presentation can be duplicated to experiment safely.
+
+**Building a talk.** Side quests are stubs (extra slides, back to the next one) or detail paths (the in-depth version of the next slides, taken instead of them). Click, double-click or right-click anything to edit it; choosing a transition previews it. Slides take pictures (with background removal), interactive charts (hover to read values, drag to zoom; the audience window follows) and diagrams drawn in Linkboard, which stay linked so every save in Linkboard updates the slide.
+
+**Data viewers.** Slides that hold more than the screen and are browsed while presenting: **Signals** (bytes or a logic-analyser capture decoded as I2C, UART or SPI, with pan, zoom, search and waypoints), **Messages** (saved protobuf data decoded against its `.proto`, searchable), and **Document** (PDFs, local STEP models with rotation and measurement, or a hosted Altium release). Stubs from a questions hub return to the hub.
+
+**Timing.** Every slide has a time (typed, rehearsed, or guessed), so the main path and each side quest show what they cost. Rehearse to time each slide; set a time for the talk and the presenter view says when you will finish and which side quests still fit. Export a handout of the talk as given: the route on the map, the slides in order, and the side quests not taken as an appendix.
+
+**Wire it yourself.** A diagram slide can be presented without its connections: drag from box to box to wire it, then Check marks each wire and counts what is missing. Choose Connectivity, Engineering or Expert grading in the inspector.
+
+**Fast travel.** While presenting, G (or a pinch) shrinks the slide into its card on the map; choose any scene and the camera dives into it. Stepping onto or off a side quest rises briefly to the map, lights up the quest's region and names it (deck setting: off, side quests, or every step). The map has a backdrop drawn from the deck (islands, old map, nebula, circuit board, watercolour, silk, or quieter contours, blueprint and plain, or your own image) with named side-quest regions and soft edges.
+
+**Both apps:**
+
+- **Copy and paste.** Ctrl+C, Ctrl+X and Ctrl+V go through the system clipboard, so boxes copied in Linkboard paste into a Side quest scene and the reverse. Right-click or long-press for the same commands.
+- **Tablets.** Pinch to zoom. Long-press opens the right-click menu.
+- **Pens.** The barrel button is a right-click, and the eraser end deletes what it touches. A resting palm is ignored while the pen is in use.
+
+## Engineering budgets and viewer links
+
+Open `/?example=budget` to try a sensor module with illustrative loads. Choose **Budgets** and switch from typical to maximum power to see the drawing exceed its limit. The optional canvas badges show the selected quantity. You can also enter individual values under **Engineering values** in a box’s inspector.
+
+- Paste tab-separated cells into the grid. Use a single number or three ascending values such as `4 / 28 / 80 mA`. The headers give the default units. Costs default to GBP. USD, EUR, AUD and NZD are available. Changing the currency relabels amounts after confirmation without converting exchange rates. Power uses an explicit value first, then voltage times current.
+- A group row holds limits. Totals count each leaf once. Blank means unknown and zero means no load. Current totals require a common rail. Assign supply roles to distinguish independent sources at the same voltage. Data rates are simple sums without scheduling or protocol overhead.
+- Add a finding under **Evidence** on a box or connection. The optional file stays in IndexedDB on this browser and origin. Removing a reference retains the file for older revisions. Choose **Share → Download with evidence** to include all referenced files in a portable JSON archive. **Open file** restores it as a fresh drawing. This archive contains the current drawing and attachments only. **Create summary slides** sends totals and finding text to Side quest. It omits evidence files.
+
+In Side quest, add a diagram and one or more viewer slides. In the diagram inspector choose **Link viewers**. Select a box, connection or signal, choose the viewer and confirm the suggested destination. Adding a link enables Explore mode. During the talk, click a diagram item to open the linked view. Use **↩ Diagram** in the viewer to return and pin a diagram item. A new PCB comparison moves the matching link to the top when you pick a linked part or net.
+
+STEP links can focus individual bodies, assembly groups or saved camera views. Captures support channels and time ranges. Protobuf links use message positions. Review links after changing source data. For linked drawings, save the deck and use **Viewer links** on the corresponding Linkboard item in the same browser and origin. Standalone decks carry their own slide links.
+
+
+### Cascaded DC supplies
+
+Open `/?example=distribution` for the 48 V example, or choose **Budgets → Power rails** on a blank drawing. Add a supply, then add regulators using **From rail** to select each input. Select a row to see the devices and downstream regulators drawing from that output. **+ Device** adds a load to the selected rail. The planner creates boxes and tagged connections on the canvas. Use **Existing boxes** to assign roles to a diagram drawn by hand. Power connections run from the upstream supply to the downstream consumer. Taps share an output.
+
+You can also start on the canvas. Right-click or long-press a box and choose **Power rail**, or select it and use the **Power rail** dropdown under its name. Choose **Use as supply** on an unconnected box to define the first rail. **Use as regulator** lets you select its input and enter output ratings. For a device, choose the rail by name and voltage, then enter the load in the inspector. A power value takes precedence over current. Shift-select several device boxes to connect them in one operation.
+
+Changing rails updates the drawing and the budget together. On a shared connection only the selected branches move. For connections with pin mappings, endpoint labels, explicit bus geometry, edit the wiring on the canvas. **Disconnect power** leaves the box and its budget values in place. Undo reverses a batch assignment in one step.
+
+**+ Estimate** supports two ways of budgeting for incomplete parts lists. **Whole rail** includes devices and downstream converter inputs. For a 150 mA estimate and 110 mA of known demand, 40 mA remains unallocated. If demand rises above 150 mA, the larger known value wins and the editor flags the difference. **Unspecified items only** always adds the estimate to the known demand. Remove an estimate when the list is complete. Estimates follow the same min / typical / max rules as devices.
+
+The example uses 90% switching efficiency, 80 mA for the MCU, 30 mA for sensors and a 150 mA whole-rail estimate on 3.3 V. These values are illustrative.
+Use **Exclude** for a connection that should be omitted from the power model. Each supply or converter box represents one output. A device can have several independent inputs on the same box.
+
+- **Supply** sets the voltage and optional output current limit.
+- **Switching** divides downstream watts by the efficiency fraction and input voltage to obtain input amps. **Linear** draws the output current from its upstream rail. Both add any separately specified idle current. Leave idle current blank if already included in switching efficiency.
+- **Load** inherits the upstream voltage. Enter current directly or set explicit power in the main grid. Power takes precedence. Min / typical / max selects the corresponding entry at every stage, with a fixed efficiency per converter.
+- **Show on canvas** displays demand on the power connections and output utilisation and losses below the converters. The regular power budget sums end loads and converter losses once. The rail review lists supply and regulator outputs individually.
+- Unassigned loads, loops, mismatched voltages and multiple feeds into a regulator flag an incomplete model. The estimate assumes steady state. It does not simulate dropout, startup, thermal derating or load sharing.
+
+### Shared power buses and devices with multiple rails
+
+Open `/?example=power` for a sensor with separate logic and analogue supplies, alongside I²C, CAN controller and PWM connections.
+
+- **Power** in the toolbar hides or shows power wiring and power badges for the current view. Budgets still include every input. Image exports follow the current view. Reopening the drawing restores visibility.
+- **Routing → Shared power buses** groups compatible automatic routes with the same source, output port and power tag. This setting is stored in the drawing. Hand-routed connections stay separate. Click a bus to select a branch for editing. The bus label counts wired devices' demand. An unallocated estimate appears on the regulator instead.
+- Select a connected device and choose **+ Power input**, or select a rail in the budget planner and choose **+ Existing device input**. Name each input, select the upstream rail and enter current or power. Each input accepts a single value or min / typical / max. Click an input to edit or disconnect it.
+- Each input has its own connection and appears on its rail. The main grid edits the first input's electrical values. The device's wattage includes all inputs. Currents on separate rails stay separate. Cost and mass count once. Each additional input needs its own dedicated edge.
+
+### Reviewing links
+
+Select a viewer slide in **Link viewers** to review matches by reference, part number, net or channel. Uncheck any unwanted suggestions and select **Link selected matches**. When exploring a diagram, a traced signal offers linked destinations along that path. Select a PCB item, STEP body, channel label or message to prioritise its diagram links. A unique match gives a return button. Multiple matches remain selectable in the return menu. Check links after changing a model, capture or message order.
+
+### Operating profiles, power flow and battery runtime
+
+Open **New → Battery duty cycle** or `?example=runtime` for an illustrative 48 V system. In **Budgets → Power rails** choose **Edit profiles**, or select a connected device and edit just its inputs.
+
+- **Base** uses the original estimates. Sleep, Startup, Normal and Peak each allow a separate value per input and per rail estimate. Leave a cell blank to inherit Base or enter 0 for off. Bare numbers are mA. Device inputs also accept power such as 50 mW. Minimum, Typical and Maximum still select within each range. Whole-rail estimates remain floors, so include a sleep estimate when appropriate.
+- Choose **Width by current** or **Width by power** and **Show on canvas**. Switch modes above the drawing. Width follows a fixed logarithmic scale with a cap, so compare exact amounts using the labels. Shared buses show the combined flow. Expanded signal lanes retain their usual width. The ordinary budget grid edits Base.
+- **Battery runtime** stores capacity and cycle times per incoming supply. Wh is direct. Ah or mAh uses the selected source voltage. Usable energy divided by time-weighted source power gives hours, including regulator idle currents and losses. Startup runs once per repeating cycle. For continuous operation put time in only one row. Overloads are flagged and incomplete active modes prevent an estimate. Voltage, idle current and efficiency are fixed across modes. No discharge curve or cut-off simulation is included.
+- Saved drawings keep the estimates and battery settings. The current canvas overlay is a view option. Power rail summary slides include the selected profile and saved battery cycle estimates.
+
+### Reusable subsystems
+
+Open **Parts → Subsystems**, choose **CAN interface**, then click the canvas to try the built-in example. Place inside an expanded box to nest the new subsystem.
+
+1. Select a container with contents or Shift-click several boxes. Choose **Save subsystem** in the inspector, context menu or Parts tab. Multiple top-level boxes get a container in the saved copy. Your drawing stays unchanged.
+2. Review the external connections. The optional port setting creates missing ports for tagged links with a single endpoint inside the selection. Internal signal branches of shared buses stay connected. If a power source is outside, reconnect the consumers after placement.
+3. Name the subsystem and save it. Click its entry under **Parts → Subsystems**, then click to place an independent copy. The copy includes nested boxes, ports, properties, notes, internal wiring, signal definitions and pin mappings. Evidence attachments stay with the source drawing.
+4. To revise a template, edit a placed copy and select its outer container. Choose **Save subsystem** and tick **Replace** to update future placements. Existing placements stay unchanged. Leave the box unchecked to make a variant.
+
+The library is local to this browser and site. Use **Export library** and **Import** in Parts to transfer templates as JSON. Placed copies travel with the drawing even if the library is removed.
+
+
+### Exploded architecture view, Follow the event, and automatic presentations
+
+Open **New → Follow the event** or `?example=events` for a motor-control system with nested containers and two ready-to-play event sequences.
+
+- **Exploded architecture view:** Select any container (even while collapsed) and choose **Explode view** in the inspector or right-click menu. Its contents spread out smoothly with dashed tethers back to the original footprint while external connections remain attached and routed. Saved coordinates and undo history are untouched; press `Esc` or **Collapse view** to return.
+- **Follow the event:** Click **Events** in the toolbar to create or play sequences of Hardware, Firmware, Bus/Comms, and Actuation steps. Each step highlights the active component and animates a travelling signal pulse along the routed connection. Works in view-only HTML exports too (`Space` plays/pauses, `←`/`→` steps, `Esc` closes).
+- **Automatic presentation generation:** Select a container and click **Present subsystem** (or **Share → Generate Side quest presentation**, or **Create slides** from an event sequence) to open an editable, morphing Side quest deck covering system context, subsystem components, progressive connection layers, event steps, and review checks.
+
+
+### Revision time machine, 3D STEP explode/compare, and analogue waveforms
+
+- **Revision time machine:** Open **Revisions** in Linkboard (`/?example=revisions`) and click **Time machine** to scrub or animate chronologically across all saved snapshots and the working draft, with release markers, live engineering change deltas per step, and one-click jump to side-by-side comparison.
+- **STEP exploded assemblies & 3D comparisons:** In Side quest, a STEP document slide now includes an **Explode** slider in the 3D toolbar (grouping multi-body components by assembly node and saving the explode state inside saved views) and **Compare with earlier STEP…** in the side panel for side-by-side, taken-away (red ghost), added (green ghost), and body-by-body diff inspection.
+- **Analogue & mixed-signal waveforms:** In Side quest **Signals** slides, choose **Analogue** to synthesise continuous traces (`ramp`, `pulse`, `damped`, `sine`, `ripple`, or raw numeric samples), or import a CSV capture with float columns—digital `0/1` and analogue channels render together on a shared timebase with auto-scaled Y axes and hover readouts.
+
+
+### Interface definitions, Alternative designs, Review annotations, Templates & Shared storage
+
+- **Interface definitions:** Manage reusable connector pinouts (built-in JST-GH I²C, DB9 CAN, SWD 10-pin, M12 Power+CAN, plus custom interfaces) under **Parts → Interfaces** and apply them directly to any box or connection in the inspector to populate ports, signal bundles, and pin mappings.
+- **Alternative designs:** Select any container box to create and switch between named internal **Variants** in the inspector without duplicating the drawing; external connections stay attached and automatically remap.
+- **Design review annotations:** Attach Questions, Decisions, and Risks to any box or connection in the inspector. Unresolved items show as clickable pins on the canvas, and **Review → Turn open items into Side quest slides** generates an interactive Questions Hub deck.
+- **Side quest review templates:** Open **Presentations** in Side quest to bootstrap a **PDR**, **CDR**, **TRR**, or **ECO** review deck, or save any open presentation as a reusable custom template.
+- **Shared REST / Postgres storage server:** Run `python3 server/storage_server.py --port 4210` for a shared REST backend (`/api/drafts`, `/api/parts`, `/api/interfaces`, `/api/revisions`, `/api/assets`) with PostgreSQL schema in [server/schema.sql](server/schema.sql) and zero-dependency SQLite fallback.

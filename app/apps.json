@@ -1,0 +1,21 @@
+{
+  "_about": "The apps in this series, listed in every app's switcher (click its logo). Add an entry to add an app: path is relative to this folder, icon is an SVG drawn on the bg colour.",
+  "apps": [
+    {
+      "id": "linkboard",
+      "name": "Linkboard",
+      "tagline": "Drawings: boxes, signals, buses and parts",
+      "path": "",
+      "bg": "linear-gradient(135deg,#34d399,#059669)",
+      "icon": "<svg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\"><rect x=\"2\" y=\"3\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/><rect x=\"11\" y=\"12\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/><path d=\"M5.5 8v4a2.5 2.5 0 0 0 2.5 2.5h3\"/></svg>"
+    },
+    {
+      "id": "sidequest",
+      "name": "Side quest",
+      "tagline": "Presentations with side quests and a map",
+      "path": "sidequest/",
+      "bg": "linear-gradient(135deg,#818cf8,#4f46e5)",
+      "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke-linecap=\"round\"><path d=\"M3 15h18\" stroke=\"#fff\" stroke-width=\"2.2\"/><path d=\"M7.5 15c0-6 9-6 9 0\" stroke=\"#fbbf24\" stroke-width=\"2.2\"/><circle cx=\"3.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"20.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/></svg>"
+    }
+  ]
+}
