@@ -1,5 +1,5 @@
-const DOCKIND = n => { const x = String(n || '').toLowerCase(); return /\.lbreview\.html$/.test(x) ? 'drawingReview' : /\.pcbreview\.html$/.test(x) ? 'review' : /\.pdf$/.test(x) ? 'pdf' : /\.(png|jpe?g|gif|webp|svg)$/.test(x) ? 'image' : /\.(txt|csv|json|md|log|xml|ya?ml|h|c|cpp|py|js|ts)$/.test(x) ? 'text' : /\.(step|stp)$/.test(x) ? 'step' : /\.(pcbdoc|schdoc|prjpcb|outjob|zip)$/.test(x) ? 'altium' : 'file'; };
-const DOCNAME = { drawingReview:'Drawing comparison', review: 'PCB comparison', pdf: 'PDF', image: 'Picture', text: 'Text', step: '3D model (STEP)', altium: 'Altium release', file: 'File' };
+const DOCKIND = n => { const x = String(n || '').toLowerCase(); return /\.lbreview\.html$/.test(x) ? 'drawingReview' : /\.pcbreview\.html$/.test(x) ? 'review' : /\.pdf$/.test(x) ? 'pdf' : /\.(mp4|webm|mov|m4v|ogv)$/.test(x) ? 'video' : /\.(png|jpe?g|gif|webp|svg)$/.test(x) ? 'image' : /\.(txt|csv|json|md|log|xml|ya?ml|h|c|cpp|py|js|ts)$/.test(x) ? 'text' : /\.(step|stp)$/.test(x) ? 'step' : /\.(pcbdoc|schdoc|prjpcb|outjob|zip)$/.test(x) ? 'altium' : 'file'; };
+const DOCNAME = { drawingReview:'Drawing comparison', review: 'PCB comparison', pdf: 'PDF', video: 'Video', image: 'Picture', text: 'Text', step: '3D model (STEP)', altium: 'Altium release', file: 'File' };
 async function docInner(s, v) {
   const g = s.c.doc || {}, k = g.fileId ? DOCKIND(g.name) : null, page = v.page || 1;
   const marks = (g.marks || []).length ? `<div class="dvbar"><div class="dvmarks">${g.marks.map((m, i) => `<button class="dvmark${m.page === page ? ' on' : ''}" data-dvmark="${i}">${esc(m.name)}</button>`).join('')}</div>${g.url ? `<a class="dvopen" href="${esc(g.url)}" target="_blank" rel="noopener">Open ↗</a>` : ''}</div>` : (g.url ? `<div class="dvbar"><div class="dvmarks"><span class="dvhint">${esc(g.url)}</span></div><a class="dvopen" href="${esc(g.url)}" target="_blank" rel="noopener">Open in a new tab ↗</a></div>` : '');
@@ -18,6 +18,7 @@ async function docInner(s, v) {
     return `${viewBar(g)}<iframe class="dvframe pcb-review" title="${esc(g.name)}" sandbox="allow-scripts" srcdoc="${esc(policy + source)}"></iframe>`;
   }
   if (k === 'pdf') return `${marks}<iframe class="dvframe" src="${u}#page=${page}&view=FitH" title="${esc(g.name)}"></iframe>`;
+  if (k === 'video') return `${marks}<video class="dvvid" src="${u}" controls playsinline style="width:100%;height:100%;object-fit:contain;background:#000"></video>`;
   if (k === 'image') return `${marks}<img class="dvimg" src="${u}" alt="${esc(g.name)}">`;
   if (k === 'text') { const t = await (await FILES.get(g.fileId)).text(); return `${marks}<pre class="dvtext">${esc(t.slice(0, 200000))}</pre>`; }
   return `${marks}<div class="dvfile"><div class="dvfi">${k === 'step' ? '⬡' : k === 'altium' ? '▦' : '▤'}</div><b>${esc(g.name)}</b><span>${DOCNAME[k]} · ${fmtSize(g.size || 0)}</span><p>${k === 'altium' ? 'Give its viewer link from the Releases program in the side panel to show it here.' : 'This kind of file cannot be shown in the browser.'}</p><a class="dvopen" href="${u}" download="${esc(g.name)}">Download</a></div>`;

@@ -78,6 +78,14 @@ function runChecks() {
     }
     if (fam === 'com-can' && routeOf(e) === 'bus' && endNodes(e).length >= 2 && !busTerminated(e))
       add('warning', 'A CAN bus should be terminated at both ends. Set each end to Terminated, or make it a Device with the terminator built in.', { edge: e.id }, 'canterm');
+    if (t && (t.cat === 'Mechanical' || TPL.get(t.src)?.cat === 'Mechanical') && typeof effectiveProto === 'function') {
+      const gr = String(effectiveProto(t).gearRatio || '').trim();
+      if (gr) {
+        const m = gr.match(/^(\d+(?:\.\d+)?)\s*(?::\s*(\d+(?:\.\d+)?))?$/);
+        const val = m ? (+m[1] / (m[2] ? +m[2] : 1)) : NaN;
+        if (!Number.isFinite(val) || val <= 0) add('error', `${t.name}: invalid gear ratio “${gr}”. Use e.g. 5:1 or 2.5.`, { edge: e.id }, 'gear:' + e.id);
+      }
+    }
   }
   if (typeof netProblems === 'function') for (const p of netProblems()) add(p.sev, p.msg, p.where, p.key);
   if (typeof signalProblems === 'function') for (const p of signalProblems()) add(p.sev, p.msg, p.where, p.key);

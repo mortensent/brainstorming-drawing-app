@@ -665,3 +665,19 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .ji:hover,.ji.on{background:color-mix(in srgb,var(--accent) 14%,transparent)}
 .ji .jk{font:600 10px/1 var(--mono);text-transform:uppercase;padding:2px 5px;border-radius:4px;background:var(--line);color:var(--ink2);flex-shrink:0}
 .ji .js{margin-left:auto;color:var(--muted);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:45%}
+
+/* M3 & M5: threaded replies, swimlanes, risk badges & markdown notes */
+.ann-replies{margin:6px 0 4px 8px;padding-left:8px;border-left:2px solid var(--line2);display:flex;flex-direction:column;gap:4px}
+.ann-rep{font-size:11.5px;color:var(--ink2)}
+.ann-rep-add{display:flex;gap:4px;margin-top:6px}
+.ann-rep-in{flex:1;min-width:0;padding:3px 6px;font:11.5px var(--font);border:1px solid var(--line2);border-radius:5px;background:var(--surface);color:var(--ink)}
+.swim-wrap{display:flex;flex-direction:column;gap:10px}
+.swim-lane{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--canvas)}
+.swim-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12.5px}
+.swim-h span{color:var(--muted);font-size:11.5px}
+.swim-cards{display:flex;flex-wrap:wrap;gap:6px}
+.swim-card{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid var(--line2);border-radius:7px;background:var(--surface);color:var(--ink);font:12px var(--font);cursor:pointer}
+.swim-card:hover{border-color:var(--accent)}
+.risk-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.risk-dot.r-low{background:#059669}.risk-dot.r-med{background:#d97706}.risk-dot.r-high{background:#dc2626}
+.md-p{margin:0 0 6px;line-height:1.45}.md-ul{margin:4px 0 6px;padding-left:18px}.md-notes code{font:11.5px var(--mono);padding:1px 4px;border-radius:4px;background:var(--line)}

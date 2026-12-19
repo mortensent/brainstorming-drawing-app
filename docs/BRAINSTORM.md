@@ -93,7 +93,9 @@ Routing makes or breaks this kind of tool. A diagram with 15 boxes is easy. One 
 - ✅ **Views of one model.** Electrical, mechanical and project perspective filters on the same boxes.
 - ✅ **Layers and filters**: hide all power, show only Communications/Mechanical/Project, or isolate one subsystem.
 - ✅ **Minimap, search and jump-to** (`M` for minimap, `Ctrl+K` to search boxes, nets, signals, tags and review items).
-- **Swimlanes** for project plans, with one lane per person or per phase.
+- ✅ **Swimlanes** for project plans, with one lane per person.
+- ✅ **Traceability**: requirement → design block → test → result (in Summary → Traceability).
+- ✅ **Roll-ups**: container progress from its children's status and hours.
 
 ---
 
@@ -101,10 +103,8 @@ Routing makes or breaks this kind of tool. A diagram with 15 boxes is easy. One 
 
 - **Component library**: reusable parts with a pinout, an image, a datasheet link and default properties. Dropping an "ESP32-S3" brings its pins with it.
 - ✅ **Visible ports.** Interactive pins drawn on the box edge (when *Show port names on boxes* is enabled), so connections attach to a specific pin.
-- **Icons and images** on boxes, such as a part photo or an SVG icon.
-- **Custom shapes** from SVG.
-- **Rich notes** in Markdown, with links and attachments.
-- **Status and health badges**: risk level, test result, confidence.
+- ✅ **Icons and health/risk badges** on boxes (`n.icon`, `n.risk`).
+- ✅ **Rich notes** in Markdown, with links and bullet lists.
 
 ---
 
@@ -126,11 +126,11 @@ Routing makes or breaks this kind of tool. A diagram with 15 boxes is easy. One 
 | ✅ | Standalone editable HTML |
 | ✅ | JSON and SVG export |
 
-- **Real-time multi-user editing** with Yjs (a CRDT), with presence cursors.
-- **Comments** pinned to boxes and connections, with threads and resolve.
-- **Version history** with named snapshots and a **visual diff** that highlights what changed between two versions.
-- **Share links** with roles (viewer, commenter, editor), backed by the Postgres store.
-- **Presentation mode**: step through saved views and zoom levels to tell the story of a design.
+- ✅ **Real-time multi-tab collaborative sync** with LWW merge and live presence cursors (over `BroadcastChannel`, ready for WebSocket bridge).
+- ✅ **Comments** pinned to boxes and connections, with threaded replies and resolve.
+- ✅ **Version history** with named snapshots and a **visual diff** that highlights what changed between two versions.
+- ✅ **Share links** with roles (viewer, commenter, editor), backed by the shared server API (SQLite today; Postgres migration on the roadmap).
+- ✅ **Presentation mode**: Side quest with in-slide progressive builds, video slides, and radial key-point menu.
 
 ---
 
@@ -139,9 +139,10 @@ Routing makes or breaks this kind of tool. A diagram with 15 boxes is easy. One 
 - PNG, PDF and print layouts with a title block.
 - ✅ A **BOM** as CSV, built from component properties.
 - ✅ **Netlist or pin-map export** (CSV and JSON), built from nets and pin mappings.
-- **KiCad netlist import**, to bootstrap a block diagram from an existing schematic.
-- Import from Mermaid, PlantUML or draw.io.
-- A REST and webhook API for the host platform.
+- ✅ **KiCad netlist import** (`.net` S-expression format), to bootstrap a block diagram from an existing schematic.
+- ✅ **Import from Mermaid** flowcharts (`graph LR/TD`, `flowchart`, `subgraph`).
+- **Roadmap — Database & Infrastructure:**
+  - Switch [server/storage_server.py](../server/storage_server.py) from the default SQLite backend to a real **PostgreSQL** database (`psycopg` + [server/schema.sql](../server/schema.sql)) and add automated Postgres integration tests once a Postgres instance is provisioned.
 
 ---
 

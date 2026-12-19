@@ -142,6 +142,7 @@ function command(cmd, el) {
       { label: 'CAN network example', d: 'bus line, terminated', fn: () => newDoc(exampleCAN()) },
       { sep: true },
       { label: 'From an Altium release…', d: 'netlist and BOM, or the release .zip', fn: () => openReleaseImport() },
+      { label: 'Import KiCad / Mermaid…', d: '.net netlist or Mermaid flowchart', fn: openImportDialog },
       { label: 'Board overview example', d: 'a 24 V motor controller release', fn: () => openReleaseImport(SAMPLE_RELEASE) },
       { label: 'Open file…', d: '.json or exported .html', fn: () => $('#file-in').click() },
     ]); break;
@@ -154,6 +155,7 @@ function command(cmd, el) {
       { h: 'Standalone HTML file' },
       { label: 'Export view-only HTML', d: 'pan, zoom, hover details', fn: () => exportHTML('view') },
       { label: 'Export editable HTML', d: 'full editor + this diagram', fn: () => exportHTML('edit') },
+      { label: 'Create share link…', d: 'viewer, commenter or editor', fn: openShareLinkDialog },
       { label: 'Generate Side quest presentation', d: 'progressive walkthrough slides', fn: () => { const selCont = [...view.sel].map(byId).find(n => n && isContainer(n)); generatePresentation(selCont?.id || null); } },
       { sep: true },
       { h: 'Data' },

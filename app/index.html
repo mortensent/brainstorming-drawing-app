@@ -675,6 +675,22 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .ji:hover,.ji.on{background:color-mix(in srgb,var(--accent) 14%,transparent)}
 .ji .jk{font:600 10px/1 var(--mono);text-transform:uppercase;padding:2px 5px;border-radius:4px;background:var(--line);color:var(--ink2);flex-shrink:0}
 .ji .js{margin-left:auto;color:var(--muted);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:45%}
+
+/* M3 & M5: threaded replies, swimlanes, risk badges & markdown notes */
+.ann-replies{margin:6px 0 4px 8px;padding-left:8px;border-left:2px solid var(--line2);display:flex;flex-direction:column;gap:4px}
+.ann-rep{font-size:11.5px;color:var(--ink2)}
+.ann-rep-add{display:flex;gap:4px;margin-top:6px}
+.ann-rep-in{flex:1;min-width:0;padding:3px 6px;font:11.5px var(--font);border:1px solid var(--line2);border-radius:5px;background:var(--surface);color:var(--ink)}
+.swim-wrap{display:flex;flex-direction:column;gap:10px}
+.swim-lane{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--canvas)}
+.swim-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12.5px}
+.swim-h span{color:var(--muted);font-size:11.5px}
+.swim-cards{display:flex;flex-wrap:wrap;gap:6px}
+.swim-card{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid var(--line2);border-radius:7px;background:var(--surface);color:var(--ink);font:12px var(--font);cursor:pointer}
+.swim-card:hover{border-color:var(--accent)}
+.risk-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.risk-dot.r-low{background:#059669}.risk-dot.r-med{background:#d97706}.risk-dot.r-high{background:#dc2626}
+.md-p{margin:0 0 6px;line-height:1.45}.md-ul{margin:4px 0 6px;padding-left:18px}.md-notes code{font:11.5px var(--mono);padding:1px 4px;border-radius:4px;background:var(--line)}
 </style>
 </head>
 <body>
@@ -1336,6 +1352,7 @@ function changed(opts = {}) {
   identifySignals(doc);
   doc.updated = Date.now();
   if (opts.fromInspector) { renderCanvas(); renderLegend(); renderPalette(); renderTop(); } else render();
+  if (typeof collabBroadcastDoc === 'function') collabBroadcastDoc();
   scheduleSave(); notifyHost();
 }
 function undo() { if (!undoStack.length) return; redoStack.push(JSON.stringify(doc)); doc = JSON.parse(undoStack.pop()); lastKey = null; pruneSel(); render(); scheduleSave(); }
@@ -2079,6 +2096,7 @@ function renderCanvas() {
   const focusEdges = sigFocus ? new Set() : evFocus ? evFocus.edges : view.traced ? new Set(view.traced.links.keys()) : view.focusTag ? new Set(doc.edges.filter(e => e.tag === view.focusTag).map(e => e.id)) : fltEdges;
   const focusNodes = sigFocus ? sigFocus : evFocus ? evFocus.nodes : focusEdges ? new Set(doc.edges.filter(e => focusEdges.has(e.id)).flatMap(e => endNodes(e).flatMap(id => [visibleId(id), ...ancestors(byId(id)).map(a => a.id)]))) : null;
   if (focusNodes && view.filter?.subsystem) { focusNodes.add(view.filter.subsystem); descendants(view.filter.subsystem).forEach(d => focusNodes.add(d.id)); }
+  if (typeof initCollabChannel === 'function') initCollabChannel();
   const nodes = doc.nodes.filter(n => !isHidden(n) && !(typeof isFilteredHidden === 'function' && isFilteredHidden(n)))
     .map((n, i) => [n, (moving && moving.has(n.id) ? 1000 : 0) + depth(n), i])
     .sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(x => x[0]);
@@ -2142,6 +2160,8 @@ function nodeSVG(n, focusNodes) {
   }
   const fl = worst(lastChecks.byNode.get(n.id));
   if (fl) s += `<g class="flag ${fl}" transform="translate(${w - 2},-2)"><title>${esc(lastChecks.byNode.get(n.id).map(p => p.msg).join('\n'))}</title><circle r="7.5"/><text y="3.6" text-anchor="middle">!</text></g>`;
+  if (n.icon && !cont) s += `<text class="nicon" x="10" y="16" font-size="13">${esc(n.icon)}</text>`;
+  if (n.risk) { const rc = { low: '#059669', med: '#d97706', high: '#dc2626' }[n.risk] || '#64748b'; s += `<circle class="nrisk" cx="8" cy="${h - 8}" r="4.5" fill="${rc}"><title>Risk: ${esc(n.risk)}</title></circle>`; }
   if (drag?.type === 'connect' && drag.moved && drag.cands?.has(n.id)) s += `<rect class="cand ${drag.cands.get(n.id) ? 'ok' : 'bad'}" x="-6" y="-6" width="${w + 12}" height="${h + 12}" rx="10"/>`;
   if (sel) {
     s += `<rect class="selbox" x="-5" y="-5" width="${w + 10}" height="${h + 10}" rx="9"/>`;
@@ -6503,7 +6523,8 @@ function inspNode(n) {
     <div class="fld"><span>Colour</span>${swatches('color', n.color)}</div>
     <label class="fld"><span>Inside</span><select data-f="n.parent"><option value="">— Top level —</option>${parents.map(([p, d]) => `<option value="${p.id}"${n.parent === p.id ? ' selected' : ''}>${' '.repeat(d)}${esc(p.name)}</option>`).join('')}</select></label>
     ${cont ? `<label class="chk"><input type="checkbox" data-f="n.collapsed"${n.collapsed ? ' checked' : ''}> Collapse (hide ${descendants(n.id).length} inside)</label><label class="chk"><input type="checkbox" data-f="n.autoResize"${n.autoResize ? ' checked' : ''}> Auto-resize to fit contents</label>` : ''}
-    <label class="fld"><span>Notes</span><textarea data-f="n.notes" placeholder="Details, part numbers, decisions…">${esc(n.notes || '')}</textarea></label>
+    <div class="row" style="margin-top:6px"><label class="fld" style="margin:0"><span>Icon</span><input data-f="n.icon" value="${esc(n.icon || '')}" placeholder="e.g. ⚡, ⚙, 📡"></label><label class="fld" style="margin:0"><span>Risk / health</span><select data-f="n.risk"><option value="">None</option><option value="low"${n.risk === 'low' ? ' selected' : ''}>Low risk (green)</option><option value="med"${n.risk === 'med' ? ' selected' : ''}>Medium risk (amber)</option><option value="high"${n.risk === 'high' ? ' selected' : ''}>High risk (red)</option></select></label></div>
+    <label class="fld"><span>Notes <small style="font-weight:500">supports Markdown</small></span><textarea data-f="n.notes" placeholder="Details, part numbers, decisions…">${esc(n.notes || '')}</textarea></label>
     <div class="sub-h">Properties <small>shown on hover</small></div>
     ${(n.props || []).map((p, i) => `<div class="sigrow"><input data-f="n.prop" data-i="${i}" data-part="0" value="${esc(p[0])}" placeholder="Key"><input data-f="n.prop" data-i="${i}" data-part="1" value="${esc(p[1])}" placeholder="Value"><button class="x" data-act="prop-del" data-i="${i}" title="Remove">✕</button></div>`).join('')}
     <div class="btns" style="margin-top:6px"><button class="btn sm" data-act="prop-add">+ Property</button></div>
@@ -6531,7 +6552,7 @@ function roNode(n) {
   return `<div class="sec"><h3><span class="sw" style="background:var(--c-${n.color})"></span>${esc(n.name)}</h3>
     ${n.parent ? `<p class="hint-sm">Inside <b>${esc(byId(n.parent)?.name)}</b></p>` : ''}
     ${kv.length ? `<dl class="kv">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>` : ''}
-    ${n.notes ? `<div class="ro-sec"><div class="k">Notes</div><div style="white-space:pre-wrap">${esc(n.notes)}</div></div>` : ''}
+    ${n.notes ? `<div class="ro-sec"><div class="k">Notes</div><div class="md-notes">${typeof renderMarkdown === 'function' ? renderMarkdown(n.notes) : esc(n.notes)}</div></div>` : ''}
     ${cont ? `<div class="btns"><button class="btn sm" data-act="explode-view">${view.exploded?.rootId === n.id ? 'Collapse exploded view' : 'Explode view'}</button><button class="btn sm" data-act="toggle-collapse">${n.collapsed ? 'Expand contents' : 'Collapse contents'}</button></div>` : ''}
     ${connList(n)}</div>`;
 }
@@ -6765,6 +6786,7 @@ insp.addEventListener('click', e => {
     case 'var-new': { const nm = prompt('Name this alternative design variant:', `Variant ${(o.variants?.length || 1) + 1}`); if (nm != null) createVariant(o.id, nm); break; }
     case 'var-del': deleteVariant(o.id, o.activeVariant); break;
     case 'ann-add': { const inp = $('#ann-text'), k = $('#ann-kind')?.value || 'question'; if (inp?.value.trim()) addAnnotation(v, b.dataset.id, k, inp.value); break; }
+    case 'ann-reply': { const inp = insp.querySelector(`[data-rep-for="${b.dataset.id}"]`); if (inp?.value.trim()) addAnnotationReply(b.dataset.id, inp.value); break; }
     case 'ann-toggle': toggleAnnotationStatus(b.dataset.id); break;
     case 'ann-del': deleteAnnotation(b.dataset.id); break;
     case 'system-save': saveSystem(); break;
@@ -7641,6 +7663,7 @@ function command(cmd, el) {
       { label: 'CAN network example', d: 'bus line, terminated', fn: () => newDoc(exampleCAN()) },
       { sep: true },
       { label: 'From an Altium release…', d: 'netlist and BOM, or the release .zip', fn: () => openReleaseImport() },
+      { label: 'Import KiCad / Mermaid…', d: '.net netlist or Mermaid flowchart', fn: openImportDialog },
       { label: 'Board overview example', d: 'a 24 V motor controller release', fn: () => openReleaseImport(SAMPLE_RELEASE) },
       { label: 'Open file…', d: '.json or exported .html', fn: () => $('#file-in').click() },
     ]); break;
@@ -7653,6 +7676,7 @@ function command(cmd, el) {
       { h: 'Standalone HTML file' },
       { label: 'Export view-only HTML', d: 'pan, zoom, hover details', fn: () => exportHTML('view') },
       { label: 'Export editable HTML', d: 'full editor + this diagram', fn: () => exportHTML('edit') },
+      { label: 'Create share link…', d: 'viewer, commenter or editor', fn: openShareLinkDialog },
       { label: 'Generate Side quest presentation', d: 'progressive walkthrough slides', fn: () => { const selCont = [...view.sel].map(byId).find(n => n && isContainer(n)); generatePresentation(selCont?.id || null); } },
       { sep: true },
       { h: 'Data' },
@@ -7762,10 +7786,12 @@ function openSummary() {
   const bar = p => `<div class="bar">${['done', 'doing', 'blocked', 'todo'].map(s => p.byS[s] ? `<i style="width:${p.byS[s] / (p.h || 1) * 100}%;background:${sc[s]}" title="${s}: ${fmtH(p.byS[s])}"></i>` : '').join('')}</div>`;
   const tagUse = new Map(); for (const e of doc.edges) { const t = tagOf(e); const k = t ? t.cat || 'Custom' : 'Untagged'; tagUse.set(k, (tagUse.get(k) || 0) + 1); }
   const S = schedule();
-  const tabs = [['overview', 'Overview'], ['timeline', 'Timeline'], ['workload', 'Workload']];
+  const tabs = [['overview', 'Overview'], ['timeline', 'Timeline'], ['workload', 'Workload'], ['swimlanes', 'Swimlanes'], ['trace', 'Traceability']];
   let body = '';
   if (summaryTab === 'timeline') body = `<p class="hint-sm" style="margin-top:0">${S.rows.length ? `From ${fmtD(S.origin)} to ${fmtD(S.end)} · ${S.hpd} working hours a day · red outline = critical path (no slack). Click a row to show it on the canvas.` : ''}</p><div class="gantt-wrap">${timelineSVG()}</div>`;
   else if (summaryTab === 'workload') body = workloadHTML();
+  else if (summaryTab === 'swimlanes') body = swimlanesHTML();
+  else if (summaryTab === 'trace') body = traceabilityHTML();
   else body = `${tasks.length ? `<h4 style="margin:0">People & hours <span style="color:var(--muted);font-weight:500">· ${fmtH(total)} total${S.rows.length ? ` · finishes ${fmtD(S.end)}` : ''}</span></h4>
     <table class="sum"><tr><th>Owner</th><th class="n">Items</th><th class="n">Hours</th><th>Progress (by hours)</th></tr>
     ${[...people].sort((a, b) => b[1].h - a[1].h).map(([k, p]) => `<tr><td>${esc(k)}</td><td class="n">${p.n}</td><td class="n">${fmtH(p.h)}</td><td>${bar(p)}</td></tr>`).join('')}</table>
@@ -7777,6 +7803,7 @@ function openSummary() {
   $('#dlg-title').textContent = 'Summary';
   $('#dlg-body').innerHTML = `<div class="seg dtabs">${tabs.map(([k, l]) => `<button data-dlg-act="sum-tab" data-v="${k}" class="${summaryTab === k ? 'on' : ''}">${l}</button>`).join('')}</div><div style="margin-top:14px">${body}</div>`;
   $('#dlg').className = summaryTab === 'overview' ? '' : 'wide';
+  $('#dlg-body').querySelectorAll('[data-swim-focus]').forEach(btn => btn.onclick = () => { $('#dlg').close(); view.sel = new Set([btn.dataset.swimFocus]); render(); const n = byId(btn.dataset.swimFocus); if (n) fitViewToNodes([n]); });
   if (!$('#dlg').open) $('#dlg').showModal();
 }
 
@@ -8007,6 +8034,215 @@ function exportNetlistCSV() {
 function exportNetlistJSON() {
   download(fileBase() + '-netlist.json', JSON.stringify(buildNetlist(), null, 2), 'application/json');
   toast('Netlist JSON downloaded');
+}
+
+/* ------------------------------------------------------------------ M4: KiCad netlist & Mermaid importers + Altium §7b helpers */
+
+/* ---------- KiCad S-expression netlist (.net) parser ---------- */
+function parseSExpr(src) {
+  const tokens = [];
+  let i = 0, n = src.length;
+  while (i < n) {
+    const ch = src[i];
+    if (/\s/.test(ch)) { i++; continue; }
+    if (ch === '(' || ch === ')') { tokens.push(ch); i++; continue; }
+    if (ch === '"') {
+      let s = ''; i++;
+      while (i < n && src[i] !== '"') {
+        if (src[i] === '\\' && i + 1 < n) { s += src[i + 1]; i += 2; }
+        else { s += src[i++]; }
+      }
+      i++; tokens.push(s); continue;
+    }
+    let s = '';
+    while (i < n && !/[\s()]/.test(src[i])) s += src[i++];
+    tokens.push(s);
+  }
+  let pos = 0;
+  function read() {
+    if (pos >= tokens.length) return null;
+    const t = tokens[pos++];
+    if (t !== '(') return t;
+    const list = [];
+    while (pos < tokens.length && tokens[pos] !== ')') list.push(read());
+    pos++;
+    return list;
+  }
+  return read();
+}
+function sexprFind(list, key) { return Array.isArray(list) ? list.find(x => Array.isArray(x) && x[0] === key) : null; }
+function sexprAll(list, key) { return Array.isArray(list) ? list.filter(x => Array.isArray(x) && x[0] === key) : []; }
+
+function parseKiCadNetlist(text) {
+  const root = parseSExpr(String(text || ''));
+  if (!Array.isArray(root) || root[0] !== 'export') throw new Error('Not a KiCad S-expression netlist (expected "(export ...)").');
+  const compsNode = sexprFind(root, 'components');
+  const netsNode = sexprFind(root, 'nets');
+  const nodes = [], byRef = new Map();
+  for (const c of sexprAll(compsNode, 'comp')) {
+    const ref = sexprFind(c, 'ref')?.[1] || '';
+    const val = sexprFind(c, 'value')?.[1] || '';
+    const fp = sexprFind(c, 'footprint')?.[1] || '';
+    if (!ref) continue;
+    const isIC = /^(U|IC)/i.test(ref), isConn = /^(J|P|CN)/i.test(ref);
+    const node = {
+      id: uid('n'), name: val ? `${ref} · ${val}` : ref,
+      shape: isIC ? 'chip' : isConn ? 'connector' : 'rounded',
+      color: isIC ? 'blue' : isConn ? 'teal' : 'slate',
+      x: 100 + (nodes.length % 5) * 200, y: 100 + Math.floor(nodes.length / 5) * 120,
+      w: 150, h: 64,
+      props: [['Ref', ref], ...(val ? [['Part', val]] : []), ...(fp ? [['Footprint', fp]] : [])],
+      ports: [],
+    };
+    nodes.push(node);
+    byRef.set(ref, node);
+  }
+  const tags = [], tagByName = new Map();
+  const ensureTag = (name, sigNames) => {
+    let t = tagByName.get(name);
+    if (!t) {
+      const src = /i2c|sda|scl/i.test(name) ? 'com-i2c' : /spi|mosi|miso|sck/i.test(name) ? 'com-spi' : /uart|tx|rx/i.test(name) ? 'com-uart' : /can/i.test(name) ? 'com-can' : /gnd|vcc|3v3|5v|12v|24v/i.test(name) ? 'pwr-5v' : null;
+      const tpl = src && TPL.get(src);
+      t = { id: uid('t'), src, name, cat: tpl?.cat || 'Signals', color: tpl?.color || 'blue', style: 'solid', arrow: 'none', signals: [], note: '' };
+      tags.push(t); tagByName.set(name, t);
+    }
+    for (const sn of sigNames) if (!t.signals.some(s => s.name === sn)) t.signals.push({ id: uid('s'), name: sn, detail: '' });
+    return t;
+  };
+  const pairNets = new Map();
+  const singleSignals = [];
+  for (const net of sexprAll(netsNode, 'net')) {
+    const rawName = sexprFind(net, 'name')?.[1] || '';
+    const name = rawName.replace(/^\/+/, '');
+    if (!name || /^unconnected-/i.test(name)) continue;
+    const refs = [...new Set(sexprAll(net, 'node').map(nd => sexprFind(nd, 'ref')?.[1]).filter(r => byRef.has(r)))];
+    if (refs.length < 2) continue;
+    if (refs.length === 2) {
+      const k = refs[0] < refs[1] ? refs[0] + '|' + refs[1] : refs[1] + '|' + refs[0];
+      if (!pairNets.has(k)) pairNets.set(k, { a: refs[0], b: refs[1], nets: [] });
+      pairNets.get(k).nets.push(name);
+    } else {
+      const sig = { id: uid('sg'), name, color: /gnd|3v3|5v|12v|24v|vcc|vdd/i.test(name) ? 'red' : 'amber' };
+      singleSignals.push(sig);
+      for (const r of refs) {
+        const nd = byRef.get(r);
+        (nd.sigs ||= []).push({ signal: sig.id, role: 'bidir', pin: '' });
+      }
+    }
+  }
+  const edges = [];
+  for (const { a, b, nets } of pairNets.values()) {
+    const label = nets.length === 1 ? nets[0] : (nets.some(n => /sda|scl/i.test(n)) ? 'I2C' : nets.some(n => /mosi|miso|sck/i.test(n)) ? 'SPI' : nets.some(n => /tx|rx/i.test(n)) ? 'UART' : nets.some(n => /can/i.test(n)) ? 'CAN' : `${nets.length} nets`);
+    const t = ensureTag(label, nets);
+    edges.push({ id: uid('e'), from: byRef.get(a).id, to: byRef.get(b).id, tag: t.id, style: 'solid', arrow: 'none', label: '' });
+  }
+  return { id: uid('d'), title: 'KiCad Netlist Import', desc: `Imported ${nodes.length} components from KiCad netlist.`, nodes, edges, tags, signals: singleSignals };
+}
+
+/* ---------- Mermaid flowchart / graph importer ---------- */
+function parseMermaid(text) {
+  const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('%%'));
+  let dir = 'LR';
+  const nodes = [], edges = [], tags = [];
+  const byKey = new Map();
+  const stack = [];
+  const parseNodeToken = raw => {
+    const s = raw.trim();
+    const m = s.match(/^([A-Za-z0-9_-]+)\s*(?:\(\(([^)]+)\)\)|\[\(([^)]+)\)\]|\{\{([^}]+)\}\}|\{([^}]+)\}|\(([^)]+)\)|\[([^\]]+)\])?$/);
+    if (!m) return null;
+    const key = m[1];
+    let shape = 'rounded', label = key;
+    if (m[2]) { shape = 'ellipse'; label = m[2]; }
+    else if (m[3]) { shape = 'cylinder'; label = m[3]; }
+    else if (m[4]) { shape = 'hexagon'; label = m[4]; }
+    else if (m[5]) { shape = 'diamond'; label = m[5]; }
+    else if (m[6]) { shape = 'pill'; label = m[6]; }
+    else if (m[7]) { shape = 'rect'; label = m[7]; }
+    label = label.replace(/^["']|["']$/g, '').trim();
+    let nd = byKey.get(key);
+    if (!nd) {
+      nd = { id: uid('n'), name: label, shape, color: 'blue', x: 100, y: 100, w: Math.max(130, Math.min(240, label.length * 8 + 44)), h: 58, parent: stack.at(-1) || null, ports: [], props: [] };
+      nodes.push(nd); byKey.set(key, nd);
+    } else if (label !== key) {
+      nd.name = label; nd.shape = shape;
+    }
+    return nd;
+  };
+  for (const line of lines) {
+    const hdr = line.match(/^(?:graph|flowchart)\s+(LR|RL|TD|TB|BT)\b/i);
+    if (hdr) { dir = /TD|TB|BT/i.test(hdr[1]) ? 'TB' : 'LR'; continue; }
+    const sg = line.match(/^subgraph\s+([A-Za-z0-9_-]+)(?:\s*\[([^\]]+)\])?(?:\s+(.+))?$/i);
+    if (sg) {
+      const key = sg[1], label = (sg[2] || sg[3] || key).replace(/^["']|["']$/g, '').trim();
+      const cont = { id: uid('n'), name: label, shape: 'rounded', color: 'slate', x: 80, y: 80, w: 280, h: 180, parent: stack.at(-1) || null, ports: [], props: [] };
+      nodes.push(cont); byKey.set(key, cont); stack.push(cont.id); continue;
+    }
+    if (/^end$/i.test(line)) { stack.pop(); continue; }
+    const em = line.match(/^(.+?)\s*(<-->|-->|-\.->|==>|---|--)\s*(?:\|([^|]+)\|\s*)?(.+)$/);
+    if (em) {
+      const a = parseNodeToken(em[1]), b = parseNodeToken(em[4]);
+      if (a && b) {
+        const op = em[2], lbl = (em[3] || '').trim();
+        edges.push({ id: uid('e'), from: a.id, to: b.id, tag: null, style: op === '-.->' ? 'dashed' : 'solid', arrow: op === '<-->' ? 'both' : op.includes('>') ? 'end' : 'none', label: lbl });
+      }
+      continue;
+    }
+    parseNodeToken(line);
+  }
+  if (!nodes.length) throw new Error('No nodes found in Mermaid diagram.');
+  return { doc: { id: uid('d'), title: 'Mermaid Import', desc: `Imported ${nodes.length} boxes from Mermaid.`, nodes, edges, tags }, dir };
+}
+
+function openImportDialog() {
+  const dlg = $('#dlg'), body = $('#dlg-body');
+  $('#dlg-title').textContent = 'Import KiCad netlist or Mermaid';
+  dlg.className = 'wide';
+  body.innerHTML = `<p class="hint-sm" style="margin-top:0">Paste a KiCad S-expression netlist (<code>.net</code>) or a Mermaid flowchart (<code>graph LR</code> / <code>flowchart TD</code>), or choose a file.</p>
+    <div class="btns" style="margin-top:0;margin-bottom:8px"><button class="btn sm" id="imp-file-btn">Choose file…</button><input type="file" id="imp-file" accept=".net,.mmd,.md,.txt" hidden></div>
+    <textarea id="imp-text" style="width:100%;height:220px;font:12px var(--mono);padding:8px;border:1px solid var(--line2);border-radius:8px;background:var(--surface);color:var(--ink)" placeholder="graph LR&#10;  MCU[STM32] -->|SPI| IMU[ICM-42688]&#10;  MCU -->|CAN| DRV[Motor Driver]"></textarea>
+    <div class="btns"><button class="btn sm primary" id="imp-go">Import &amp; auto-layout</button></div>`;
+  $('#imp-file-btn').onclick = () => $('#imp-file').click();
+  $('#imp-file').onchange = async e => { const f = e.target.files[0]; if (f) $('#imp-text').value = await f.text(); };
+  $('#imp-go').onclick = async () => {
+    const raw = $('#imp-text').value.trim();
+    if (!raw) { toast('Paste a KiCad netlist or Mermaid diagram first'); return; }
+    try {
+      let imported, dir = 'LR';
+      if (/^\(export\b/.test(raw)) imported = parseKiCadNetlist(raw);
+      else { const r = parseMermaid(raw); imported = r.doc; dir = r.dir; }
+      dlg.close();
+      if (await newDoc(imported)) autoLayout(null, dir);
+    } catch (err) { toast('Import failed: ' + err.message); }
+  };
+  if (!dlg.open) dlg.showModal();
+}
+
+/* ---------- Altium §7b follow-ups: part formula table & release-to-release change summary ---------- */
+const ALTIUM_PART_FORMULAS = [
+  { match: /TPS2660/i, ilim: r => r > 0 ? `${(12000 / r).toFixed(2)} A` : null, ss: c => c > 0 ? `${(c * 24 / 2e-6 * 1e3).toFixed(1)} ms` : null },
+  { match: /TPS1663/i, ilim: r => r > 0 ? `${(12000 / r).toFixed(2)} A` : null, ss: c => c > 0 ? `${(c * 24 / 2e-6 * 1e3).toFixed(1)} ms` : null },
+  { match: /LM5069/i, ilim: r => r > 0 ? `${(0.055 / r).toFixed(2)} A` : null },
+  { match: /TPS5430/i, fsw: r => r > 0 ? `${(100e6 / r / 1e3).toFixed(0)} kHz` : null },
+];
+function computePartFormula(partNumber, kind, valueSi) {
+  const row = ALTIUM_PART_FORMULAS.find(f => f.match.test(String(partNumber || '')));
+  if (!row || !row[kind]) return null;
+  return row[kind](valueSi);
+}
+function compareAltiumReleases(oldRel, newRel) {
+  const oldParts = new Map((oldRel?.parts || []).map(p => [p.ref, p]));
+  const newParts = new Map((newRel?.parts || []).map(p => [p.ref, p]));
+  const addedParts = [], removedParts = [], changedParts = [];
+  for (const [ref, p] of newParts) {
+    if (!oldParts.has(ref)) addedParts.push(ref);
+    else if ((oldParts.get(ref).value || '') !== (p.value || '') || (oldParts.get(ref).mpn || '') !== (p.mpn || '')) changedParts.push(ref);
+  }
+  for (const ref of oldParts.keys()) if (!newParts.has(ref)) removedParts.push(ref);
+  const oldNets = new Set((oldRel?.nets || []).map(n => n.name));
+  const newNets = new Set((newRel?.nets || []).map(n => n.name));
+  const addedNets = [...newNets].filter(n => !oldNets.has(n));
+  const removedNets = [...oldNets].filter(n => !newNets.has(n));
+  return { addedParts, removedParts, changedParts, addedNets, removedNets };
 }
 
 /* ------------------------------------------------------------------ M2: scale, navigation, drill-down, filters & auto-layout */
@@ -8391,6 +8627,180 @@ document.addEventListener('pointerdown', e => {
   if (jb && !jb.hidden && !e.target.closest('#jump-box') && !e.target.closest('[data-cmd="jump"]')) closeJumpPalette();
 });
 
+/* ------------------------------------------------------------------ M5: real-time multi-tab / WebSocket collab sync & presence cursors */
+const COLLAB_PEER = uid('peer');
+const COLLAB_COLORS = ['#0284c7', '#7c3aed', '#059669', '#d97706', '#e11d48'];
+const COLLAB_COLOR = COLLAB_COLORS[Math.floor(Math.random() * COLLAB_COLORS.length)];
+let collabChan = null, collabDocId = null, collabApplying = false;
+const remotePeers = new Map();
+
+function mergeById(localArr, remoteArr) {
+  const by = new Map((localArr || []).map(x => [x.id, x]));
+  for (const r of remoteArr || []) by.set(r.id, r);
+  const remoteIds = new Set((remoteArr || []).map(x => x.id));
+  /* Keep items present in the latest remote state (LWW snapshot merge). */
+  return [...by.values()].filter(x => remoteIds.has(x.id));
+}
+
+function initCollabChannel() {
+  if (!doc?.id || typeof BroadcastChannel === 'undefined') return;
+  if (collabDocId === doc.id && collabChan) return;
+  try { collabChan?.close(); } catch (_) {}
+  collabDocId = doc.id;
+  remotePeers.clear();
+  try {
+    collabChan = new BroadcastChannel('linkboard-collab-' + doc.id);
+    collabChan.onmessage = ev => {
+      const m = ev.data;
+      if (!m || m.peer === COLLAB_PEER) return;
+      if (m.type === 'cursor') {
+        remotePeers.set(m.peer, { x: m.x, y: m.y, name: m.name || 'Collaborator', color: m.color || '#0284c7', at: Date.now() });
+        renderPresenceLayer();
+      } else if (m.type === 'sync' && m.doc && m.doc.id === doc.id) {
+        if ((m.ts || 0) <= (doc.updated || 0) && m.seq && m.seq <= (doc._collabSeq || 0)) return;
+        collabApplying = true;
+        try {
+          doc.title = m.doc.title;
+          doc.nodes = mergeById(doc.nodes, m.doc.nodes);
+          doc.edges = mergeById(doc.edges, m.doc.edges);
+          doc.tags = mergeById(doc.tags, m.doc.tags);
+          doc.annotations = mergeById(doc.annotations || [], m.doc.annotations || []);
+          doc.updated = Math.max(doc.updated || 0, m.ts || Date.now());
+          doc._collabSeq = m.seq || 0;
+          forceFull = true;
+          render();
+        } finally { collabApplying = false; }
+      }
+    };
+  } catch (_) { collabChan = null; }
+}
+
+let collabSeq = 0;
+function collabBroadcastDoc() {
+  if (collabApplying || !doc?.id) return;
+  initCollabChannel();
+  if (!collabChan) return;
+  collabSeq++;
+  doc._collabSeq = collabSeq;
+  try {
+    collabChan.postMessage({ type: 'sync', peer: COLLAB_PEER, ts: doc.updated || Date.now(), seq: collabSeq, doc: JSON.parse(JSON.stringify(doc)) });
+  } catch (_) {}
+}
+
+let lastCursorSent = 0;
+function collabBroadcastCursor(pt) {
+  if (!collabChan || Date.now() - lastCursorSent < 45) return;
+  lastCursorSent = Date.now();
+  try {
+    collabChan.postMessage({ type: 'cursor', peer: COLLAB_PEER, name: ls.get('linkboard.author') || 'Collaborator', color: COLLAB_COLOR, x: pt.x, y: pt.y });
+  } catch (_) {}
+}
+
+function collabPresenceSVG() {
+  const now = Date.now();
+  let s = '';
+  for (const [id, p] of remotePeers) {
+    if (now - p.at > 15000) { remotePeers.delete(id); continue; }
+    s += `<g class="peer-cur" transform="translate(${r1(p.x)},${r1(p.y)})"><path d="M0,0 L12,5 L7,7 L5,12 Z" fill="${p.color}" stroke="#fff" stroke-width="1.2"/><rect x="10" y="9" width="${r1(p.name.length * 6.5 + 12)}" height="16" rx="5" fill="${p.color}"/><text x="16" y="20" fill="#fff" font-size="10" font-weight="600">${esc(p.name)}</text></g>`;
+  }
+  return s ? `<g class="peer-layer">${s}</g>` : '';
+}
+
+function renderPresenceLayer() {
+  const host = $('#overlay');
+  if (!host) return;
+  host.innerHTML = collabPresenceSVG();
+}
+
+/* ------------------------------------------------------------------ M5: PM swimlanes, traceability matrix & safe Markdown notes */
+
+function renderMarkdown(text) {
+  const src = String(text || '').trim();
+  if (!src) return '';
+  const inline = s => esc(s)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  const lines = src.split(/\r?\n/);
+  let html = '', inUl = false;
+  for (const raw of lines) {
+    const m = raw.match(/^\s*[-*]\s+(.+)$/);
+    if (m) {
+      if (!inUl) { html += '<ul class="md-ul">'; inUl = true; }
+      html += `<li>${inline(m[1])}</li>`;
+    } else {
+      if (inUl) { html += '</ul>'; inUl = false; }
+      if (raw.trim()) html += `<p class="md-p">${inline(raw)}</p>`;
+    }
+  }
+  if (inUl) html += '</ul>';
+  return html;
+}
+
+function swimlanesHTML() {
+  const tasks = doc.nodes.filter(n => !isContainer(n) && (n.owner || +n.hours || n.status || n.risk));
+  if (!tasks.length) return '<p class="hint-sm" style="margin-top:0">Assign an Owner, Status or Hours to boxes to populate swimlanes.</p>';
+  const lanes = new Map();
+  for (const n of tasks) {
+    const k = n.owner || 'Unassigned';
+    if (!lanes.has(k)) lanes.set(k, []);
+    lanes.get(k).push(n);
+  }
+  return `<div class="swim-wrap">${[...lanes].map(([owner, list]) => `<div class="swim-lane">
+    <div class="swim-h"><b>${esc(owner)}</b><span>${list.length} item${list.length === 1 ? '' : 's'} · ${fmtH(list.reduce((s, x) => s + (+x.hours || 0), 0))}</span></div>
+    <div class="swim-cards">${list.map(n => `<button class="swim-card" data-swim-focus="${n.id}"><span class="st-${n.status || 'todo'}">●</span><b>${esc(n.name)}</b>${n.hours ? `<small>${fmtH(+n.hours)}</small>` : ''}${n.risk ? `<span class="risk-dot r-${n.risk}" title="Risk: ${n.risk}"></span>` : ''}</button>`).join('')}</div>
+  </div>`).join('')}</div>`;
+}
+
+function buildTraceabilityMatrix() {
+  const rows = [];
+  const isVerifies = e => { const t = tagOf(e); return t && (t.src === 'pm-verifies' || /verif/i.test(t.name)); };
+  const isDelivers = e => { const t = tagOf(e); return t && (t.src === 'pm-delivers' || /deliver|implement|satisf/i.test(t.name)); };
+  const isReq = n => n.shape === 'document' || /^req/i.test(n.name) || (n.props || []).some(([k]) => /^req/i.test(k));
+  const reqNodes = doc.nodes.filter(n => isReq(n) || doc.edges.some(e => (isDelivers(e) || isVerifies(e)) && endNodes(e).includes(n.id)));
+  const seen = new Set();
+  for (const n of reqNodes) {
+    if (seen.has(n.id)) continue;
+    seen.add(n.id);
+    const blocks = [], tests = [];
+    for (const e of doc.edges) {
+      const ns = endNodes(e);
+      if (!ns.includes(n.id)) continue;
+      const others = ns.filter(id => id !== n.id).map(byId).filter(Boolean);
+      if (isVerifies(e)) tests.push(...others);
+      else if (isDelivers(e)) blocks.push(...others);
+    }
+    if (!isReq(n) && !tests.length && !blocks.length) continue;
+    for (const b of blocks) {
+      for (const e of doc.edges) {
+        if (!isVerifies(e)) continue;
+        const ns = endNodes(e);
+        if (ns.includes(b.id)) for (const id of ns) if (id !== b.id && id !== n.id && !tests.some(t => t.id === id)) { const o = byId(id); if (o) tests.push(o); }
+      }
+    }
+    rows.push({
+      req: n.name,
+      reqId: n.id,
+      blocks: blocks.map(b => b.name),
+      tests: tests.map(t => ({ name: t.name, status: t.status || 'todo' })),
+      verified: tests.length > 0 && tests.every(t => t.status === 'done'),
+      covered: tests.length > 0,
+    });
+  }
+  return rows;
+}
+
+function traceabilityHTML() {
+  const rows = buildTraceabilityMatrix();
+  if (!rows.length) return '<p class="hint-sm" style="margin-top:0">Connect Document/Requirement boxes with <b>Delivers</b> and <b>Verifies</b> tags to populate the traceability matrix.</p>';
+  return `<table class="sum"><tr><th>Requirement / Item</th><th>Design Block</th><th>Verification</th><th>Coverage</th></tr>
+    ${rows.map(r => `<tr><td><button class="linkbtn" data-swim-focus="${r.reqId}">${esc(r.req)}</button></td>
+      <td>${r.blocks.length ? esc(r.blocks.join(', ')) : '<span style="color:var(--muted)">—</span>'}</td>
+      <td>${r.tests.length ? r.tests.map(t => `<span class="st-${t.status}">●</span> ${esc(t.name)}`).join(', ') : '<span style="color:var(--st-blocked)">Unverified</span>'}</td>
+      <td>${r.verified ? '<b style="color:var(--st-done)">Verified</b>' : r.covered ? '<b style="color:var(--st-doing)">In progress</b>' : '<b style="color:var(--st-blocked)">Gap</b>'}</td></tr>`).join('')}</table>`;
+}
+
 /* ------------------------------------------------------------------ colour css */
 function injectColorCSS() {
   let L = '', D = '', cls = '';
@@ -8596,6 +9006,14 @@ function runChecks() {
     }
     if (fam === 'com-can' && routeOf(e) === 'bus' && endNodes(e).length >= 2 && !busTerminated(e))
       add('warning', 'A CAN bus should be terminated at both ends. Set each end to Terminated, or make it a Device with the terminator built in.', { edge: e.id }, 'canterm');
+    if (t && (t.cat === 'Mechanical' || TPL.get(t.src)?.cat === 'Mechanical') && typeof effectiveProto === 'function') {
+      const gr = String(effectiveProto(t).gearRatio || '').trim();
+      if (gr) {
+        const m = gr.match(/^(\d+(?:\.\d+)?)\s*(?::\s*(\d+(?:\.\d+)?))?$/);
+        const val = m ? (+m[1] / (m[2] ? +m[2] : 1)) : NaN;
+        if (!Number.isFinite(val) || val <= 0) add('error', `${t.name}: invalid gear ratio “${gr}”. Use e.g. 5:1 or 2.5.`, { edge: e.id }, 'gear:' + e.id);
+      }
+    }
   }
   if (typeof netProblems === 'function') for (const p of netProblems()) add(p.sev, p.msg, p.where, p.key);
   if (typeof signalProblems === 'function') for (const p of signalProblems()) add(p.sev, p.msg, p.where, p.key);
@@ -9158,6 +9576,16 @@ function deleteAnnotation(id) {
   mutate(() => { doc.annotations = (doc.annotations || []).filter(x => x.id !== id); });
 }
 
+function addAnnotationReply(id, text) {
+  const clean = String(text || '').trim();
+  const a = (doc.annotations || []).find(x => x.id === id);
+  if (!clean || !a) return;
+  const author = ls.get('linkboard.author') || 'Reviewer';
+  mutate(() => {
+    (a.replies ||= []).push({ id: uid('rp'), author, text: clean, at: Date.now() });
+  });
+}
+
 function annotationsOverlaySVG() {
   const list = (doc.annotations || []).filter(a => a.status !== 'resolved');
   if (!list.length) return '';
@@ -9196,9 +9624,11 @@ function annotationInspectorHTML(targetType, targetId) {
           <button class="x" data-act="ann-toggle" data-id="${a.id}" title="${a.status === 'resolved' ? 'Reopen' : 'Mark resolved'}">${a.status === 'resolved' ? '↺' : '✓'}</button>
           <button class="x" data-act="ann-del" data-id="${a.id}" title="Delete">✕</button></div>
         <p>${esc(a.text)}</p>
+        ${(a.replies || []).length ? `<div class="ann-replies">${a.replies.map(r => `<div class="ann-rep"><b>${esc(r.author || 'Reviewer')}:</b> ${esc(r.text)}</div>`).join('')}</div>` : ''}
+        ${EDIT || MODE === 'comment' ? `<div class="ann-rep-add"><input class="ann-rep-in" data-rep-for="${a.id}" placeholder="Reply…"><button class="btn sm" data-act="ann-reply" data-id="${a.id}">Reply</button></div>` : ''}
       </div>`;
     }).join('')}
-    ${EDIT ? `<div class="ann-add">
+    ${EDIT || MODE === 'comment' ? `<div class="ann-add">
       <select id="ann-kind"><option value="question">Question</option><option value="decision">Decision</option><option value="risk">Risk</option></select>
       <input id="ann-text" placeholder="Add review question or decision…">
       <button class="btn sm" data-act="ann-add" data-v="${targetType}" data-id="${targetId}">Add</button>
@@ -9223,6 +9653,8 @@ function openAnnotationsDialog() {
           <button class="btn sm" data-annd="focus" data-id="${a.targetId}">Focus</button>
           ${EDIT ? `<button class="btn sm" data-annd="toggle" data-id="${a.id}">${a.status === 'resolved' ? 'Reopen' : 'Resolve'}</button>` : ''}</div>
         <p>${esc(a.text)}</p>
+        ${(a.replies || []).length ? `<div class="ann-replies">${a.replies.map(r => `<div class="ann-rep"><b>${esc(r.author || 'Reviewer')}:</b> ${esc(r.text)}</div>`).join('')}</div>` : ''}
+        ${EDIT || MODE === 'comment' ? `<div class="ann-rep-add"><input class="ann-rep-in" data-dlg-rep="${a.id}" placeholder="Add reply…"><button class="btn sm" data-annd="reply" data-id="${a.id}">Reply</button></div>` : ''}
       </div>`;
     }).join('')}</div>` : '<p class="hint-sm">No review annotations yet. Select any box or connection and add a Question, Decision, or Risk in the inspector.</p>'}`;
 
@@ -9230,6 +9662,7 @@ function openAnnotationsDialog() {
     const act = btn.dataset.annd;
     if (act === 'focus') { dlg.close(); view.sel = new Set([btn.dataset.id]); render(); }
     else if (act === 'toggle') { toggleAnnotationStatus(btn.dataset.id); openAnnotationsDialog(); }
+    else if (act === 'reply') { const inp = body.querySelector(`[data-dlg-rep="${btn.dataset.id}"]`); if (inp?.value.trim()) { addAnnotationReply(btn.dataset.id, inp.value); openAnnotationsDialog(); } }
     else if (act === 'slides') { dlg.close(); exportQuestionsToSidequest(openQs); }
   });
   if (!dlg.open) dlg.showModal();
@@ -9264,6 +9697,37 @@ async function exportQuestionsToSidequest(items) {
   revisionOp('reviews', 'add', payload)
     .then(() => { win.location.href = new URL('sidequest/?review=' + id, location.href).href; })
     .catch(e => { win.close(); toast('Could not open presentation. ' + e.message); });
+}
+
+function openShareLinkDialog() {
+  const dlg = $('#dlg'), body = $('#dlg-body');
+  $('#dlg-title').textContent = 'Create share link';
+  dlg.className = '';
+  body.innerHTML = `<p class="hint-sm" style="margin-top:0">Choose the access role for this diagram${CONFIG.storage === 'rest' ? ' (backed by the shared server).' : ' (local URL mode; connect the shared server for token-enforced permissions).'}</p>
+    <label class="fld"><span>Role</span><select id="sh-role"><option value="viewer">Viewer (read-only)</option><option value="commenter">Commenter (read + review notes &amp; replies)</option><option value="editor">Editor (full edit access)</option></select></label>
+    <div class="btns"><button class="btn sm primary" id="sh-gen">Generate link</button></div>
+    <div id="sh-out" style="margin-top:10px"></div>`;
+  $('#sh-gen').onclick = async () => {
+    const role = $('#sh-role').value;
+    let url = '';
+    if (CONFIG.storage === 'rest') {
+      try {
+        await saveNow();
+        const r = await fetch(`${CONFIG.apiBase}/shares`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'drawing', docId: doc.id, role }) });
+        if (!r.ok) throw new Error(r.statusText);
+        const sh = await r.json();
+        const u = new URL(location.href); u.search = `?share=${encodeURIComponent(sh.token)}&mode=${role === 'viewer' ? 'view' : role === 'commenter' ? 'comment' : 'edit'}`;
+        url = u.href;
+      } catch (err) { toast('Share link failed: ' + err.message); return; }
+    } else {
+      const u = new URL(location.href); u.search = `?mode=${role === 'viewer' ? 'view' : role === 'commenter' ? 'comment' : 'edit'}`;
+      url = u.href;
+    }
+    $('#sh-out').innerHTML = `<input class="inp" style="width:100%" readonly value="${esc(url)}">`;
+    const inp = $('#sh-out input'); inp.select();
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('Share link copied'), () => {});
+  };
+  if (!dlg.open) dlg.showModal();
 }
 
 /* ------------------------------------------------------------------ exploded architecture view

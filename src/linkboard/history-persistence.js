@@ -11,6 +11,7 @@ function changed(opts = {}) {
   identifySignals(doc);
   doc.updated = Date.now();
   if (opts.fromInspector) { renderCanvas(); renderLegend(); renderPalette(); renderTop(); } else render();
+  if (typeof collabBroadcastDoc === 'function') collabBroadcastDoc();
   scheduleSave(); notifyHost();
 }
 function undo() { if (!undoStack.length) return; redoStack.push(JSON.stringify(doc)); doc = JSON.parse(undoStack.pop()); lastKey = null; pruneSel(); render(); scheduleSave(); }

@@ -1,17 +1,54 @@
-"""Tailnet static site with an isolated, in-memory release converter."""
+"""Tailnet static site with an isolated, in-memory release converter and mounted /api storage."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 from threading import BoundedSemaphore
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / 'server'))
+import storage_server  # noqa: E402
+
 slots = BoundedSemaphore(2)
+_backend = storage_server.SqliteBackend(os.environ.get('LINKBOARD_DB', str(ROOT / 'server' / 'linkboard.db')))
+_ApiHandler = storage_server.make_handler(_backend)
 
 
 class Handler(SimpleHTTPRequestHandler):
+    def _proxy_api(self, method):
+        if not self.path.startswith('/api/'):
+            return False
+        getattr(_ApiHandler, method)(self)
+        return True
+
+    _send_json = _ApiHandler._send_json
+    _send_empty = _ApiHandler._send_empty
+    _read_body = _ApiHandler._read_body
+    _check_share_write = _ApiHandler._check_share_write
+
+    def do_GET(self):
+        if self._proxy_api('do_GET'):
+            return
+        super().do_GET()
+
+    def do_PUT(self):
+        if self._proxy_api('do_PUT'):
+            return
+        self.send_error(404)
+
+    def do_PATCH(self):
+        if self._proxy_api('do_PATCH'):
+            return
+        self.send_error(404)
+
+    def do_DELETE(self):
+        if self._proxy_api('do_DELETE'):
+            return
+        self.send_error(404)
+
     def reply(self, status, data):
         self.send_response(status)
         self.send_header('Content-Type', 'text/plain; charset=utf-8')
@@ -22,6 +59,8 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_POST(self):
+        if self._proxy_api('do_POST'):
+            return
         if self.path != '/sidequest/releases':
             return self.send_error(404)
         # A custom header requires same-origin requests in browsers.

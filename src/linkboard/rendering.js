@@ -27,6 +27,7 @@ function renderCanvas() {
   const focusEdges = sigFocus ? new Set() : evFocus ? evFocus.edges : view.traced ? new Set(view.traced.links.keys()) : view.focusTag ? new Set(doc.edges.filter(e => e.tag === view.focusTag).map(e => e.id)) : fltEdges;
   const focusNodes = sigFocus ? sigFocus : evFocus ? evFocus.nodes : focusEdges ? new Set(doc.edges.filter(e => focusEdges.has(e.id)).flatMap(e => endNodes(e).flatMap(id => [visibleId(id), ...ancestors(byId(id)).map(a => a.id)]))) : null;
   if (focusNodes && view.filter?.subsystem) { focusNodes.add(view.filter.subsystem); descendants(view.filter.subsystem).forEach(d => focusNodes.add(d.id)); }
+  if (typeof initCollabChannel === 'function') initCollabChannel();
   const nodes = doc.nodes.filter(n => !isHidden(n) && !(typeof isFilteredHidden === 'function' && isFilteredHidden(n)))
     .map((n, i) => [n, (moving && moving.has(n.id) ? 1000 : 0) + depth(n), i])
     .sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(x => x[0]);
@@ -90,6 +91,8 @@ function nodeSVG(n, focusNodes) {
   }
   const fl = worst(lastChecks.byNode.get(n.id));
   if (fl) s += `<g class="flag ${fl}" transform="translate(${w - 2},-2)"><title>${esc(lastChecks.byNode.get(n.id).map(p => p.msg).join('\n'))}</title><circle r="7.5"/><text y="3.6" text-anchor="middle">!</text></g>`;
+  if (n.icon && !cont) s += `<text class="nicon" x="10" y="16" font-size="13">${esc(n.icon)}</text>`;
+  if (n.risk) { const rc = { low: '#059669', med: '#d97706', high: '#dc2626' }[n.risk] || '#64748b'; s += `<circle class="nrisk" cx="8" cy="${h - 8}" r="4.5" fill="${rc}"><title>Risk: ${esc(n.risk)}</title></circle>`; }
   if (drag?.type === 'connect' && drag.moved && drag.cands?.has(n.id)) s += `<rect class="cand ${drag.cands.get(n.id) ? 'ok' : 'bad'}" x="-6" y="-6" width="${w + 12}" height="${h + 12}" rx="10"/>`;
   if (sel) {
     s += `<rect class="selbox" x="-5" y="-5" width="${w + 10}" height="${h + 10}" rx="9"/>`;

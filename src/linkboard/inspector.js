@@ -75,7 +75,8 @@ function inspNode(n) {
     <div class="fld"><span>Colour</span>${swatches('color', n.color)}</div>
     <label class="fld"><span>Inside</span><select data-f="n.parent"><option value="">— Top level —</option>${parents.map(([p, d]) => `<option value="${p.id}"${n.parent === p.id ? ' selected' : ''}>${' '.repeat(d)}${esc(p.name)}</option>`).join('')}</select></label>
     ${cont ? `<label class="chk"><input type="checkbox" data-f="n.collapsed"${n.collapsed ? ' checked' : ''}> Collapse (hide ${descendants(n.id).length} inside)</label><label class="chk"><input type="checkbox" data-f="n.autoResize"${n.autoResize ? ' checked' : ''}> Auto-resize to fit contents</label>` : ''}
-    <label class="fld"><span>Notes</span><textarea data-f="n.notes" placeholder="Details, part numbers, decisions…">${esc(n.notes || '')}</textarea></label>
+    <div class="row" style="margin-top:6px"><label class="fld" style="margin:0"><span>Icon</span><input data-f="n.icon" value="${esc(n.icon || '')}" placeholder="e.g. ⚡, ⚙, 📡"></label><label class="fld" style="margin:0"><span>Risk / health</span><select data-f="n.risk"><option value="">None</option><option value="low"${n.risk === 'low' ? ' selected' : ''}>Low risk (green)</option><option value="med"${n.risk === 'med' ? ' selected' : ''}>Medium risk (amber)</option><option value="high"${n.risk === 'high' ? ' selected' : ''}>High risk (red)</option></select></label></div>
+    <label class="fld"><span>Notes <small style="font-weight:500">supports Markdown</small></span><textarea data-f="n.notes" placeholder="Details, part numbers, decisions…">${esc(n.notes || '')}</textarea></label>
     <div class="sub-h">Properties <small>shown on hover</small></div>
     ${(n.props || []).map((p, i) => `<div class="sigrow"><input data-f="n.prop" data-i="${i}" data-part="0" value="${esc(p[0])}" placeholder="Key"><input data-f="n.prop" data-i="${i}" data-part="1" value="${esc(p[1])}" placeholder="Value"><button class="x" data-act="prop-del" data-i="${i}" title="Remove">✕</button></div>`).join('')}
     <div class="btns" style="margin-top:6px"><button class="btn sm" data-act="prop-add">+ Property</button></div>
@@ -103,7 +104,7 @@ function roNode(n) {
   return `<div class="sec"><h3><span class="sw" style="background:var(--c-${n.color})"></span>${esc(n.name)}</h3>
     ${n.parent ? `<p class="hint-sm">Inside <b>${esc(byId(n.parent)?.name)}</b></p>` : ''}
     ${kv.length ? `<dl class="kv">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>` : ''}
-    ${n.notes ? `<div class="ro-sec"><div class="k">Notes</div><div style="white-space:pre-wrap">${esc(n.notes)}</div></div>` : ''}
+    ${n.notes ? `<div class="ro-sec"><div class="k">Notes</div><div class="md-notes">${typeof renderMarkdown === 'function' ? renderMarkdown(n.notes) : esc(n.notes)}</div></div>` : ''}
     ${cont ? `<div class="btns"><button class="btn sm" data-act="explode-view">${view.exploded?.rootId === n.id ? 'Collapse exploded view' : 'Explode view'}</button><button class="btn sm" data-act="toggle-collapse">${n.collapsed ? 'Expand contents' : 'Collapse contents'}</button></div>` : ''}
     ${connList(n)}</div>`;
 }
@@ -337,6 +338,7 @@ insp.addEventListener('click', e => {
     case 'var-new': { const nm = prompt('Name this alternative design variant:', `Variant ${(o.variants?.length || 1) + 1}`); if (nm != null) createVariant(o.id, nm); break; }
     case 'var-del': deleteVariant(o.id, o.activeVariant); break;
     case 'ann-add': { const inp = $('#ann-text'), k = $('#ann-kind')?.value || 'question'; if (inp?.value.trim()) addAnnotation(v, b.dataset.id, k, inp.value); break; }
+    case 'ann-reply': { const inp = insp.querySelector(`[data-rep-for="${b.dataset.id}"]`); if (inp?.value.trim()) addAnnotationReply(b.dataset.id, inp.value); break; }
     case 'ann-toggle': toggleAnnotationStatus(b.dataset.id); break;
     case 'ann-del': deleteAnnotation(b.dataset.id); break;
     case 'system-save': saveSystem(); break;

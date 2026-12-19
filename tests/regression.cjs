@@ -15,8 +15,8 @@ async function main() {
     await ctx.route(origin + '/**', route => {
       const path = new URL(route.request().url()).pathname;
       if (!['/','/sidequest/'].includes(path)) return route.fulfill({status:404});
-      const hooks = path === '/' ? 'view,render,userParts,saveNow,runChecks,i2cAddress,railAnalysis,batteryRuntime,budgetTotals,evidenceArchive,quantity,computeNets,orderLanes,resultSegs,crossCount,box,byId,parseRelease,analyseRelease,relBoxFacts,relLabel,relReadFiles,SAMPLE_RELEASE,bomCSV,netlistCSV,buildNetlist,effectiveSignals,effectiveProto,drillInto,drillUp,autoLayout,toggleMinimap,openJumpPalette,executeJump,collectJumpItems,tidySelection' :
-        'build,PR,st,render,S,synthCAN,decodeCAN,levelAt,canPayloadDecoder,blankDeck,companyTemplate,pbDecode,pbSplit,parseProto,pzScore,expertIssues,runTakes,runTotals,openDeck,changed,flushDeck,LIB,FILES,writeExport,session,wholeDeckRun,openHandout,traceGraph,walkSignal,lbToDiagram,diagramHTML,recoverCopies,loadDeck,showAssets';
+      const hooks = path === '/' ? 'view,render,userParts,saveNow,runChecks,i2cAddress,railAnalysis,batteryRuntime,budgetTotals,evidenceArchive,quantity,computeNets,orderLanes,resultSegs,crossCount,box,byId,parseRelease,analyseRelease,relBoxFacts,relLabel,relReadFiles,SAMPLE_RELEASE,bomCSV,netlistCSV,buildNetlist,effectiveSignals,effectiveProto,drillInto,drillUp,autoLayout,toggleMinimap,openJumpPalette,executeJump,collectJumpItems,tidySelection,addAnnotation,addAnnotationReply,parseKiCadNetlist,parseMermaid,computePartFormula,compareAltiumReleases,buildTraceabilityMatrix,swimlanesHTML,renderMarkdown,collabBroadcastDoc' :
+        'build,PR,st,render,S,synthCAN,decodeCAN,levelAt,canPayloadDecoder,blankDeck,companyTemplate,pbDecode,pbSplit,parseProto,pzScore,expertIssues,runTakes,runTotals,openDeck,changed,flushDeck,LIB,FILES,writeExport,session,wholeDeckRun,openHandout,traceGraph,walkSignal,lbToDiagram,diagramHTML,recoverCopies,loadDeck,showAssets,DOCKIND,openRadialKeys,goNext';
       const html = readFileSync('app' + path + 'index.html','utf8');
       const body = html.replace(/\}\)\(\);\s*<\/script>\s*<\/body>/, 'window.testHooks={' + hooks + '};})();</script></body>');
       return route.fulfill({contentType:'text/html',body});
@@ -1342,6 +1342,92 @@ async function main() {
       assert.deepEqual(res, { mmVisible: true, hits: 1, jumpedSel: true, hasBoundary: true, hidUnrelated: true, crumbShown: true, backTop: true, grew: true, laidOut: true });
       await m2.close();
       console.log('PASS M2 minimap, jump search, container drill-down, auto-resize and layered auto-layout');
+    }
+    {
+      // M3, M4 & M5: threaded review replies, KiCad/Mermaid importers, Altium §7b, collab sync, PM swimlanes/traceability, Markdown, icons/risk, gear check.
+      const t1 = await ctx.newPage();
+      await t1.goto(origin);
+      const m345 = await t1.evaluate(() => {
+        const { addAnnotation, addAnnotationReply, parseKiCadNetlist, parseMermaid, computePartFormula, compareAltiumReleases, buildTraceabilityMatrix, swimlanesHTML, renderMarkdown, runChecks, render } = testHooks;
+        const kicad = parseKiCadNetlist(`(export (version D)
+          (components (comp (ref U1) (value STM32)) (comp (ref U2) (value IMU)) (comp (ref J1) (value CONN)))
+          (nets (net (code 1) (name /SDA) (node (ref U1) (pin 1)) (node (ref U2) (pin 2)))
+                (net (code 2) (name /SCL) (node (ref U1) (pin 2)) (node (ref U2) (pin 3)))
+                (net (code 3) (name GND) (node (ref U1) (pin 3)) (node (ref U2) (pin 4)) (node (ref J1) (pin 1)))))`);
+        const mmd = parseMermaid(`flowchart LR\n  subgraph Pwr[Power Stage]\n    A[24V In] --> B(Buck 5V)\n  end\n  B -->|5V| C[MCU]`);
+        const ilim = computePartFormula('TPS26600', 'ilim', 10000);
+        const relDiff = compareAltiumReleases({ parts: [{ ref: 'U1', value: 'A' }, { ref: 'R1', value: '10k' }], nets: [{ name: 'N1' }] }, { parts: [{ ref: 'U1', value: 'B' }, { ref: 'U2', value: 'C' }], nets: [{ name: 'N1' }, { name: 'N2' }] });
+        Linkboard.load({
+          id: 'm345-sync', title: 'M345 Board',
+          nodes: [
+            { id: 'r1', name: 'REQ-01 Safety', shape: 'document', color: 'blue', x: 80, y: 100, w: 150, h: 60, owner: 'Alice', hours: 8, status: 'done', icon: '⚡', risk: 'low', notes: '**Bold** and `code`' },
+            { id: 'b1', name: 'Motor Driver', shape: 'chip', color: 'green', x: 320, y: 100, w: 150, h: 60, owner: 'Bob', hours: 12, status: 'doing', risk: 'high' },
+            { id: 't1', name: 'Bench Test', shape: 'rounded', color: 'teal', x: 560, y: 100, w: 150, h: 60, owner: 'Alice', hours: 4, status: 'done' },
+          ],
+          tags: [
+            { id: 'td', src: 'pm-delivers', name: 'Delivers', cat: 'Project', color: 'blue', signals: [] },
+            { id: 'tv', src: 'pm-verifies', name: 'Verifies', cat: 'Project', color: 'green', signals: [] },
+            { id: 'tm', src: 'mec-gear', name: 'Gearbox', cat: 'Mechanical', color: 'amber', proto: { gearRatio: 'bad-ratio' }, signals: [] },
+          ],
+          edges: [
+            { id: 'e1', from: 'r1', to: 'b1', tag: 'td' },
+            { id: 'e2', from: 'b1', to: 't1', tag: 'tv' },
+            { id: 'e3', from: 'b1', to: 't1', tag: 'tm' },
+          ],
+        });
+        addAnnotation('node', 'b1', 'question', 'Check thermal limit?');
+        const aid = Linkboard.doc.annotations[0].id;
+        addAnnotationReply(aid, 'Verified at 65C');
+        render();
+        const trace = buildTraceabilityMatrix();
+        const swim = swimlanesHTML();
+        const md = renderMarkdown('**Bold** and `code`');
+        const gearErr = runChecks().all.some(p => p.key === 'gear:e3');
+        const hasIconRisk = !!document.querySelector('#layer .nicon') && !!document.querySelector('#layer .nrisk');
+        return {
+          kicadNodes: kicad.nodes.length, kicadEdges: kicad.edges.length, kicadSigs: kicad.signals.length,
+          mmdNodes: mmd.doc.nodes.length, mmdNested: mmd.doc.nodes.filter(n => n.parent).length,
+          ilim, relDiff, replies: Linkboard.doc.annotations[0].replies.length,
+          traceVerified: trace[0]?.verified, swimHasAlice: swim.includes('Alice'), mdHasStrong: md.includes('<strong>Bold</strong>'), gearErr, hasIconRisk,
+        };
+      });
+      assert.deepEqual(m345, {
+        kicadNodes: 3, kicadEdges: 1, kicadSigs: 1,
+        mmdNodes: 4, mmdNested: 2,
+        ilim: '1.20 A', relDiff: { addedParts: ['U2'], removedParts: ['R1'], changedParts: ['U1'], addedNets: ['N2'], removedNets: [] },
+        replies: 1, traceVerified: true, swimHasAlice: true, mdHasStrong: true, gearErr: true, hasIconRisk: true,
+      });
+      // Two-tab live BroadcastChannel collab sync
+      const t2 = await ctx.newPage();
+      await t2.goto(origin);
+      await t2.evaluate(() => Linkboard.load({ id: 'm345-sync', title: 'M345 Board', nodes: [{ id: 'r1', name: 'REQ-01 Safety', x: 80, y: 100, w: 150, h: 60 }], edges: [], tags: [] }));
+      await t1.evaluate(() => { Linkboard.doc.title = 'Synced Title'; testHooks.collabBroadcastDoc(); });
+      await t2.waitForFunction(() => Linkboard.doc.title === 'Synced Title');
+      await t2.close(); await t1.close();
+      // Side quest M4: video kind, progressive builds & radial key-point menu
+      const sq4 = await ctx.newPage();
+      await sq4.goto(origin + '/sidequest/');
+      const sqRes = await sq4.evaluate(() => {
+        const { DOCKIND, loadDeck, openRadialKeys, goNext, PR } = testHooks;
+        loadDeck({
+          id: 'sq-m4', title: 'M4 Deck', start: 's1',
+          scenes: [
+            { id: 's1', x: 0, y: 0, key: true, template: 'bullets', next: 's2', c: { title: 'Step Reveal', body: 'One\nTwo\nThree', builds: true } },
+            { id: 's2', x: 300, y: 0, key: true, template: 'title', c: { title: 'Finish' } },
+          ],
+        });
+        SideQuest.present('s1');
+        const step0 = PR.buildStep;
+        goNext();
+        const step1 = PR.buildStep;
+        const stillS1 = PR.id === 's1';
+        openRadialKeys();
+        const radialCount = document.querySelectorAll('#pchoose .rkp-btn').length;
+        return { vidKind: DOCKIND('bench-capture.mp4'), step0, step1, stillS1, radialCount };
+      });
+      assert.deepEqual(sqRes, { vidKind: 'video', step0: 0, step1: 1, stillS1: true, radialCount: 2 });
+      await sq4.close();
+      console.log('PASS M3-M5 threaded review, KiCad/Mermaid import, Altium §7b, collab sync, PM views, visuals and Side quest builds/video/radial');
     }
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
