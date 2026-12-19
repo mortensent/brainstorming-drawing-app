@@ -120,6 +120,8 @@ function command(cmd, el) {
       { label: 'Project plan example', d: 'tasks, tests, hours', fn: () => newDoc(examplePM()) },
       { label: 'CAN network example', d: 'bus line, terminated', fn: () => newDoc(exampleCAN()) },
       { sep: true },
+      { label: 'From an Altium release…', d: 'netlist and BOM, or the release .zip', fn: () => openReleaseImport() },
+      { label: 'Board overview example', d: 'a 24 V motor controller release', fn: () => openReleaseImport(SAMPLE_RELEASE) },
       { label: 'Open file…', d: '.json or exported .html', fn: () => $('#file-in').click() },
     ]); break;
     case 'events': openEvents(); break;

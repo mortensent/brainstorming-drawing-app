@@ -173,7 +173,7 @@ function endPointer(e) {
     case 'node':
       if (!d.moved) {
         if (view.armSig && EDIT && !d.shift) { lastTap = null; assignSignal(d.id, view.armSig); return; }
-        if (dbl && EDIT) { lastTap = null; if (isBreakout(d.id)) openBreakoutWiring(d.id); else inlineRename(d.id, true); return; }
+        if (dbl) { lastTap = null; const bn = byId(d.id); if (isBreakout(d.id) && EDIT) openBreakoutWiring(d.id); else if (bn?.ref && (bn.facts || bn.folded)) openReleaseBox(d.id); else if (EDIT) inlineRename(d.id, true); return; }
         if (d.shift) { view.sel.has(d.id) ? view.sel.delete(d.id) : view.sel.add(d.id); } else view.sel = new Set([d.id]);
         render(); if (!EDIT) showPanel('right');
       } else {
@@ -282,11 +282,14 @@ function canvasMenu(e) {
   if (id && !view.sel.has(id)) { view.sel = new Set([id]); render(); }
   const nodes = [...view.sel].filter(x => byId(x)).length, any = view.sel.size > 0 && !!id || nodes;
   const items = [], one = view.sel.size === 1 ? [...view.sel][0] : null, anchor = { x: e.clientX, y: e.clientY };
+  lastMenuAnchor = anchor;
   const sigEl = t.closest?.('[data-sig]'), flagEl = t.closest?.('[data-sigflag]');
   if (flagEl) { const [nid, sid] = flagEl.dataset.sigflag.split('|'); sigFlagMenu(nid, sid, anchor); return; }
   if (sigEl) { const [eid, sid] = sigEl.dataset.sig.split('|'), ed0 = edgeById(eid), s = ed0 && sigs(ed0).find(x => x.id === sid); if (s) items.push(...signalItems(ed0, s, anchor), { sep: true }); }
-  else if (ed && one && edgeById(one)) items.push(...connectionMenuItems(edgeById(one), w, anchor));
+  else if (ed && one && edgeById(one)) { items.push(...connectionMenuItems(edgeById(one), w, anchor)); if (EDIT && conductive(tagOf(edgeById(one)))) items.push({ label: 'Show as flags', d: tagOf(edgeById(one)).rel && doc.edges.filter(x => x.tag === edgeById(one).tag).length > 1 ? 'every line of this bundle' : 'instead of a line', fn: () => edgeToFlags(edgeById(one)) }); }
   if (nd && one && isBreakout(one)) items.push({ label: 'Wiring…', d: 'double-click', fn: () => openBreakoutWiring(one) });
+  if (nd && one && byId(one)?.ref && (byId(one).facts || byId(one).folded)) items.push({ label: 'Parts folded in…', d: 'double-click', fn: () => openReleaseBox(one) });
+  if (EDIT && nd && one && byId(one)?.rel?.dividers?.length) items.push({ label: 'Threshold reference…', d: `${byId(one).rel.vref.v} V${byId(one).rel.vref.known ? '' : ', assumed'}`, fn: () => floatInput(anchor, String(byId(one).rel.vref.v), 'Threshold reference in volts', v => setReleaseVref(one, parseFloat(v))) });
   if (EDIT && nd && one && byId(one)) items.push(...boxSignalItems(byId(one), anchor));
   if(EDIT && nd) {
     const boxes=[...view.sel].map(byId).filter(Boolean);
@@ -303,6 +306,7 @@ function canvasMenu(e) {
   if (EDIT && nd) items.push({ label: 'Rename', d: isBreakout(nd.dataset.node) ? 'Enter' : 'double-click', fn: () => inlineRename(nd.dataset.node, true) });
   if (EDIT && !id) items.push({ label: 'New box here', d: 'double-click', fn: () => placeBox(w, view.newShape, { part: null }) }, { label: 'New breakout here', fn: () => placeBox(w, 'breakout', { part: null }) });
   if (!id && doc.edges.some(x => conductive(tagOf(x)))) items.push({ label: 'Nets', d: '›', fn: () => setTimeout(() => allNetsMenu(anchor), 0) });
+  if (!id) items.push(...releaseCanvasItems());
   if (EDIT && any) items.push({ sep: true }, { label: 'Delete', d: 'Del', fn: deleteSel });
   if (items.length) openMenu({ x: e.clientX, y: e.clientY }, items);
 }

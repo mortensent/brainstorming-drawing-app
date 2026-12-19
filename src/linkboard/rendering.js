@@ -65,6 +65,14 @@ function nodeSVG(n, focusNodes) {
     s += `<g class="cbtn-g" data-collapse="${n.id}" transform="translate(${w - 30},8)"><rect class="cbtn" width="22" height="22" rx="7"/><path class="cbtn-i" d="${col ? 'M7,11H15M11,7V15' : 'M7,11H15'}"/></g>`;
   } else if (n.shape === 'breakout') {
     s += `<text class="lbl bo-lbl" x="${w / 2}" y="-9" text-anchor="middle">${esc(n.name)}</text>`;
+  } else if (n.facts?.length && h >= 44) {
+    /* A box made from a release: its name, then what was worked out from the parts folded into it. */
+    const mx = Math.max(6, Math.floor((w - 18) / 6.3)), cut = t => t.length > mx ? t.slice(0, mx - 1) + '…' : t;
+    const shown = n.facts.slice(0, Math.max(0, Math.floor((h - 30) / 15)));
+    const y0 = r1(h / 2 - (shown.length * 15) / 2 + 4.5 - (hasPM ? 7 : 0));
+    s += `<text class="lbl" x="${w / 2}" y="${y0}" text-anchor="middle">${esc(cut(n.name))}</text>`;
+    shown.forEach((f, i) => { s += `<text class="fact" x="${w / 2}" y="${r1(y0 + 17 + i * 15)}" text-anchor="middle"><title>${esc(f[2] || '')}</title>${f[0] ? `<tspan class="fk">${esc(f[0])}</tspan> ` : ''}${esc(cut((f[0] ? f[0] + ' ' : '') + f[1]).slice(f[0] ? f[0].length + 1 : 0))}</text>`; });
+    if (hasPM) s += `<text class="badge" x="${w / 2}" y="${r1(y0 + 17 + shown.length * 15)}" text-anchor="middle">${badgeText(n)}</text>`;
   } else {
     const f = textFactor[n.shape] || .9, iw = w * f - 8;
     const extra = n.shape === 'person' ? 6 : 0;
@@ -87,7 +95,7 @@ function nodeSVG(n, focusNodes) {
     if (sel && view.sel.size === 1 && !col) s += `<rect class="rz" data-resize="${n.id}" x="${w + 1.5}" y="${h + 1.5}" width="7" height="7" rx="2"/>`;
     for (const [x, y] of [[w / 2, 0], [w, h / 2], [w / 2, h], [0, h / 2]]) s += `<circle class="handle" data-handle="${n.id}" cx="${x}" cy="${y}" r="4.5"/>`;
   }
-  return s + budgetBadge(n,w,h) + sigFlagsSVG(n, w, h) + '</g>';
+  return s + budgetBadge(n,w,h) + sigFlagsSVG(n, w, h) + railFlagsSVG(n, w) + '</g>';
 }
 const fmtH = v => (Math.round(v * 10) / 10) + 'h';
 function badgeText(n) {

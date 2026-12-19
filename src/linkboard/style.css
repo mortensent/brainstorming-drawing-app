@@ -607,3 +607,22 @@ dialog.power-dialog{width:min(940px,95vw)}
 
 /* accessibility focus indicators */
 button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* boxes from a release, rail flags, the import dialog */
+.node .fact{fill:var(--ink2);font:500 10.5px var(--mono);pointer-events:auto}.node .fact .fk{fill:var(--muted)}
+.railflag rect{fill:var(--surface);stroke:var(--c-red)}.railflag text{fill:var(--c-red)}
+.railflag.src rect{fill:var(--c-red)}.railflag.src text{fill:#fff}
+#dlg.release{width:min(860px,94vw);max-width:94vw}
+#dlg.release h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 0 6px}
+.rel-drop{border:1.5px dashed var(--line);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center}
+.rel-drop.small{padding:12px 16px;align-items:flex-start;text-align:left}.rel-drop.over{border-color:var(--accent);background:var(--field)}
+.rel-drop span{font-size:12px;color:var(--muted)}.rel-btns{display:flex;gap:12px;align-items:center;margin-top:4px}
+.rel-err{color:var(--st-blocked);font-size:13px}
+.rel-nums{display:flex;gap:22px;margin:16px 0 4px;align-items:flex-end}.rel-n{display:flex;flex-direction:column}
+.rel-n b{font:700 24px var(--mono)}.rel-n span{font-size:12px;color:var(--muted)}
+.rel-cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.rel-t{border-collapse:collapse;width:100%;font-size:13px}.rel-t td{padding:5px 8px 5px 0;vertical-align:top;border-top:1px solid var(--line)}
+.rel-t td span{color:var(--muted);font-size:12px}.rel-t td.num{font:700 15px var(--mono);width:34px}
+.rel-flag{display:inline-block;border:1.5px solid var(--c-red);color:var(--c-red);border-radius:10px;padding:0 8px;font:600 11px var(--mono)}.rel-flag.src{background:var(--c-red);color:#fff}
+.rel-opts{display:flex;gap:24px;flex-wrap:wrap;margin-top:16px;font-size:13px}.rel-opts input[type=number]{width:52px}
+.rel-go{display:flex;gap:10px;margin-top:16px}.rel-name{display:flex;gap:10px;align-items:center;font-size:13px;margin-bottom:6px}.rel-name input{flex:1;max-width:340px}
+.rel-go .hint-sm{margin:0 0 0 8px;align-self:center}.rel-name input[type=number]{max-width:90px}

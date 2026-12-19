@@ -15,7 +15,7 @@ async function main() {
     await ctx.route(origin + '/**', route => {
       const path = new URL(route.request().url()).pathname;
       if (!['/','/sidequest/'].includes(path)) return route.fulfill({status:404});
-      const hooks = path === '/' ? 'view,render,userParts,saveNow,runChecks,i2cAddress,railAnalysis,batteryRuntime,budgetTotals,evidenceArchive,quantity,computeNets,orderLanes,resultSegs,crossCount,box,byId' :
+      const hooks = path === '/' ? 'view,render,userParts,saveNow,runChecks,i2cAddress,railAnalysis,batteryRuntime,budgetTotals,evidenceArchive,quantity,computeNets,orderLanes,resultSegs,crossCount,box,byId,parseRelease,analyseRelease,relBoxFacts,relLabel,relReadFiles,SAMPLE_RELEASE' :
         'build,PR,st,render,S,synthCAN,decodeCAN,levelAt,canPayloadDecoder,blankDeck,companyTemplate,pbDecode,pbSplit,parseProto,pzScore,expertIssues,runTakes,runTotals,openDeck,changed,flushDeck,LIB,FILES,writeExport,session,wholeDeckRun,openHandout,traceGraph,walkSignal,lbToDiagram,diagramHTML,recoverCopies,loadDeck,showAssets';
       const html = readFileSync('app' + path + 'index.html','utf8');
       const body = html.replace(/\}\)\(\);\s*<\/script>\s*<\/body>/, 'window.testHooks={' + hooks + '};})();</script></body>');
@@ -248,7 +248,7 @@ async function main() {
     await search.fill('');
     await viewer.locator('#layout').press('Space');
     assert.doesNotMatch(await viewer.locator('aside').innerText(),/Position 1030/);
-    await viewer.locator('#overlay').check();
+    await viewer.locator('#overlay').press('Space');
     await viewer.locator('main.overlay').waitFor();
     await viewer.locator('aside button').first().click();
     const cameras = await viewer.locator('section svg').evaluateAll(els=>els.map(el=>el.getAttribute('viewBox')));
@@ -1076,6 +1076,109 @@ async function main() {
       assert.deepEqual(sigCopy, ['IMU_INT']);
       await p.close();
       console.log('PASS palette drag and drop, repeated placing, signals on boxes, GPIO ports and signal checks');
+    }
+    {
+      // Board overview from an Altium release: the same board as a WireList, a Protel netlist with a
+      // BOM, and a release zip; support parts folded into their chips; rails and busy signals as flags.
+      const p = await ctx.newPage();
+      await p.goto(origin);
+      const fx = n => readFileSync('tests/fixtures/' + n, n.endsWith('.zip') ? null : 'utf8');
+      const protel = fx('motor-controller.NET'), bom = fx('motor-controller-BOM.csv'), zip = [...fx('motor-controller-release.zip')], ipcZip = [...fx('motor-controller-ipc-release.zip')];
+      const model = await p.evaluate(async ({ protel, bom, zip, ipcZip }) => {
+        const { parseRelease, analyseRelease, relBoxFacts, relLabel, relReadFiles, SAMPLE_RELEASE } = testHooks;
+        const sum = (files, o) => { const m = analyseRelease(parseRelease(files, o));
+          return { boxes: m.blocks.map(b => `${b.ref} ${relLabel(m, b)}`).join(' | '), facts: Object.fromEntries(m.blocks.map(b => [b.ref, relBoxFacts(m, b).map(f => (f[0] ? f[0] + ' ' : '') + f[1])])),
+            rails: [...m.rails.values()].map(r => `${r.name}<${r.src}`).join(' '), lines: m.railLines.map(l => `${l.from}>${l.to}`).join(' '),
+            flags: m.flags.map(f => f.name + ':' + f.roles.map(r => r.join('=')).join(',')).join(' '), groups: m.lines.map(l => `${l.name}:${l.hub}>${l.refs.filter(r => r !== l.hub)}`).join(' '),
+            counts: m.counts, parts: m.parts };
+        };
+        const files = await relReadFiles([new File([new Uint8Array(zip)], 'release.zip')]);
+        // The release as the Releases program packs it: IPC-2581 per assembly, an .xlsx BOM, a part not fitted.
+        const ipcFiles = await relReadFiles([new File([new Uint8Array(ipcZip)], 'ipc-release.zip')]), ipcSrc = parseRelease(ipcFiles);
+        const led = analyseRelease(parseRelease(ipcFiles, { board: 1 }));
+        return { wire: sum(SAMPLE_RELEASE), protel: sum([{ name: 'a.NET', text: protel }, { name: 'bom.csv', text: bom }]), zipped: sum(files), zipNames: files.map(f => f.name),
+          ipc: sum(ipcFiles), ipcInfo: { boards: ipcSrc.boards, dnp: ipcSrc.dnp, used: ipcSrc.used, led: led.blocks.map(b => b.ref).join(), ledRails: [...led.rails.keys()].join() } };
+      }, { protel, bom, zip, ipcZip });
+      assert.deepEqual(model.zipNames, ['motor-controller.NET', 'motor-controller-BOM.csv']);
+      assert.deepEqual(model.ipcInfo, { boards: ['ASM-MOTOR/Rev_A/IPC/motor-controller.cvg', 'ASM-LED/Rev_B/IPC/led.cvg'], dnp: ['R99'],
+        used: ['ASM-MOTOR/Rev_A/IPC/motor-controller.cvg (IPC-2581)', 'ASM-MOTOR/Rev_A/BOM/Bill of Materials-MOTOR.xlsx (BOM, 85 parts, 1 not fitted)'], led: 'J1', ledRails: '5V' });
+      for (const m of [model.wire, model.protel, model.zipped, model.ipc]) {
+        assert.equal(m.parts, 84);
+        assert.equal(m.boxes, 'J1 24 V in | U1 eFuse | U2 Buck 24 → 5 V | U3 LDO 5 → 3.3 V | U4 MCU | U5 CAN transceiver | J2 CAN | U6 IMU | U7 Memory | U8 Motor driver | J4 MOT | J3 Debug | U9 Supervisor');
+        assert.equal(m.rails, '24V<J1 24V_P<U1 5V<U2 3V3<U3');
+        assert.equal(m.lines, 'J1>U1 U1>U2 U2>U3');
+        assert.ok(m.flags.startsWith('24V_P:U1=out,U8=in 5V:U2=out,U5=in 3V3:U3=out,U4=in'));
+        assert.match(m.flags, / NRST:/);
+        assert.equal(m.groups, 'PGOOD:U4>U1 CAN controller IO:U4>U5 I2C1:U4>U6,U7 IMU_INT:U4>U6 PWM:U4>U8 SWD:U4>J3 CAN:U5>J2 MOT:U8>J4');
+        assert.deepEqual(m.facts.U1.slice(0, 4), ['TPS26600', 'Runs at 9.06–32.4 V', 'Current limit set by R15 30.1 kΩ', 'Soft start set by C20 22 nF']);
+        assert.ok(m.facts.U2.includes('Output 5 V'));
+        assert.ok(m.facts.U4.includes('Crystal 8 MHz') && m.facts.U4.includes('Measures 24V_P ÷ 11'));
+        assert.ok(m.facts.J2.includes('Terminated 2 × 60.4 Ω split') && m.facts.J2.some(f => /^Protected ESD on CAN/.test(f)));
+        assert.ok(m.facts.J1.some(f => /^Protected TVS on 24V, reverse polarity/.test(f)));
+        assert.equal(m.counts.decoupling, 22); assert.equal(m.counts.tp, 14); assert.equal(m.counts.divider, 7);
+      }
+      // The pin types in the WireList say who drives NRST; the Protel netlist has none, so the MCU does.
+      assert.match(model.wire.flags, /NRST:U4=both,U8=in,J3=in,U9=out/);
+      assert.match(model.protel.flags, /NRST:U4=out,U8=in,J3=in,U9=in/);
+      assert.equal(model.ipc.flags, model.protel.flags);
+
+      // Build it from the New menu, with the example release.
+      await p.click('[data-cmd="menu-new"]');
+      await p.locator('#menu .mi', { hasText: 'Board overview example' }).click();
+      await p.waitForSelector('#dlg.release .rel-nums');
+      assert.equal(await p.textContent('#dlg.release .rel-nums'), '84parts→13boxes3rails as flags1signal as flags11lines');
+      await p.fill('#rel-fanout', '3'); await p.dispatchEvent('#rel-fanout', 'change');
+      assert.match(await p.textContent('#dlg.release .rel-nums'), /3signals as flags/);   // NRST, and I2C now that three boxes is enough
+      await p.fill('#rel-fanout', '4'); await p.dispatchEvent('#rel-fanout', 'change');
+      await p.click('[data-rel="new"]');
+      await p.waitForFunction(() => Linkboard.doc.release && document.querySelectorAll('.railflag').length === 11);
+      const built = await p.evaluate(() => ({ checks: testHooks.runChecks().all.map(x => x.msg), src: document.querySelectorAll('.railflag.src').length,
+        facts: [...document.querySelectorAll('.node .fact')].length, bus: Linkboard.doc.edges.filter(e => e.taps?.length).length }));
+      assert.deepEqual(built, { checks: [], src: 3, facts: built.facts, bus: 1 });
+      assert.ok(built.facts > 20);
+      // Double-click U1: the parts folded into it, and the sums behind its operating range.
+      const id = n => p.evaluate(r => Linkboard.doc.nodes.find(n => n.ref === r).id, n);
+      const u1 = await p.locator(`[data-node="${await id('U1')}"] .body`).boundingBox();
+      await p.mouse.dblclick(u1.x + u1.width / 2, u1.y + u1.height / 2);
+      await p.waitForSelector('#relbox-vref');
+      assert.match(await p.textContent('#dlg-body'), /UVLO 9\.06 V = 1\.2 V × 486 kΩ \/ 64\.4 kΩ/);
+      assert.match(await p.textContent('#dlg-body'), /R12 422k \(divider on OVP and UVLO\)/);
+      await p.fill('#relbox-vref', '1.25'); await p.dispatchEvent('#relbox-vref', 'change');
+      assert.ok(await p.evaluate(r => Linkboard.doc.nodes.find(n => n.ref === r).facts.some(f => f[1] === '9.44–33.8 V'), 'U1'));
+      await p.keyboard.press('Escape');
+      // Right-click the CAN bus line: show it as flags; right-click a flag: draw it as lines again.
+      const canEdge = await p.evaluate(() => Linkboard.doc.edges.find(e => Linkboard.doc.tags.find(t => t.id === e.tag)?.name === 'CAN').id);
+      const ce = await p.locator(`[data-edge="${canEdge}"] .hit`).first().boundingBox();
+      await p.mouse.click(ce.x + ce.width / 2, ce.y + ce.height / 2, { button: 'right' });
+      await p.locator('#menu .mi', { hasText: 'Show as flags' }).click();
+      assert.deepEqual(await p.evaluate(() => [Linkboard.doc.edges.length, Linkboard.doc.release.netMode, Linkboard.doc.signals.filter(s => /^CAN[HL]$/.test(s.name)).length]), [10, { CANH: 'flag', CANL: 'flag' }, 2]);
+      const fl = await p.locator(`[data-sigflag^="${await id('J2')}|"] rect`).first().boundingBox();
+      await p.mouse.click(fl.x + fl.width / 2, fl.y + fl.height / 2, { button: 'right' });
+      await p.locator('#menu .mi', { hasText: 'Draw as lines instead' }).click();
+      assert.equal(await p.evaluate(() => Linkboard.doc.release.netMode.CANH), 'line');
+      // The 3V3 rail drawn as lines: one from U3 to each box that runs from it.
+      const r3 = await p.locator(`[data-sigflag^="${await id('U3')}|"] rect`).first().boundingBox();
+      await p.mouse.click(r3.x + r3.width / 2, r3.y + r3.height / 2, { button: 'right' });
+      await p.locator('#menu .mi', { hasText: 'Draw as lines instead' }).click();
+      assert.equal(await p.evaluate(() => Linkboard.doc.edges.filter(e => e.label === '3V3' || Object.values(e.netNames || {}).includes('3V3')).length), 6);
+      // Import the release again into this drawing: positions and the choices stay.
+      await p.evaluate(() => { const n = Linkboard.doc.nodes.find(n => n.ref === 'U4'); n.x += 40; testHooks.render(); });
+      const before = await p.evaluate(() => Linkboard.doc.nodes.find(n => n.ref === 'U4').x);
+      const empty = await p.evaluate(() => { const r = document.querySelector('#canvas').getBoundingClientRect();
+        for (let y = r.top + 120; y < r.bottom - 120; y += 23) for (let x = r.left + 340; x < r.right - 340; x += 29) {
+          const el = document.elementFromPoint(x, y); if (el && el.closest('#canvas') && !el.closest('[data-node],[data-edge],[data-pill],[data-agg],[data-sigflag]')) return { x, y }; } });
+      await p.mouse.click(empty.x, empty.y, { button: 'right' });
+      await p.locator('#menu .mi', { hasText: 'Release' }).click();
+      await p.locator('#menu .mi', { hasText: 'Import a newer release' }).click();
+      await p.setInputFiles('#rel-in', ['tests/fixtures/motor-controller-release.zip']);
+      await p.waitForSelector('[data-rel="update"]');
+      await p.click('[data-rel="update"]');
+      const after = await p.evaluate(() => ({ x: Linkboard.doc.nodes.find(n => n.ref === 'U4').x, n: Linkboard.doc.nodes.length,
+        can: Linkboard.doc.edges.filter(e => Linkboard.doc.tags.find(t => t.id === e.tag)?.name === 'CANH').length + ':' + Linkboard.doc.signals.some(s => s.name === 'CANL'), rail: Linkboard.doc.edges.filter(e => Object.values(e.netNames || {}).includes('3V3')).length,
+        flags3v3: Linkboard.doc.signals.some(s => s.name === '3V3') }));
+      assert.deepEqual(after, { x: before, n: 13, can: '1:true', rail: 6, flags3v3: false });   // CANH went back to a line, CANL stayed a flag
+      await p.close();
+      console.log('PASS board overview from an Altium release: folding, rails and signals as flags, flags and lines, re-import');
     }
     {
       // Side quest: editing shortcuts, the live audience window, CAN and CAN FD with a proto payload, density, the document slide and the company look.

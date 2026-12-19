@@ -92,6 +92,17 @@ Built-in tags have their directions set: UART TX out, RX in; SPI SCK, MOSI and C
 
 **Signals carried.** A connection can leave signals of its tag out: all of it, or one box on a bus. Right-click it → **Signals carried**, or **Signals at one box**. Signals left out are not drawn, traced or checked, and they are struck through in the tooltip.
 
+## Signals and rails on boxes (flags)
+
+A signal from the **Signals** tab is one wire shared by every box that has it, shown as a flag on each box. A rail is the same thing for a supply: filled where the box makes it, outlined where the box runs from it.
+
+| Check | Severity | Meaning |
+|---|---|---|
+| Only on one box | warning | A signal (or rail) with nobody at the other end. |
+| Driven by two boxes | warning | Two outputs on one wire. For a rail: two boxes make it. Check they are meant to share it. |
+| Nothing drives it | warning | Every box listens (for a rail: every box runs from it, and nothing makes it). |
+| GPIO port over its limit | error | The signal took a port that is already full. Rails don't use ports. |
+
 ## The parts library
 
 A part is a box saved for reuse: its name, shape, colour, size, properties, notes and ports.

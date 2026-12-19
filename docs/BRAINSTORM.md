@@ -145,6 +145,11 @@ Routing makes or breaks this kind of tool. A diagram with 15 boxes is easy. One 
 
 ---
 
+## 7b. From an Altium release ✅
+
+- ✅ **Board overview from a release.** Read the IPC-2581 output and BOM from the release ZIP, or a netlist. Fold support parts into their chips, show values such as an eFuse's operating range on the box, use rail flags instead of lines back to the regulator, and keep the layout when a newer release is imported. See [ALTIUM.md](ALTIUM.md).
+- Next: pin names from IPC-2581 packages that lack them (from the schematic library); current-limit and soft-start values from a small table of part formulas; a change view between two releases on the overview itself.
+
 ## 8. Suggested architecture for the full build
 
 | Concern | Suggestion | Why |
