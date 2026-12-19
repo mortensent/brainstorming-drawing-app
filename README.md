@@ -18,7 +18,7 @@ python3 build.py --check
 The build uses Python's standard library. The browser tests use Node 22 and Playwright. They serve the generated pages through an isolated browser route and use a fresh browser profile. No development server or personal drafts are needed.
 
 ```sh
-npm install --no-save --no-package-lock playwright@1.59.1
+npm install --no-save --no-package-lock playwright@1.66.1
 npx playwright install chromium
 node tests/regression.cjs
 ```

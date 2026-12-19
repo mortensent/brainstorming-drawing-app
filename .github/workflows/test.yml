@@ -4,7 +4,7 @@ permissions:
   contents: read
 jobs:
   chromium:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -12,6 +12,7 @@ jobs:
           node-version: 22
       - run: python3 build.py --check
       - run: python3 tests/test_release.py
-      - run: npm install --no-save --no-package-lock playwright@1.59.1
+      - run: python3 tests/test_storage_server.py
+      - run: npm install --no-save --no-package-lock playwright@1.66.1
       - run: npx playwright install --with-deps chromium
       - run: node tests/regression.cjs

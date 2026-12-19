@@ -248,7 +248,7 @@ async function main() {
     await search.fill('');
     await viewer.locator('#layout').press('Space');
     assert.doesNotMatch(await viewer.locator('aside').innerText(),/Position 1030/);
-    await viewer.getByText('Overlay',{exact:true}).click();
+    await viewer.locator('#overlay').check();
     await viewer.locator('main.overlay').waitFor();
     await viewer.locator('aside button').first().click();
     const cameras = await viewer.locator('section svg').evaluateAll(els=>els.map(el=>el.getAttribute('viewBox')));
