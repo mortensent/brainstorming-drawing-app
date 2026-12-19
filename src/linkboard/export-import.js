@@ -61,12 +61,13 @@ function openSummary() {
   const bar = p => `<div class="bar">${['done', 'doing', 'blocked', 'todo'].map(s => p.byS[s] ? `<i style="width:${p.byS[s] / (p.h || 1) * 100}%;background:${sc[s]}" title="${s}: ${fmtH(p.byS[s])}"></i>` : '').join('')}</div>`;
   const tagUse = new Map(); for (const e of doc.edges) { const t = tagOf(e); const k = t ? t.cat || 'Custom' : 'Untagged'; tagUse.set(k, (tagUse.get(k) || 0) + 1); }
   const S = schedule();
-  const tabs = [['overview', 'Overview'], ['timeline', 'Timeline'], ['workload', 'Workload'], ['swimlanes', 'Swimlanes'], ['trace', 'Traceability']];
+  const tabs = [['overview', 'Overview'], ['timeline', 'Timeline'], ['workload', 'Workload'], ['swimlanes', 'Swimlanes'], ['trace', 'Traceability'], ['harness', 'Harness & Pinouts']];
   let body = '';
   if (summaryTab === 'timeline') body = `<p class="hint-sm" style="margin-top:0">${S.rows.length ? `From ${fmtD(S.origin)} to ${fmtD(S.end)} · ${S.hpd} working hours a day · red outline = critical path (no slack). Click a row to show it on the canvas.` : ''}</p><div class="gantt-wrap">${timelineSVG()}</div>`;
   else if (summaryTab === 'workload') body = workloadHTML();
   else if (summaryTab === 'swimlanes') body = swimlanesHTML();
   else if (summaryTab === 'trace') body = traceabilityHTML();
+  else if (summaryTab === 'harness') body = harnessHTML();
   else body = `${tasks.length ? `<h4 style="margin:0">People & hours <span style="color:var(--muted);font-weight:500">· ${fmtH(total)} total${S.rows.length ? ` · finishes ${fmtD(S.end)}` : ''}</span></h4>
     <table class="sum"><tr><th>Owner</th><th class="n">Items</th><th class="n">Hours</th><th>Progress (by hours)</th></tr>
     ${[...people].sort((a, b) => b[1].h - a[1].h).map(([k, p]) => `<tr><td>${esc(k)}</td><td class="n">${p.n}</td><td class="n">${fmtH(p.h)}</td><td>${bar(p)}</td></tr>`).join('')}</table>
@@ -79,6 +80,7 @@ function openSummary() {
   $('#dlg-body').innerHTML = `<div class="seg dtabs">${tabs.map(([k, l]) => `<button data-dlg-act="sum-tab" data-v="${k}" class="${summaryTab === k ? 'on' : ''}">${l}</button>`).join('')}</div><div style="margin-top:14px">${body}</div>`;
   $('#dlg').className = summaryTab === 'overview' ? '' : 'wide';
   $('#dlg-body').querySelectorAll('[data-swim-focus]').forEach(btn => btn.onclick = () => { $('#dlg').close(); view.sel = new Set([btn.dataset.swimFocus]); render(); const n = byId(btn.dataset.swimFocus); if (n) fitViewToNodes([n]); });
+  const harnBtn = $('#harn-exp-html'); if (harnBtn) harnBtn.onclick = exportHarnessSheetHTML;
   if (!$('#dlg').open) $('#dlg').showModal();
 }
 

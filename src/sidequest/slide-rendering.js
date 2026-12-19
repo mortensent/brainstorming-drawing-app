@@ -192,6 +192,8 @@ function slideHTML(s, opt = {}) {
     const T = (A || reA()).T, keys = T.filter(x => x.key && x.template !== 'title' && x.template !== 'agenda'), pos = opt.at ? (A.tIdx.get(opt.at) ?? -1) : -1;
     h = hd(c) + `<div class="agenda" data-mid="body">${keys.map((k, i) => { const ki = A.tIdx.get(k.id); return `<div class="ai${pos > ki ? ' done' : ''}${pos === ki ? ' now' : ''}"><span class="n">${String(i + 1).padStart(2, '0')}</span>${esc(sceneName(k))}</div>`; }).join('') || '<div class="ai">Mark trunk scenes as key points to fill the agenda</div>'}</div>`;
   } else if (t === 'signal' || t === 'proto' || t === 'document') h = hd(c) + `<div class="dv dv-${t}" data-mid="dv" data-sid="${s.id}">${dvStatic(s)}</div>`;
+  else if (t === 'wipe') h = hd(c) + wipeHTML(s);
+  else if (t === 'firmware') h = hd(c) + firmwareSlideHTML(s);
   else if (t === 'chart') h = hd(c) + `<div class="chart" data-mid="chart" data-sid="${s.id}">${chartInner(s, opt.present || opt.edit ? CV.get(s.id) : null)}</div>`;
   else if (t === 'questions') {
     /* A card's title and subtitle are its stub's own title and subtitle, so editing either here edits that slide. */

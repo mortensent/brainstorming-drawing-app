@@ -268,3 +268,11 @@ Open **New → Follow the event** or `?example=events` for a motor-control syste
 - **KiCad & Mermaid importers + Altium §7b helpers:** Choose **New → Import KiCad / Mermaid…** to import KiCad `.net` S-expression netlists or Mermaid flowcharts (with nested subgraphs) straight into an auto-laid-out diagram.
 - **Side quest builds, video & radial key-point menu:** Enable `builds` on a slide for step-by-step reveals while presenting; attach `.mp4`/`.webm` clips on Document slides; press **K** while presenting to open the radial key-point jump ring.
 - **Real-time multi-tab collaboration, PM views & rich box visuals:** Open the same drawing in two tabs for live LWW sync and presence cursors; open **Summary → Swimlanes** or **Traceability** for owner lanes and Requirement → Design Block → Test coverage; add Markdown notes, icons, and risk/health badges to boxes, plus gear-ratio validation on Mechanical links.
+
+
+### Standalone hardware & review features (M6)
+
+- **Before / After image wipe slider (Side quest):** Choose the **Before / After** template to compare two images (thermal shots, scope captures, board rework) with a draggable vertical or horizontal wipe bar, mirrored live to the audience window and exported offline.
+- **MCU firmware resource consumption (Linkboard & Side quest):** Open **Firmware resources…** on any chip box in Linkboard (or choose the **Firmware** template in Side quest) to inspect Flash partitions (`Bootloader`, `Slot 0`, `Slot 1`, `NVS`, free headroom), RAM usage, and compilation size breakdown parsed from GNU linker `.map`, Zephyr `rom_report.json` / `ram_report.json`, or `bloaty` CSV/TSV — plus baseline build-to-build growth diffs (`+Δ / −Δ` per module).
+- **Live CAN capture (CANable USB & MQTT → Protobuf):** Side quest includes browser-native WebSerial `slcan` parsing (`parseSlcanFrame` for classic & CAN FD/BRS) and an MQTT-over-WebSocket subscriber (`connectMqttGateway`) that decodes incoming CAN/MQTT protobuf payloads against the slide's `.proto` schema.
+- **Connector pinout & cable harness sheet (Linkboard):** Open **Summary → Harness & Pinouts** to inspect connector pin-face tables and wire-by-wire cable schedules (with printable HTML export), plus `importCableHarnessJSON()` ready for direct design-suite cable builder integration.

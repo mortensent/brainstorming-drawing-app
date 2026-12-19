@@ -691,6 +691,27 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .risk-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
 .risk-dot.r-low{background:#059669}.risk-dot.r-med{background:#d97706}.risk-dot.r-high{background:#dc2626}
 .md-p{margin:0 0 6px;line-height:1.45}.md-ul{margin:4px 0 6px;padding-left:18px}.md-notes code{font:11.5px var(--mono);padding:1px 4px;border-radius:4px;background:var(--line)}
+
+/* M6: Firmware resource map & Connector harness sheet */
+.fw-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.fw-kpi{padding:8px 10px;border-radius:8px;background:var(--canvas);border:1px solid var(--line)}
+.fw-kpi span{display:block;font-size:11px;color:var(--muted)}.fw-kpi b{font-size:13.5px}
+.fw-kpi.bad{border-color:#dc2626;background:color-mix(in srgb,#dc2626 10%,var(--canvas))}
+.fw-sub{font:600 11px var(--font);text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:5px}
+.fw-bar{display:flex;height:26px;border-radius:7px;overflow:hidden;background:var(--line)}
+.fw-seg{display:flex;align-items:center;justify-content:center;color:#fff;font:600 10.5px var(--font);white-space:nowrap;overflow:hidden;padding:0 4px}
+.fw-leg{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;font-size:11.5px;color:var(--ink2)}
+.fw-leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+.fw-mods{display:flex;flex-direction:column;gap:5px}
+.fw-mod{display:grid;grid-template-columns:160px 1fr 130px;gap:8px;align-items:center;font-size:12px}
+.fw-mn{font-family:var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fw-mb{height:10px;border-radius:4px;background:var(--line);overflow:hidden}
+.fw-mb i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.fw-mv{text-align:right;font-family:var(--mono);font-size:11.5px}.fw-mv em.up{color:#dc2626;font-style:normal}.fw-mv em.dn{color:#059669;font-style:normal}
+.harn-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-bottom:12px}
+.harn-card{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--canvas)}
+.harn-ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12.5px}
+.harn-ch span{color:var(--muted);font-size:11px;font-family:var(--mono)}
 </style>
 </head>
 <body>
@@ -6538,7 +6559,7 @@ function inspNode(n) {
     <div class="row" style="margin-top:6px"><label class="fld" style="margin:0"><span>Start (optional)</span><input type="date" data-f="n.start" value="${esc(n.start || '')}"></label><label class="fld" style="margin:0"><span>Planned</span><input disabled value="${(() => { const r = schedule().rows.find(x => x.n.id === n.id); return r ? fmtD(r.es) + ' → ' + fmtD(r.ef) : '—'; })()}"></label></div>
     ${cont ? (() => { const pg = progressOf(n); return pg.total ? `<p class="hint-sm">Contents: <b>${pct(pg)}% done</b>${hours(n) ? ` of <b>${fmtH(hours(n))}</b>` : ''}</p>` : ''; })() : ''}
     ${connList(n)}
-    <div class="btns">${cont ? '<button class="btn sm" data-act="fit">Fit to contents</button>' : ''}<button class="btn sm" data-act="dup">Duplicate</button><button class="btn sm danger" data-act="del">Delete${cont ? ' with contents' : ''}</button></div></div>`;
+    <div class="btns">${cont ? '<button class="btn sm" data-act="fit">Fit to contents</button>' : ''}${!cont && (n.shape === 'chip' || n.firmware) ? '<button class="btn sm" data-act="fw-res">Firmware resources…</button>' : ''}<button class="btn sm" data-act="dup">Duplicate</button><button class="btn sm danger" data-act="del">Delete${cont ? ' with contents' : ''}</button></div></div>`;
 }
 function roNode(n) {
   const cont = isContainer(n);
@@ -6797,6 +6818,7 @@ insp.addEventListener('click', e => {
     case 'del': deleteSel(); break;
     case 'dup': duplicateSel(); break;
     case 'fit': mutate(() => fitToContents(o)); break;
+    case 'fw-res': openFirmwareDialog(o.id); break;
     case 'prop-add': mutate(() => { o.props.push(['', '']); }); insp.querySelector('.sigrow:last-of-type input')?.focus(); break;
     case 'prop-del': mutate(() => { o.props.splice(+b.dataset.i, 1); }); break;
     case 'sig-del': mutate(() => { tg.signals.splice(+b.dataset.i, 1); }); break;
@@ -7786,12 +7808,13 @@ function openSummary() {
   const bar = p => `<div class="bar">${['done', 'doing', 'blocked', 'todo'].map(s => p.byS[s] ? `<i style="width:${p.byS[s] / (p.h || 1) * 100}%;background:${sc[s]}" title="${s}: ${fmtH(p.byS[s])}"></i>` : '').join('')}</div>`;
   const tagUse = new Map(); for (const e of doc.edges) { const t = tagOf(e); const k = t ? t.cat || 'Custom' : 'Untagged'; tagUse.set(k, (tagUse.get(k) || 0) + 1); }
   const S = schedule();
-  const tabs = [['overview', 'Overview'], ['timeline', 'Timeline'], ['workload', 'Workload'], ['swimlanes', 'Swimlanes'], ['trace', 'Traceability']];
+  const tabs = [['overview', 'Overview'], ['timeline', 'Timeline'], ['workload', 'Workload'], ['swimlanes', 'Swimlanes'], ['trace', 'Traceability'], ['harness', 'Harness & Pinouts']];
   let body = '';
   if (summaryTab === 'timeline') body = `<p class="hint-sm" style="margin-top:0">${S.rows.length ? `From ${fmtD(S.origin)} to ${fmtD(S.end)} · ${S.hpd} working hours a day · red outline = critical path (no slack). Click a row to show it on the canvas.` : ''}</p><div class="gantt-wrap">${timelineSVG()}</div>`;
   else if (summaryTab === 'workload') body = workloadHTML();
   else if (summaryTab === 'swimlanes') body = swimlanesHTML();
   else if (summaryTab === 'trace') body = traceabilityHTML();
+  else if (summaryTab === 'harness') body = harnessHTML();
   else body = `${tasks.length ? `<h4 style="margin:0">People & hours <span style="color:var(--muted);font-weight:500">· ${fmtH(total)} total${S.rows.length ? ` · finishes ${fmtD(S.end)}` : ''}</span></h4>
     <table class="sum"><tr><th>Owner</th><th class="n">Items</th><th class="n">Hours</th><th>Progress (by hours)</th></tr>
     ${[...people].sort((a, b) => b[1].h - a[1].h).map(([k, p]) => `<tr><td>${esc(k)}</td><td class="n">${p.n}</td><td class="n">${fmtH(p.h)}</td><td>${bar(p)}</td></tr>`).join('')}</table>
@@ -7804,6 +7827,7 @@ function openSummary() {
   $('#dlg-body').innerHTML = `<div class="seg dtabs">${tabs.map(([k, l]) => `<button data-dlg-act="sum-tab" data-v="${k}" class="${summaryTab === k ? 'on' : ''}">${l}</button>`).join('')}</div><div style="margin-top:14px">${body}</div>`;
   $('#dlg').className = summaryTab === 'overview' ? '' : 'wide';
   $('#dlg-body').querySelectorAll('[data-swim-focus]').forEach(btn => btn.onclick = () => { $('#dlg').close(); view.sel = new Set([btn.dataset.swimFocus]); render(); const n = byId(btn.dataset.swimFocus); if (n) fitViewToNodes([n]); });
+  const harnBtn = $('#harn-exp-html'); if (harnBtn) harnBtn.onclick = exportHarnessSheetHTML;
   if (!$('#dlg').open) $('#dlg').showModal();
 }
 
@@ -8799,6 +8823,344 @@ function traceabilityHTML() {
       <td>${r.blocks.length ? esc(r.blocks.join(', ')) : '<span style="color:var(--muted)">—</span>'}</td>
       <td>${r.tests.length ? r.tests.map(t => `<span class="st-${t.status}">●</span> ${esc(t.name)}`).join(', ') : '<span style="color:var(--st-blocked)">Unverified</span>'}</td>
       <td>${r.verified ? '<b style="color:var(--st-done)">Verified</b>' : r.covered ? '<b style="color:var(--st-doing)">In progress</b>' : '<b style="color:var(--st-blocked)">Gap</b>'}</td></tr>`).join('')}</table>`;
+}
+
+/* ------------------------------------------------------------------ shared MCU firmware Flash/RAM & build-growth parser */
+
+function fmtBytes(b) {
+  const neg = b < 0, v = Math.abs(Number(b) || 0);
+  const s = v >= 1048576 ? (v / 1048576).toFixed(2) + ' MB' : v >= 1024 ? (v / 1024).toFixed(1) + ' KB' : Math.round(v) + ' B';
+  return neg ? '−' + s : s;
+}
+
+/* Parse GNU linker .map, Zephyr rom_report.json / ram_report.json, or bloaty CSV/TSV into
+   { totalFlash, totalRam, modules: [{ name, flash, ram }] }. */
+function parseFirmwareMap(raw) {
+  const text = String(raw || '').trim();
+  if (!text) return { totalFlash: 0, totalRam: 0, modules: [] };
+
+  /* 1. Zephyr rom_report.json / ram_report.json */
+  if (text.startsWith('{')) {
+    const obj = JSON.parse(text);
+    const mods = new Map();
+    const isRam = /ram/i.test(obj.name || '') || !!obj.ram;
+    const addMod = (name, sz) => {
+      const cur = mods.get(name) || { name, flash: 0, ram: 0 };
+      if (isRam) cur.ram += sz; else cur.flash += sz;
+      mods.set(name, cur);
+    };
+    const walk = (node, depth = 0) => {
+      if (!node) return;
+      if (depth === 1 && node.name && typeof node.size === 'number') { addMod(node.name, node.size); return; }
+      for (const ch of node.children || []) walk(ch, depth + 1);
+    };
+    walk(obj.symbols || obj, 0);
+    const modules = [...mods.values()].sort((a, b) => (b.flash + b.ram) - (a.flash + a.ram));
+    return {
+      totalFlash: modules.reduce((s, m) => s + m.flash, 0),
+      totalRam: modules.reduce((s, m) => s + m.ram, 0),
+      modules,
+    };
+  }
+
+  /* 2. Bloaty CSV/TSV (compileunits/symbols,vmsize,filesize) */
+  const lines = text.split(/\r?\n/);
+  if (/^(compileunits|symbols|sections)[,\t]/i.test(lines[0])) {
+    const sep = lines[0].includes('\t') ? '\t' : ',';
+    const mods = new Map();
+    for (let i = 1; i < lines.length; i++) {
+      const cols = lines[i].split(sep).map(x => x.trim().replace(/^"|"$/g, ''));
+      if (cols.length < 3) continue;
+      const name = cols[0] || 'other', vm = parseInt(cols[1], 10) || 0, file = parseInt(cols[2], 10) || 0;
+      const cur = mods.get(name) || { name, flash: 0, ram: 0 };
+      cur.flash += file;
+      cur.ram += Math.max(0, vm - file);
+      mods.set(name, cur);
+    }
+    const modules = [...mods.values()].sort((a, b) => (b.flash + b.ram) - (a.flash + a.ram));
+    return {
+      totalFlash: modules.reduce((s, m) => s + m.flash, 0),
+      totalRam: modules.reduce((s, m) => s + m.ram, 0),
+      modules,
+    };
+  }
+
+  /* 3. GNU ld .map file */
+  const mods = new Map();
+  let curSec = '';
+  const secRe = /^(\.(?:text|rodata|isr_vector|data|bss|noinit)[^\s]*)\s+0x[0-9a-f]+\s+0x([0-9a-f]+)\s+(.+)$/i;
+  const secHeadRe = /^(\.(?:text|rodata|isr_vector|data|bss|noinit)[^\s]*)\s*$/i;
+  const contRe = /^\s+0x[0-9a-f]+\s+0x([0-9a-f]+)\s+(.+)$/i;
+  const addObj = (sec, size, objPath) => {
+    if (!size) return;
+    const clean = objPath.trim().replace(/^.*[/\\]/, '').replace(/\([^)]+\)$/, m => m);
+    const mod = clean.includes('(') ? clean.slice(0, clean.indexOf('(')) : clean;
+    const cur = mods.get(mod) || { name: mod, flash: 0, ram: 0 };
+    if (/^\.(bss|noinit)/i.test(sec)) cur.ram += size;
+    else if (/^\.data/i.test(sec)) { cur.flash += size; cur.ram += size; }
+    else cur.flash += size;
+    mods.set(mod, cur);
+  };
+  for (const line of lines) {
+    let m = line.match(secRe);
+    if (m) { curSec = m[1]; addObj(m[1], parseInt(m[2], 16), m[3]); continue; }
+    m = line.match(secHeadRe);
+    if (m) { curSec = m[1]; continue; }
+    if (curSec) {
+      m = line.match(contRe);
+      if (m) { addObj(curSec, parseInt(m[1], 16), m[2]); curSec = ''; }
+    }
+  }
+  const modules = [...mods.values()].sort((a, b) => (b.flash + b.ram) - (a.flash + a.ram));
+  return {
+    totalFlash: modules.reduce((s, m) => s + m.flash, 0),
+    totalRam: modules.reduce((s, m) => s + m.ram, 0),
+    modules,
+  };
+}
+
+function fwPartitionSummary(cfg = {}) {
+  const flashTotal = Math.max(1, Number(cfg.flashTotal) || 524288);
+  const ramTotal = Math.max(1, Number(cfg.ramTotal) || 131072);
+  const bootloader = Math.max(0, Number(cfg.bootloader) || 0);
+  const slot0 = Math.max(0, Number(cfg.slot0) || 0);
+  const slot1 = Math.max(0, Number(cfg.slot1) || 0);
+  const nvs = Math.max(0, Number(cfg.nvs) || 0);
+  const imageFlash = Math.max(0, Number(cfg.imageFlash) || 0);
+  const imageRam = Math.max(0, Number(cfg.imageRam) || 0);
+  const allocated = bootloader + slot0 + slot1 + nvs;
+  const unallocated = Math.max(0, flashTotal - allocated);
+  const slot0Free = slot0 ? slot0 - imageFlash : flashTotal - bootloader - nvs - imageFlash;
+  const overflow = slot0Free < 0 || allocated > flashTotal || imageRam > ramTotal;
+  return {
+    flashTotal, ramTotal, bootloader, slot0, slot1, nvs, imageFlash, imageRam,
+    allocated, unallocated, slot0Free,
+    slot0Pct: slot0 ? (imageFlash / slot0) * 100 : (imageFlash / flashTotal) * 100,
+    ramPct: (imageRam / ramTotal) * 100,
+    overflow,
+  };
+}
+
+function diffFirmwareBuilds(baseBuild, nextBuild) {
+  const bm = new Map((baseBuild?.modules || []).map(m => [m.name, m]));
+  const nm = new Map((nextBuild?.modules || []).map(m => [m.name, m]));
+  const names = new Set([...bm.keys(), ...nm.keys()]);
+  const deltas = [];
+  for (const name of names) {
+    const a = bm.get(name) || { flash: 0, ram: 0 }, b = nm.get(name) || { flash: 0, ram: 0 };
+    const dFlash = b.flash - a.flash, dRam = b.ram - a.ram;
+    if (dFlash || dRam) deltas.push({ name, flash: b.flash, ram: b.ram, dFlash, dRam });
+  }
+  deltas.sort((a, b) => Math.abs(b.dFlash) - Math.abs(a.dFlash) || Math.abs(b.dRam) - Math.abs(a.dRam));
+  return {
+    dFlash: (nextBuild?.totalFlash || 0) - (baseBuild?.totalFlash || 0),
+    dRam: (nextBuild?.totalRam || 0) - (baseBuild?.totalRam || 0),
+    deltas,
+  };
+}
+
+function firmwareViewHTML(fw = {}, escFn = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))) {
+  const s = fwPartitionSummary(fw);
+  const pct = (v, tot) => Math.max(0, Math.min(100, (v / Math.max(1, tot)) * 100)).toFixed(1);
+  const segs = [
+    ['Bootloader', s.bootloader, '#6366f1'],
+    ['Slot 0 (used)', Math.min(s.imageFlash, s.slot0 || s.flashTotal), '#059669'],
+    ['Slot 0 (free)', Math.max(0, (s.slot0 || 0) - s.imageFlash), '#a7f3d0'],
+    ['Slot 1 (OTA)', s.slot1, '#0284c7'],
+    ['NVS / Config', s.nvs, '#d97706'],
+    ['Unallocated', s.unallocated, '#94a3b8'],
+  ].filter(x => x[1] > 0);
+  const mods = (fw.modules || []).slice(0, 10);
+  const maxMod = Math.max(1, ...mods.map(m => m.flash));
+  const diff = fw.baseline ? diffFirmwareBuilds(fw.baseline, { totalFlash: s.imageFlash, totalRam: s.imageRam, modules: fw.modules || [] }) : null;
+  const deltaMap = new Map((diff?.deltas || []).map(d => [d.name, d.dFlash]));
+  return `<div class="fw-view">
+    <div class="fw-kpis">
+      <div class="fw-kpi"><span>Flash total</span><b>${fmtBytes(s.flashTotal)}</b></div>
+      <div class="fw-kpi${s.slot0Free < 0 ? ' bad' : ''}"><span>Slot 0 image</span><b>${fmtBytes(s.imageFlash)} / ${fmtBytes(s.slot0 || s.flashTotal)} (${s.slot0Pct.toFixed(0)}%)</b></div>
+      <div class="fw-kpi${s.imageRam > s.ramTotal ? ' bad' : ''}"><span>RAM used</span><b>${fmtBytes(s.imageRam)} / ${fmtBytes(s.ramTotal)} (${s.ramPct.toFixed(0)}%)</b></div>
+      ${diff ? `<div class="fw-kpi${diff.dFlash > 0 ? ' warn' : ''}"><span>Flash growth</span><b>${diff.dFlash >= 0 ? '+' : ''}${fmtBytes(diff.dFlash)}</b></div>` : ''}
+    </div>
+    <div class="fw-sub">Flash partition map</div>
+    <div class="fw-bar">${segs.map(([lbl, val, col]) => `<div class="fw-seg" style="width:${pct(val, s.flashTotal)}%;background:${col}" title="${escFn(lbl)}: ${fmtBytes(val)}"><span>${val / s.flashTotal > 0.08 ? escFn(lbl) : ''}</span></div>`).join('')}</div>
+    <div class="fw-leg">${segs.map(([lbl, val, col]) => `<span><i style="background:${col}"></i>${escFn(lbl)}: ${fmtBytes(val)}</span>`).join('')}</div>
+    ${mods.length ? `<div class="fw-sub" style="margin-top:12px">Compilation size breakdown (top modules)</div>
+      <div class="fw-mods">${mods.map(m => {
+        const d = deltaMap.get(m.name);
+        return `<div class="fw-mod"><span class="fw-mn">${escFn(m.name)}</span><div class="fw-mb"><i style="width:${pct(m.flash, maxMod)}%"></i></div><span class="fw-mv">${fmtBytes(m.flash)}${d ? ` <em class="${d > 0 ? 'up' : 'dn'}">(${d > 0 ? '+' : ''}${fmtBytes(d)})</em>` : ''}</span></div>`;
+      }).join('')}</div>` : ''}
+  </div>`;
+}
+
+/* ------------------------------------------------------------------ M6: Connector Pinout & Cable Harness Sheet + MCU Firmware UI */
+
+function buildHarnessData() {
+  const connectors = doc.nodes.filter(n => n.shape === 'connector' || (n.ports || []).length > 0 && /^J\d|^P\d|conn|plug|header/i.test(n.name));
+  const wires = [];
+  for (const e of doc.edges) {
+    const t = tagOf(e), a = byId(e.from), b = byId(e.to);
+    if (!a || !b) continue;
+    const p = e.phys || {};
+    const list = sigs(e);
+    if (list.length) {
+      for (const s of list) {
+        const sp = e.sigPins?.[s.id] || {};
+        wires.push({
+          bundle: t?.name || e.label || 'Wire',
+          fromBox: a.name, fromPin: sp.from || e.fromLabel || '',
+          signal: s.name, dir: sigDir(t, s),
+          toBox: b.name, toPin: sp.to || e.toLabel || '',
+          cable: p.cable || '', gauge: p.gauge || '', length: p.length || '',
+          connector: p.connector || '', shield: !!p.shield,
+        });
+      }
+    } else if (e.phys || e.fromLabel || e.toLabel) {
+      wires.push({
+        bundle: t?.name || e.label || 'Connection',
+        fromBox: a.name, fromPin: e.fromLabel || '',
+        signal: e.label || t?.name || '—', dir: '',
+        toBox: b.name, toPin: e.toLabel || '',
+        cable: p.cable || '', gauge: p.gauge || '', length: p.length || '',
+        connector: p.connector || '', shield: !!p.shield,
+      });
+    }
+  }
+  const connCards = connectors.map(c => {
+    const pins = [];
+    for (const w of wires) {
+      if (w.fromBox === c.name) pins.push({ pin: w.fromPin || String(pins.length + 1), signal: w.signal, to: `${w.toBox}${w.toPin ? ' · ' + w.toPin : ''}`, gauge: w.gauge });
+      if (w.toBox === c.name) pins.push({ pin: w.toPin || String(pins.length + 1), signal: w.signal, to: `${w.fromBox}${w.fromPin ? ' · ' + w.fromPin : ''}`, gauge: w.gauge });
+    }
+    return { id: c.id, name: c.name, part: nodePropVal(c, ['part', 'part number', 'mpn', 'connector']), pins };
+  });
+  return { connectors: connCards, wires };
+}
+
+function harnessHTML() {
+  const { connectors, wires } = buildHarnessData();
+  if (!connectors.length && !wires.length) {
+    return '<p class="hint-sm" style="margin-top:0">Add Connector boxes, pin mappings (Connection → Pin mapping per signal), or physical cable properties to generate a pinout &amp; harness sheet.</p>';
+  }
+  return `<div class="btns" style="margin-top:0;margin-bottom:10px"><button class="btn sm primary" id="harn-exp-html">Export printable harness sheet (HTML)</button></div>
+    ${connectors.length ? `<h4 style="margin:6px 0">Connector pinouts</h4><div class="harn-cards">${connectors.map(c => `<div class="harn-card">
+      <div class="harn-ch"><b>${esc(c.name)}</b>${c.part ? `<span>${esc(c.part)}</span>` : ''}</div>
+      ${c.pins.length ? `<table class="sum"><tr><th>Pin</th><th>Signal</th><th>Destination</th></tr>${c.pins.map(p => `<tr><td><code>${esc(p.pin)}</code></td><td><b>${esc(p.signal)}</b></td><td>${esc(p.to)}</td></tr>`).join('')}</table>` : '<p class="hint-sm" style="margin:4px 0">No mapped wires yet.</p>'}
+    </div>`).join('')}</div>` : ''}
+    ${wires.length ? `<h4 style="margin:14px 0 6px">Cable &amp; wire schedule (${wires.length})</h4>
+      <table class="sum"><tr><th>Bundle</th><th>From</th><th>Signal</th><th>To</th><th>Cable / Gauge / Length</th><th>Connector</th></tr>
+      ${wires.map(w => `<tr><td>${esc(w.bundle)}</td><td>${esc(w.fromBox)}${w.fromPin ? ` · <code>${esc(w.fromPin)}</code>` : ''}</td><td><b>${esc(w.signal)}</b></td><td>${esc(w.toBox)}${w.toPin ? ` · <code>${esc(w.toPin)}</code>` : ''}</td><td>${esc([w.cable, w.gauge, w.length, w.shield ? 'Shielded' : ''].filter(Boolean).join(' · ') || '—')}</td><td>${esc(w.connector || '—')}</td></tr>`).join('')}</table>` : ''}`;
+}
+
+function exportHarnessSheetHTML() {
+  const body = harnessHTML().replace(/<div class="btns"[\s\S]*?<\/div>/, '');
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(doc.title)} — Connector & Harness Sheet</title><style>
+    body{font:13.5px system-ui,sans-serif;margin:28px;color:#0f172a}h1{margin:0 0 16px;font-size:20px}
+    .harn-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:20px}
+    .harn-card{border:1px solid #cbd5e1;border-radius:8px;padding:10px}.harn-ch{display:flex;justify-content:space-between;margin-bottom:6px}
+    table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border:1px solid #e2e8f0;padding:5px 8px;text-align:left}th{background:#f8fafc}
+    code{font-family:monospace;background:#f1f5f9;padding:1px 4px;border-radius:4px}
+  </style></head><body><h1>${esc(doc.title)} — Connector Pinouts &amp; Cable Harness Sheet</h1>${body}</body></html>`;
+  download(fileBase() + '-harness.html', html, 'text/html');
+  toast('Printable harness sheet downloaded');
+}
+
+/* Import a connector/harness preset JSON (ready for design suite cable builder integration). */
+function importCableHarnessJSON(data) {
+  const obj = typeof data === 'string' ? JSON.parse(data) : data;
+  if (!obj || typeof obj !== 'object') throw new Error('Invalid harness JSON');
+  mutate(() => {
+    const created = new Map();
+    for (const c of obj.connectors || []) {
+      const n = {
+        id: uid('n'), name: c.name || c.designator || 'Connector', shape: 'connector', color: 'teal',
+        x: 120 + created.size * 240, y: 140, w: 150, h: 72,
+        props: [...(c.partNumber ? [['Part', c.partNumber]] : []), ...(c.pins?.length ? [['Pins', String(c.pins.length)]] : [])],
+        ports: [],
+      };
+      doc.nodes.push(n);
+      created.set(c.id || c.name, n);
+    }
+    for (const h of obj.harnesses || []) {
+      const a = created.get(h.from), b = created.get(h.to);
+      if (!a || !b) continue;
+      const t = { id: uid('t'), src: null, name: h.name || 'Harness', cat: 'Signals', color: 'teal', style: 'solid', arrow: 'none', signals: [], note: '' };
+      const sigPins = {};
+      for (const w of h.wires || []) {
+        const sid = uid('s');
+        t.signals.push({ id: sid, name: w.signal || w.color || `Pin ${w.fromPin}`, detail: w.color || '' });
+        sigPins[sid] = { from: String(w.fromPin || ''), to: String(w.toPin || '') };
+      }
+      doc.tags.push(t);
+      doc.edges.push({
+        id: uid('e'), from: a.id, to: b.id, tag: t.id, style: 'solid', arrow: 'none', label: h.length || '',
+        sigPins, phys: { cable: h.cable || '', length: h.length || '', gauge: h.gauge || '', connector: h.connector || '', shield: !!h.shield },
+      });
+    }
+  });
+  forceFull = true; render();
+}
+
+/* ---------- MCU Firmware Resource Dialog (per-node or diagram) ---------- */
+function openFirmwareDialog(nodeId) {
+  const n = byId(nodeId); if (!n) return;
+  const fw = n.firmware || { flashTotal: 524288, ramTotal: 131072, bootloader: 32768, slot0: 229376, slot1: 229376, nvs: 32768, imageFlash: 148000, imageRam: 42000, modules: [] };
+  const dlg = $('#dlg'), body = $('#dlg-body');
+  $('#dlg-title').textContent = `MCU Firmware Resources · ${n.name}`;
+  dlg.className = 'wide';
+  const draw = () => {
+    body.innerHTML = `${firmwareViewHTML(fw, esc)}
+      <div class="row" style="margin-top:14px">
+        <label class="fld" style="margin:0"><span>Total Flash (B)</span><input type="number" id="fw-ft" value="${fw.flashTotal}"></label>
+        <label class="fld" style="margin:0"><span>Bootloader (B)</span><input type="number" id="fw-bl" value="${fw.bootloader}"></label>
+        <label class="fld" style="margin:0"><span>Slot 0 (B)</span><input type="number" id="fw-s0" value="${fw.slot0}"></label>
+        <label class="fld" style="margin:0"><span>Slot 1 (B)</span><input type="number" id="fw-s1" value="${fw.slot1}"></label>
+        <label class="fld" style="margin:0"><span>NVS (B)</span><input type="number" id="fw-nvs" value="${fw.nvs}"></label>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label class="fld" style="margin:0"><span>Total RAM (B)</span><input type="number" id="fw-rt" value="${fw.ramTotal}"></label>
+        <label class="fld" style="margin:0"><span>Image Flash (B)</span><input type="number" id="fw-if" value="${fw.imageFlash}"></label>
+        <label class="fld" style="margin:0"><span>Image RAM (B)</span><input type="number" id="fw-ir" value="${fw.imageRam}"></label>
+      </div>
+      <div class="btns" style="margin-top:10px">
+        <button class="btn sm primary" id="fw-save">Save to box</button>
+        <button class="btn sm" id="fw-import-btn">Import .map / rom_report.json / bloaty CSV…</button>
+        <button class="btn sm" id="fw-base-btn">Set current as baseline for growth diff</button>
+        <input type="file" id="fw-file" accept=".map,.json,.csv,.tsv,.txt" hidden>
+      </div>`;
+    $('#fw-save').onclick = () => {
+      fw.flashTotal = +$('#fw-ft').value || 524288;
+      fw.bootloader = +$('#fw-bl').value || 0;
+      fw.slot0 = +$('#fw-s0').value || 0;
+      fw.slot1 = +$('#fw-s1').value || 0;
+      fw.nvs = +$('#fw-nvs').value || 0;
+      fw.ramTotal = +$('#fw-rt').value || 131072;
+      fw.imageFlash = +$('#fw-if').value || 0;
+      fw.imageRam = +$('#fw-ir').value || 0;
+      mutate(() => { n.firmware = JSON.parse(JSON.stringify(fw)); });
+      toast('Firmware resource map saved');
+      draw();
+    };
+    $('#fw-base-btn').onclick = () => {
+      fw.baseline = { totalFlash: fw.imageFlash, totalRam: fw.imageRam, modules: JSON.parse(JSON.stringify(fw.modules || [])) };
+      toast('Baseline saved — import a newer build to see growth deltas');
+      draw();
+    };
+    $('#fw-import-btn').onclick = () => $('#fw-file').click();
+    $('#fw-file').onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try {
+        const parsed = parseFirmwareMap(await f.text());
+        if (parsed.totalFlash) fw.imageFlash = parsed.totalFlash;
+        if (parsed.totalRam) fw.imageRam = parsed.totalRam;
+        fw.modules = parsed.modules;
+        mutate(() => { n.firmware = JSON.parse(JSON.stringify(fw)); });
+        toast(`Imported ${parsed.modules.length} modules (${fmtBytes(parsed.totalFlash)} flash)`);
+        draw();
+      } catch (err) { toast('Could not parse firmware report: ' + err.message); }
+    };
+  };
+  draw();
+  if (!dlg.open) dlg.showModal();
 }
 
 /* ------------------------------------------------------------------ colour css */

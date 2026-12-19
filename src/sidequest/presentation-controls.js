@@ -234,6 +234,7 @@ if (bc) bc.onmessage = ev => {
     if (m.t === 'dv') { m.view ? DVV.set(m.sid, m.view) : DVV.delete(m.sid); const el = pbox?.querySelector(`.dv[data-sid="${m.sid}"]`); if (el) dvDraw(el, false); }
     if (m.t === 'pz') { m.z ? PZ.set(m.sid, m.z) : PZ.delete(m.sid); const sl = pbox?.querySelector(`:scope > .slide[data-sid="${m.sid}"]`); if (sl) pzDraw(sl); }
     if (m.t === 'chart') { m.view ? CV.set(m.sid, m.view) : CV.delete(m.sid); const c = pbox?.querySelector(`.chart[data-sid="${m.sid}"]`); if (c) chartDraw(c, false); }
+    if (m.t === 'wipe') { const w = pbox?.querySelector(`.wipe-wrap[data-wipe-sid="${m.sid}"]`); if (w) setWipePos(w, m.pos, false); }
     if (m.t === 'deck' && PR.on && !PR.busy && !TV.on && S(PR.id)) showNow();
     if (m.t === 'show' && PR.on && !PR.busy && S(m.id)) { if (TV.on) closeTravel(); PR.id = m.id; showNow(); }
   } else if (m.t === 'hello' && PR.on) {

@@ -15,8 +15,8 @@ async function main() {
     await ctx.route(origin + '/**', route => {
       const path = new URL(route.request().url()).pathname;
       if (!['/','/sidequest/'].includes(path)) return route.fulfill({status:404});
-      const hooks = path === '/' ? 'view,render,userParts,saveNow,runChecks,i2cAddress,railAnalysis,batteryRuntime,budgetTotals,evidenceArchive,quantity,computeNets,orderLanes,resultSegs,crossCount,box,byId,parseRelease,analyseRelease,relBoxFacts,relLabel,relReadFiles,SAMPLE_RELEASE,bomCSV,netlistCSV,buildNetlist,effectiveSignals,effectiveProto,drillInto,drillUp,autoLayout,toggleMinimap,openJumpPalette,executeJump,collectJumpItems,tidySelection,addAnnotation,addAnnotationReply,parseKiCadNetlist,parseMermaid,computePartFormula,compareAltiumReleases,buildTraceabilityMatrix,swimlanesHTML,renderMarkdown,collabBroadcastDoc' :
-        'build,PR,st,render,S,synthCAN,decodeCAN,levelAt,canPayloadDecoder,blankDeck,companyTemplate,pbDecode,pbSplit,parseProto,pzScore,expertIssues,runTakes,runTotals,openDeck,changed,flushDeck,LIB,FILES,writeExport,session,wholeDeckRun,openHandout,traceGraph,walkSignal,lbToDiagram,diagramHTML,recoverCopies,loadDeck,showAssets,DOCKIND,openRadialKeys,goNext';
+      const hooks = path === '/' ? 'view,render,userParts,saveNow,runChecks,i2cAddress,railAnalysis,batteryRuntime,budgetTotals,evidenceArchive,quantity,computeNets,orderLanes,resultSegs,crossCount,box,byId,parseRelease,analyseRelease,relBoxFacts,relLabel,relReadFiles,SAMPLE_RELEASE,bomCSV,netlistCSV,buildNetlist,effectiveSignals,effectiveProto,drillInto,drillUp,autoLayout,toggleMinimap,openJumpPalette,executeJump,collectJumpItems,tidySelection,addAnnotation,addAnnotationReply,parseKiCadNetlist,parseMermaid,computePartFormula,compareAltiumReleases,buildTraceabilityMatrix,swimlanesHTML,renderMarkdown,collabBroadcastDoc,parseFirmwareMap,fwPartitionSummary,diffFirmwareBuilds,buildHarnessData,harnessHTML,importCableHarnessJSON' :
+        'build,PR,st,render,S,synthCAN,decodeCAN,levelAt,canPayloadDecoder,blankDeck,companyTemplate,pbDecode,pbSplit,parseProto,pzScore,expertIssues,runTakes,runTotals,openDeck,changed,flushDeck,LIB,FILES,writeExport,session,wholeDeckRun,openHandout,traceGraph,walkSignal,lbToDiagram,diagramHTML,recoverCopies,loadDeck,showAssets,DOCKIND,openRadialKeys,goNext,setWipePos,parseSlcanFrame,encodeMqttConnect,encodeMqttSubscribe,decodeMqttPublish,decodeLiveCanPayload';
       const html = readFileSync('app' + path + 'index.html','utf8');
       const body = html.replace(/\}\)\(\);\s*<\/script>\s*<\/body>/, 'window.testHooks={' + hooks + '};})();</script></body>');
       return route.fulfill({contentType:'text/html',body});
@@ -1428,6 +1428,84 @@ async function main() {
       assert.deepEqual(sqRes, { vidKind: 'video', step0: 0, step1: 1, stillS1: true, radialCount: 2 });
       await sq4.close();
       console.log('PASS M3-M5 threaded review, KiCad/Mermaid import, Altium §7b, collab sync, PM views, visuals and Side quest builds/video/radial');
+    }
+    {
+      // M6: MCU firmware Flash/RAM & growth breakdown, Connector harness sheet, Side quest Before/After wipe, CANable slcan & MQTT-Protobuf.
+      const lb6 = await ctx.newPage();
+      await lb6.goto(origin);
+      const r6 = await lb6.evaluate(() => {
+        const { parseFirmwareMap, fwPartitionSummary, diffFirmwareBuilds, importCableHarnessJSON, buildHarnessData, harnessHTML } = testHooks;
+        const mapTxt = `.text.main 0x08008000 0x2000 build/app.o\n.rodata.tls 0x0800a000 0x4000 libmbedtls.a(ssl.o)\n.bss.buf 0x20000000 0x1000 build/app.o`;
+        const b1 = parseFirmwareMap(mapTxt);
+        const b2 = parseFirmwareMap(JSON.stringify({ name: 'rom', symbols: { children: [{ name: 'app.o', size: 12000 }, { name: 'libmbedtls.a', size: 22000 }] } }));
+        const bCsv = parseFirmwareMap('compileunits,vmsize,filesize\ncan.c,4096,3072\n');
+        const diff = diffFirmwareBuilds(b1, b2);
+        const part = fwPartitionSummary({ flashTotal: 524288, ramTotal: 131072, bootloader: 32768, slot0: 229376, slot1: 229376, nvs: 32768, imageFlash: 250000, imageRam: 40000 });
+        Linkboard.load({ id: 'h6', title: 'Harness', nodes: [], edges: [], tags: [] });
+        importCableHarnessJSON({
+          connectors: [{ id: 'j1', name: 'J1 Main', partNumber: 'JST-GH-4' }, { id: 'j2', name: 'J2 Sensor', partNumber: 'JST-GH-4' }],
+          harnesses: [{ name: 'Sensor Cable', from: 'j1', to: 'j2', cable: 'Twisted', gauge: '24 AWG', length: '0.8 m', shield: true,
+            wires: [{ signal: '5V', fromPin: 1, toPin: 1 }, { signal: 'GND', fromPin: 2, toPin: 2 }] }],
+        });
+        const hd = buildHarnessData();
+        const hh = harnessHTML();
+        return {
+          b1Flash: b1.totalFlash, b1Ram: b1.totalRam, b2Mods: b2.modules.length, csvFlash: bCsv.totalFlash,
+          dFlash: diff.dFlash, topDelta: diff.deltas[0]?.name, overflow: part.overflow,
+          conns: hd.connectors.length, wires: hd.wires.length, hasPinTable: hh.includes('JST-GH-4') && hh.includes('24 AWG'),
+        };
+      });
+      assert.deepEqual(r6, {
+        b1Flash: 0x6000, b1Ram: 0x1000, b2Mods: 2, csvFlash: 3072,
+        dFlash: 34000 - 0x6000, topDelta: 'libmbedtls.a', overflow: true,
+        conns: 2, wires: 2, hasPinTable: true,
+      });
+      await lb6.close();
+
+      const sq6 = await ctx.newPage();
+      await sq6.goto(origin + '/sidequest/');
+      const s6 = await sq6.evaluate(() => {
+        const { loadDeck, setWipePos, parseSlcanFrame, encodeMqttConnect, encodeMqttSubscribe, decodeMqttPublish, decodeLiveCanPayload } = testHooks;
+        const px = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+        loadDeck({
+          id: 'sq-m6', title: 'M6 Review', start: 'w1',
+          scenes: [
+            { id: 'w1', x: 0, y: 0, template: 'wipe', next: 'f1', c: { title: 'Thermal Compare', wipe: { before: px, after: px, beforeLabel: 'Rev A', afterLabel: 'Rev B', pos: 0.5 } } },
+            { id: 'f1', x: 300, y: 0, template: 'firmware', c: { title: 'MCU Flash Budget' } },
+          ],
+        });
+        SideQuest.present('w1');
+        const wrap = document.querySelector('#pbox .wipe-wrap');
+        setWipePos(wrap, 0.75, false);
+        const clip = wrap.querySelector('.wipe-after').style.clipPath;
+        SideQuest.present('f1');
+        const fwBars = document.querySelectorAll('#pbox .fw-seg').length;
+        const slClassic = parseSlcanFrame('t1233112233');
+        const slFd = parseSlcanFrame('B18FF50E580102030405060708');
+        const connPkt = encodeMqttConnect('test');
+        const subPkt = encodeMqttSubscribe('can/rx', 7);
+        // Construct a QoS-0 MQTT PUBLISH packet: topic "can/0x123", payload [0x01, 0x02]
+        const topicBytes = [...new TextEncoder().encode('can/0x123')];
+        const pubRaw = new Uint8Array([0x30, 2 + topicBytes.length + 2, 0, topicBytes.length, ...topicBytes, 0x01, 0x02]);
+        const pubDec = decodeMqttPublish(pubRaw);
+        const liveProto = decodeLiveCanPayload({ pbSchema: 'message Ping { uint32 val = 1; }', pbType: 'Ping', pbLen: 'prefix' }, { id: 0x123, fd: true, data: [2, 8, 42, 0] });
+        return {
+          clip, fwBars,
+          slClassic: slClassic.textLine, slFd: slFd.textLine,
+          connHdr: connPkt[0], subHdr: subPkt[0],
+          pubTopic: pubDec.topic, pubLen: pubDec.payload.length,
+          liveProtoText: liveProto?.text,
+        };
+      });
+      assert.deepEqual(s6, {
+        clip: 'inset(0px 0px 0px 75%)', fwBars: 5,
+        slClassic: '0x123: 11 22 33', slFd: 'fd brs 0x18FF50E5: 01 02 03 04 05 06 07 08',
+        connHdr: 0x10, subHdr: 0x82,
+        pubTopic: 'can/0x123', pubLen: 2,
+        liveProtoText: 'Ping',
+      });
+      await sq6.close();
+      console.log('PASS M6 MCU firmware map/growth diff, connector harness sheet, Before/After wipe and CANable slcan / MQTT-Protobuf');
     }
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }

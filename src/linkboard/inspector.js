@@ -90,7 +90,7 @@ function inspNode(n) {
     <div class="row" style="margin-top:6px"><label class="fld" style="margin:0"><span>Start (optional)</span><input type="date" data-f="n.start" value="${esc(n.start || '')}"></label><label class="fld" style="margin:0"><span>Planned</span><input disabled value="${(() => { const r = schedule().rows.find(x => x.n.id === n.id); return r ? fmtD(r.es) + ' → ' + fmtD(r.ef) : '—'; })()}"></label></div>
     ${cont ? (() => { const pg = progressOf(n); return pg.total ? `<p class="hint-sm">Contents: <b>${pct(pg)}% done</b>${hours(n) ? ` of <b>${fmtH(hours(n))}</b>` : ''}</p>` : ''; })() : ''}
     ${connList(n)}
-    <div class="btns">${cont ? '<button class="btn sm" data-act="fit">Fit to contents</button>' : ''}<button class="btn sm" data-act="dup">Duplicate</button><button class="btn sm danger" data-act="del">Delete${cont ? ' with contents' : ''}</button></div></div>`;
+    <div class="btns">${cont ? '<button class="btn sm" data-act="fit">Fit to contents</button>' : ''}${!cont && (n.shape === 'chip' || n.firmware) ? '<button class="btn sm" data-act="fw-res">Firmware resources…</button>' : ''}<button class="btn sm" data-act="dup">Duplicate</button><button class="btn sm danger" data-act="del">Delete${cont ? ' with contents' : ''}</button></div></div>`;
 }
 function roNode(n) {
   const cont = isContainer(n);
@@ -349,6 +349,7 @@ insp.addEventListener('click', e => {
     case 'del': deleteSel(); break;
     case 'dup': duplicateSel(); break;
     case 'fit': mutate(() => fitToContents(o)); break;
+    case 'fw-res': openFirmwareDialog(o.id); break;
     case 'prop-add': mutate(() => { o.props.push(['', '']); }); insp.querySelector('.sigrow:last-of-type input')?.focus(); break;
     case 'prop-del': mutate(() => { o.props.splice(+b.dataset.i, 1); }); break;
     case 'sig-del': mutate(() => { tg.signals.splice(+b.dataset.i, 1); }); break;

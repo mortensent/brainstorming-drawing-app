@@ -206,3 +206,14 @@ Routing makes or breaks this kind of tool. A diagram with 15 boxes is easy. One 
 - ✅ **Exploded architecture view.** Expand a nested box into a temporary spread of its contents while keeping external connections attached. Collapse back to the original layout after the explanation.
 - ✅ **Follow the event.** Step through or play a sequence of events across hardware and firmware. For example, follow a button press through an interrupt, CAN transmission, remote output and motor start. Highlight the active component and connection at each step.
 - ✅ **Automatic presentation generation.** Select a subsystem container (or whole diagram / event walkthrough) to generate a progressive, morphing Side quest deck.
+
+
+## 11. Hardware & firmware review extensions (M6+)
+
+- ✅ **Before / After image wipe slider** (Side quest `wipe` template with audience window mirroring & offline export).
+- ✅ **MCU firmware resource consumption** (Flash partition map: Bootloader, Slot 0, Slot 1, NVS, Free + RAM + GNU `.map` / Zephyr `rom_report.json` / `bloaty` CSV parser + build-to-build module growth diff, in both Linkboard & Side quest).
+- ✅ **Live CAN telemetry: CANable USB (`WebSerial` slcan) + MQTT-over-WebSocket → Protobuf** decoder in Side quest.
+- ✅ **Connector pinout & cable harness sheet** in Linkboard (`Summary → Harness & Pinouts`, printable HTML export, and `importCableHarnessJSON()`).
+- **Next on the roadmap:**
+  - Direct **Design Suite Cable Builder** connector/preset/harness live integration (once its JSON/API schema is connected).
+  - Switch [server/storage_server.py](../server/storage_server.py) to a live **PostgreSQL** instance (`psycopg` + [server/schema.sql](../server/schema.sql)) and add Postgres integration tests.
