@@ -51,6 +51,19 @@ function runChecks() {
       const outs = ps.filter(x => x.p.dir === 'out');
       if (outs.length > 1) add('warning', `${outs.length} outputs drive one ${typeName(tk)} connection (${outs.map(x => x.n.name).join(', ')}).`, { edge: e.id }, 'outs');
       if (!outs.length && ps.every(x => x.p.dir === 'in')) add('warning', `Only inputs on this ${typeName(tk)} connection: nothing drives it.`, { edge: e.id }, 'ins');
+      for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
+        const va = ps[i].p.logicV ? voltsOf({ volts: ps[i].p.logicV }) : null;
+        const vb = ps[j].p.logicV ? voltsOf({ volts: ps[j].p.logicV }) : null;
+        if (va && vb && (va[1] < vb[0] || vb[1] < va[0]))
+          add('error', `Logic voltage mismatch: ${ps[i].n.name} · ${ps[i].p.name} (${fmtV(va)}) to ${ps[j].n.name} · ${ps[j].p.name} (${fmtV(vb)}).`, { edge: e.id }, `logicv:${ps[i].n.id}:${ps[j].n.id}`);
+      }
+      const tvRaw = typeof effectiveProto === 'function' ? effectiveProto(t).voltage : null;
+      const tv = tvRaw ? voltsOf({ volts: tvRaw }) : null;
+      if (tv) for (const x of ps) {
+        const vx = x.p.logicV ? voltsOf({ volts: x.p.logicV }) : null;
+        if (vx && (vx[1] < tv[0] || tv[1] < vx[0]))
+          add('error', `${t?.name || typeName(tk)} expects ${fmtV(tv)} logic; ${x.n.name} · ${x.p.name} uses ${fmtV(vx)}.`, { edge: e.id, node: x.n.id }, `tagv:${x.n.id}:${x.p.id}`);
+      }
     }
     const seen = new Map();
     for (const x of ps) {
@@ -65,6 +78,14 @@ function runChecks() {
     }
     if (fam === 'com-can' && routeOf(e) === 'bus' && endNodes(e).length >= 2 && !busTerminated(e))
       add('warning', 'A CAN bus should be terminated at both ends. Set each end to Terminated, or make it a Device with the terminator built in.', { edge: e.id }, 'canterm');
+    if (t && (t.cat === 'Mechanical' || TPL.get(t.src)?.cat === 'Mechanical') && typeof effectiveProto === 'function') {
+      const gr = String(effectiveProto(t).gearRatio || '').trim();
+      if (gr) {
+        const m = gr.match(/^(\d+(?:\.\d+)?)\s*(?::\s*(\d+(?:\.\d+)?))?$/);
+        const val = m ? (+m[1] / (m[2] ? +m[2] : 1)) : NaN;
+        if (!Number.isFinite(val) || val <= 0) add('error', `${t.name}: invalid gear ratio “${gr}”. Use e.g. 5:1 or 2.5.`, { edge: e.id }, 'gear:' + e.id);
+      }
+    }
   }
   if (typeof netProblems === 'function') for (const p of netProblems()) add(p.sev, p.msg, p.where, p.key);
   if (typeof signalProblems === 'function') for (const p of signalProblems()) add(p.sev, p.msg, p.where, p.key);

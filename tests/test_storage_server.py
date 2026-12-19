@@ -6,6 +6,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,9 +33,12 @@ class StorageServerTests(unittest.TestCase):
         r = Request(f'http://127.0.0.1:{self.port}{path}', data=data, method=method)
         if data is not None:
             r.add_header('Content-Type', ctype)
-        with urlopen(r) as resp:
-            raw = resp.read()
-            return resp.status, raw
+        try:
+            with urlopen(r) as resp:
+                raw = resp.read()
+                return resp.status, raw
+        except HTTPError as err:
+            return err.code, err.read()
 
     def test_drafts_parts_interfaces_revisions_and_assets(self):
         # Draft round-trip
@@ -64,6 +68,28 @@ class StorageServerTests(unittest.TestCase):
         st, got = self.req('GET', '/api/assets/a1')
         self.assertEqual(st, 200)
         self.assertEqual(got, blob)
+
+        # Side quest decks CRUD
+        deck = {'id': 'sq1', 'title': 'Review Deck', 'scenes': [{'id': 's1'}], 'updated': 2000}
+        self.assertEqual(self.req('PUT', '/api/decks/sq1', deck)[0], 204)
+        self.assertEqual(len(json.loads(self.req('GET', '/api/decks')[1])), 1)
+        self.assertEqual(json.loads(self.req('GET', '/api/decks/sq1')[1])['title'], 'Review Deck')
+
+        # Role-based share links (viewer / commenter / editor)
+        st, raw = self.req('POST', '/api/shares', {'kind': 'drawing', 'docId': 'd1', 'role': 'viewer'})
+        self.assertEqual(st, 201)
+        sh_view = json.loads(raw)
+        sh_comm = json.loads(self.req('POST', '/api/shares', {'kind': 'drawing', 'docId': 'd1', 'role': 'commenter'})[1])
+        sh_edit = json.loads(self.req('POST', '/api/shares', {'kind': 'drawing', 'docId': 'd1', 'role': 'editor'})[1])
+        draft_doc = {'id': 'd1', 'title': 'Sensor PCB', 'nodes': [], 'edges': [], 'tags': []}
+        self.assertEqual(json.loads(self.req('GET', f"/api/shares/{sh_view['token']}")[1])['role'], 'viewer')
+        self.assertEqual(self.req('PUT', f"/api/drafts/d1?share={sh_view['token']}", draft_doc)[0], 403)
+        self.assertEqual(self.req('PATCH', f"/api/shares/{sh_view['token']}/annotations", {'annotations': []})[0], 403)
+        self.assertEqual(self.req('PUT', f"/api/drafts/d1?share={sh_comm['token']}", draft_doc)[0], 403)
+        self.assertEqual(self.req('PATCH', f"/api/shares/{sh_comm['token']}/annotations", {'annotations': [{'id': 'a1', 'text': 'Check R1'}]})[0], 204)
+        self.assertEqual(json.loads(self.req('GET', '/api/drafts/d1')[1])['annotations'][0]['text'], 'Check R1')
+        self.assertEqual(self.req('PUT', f"/api/drafts/d1?share={sh_edit['token']}", {**draft_doc, 'title': 'Edited'})[0], 204)
+        self.assertEqual(json.loads(self.req('GET', '/api/drafts/d1')[1])['title'], 'Edited')
 
         # Delete
         self.assertEqual(self.req('DELETE', '/api/drafts/d1')[0], 204)

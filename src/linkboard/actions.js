@@ -54,9 +54,17 @@ function makeBus(ns) {
 /* Connecting two boxes. With a tag chosen, the best port of that type is used at each end. With
    none, the ports decide: one shared type is used straight away, several are offered as a choice,
    and none at all still draws the connection for the checks to explain. */
-function createEdge(from, to, at) {
+function createEdge(from, to, at, fromPort = null, toPort = null) {
   if (from === to) return;
   const a = byId(from), b = byId(to);
+  if (fromPort || toPort) {
+    const pa = a.ports?.find(p => p.id === fromPort) || null;
+    const pb = b.ports?.find(p => p.id === toPort) || null;
+    const k = pa?.type || pb?.type || null;
+    const useTag = !view.activeTag && k ? { k, pa: pa || { id: null }, pb: pb || { id: null } } : null;
+    makeEdge(from, to, view.activeTag ? 'active' : null, useTag, fromPort, toPort);
+    return;
+  }
   if (!view.activeTag && a.ports?.length && b.ports?.length) {
     const ch = connectChoices(a, b);
     if (ch.length > 1 && at) { openMenu(at, [{ h: 'Connect as' }, ...ch.map(c => ({ label: typeName(c.k), d: `${c.pa.name} → ${c.pb.name}`, fn: () => makeEdge(from, to, null, c) }))]); return; }
@@ -65,10 +73,12 @@ function createEdge(from, to, at) {
   makeEdge(from, to, resolveActiveTag ? 'active' : null, null);
 }
 const dcVoltsOfChoice = c => { const src = c.pa.dir === 'out' ? c.pa : c.pb.dir === 'out' ? c.pb : null; return (src || c.pa).volts || c.pb.volts || ''; };
-function makeEdge(from, to, useActive, choice) {
+function makeEdge(from, to, useActive, choice, explicitFromPort = null, explicitToPort = null) {
   mutate(() => {
-    const e = { id: uid('e'), from, to, tag: null, style: 'solid', arrow: 'end', label: '', note: '', fromPort: choice?.pa.id || null, toPort: choice?.pb.id || null };
+    const e = { id: uid('e'), from, to, tag: null, style: 'solid', arrow: 'end', label: '', note: '', fromPort: explicitFromPort || choice?.pa?.id || null, toPort: explicitToPort || choice?.pb?.id || null };
     applyTag(e, choice ? (choice.k === 'pwr-dc' ? ensureDcTag(dcVoltsOfChoice(choice)) : tagIdForType(choice.k)) : resolveActiveTag());
+    if (explicitFromPort) e.fromPort = explicitFromPort;
+    if (explicitToPort) e.toPort = explicitToPort;
     doc.edges.push(e);
     view.sel = new Set([e.id]);
   });

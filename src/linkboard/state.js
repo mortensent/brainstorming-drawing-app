@@ -35,8 +35,32 @@ function box(n) {
   return { x: n.x, y: n.y, w: n.w, h: n.h };
 }
 const ctr = b => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
-/* The signals a connection carries: its tag's signals, less any it leaves out (e.omit without a node). */
-const carried = (e, t) => { const all = t?.signals || []; return e.omit?.length ? all.filter(s => !e.omit.some(o => !o.node && o.signalId === s.id)) : all; };
+/* Effective signals of a tag, including any signals inherited via t.extends (child overrides parent by name). */
+function effectiveSignals(t, seen = new Set()) {
+  if (!t || seen.has(t.id)) return [];
+  seen.add(t.id);
+  const own = t.signals || [];
+  if (!t.extends) return own;
+  const par = tagById(t.extends);
+  if (!par) return own;
+  const inherited = effectiveSignals(par, seen);
+  const ownNames = new Set(own.map(s => String(s.name || '').trim().toLowerCase()));
+  return [...inherited.filter(s => !ownNames.has(String(s.name || '').trim().toLowerCase())), ...own];
+}
+function effectiveProto(t, seen = new Set()) {
+  if (!t || seen.has(t.id)) return {};
+  seen.add(t.id);
+  const par = t.extends ? tagById(t.extends) : null;
+  return { ...(par ? effectiveProto(par, seen) : {}), ...(t.proto || {}) };
+}
+function tagExtends(t, ancestorId, seen = new Set()) {
+  if (!t || !ancestorId || seen.has(t.id)) return false;
+  seen.add(t.id);
+  if (t.extends === ancestorId) return true;
+  return t.extends ? tagExtends(tagById(t.extends), ancestorId, seen) : false;
+}
+/* The signals a connection carries: its tag's effective signals, less any it leaves out (e.omit without a node). */
+const carried = (e, t) => { const all = effectiveSignals(t); return e.omit?.length ? all.filter(s => !e.omit.some(o => !o.node && o.signalId === s.id)) : all; };
 const sigs = e => carried(e, tagOf(e));
 /* Direction of a signal, seen from the first end of its connection: out (the first end drives it),
    in (the other ends drive it), bidir, power or gnd. Tags made before directions existed take
@@ -49,7 +73,7 @@ function sigDir(t, s) {
 }
 const NON_ELECTRICAL = new Set(['Mechanical', 'Fluid & Thermal', 'Project']);
 /* Tags whose signals are wires: nets, directions and conductor checks apply only to these. */
-const conductive = t => !!t && t.signals?.length > 0 && !NON_ELECTRICAL.has(t.cat || TPL.get(t.src)?.cat);
+const conductive = t => !!t && effectiveSignals(t).length > 0 && !NON_ELECTRICAL.has(t.cat || TPL.get(t.src)?.cat);
 /* A breakout is a passive box: conductors pass through it and join by name unless a pin says otherwise. */
 const isBreakout = id => byId(id)?.shape === 'breakout';
 const isExploded = e => sigs(e).length > 0 && (e.expanded || view.explodeAll || view.traced?.links.has(e.id));
@@ -68,7 +92,7 @@ function normalize(d) {
   d.edges = Array.isArray(d.edges) ? d.edges : [];
   d.tags = Array.isArray(d.tags) ? d.tags : [];
   for (const n of d.nodes) { n.ports = Array.isArray(n.ports) ? n.ports.filter(Boolean).map(p => ({ ...p, id: p.id || uid('p'), dir: p.dir || 'bidir' })) : []; n.props = n.props || []; n.w = n.w || 140; n.h = n.h || 56; n.color = COLOR_DEF[n.color] ? n.color : 'slate'; n.shape = n.shape || 'rounded'; }
-  for (const t of d.tags) { t.signals = t.signals || []; t.color = COLOR_DEF[t.color] ? t.color : 'slate'; }
+  for (const t of d.tags) { t.signals = t.signals || []; t.color = COLOR_DEF[t.color] ? t.color : 'slate'; if (t.extends && !d.tags.some(x => x.id === t.extends)) delete t.extends; }
   identifySignals(d);
   const ids = new Set(d.nodes.map(n => n.id));
   for (const n of d.nodes) if (n.parent && !ids.has(n.parent)) n.parent = null;

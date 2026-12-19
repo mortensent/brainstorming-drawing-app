@@ -69,13 +69,14 @@ function inspNode(n) {
   return `<div class="sec"><h3><span class="kind">Box</span>${n.part ? `<span class="partchip">${esc(partById(n.part)?.name || 'part')}</span>` : ''}</h3>
     ${problemsHTML(problemsFor(null, n.id))}
     <label class="fld"><span>Name</span><input data-f="n.name" value="${esc(n.name)}"></label>
-    ${isContainer(n)?`<div class="btns" style="margin-top:6px"><button class="btn sm" data-act="explode-view">${view.exploded?.rootId === n.id ? 'Collapse exploded view' : 'Explode view'}</button><button class="btn sm" data-act="system-present">Present subsystem</button><button class="btn sm" data-act="system-save">Save subsystem</button></div>`:''}
+    ${isContainer(n)?`<div class="btns" style="margin-top:6px"><button class="btn sm" data-act="drill-in">Drill down</button><button class="btn sm" data-act="explode-view">${view.exploded?.rootId === n.id ? 'Collapse exploded view' : 'Explode view'}</button><button class="btn sm" data-act="auto-layout-cont">Auto-layout</button><button class="btn sm" data-act="system-present">Present subsystem</button><button class="btn sm" data-act="system-save">Save subsystem</button></div>`:''}
     ${boxRailHTML([n])}
     <div class="fld"><span>Shape</span><div class="mini-shapes">${SHAPES.map(([s, l]) => `<button class="shape-btn${n.shape === s ? ' on' : ''}" data-act="shape" data-v="${s}" title="${l}"><svg viewBox="-5 -4 42 30" class="f-${n.color}"><g class="node">${shapeSVG(s, 32, 22)}</g></svg></button>`).join('')}</div></div>
     <div class="fld"><span>Colour</span>${swatches('color', n.color)}</div>
     <label class="fld"><span>Inside</span><select data-f="n.parent"><option value="">— Top level —</option>${parents.map(([p, d]) => `<option value="${p.id}"${n.parent === p.id ? ' selected' : ''}>${' '.repeat(d)}${esc(p.name)}</option>`).join('')}</select></label>
-    ${cont ? `<label class="chk"><input type="checkbox" data-f="n.collapsed"${n.collapsed ? ' checked' : ''}> Collapse (hide ${descendants(n.id).length} inside)</label>` : ''}
-    <label class="fld"><span>Notes</span><textarea data-f="n.notes" placeholder="Details, part numbers, decisions…">${esc(n.notes || '')}</textarea></label>
+    ${cont ? `<label class="chk"><input type="checkbox" data-f="n.collapsed"${n.collapsed ? ' checked' : ''}> Collapse (hide ${descendants(n.id).length} inside)</label><label class="chk"><input type="checkbox" data-f="n.autoResize"${n.autoResize ? ' checked' : ''}> Auto-resize to fit contents</label>` : ''}
+    <div class="row" style="margin-top:6px"><label class="fld" style="margin:0"><span>Icon</span><input data-f="n.icon" value="${esc(n.icon || '')}" placeholder="e.g. ⚡, ⚙, 📡"></label><label class="fld" style="margin:0"><span>Risk / health</span><select data-f="n.risk"><option value="">None</option><option value="low"${n.risk === 'low' ? ' selected' : ''}>Low risk (green)</option><option value="med"${n.risk === 'med' ? ' selected' : ''}>Medium risk (amber)</option><option value="high"${n.risk === 'high' ? ' selected' : ''}>High risk (red)</option></select></label></div>
+    <label class="fld"><span>Notes <small style="font-weight:500">supports Markdown</small></span><textarea data-f="n.notes" placeholder="Details, part numbers, decisions…">${esc(n.notes || '')}</textarea></label>
     <div class="sub-h">Properties <small>shown on hover</small></div>
     ${(n.props || []).map((p, i) => `<div class="sigrow"><input data-f="n.prop" data-i="${i}" data-part="0" value="${esc(p[0])}" placeholder="Key"><input data-f="n.prop" data-i="${i}" data-part="1" value="${esc(p[1])}" placeholder="Value"><button class="x" data-act="prop-del" data-i="${i}" title="Remove">✕</button></div>`).join('')}
     <div class="btns" style="margin-top:6px"><button class="btn sm" data-act="prop-add">+ Property</button></div>
@@ -103,15 +104,36 @@ function roNode(n) {
   return `<div class="sec"><h3><span class="sw" style="background:var(--c-${n.color})"></span>${esc(n.name)}</h3>
     ${n.parent ? `<p class="hint-sm">Inside <b>${esc(byId(n.parent)?.name)}</b></p>` : ''}
     ${kv.length ? `<dl class="kv">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>` : ''}
-    ${n.notes ? `<div class="ro-sec"><div class="k">Notes</div><div style="white-space:pre-wrap">${esc(n.notes)}</div></div>` : ''}
+    ${n.notes ? `<div class="ro-sec"><div class="k">Notes</div><div class="md-notes">${typeof renderMarkdown === 'function' ? renderMarkdown(n.notes) : esc(n.notes)}</div></div>` : ''}
     ${cont ? `<div class="btns"><button class="btn sm" data-act="explode-view">${view.exploded?.rootId === n.id ? 'Collapse exploded view' : 'Explode view'}</button><button class="btn sm" data-act="toggle-collapse">${n.collapsed ? 'Expand contents' : 'Collapse contents'}</button></div>` : ''}
     ${connList(n)}</div>`;
 }
 const DIR_GLYPH = { out: '→', in: '←', bidir: '↔' };
 /* With a connection given, signals it leaves out are struck through. */
 function sigTable(t, e = null) {
-  return t.signals.length ? `<table class="sigs">${t.signals.map(s => { const off = e && omittedAt(e, s.id, null);
-    return `<tr${off ? ' class="off" title="Not carried by this connection"' : ''}><td>${esc(s.name)}${DIR_GLYPH[sigDir(t, s)] ? ` <span class="dirg">${DIR_GLYPH[sigDir(t, s)]}</span>` : ''}</td><td>${esc(s.detail)}</td></tr>`; }).join('')}</table>` : '';
+  const all = effectiveSignals(t);
+  return all.length ? `<table class="sigs">${all.map(s => { const off = e && omittedAt(e, s.id, null);
+    const sp = e?.sigPins?.[s.id]; const pinTxt = sp && (sp.from || sp.to) ? ` <span class="dirg">${esc(sp.from || '?')}→${esc(sp.to || '?')}</span>` : '';
+    return `<tr${off ? ' class="off" title="Not carried by this connection"' : ''}><td>${esc(s.name)}${DIR_GLYPH[sigDir(t, s)] ? ` <span class="dirg">${DIR_GLYPH[sigDir(t, s)]}</span>` : ''}${pinTxt}</td><td>${esc(s.detail)}</td></tr>`; }).join('')}</table>` : '';
+}
+function sigPinSection(e) {
+  const list = sigs(e); if (!list.length || (e.taps || []).length > 0) return '';
+  const aName = byId(e.from)?.name || 'From', bName = byId(e.to)?.name || 'To';
+  return `<details class="sub-det"${e.sigPins && Object.keys(e.sigPins).length ? ' open' : ''}><summary>Pin mapping per signal <small>${list.length}</small></summary>
+    <div class="pinmap-grid"><span class="pm-h">Signal</span><span class="pm-h">${esc(aName)}</span><span class="pm-h">${esc(bName)}</span>
+    ${list.map(s => { const sp = e.sigPins?.[s.id] || {}; return `<span class="pm-s">${esc(s.name)}</span>
+      <input data-f="e.sigpin" data-sid="${s.id}" data-part="from" value="${esc(sp.from || '')}" placeholder="pin">
+      <input data-f="e.sigpin" data-sid="${s.id}" data-part="to" value="${esc(sp.to || '')}" placeholder="pin">`; }).join('')}</div></details>`;
+}
+function physSection(e) {
+  const p = e.phys || {};
+  const has = p.cable || p.length || p.gauge || p.connector || p.shield;
+  return `<details class="sub-det"${has ? ' open' : ''}><summary>Physical properties</summary>
+    <div class="row" style="margin-top:6px"><label class="fld" style="margin:0"><span>Cable type</span><input data-f="e.phys" data-k="cable" value="${esc(p.cable || '')}" placeholder="e.g. Twisted pair"></label>
+    <label class="fld" style="margin:0"><span>Length</span><input data-f="e.phys" data-k="length" value="${esc(p.length || '')}" placeholder="e.g. 1.5 m"></label></div>
+    <div class="row" style="margin-top:6px"><label class="fld" style="margin:0"><span>Gauge</span><input data-f="e.phys" data-k="gauge" value="${esc(p.gauge || '')}" placeholder="e.g. 22 AWG"></label>
+    <label class="fld" style="margin:0"><span>Connector</span><input data-f="e.phys" data-k="connector" value="${esc(p.connector || '')}" placeholder="e.g. JST-GH 4p"></label></div>
+    <label class="chk" style="margin-top:6px"><input type="checkbox" data-f="e.phys" data-k="shield"${p.shield ? ' checked' : ''}> Shielded</label></details>`;
 }
 const endsText = e => { const ns = endNodes(e).map(id => esc(byId(id)?.name)); if (routeOf(e) === 'bus') return ns.length ? `Bus line · ${ns.join(', ')}` : 'Bus line, no boxes yet'; return ns.length > 2 ? `${ns[0]} ⑂ ${ns.slice(1).join(', ')}` : `${ns[0]} ${e.arrow === 'both' ? '↔' : e.arrow === 'end' ? '→' : '—'} ${ns[1]}`; };
 function endsSection(e) {
@@ -176,7 +198,9 @@ function inspEdge(e) {
     <p class="hint-sm">${ortho ? (e.path ? 'Route edited by hand — kept exactly as drawn; its ends follow when boxes move. <button class="linkbtn" data-act="reset-route">Reset to automatic</button>' : 'Drag a grip on the selected line to move that run. Dragging an end run pulls a bend into it.')
       : (e.waypoints?.length ? `${e.waypoints.length} bend point${e.waypoints.length > 1 ? 's' : ''} — drag to move, double-click to remove · <button class="linkbtn" data-act="clear-wp">Clear</button>` : 'Drag a ＋ handle on the selected line to add a bend point.')}</p>`}
     ${endsSection(e)}
-    ${t && t.signals.length ? `<label class="chk"><input type="checkbox" data-f="e.expanded"${e.expanded ? ' checked' : ''}> Show signals on the canvas</label>` : ''}
+    ${sigPinSection(e)}
+    ${physSection(e)}
+    ${t && effectiveSignals(t).length ? `<label class="chk"><input type="checkbox" data-f="e.expanded"${e.expanded ? ' checked' : ''}> Show signals on the canvas</label>` : ''}
     <label class="fld"><span>Notes</span><textarea data-f="e.note" placeholder="Routing, constraints, open questions…">${esc(e.note || '')}</textarea></label>
     <div class="btns"><button class="btn sm danger" data-act="del">Delete ${bus ? 'bus' : 'connection'}</button></div></div>
     ${t ? `<div class="sec">${tagEditor(t, uses)}</div>` : ''}`;
@@ -189,11 +213,19 @@ function inspZone(z) {
     <div class="btns"><button class="btn sm danger" data-act="del">Delete</button></div></div>`;
 }
 function tagEditor(t, uses) {
+  const parents = doc.tags.filter(x => x.id !== t.id && !tagExtends(x, t.id));
+  const inherited = t.extends ? effectiveSignals(tagById(t.extends)) : [];
+  const pr = t.proto || {}, effPr = effectiveProto(t);
+  const isMech = (t.cat || TPL.get(t.src)?.cat) === 'Mechanical';
   return `<h4><span>Tag · ${esc(t.name)}</span><small style="text-transform:none;letter-spacing:0;font-weight:500">${uses} connection${uses === 1 ? '' : 's'}</small></h4>
     <div class="row"><label class="fld" style="margin:0"><span>Name</span><input data-f="t.name" data-tag="${t.id}" value="${esc(t.name)}"></label><label class="fld" style="margin:0"><span>Category</span><input data-f="t.cat" data-tag="${t.id}" value="${esc(t.cat || '')}"></label></div>
-    ${isPowerType(typeKeyOfTag(t)) ? `<label class="fld"><span>Voltage <small style="font-weight:500">${t.src === 'pwr-dc' ? 'the rail every load is checked against' : 'overrides the default for this rail'}</small></span><input data-f="t.volts" data-tag="${t.id}" value="${esc(t.volts || '')}" placeholder="${esc(DEFAULT_VOLTS[t.src] || 'e.g. 24 or 20-28')} V"></label>` : ''}
+    ${parents.length ? `<label class="fld"><span>Extends <small style="font-weight:500">inherits signals &amp; protocol</small></span><select data-f="t.extends" data-tag="${t.id}"><option value="">— None —</option>${parents.map(x => `<option value="${x.id}"${t.extends === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>` : ''}
+    ${isPowerType(typeKeyOfTag(t)) ? `<label class="fld"><span>Voltage <small style="font-weight:500">${t.src === 'pwr-dc' ? 'the rail every load is checked against' : 'overrides the default for this rail'}</small></span><input data-f="t.volts" data-tag="${t.id}" value="${esc(t.volts || '')}" placeholder="${esc(DEFAULT_VOLTS[t.src] || 'e.g. 24 or 20-28')} V"></label>`
+      : isMech ? `<div class="row" style="margin-top:8px"><label class="fld" style="margin:0"><span>Gear ratio</span><input data-f="t.proto" data-tag="${t.id}" data-k="gearRatio" value="${esc(pr.gearRatio || '')}" placeholder="${esc(effPr.gearRatio || 'e.g. 5:1')}"></label><label class="fld" style="margin:0"><span>Torque</span><input data-f="t.proto" data-tag="${t.id}" data-k="torque" value="${esc(pr.torque || '')}" placeholder="${esc(effPr.torque || 'e.g. 12 Nm')}"></label></div>`
+      : `<div class="row" style="margin-top:8px"><label class="fld" style="margin:0"><span>Speed / rate</span><input data-f="t.proto" data-tag="${t.id}" data-k="speed" value="${esc(pr.speed || '')}" placeholder="${esc(effPr.speed || 'e.g. 400 kHz, 115200')}"></label><label class="fld" style="margin:0"><span>Logic V</span><input data-f="t.proto" data-tag="${t.id}" data-k="voltage" value="${esc(pr.voltage || '')}" placeholder="${esc(effPr.voltage || 'e.g. 3.3')}"></label></div>`}
     <div class="fld"><span>Colour</span>${swatches('tcolor', t.color)}</div>
-    <div class="sub-h">Signals <small>${t.signals.length}</small></div>
+    <div class="sub-h">Signals <small>${effectiveSignals(t).length}${inherited.length ? ` (${inherited.length} inherited)` : ''}</small></div>
+    ${inherited.length ? `<div class="hint-sm" style="margin:2px 0 6px">Inherited from <b>${esc(tagById(t.extends)?.name || '')}</b>: ${inherited.map(s => esc(s.name)).join(', ')}</div>` : ''}
     ${t.signals.map((s, i) => `<div class="sigrow"><input data-f="t.sig" data-tag="${t.id}" data-i="${i}" data-part="name" value="${esc(s.name)}" placeholder="Name"><input data-f="t.sig" data-tag="${t.id}" data-i="${i}" data-part="detail" value="${esc(s.detail)}" placeholder="Detail">${conductive(t) ? `<select data-f="t.sig" data-tag="${t.id}" data-i="${i}" data-part="dir" title="Direction, seen from the first end">${SIG_DIRS.map(([v, l]) => `<option value="${v}"${sigDir(t, s) === v ? ' selected' : ''}>${DIR_GLYPH[v] || (v ? l : '–')}</option>`).join('')}</select>` : ''}<button class="x" data-act="sig-del" data-tag="${t.id}" data-i="${i}" title="Remove">✕</button></div>`).join('')}
     <div class="row" style="margin-top:6px"><input class="inp" id="sig-bulk" placeholder="Add: SCL, SDA, INT…"><button class="btn sm x" style="width:auto" data-act="sig-add" data-tag="${t.id}">Add</button></div>
     <label class="fld"><span>Tag notes</span><textarea data-f="t.note" data-tag="${t.id}" placeholder="Voltage levels, pull-ups, standards…">${esc(t.note || '')}</textarea></label>
@@ -223,7 +255,7 @@ function inspMulti(ids) {
     ${EDIT && ns ? boxRailHTML(ids.map(byId).filter(Boolean)) : ''}
     ${EDIT && ns >= 2 ? `<div class="fld"><span>Align and arrange</span>${alignButtons()}</div><p class="hint-sm">Distribute needs three or more. Row and Column line the boxes up 50 px apart in their current order.</p>` : ''}
     ${EDIT && ns ? `<div class="fld"><span>Colour for boxes</span>${swatches('color', null)}</div>` : ''}
-    ${EDIT && es ? `<p class="hint-sm">Click a tag in the palette to apply it to all selected connections.</p><div class="fld"><span>Route</span>${seg('route', null, [['', 'Default'], ...ROUTE_OPTS])}</div><div class="fld"><span>Line</span>${seg('style', null, [['solid', lineIcon('solid', 'none')], ['dashed', lineIcon('dashed', 'none')], ['dotted', lineIcon('dotted', 'none')]])}</div><div class="fld"><span>Arrows</span>${seg('arrow', null, [['none', lineIcon('solid', 'none')], ['end', lineIcon('solid', 'end')], ['both', lineIcon('solid', 'both')]])}</div>` : ''}
+    ${EDIT && es ? `<p class="hint-sm">Click a tag in the palette to apply it to all selected connections.</p><div class="btns" style="margin:4px 0 8px"><button class="btn sm" data-act="tidy-sel">Tidy selected routes</button></div><div class="fld"><span>Route</span>${seg('route', null, [['', 'Default'], ...ROUTE_OPTS])}</div><div class="fld"><span>Line</span>${seg('style', null, [['solid', lineIcon('solid', 'none')], ['dashed', lineIcon('dashed', 'none')], ['dotted', lineIcon('dotted', 'none')]])}</div><div class="fld"><span>Arrows</span>${seg('arrow', null, [['none', lineIcon('solid', 'none')], ['end', lineIcon('solid', 'end')], ['both', lineIcon('solid', 'both')]])}</div>` : ''}
     ${EDIT && ns >= 2 ? `<div class="btns"><button class="btn sm primary" data-act="mk-bus">Put ${ns} boxes on a bus line</button></div><p class="hint-sm">Uses the active tag. Choose Elbow or Curved on the bus afterwards for a tree or Y instead.</p>` : ''}
     ${EDIT ? `<div class="btns">${ns ? '<button class="btn sm" data-act="dup">Duplicate</button>' : ''}<button class="btn sm danger" data-act="del">Delete</button></div>` : ''}</div>`;
 }
@@ -245,6 +277,10 @@ function handleField(el, live) {
       obj.volts = nv;
       if (auto && nv) { obj.name = dcTagName(nv); if (obj.signals[0]) obj.signals[0] = { ...obj.signals[0], name: `+${nv}V`, detail: `+${nv} V supply` }; }
     }
+    else if (scope === 't' && key === 'extends') { if (v && v !== obj.id && !tagExtends(tagById(v), obj.id)) obj.extends = v; else delete obj.extends; }
+    else if (scope === 't' && key === 'proto') { obj.proto = { ...(obj.proto || {}), [el.dataset.k]: v }; if (!v) delete obj.proto[el.dataset.k]; if (!Object.keys(obj.proto).length) delete obj.proto; }
+    else if (scope === 'e' && key === 'sigpin') { const sid = el.dataset.sid, part = el.dataset.part; obj.sigPins = { ...(obj.sigPins || {}) }; const cur = { ...(obj.sigPins[sid] || {}), [part]: v }; if (!cur.from && !cur.to) delete obj.sigPins[sid]; else obj.sigPins[sid] = cur; if (!Object.keys(obj.sigPins).length) delete obj.sigPins; }
+    else if (scope === 'e' && key === 'phys') { const k = el.dataset.k; obj.phys = { ...(obj.phys || {}), [k]: v }; if (!v) delete obj.phys[k]; if (!Object.keys(obj.phys).length) delete obj.phys; }
     else if (scope === 'e' && key === 'tag') applyTag(obj, v);
     else if (scope === 'e' && (key === 'busdev' || key === 'busterm')) { const k = el.dataset.k, ends = { ...(obj.bus?.ends || {}) }; ends[k] = { ...(ends[k] || {}), cap: 'device', ...(key === 'busdev' ? { node: v } : { term: !!v }) }; obj.bus = { ...(obj.bus || {}), ends }; if (key === 'busdev') placeBusDevice(obj, k); }
     else if (scope === 'n' && key === 'port') { const pp = obj.ports[+el.dataset.i], part = el.dataset.part; pp[part] = part === 'req' ? !!v : v; if (part === 'type' && !pp.name) pp.name = typeName(v); }
@@ -293,12 +329,16 @@ insp.addEventListener('click', e => {
     case 'port-add': mutate(() => { o.ports = o.ports || []; o.ports.push({ id: uid('p'), name: 'Port ' + (o.ports.length + 1), type: '', dir: 'bidir' }); }); setTimeout(() => insp.querySelector('.portrow:last-of-type input')?.select(), 0); break;
     case 'port-add-active': { const k = view.activeTag.kind === 'tpl' ? view.activeTag.id : typeKeyOfTag(tagById(view.activeTag.id)); mutate(() => { o.ports = o.ports || []; o.ports.push({ id: uid('p'), name: typeName(k), type: k, dir: isPowerType(k) ? 'in' : 'bidir' }); }); break; }
     case 'port-del': { const p = o.ports[+b.dataset.i]; mutate(() => { o.ports.splice(+b.dataset.i, 1); for (const x of doc.edges) { if (x.from === o.id && x.fromPort === p.id) x.fromPort = null; if (x.to === o.id && x.toPort === p.id) x.toPort = null; for (const t of x.taps || []) if (t.node === o.id && t.port === p.id) t.port = null; } }); break; }
+    case 'drill-in': drillInto(o.id); break;
+    case 'auto-layout-cont': autoLayout(o.id, 'LR'); break;
+    case 'tidy-sel': tidySelection(); break;
     case 'explode-view': toggleExplodeView(o.id); break;
     case 'system-present': generatePresentation(o.id); break;
     case 'iface-mgr': openInterfaces(); break;
     case 'var-new': { const nm = prompt('Name this alternative design variant:', `Variant ${(o.variants?.length || 1) + 1}`); if (nm != null) createVariant(o.id, nm); break; }
     case 'var-del': deleteVariant(o.id, o.activeVariant); break;
     case 'ann-add': { const inp = $('#ann-text'), k = $('#ann-kind')?.value || 'question'; if (inp?.value.trim()) addAnnotation(v, b.dataset.id, k, inp.value); break; }
+    case 'ann-reply': { const inp = insp.querySelector(`[data-rep-for="${b.dataset.id}"]`); if (inp?.value.trim()) addAnnotationReply(b.dataset.id, inp.value); break; }
     case 'ann-toggle': toggleAnnotationStatus(b.dataset.id); break;
     case 'ann-del': deleteAnnotation(b.dataset.id); break;
     case 'system-save': saveSystem(); break;

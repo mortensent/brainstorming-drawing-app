@@ -1388,6 +1388,19 @@ function runChecks() {
       const outs = ps.filter(x => x.p.dir === 'out');
       if (outs.length > 1) add('warning', `${outs.length} outputs drive one ${typeName(tk)} connection (${outs.map(x => x.n.name).join(', ')}).`, { edge: e.id }, 'outs');
       if (!outs.length && ps.every(x => x.p.dir === 'in')) add('warning', `Only inputs on this ${typeName(tk)} connection: nothing drives it.`, { edge: e.id }, 'ins');
+      for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
+        const va = ps[i].p.logicV ? voltsOf({ volts: ps[i].p.logicV }) : null;
+        const vb = ps[j].p.logicV ? voltsOf({ volts: ps[j].p.logicV }) : null;
+        if (va && vb && (va[1] < vb[0] || vb[1] < va[0]))
+          add('error', `Logic voltage mismatch: ${ps[i].n.name} · ${ps[i].p.name} (${fmtV(va)}) to ${ps[j].n.name} · ${ps[j].p.name} (${fmtV(vb)}).`, { edge: e.id }, `logicv:${ps[i].n.id}:${ps[j].n.id}`);
+      }
+      const tvRaw = typeof effectiveProto === 'function' ? effectiveProto(t).voltage : null;
+      const tv = tvRaw ? voltsOf({ volts: tvRaw }) : null;
+      if (tv) for (const x of ps) {
+        const vx = x.p.logicV ? voltsOf({ volts: x.p.logicV }) : null;
+        if (vx && (vx[1] < tv[0] || tv[1] < vx[0]))
+          add('error', `${t?.name || typeName(tk)} expects ${fmtV(tv)} logic; ${x.n.name} · ${x.p.name} uses ${fmtV(vx)}.`, { edge: e.id, node: x.n.id }, `tagv:${x.n.id}:${x.p.id}`);
+      }
     }
     const seen = new Map();
     for (const x of ps) {
@@ -1402,6 +1415,14 @@ function runChecks() {
     }
     if (fam === 'com-can' && routeOf(e) === 'bus' && endNodes(e).length >= 2 && !busTerminated(e))
       add('warning', 'A CAN bus should be terminated at both ends. Set each end to Terminated, or make it a Device with the terminator built in.', { edge: e.id }, 'canterm');
+    if (t && (t.cat === 'Mechanical' || TPL.get(t.src)?.cat === 'Mechanical') && typeof effectiveProto === 'function') {
+      const gr = String(effectiveProto(t).gearRatio || '').trim();
+      if (gr) {
+        const m = gr.match(/^(\d+(?:\.\d+)?)\s*(?::\s*(\d+(?:\.\d+)?))?$/);
+        const val = m ? (+m[1] / (m[2] ? +m[2] : 1)) : NaN;
+        if (!Number.isFinite(val) || val <= 0) add('error', `${t.name}: invalid gear ratio “${gr}”. Use e.g. 5:1 or 2.5.`, { edge: e.id }, 'gear:' + e.id);
+      }
+    }
   }
   if (typeof netProblems === 'function') for (const p of netProblems()) add(p.sev, p.msg, p.where, p.key);
   if (typeof signalProblems === 'function') for (const p of signalProblems()) add(p.sev, p.msg, p.where, p.key);
@@ -2864,8 +2885,8 @@ function chooseReleases(s, initial) {
   if (initial) scan(sets[1],initial);
 }
 
-const DOCKIND = n => { const x = String(n || '').toLowerCase(); return /\.lbreview\.html$/.test(x) ? 'drawingReview' : /\.pcbreview\.html$/.test(x) ? 'review' : /\.pdf$/.test(x) ? 'pdf' : /\.(png|jpe?g|gif|webp|svg)$/.test(x) ? 'image' : /\.(txt|csv|json|md|log|xml|ya?ml|h|c|cpp|py|js|ts)$/.test(x) ? 'text' : /\.(step|stp)$/.test(x) ? 'step' : /\.(pcbdoc|schdoc|prjpcb|outjob|zip)$/.test(x) ? 'altium' : 'file'; };
-const DOCNAME = { drawingReview:'Drawing comparison', review: 'PCB comparison', pdf: 'PDF', image: 'Picture', text: 'Text', step: '3D model (STEP)', altium: 'Altium release', file: 'File' };
+const DOCKIND = n => { const x = String(n || '').toLowerCase(); return /\.lbreview\.html$/.test(x) ? 'drawingReview' : /\.pcbreview\.html$/.test(x) ? 'review' : /\.pdf$/.test(x) ? 'pdf' : /\.(mp4|webm|mov|m4v|ogv)$/.test(x) ? 'video' : /\.(png|jpe?g|gif|webp|svg)$/.test(x) ? 'image' : /\.(txt|csv|json|md|log|xml|ya?ml|h|c|cpp|py|js|ts)$/.test(x) ? 'text' : /\.(step|stp)$/.test(x) ? 'step' : /\.(pcbdoc|schdoc|prjpcb|outjob|zip)$/.test(x) ? 'altium' : 'file'; };
+const DOCNAME = { drawingReview:'Drawing comparison', review: 'PCB comparison', pdf: 'PDF', video: 'Video', image: 'Picture', text: 'Text', step: '3D model (STEP)', altium: 'Altium release', file: 'File' };
 async function docInner(s, v) {
   const g = s.c.doc || {}, k = g.fileId ? DOCKIND(g.name) : null, page = v.page || 1;
   const marks = (g.marks || []).length ? `<div class="dvbar"><div class="dvmarks">${g.marks.map((m, i) => `<button class="dvmark${m.page === page ? ' on' : ''}" data-dvmark="${i}">${esc(m.name)}</button>`).join('')}</div>${g.url ? `<a class="dvopen" href="${esc(g.url)}" target="_blank" rel="noopener">Open ↗</a>` : ''}</div>` : (g.url ? `<div class="dvbar"><div class="dvmarks"><span class="dvhint">${esc(g.url)}</span></div><a class="dvopen" href="${esc(g.url)}" target="_blank" rel="noopener">Open in a new tab ↗</a></div>` : '');
@@ -2884,6 +2905,7 @@ async function docInner(s, v) {
     return `${viewBar(g)}<iframe class="dvframe pcb-review" title="${esc(g.name)}" sandbox="allow-scripts" srcdoc="${esc(policy + source)}"></iframe>`;
   }
   if (k === 'pdf') return `${marks}<iframe class="dvframe" src="${u}#page=${page}&view=FitH" title="${esc(g.name)}"></iframe>`;
+  if (k === 'video') return `${marks}<video class="dvvid" src="${u}" controls playsinline style="width:100%;height:100%;object-fit:contain;background:#000"></video>`;
   if (k === 'image') return `${marks}<img class="dvimg" src="${u}" alt="${esc(g.name)}">`;
   if (k === 'text') { const t = await (await FILES.get(g.fileId)).text(); return `${marks}<pre class="dvtext">${esc(t.slice(0, 200000))}</pre>`; }
   return `${marks}<div class="dvfile"><div class="dvfi">${k === 'step' ? '⬡' : k === 'altium' ? '▦' : '▤'}</div><b>${esc(g.name)}</b><span>${DOCNAME[k]} · ${fmtSize(g.size || 0)}</span><p>${k === 'altium' ? 'Give its viewer link from the Releases program in the side panel to show it here.' : 'This kind of file cannot be shown in the browser.'}</p><a class="dvopen" href="${u}" download="${esc(g.name)}">Download</a></div>`;
@@ -5401,7 +5423,7 @@ ${!run.whole && skipped.length ? `<h2>Also in the deck <small>main-path slides n
 
 
 /* ------------------------------------------------------------------ presenting */
-const PR = { on: false, id: null, hist: [], t0: 0, arr: 0, run: null, pauseAt: 0, busy: false, panel: false, inter: false, hl: null, pin: null, mt: { k: 1, x: 0, y: 0 } };
+const PR = { on: false, id: null, hist: [], t0: 0, arr: 0, run: null, pauseAt: 0, busy: false, panel: false, inter: false, hl: null, pin: null, buildStep: 0, mt: { k: 1, x: 0, y: 0 } };
 const presentEl = $('#present'), player = $('#player');
 let pbox = null;
 function present(startId, opt = {}) {
@@ -5435,8 +5457,15 @@ function layoutPlayer() {
   player.innerHTML = '<div class="stagebox" id="pbox"></div>'; pbox = $('#pbox');
   fitStage(player, pbox, r.width, r.height);
 }
+function applyBuildState() {
+  const s = S(PR.id), slide = pbox?.querySelector(':scope > .slide');
+  if (!s || !slide || !s.c?.builds) return;
+  const items = [...slide.querySelectorAll('.pts li, .cards > div, .cols > div')];
+  items.forEach((el, i) => { el.style.opacity = i <= PR.buildStep ? '' : '0.08'; el.style.transition = 'opacity .25s'; });
+}
 function showNow() {
-  pbox.innerHTML = ''; const s = S(PR.id); pbox.appendChild(makeSlide(s, { num: slideNum(s), at: s.id, present: true })); hud(); applyHL();
+  PR.buildStep = 0;
+  pbox.innerHTML = ''; const s = S(PR.id); pbox.appendChild(makeSlide(s, { num: slideNum(s), at: s.id, present: true })); hud(); applyHL(); applyBuildState();
   if (TV.on) { mountTravel(); TV.busy = false; TV.cam = clampTv(TV.cam); applyTv(false); tvTarget(TV.target || PR.id, false); }
 }
 /* From search or the presenter's minimap: dive if the map is out, otherwise fly. */
@@ -5453,15 +5482,40 @@ async function go(toId, how, detour, focus) {
   if(focus) DVV.set(to.id,{...focus});
   const cur = pbox.querySelector(':scope > .slide'), nxt = makeSlide(to, { num: slideNum(to), at: to.id, present: true });
   if (how === 'back') PR.hist.pop(); else PR.hist.push({ id: from.id, tr });
-  logVisit(); PR.id = toId; hud(); rehearseHud();
+  logVisit(); PR.id = toId; PR.buildStep = 0; hud(); rehearseHud();
   try { await runTransition(pbox, cur, nxt, tr, from, to); } finally {
     PR.busy = false;
+    applyBuildState();
     pbox?.querySelectorAll('.probe-back,.probe-match').forEach(el=>el.disabled=false);
   }
 }
-const goNext = () => { const s = S(PR.id); if (s.next) go(s.next, 'next'); else toast('End of the presentation'); };
+const goNext = () => {
+  const s = S(PR.id);
+  if (s?.c?.builds) {
+    const items = pbox?.querySelectorAll(':scope > .slide .pts li, :scope > .slide .cards > div, :scope > .slide .cols > div') || [];
+    if (PR.buildStep < items.length - 1) { PR.buildStep++; applyBuildState(); return; }
+  }
+  if (s.next) go(s.next, 'next'); else toast('End of the presentation');
+};
 const goDetour = i => { const d = S(PR.id).detours[i]; if (d && S(d.to)) go(d.to, 'detour', d); };
-const goBack = () => { const h = PR.hist[PR.hist.length - 1]; if (h) go(h.id, 'back'); };
+const goBack = () => {
+  const s = S(PR.id);
+  if (s?.c?.builds && PR.buildStep > 0) { PR.buildStep--; applyBuildState(); return; }
+  const h = PR.hist[PR.hist.length - 1]; if (h) go(h.id, 'back');
+};
+function openRadialKeys() {
+  const keys = deck.scenes.filter(x => x.key);
+  if (!keys.length) { toast('No key-point scenes marked in this deck'); return; }
+  const o = $('#pchoose');
+  const R = 170;
+  o.innerHTML = `<div class="radial-kp" style="position:relative;width:440px;height:440px;margin:auto"><div style="position:absolute;inset:0;display:grid;place-items:center;pointer-events:none"><div style="background:rgba(15,23,42,.88);color:#fff;padding:10px 16px;border-radius:99px;font:600 13px system-ui">Key points (Esc)</div></div>${keys.map((k, i) => {
+    const ang = (i / keys.length) * Math.PI * 2 - Math.PI / 2;
+    const x = 220 + Math.cos(ang) * R, y = 220 + Math.sin(ang) * R;
+    return `<button class="rkp-btn" data-rkp="${k.id}" style="position:absolute;left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;transform:translate(-50%,-50%);padding:8px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.25);background:rgba(30,41,59,.94);color:#fff;font:600 13px system-ui;cursor:pointer;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis">★ ${esc(sceneName(k))}</button>`;
+  }).join('')}</div>`;
+  o.querySelectorAll('[data-rkp]').forEach(b => b.onclick = () => { closeOverlays(); travelTo(b.dataset.rkp); });
+  o.classList.add('on');
+}
 const jump = id => { if (id !== PR.id) go(id, 'jump'); };
 function hud() {
   reA();
@@ -6296,6 +6350,7 @@ document.addEventListener('keydown', e => {
       case 'm': case 'M': case 'g': case 'G': e.preventDefault(); if ($('.ovl.on')) closeOverlays(); openTravel(); break;
       case '/': e.preventDefault(); openPalette(); break;
       case 'p': case 'P': presenterCmd('panel'); break;
+      case 'k': case 'K': openRadialKeys(); break;
       case 'i': case 'I': toggleInter(); break;
       case 'b': case 'B': presenterCmd('black'); break;
       case 'q': case 'Q': toggleQA(); break;

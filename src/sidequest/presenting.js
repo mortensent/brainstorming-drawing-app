@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------ presenting */
-const PR = { on: false, id: null, hist: [], t0: 0, arr: 0, run: null, pauseAt: 0, busy: false, panel: false, inter: false, hl: null, pin: null, mt: { k: 1, x: 0, y: 0 } };
+const PR = { on: false, id: null, hist: [], t0: 0, arr: 0, run: null, pauseAt: 0, busy: false, panel: false, inter: false, hl: null, pin: null, buildStep: 0, mt: { k: 1, x: 0, y: 0 } };
 const presentEl = $('#present'), player = $('#player');
 let pbox = null;
 function present(startId, opt = {}) {
@@ -33,8 +33,15 @@ function layoutPlayer() {
   player.innerHTML = '<div class="stagebox" id="pbox"></div>'; pbox = $('#pbox');
   fitStage(player, pbox, r.width, r.height);
 }
+function applyBuildState() {
+  const s = S(PR.id), slide = pbox?.querySelector(':scope > .slide');
+  if (!s || !slide || !s.c?.builds) return;
+  const items = [...slide.querySelectorAll('.pts li, .cards > div, .cols > div')];
+  items.forEach((el, i) => { el.style.opacity = i <= PR.buildStep ? '' : '0.08'; el.style.transition = 'opacity .25s'; });
+}
 function showNow() {
-  pbox.innerHTML = ''; const s = S(PR.id); pbox.appendChild(makeSlide(s, { num: slideNum(s), at: s.id, present: true })); hud(); applyHL();
+  PR.buildStep = 0;
+  pbox.innerHTML = ''; const s = S(PR.id); pbox.appendChild(makeSlide(s, { num: slideNum(s), at: s.id, present: true })); hud(); applyHL(); applyBuildState();
   if (TV.on) { mountTravel(); TV.busy = false; TV.cam = clampTv(TV.cam); applyTv(false); tvTarget(TV.target || PR.id, false); }
 }
 /* From search or the presenter's minimap: dive if the map is out, otherwise fly. */
@@ -51,15 +58,40 @@ async function go(toId, how, detour, focus) {
   if(focus) DVV.set(to.id,{...focus});
   const cur = pbox.querySelector(':scope > .slide'), nxt = makeSlide(to, { num: slideNum(to), at: to.id, present: true });
   if (how === 'back') PR.hist.pop(); else PR.hist.push({ id: from.id, tr });
-  logVisit(); PR.id = toId; hud(); rehearseHud();
+  logVisit(); PR.id = toId; PR.buildStep = 0; hud(); rehearseHud();
   try { await runTransition(pbox, cur, nxt, tr, from, to); } finally {
     PR.busy = false;
+    applyBuildState();
     pbox?.querySelectorAll('.probe-back,.probe-match').forEach(el=>el.disabled=false);
   }
 }
-const goNext = () => { const s = S(PR.id); if (s.next) go(s.next, 'next'); else toast('End of the presentation'); };
+const goNext = () => {
+  const s = S(PR.id);
+  if (s?.c?.builds) {
+    const items = pbox?.querySelectorAll(':scope > .slide .pts li, :scope > .slide .cards > div, :scope > .slide .cols > div') || [];
+    if (PR.buildStep < items.length - 1) { PR.buildStep++; applyBuildState(); return; }
+  }
+  if (s.next) go(s.next, 'next'); else toast('End of the presentation');
+};
 const goDetour = i => { const d = S(PR.id).detours[i]; if (d && S(d.to)) go(d.to, 'detour', d); };
-const goBack = () => { const h = PR.hist[PR.hist.length - 1]; if (h) go(h.id, 'back'); };
+const goBack = () => {
+  const s = S(PR.id);
+  if (s?.c?.builds && PR.buildStep > 0) { PR.buildStep--; applyBuildState(); return; }
+  const h = PR.hist[PR.hist.length - 1]; if (h) go(h.id, 'back');
+};
+function openRadialKeys() {
+  const keys = deck.scenes.filter(x => x.key);
+  if (!keys.length) { toast('No key-point scenes marked in this deck'); return; }
+  const o = $('#pchoose');
+  const R = 170;
+  o.innerHTML = `<div class="radial-kp" style="position:relative;width:440px;height:440px;margin:auto"><div style="position:absolute;inset:0;display:grid;place-items:center;pointer-events:none"><div style="background:rgba(15,23,42,.88);color:#fff;padding:10px 16px;border-radius:99px;font:600 13px system-ui">Key points (Esc)</div></div>${keys.map((k, i) => {
+    const ang = (i / keys.length) * Math.PI * 2 - Math.PI / 2;
+    const x = 220 + Math.cos(ang) * R, y = 220 + Math.sin(ang) * R;
+    return `<button class="rkp-btn" data-rkp="${k.id}" style="position:absolute;left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;transform:translate(-50%,-50%);padding:8px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.25);background:rgba(30,41,59,.94);color:#fff;font:600 13px system-ui;cursor:pointer;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis">★ ${esc(sceneName(k))}</button>`;
+  }).join('')}</div>`;
+  o.querySelectorAll('[data-rkp]').forEach(b => b.onclick = () => { closeOverlays(); travelTo(b.dataset.rkp); });
+  o.classList.add('on');
+}
 const jump = id => { if (id !== PR.id) go(id, 'jump'); };
 function hud() {
   reA();

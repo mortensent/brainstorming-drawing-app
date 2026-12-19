@@ -147,6 +147,7 @@ document.addEventListener('keydown', e => {
       case 'm': case 'M': case 'g': case 'G': e.preventDefault(); if ($('.ovl.on')) closeOverlays(); openTravel(); break;
       case '/': e.preventDefault(); openPalette(); break;
       case 'p': case 'P': presenterCmd('panel'); break;
+      case 'k': case 'K': openRadialKeys(); break;
       case 'i': case 'I': toggleInter(); break;
       case 'b': case 'B': presenterCmd('black'); break;
       case 'q': case 'Q': toggleQA(); break;
