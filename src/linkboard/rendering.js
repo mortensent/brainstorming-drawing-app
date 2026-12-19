@@ -7,12 +7,15 @@ function applyTransform() {
   $('#grid').setAttribute('patternTransform', t);
   $('#zoom-lbl').textContent = Math.round(view.k * 100) + '%';
   if (view.boPop) placeBreakoutPop();
+  if (typeof renderMinimap === 'function') renderMinimap();
 }
 
 function renderCanvas() {
+  if (typeof syncAutoContainers === 'function') syncAutoContainers();
   budgetBadges=view.budget && !(view.hidePower && ['power','current','rails'].includes(view.budget.k)) ? budgetTotals(view.budget.k,view.budget.i,view.budget.profile) : null;
   renderRailControls();
   renderExplodeBar();
+  if (typeof renderDrillBar === 'function') renderDrillBar();
   renderEventBar();
   applyTransform();
   const moving = drag && drag.type === 'node' && drag.moved ? drag.moveSet : null;
@@ -20,9 +23,11 @@ function renderCanvas() {
   renderNetBar();
   const evFocus = eventFocus();
   const sigFocus = view.focusSig && sigById(view.focusSig) ? new Set(boxesWith(view.focusSig).map(n => n.id)) : (view.focusSig = null);
-  const focusEdges = sigFocus ? new Set() : evFocus ? evFocus.edges : view.traced ? new Set(view.traced.links.keys()) : view.focusTag ? new Set(doc.edges.filter(e => e.tag === view.focusTag).map(e => e.id)) : null;
+  const fltEdges = view.filter ? new Set(doc.edges.filter(edgeMatchesFilter).map(e => e.id)) : null;
+  const focusEdges = sigFocus ? new Set() : evFocus ? evFocus.edges : view.traced ? new Set(view.traced.links.keys()) : view.focusTag ? new Set(doc.edges.filter(e => e.tag === view.focusTag).map(e => e.id)) : fltEdges;
   const focusNodes = sigFocus ? sigFocus : evFocus ? evFocus.nodes : focusEdges ? new Set(doc.edges.filter(e => focusEdges.has(e.id)).flatMap(e => endNodes(e).flatMap(id => [visibleId(id), ...ancestors(byId(id)).map(a => a.id)]))) : null;
-  const nodes = doc.nodes.filter(n => !isHidden(n))
+  if (focusNodes && view.filter?.subsystem) { focusNodes.add(view.filter.subsystem); descendants(view.filter.subsystem).forEach(d => focusNodes.add(d.id)); }
+  const nodes = doc.nodes.filter(n => !isHidden(n) && !(typeof isFilteredHidden === 'function' && isFilteredHidden(n)))
     .map((n, i) => [n, (moving && moving.has(n.id) ? 1000 : 0) + depth(n), i])
     .sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(x => x[0]);
   let h = '';
@@ -45,7 +50,8 @@ function nodeSVG(n, focusNodes) {
   const b = box(n), { w, h } = b, cont = isContainer(n), explodedHull = view.exploded?.rootId === n.id;
   const col = n.collapsed && cont && !explodedHull && !isExplodedMember(n.id);
   const sel = view.sel.has(n.id);
-  const cls = `node f-${n.color}${cont ? ' container' : ''}${explodedHull ? ' exploded-hull' : ''}${sel ? ' sel' : ''}${view.pendingFrom === n.id ? ' pending' : ''}${focusNodes && !focusNodes.has(n.id) ? ' dim' : ''}`;
+  const bExt = typeof isBoundaryExternal === 'function' && isBoundaryExternal(n);
+  const cls = `node f-${n.color}${cont ? ' container' : ''}${explodedHull ? ' exploded-hull' : ''}${bExt ? ' boundary-ext' : ''}${sel ? ' sel' : ''}${view.pendingFrom === n.id ? ' pending' : ''}${focusNodes && !focusNodes.has(n.id) ? ' dim' : ''}`;
   let s = `<g class="${cls}" data-node="${n.id}" transform="translate(${r1(b.x)},${r1(b.y)})"><g class="body">${shapeSVG(n.shape, w, h)}</g>`;
   const hasPM = n.owner || n.hours || n.status || n.due;
   const totalH = cont ? hours(n) : 0;
@@ -80,8 +86,7 @@ function nodeSVG(n, focusNodes) {
     const cy = h / 2 - (lines.length - 1) * 8 + 4.5 - (hasPM ? 7 : 0) + (n.shape === 'triangle' ? h * .18 : 0);
     lines.forEach((l, i) => { s += `<text class="lbl" x="${w / 2 + extra}" y="${r1(cy + i * 16)}" text-anchor="middle">${esc(l)}</text>`; });
     if (hasPM) s += `<text class="badge" x="${w / 2}" y="${r1(cy + (lines.length - 1) * 16 + 16)}" text-anchor="middle">${badgeText(n)}</text>`;
-    if (doc.showPorts && n.ports?.length && h >= 44) { const txt = n.ports.map(p => p.name).join(' · '), mx = Math.floor((w - 16) / 5.6);
-      s += `<text class="portline" x="${w / 2}" y="${h - 6}" text-anchor="middle">${esc(txt.length > mx ? txt.slice(0, mx - 1) + '…' : txt)}</text>`; }
+    if (doc.showPorts && n.ports?.length && h >= 44) s += edgePortsSVG(n, w, h);
   }
   const fl = worst(lastChecks.byNode.get(n.id));
   if (fl) s += `<g class="flag ${fl}" transform="translate(${w - 2},-2)"><title>${esc(lastChecks.byNode.get(n.id).map(p => p.msg).join('\n'))}</title><circle r="7.5"/><text y="3.6" text-anchor="middle">!</text></g>`;
@@ -107,4 +112,22 @@ function badgeText(n) {
   return dot + parts.join(' · ');
 }
 const fmtDate = d => { const t = new Date(d + 'T00:00:00'); return isNaN(t) ? d : t.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); };
+
+/* Interactive visible port pins along a box's left and right edges when doc.showPorts is enabled. */
+function edgePortsSVG(n, w, h) {
+  const left = [], right = [];
+  for (const p of n.ports || []) {
+    if (p.dir === 'in') left.push(p);
+    else if (p.dir === 'out') right.push(p);
+    else (left.length <= right.length ? left : right).push(p);
+  }
+  const drawSide = (list, isLeft) => list.map((p, i) => {
+    const py = r1((h / (list.length + 1)) * (i + 1));
+    const px = isLeft ? 0 : w;
+    const tx = isLeft ? 8 : w - 8;
+    const tip = [p.name, typeName(p.type), p.dir, p.volts ? p.volts + 'V' : '', p.logicV ? 'logic ' + p.logicV + 'V' : '', p.addr].filter(Boolean).join(' · ');
+    return `<g class="portpin" data-port-node="${n.id}" data-port-id="${p.id}" transform="translate(${px},${py})"><title>${esc(tip)}</title><circle r="4.2" style="fill:var(--c-${typeColor(p.type)})"/><text class="portpin-lbl" x="${isLeft ? 8 : -8}" y="3.2" text-anchor="${isLeft ? 'start' : 'end'}">${esc(p.name)}</text></g>`;
+  }).join('');
+  return `<g class="portpins">${drawSide(left, true)}${drawSide(right, false)}</g>`;
+}
 

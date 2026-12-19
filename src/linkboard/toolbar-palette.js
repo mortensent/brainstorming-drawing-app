@@ -72,6 +72,25 @@ function command(cmd, el) {
     case 'zoom-out': zoomCenter(1 / 1.2); break;
     case 'zoom-reset': { const r = stageRect(); zoomAt(r.width / 2, r.height / 2, 1 / view.k); break; }
     case 'fit': fitView(); break;
+    case 'jump': openJumpPalette(); break;
+    case 'menu-view': {
+      const selCont = [...view.sel].map(byId).find(n => n && isContainer(n));
+      const setFlt = f => { view.filter = f; render(); };
+      openMenu(el, [
+        { label: (view.minimap ? '✓ ' : '') + 'Minimap', d: 'M', fn: toggleMinimap },
+        { label: 'Search & jump to…', d: 'Ctrl+K', fn: openJumpPalette },
+        { sep: true },
+        { h: 'Perspective / layer filter' },
+        { label: 'All layers', cur: !view.filter, fn: () => setFlt(null) },
+        { label: 'Electrical (Power, Comms, Signals)', cur: view.filter?.cat === 'Electrical', fn: () => setFlt({ cat: 'Electrical' }) },
+        { label: 'Power only', cur: view.filter?.cat === 'Power', fn: () => setFlt({ cat: 'Power' }) },
+        { label: 'Communications only', cur: view.filter?.cat === 'Communications', fn: () => setFlt({ cat: 'Communications' }) },
+        { label: 'Mechanical only', cur: view.filter?.cat === 'Mechanical', fn: () => setFlt({ cat: 'Mechanical' }) },
+        { label: 'Project only', cur: view.filter?.cat === 'Project', fn: () => setFlt({ cat: 'Project' }) },
+        ...(selCont ? [{ sep: true }, { label: `Isolate “${selCont.name}”`, cur: view.filter?.subsystem === selCont.id, fn: () => setFlt({ subsystem: selCont.id }) }, { label: `Drill into “${selCont.name}”`, fn: () => drillInto(selCont.id) }] : []),
+      ]);
+      break;
+    }
     case 'power-visibility': togglePowerVisibility(); break;
     case 'detail': view.explodeAll = !view.explodeAll; if (!view.explodeAll) doc.edges.forEach(e => { e.expanded = false; }); renderCanvas(); renderTop(); renderInspector(); break;
     case 'summary': openSummary(); break;
@@ -101,6 +120,8 @@ function command(cmd, el) {
       { label: 'Draw a keep-out', d: 'nothing passes through', fn: () => { view.zoneKind = 'keepout'; setTool('zone'); } },
       { sep: true },
       { label: 'Tidy all routes', d: 'route afresh, keep hand edits', fn: () => { forceFull = true; render(); toast('All routes worked out afresh (hand edits kept)'); } },
+      { label: 'Auto-layout (left → right)', d: 'layered hierarchical layout', fn: () => autoLayout(view.drillId || null, 'LR') },
+      { label: 'Auto-layout (top → bottom)', d: 'layered vertical layout', fn: () => autoLayout(view.drillId || null, 'TB') },
       { label: 'Reset hand edits', d: 'runs, bends and junctions', fn: () => mutate(() => doc.edges.forEach(x => { x.waypoints = []; x.path = null; x.hub = null; })) },
     ]); break;
     case 'download-json': downloadJSON(); break;
@@ -136,6 +157,10 @@ function command(cmd, el) {
       { label: 'Generate Side quest presentation', d: 'progressive walkthrough slides', fn: () => { const selCont = [...view.sel].map(byId).find(n => n && isContainer(n)); generatePresentation(selCont?.id || null); } },
       { sep: true },
       { h: 'Data' },
+      { label: 'Export BOM (CSV)', d: 'parts, quantities, cost & mass', fn: exportBomCSV },
+      { label: 'Export netlist (CSV)', d: 'nets, signals, ports & pins', fn: exportNetlistCSV },
+      { label: 'Export netlist (JSON)', d: 'structured netlist data', fn: exportNetlistJSON },
+      { sep: true },
       { label:'Presentation attachments…', fn:() => attachmentInventory() },
       { label:'Recovery copies…', fn:() => recoverCopies('drawing',newDoc) },
       { label: 'Download JSON', fn: downloadJSON },

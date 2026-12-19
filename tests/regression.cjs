@@ -15,7 +15,7 @@ async function main() {
     await ctx.route(origin + '/**', route => {
       const path = new URL(route.request().url()).pathname;
       if (!['/','/sidequest/'].includes(path)) return route.fulfill({status:404});
-      const hooks = path === '/' ? 'view,render,userParts,saveNow,runChecks,i2cAddress,railAnalysis,batteryRuntime,budgetTotals,evidenceArchive,quantity,computeNets,orderLanes,resultSegs,crossCount,box,byId,parseRelease,analyseRelease,relBoxFacts,relLabel,relReadFiles,SAMPLE_RELEASE' :
+      const hooks = path === '/' ? 'view,render,userParts,saveNow,runChecks,i2cAddress,railAnalysis,batteryRuntime,budgetTotals,evidenceArchive,quantity,computeNets,orderLanes,resultSegs,crossCount,box,byId,parseRelease,analyseRelease,relBoxFacts,relLabel,relReadFiles,SAMPLE_RELEASE,bomCSV,netlistCSV,buildNetlist,effectiveSignals,effectiveProto,drillInto,drillUp,autoLayout,toggleMinimap,openJumpPalette,executeJump,collectJumpItems,tidySelection' :
         'build,PR,st,render,S,synthCAN,decodeCAN,levelAt,canPayloadDecoder,blankDeck,companyTemplate,pbDecode,pbSplit,parseProto,pzScore,expertIssues,runTakes,runTotals,openDeck,changed,flushDeck,LIB,FILES,writeExport,session,wholeDeckRun,openHandout,traceGraph,walkSignal,lbToDiagram,diagramHTML,recoverCopies,loadDeck,showAssets';
       const html = readFileSync('app' + path + 'index.html','utf8');
       const body = html.replace(/\}\)\(\);\s*<\/script>\s*<\/body>/, 'window.testHooks={' + hooks + '};})();</script></body>');
@@ -1233,6 +1233,115 @@ async function main() {
       await aud.waitForFunction(() => document.querySelector('#pbox > .slide')?.classList.contains('docfull'));
       await aud.close(); await p.close();
       console.log('PASS editing shortcuts, live audience window, CAN and CAN FD with proto payloads, density, document slide and company look');
+    }
+    {
+      // M1: BOM CSV, Netlist CSV/JSON, visible edge ports, per-signal pin mapping, physical/protocol props, tag inheritance & logic-voltage checks.
+      const m1 = await ctx.newPage();
+      await m1.goto(origin);
+      const res = await m1.evaluate(() => {
+        const { bomCSV, netlistCSV, buildNetlist, effectiveSignals, effectiveProto, runChecks, render } = testHooks;
+        const d = {
+          id: 'm1-test', title: 'M1 Board', showPorts: true,
+          nodes: [
+            { id: 'mcu', name: 'MCU', shape: 'chip', color: 'blue', x: 100, y: 120, w: 160, h: 90,
+              props: [['Part', 'STM32G431'], ['Description', 'Main controller']],
+              budget: { cost: { typ: 4.5 }, mass: { typ: 2 } },
+              ports: [{ id: 'p_uart', name: 'UART1', type: 'com-uart', dir: 'bidir', logicV: '3.3' }] },
+            { id: 'sen1', name: 'Sensor A', shape: 'rounded', color: 'green', x: 420, y: 100, w: 150, h: 70,
+              props: [['Part', 'SENS-100']], budget: { cost: { typ: 2.0 }, mass: { typ: 1.5 } },
+              ports: [{ id: 'p_rx', name: 'UART', type: 'com-uart', dir: 'bidir', logicV: '5' }] },
+            { id: 'sen2', name: 'Sensor B', shape: 'rounded', color: 'green', x: 420, y: 220, w: 150, h: 70,
+              props: [['Part', 'SENS-100']], budget: { cost: { typ: 2.0 }, mass: { typ: 1.5 } },
+              ports: [{ id: 'p_rx', name: 'UART', type: 'com-uart', dir: 'bidir', logicV: '3.3' }] },
+          ],
+          tags: [
+            { id: 't_uart', src: 'com-uart', name: 'UART', cat: 'Communications', color: 'blue', style: 'solid', arrow: 'both',
+              proto: { speed: '115200', voltage: '3.3' },
+              signals: [{ id: 's_tx', name: 'TX', detail: 'Transmit', dir: 'out' }, { id: 's_rx', name: 'RX', detail: 'Receive', dir: 'in' }] },
+            { id: 't_sens', src: null, extends: 't_uart', name: 'Sensor Link', cat: 'Communications', color: 'teal', style: 'solid', arrow: 'both',
+              signals: [{ id: 's_5v', name: '5V', detail: 'Supply', dir: 'power' }] },
+          ],
+          edges: [
+            { id: 'e1', from: 'mcu', to: 'sen1', fromPort: 'p_uart', toPort: 'p_rx', tag: 't_sens',
+              sigPins: { s_tx: { from: 'PA9', to: 'pin 2' } },
+              phys: { cable: 'Twisted pair', length: '0.5 m', gauge: '24 AWG', shield: true } },
+            { id: 'e2', from: 'mcu', to: 'sen2', fromPort: 'p_uart', toPort: 'p_rx', tag: 't_uart' },
+          ],
+          signals: [{ id: 'sig1', name: 'FAULT_N', color: 'red' }],
+        };
+        d.nodes[0].sigs = [{ signal: 'sig1', role: 'in', pin: 'PB0' }];
+        d.nodes[1].sigs = [{ signal: 'sig1', role: 'out', pin: 'INT' }];
+        Linkboard.load(d);
+        render();
+        const bom = bomCSV();
+        const nlCsv = netlistCSV();
+        const nlJson = buildNetlist();
+        const inh = effectiveSignals(Linkboard.doc.tags[1]).map(s => s.name);
+        const proto = effectiveProto(Linkboard.doc.tags[1]);
+        const chks = runChecks();
+        const logicErrs = chks.all.filter(p => p.key.startsWith('logicv:') || p.key.startsWith('tagv:')).length;
+        const portPins = document.querySelectorAll('.portpin[data-port-node]').length;
+        return { bom, nlCsv, nlCount: nlJson.nets.length, inh, proto, logicErrs, portPins };
+      });
+      assert.ok(res.bom.includes('2,"Sensor A, Sensor B",SENS-100') && res.bom.includes('STM32G431'));
+      assert.ok(res.nlCsv.includes('PA9') && res.nlCsv.includes('pin 2') && res.nlCsv.includes('Twisted pair') && res.nlCsv.includes('FAULT_N'));
+      assert.ok(res.nlCount >= 4);
+      assert.deepEqual(res.inh, ['TX', 'RX', '5V']);
+      assert.equal(res.proto.speed, '115200');
+      assert.ok(res.logicErrs >= 1);
+      assert.equal(res.portPins, 3);
+      await m1.close();
+      console.log('PASS M1 BOM/netlist exports, visible edge ports, pin mapping, tag inheritance and logic-voltage checks');
+    }
+    {
+      // M2: minimap, global search/jump-to, layer filters, container drill-down, auto-resize and layered auto-layout.
+      const m2 = await ctx.newPage();
+      await m2.goto(origin);
+      const res = await m2.evaluate(() => {
+        const { drillInto, drillUp, autoLayout, toggleMinimap, collectJumpItems, executeJump, openJumpPalette, view, render, box, byId } = testHooks;
+        Linkboard.load({
+          id: 'm2-test', title: 'M2 Scale',
+          nodes: [
+            { id: 'c1', name: 'Power Stage', shape: 'rounded', color: 'red', x: 80, y: 80, w: 320, h: 200, autoResize: true },
+            { id: 'n1', name: 'Buck', shape: 'chip', color: 'amber', x: 110, y: 130, w: 120, h: 60, parent: 'c1' },
+            { id: 'n2', name: 'Gate Driver', shape: 'chip', color: 'amber', x: 260, y: 130, w: 120, h: 60, parent: 'c1' },
+            { id: 'ext', name: 'Host MCU', shape: 'chip', color: 'blue', x: 520, y: 130, w: 130, h: 60 },
+            { id: 'iso', name: 'Unrelated Box', shape: 'rounded', color: 'slate', x: 520, y: 300, w: 130, h: 60 },
+          ],
+          tags: [{ id: 't1', src: 'com-spi', name: 'SPI', cat: 'Communications', color: 'blue', signals: [{ id: 's1', name: 'SCK' }] }],
+          edges: [
+            { id: 'e1', from: 'n1', to: 'n2', tag: 't1' },
+            { id: 'e2', from: 'n2', to: 'ext', tag: 't1' },
+          ],
+        });
+        toggleMinimap();
+        const mmVisible = !document.querySelector('#minimap').hidden && document.querySelectorAll('#minimap .mm-n').length === 5;
+        openJumpPalette();
+        const jin = document.querySelector('#jump-in');
+        jin.value = 'Gate Driver';
+        jin.dispatchEvent(new Event('input', { bubbles: true }));
+        const hits = collectJumpItems('Gate Driver').filter(x => x.act === 'node');
+        executeJump(0);
+        const jumpedSel = view.sel.has('n2');
+        drillInto('c1');
+        const drilledNodes = [...document.querySelectorAll('#layer g.node')].map(g => g.dataset.node);
+        const hasBoundary = document.querySelector('#layer g.node[data-node="ext"]')?.classList.contains('boundary-ext');
+        const hidUnrelated = !drilledNodes.includes('iso');
+        const crumbShown = !document.querySelector('#drill-bar').hidden;
+        drillUp();
+        const backTop = view.drillId === null && document.querySelectorAll('#layer g.node').length === 5;
+        /* Auto-resize grows container when child moves right */
+        byId('n2').x = 600;
+        render();
+        const grew = box(byId('c1')).x + box(byId('c1')).w >= 720;
+        /* Layered auto-layout separates layers cleanly without overlapping */
+        autoLayout(null, 'LR');
+        const laidOut = byId('c1').x < byId('ext').x;
+        return { mmVisible, hits: hits.length, jumpedSel, hasBoundary, hidUnrelated, crumbShown, backTop, grew, laidOut };
+      });
+      assert.deepEqual(res, { mmVisible: true, hits: 1, jumpedSel: true, hasBoundary: true, hidUnrelated: true, crumbShown: true, backTop: true, grew: true, laidOut: true });
+      await m2.close();
+      console.log('PASS M2 minimap, jump search, container drill-down, auto-resize and layered auto-layout');
     }
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }

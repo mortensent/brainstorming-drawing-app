@@ -99,6 +99,7 @@ document.addEventListener('keydown', e => {
   const tag = e.target.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.querySelector('dialog[open]')) return;
   const mod = e.ctrlKey || e.metaKey;
+  if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); openJumpPalette(); return; }
   if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); if (!EDIT) return; e.shiftKey ? redo() : undo(); return; }
   if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); if (EDIT) redo(); return; }
   if (mod && e.key.toLowerCase() === 'd') { e.preventDefault(); if (EDIT) duplicateSel(); return; }
@@ -107,8 +108,9 @@ document.addEventListener('keydown', e => {
   if (mod) return;
   switch (e.key) {
     case 'Delete': case 'Backspace': if (EDIT) { e.preventDefault(); deleteSel(); } break;
-    case 'Escape': if (view.eventPlay) { stopEvent(); break; } if (view.exploded) { collapseExplode(); break; } view.trace = null; view.netHi = null; view.armSig = null; view.focusSig = null; view.sel.clear(); view.pendingFrom = null; view.branchFor = null; view.focusTag = null; if (EDIT) view.tool = 'select'; closeMenu(); render(); break;
+    case 'Escape': if ($('#jump-box') && !$('#jump-box').hidden) { closeJumpPalette(); break; } if (view.eventPlay) { stopEvent(); break; } if (view.exploded) { collapseExplode(); break; } if (view.drillId && !view.sel.size) { drillUp(); break; } view.trace = null; view.netHi = null; view.armSig = null; view.focusSig = null; view.sel.clear(); view.pendingFrom = null; view.branchFor = null; view.focusTag = null; if (EDIT) view.tool = 'select'; closeMenu(); render(); break;
     case ' ': if (view.eventPlay) { e.preventDefault(); toggleEventPlay(); } break;
+    case 'm': case 'M': toggleMinimap(); break;
     case 'v': case 'V': if (EDIT) setTool('select'); break;
     case 'b': case 'B': if (EDIT) setTool('box'); break;
     case 'c': case 'C': if (EDIT) setTool('connect'); break;

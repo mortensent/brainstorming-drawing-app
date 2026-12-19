@@ -38,6 +38,7 @@ svg.addEventListener('pointerdown', e => {
     const wa = t.closest('[data-wpadd]'); if (wa) { const [eid, k] = wa.dataset.wpadd.split(':'); drag = { type: 'wpadd', id: wa.dataset.wpadd, eid, i: +k, ...st }; return; }
   }
   if (EDIT) {
+    const pp = t.closest('[data-port-node]'); if (pp && EDIT) { drag = { type: 'connect', from: pp.dataset.portNode, fromPort: pp.dataset.portId, ...st }; return; }
     const hd = t.closest('[data-handle]'); if (hd) { drag = { type: 'connect', from: hd.dataset.handle, ...st }; return; }
     const rz = t.closest('[data-resize]'); if (rz) { const n = byId(rz.dataset.resize); drag = { type: 'resize', id: n.id, w0: n.w, h0: n.h, ...st }; return; }
   }
@@ -196,8 +197,8 @@ function endPointer(e) {
         else { view.pendingFrom = d.tapNode; view.sel = new Set([d.tapNode]); render(); }
         return;
       }
-      const hitEl = document.elementFromPoint(e.clientX, e.clientY), over = hitEl?.closest('[data-node]');
-      if (over && over.dataset.node !== d.from) { createEdge(d.from, over.dataset.node, { x: e.clientX, y: e.clientY }); break; }
+      const hitEl = document.elementFromPoint(e.clientX, e.clientY), overPort = hitEl?.closest('[data-port-node]'), over = overPort ? byId(overPort.dataset.portNode) && { dataset: { node: overPort.dataset.portNode } } : hitEl?.closest('[data-node]');
+      if (over && over.dataset.node !== d.from) { createEdge(d.from, over.dataset.node, { x: e.clientX, y: e.clientY }, d.fromPort || null, overPort?.dataset.portId || null); break; }
       const onLine = !over && hitEl?.closest('[data-edge],[data-pill],[data-junction]');
       if (onLine) addTap(onLine.dataset.edge || onLine.dataset.pill || onLine.dataset.junction, d.from); else renderCanvas();
       break;

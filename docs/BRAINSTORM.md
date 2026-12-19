@@ -69,30 +69,30 @@ Routing makes or breaks this kind of tool. A diagram with 15 boxes is easy. One 
 
 ## 2. Richer connections (the data model)
 
-- **Pin mapping per end.** Each signal in a bundle records the pin at each end, e.g. `SCL: PB6 → pin 3`. Shown when the bundle is fanned out, and exportable.
+- ✅ **Pin mapping per end.** Each signal in a bundle records the pin at each end, e.g. `SCL: PB6 → pin 3`. Shown when the bundle is fanned out, and exportable.
 - ✅ **Nets.** A signal keeps its identity across several bundles. `3V3` is one net even when it appears in five connections, so you can highlight everything on it.
 - ✅ **Direction per signal.** In, out or bidirectional. TX and RX swap automatically between the two ends.
-- **Physical properties of a connection**: cable type, length, gauge, connector part numbers, shielding.
-- **Protocol parameters**: I2C address and speed, UART baud rate, CAN bitrate, gear ratio, bolt torque. These could be typed fields on the tag instead of free text.
+- ✅ **Physical properties of a connection**: cable type, length, gauge, connector part numbers, shielding.
+- ✅ **Protocol parameters**: I2C address and speed, UART baud rate, CAN bitrate, gear ratio, bolt torque. These are typed fields on the tag.
 - **Validation rules**:
-  - voltage domain mismatches (3V3 logic into a 5V input)
-  - I2C address clashes on one bus
-  - unconnected required signals
+  - ✅ voltage domain mismatches (3V3 logic into a 5V input)
+  - ✅ I2C address clashes on one bus
+  - ✅ unconnected required signals
   - a gear ratio chain that doesn't multiply out
-- **Tag inheritance.** "Sensor Connection" could extend UART with power. Changing UART would then update both.
+- ✅ **Tag inheritance.** "Sensor Connection" can extend UART with power. Changing UART updates both.
 
 ---
 
 ## 3. Layout
 
-- **Auto-layout** with ELK (`elkjs`): layered layout (left to right or top to bottom), nested containers laid out recursively, and ELK's own orthogonal routing as a starting point. Run it on the whole diagram or on one container.
-- **Smart guides and snapping** to the edges and centres of nearby boxes, plus equal-spacing hints.
-- **Align and distribute** for a selection.
-- **Containers that resize automatically** to fit their contents, with a lock option.
-- **Drill-down.** Double-click a container to open it as its own canvas. Its connections to the outside show as ports on the boundary. This is how hierarchical schematics handle scale.
-- **Views of one model.** Electrical, mechanical and project views of the same boxes, each showing only some tags and boxes.
-- **Layers and filters**: hide all power, show only CAN, dim everything except one subsystem.
-- **Minimap, search and jump-to** for large diagrams.
+- ✅ **Auto-layout**: layered hierarchical layout (left to right or top to bottom), nested containers laid out recursively. Run it on the whole diagram or on one container.
+- ✅ **Smart guides and snapping** to the edges and centres of nearby boxes, plus equal-spacing hints.
+- ✅ **Align and distribute** for a selection.
+- ✅ **Containers that resize automatically** to fit their contents, with a toggle option.
+- ✅ **Drill-down.** Open a container as its own canvas with boundary external boxes and a breadcrumb bar.
+- ✅ **Views of one model.** Electrical, mechanical and project perspective filters on the same boxes.
+- ✅ **Layers and filters**: hide all power, show only Communications/Mechanical/Project, or isolate one subsystem.
+- ✅ **Minimap, search and jump-to** (`M` for minimap, `Ctrl+K` to search boxes, nets, signals, tags and review items).
 - **Swimlanes** for project plans, with one lane per person or per phase.
 
 ---
@@ -100,7 +100,7 @@ Routing makes or breaks this kind of tool. A diagram with 15 boxes is easy. One 
 ## 4. Boxes and components
 
 - **Component library**: reusable parts with a pinout, an image, a datasheet link and default properties. Dropping an "ESP32-S3" brings its pins with it.
-- **Visible ports.** Pins drawn on the box edge, so connections attach to a specific pin instead of a side.
+- ✅ **Visible ports.** Interactive pins drawn on the box edge (when *Show port names on boxes* is enabled), so connections attach to a specific pin.
 - **Icons and images** on boxes, such as a part photo or an SVG icon.
 - **Custom shapes** from SVG.
 - **Rich notes** in Markdown, with links and attachments.
@@ -137,8 +137,8 @@ Routing makes or breaks this kind of tool. A diagram with 15 boxes is easy. One 
 ## 7. Import and export
 
 - PNG, PDF and print layouts with a title block.
-- A **BOM** as CSV, built from component properties.
-- **Netlist or pin-map export**, built from pin mappings.
+- ✅ A **BOM** as CSV, built from component properties.
+- ✅ **Netlist or pin-map export** (CSV and JSON), built from nets and pin mappings.
 - **KiCad netlist import**, to bootstrap a block diagram from an existing schematic.
 - Import from Mermaid, PlantUML or draw.io.
 - A REST and webhook API for the host platform.

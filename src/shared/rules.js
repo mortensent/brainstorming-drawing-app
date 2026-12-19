@@ -51,6 +51,19 @@ function runChecks() {
       const outs = ps.filter(x => x.p.dir === 'out');
       if (outs.length > 1) add('warning', `${outs.length} outputs drive one ${typeName(tk)} connection (${outs.map(x => x.n.name).join(', ')}).`, { edge: e.id }, 'outs');
       if (!outs.length && ps.every(x => x.p.dir === 'in')) add('warning', `Only inputs on this ${typeName(tk)} connection: nothing drives it.`, { edge: e.id }, 'ins');
+      for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
+        const va = ps[i].p.logicV ? voltsOf({ volts: ps[i].p.logicV }) : null;
+        const vb = ps[j].p.logicV ? voltsOf({ volts: ps[j].p.logicV }) : null;
+        if (va && vb && (va[1] < vb[0] || vb[1] < va[0]))
+          add('error', `Logic voltage mismatch: ${ps[i].n.name} · ${ps[i].p.name} (${fmtV(va)}) to ${ps[j].n.name} · ${ps[j].p.name} (${fmtV(vb)}).`, { edge: e.id }, `logicv:${ps[i].n.id}:${ps[j].n.id}`);
+      }
+      const tvRaw = typeof effectiveProto === 'function' ? effectiveProto(t).voltage : null;
+      const tv = tvRaw ? voltsOf({ volts: tvRaw }) : null;
+      if (tv) for (const x of ps) {
+        const vx = x.p.logicV ? voltsOf({ volts: x.p.logicV }) : null;
+        if (vx && (vx[1] < tv[0] || tv[1] < vx[0]))
+          add('error', `${t?.name || typeName(tk)} expects ${fmtV(tv)} logic; ${x.n.name} · ${x.p.name} uses ${fmtV(vx)}.`, { edge: e.id, node: x.n.id }, `tagv:${x.n.id}:${x.p.id}`);
+      }
     }
     const seen = new Map();
     for (const x of ps) {

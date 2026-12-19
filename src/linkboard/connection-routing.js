@@ -10,7 +10,7 @@
      new route only if the drawing has fewer crossings. */
 let STUB = 16, BEND = 40, CORNER = 10, LANE = 10;
 const MARGIN = 14, HOP = 5;
-const COST = { cross: 70, along: 6, near: 1.2, channel: .35, fringe: 1.5, fringeW: 20, keepPad: 4 };
+const COST = { cross: 70, exitCross: 140, along: 6, near: 1.2, channel: .35, fringe: 1.5, fringeW: 20, keepPad: 4 };
 const DIRV = [{ x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 }];
 const SIDE_DIR = { right: 0, bottom: 1, left: 2, top: 3 };
 const routeOf = e => e.route || ((e.taps?.length || e.bus) ? 'bus' : (doc.routing || 'ortho'));
@@ -164,14 +164,16 @@ function astar(s, dirS, t, dirT, ctx, myHw = 0) {
         for (let i = Math.max(0, lowerBound(xs, u.lo) - 1); i < nx - 1 && xs[i] < u.hi; i++) { const ov = Math.min(xs[i + 1], u.hi) - Math.max(xs[i], u.lo); if (ov > 0) cH[j * nx + i] += per * ov; }
       }
       const jj = lowerBound(ys, u.c) - 1;
-      if (jj >= 0 && jj < ny - 1) for (let i = lowerBound(xs, u.lo + .5); i < nx && xs[i] < u.hi - .5; i++) cV[jj * nx + i] += COST.cross;
+      const xCost = (u.hi - u.lo <= STUB * 2.5) ? COST.exitCross : COST.cross;
+      if (jj >= 0 && jj < ny - 1) for (let i = lowerBound(xs, u.lo + .5); i < nx && xs[i] < u.hi - .5; i++) cV[jj * nx + i] += xCost;
     } else {
       for (let i = lowerBound(xs, u.c - lim + .01); i < nx && xs[i] < u.c + lim; i++) {
         const per = Math.abs(xs[i] - u.c) < tight ? COST.along : COST.near;
         for (let j = Math.max(0, lowerBound(ys, u.lo) - 1); j < ny - 1 && ys[j] < u.hi; j++) { const ov = Math.min(ys[j + 1], u.hi) - Math.max(ys[j], u.lo); if (ov > 0) cV[j * nx + i] += per * ov; }
       }
       const ii = lowerBound(xs, u.c) - 1;
-      if (ii >= 0 && ii < nx - 1) for (let j = lowerBound(ys, u.lo + .5); j < ny && ys[j] < u.hi - .5; j++) cH[j * nx + ii] += COST.cross;
+      const xCost = (u.hi - u.lo <= STUB * 2.5) ? COST.exitCross : COST.cross;
+      if (ii >= 0 && ii < nx - 1) for (let j = lowerBound(ys, u.lo + .5); j < ny && ys[j] < u.hi - .5; j++) cH[j * nx + ii] += xCost;
     }
   }
   const sI = xs.indexOf(s.x), sJ = ys.indexOf(s.y), tI = xs.indexOf(t.x), tJ = ys.indexOf(t.y);

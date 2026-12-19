@@ -23,9 +23,12 @@
     </svg>
     <input id="rename" spellcheck="false">
     <div id="explode-bar" class="float" hidden></div>
+    <div id="drill-bar" class="float" hidden></div>
     <div id="net-bar" class="float" hidden></div>
     <div id="event-bar" class="float" hidden></div>
     <div id="rail-controls" class="float" hidden></div>
+    <div id="minimap" class="float" hidden title="Minimap — click or drag to pan (M)"></div>
+    <div id="jump-box" class="float" hidden><input id="jump-in" placeholder="Jump to box, net, signal, tag, review… (Esc)" autocomplete="off" aria-label="Jump to item"><div id="jump-list"></div></div>
     <div id="hint"></div>
     <div id="legend"></div>
   </main>
@@ -48,6 +51,8 @@
     <button class="tb" data-cmd="zoom-out" title="Zoom out"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h8"/></svg></button>
     <button class="tb" id="zoom-lbl" data-cmd="zoom-reset" title="Reset zoom">100%</button>
     <button class="tb" data-cmd="zoom-in" title="Zoom in"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h8M8 4v8"/></svg></button>
+    <button class="tb" data-cmd="jump" title="Search &amp; jump to box, net, signal or tag (Ctrl+K)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3 3"/></svg><span class="hide-sm">Find</span></button>
+    <button class="tb" data-cmd="menu-view" title="Minimap, layers &amp; perspective filters"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 2 2 5.5 8 9l6-3.5zM2 8.5 8 12l6-3.5M2 11.5 8 15l6-3.5"/></svg><span class="hide-sm">View</span></button>
     <button class="tb" data-cmd="fit" title="Fit to screen (F)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg></button>
     <div class="vsep"></div>
     <button class="tb" data-cmd="checks" id="checks-btn" title="Checks: connections against the ports on boxes"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.8l5.2 2v4.1c0 3-2.2 5.3-5.2 6.3-3-1-5.2-3.3-5.2-6.3V3.8z"/><path d="M5.6 8.1l1.7 1.7 3.2-3.4"/></svg><span class="hide-sm">Checks</span><span class="cnt" id="checks-cnt"></span></button>
@@ -163,6 +168,8 @@
 /* @inline linkboard/copy-and-paste.js */
 /* @inline linkboard/toolbar-palette.js */
 /* @inline linkboard/export-import.js */
+/* @inline linkboard/eng-exports.js */
+/* @inline linkboard/scale-nav.js */
 /* @inline linkboard/colour-css.js */
 /* @inline linkboard/subsystems.js */
 /* @inline linkboard/interfaces.js */
