@@ -11,8 +11,8 @@ function annotationsFor(targetId) {
   return (doc.annotations || []).filter(a => a.targetId === targetId);
 }
 
-function addAnnotation(targetType, targetId, kind, text) {
-  const clean = String(text || '').trim();
+function addAnnotation(targetType, targetId, kind, text, ink = null) {
+  const clean = String(text || '').trim() || (ink ? 'Handwritten note' : '');
   if (!clean) return;
   const author = ls.get('linkboard.author') || 'Reviewer';
   mutate(() => {
@@ -24,6 +24,7 @@ function addAnnotation(targetType, targetId, kind, text) {
       status: 'open',
       author,
       text: clean,
+      ...(ink ? { ink } : {}),
       replies: [],
       at: Date.now(),
     });
@@ -87,7 +88,7 @@ function annotationInspectorHTML(targetType, targetId) {
         <div class="ann-h"><span class="ann-tag" style="background:${m.color}">${esc(m.label)}</span><span class="ann-who">${esc(a.author || 'Reviewer')}</span>
           <button class="x" data-act="ann-toggle" data-id="${a.id}" title="${a.status === 'resolved' ? 'Reopen' : 'Mark resolved'}">${a.status === 'resolved' ? '↺' : '✓'}</button>
           <button class="x" data-act="ann-del" data-id="${a.id}" title="Delete">✕</button></div>
-        <p>${esc(a.text)}</p>
+        ${annInkSVG(a.ink)}<p>${esc(a.text)}</p>
         ${(a.replies || []).length ? `<div class="ann-replies">${a.replies.map(r => `<div class="ann-rep"><b>${esc(r.author || 'Reviewer')}:</b> ${esc(r.text)}</div>`).join('')}</div>` : ''}
         ${EDIT || MODE === 'comment' ? `<div class="ann-rep-add"><input class="ann-rep-in" data-rep-for="${a.id}" placeholder="Reply…"><button class="btn sm" data-act="ann-reply" data-id="${a.id}">Reply</button></div>` : ''}
       </div>`;
@@ -96,6 +97,7 @@ function annotationInspectorHTML(targetType, targetId) {
       <select id="ann-kind"><option value="question">Question</option><option value="decision">Decision</option><option value="risk">Risk</option></select>
       <input id="ann-text" placeholder="Add review question or decision…">
       <button class="btn sm" data-act="ann-add" data-v="${targetType}" data-id="${targetId}">Add</button>
+      <button class="btn sm" data-act="ann-ink" data-v="${targetType}" data-id="${targetId}" title="Write the note with a pen">✎</button>
     </div>` : ''}`;
 }
 
@@ -116,7 +118,7 @@ function openAnnotationsDialog() {
         <div class="ann-h"><span class="ann-tag" style="background:${m.color}">${esc(m.label)}</span><b>${esc(targetName(a))}</b><span class="ann-who">${esc(a.author || 'Reviewer')} · ${a.status}</span>
           <button class="btn sm" data-annd="focus" data-id="${a.targetId}">Focus</button>
           ${EDIT ? `<button class="btn sm" data-annd="toggle" data-id="${a.id}">${a.status === 'resolved' ? 'Reopen' : 'Resolve'}</button>` : ''}</div>
-        <p>${esc(a.text)}</p>
+        ${annInkSVG(a.ink)}<p>${esc(a.text)}</p>
         ${(a.replies || []).length ? `<div class="ann-replies">${a.replies.map(r => `<div class="ann-rep"><b>${esc(r.author || 'Reviewer')}:</b> ${esc(r.text)}</div>`).join('')}</div>` : ''}
         ${EDIT || MODE === 'comment' ? `<div class="ann-rep-add"><input class="ann-rep-in" data-dlg-rep="${a.id}" placeholder="Add reply…"><button class="btn sm" data-annd="reply" data-id="${a.id}">Reply</button></div>` : ''}
       </div>`;
@@ -138,7 +140,7 @@ async function exportQuestionsToSidequest(items) {
     return;
   }
   if (EDIT && !(await saveNow())) return;
-  const win = window.open('about:blank', '_blank');
+  const win = presentationTarget();
   if (!win) { toast('Allow pop-ups to open Side quest.'); return; }
   const id = uid('review');
   const snapshot = JSON.parse(JSON.stringify(doc));
@@ -159,8 +161,8 @@ async function exportQuestionsToSidequest(items) {
     })),
   };
   revisionOp('reviews', 'add', payload)
-    .then(() => { win.location.href = new URL('sidequest/?review=' + id, location.href).href; })
-    .catch(e => { win.close(); toast('Could not open presentation. ' + e.message); });
+    .then(() => { win.location.href = new URL(appPage('sidequest/') + '?review=' + id, location.href).href; })
+    .catch(e => { if (!nativeApp) win.close(); toast('Could not open presentation. ' + e.message); });
 }
 
 function openShareLinkDialog() {
@@ -192,4 +194,78 @@ function openShareLinkDialog() {
     if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('Share link copied'), () => {});
   };
   if (!dlg.open) dlg.showModal();
+}
+
+/* Handwritten review notes keep the strokes, in pad units, plus text for search and slides. */
+function validAnnInk(ink) {
+  return ink && Number.isFinite(ink.w) && Number.isFinite(ink.h) && ink.w > 0 && ink.h > 0 &&
+    Array.isArray(ink.strokes) && ink.strokes.length && ink.strokes.every(validInkStroke);
+}
+function annInkSVG(ink) {
+  if (!validAnnInk(ink)) return '';
+  const paths = ink.strokes.map(s => `<polyline points="${s.points.map(p => r1(p[0]) + ',' + r1(p[1])).join(' ')}" stroke="${s.color}" stroke-width="${r1(s.points.reduce((v, p) => v + p[2], 0) / s.points.length)}"/>`).join('');
+  return `<svg class="ann-ink" viewBox="0 0 ${r1(ink.w)} ${r1(ink.h)}" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Handwritten note">${paths}</svg>`;
+}
+function writeReviewNote(targetType, targetId, kind = 'question') {
+  if (!EDIT && MODE !== 'comment') return;
+  const reader = nativeApp && window.Capacitor?.Plugins?.Handwriting;
+  const dlg = document.createElement('dialog');
+  dlg.className = 'ann-pad';
+  dlg.setAttribute('aria-label', 'Handwritten review note');
+  dlg.innerHTML = `<form method="dialog"><header><strong>Handwritten review note</strong>
+      <select aria-label="Kind">${Object.entries(ANN_META).map(([k, m]) => `<option value="${k}"${k === kind ? ' selected' : ''}>${m.label}</option>`).join('')}</select></header>
+    <canvas aria-label="Writing area"></canvas>
+    <p class="hint-sm" aria-live="polite">${reader ? 'Write with the pen. The text is read when you save.' : 'Write with a pen or mouse. Add a typed summary if you like.'}</p>
+    <input type="text" aria-label="Typed summary" placeholder="${reader ? 'Recognised text appears here' : 'Typed summary (optional)'}">
+    <footer><button type="button" class="btn sm" data-pad="undo">Undo</button><button type="button" class="btn sm" data-pad="clear">Clear</button>
+      <span></span><button type="button" class="btn sm" data-pad="cancel">Cancel</button><button type="submit" class="btn sm primary">Save note</button></footer></form>`;
+  document.body.append(dlg);
+  const canvas = dlg.querySelector('canvas'), ctx = canvas.getContext('2d'), msg = dlg.querySelector('p'), field = dlg.querySelector('input');
+  const strokes = []; let cur = null, penAt = 0, W = 0, H = 0;
+  dlg.showModal();
+  const r = canvas.getBoundingClientRect(); W = r.width; H = r.height;
+  canvas.width = Math.round(W * devicePixelRatio); canvas.height = Math.round(H * devicePixelRatio);
+  ctx.scale(devicePixelRatio, devicePixelRatio); ctx.lineCap = ctx.lineJoin = 'round';
+  const paint = () => {
+    ctx.clearRect(0, 0, W, H);
+    for (const s of strokes) for (let i = 1; i < s.points.length; i++) {
+      const a = s.points[i - 1], b = s.points[i];
+      ctx.strokeStyle = s.color; ctx.lineWidth = (a[2] + b[2]) / 2;
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    }
+  };
+  const at = e => { const q = canvas.getBoundingClientRect(); const p = e.pointerType === 'pen' && e.pressure > 0 ? e.pressure : .5;
+    return [Math.round((e.clientX - q.left) * 10) / 10, Math.round((e.clientY - q.top) * 10) / 10, Math.round((1.2 + p * 3.2) * 10) / 10]; };
+  canvas.onpointerdown = e => {
+    if (e.pointerType === 'pen') penAt = Date.now();
+    else if (e.pointerType === 'touch' && Date.now() - penAt < 5000) return;
+    if (e.button > 0 || cur) return;
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    cur = { id: e.pointerId, s: { color: '#1e3a8a', points: [at(e)] } }; strokes.push(cur.s); paint();
+  };
+  canvas.onpointermove = e => { if (cur?.id !== e.pointerId) return; const list = e.getCoalescedEvents?.(); for (const c of list?.length ? list : [e]) cur.s.points.push(at(c)); paint(); };
+  canvas.onpointerup = canvas.onpointercancel = e => { if (cur?.id === e.pointerId) cur = null; };
+  dlg.querySelector('[data-pad=undo]').onclick = () => { strokes.pop(); paint(); };
+  dlg.querySelector('[data-pad=clear]').onclick = () => { strokes.length = 0; paint(); };
+  dlg.querySelector('[data-pad=cancel]').onclick = () => dlg.close();
+  dlg.onclose = () => dlg.remove();
+  dlg.querySelector('form').onsubmit = async e => {
+    e.preventDefault();
+    if (!strokes.length && !field.value.trim()) { msg.textContent = 'Write something first.'; return; }
+    let text = field.value.trim();
+    if (reader && strokes.length && !text) {
+      msg.textContent = 'Reading handwriting…';
+      try { text = (await reader.recognize(inkRecognitionInput(strokes))).text?.trim() || ''; } catch (_) { text = ''; }
+      if (!dlg.open) return;
+    }
+    let ink = null;
+    if (strokes.length) {
+      const b = inkBounds(strokes), pad = 6;
+      ink = { w: Math.ceil(b.w + pad * 2), h: Math.ceil(b.h + pad * 2),
+        strokes: strokes.map(s => ({ color: s.color, points: s.points.map(([x, y, w]) => [Math.round((x - b.x + pad) * 10) / 10, Math.round((y - b.y + pad) * 10) / 10, w]) })) };
+    }
+    addAnnotation(targetType, targetId, dlg.querySelector('select').value, text, ink);
+    dlg.close();
+    toast('Review note added');
+  };
 }

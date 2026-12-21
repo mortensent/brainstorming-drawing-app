@@ -4,3 +4,9 @@
 node_modules/
 __pycache__/
 /app/sidequest/demos/
+/.android-web/
+/dist/*.apk
+/dist/package.txt
+/server/*.db
+/server/*.db-shm
+/server/*.db-wal

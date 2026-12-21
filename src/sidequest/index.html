@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Side quest</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236366f1'/%3E%3Cpath d='M12 40h40' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M22 40c0-14 20-14 20 0' stroke='%23fbbf24' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='40' r='5' fill='white'/%3E%3Ccircle cx='52' cy='40' r='5' fill='white'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,6 +18,8 @@
   <header id="titlebar" class="float">
     <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M3 15h18" stroke="#fff" stroke-width="2.2"/><path d="M7.5 15c0-6 9-6 9 0" stroke="#fbbf24" stroke-width="2.2"/><circle cx="3.5" cy="15" r="1.8" fill="#fff"/><circle cx="20.5" cy="15" r="1.8" fill="#fff"/></svg></div>
     <div class="brand">Side quest<small>mock-up</small></div>
+    <button class="tb panel-toggle" data-cmd="journey-panel" aria-controls="left">Journey</button>
+    <button class="tb panel-toggle" data-cmd="details-panel" aria-controls="right">Details</button>
     <input id="deck-title" spellcheck="false" aria-label="Presentation title">
     <span id="demochip" hidden title="Examples never change: editing this one makes your own copy">Example<button class="tb" data-cmd="fork">Make a copy to edit</button></span>
   </header>
@@ -52,6 +54,7 @@
   <div id="edtools" class="float">
     <button class="tb" data-cmd="ed-prev" title="Previous scene on this path">‹</button>
     <button class="tb" data-cmd="ed-box" title="Add a box to the diagram"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3.5" width="12" height="9" rx="2.5"/><path d="M8 6v4M6 8h4"/></svg>Box</button>
+    <select id="block-add" class="block-picker" aria-label="Add interactive box"></select>
     <button class="tb" data-cmd="ed-group" title="Add a group frame">Group</button>
     <button class="tb" data-cmd="ed-bar" title="Add a bus line">Bus</button>
     <button class="tb" data-cmd="ed-image" title="Add a picture (or paste one, or drop a file on the slide)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><circle cx="5.5" cy="6.5" r="1.3"/><path d="M2 12l4-4 3 3 2-2 3.5 3.5"/></svg>Picture</button>
@@ -79,6 +82,15 @@
 <script>
 (() => {
 /* @inline sidequest/init.js */
+/* @inline shared/platform.js */
+/* @inline shared/diagram-strokes.js */
+/* @inline shared/decision-engine.js */
+/* @inline shared/threshold.js */
+/* @inline shared/decision-view.js */
+/* @inline shared/decision-example.js */
+/* @inline shared/blocks.js */
+/* @inline shared/scenarios.js */
+/* @inline shared/phone.js */
 /* @inline sidequest/the-deck-model.js */
 /* @inline sidequest/slide-rendering.js */
 /* @inline sidequest/charts.js */
@@ -104,6 +116,7 @@
 /* @inline sidequest/linkboard.js */
 /* @inline sidequest/timing-rehearsals.js */
 /* @inline sidequest/handout.js */
+/* @inline sidequest/decisions.js */
 /* @inline sidequest/presenting.js */
 /* @inline sidequest/fast-travel.js */
 /* @inline sidequest/wire-it-yourself.js */
@@ -117,6 +130,10 @@
 /* @inline sidequest/the-app-switcher.js */
 /* @inline shared/revision-store.js */
 /* @inline sidequest/revision-review.js */
+/* @inline sidequest/present-ink.js */
+/* @inline sidequest/meeting.js */
+/* @inline sidequest/live-tools.js */
+/* @inline sidequest/pullouts.js */
 /* @inline sidequest/toast-boot.js */})();
 </script>
 </body>

@@ -8,10 +8,10 @@ const DND = 'application/x-linkboard';
    pointer mid-drag makes the browser cancel the drop. */
 let palDrag = null, dropEdgeEl = null, dropBoxEl = null;
 const markDrop = (cur, el) => { if (cur !== el) { cur?.classList.remove('droptarget'); el?.classList.add('droptarget'); } return el; };
-const palPayload = el => el.dataset.shape ? { kind: 'shape', id: el.dataset.shape } : el.dataset.part ? { kind: 'part', id: el.dataset.part }
+const palPayload = el => el.dataset.block ? {kind:'block',id:el.dataset.block} : el.dataset.shape ? { kind: 'shape', id: el.dataset.shape } : el.dataset.part ? { kind: 'part', id: el.dataset.part }
   : el.dataset.sigdef ? { kind: 'signal', id: el.dataset.sigdef } : el.dataset.tpl ? { kind: 'tpl', id: el.dataset.tpl } : el.dataset.tag ? { kind: 'tag', id: el.dataset.tag } : null;
 $('#left').addEventListener('dragstart', e => {
-  const el = e.target.closest?.('[data-shape],#part-list [data-part],#tag-groups [data-tpl],#tag-groups [data-tag],#sig-list [data-sigdef]');
+  const el = e.target.closest?.('[data-block],[data-shape],#part-list [data-part],#tag-groups [data-tpl],#tag-groups [data-tag],#sig-list [data-sigdef]');
   const p = el && EDIT && palPayload(el); if (!p) return;
   palDrag = p; hideTip(); closeMenu();
   e.dataTransfer.setData(DND, JSON.stringify(p)); e.dataTransfer.setData('text/plain', ''); e.dataTransfer.effectAllowed = 'copy';
@@ -38,7 +38,8 @@ svg.addEventListener('drop', e => {
   e.preventDefault();
   const p = palDrag, at = palDropAt(e), w = toWorld(e.clientX, e.clientY), anchor = { x: e.clientX, y: e.clientY };
   endPalDrag();
-  if (p.kind === 'shape') placeBox(w, p.id, { part: null });
+  if (p.kind === 'block') placeDrawingBlock(p.id,w);
+  else if (p.kind === 'shape') placeBox(w, p.id, { part: null });
   else if (p.kind === 'part') placeBox(w, view.newShape, { part: p.id });
   else if (p.kind === 'signal') { if (at.node) assignSignal(at.node, p.id); else toast('Drop a signal on a box'); }
   else {

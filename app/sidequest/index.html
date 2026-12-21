@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Side quest</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236366f1'/%3E%3Cpath d='M12 40h40' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M22 40c0-14 20-14 20 0' stroke='%23fbbf24' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='40' r='5' fill='white'/%3E%3Ccircle cx='52' cy='40' r='5' fill='white'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -145,7 +145,7 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 .logo.apps{cursor:pointer;position:relative;transition:box-shadow .12s,transform .12s}
 .logo.apps:hover,.logo.apps:focus-visible,.logo.apps.open{box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 0 0 3px var(--accent-soft);outline:0}
 .logo.apps::after{content:"";position:absolute;right:-5px;bottom:-4px;width:11px;height:11px;border-radius:50%;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2.5 4l2.5 2.5L7.5 4' fill='none' stroke='%2364748b' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center/9px no-repeat;box-shadow:0 0 0 1px var(--line2)}
-#appsw{position:fixed;z-index:120;width:330px;padding:6px;border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow),0 18px 40px -12px rgba(0,0,0,.35);display:none;font-family:var(--font)}
+#appsw{position:fixed;z-index:120;width:min(330px, calc(100vw - 16px));max-height:calc(100dvh - 80px);overflow:auto;padding:6px;border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow),0 18px 40px -12px rgba(0,0,0,.35);display:none;font-family:var(--font)}
 #appsw.on{display:block}
 #appsw .ah{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 10px 6px}
 #appsw a{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px;color:inherit;text-decoration:none}
@@ -158,6 +158,11 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 #appsw small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
 #appsw .ck{color:var(--accent-ink);font-weight:700;font-size:12px}
 #appsw .ft{font-size:11.5px;line-height:1.45;color:var(--muted);padding:9px 10px 6px;margin-top:4px;border-top:1px solid var(--line)}
+#appsw .update-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px}
+#appsw [data-update-check]{border:0;border-radius:9px;background:var(--accent-soft);color:var(--accent-ink);font:inherit;font-weight:600;min-height:42px;padding:8px 12px;cursor:pointer}
+#appsw [data-update-check]:disabled{opacity:.6;cursor:wait}
+#appsw [role=status]:not(:empty){margin-top:6px;font-size:13px}
+
 .oli{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:9px;cursor:pointer;font-size:13px;position:relative}
 .oli:hover{background:var(--hover)}.oli.sel{background:var(--accent-soft);color:var(--accent-ink)}
 .oli .num{font:600 11px var(--mono);color:var(--faint);width:18px;text-align:right;flex:none}
@@ -470,9 +475,6 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 .chip{border:0;padding:9px 16px 9px 10px;border-radius:99px;background:rgba(10,12,20,.66);color:#fff;font-weight:600;display:flex;align-items:center;gap:9px}
 .chip b{width:22px;height:22px;border-radius:7px;background:var(--qc);display:grid;place-items:center;font-size:12px}
 .chip:hover{background:rgba(30,34,50,.85)}
-.phint{right:16px;bottom:16px;color:rgba(255,255,255,.55);font-size:12px;opacity:0}
-#present.idle .phint{opacity:0}
-#present:not(.idle) .phint{opacity:1}
 .blackout{position:absolute;inset:0;background:#000;z-index:5;display:none}
 #present.black .blackout{display:block}
 #ppanel{position:absolute;top:0;right:0;bottom:0;width:400px;background:#0f1218;color:#e6e9ef;border-left:1px solid rgba(255,255,255,.08);display:none;flex-direction:column;overflow-y:auto}
@@ -749,6 +751,279 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .fw-mb{height:16px;border-radius:6px;background:rgba(148,163,184,.2);overflow:hidden}
 .fw-mb i{display:block;height:100%;background:#3b82f6;border-radius:6px}
 .fw-mv{text-align:right;font-family:monospace}.fw-mv em.up{color:#ef4444;font-style:normal}.fw-mv em.dn{color:#10b981;font-style:normal}
+
+#actions,#dock{overflow-x:auto;max-width:calc(100vw - 24px)}
+#actions{max-width:calc(100vw - 440px)}
+@media (max-width:1100px){
+  #titlebar{right:12px;overflow-x:auto}
+  #actions{top:66px;left:12px;max-width:none}
+  aside.panel,#scene .stagewrap{top:122px}
+  #dock{bottom:10px}
+}
+.panel-toggle{display:none}
+@media(max-width:1100px){
+  [data-cmd="journey-panel"]{display:inline-flex}
+  #left.drawer-open{display:block;z-index:30;max-width:calc(100vw - 24px)}
+}
+@media(max-width:820px){
+  [data-cmd="details-panel"]{display:inline-flex}
+  #right.drawer-open{display:block;z-index:30;max-width:calc(100vw - 24px)}
+  #titlebar .brand{display:none}
+  #deck-title{flex:1;min-width:60px}
+}
+#pink{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:60}
+
+/* Presenter desk */
+#meetingBar,.meetingDialog,#pulloutCard{background:#151c2b;color:#f4f6ff;border:1px solid #ffffff26;border-radius:16px;box-shadow:0 10px 36px #0005;font:14px/1.45 system-ui}
+#meetingBar{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);z-index:4;padding:8px;width:max-content;max-width:96%;transition:opacity .2s}
+#present.panel #meetingBar{left:calc(50% - 200px);max-width:calc(100% - 418px)}
+#present.idle #meetingBar:not(:hover):not(:focus-within):not(:has([aria-pressed=true])){opacity:0;pointer-events:none}
+#present.traveling #meetingBar,#meetingBar [hidden],.meetingDialog [hidden]{display:none}
+.meetRow,#routeTime,.meetingDialog header,.meetingDialog footer,#pulloutCard header{display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:wrap}
+#routeTime{font-size:12px;color:#d6ddf1;padding:2px 8px 7px;gap:14px}
+#routeTime progress{flex:1;accent-color:#52d6bf;height:8px}
+#meetingBar button,.meetingDialog button,#pulloutCard button{font:600 13px system-ui;border:0;border-radius:8px;color:inherit;background:#ffffff0f;min-height:34px;padding:6px 11px;cursor:pointer}
+#meetingBar button:hover,.meetingDialog button:hover,#pulloutCard button:hover{background:#ffffff25}
+#meetingBar button[aria-pressed=true],#meetingBar #askMeeting,.meetingDialog .saveEntry{background:#484bc9;color:white}
+#meetingBar button:disabled{opacity:.4}
+#padTools{margin-top:6px}
+#liveCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:3;touch-action:none;cursor:crosshair}
+.meetingDialog{margin:auto;width:min(570px,95vw);max-height:92dvh;overflow:auto;padding:20px;color-scheme:dark}
+.meetingDialog::backdrop{background:#090f21a8}
+.meetingDialog header,#pulloutCard header{justify-content:space-between;font-size:18px;flex-wrap:nowrap}
+.meetingDialog footer{justify-content:flex-end;margin-top:14px}
+.meetingDialog footer>:first-child{margin-right:auto}
+.meetingDialog p,.meetingDialog small{color:#bcc8e0}
+.meetingDialog textarea,.meetingDialog input:not([type=checkbox]),.meetingDialog select{font:14px system-ui;background:#0b1120;border:1px solid #45506a;border-radius:8px;color:white;padding:10px;width:100%;margin:6px 0}
+.meetingDialog textarea{resize:vertical;min-height:78px}
+.meetingDialog canvas{display:block;width:100%;background:white;border-radius:8px;touch-action:none;cursor:crosshair}
+.meetingDialog article{background:#222d42;padding:14px;border-radius:12px;margin:10px 0}
+.meetingDialog article>div{margin:8px 0}
+.meetingDialog summary{cursor:pointer;padding:8px 0}
+.pinPreview{position:relative;aspect-ratio:16/9;overflow:hidden;cursor:crosshair}
+.pinPreview>div{pointer-events:none}
+.pinPreview i,.slide button.infoPin{position:absolute;transform:translate(-50%,-50%);background:#4348cb;color:white;border:3px solid #fff;border-radius:50%;width:48px;height:48px;font:bold italic 30px Georgia;display:grid;place-items:center;box-shadow:0 3px 15px #0004;z-index:15;cursor:pointer}
+.pinPreview i{width:20px;height:20px;font-size:13px;border-width:1px}
+#pulloutCard{position:absolute;top:8%;width:43%;max-height:80%;overflow:auto;padding:2%;z-index:4;font-size:clamp(13px,1.3vw,24px);overflow-wrap:anywhere;--s-muted:#cad3ea;--s-ink:white;--s-card:#232b3a;--s-accent:#8faaff;--s-accent2:#52d6bf;--s-line:#ffffff40}
+#pulloutCard>*+*{display:block;margin-top:12px}
+#pulloutCard img,#pulloutCard svg{width:100%}
+#pulloutCard a{color:#ade3ff}
+#pulloutCard td{padding:5px 12px;border-bottom:1px solid #ffffff25}
+#pulloutCard tr:first-child{font-weight:bold}
+.meetingDialog article .noteThumb{float:right;position:relative;width:112px;height:63px;overflow:hidden;border-radius:6px;margin:0 0 8px 12px}
+.meetingDialog article input[type=text]{clear:both;display:block}
+#meetingBar #prevMeeting,#meetingBar [data-pgo=next]{font-size:20px;line-height:1;min-width:34px}
+#routeTime progress{appearance:none;background:#434f65;border:none;height:5px;border-radius:5px;overflow:hidden}
+#routeTime progress::-webkit-progress-bar{background:#434f65}
+#routeTime progress::-webkit-progress-value{background:linear-gradient(90deg,#818cf8,#2dd4bf)}
+@media (max-width:760px){
+  #present.panel #ppanel{width:48%}
+  #present.panel #pstage{right:48%}
+  #present.panel #meetingBar{left:26%;max-width:50%}
+  #meetingBar button{font-size:12px;padding:5px 7px;min-height:30px}
+  #meetingBar{bottom:8px;padding:5px}
+  #pulloutCard{width:70%}
+}
+#pulloutCard.expanded{width:94%;max-height:90%;top:5%}
+#pulloutCard header{position:sticky;top:0;background:#151c2b;padding:4px 0;box-shadow:0 -24px #151c2b}
+#pulloutCard header b{margin-right:auto}
+
+.decision-view{display:flex;flex-direction:column;min-height:0;flex:1;background:radial-gradient(var(--dot) 1px,transparent 1px) 0 0/18px 18px,var(--canvas);color:var(--ink);font:14px/1.35 var(--font);overflow:hidden;border-radius:14px;pointer-events:auto}
+.decision-view [hidden]{display:none!important}
+.decision-view :is(button,select,input){font:inherit;color:inherit;background:var(--field);border:1px solid var(--line2);border-radius:8px;padding:7px 10px;min-width:0;max-width:100%}
+.decision-view button{cursor:pointer}
+.decision-view button:hover{background:var(--accent-soft);color:var(--accent-ink)}
+.dv-tools,.dv-history,.dv-detail{background:var(--surface);padding:10px 14px;border-block:1px solid var(--line);flex:none}
+.dv-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dv-tools select{max-width:185px}
+.dv-health{margin-right:auto;color:var(--muted);font-size:13px}
+.dv-scroll{overflow:auto;flex:1;min-height:0;display:grid}
+.dv-map{position:relative;margin:auto}
+.dv-map{overflow:clip}
+.dv-map .dg .dv-replaced{border:0;background:none;box-shadow:none;pointer-events:none;z-index:1}
+.dv-map .dv-replaced .sqb{pointer-events:auto}
+.dv-map .dv-replaced svg{display:none}
+.dv-node{position:absolute;display:flex;flex-direction:column;padding:7px 10px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow);border-top:4px solid #818cf8}
+.dv-node[data-state=true]{border-color:#10b981}
+.dv-node[data-state=false],.dv-node.dv-warn{border-color:#f87171}
+.dv-node[data-state=error]{border-color:#e59a26}
+.dv-node .dv-why{display:flex;align-items:center;background:none;padding:0;border:0;text-align:left;gap:6px;justify-content:space-between}
+.dv-node .dv-why b{font-size:17px}
+.dv-node b,.dv-node small,.dv-node output{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.dv-node small{color:var(--muted);flex-shrink:0;max-width:50%}
+.dv-node output{font-size:20px;font-weight:650;font-variant-numeric:tabular-nums;line-height:26px}
+.dv-node[data-state=error] output,.dv-node.dv-warn output{font-size:14px;white-space:normal;line-height:18px;margin-top:6px}
+.dv-control{margin-top:auto}
+.dv-control :is(button,input,select){padding:4px 8px}
+.dv-node:is([data-op=switch],[data-op=choice],[data-op=text]):not([data-state=error]) output{display:none}
+.dv-node [role=switch]{font-size:18px;font-weight:650}
+.dv-node:not(:has(.dv-control>*)){justify-content:center;gap:5px}
+.dv-control:empty{display:none}
+.dv-control>*{width:100%;accent-color:var(--accent);touch-action:none}
+.dv-control input[type=range]{padding:0}
+.dv-control [aria-checked=true],.dv-control [aria-pressed=true]{background:#047857;color:white}
+.dv-detail{max-height:120px;overflow:auto;white-space:pre-line}
+.dv-history small{margin-left:12px}
+.dv-history svg{display:block;width:100%;height:80px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 10%)}
+.dv-node.dv-lamp output:before{content:"";display:inline-block;width:16px;height:16px;margin-right:10px;border-radius:50%;background:#f87171;box-shadow:0 0 0 4px #ef444422}
+.dv-node.dv-lamp[data-state=true] output:before{background:#10b981;box-shadow:0 0 0 4px #10b98122}
+.dv-history{max-height:44%;overflow:auto}
+.dv-history select{max-width:42%}
+.dv-plots>div{display:grid;grid-template-columns:min(22%,180px) 1fr;align-items:center;margin-top:5px;font-size:12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.dv-plots svg{height:60px;min-width:0}
+
+/* Shared properties in the two editor inspectors and the live simulation. */
+.threshold-editor{background:var(--surface);color:var(--ink);font:13px/1.4 var(--font);padding:16px;min-width:0;font-variant-numeric:tabular-nums;border-bottom:1px solid var(--line)}
+.threshold-editor .th-row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.threshold-editor .th-type{padding:10px 0;border-bottom:1px solid var(--line);color:var(--muted)}
+.threshold-editor .th-type b{color:var(--accent-ink)}
+.threshold-editor .th-name{display:block;margin:12px 0;font-size:16px;overflow-wrap:anywhere}
+.threshold-editor label{display:block;margin:10px 0 4px;color:var(--ink2);font-size:12px}
+.threshold-editor :is(input,select,button){font:inherit;color:var(--ink);min-width:0}
+.threshold-editor button{cursor:pointer;padding:5px 8px;background:var(--field);border:0;border-radius:7px}
+.threshold-editor button:disabled{opacity:.4;cursor:default}
+.threshold-editor select,.threshold-editor .th-step{width:100%;max-width:none;display:flex;align-items:center;padding:8px;background:var(--field);border:1px solid var(--line2);border-radius:9px;margin-top:5px}
+.threshold-editor .th-step{padding:3px;font-size:16px;font-weight:650}
+.threshold-editor .th-step button{background:var(--surface);min-width:34px}
+.threshold-editor .th-step input{appearance:textfield;border:none;padding:4px;background:none;width:100%;text-align:center}
+.th-step input::-webkit-inner-spin-button{appearance:none}
+.threshold-editor input[type=range]{accent-color:var(--accent);width:100%;margin:9px 0 0;padding:0;cursor:pointer}
+.th-ticks,.th-foot{font-size:11px;color:var(--muted)}
+.th-result{border-top:1px solid var(--line);padding-top:12px;margin-top:10px;overflow-wrap:anywhere}
+.threshold-editor[data-pass=true],.dv-threshold[data-state=true]{--th-color:light-dark(#047857,#6ee7b7)}
+.threshold-editor[data-pass=false],.dv-threshold[data-state=false]{--th-color:light-dark(#b45309,#fdba74)}
+.th-result b,.dv-threshold output{color:var(--th-color);background:color-mix(in srgb,var(--th-color) 10%,transparent);border-radius:6px;padding:3px 7px}
+.th-margin{font-size:12px;color:var(--th-color);margin:4px 0 12px}
+.dv-workspace{display:flex;flex:1;min-height:0;container-type:inline-size}
+.dv-workspace .threshold-editor{width:260px;max-width:100%;flex:none;overflow:auto;border-left:1px solid var(--line)}
+.dv-node.dv-threshold{cursor:pointer;justify-content:center;gap:3px}
+.dv-node.dv-threshold.chosen{outline:3px solid var(--accent);outline-offset:2px}
+
+.dv-threshold .dv-verdict{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.dv-threshold .dv-verdict b{font-size:19px;letter-spacing:-.025em}
+.dv-threshold .dv-verdict output{font-size:13px;line-height:20px;font-weight:650}
+.dv-threshold .dv-source{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@container(max-width:620px){.dv-workspace .threshold-editor{position:absolute;inset:0 0 0 auto;z-index:2;box-shadow:var(--shadow)}}
+.block-editor{padding:12px 15px;border-bottom:1px solid var(--line)}
+.block-editor>label{display:flex;align-items:center;gap:6px;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:8px}
+.block-editor>label>:is(input,select,textarea){flex:0 1 62%;min-width:0;width:62%;border:1px solid var(--line2);background:var(--field);color:var(--ink);border-radius:7px;padding:7px;font:13px var(--font)}
+.block-editor>label>textarea{height:105px}
+.block-editor .threshold-editor{padding:4px 0 10px;margin-bottom:10px}
+.block-editor .threshold-editor>:is(.th-name,.th-type,.th-row:first-child){display:none}
+.block-editor small{color:var(--accent-ink)}
+.block-picker{max-width:100%;border:1px solid var(--line2);background:var(--field);color:var(--ink);border-radius:8px;padding:7px 9px;font:600 13px var(--font);cursor:pointer}
+
+.dv-node.dv-operator{padding:0;display:flex;align-items:center;justify-content:center;flex-direction:row;gap:12px}
+.dv-node.dv-gate{display:flex;justify-content:center;gap:4px}
+.dv-node.dv-gate .dv-why{font-size:18px}
+.dv-gate output{font-size:17px;line-height:24px}
+.dv-operator[data-state=error] .dv-why::after{content:"!";color:#b45309;font-size:16px}
+.dv-operator .dv-why{height:100%;min-width:44px;justify-content:center;font-size:32px;font-weight:600}
+
+/* Scenario editor in both inspectors and the phone sheet. */
+.scenario-editor{padding:12px 15px 14px;border-bottom:1px solid var(--line);font:13px/1.4 var(--font);color:var(--ink)}
+.scenario-editor h4{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.scenario-editor :is(button,input,select){font:inherit;color:var(--ink);min-width:0;min-height:36px}
+.scenario-editor button{cursor:pointer;border:1px solid var(--line2);background:var(--field);border-radius:8px;padding:5px 10px}
+.scenario-editor button:hover{background:var(--accent-soft);color:var(--accent-ink)}
+.scenario-editor .sc-new{text-transform:none;letter-spacing:0;font-weight:600;color:var(--accent-ink)}
+.sc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.scenario-editor .sc-chip{border-radius:99px;padding:5px 12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scenario-editor .sc-chip.on{background:var(--accent);border-color:var(--accent);color:white}
+.sc-hint{color:var(--muted);margin:0}
+.sc-name{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.sc-name span{color:var(--muted);font-size:12px;flex:none}
+.scenario-editor input:not([type=checkbox]),.scenario-editor select{border:1px solid var(--line2);background:var(--field);border-radius:8px;padding:6px 8px;width:100%}
+.sc-default{display:flex;align-items:center;gap:8px;margin:4px 0 8px;color:var(--ink2)}
+.sc-default input{width:18px;height:18px;accent-color:var(--accent);min-height:0}
+.sc-group{margin:12px 0 4px;font-size:11px;font-weight:650;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.sc-group small{text-transform:none;letter-spacing:0;font-weight:400;margin-left:4px}
+.sc-field{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) 30px;gap:6px;align-items:center;padding:3px 0}
+.sc-field>span:first-child{overflow-wrap:anywhere;color:var(--ink2)}
+.sc-field>span small{color:var(--muted)}
+.sc-field.set>span:first-child{color:var(--ink);font-weight:600}
+.sc-field .th-step{display:flex;align-items:center;background:var(--field);border:1px solid var(--line2);border-radius:8px;padding:2px}
+.sc-field .th-step input{border:0;background:none;text-align:center;appearance:textfield;padding:4px 0;font-variant-numeric:tabular-nums}
+.sc-field .th-step input::-webkit-inner-spin-button{appearance:none}
+.scenario-editor .th-step button{border:0;background:var(--surface);min-width:32px;padding:0;font-size:16px}
+.sc-limit{display:grid;grid-template-columns:minmax(64px,.8fr) 1fr;gap:4px}
+.scenario-editor .sc-clear{border:0;background:none;padding:0;color:var(--accent-ink);font-size:16px;min-height:32px}
+.sc-alert{display:block;color:#b45309;min-height:0}
+.sc-alert:empty{display:none}
+.sc-actions{display:flex;gap:6px;margin-top:10px}
+.sc-compare{margin-top:12px}
+.sc-compare summary{cursor:pointer;color:var(--accent-ink);font-weight:600;padding:6px 0}
+.sc-table{overflow-x:auto;margin-top:4px}
+.sc-table table{border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sc-table :is(th,td){padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
+.sc-table thead th{color:var(--muted);font-weight:600}
+.sc-table tbody th{font-weight:500;color:var(--ink2);position:sticky;left:0;background:var(--surface)}
+.sc-table td{color:var(--muted)}
+.sc-table td.set{color:var(--ink);font-weight:650}
+.sc-field.sc-th{grid-template-columns:minmax(0,1fr) 30px}
+.sc-field.sc-th>span:first-child{grid-column:1/-1}
+.sc-field.sc-th .sc-limit{grid-template-columns:96px 1fr}
+
+/* On a slide the live view follows the deck theme, not the device theme, so
+   live boxes and the drawing's ordinary boxes share one palette and ink. */
+.slide .decision-view{--canvas:color-mix(in srgb,var(--s-ink) 3%,var(--s-bg));--dot:color-mix(in srgb,var(--s-ink) 13%,transparent);
+  --surface:var(--s-box);--field:color-mix(in srgb,var(--s-ink) 7%,var(--s-box));--field-h:color-mix(in srgb,var(--s-ink) 11%,var(--s-box));
+  --line:var(--s-line);--line2:color-mix(in srgb,var(--s-ink) 18%,transparent);--ink:var(--s-ink);--ink2:color-mix(in srgb,var(--s-ink) 75%,var(--s-muted));
+  --muted:var(--s-muted);--faint:color-mix(in srgb,var(--s-muted) 70%,var(--s-bg));--accent:var(--s-accent);
+  --accent-soft:color-mix(in srgb,var(--s-accent) 16%,transparent);--accent-ink:color-mix(in srgb,var(--s-accent) 80%,var(--s-ink));
+  --hover:color-mix(in srgb,var(--s-ink) 6%,transparent);color-scheme:dark}
+.slide:is(.th-paper,.th-mono,.th-sand,.th-clean) .decision-view{color-scheme:light;--shadow:0 0 0 1px rgba(15,23,42,.06),0 10px 28px -10px rgba(15,23,42,.22)}
+.slide:not(.th-paper,.th-mono,.th-sand,.th-clean) .decision-view{--shadow:0 0 0 1px rgba(255,255,255,.06),0 12px 32px -8px rgba(0,0,0,.6)}
+.decision-config select{width:100%;margin:3px 0}
+#routeBar{position:absolute;z-index:30;top:14px;left:50%;transform:translateX(-50%);width:max-content;max-width:88%;display:flex;gap:5px;flex-wrap:wrap;padding:6px;border-radius:12px;color:#f8fafc;background:#111827ee;pointer-events:auto;font:13px/1.4 var(--font)}
+#routeBar button{padding:7px 11px;border-radius:7px;background:#334155;border:none;color:white;cursor:pointer}
+#routeBar button.met{background:#047857}
+#routeBar button:disabled,.route-locked{opacity:.55;cursor:not-allowed}
+#routeBar div{white-space:pre-line;max-height:36vh;overflow:auto;flex-basis:100%;padding:8px}
+.route-met{outline:2px solid #10b981}
+#present.traveling #routeBar,#present.black #routeBar{display:none}
+.slide:has(.decision-view) .sqtabs{z-index:5}
+.slide:has(.decision-view) .sqt{padding:6px 9px}
+.slide:has(.decision-view) .sqt span{display:none}
+.slide:has(.decision-view) .sqt:hover span{display:block}
+#edtools{max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:thin}
+#edtools .block-picker{width:146px;flex:none}
+/* Phone layout shared by Linkboard and Side quest. See shared/phone.js. */
+.sheet-bar,#sel-bar{display:none}
+@media (max-width:640px){
+  #right.panel{position:fixed;display:block!important;top:auto!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;max-width:none!important;
+    height:auto;max-height:min(62dvh,560px);border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom);z-index:40;overflow-y:auto;overscroll-behavior:contain;
+    transform:translateY(105%);visibility:hidden;transition:transform .22s ease,visibility 0s .22s;box-shadow:0 -10px 40px rgba(15,23,42,.25)}
+  #app.show-right #right.panel,#right.panel.drawer-open{transform:none;visibility:visible;transition:transform .22s ease}
+  .sheet-bar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:12px 8px 4px 18px;background:var(--surface);border-bottom:1px solid var(--line);touch-action:none}
+  .sheet-bar::before{content:"";position:absolute;top:6px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--line2)}
+  .sheet-bar b{flex:1;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sheet-bar button{min-width:44px;min-height:44px;border:0;background:none;color:var(--muted);font-size:18px;border-radius:10px}
+  /* Finger-sized fields. 16px text stops the browser zooming on focus. */
+  #right :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){font-size:16px;min-height:44px}
+  #right :is(button,.btn){min-height:40px}
+  #right input[type=range]{min-height:32px}
+  #right .block-editor>label{flex-direction:column;align-items:stretch;gap:4px}
+  #right .block-editor>label>:is(input,select,textarea){width:100%;flex:none}
+  #right .threshold-editor .th-step button{min-width:48px;min-height:44px;font-size:20px}
+  #right .sc-field{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) 36px}
+  #right .sc-field.sc-th{grid-template-columns:minmax(0,1fr) 36px}
+  #right .scenario-editor .th-step button{min-width:44px;min-height:40px}
+  #right .scenario-editor .sc-chip{min-height:40px}
+  #sel-bar:not([hidden]){position:fixed;z-index:35;left:8px;right:8px;bottom:var(--selbar-bottom,82px);display:flex;align-items:center;gap:6px;padding:6px 6px 6px 14px;
+    background:var(--panel,var(--surface));-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:16px;box-shadow:var(--shadow);font:14px var(--font);color:var(--ink)}
+  #sel-bar span{flex:1;min-width:0;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #sel-bar button{min-height:44px;padding:0 12px;border:0;border-radius:11px;background:var(--field);color:var(--ink);font:600 14px var(--font)}
+  #sel-bar button.primary{background:var(--accent);color:white}
+  #sel-bar button.danger{color:#dc2626}
+  body:has(#app.show-right) #sel-bar,body:has(#right.drawer-open) #sel-bar{display:none}
+}
+
+@media (max-width:640px){
+  body:has(#right.drawer-open) #scene .stagewrap{top:120px;bottom:calc(min(62dvh,560px) + 6px)}
+  body:has(#right.drawer-open) #edtools{display:none}
+  #sel-bar{--selbar-bottom:84px}
+}
 </style>
 </head>
 <body>
@@ -759,6 +1034,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
   <header id="titlebar" class="float">
     <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M3 15h18" stroke="#fff" stroke-width="2.2"/><path d="M7.5 15c0-6 9-6 9 0" stroke="#fbbf24" stroke-width="2.2"/><circle cx="3.5" cy="15" r="1.8" fill="#fff"/><circle cx="20.5" cy="15" r="1.8" fill="#fff"/></svg></div>
     <div class="brand">Side quest<small>mock-up</small></div>
+    <button class="tb panel-toggle" data-cmd="journey-panel" aria-controls="left">Journey</button>
+    <button class="tb panel-toggle" data-cmd="details-panel" aria-controls="right">Details</button>
     <input id="deck-title" spellcheck="false" aria-label="Presentation title">
     <span id="demochip" hidden title="Examples never change: editing this one makes your own copy">Example<button class="tb" data-cmd="fork">Make a copy to edit</button></span>
   </header>
@@ -793,6 +1070,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
   <div id="edtools" class="float">
     <button class="tb" data-cmd="ed-prev" title="Previous scene on this path">‹</button>
     <button class="tb" data-cmd="ed-box" title="Add a box to the diagram"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3.5" width="12" height="9" rx="2.5"/><path d="M8 6v4M6 8h4"/></svg>Box</button>
+    <select id="block-add" class="block-picker" aria-label="Add interactive box"></select>
     <button class="tb" data-cmd="ed-group" title="Add a group frame">Group</button>
     <button class="tb" data-cmd="ed-bar" title="Add a bus line">Bus</button>
     <button class="tb" data-cmd="ed-image" title="Add a picture (or paste one, or drop a file on the slide)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><circle cx="5.5" cy="6.5" r="1.3"/><path d="M2 12l4-4 3 3 2-2 3.5 3.5"/></svg>Picture</button>
@@ -820,6 +1098,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 <script>
 (() => {
 'use strict';
+// Keep the injected native bridge out of portable HTML exports.
+if (window.Capacitor?.isNativePlatform?.()) document.head.querySelectorAll('script[type="text/javascript"]').forEach(s => s.remove());
 const PRISTINE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -989,6 +1269,1051 @@ const session = AUDIENCE ? QS.get('session') : Array.from(crypto.getRandomValues
 const bc = session && 'BroadcastChannel' in window ? new BroadcastChannel('sidequest-' + session) : null;
 
 
+// The same pages run in standalone exports, browsers and the bundled Android WebView.
+const nativeApp = window.Capacitor?.isNativePlatform?.() === true;
+function appPage(path) {
+  return nativeApp && path.endsWith('/') ? path + 'index.html' : path;
+}
+function presentationTarget() {
+  return nativeApp ? window : window.open('about:blank', '_blank');
+}
+function downloadBlob(name, blob) {
+  if (nativeApp) {
+    saveDocument(name, blob).catch(e => toast('Could not save file. ' + e.message));
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+}
+function download(name, text, type) {
+  downloadBlob(name, new Blob([text], { type }));
+}
+async function saveDocument(name, blob) {
+  const files = window.Capacitor.Plugins.Documents;
+  const result = await files.create({ name, type: blob.type.split(';')[0] });
+  if (result?.cancelled) return;
+  try {
+    // Bound each bridge message even for presentations with large attachments.
+    const size = 384 * 1024;
+    for (let offset = 0; offset < blob.size; offset += size) {
+      const data = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(reader.error);
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.readAsDataURL(blob.slice(offset, offset + size));
+      });
+      await files.write({ data });
+    }
+  } finally {
+    await files.finish();
+  }
+  toast('Saved ' + name);
+}
+// Android back closes the top layer first: a menu, then a dialog, then whatever
+// each app registers in order (presentations, drawers, views). The app is left
+// only when nothing remains open. Handlers return true when they closed something.
+const backLayers = [];
+function appBack() {
+  try {
+    const menu = document.getElementById('menu');
+    if (menu && getComputedStyle(menu).display !== 'none') { menu.style.display = 'none'; return true; }
+    if (typeof closeApps === 'function' && document.querySelector('#appsw.on')) { closeApps(); return true; }
+    const dialog = [...document.querySelectorAll('dialog[open]')].pop();
+    if (dialog) {
+      const cancel = new Event('cancel', { cancelable: true });
+      dialog.dispatchEvent(cancel);
+      if (!cancel.defaultPrevented && dialog.open) dialog.close();
+      return true;
+    }
+    const editing = document.activeElement;
+    if (editing?.isContentEditable) { editing.blur(); return true; }
+    for (const layer of backLayers) if (layer()) return true;
+  } catch (e) { console.error(e); }
+  return false;
+}
+window.appBack = appBack;
+
+// Freehand markup lives in diagram coordinates, independently of editable nodes.
+function validInkStroke(s) {
+  return typeof s?.color === 'string' && /^#[0-9a-f]{6}$/i.test(s.color) && Array.isArray(s.points) && s.points.length &&
+    s.points.every(p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite) && p[2] > 0);
+}
+function inkBounds(strokes) {
+  let x = Infinity, y = Infinity, right = -Infinity, bottom = -Infinity;
+  for (const s of strokes) for (const [a,b,width] of s.points) {
+    x = Math.min(x, a-width/2); y = Math.min(y, b-width/2);
+    right = Math.max(right, a+width/2); bottom = Math.max(bottom, b+width/2);
+  }
+  return {x, y, w:right-x, h:bottom-y};
+}
+function diagramStrokesSVG(strokes) {
+  // Group consecutive equal-width segments to keep SVG exports compact.
+  return strokes.map(({color,points}) => {
+    let path = '', lastWidth;
+    for (let i=0; i<points.length; i++) {
+      const [x,y,w] = points[i], [px,py,pw] = points[i-1] || points[i];
+      const width = Math.round((w+pw)*5)/10;
+      if (width !== lastWidth) {
+        if (path) path += '"/>';
+        path += `<path stroke-width="${width}" d="M${px} ${py}`;
+        lastWidth = width;
+      }
+      path += `L${x} ${y}`;
+    }
+    return `<g stroke="${color}">${path}"/></g>`;
+  }).join('');
+}
+
+// A drawing supplies the wiring. Only nodes with an explicit logic type participate.
+// Time is supplied by the caller in monotonic milliseconds, including in tests.
+const Decisions = (() => {
+  const groups = {
+    Controls: {switch:'Switch',button:'Momentary button',slider:'Slider',number:'Number',choice:'Dropdown',text:'Text',elapsed:'Elapsed time'},
+    Gates: {and:'AND',or:'OR',not:'NOT',xor:'XOR',nand:'NAND',nor:'NOR',xnor:'XNOR'},
+    Decisions: {threshold:'Threshold',compare:'Compare',range:'Inside range',outside:'Outside range',match:'Text equals',status:'Conditional text',select:'Choose number',lookup:'Lookup table',truth:'Truth table'},
+    Maths: {add:'Sum',sub:'Subtract',mul:'Multiply',div:'Divide',min:'Minimum',max:'Maximum',avg:'Average',scale:'Scale + offset',percent:'Percentage',clamp:'Clamp',round:'Round'},
+    Sequence: {latch:'Latch',onDelay:'On delay',offDelay:'Off delay',count:'Counter',rise:'Rising edge',fall:'Falling edge'},
+    Outputs: {lamp:'Indicator',display:'Numeric display',gauge:'Gauge',warning:'Warning',label:'Text display'}
+  };
+  const names = Object.assign({}, ...Object.values(groups));
+  const units = ['','s','ms','min','h','days','£','$','€','V','mV','A','mA','W','kW','Wh','kWh','°C','°F','K','rpm','Hz','bar','Pa','kg','mm','m','m/s','%'];
+  const controls = Object.keys(groups.Controls);
+  const bool = 'boolean', num = 'number', str = 'string';
+  function type(op) {
+    if (['choice','text','status','label'].includes(op)) return str;
+    if (['slider','number','elapsed','count','display','gauge','select','lookup'].includes(op) || Object.hasOwn(groups.Maths,op)) return num;
+    return bool;
+  }
+  function spec(op) {
+    if (controls.includes(op)) return [0,0];
+    if (['match','label'].includes(op)) return [1,1,str];
+    if (op==='threshold') return [1,1,num];
+    if (op==='compare') return [1,2,num];
+    if (['sub','div','percent'].includes(op)) return [2,2,num];
+    if (['add','mul','min','max','avg'].includes(op)) return [1,Infinity,num];
+    if (['range','outside','scale','clamp','round','lookup','display','gauge'].includes(op)) return [1,1,num];
+    if (['latch','count'].includes(op)) return [1,2,bool];
+    if (op==='truth') return [1,12,bool];
+    if (Object.hasOwn(groups.Gates,op) && op!=='not') return [2,Infinity,bool];
+    return [1,1,bool];
+  }
+  function model(d) {
+    const nodes=d.nodes.filter(n=>n.logic).map(n=>({id:n.id,name:n.name,logic:n.logic}));
+    const ids=new Set(nodes.map(n=>n.id));
+    const links=d.edges.filter(e=>ids.has(e.from)&&ids.has(e.to)&&!e.logicOff)
+      .map(e=>({from:e.from,to:e.to}));
+    return {id:d.id,nodes,links,scenarios:d.logicScenarios||[]};
+  }
+  const initial = c => c.op==='button'?false:c.op==='switch'?!!c.value:
+    c.op==='choice'?(c.value||c.options?.[0]||''):c.op==='text'?String(c.value??''):Number(c.value??0);
+  const format = (v,unit='') => v==null?'—':typeof v==='boolean'?(v?'On':'Off'):
+    typeof v==='string'?v:/^[£$€]$/.test(unit)?unit+v.toFixed(2):Number(v.toFixed(5))+(unit?' '+unit:'');
+  function calculate(c, args, m, time) {
+    const [a,b]=args, op=c.op, lo=c.min??0, hi=c.max??100;
+    const rising=a===true && m.last===false, falling=a===false && m.last===true;
+    m.last=a;
+    switch(op) {
+      case 'elapsed':return time/({ms:1,s:1000,min:60000,h:3600000,days:86400000}[c.unit]||1000);
+      case 'and':case 'nand':return args.every(Boolean)===(op==='and');
+      case 'or':case 'nor':return args.some(Boolean)===(op==='or');
+      case 'xor':case 'xnor':return (args.filter(Boolean).length%2===1)===(op==='xor');
+      case 'not':return !a;
+      case 'threshold':case 'compare':{
+        const x=b??c.limit??0, h=Math.max(0,c.band||0), d=m.on?h:0;
+        return m.on=({'≥':a>=x-d,'>':a>x-d,'≤':a<=x+d,'<':a<x+d,'=':a===x,'≠':a!==x})[c.test||'≥'];
+      }
+      case 'range':case 'outside':return (a>=lo&&a<=hi)===(op==='range');
+      case 'match':return a===c.match;
+      case 'status':case 'select':return a?c.yes:c.no;
+      case 'lookup':case 'truth':{
+        const key=op==='truth'?args.map(Number).join(''):String(a);
+        const row=c.rows?.find(r=>r[0]===key);
+        if (!row) throw Error('No row for '+key);
+        return row[1];
+      }
+      case 'add':return args.reduce((x,y)=>x+y,0);
+      case 'sub':return a-b;
+      case 'mul':return args.reduce((x,y)=>x*y,1);
+      case 'div':case 'percent':if(!b)throw Error('Cannot divide by zero');return a/b*(op==='percent'?100:1);
+      case 'avg':return args.reduce((x,y)=>x+y,0)/args.length;
+      case 'min':return Math.min(...args);
+      case 'max':return Math.max(...args);
+      case 'scale':return a*c.factor+c.offset;
+      case 'clamp':return Math.min(hi,Math.max(lo,a));
+      case 'round':return Math.round(a);
+      case 'latch':return m.on=b?false:!!(m.on||a);
+      case 'count':return m.total=b?0:(m.total||0)+Number(rising);
+      case 'rise':return rising;
+      case 'fall':return falling;
+      case 'onDelay':case 'offDelay':{
+        const on=op==='onDelay';
+        if(a!==on){m.since=null;m.armed=true;return a}
+        if(!on&&!m.armed)return false;
+        m.since??=time;
+        return time-m.since>=c.seconds*1000?on:!on;
+      }
+      case 'lamp':case 'display':case 'gauge':case 'label':case 'warning':return a;
+      default:throw Error('Unknown operation');
+    }
+  }
+  function create(graph,start=0) {
+    // Keep live property changes separate from saved defaults and deck exports.
+    const nodes=new Map(graph.nodes.map(n=>[n.id,{...n,logic:{...n.logic}}])), inputs=new Map(), memory=new Map();
+    const overrides=new Map();
+    function setThreshold(id,patch){
+      if(!nodes.has(id))return;
+      Object.assign(nodes.get(id).logic,patch);
+      overrides.set(id,patch);
+    }
+    function clearThresholds(){
+      for(const n of graph.nodes)if(overrides.has(n.id))nodes.get(n.id).logic={...n.logic};
+      overrides.clear();
+    }
+    for(const id of nodes.keys()) inputs.set(id,[]);
+    for(const {from,to} of graph.links) if(nodes.has(from)&&nodes.has(to))inputs.get(to).push(from);
+    const values=new Map(), errors=new Map(), levels=new Map(), history=[], settings=new Map();
+    function tick(now) {
+      const time=Math.max(0,now-start), visiting=new Set();
+      values.clear();errors.clear();levels.clear();
+      function read(id) {
+        if(values.has(id))return values.get(id);
+        if(visiting.has(id))throw Error('Circular connection');
+        visiting.add(id);
+        const n=nodes.get(id), c=n.logic, sources=inputs.get(id);
+        let value;
+        try {
+          const [min,max,expected]=spec(c.op);
+          if(sources.length<min||sources.length>max)throw Error('Expected '+min+(max===Infinity?' or more':max!==min?'–'+max:'')+' inputs');
+          const args=sources.map(k=>{
+            const v=read(k);
+            if(errors.has(k))throw Error(nodes.get(k).name+' · '+errors.get(k));
+            if(typeof v!==expected)throw Error('Needs '+expected+' from '+nodes.get(k).name);
+            return v;
+          });
+          levels.set(id,Math.max(0,...sources.map(k=>levels.get(k)+1)));
+          if(['compare','add','sub','min','max','avg','percent'].includes(c.op)){
+            const units=new Set(sources.map(k=>nodes.get(k).logic.unit).filter(Boolean));
+            if(units.size>1)throw Error('Different units · convert with Scale first');
+          }
+          value=controls.includes(c.op)&&c.op!=='elapsed'?settings.get(id):calculate(c,args,memory.get(id),time);
+          if(typeof value!==type(c.op)||(typeof value==='number'&&!Number.isFinite(value)))throw Error('Invalid value');
+        } catch(e){errors.set(id,e.message.slice(0,200));value=undefined}
+        visiting.delete(id);values.set(id,value);
+        return value;
+      }
+      for(const id of nodes.keys())read(id);
+      const last=history.at(-1);
+      if(!last||time-last.time>=100||[...values].some(([k,v])=>nodes.get(k).logic.op!=='elapsed'&&v!==last.data.get(k))){
+        history.push({time,data:new Map(values)});
+        if(history.length>300)history.shift();
+      }
+    }
+    // A scenario is sparse: inputs and thresholds it leaves out keep the drawing defaults.
+    function reset(now,defaults={},thresholds={}) {
+      start=now;history.length=0;settings.clear();clearThresholds();
+      for(const [id,patch] of Object.entries(thresholds||{})){
+        const c=nodes.get(id)?.logic, next={};
+        if(!c||!['threshold','compare'].includes(c.op))continue;
+        if(['≥','>','≤','<','=','≠'].includes(patch?.test))next.test=patch.test;
+        if(Number.isFinite(patch?.limit))next.limit=patch.limit;
+        if(Object.keys(next).length)setThreshold(id,next);
+      }
+      for(const [id,n] of nodes){
+        memory.set(id,{});
+        const c=n.logic;
+        if(controls.includes(c.op)&&c.op!=='elapsed'){
+          const v=initial(c), supplied=defaults&&Object.hasOwn(defaults,id)?defaults[id]:v;
+          let value=c.op!=='button'&&typeof supplied===typeof v?supplied:v;
+          if(c.op==='choice'&&!c.options?.includes(value))value=v;
+          if(c.op==='slider'||c.op==='number'){
+            if(value<c.min||value>c.max||!Number.isFinite(value))value=v;
+            const steps=(value-c.min)/c.step;
+            if(Math.abs(steps-Math.round(steps))>1e-7)value=v;
+          }
+          settings.set(id,value);
+        }
+      }
+      tick(now);
+    }
+    function explain(id,seen=new Set()) {
+      if(!nodes.has(id))return 'Missing decision';
+      if(seen.has(id))return '';
+      seen.add(id);
+      const n=nodes.get(id), c=n.logic;
+      const sources=inputs.get(id), unit=nodes.get(sources[0])?.logic.unit;
+      let suffix='';
+      if(c.op==='threshold'||c.op==='compare')suffix=' '+(c.test||'≥')+' '+(sources.length===2?nodes.get(sources[1]).name:format(c.limit,unit));
+      if(['range','outside'].includes(c.op))suffix=' '+names[c.op]+' '+format(c.min,unit)+' – '+format(c.max,unit);
+      if(Object.hasOwn(groups.Gates,c.op))suffix=' ('+names[c.op]+')';
+      return [n.name+suffix+' · '+(errors.get(id)||format(values.get(id),c.unit)),...inputs.get(id).map(k=>explain(k,seen))].filter(Boolean).join('\n');
+    }
+    reset(start);
+    return {graph,nodes,inputs,settings,values,errors,levels,history,tick,reset,explain,overrides,setThreshold,clearThresholds};
+  }
+  return {groups,names,units,controls,type,spec,model,initial,format,create};
+})();
+
+// A fixed, one-input comparison from an older drawing has the same properties.
+// A comparator driven by input B must continue to use the connected signal.
+function isThreshold(c,count){
+  return c?.op==='threshold'||(c?.op==='compare'&&count<2);
+}
+function thresholdLabel(run,id){
+  const c=run.nodes.get(id)?.logic, sources=run.inputs.get(id)||[];
+  if(!isThreshold(c,sources.length))return '';
+  return (c.test||'≥')+' '+Decisions.format(c.limit??0,run.nodes.get(sources[0])?.logic.unit);
+}
+function thresholdSummary(run,id){
+  const label=thresholdLabel(run,id);
+  if(!label)return '';
+  const source=run.inputs.get(id)[0],input=run.nodes.get(source);
+  const prefix=input?.logic.op==='add'&&!run.errors.has(source)?Decisions.format(run.values.get(source),input.logic.unit)+' ':'Threshold ';
+  return prefix+label+(run.errors.has(id)?'':run.values.get(id)?' · Pass':' · Fail');
+}
+function thresholdEditor(run,id,{scope,write,close}){
+  const n=run.nodes.get(id), source=run.inputs.get(id)[0], input=run.nodes.get(source)?.logic;
+  const unit=input?.unit||'', fmt=v=>Decisions.format(v,unit);
+  const step=Number.isFinite(input?.step)&&input.step>0?input.step:1;
+  const ops=[['≤','At most'],['<','Less than'],['≥','At least'],['>','Greater than'],['=','Equal to'],['≠','Not equal to']];
+  const el=document.createElement('div');
+  el.className='threshold-editor';
+  el.innerHTML=`<div class="th-row"><strong>${close?'Live properties':'Box properties'}</strong>
+    ${close?'<button type="button" data-dismiss aria-label="Close properties">×</button>':''}</div>
+    <div class="th-row th-type">Box type <b>Threshold</b></div>
+    <strong class="th-name">${esc(n.name)}</strong>
+    <label>Pass when input is<select data-test>${ops.map(([op,label])=>`<option value="${esc(op)}">${esc(op)} ${label}</option>`).join('')}</select></label>
+    <label>Threshold${unit?' ('+esc(unit)+')':''}
+      <span class="th-step"><button type="button" data-down aria-label="Decrease threshold">−</button>
+      <input type="number" aria-label="Threshold" required step="any" data-limit>
+      <button type="button" data-up aria-label="Increase threshold">+</button></span></label>
+    <input type="range" data-slider aria-label="Adjust threshold">
+    <div class="th-row th-ticks"><span></span><span></span></div>
+    <div class="th-row th-result"><strong></strong><b></b></div>
+    <div class="th-margin"></div>
+    <div class="th-row th-foot"><span>${esc(scope)}</span><button type="button" data-undo>Undo</button></div>`;
+  const q=s=>el.querySelector(s), op=q('[data-test]'), limit=q('[data-limit]'), slider=q('[data-slider]');
+  const undo=[];
+  let gesture=null;
+  const read=()=>({test:n.logic.test||'≥',limit:n.logic.limit??0});
+  function bounds(value){
+    const span=Math.max(step*10,Math.abs(value),1);
+    const lo=Number.isFinite(input?.min)?input.min:Math.min(0,value-span);
+    const hi=Number.isFinite(input?.max)?input.max:Math.max(0,value+span);
+    slider.min=Math.min(lo,value);slider.max=Math.max(hi,value);
+    slider.step=step;
+    q('.th-ticks span').textContent=fmt(+slider.min);
+    q('.th-ticks span:last-child').textContent=fmt(+slider.max);
+  }
+  let previous;
+  function paint(){
+    const {test,limit:value}=read(), v=run.values.get(source), error=source?run.errors.get(id):'Connect a numeric input to evaluate this threshold.';
+    op.value=test;
+    if(document.activeElement!==limit&&limit.valueAsNumber!==value)limit.value=value;
+    if(!slider.min||value<+slider.min||value>+slider.max)bounds(value);
+    if(slider.valueAsNumber!==value)slider.value=value;
+    const pass=run.values.get(id);
+    const signature=JSON.stringify([test,value,v,error,run.values.get(id),undo.length]);
+    if(previous===signature)return;
+    previous=signature;
+    q('.th-result strong').textContent=error?'Check input':fmt(v)+' '+thresholdLabel(run,id);
+    q('.th-result b').textContent=error?'—':pass?'Pass':'Fail';
+    el.dataset.pass=String(!error&&pass);
+    q('.th-margin').textContent=error||(v===value?'Exactly at threshold':fmt(Math.abs(v-value))+(v>value?' above':' below')+' threshold')+
+      (n.logic.band>0&&['≤','≥','<','>'].includes(test)?' · Hysteresis '+fmt(n.logic.band):'');
+    q('[data-undo]').disabled=!undo.length;
+  }
+  function apply(next,control){
+    const prev=read();
+    if(!Number.isFinite(next.limit)||(prev.test===next.test&&prev.limit===next.limit))return;
+    const first=!control||gesture!==control;
+    if(first&&control!=='undo')undo.push(prev);
+    gesture=control;
+    write(next,first);
+    paint();
+  }
+  function set(value,control){apply({test:op.value,limit:value},control)}
+  op.onchange=()=>set(read().limit);
+  for(const control of [slider,limit]){
+    control.oninput=()=>{if(control.validity.valid)set(control.valueAsNumber,control)};
+    control.onchange=()=>{gesture=null};
+  }
+  limit.onblur=()=>{gesture=null;limit.value=read().limit};
+  limit.onkeydown=e=>{if(e.key==='Enter')limit.blur()};
+  for(const [sel,dir] of [['[data-down]',-1],['[data-up]',1]]){
+    q(sel).onclick=()=>set(Number((read().limit+dir*step).toPrecision(14)));
+  }
+  q('[data-undo]').onclick=()=>{if(undo.length)apply(undo.pop(),'undo');gesture=null;paint()};
+  if(close)q('[data-dismiss]').onclick=close;
+  // Keep the surrounding inspector's generic field and shortcut handlers out.
+  for(const event of ['focusin','input','change','click','keydown'])el.addEventListener(event,e=>{
+    e.stopPropagation();
+    if(event==='keydown'&&e.key==='Escape')close?.();
+  });
+  paint();
+  return {el,paint};
+}
+
+// The live view never mutates the drawing. The caller owns the clock and session.
+function decisionView(host, run, {change, save, readonly=false,drawing}={}) {
+  const D=Decisions, nodes=[...run.nodes.values()], scenarios=()=>run.graph.scenarios||[];
+  host.classList.add('decision-view');
+  const opts=list=>list.map((x,i)=>`<option value="${i}">${esc(x)}</option>`).join('');
+  host.innerHTML=`<div class="dv-tools">
+    <button data-reset>Reset</button>
+    <select aria-label="Load scenario" data-scenario></select>
+    ${save?'<button data-save title="Save the current inputs and thresholds as a new scenario">Save as new</button><button data-update hidden>Update</button>':''}
+    <span class="dv-health"></span>
+    <button data-trace>Signal history</button>
+    <button data-fit>Fit</button><button data-zoom="-1" aria-label="Zoom out">−</button><button data-zoom="1" aria-label="Zoom in">+</button>
+    </div><div class="dv-workspace"><div class="dv-scroll"><div class="dv-map"></div></div></div>
+    <div class="dv-detail" hidden></div><div class="dv-history" hidden></div>`;
+  const q=s=>host.querySelector(s), map=q('.dv-map'), scroll=q('.dv-scroll');
+  // Use the original diagram as the live surface. Its routed wires, labels,
+  // ink and non-interactive shapes stay in their authored positions.
+  const {surface,boxes,bounds,links}=drawing, cards=new Map(), wires=[];
+  const positions=new Map(boxes.map(b=>[b.id,b]));
+  const width=bounds.w+40,height=bounds.h+40;
+  map.style.width=width+'px';map.style.height=height+'px';
+  const drawingIsSvg=surface instanceof SVGElement;
+  surface.style.left=(drawingIsSvg?20:20-bounds.x)+'px';
+  surface.style.top=(drawingIsSvg?20:20-bounds.y)+'px';
+  if(!drawingIsSvg){
+    surface.style.width='1600px';surface.style.height='900px';
+    for(const el of surface.querySelectorAll('.dbox[data-bid]')){
+      if(!run.nodes.has(el.dataset.bid)||!positions.has(el.dataset.bid))continue;
+      el.classList.add('dv-replaced');
+      el.querySelectorAll('.dl1,.ds').forEach(label=>label.remove());
+    }
+  }
+  map.append(surface);
+  let zoom=0, selected=null;
+  function fit(){
+    const scale=zoom||Math.min(2,scroll.clientWidth/width,scroll.clientHeight/height)||1;
+    map.style.zoom=scale;
+  }
+  q('[data-fit]').onclick=()=>{zoom=0;fit()};
+  host.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>{
+    zoom=Math.max(.35,Math.min(2.5,+map.style.zoom+.15*Number(b.dataset.zoom)));fit();
+  });
+  const observer=new ResizeObserver(fit);observer.observe(scroll);
+  const update=()=>change?.();
+  function put(id,v){
+    if(readonly)return;
+    run.settings.set(id,v);update();
+  }
+  let editor=null;
+  function closeProperties(){
+    editor?.el.remove();editor=null;
+    map.querySelector('.chosen')?.classList.remove('chosen');
+    fit();
+  }
+  function properties(n,el){
+    if(readonly)return;
+    const open=el.classList.contains('chosen');
+    closeProperties();
+    if(open)return;
+    selected=null;
+    el.classList.add('chosen');
+    editor=thresholdEditor(run,n.id,{
+      scope:'This run only',close:closeProperties,
+      write:patch=>{run.setThreshold(n.id,patch);update()}
+    });
+    q('.dv-workspace').append(editor.el);
+    paint();fit();
+  }
+  function reset(s){closeProperties();loadScenario(run,s);update();menu()}
+  q('[data-reset]').onclick=()=>reset();
+  // The list belongs to the host, which may replace it after a save or an edit elsewhere.
+  let listed='';
+  function menu(){
+    const list=scenarios(), current=list.findIndex(s=>s.id&&s.id===run.scenario);
+    const key=JSON.stringify([list.map(s=>s.name),current]);
+    if(key===listed)return;
+    listed=key;
+    const select=q('[data-scenario]');
+    select.innerHTML=`<option value="">${list.length?'Scenarios':'No scenarios'}</option>`+opts(list.map(s=>s.name));
+    select.value=current<0?'':String(current);
+    const updateButton=q('[data-update]');
+    if(updateButton){
+      updateButton.hidden=current<0;
+      updateButton.textContent=current<0?'Update':'Update “'+list[current].name+'”';
+    }
+  }
+  q('[data-scenario]').onchange=e=>{
+    if(e.target.value==='')reset();
+    else reset(scenarios()[+e.target.value]);
+  };
+  const snapshot=()=>({values:Object.fromEntries(run.settings),
+    ...(run.overrides.size?{thresholds:Object.fromEntries([...run.overrides].map(([id])=>[id,{test:run.nodes.get(id).logic.test||'≥',limit:run.nodes.get(id).logic.limit??0}]))}:{})});
+  if(save){
+    q('[data-save]').onclick=()=>{
+      const name=prompt('Scenario name')?.trim();
+      if(!name)return;
+      const item={id:scenarioUid(),name,...snapshot()};
+      save(item,-1);run.scenario=item.id;menu();
+    };
+    q('[data-update]').onclick=()=>{
+      const index=scenarios().findIndex(s=>s.id===run.scenario);
+      if(index<0)return;
+      save({...scenarios()[index],...snapshot()},index);listed='';menu();
+    };
+  }
+  menu();
+  for(const n of nodes){
+    const box=positions.get(n.id);
+    if(!box)continue; // A partial view can still use signals from hidden boxes.
+    const c=n.logic, op=c.op, {x,y,w,h}=box;
+    const gate=Object.hasOwn(D.groups.Gates,op);
+    const symbol=({add:'Σ',sub:'−',mul:'×',div:'÷'})[op];
+    if(!(w>0&&h>0))continue;
+    const scale=symbol?Math.min(w,h)/64:Math.min(w/196,h/(gate?76:94));
+    const el=document.createElement('div');
+    el.className='dv-node';el.dataset.op=op;
+    el.style.cssText=`left:${x-bounds.x+20}px;top:${y-bounds.y+20}px;width:${w/scale}px;height:${h/scale}px;transform:scale(${scale});transform-origin:0 0`;
+    el.dataset.blockId=n.id;
+    const label=esc(n.name), unit=run.nodes.get(run.inputs.get(n.id)[0])?.logic.unit;
+    let control='';
+    if(op==='switch')control='<button role="switch"></button>';
+    if(op==='button')control='<button class="dv-push">Hold</button>';
+    if(op==='slider'||op==='number')control=`<input type="${op==='slider'?'range':'number'}" min="${+c.min}" max="${+c.max}" step="${+c.step}">`;
+    if(op==='text')control='<input type="text">';
+    if(op==='choice')control='<select>'+(Array.isArray(c.options)?c.options:[]).map(v=>'<option>'+esc(v)+'</option>').join('')+'</select>';
+    if(op==='gauge')control=`<meter min="${+c.min}" max="${+c.max}"></meter>`;
+    let detail=D.names[op]||'Unknown';
+    if(op==='compare')detail=(c.test||'≥')+' '+(run.inputs.get(n.id).length===2?'B':D.format(c.limit,unit));
+    if(['range','outside','clamp'].includes(op))detail=(op==='outside'?'Outside ':'')+c.min+' – '+c.max+(unit?' '+unit:'');
+    if(['onDelay','offDelay'].includes(op))detail+=' '+c.seconds+' s';
+    if(detail===n.name||D.controls.includes(op)||op==='status')detail='';
+    el.innerHTML=`<button class="dv-why" title="Explain result"><b>${label}</b><small>${esc(detail)}</small></button>
+      <output></output><div class="dv-control">${control}</div>`;
+    const threshold=isThreshold(c,run.inputs.get(n.id).length);
+    if(symbol){
+      el.classList.add('dv-operator');
+      if(op==='add')el.classList.add('dv-sum');
+      const result=op!=='add'&&!run.graph.links.some(l=>l.from===n.id);
+      el.innerHTML=`<button class="dv-why" aria-label="${label}" title="${label}">${symbol}</button>${result?'<output></output>':''}`;
+    }
+    if(gate){
+      el.classList.add('dv-gate');
+      el.innerHTML=`<button class="dv-why" title="Explain result"><b>${label}</b>${detail?'<small>'+esc(detail)+'</small>':''}</button><output></output>`;
+    }
+    if(threshold){
+      el.classList.add('dv-threshold');
+      el.innerHTML=`<button class="dv-why" title="Threshold properties"><b>${label}</b></button>
+        <div class="dv-verdict"><b></b><output></output></div><div class="dv-source"></div>`;
+      if(!readonly)el.onclick=()=>properties(n,el);
+    }
+    if(op==='lamp')el.classList.add('dv-lamp');
+    map.append(el);
+    const field=el.querySelector('.dv-control > *');
+    if(!threshold)el.querySelector('.dv-why').onclick=()=>{closeProperties();selected=selected===n.id?null:n.id;paint();fit()};
+    if(field){
+      field.setAttribute('aria-label',n.name);
+      if(op==='switch')field.onclick=()=>put(n.id,!run.settings.get(n.id));
+      else if(op==='button'){
+        const down=()=>put(n.id,true), up=()=>{if(run.settings.get(n.id))put(n.id,false)};
+        field.onpointerdown=e=>{field.setPointerCapture(e.pointerId);down()};
+        field.onlostpointercapture=field.onblur=field.onpointerup=field.onpointercancel=up;
+        field.onkeydown=e=>{if(!e.repeat&&['Enter',' '].includes(e.key))down()};
+        field.onkeyup=up;
+      }else if(op!=='gauge'){
+        field.oninput=()=>{
+          if(op==='number'||op==='slider'){
+            if(field.validity.valid&&Number.isFinite(field.valueAsNumber))put(n.id,field.valueAsNumber);
+          }else put(n.id,field.value);
+        };
+        field.onblur=()=>field.value=run.settings.get(n.id);
+      }
+    }
+    cards.set(n.id,{el,field,out:el.querySelector('output')});
+  }
+  const connections=new Map(links.map(l=>[l.id,l]));
+  for(const group of surface.querySelectorAll('[data-edge],[data-lid]')){
+    const link=connections.get(group.dataset.edge||group.dataset.lid);
+    if(!link||link.logicOff||!cards.has(link.from)||!cards.has(link.to))continue;
+    if(!run.inputs.get(link.to)?.includes(link.from))continue;
+    wires.push({link,group,paths:group.querySelectorAll('.line,.dl')});
+  }
+  const history=q('.dv-history'), numeric=nodes.filter(n=>D.type(n.logic.op)!=='string');
+  history.innerHTML=`<div><select aria-label="History signal">${opts(numeric.map(n=>n.name))}</select>
+    <select aria-label="Compare signal"><option value="">Compare with…</option>${opts(numeric.map(n=>n.name))}</select>
+    <small></small></div><div class="dv-plots"></div>`;
+  q('[data-trace]').disabled=!numeric.length;
+  q('[data-trace]').onclick=()=>{history.hidden=!history.hidden;paint()};
+  history.onchange=()=>paint();
+  function trace(){
+    const h=run.history;
+    if(!numeric.length||!h.length)return;
+    const t0=h[0].time,dt=h.at(-1).time-t0;
+    history.querySelector('small').textContent=`${(t0/1000).toFixed(1)} – ${((t0+dt)/1000).toFixed(1)} s`;
+    const signals=[...history.querySelectorAll('select')].filter(s=>s.value!=='').map(s=>numeric[+s.value]);
+    history.querySelector('.dv-plots').innerHTML=signals.map(n=>{
+      const data=h.map(p=>[p.time,p.data.get(n.id)]);
+      const vals=data.map(p=>p[1]).filter(v=>v!=null).map(Number);
+      if(!vals.length)return '<span>No samples</span>';
+      const binary=D.type(n.logic.op)==='boolean';
+      const lo=binary?0:Math.min(...vals),hi=binary?1:Math.max(...vals);
+      const fmt=v=>binary?(v?'On':'Off'):D.format(v,n.logic.unit);
+      let gap=true;
+      const path=data.map(([t,v])=>{
+        if(v==null){gap=true;return ''}
+        const x=720*(t-t0)/(dt||1),y=75-66*(+v-lo)/(hi-lo||1);
+        const segment=gap?'M'+x+' '+y:'H'+x+' V'+y;
+        gap=false;return segment;
+      }).join(' ');
+      return `<div><span>${esc(n.name)}<br>${esc(fmt(lo))} – ${esc(fmt(hi))}</span><svg viewBox="0 0 720 84" preserveAspectRatio="none"><path d="${path}" stroke="#818cf8" stroke-width="2.5" fill="none"/></svg></div>`;
+    }).join('');
+  }
+  function paint(){
+    for(const [id,{el,field,out}] of cards){
+      const c=run.nodes.get(id).logic, v=run.values.get(id), err=run.errors.get(id);
+      el.hidden=!!c.visible && run.values.get(c.visible)!==true;
+      el.dataset.state=err?'error':typeof v==='boolean'?String(v):'value';
+      if(!out)continue;
+      const threshold=el.classList.contains('dv-threshold');
+      if(threshold){
+        const source=run.inputs.get(id)[0],input=run.nodes.get(source);
+        const rule=thresholdLabel(run,id), caption=input?input.name+' · '+D.format(run.values.get(source),input.logic.unit):'Connect a number';
+        const b=el.querySelector('.dv-verdict b'), sub=el.querySelector('.dv-source');
+        if(b.textContent!==rule)b.title=b.textContent=rule;
+        if(sub.textContent!==caption)sub.textContent=caption;
+      }
+      const text=err||(threshold?(v?'Pass':'Fail'):(c.op==='warning'&&v)?'⚠ '+c.message:D.format(v,c.unit));
+      if(out.textContent!==text)out.title=out.textContent=text;
+      el.classList.toggle('dv-warn',c.op==='warning'&&!!v);
+      if(!field)continue;
+      if(c.op==='switch'){
+        if(field.getAttribute('aria-checked')!==String(!!v)){
+          field.textContent=v?'On':'Off';field.setAttribute('aria-checked',String(!!v));
+        }
+      }
+      else if(c.op==='button')field.setAttribute('aria-pressed',String(!!v));
+      else if(document.activeElement!==field||c.op==='slider')field.value=v??'';
+    }
+    for(const {link,group,paths} of wires){
+      const v=run.values.get(link.from);
+      group.style.visibility=cards.get(link.from).el.hidden||cards.get(link.to).el.hidden?'hidden':'';
+      const color=run.errors.has(link.to)||v==null?'#e59a26':v===false?'#f87171':v===true?'#10b981':'#818cf8';
+      for(const path of paths)path.style.stroke=color;
+      if(group.hasAttribute('data-lid'))group.style.setProperty('--c',color);
+    }
+    editor?.paint();
+    const detail=q('.dv-detail');
+    detail.hidden=selected===null;
+    if(selected!==null)detail.textContent=run.explain(selected);
+    q('.dv-health').textContent=run.errors.size?run.errors.size+' invalid · check connections':'Live';
+    menu();
+    if(!history.hidden)trace();
+  }
+  if(readonly)host.querySelectorAll('button,input,select').forEach(el=>el.disabled=true);
+  for(const event of ['pointerdown','pointerup','click','keydown','wheel','touchstart','touchend']){
+    host.addEventListener(event,e=>{
+      if(event==='keydown'&&(e.key==='Escape'||(e.target.tagName==='BUTTON'&&![' ','Enter'].includes(e.key))))return;
+      e.stopPropagation();
+    });
+  }
+  paint();fit();
+  return {paint,dispose:()=>observer.disconnect()};
+}
+
+// Ordinary Linkboard edges supply inputs in connection order. Logic-only edges
+// are marked so removing a behaviour never deletes existing drawing connections.
+function logicWire(from,to){
+  return {id:uid('e'),from,to,logicWire:true,arrow:'end',style:'solid',waypoints:[],taps:[]};
+}
+function logicBox(name,logic,x,y){
+  const color=Decisions.controls.includes(logic.op)?'blue':Decisions.type(logic.op)==='boolean'?'green':'violet';
+  return {id:uid('n'),name,logic,x,y,w:190,h:74,color,shape:'rounded',ports:[],props:[]};
+}
+function exampleDecisionDrawing(x=0){
+  const ns=[], edges=[];
+  function add(name,logic,col,row,...sources){
+    const n=logicBox(name,logic,x+col*290,row*140);
+    ns.push(n);for(const source of sources)edges.push(logicWire(source.id,n.id));
+    return n;
+  }
+  const price=add('Project cost',{op:'slider',min:0,max:20000,value:8000,step:100,unit:'£'},0,0);
+  const days=add('Lead time',{op:'number',min:0,max:365,value:14,step:1,unit:'days'},0,1);
+  const volts=add('Supply voltage',{op:'slider',min:0,max:36,value:24,step:.1,unit:'V'},0,2);
+  const ok=add('Within budget',{op:'threshold',test:'≤',limit:10000},1,0,price);
+  const ready=add('On schedule',{op:'threshold',test:'≤',limit:21},1,1,days);
+  const supply=add('Voltage valid',{op:'range',min:22,max:26},1,2,volts);
+  const guard=add('Approved',{op:'switch',value:true},1,3);
+  const result=add('Proceed',{op:'and'},2,1,ok,ready,supply,guard);
+  add('Recommendation',{op:'status',yes:'Ready to proceed',no:'Review requirements'},3,1,result);
+  return {id:uid('d'),title:'Project approval',nodes:ns,edges,tags:[],decision:result.id,
+    logicScenarios:[{name:'Over budget',values:{[price.id]:12500}},{name:'Late delivery',values:{[days.id]:35}}]};
+}
+
+// Shared palette and inspector for native diagram boxes in both editors.
+function blockOptions(current='',prompt='Add block…'){
+  return '<option value="">'+esc(prompt)+'</option>'+Object.entries(Decisions.groups).map(([title,ops])=>
+    `<optgroup label="${title}">${Object.entries(ops).map(([key,label])=>
+      `<option value="${key}" ${current===key?'selected':''}>${esc(label)}</option>`).join('')}</optgroup>`).join('');
+}
+function blockName(op,names){
+  const base=Decisions.names[op],used=new Set(names);
+  let label=base;
+  for(let i=2;used.has(label);i++)label=base+' '+i;
+  return label;
+}
+function blockConfig(op){
+  const props={
+    switch:{value:false},slider:{min:0,max:100,step:1,value:50},number:{min:0,max:100,step:1,value:0},
+    choice:{options:['Low','High']},text:{value:'Standard'},elapsed:{unit:'s'},
+    threshold:{test:'≤',limit:50,band:0},compare:{test:'≥',limit:0,band:0},
+    range:{min:0,max:100},outside:{min:0,max:100},clamp:{min:0,max:100},gauge:{min:0,max:100},
+    scale:{factor:1,offset:0},status:{yes:'Ready',no:'Blocked'},select:{yes:1,no:0},
+    match:{match:'Standard'},warning:{message:'Review required'},percent:{unit:'%'},
+    onDelay:{seconds:1},offDelay:{seconds:1},truth:{rows:[['0',false],['1',true]]},lookup:{rows:[['0',0],['1',100]]}
+  };
+  return {op,...props[op]};
+}
+// Keep wire anchors centred when switching to or from a compact operator.
+function sizeSum(box,previous,next,slide=false){
+  if((previous==='add')===(next==='add'))return;
+  if(next==='add'){
+    box.beforeSum={w:box.w,h:box.h};
+    const side=slide?80:48;
+    box.x+=(box.w-side)/2;box.y+=(box.h-side)/2;
+    box.w=box.h=side;
+  }else{
+    const {w,h}=box.beforeSum||(slide?{w:250,h:112}:{w:190,h:74});
+    box.x+=(box.w-w)/2;box.y+=(box.h-h)/2;
+    box.w=w;box.h=h;
+    delete box.beforeSum;
+  }
+}
+function blockSummary(run,id){
+  const n=run?.nodes.get(id);
+  if(!n||n.logic.op==='add')return '';
+  const rule=thresholdSummary(run,id);
+  if(rule)return rule;
+  const title=Decisions.names[n.logic.op];
+  const result=run.errors.has(id)?'Check inputs':Decisions.format(run.values.get(id),n.logic.unit);
+  return (title===n.name?'':title+' · ')+result;
+}
+function blockInspector({graph,id,scope,configure,rewire,rename,name}){
+  const D=Decisions,run=D.create(graph),n=run.nodes.get(id),c=n?.logic,op=c?.op;
+  const sources=run.inputs.get(id)||[], fixed=isThreshold(c,sources.length);
+  const el=document.createElement('div');
+  el.className='block-editor';
+  const option=(key,label,v)=>`<option value="${esc(key)}" ${v===key?'selected':''}>${esc(label)}</option>`;
+  el.innerHTML=`<label>Box type<select data-type>${blockOptions(fixed?'threshold':op,'Plain box')}</select></label>`;
+  if(!c)el.insertAdjacentHTML('beforeend','<button class="btn sm" data-make-threshold>Make Threshold</button>');
+  const q=sel=>el.querySelector(sel);
+  q('[data-type]').onchange=e=>configure(e.target.value?blockConfig(e.target.value):null,true);
+  if(!c)q('[data-make-threshold]').onclick=()=>configure(blockConfig('threshold'),true);
+  for(const event of ['input','change','focusin','click','keydown'])el.addEventListener(event,e=>e.stopPropagation());
+  if(!c)return el;
+  const [min,max,kind]=D.spec(op);
+  let html=`<label>Name<input data-block-name value="${esc(name)}" maxlength="90"></label>`;
+  if(max){
+    const count=Math.max(sources.length,min);
+    const choices=graph.nodes.filter(a=>a.id!==id&&D.type(a.logic.op)===kind);
+    const inputRow=i=>{
+      const v=sources[i], label=['latch','count'].includes(op)&&i===1?'Reset':max===1?'Input':'Input '+(i+1);
+      return `<label>${label}<select aria-label="${label}" data-source="${i}">${option('','Choose '+kind+' input…',v)}
+        ${v&&!choices.some(a=>a.id===v)?option(v,'Incompatible · '+run.nodes.get(v)?.name,v):''}
+        ${choices.map(a=>option(a.id,a.name,v)).join('')}</select></label>`;
+    };
+    for(let i=0;i<count;i++)html+=inputRow(i);
+    if(count<max)html+=inputRow(count);
+  }
+  el.insertAdjacentHTML('beforeend',html);
+  q('[data-block-name]').onchange=e=>{const value=e.target.value.trim();if(value)rename(value);else e.target.value=name};
+  el.querySelectorAll('[data-source]').forEach(s=>s.onchange=()=>{
+    const next=[...sources];next[+s.dataset.source]=s.value;rewire(next.filter(Boolean));
+  });
+  if(fixed){
+    const editor=thresholdEditor(run,id,{scope,write:(patch,first)=>{
+      configure({...n.logic,...patch},false,first);
+      run.setThreshold(id,patch);run.tick(0);
+    }});
+    el.append(editor.el);
+  }
+  const field=(key,label,type='number')=>`<label>${label}<input data-prop="${key}" type="${type}" step="any" value="${esc(c[key]??0)}"></label>`;
+  const select=(key,label,values)=>`<label>${label}<select data-prop="${key}">${values.map(v=>option(v,v||'Unitless',c[key])).join('')}</select></label>`;
+  let more='';
+  if(op==='switch')more+=`<label>Default<select data-prop="value">${option('off','Off',c.value?'on':'off')+option('on','On',c.value?'on':'off')}</select></label>`;
+  if(['number','slider'].includes(op))more+=field('value','Value')+field('step','Increment');
+  if(['slider','number','range','outside','clamp','gauge'].includes(op))more+=field('min','Minimum')+field('max','Maximum');
+  if(D.type(op)==='number')more+=select('unit','Unit',op==='elapsed'?['s','ms','min','h','days']:D.units);
+  if(op==='choice')more+=`<label>Options · first is default<input data-prop="options" value="${esc(c.options?.join(', '))}"></label>`;
+  if(op==='text')more+=field('value','Default','text');
+  if(op==='match')more+=field('match','Match text','text');
+  if(op==='warning')more+=field('message','Warning','text');
+  if(op==='compare'&&!fixed)more+=select('test','Comparison',['≥','>','≤','<','=','≠']);
+  if(fixed||op==='compare')more+=field('band','Hysteresis');
+  if(['select','status'].includes(op))for(const key of ['yes','no'])more+=field(key,key==='yes'?'When true':'When false',op==='select'?'number':'text');
+  if(['onDelay','offDelay'].includes(op))more+=field('seconds','Delay in seconds');
+  if(op==='scale')more+=field('factor','Multiply by')+field('offset','Then add');
+  if(['truth','lookup'].includes(op))more+=`<label>Table · one input=result per line<textarea data-prop="rows">${esc(c.rows?.map(([k,v])=>k+'='+Number(v)).join('\n'))}</textarea></label>`;
+  more+=`<label>Show only when<select data-prop="visible"><option value="">Always visible</option>${graph.nodes.filter(a=>a.id!==id&&D.type(a.logic.op)==='boolean').map(a=>option(a.id,a.name,c.visible)).join('')}</select></label>`;
+  el.insertAdjacentHTML('beforeend',more+'<small role="alert"></small>');
+  const alert=q('[role=alert]');
+  if(!fixed)alert.textContent=run.errors.get(id)||blockSummary(run,id);
+  for(const f of el.querySelectorAll('[data-prop]'))f.onchange=()=>{
+    const key=f.dataset.prop;
+    let value=f.type==='number'?f.valueAsNumber:f.value;
+    if(f.type==='number'&&!Number.isFinite(value)){alert.textContent='Enter a number.';return}
+    if(key==='value'&&op==='switch')value=value==='on';
+    if(key==='options'){
+      value=value.split(',').map(v=>v.trim()).filter(Boolean);
+      if(!value.length){alert.textContent='Add an option.';return}
+    }
+    if(key==='rows'){
+      const rows=[];
+      for(const line of value.trim().split('\n')){
+        const [k,v,...extra]=line.split('=').map(s=>s.trim());
+        if(!k||!v||extra.length||!Number.isFinite(+v)||(op==='truth'?(!/^[01]+$/.test(k)||!/^[01]$/.test(v)):!Number.isFinite(+k))){
+          alert.textContent='Use one input=result pair per line.';return;
+        }
+        rows.push([op==='truth'?k:String(+k),op==='truth'?v==='1':+v]);
+      }
+      value=rows;
+    }
+    const next={...c,[key]:value};
+    if(next.min>=next.max||next.step<=0||next.band<0||next.seconds<0){alert.textContent='Check the limits and increment.';return}
+    if(next.step){
+      if(key==='value'&&(next.value<next.min||next.value>next.max)){alert.textContent='Value outside limits.';return}
+      const steps=(Math.min(next.max,Math.max(next.min,next.value))-next.min)/next.step;
+      const count=Math.min(Math.round(steps),Math.floor((next.max-next.min)/next.step+1e-8));
+      next.value=Number((next.min+count*next.step).toPrecision(14));
+    }
+    if(fixed||f.tagName==='SELECT'){configure(next,true);return}
+    // Keep the next field mounted when a click or Tab commits this edit.
+    configure(next,false,true);
+    Object.assign(c,next);
+    if(next.step)q('[data-prop=value]').value=next.value;
+    run.tick(0);
+    alert.textContent=run.errors.get(id)||blockSummary(run,id);
+  };
+  return el;
+}
+
+// Scenarios are named, sparse sets of input values and threshold limits.
+// Anything a scenario leaves out keeps the drawing's default.
+const scenarioUid=()=>'sc'+Math.random().toString(36).slice(2,10);
+function loadScenario(run,s){
+  if(s&&!s.id)s.id=scenarioUid();
+  run.reset(performance.now(),s?.values,s?.thresholds);
+  run.scenario=s?.id??null;
+}
+// The inspector is rebuilt after every edit. Remember the open scenario per model.
+const scenarioPick=new Map();
+function scenarioFields(graph){
+  const count=id=>graph.links.filter(l=>l.to===id).length;
+  return {
+    inputs:graph.nodes.filter(n=>Decisions.controls.includes(n.logic.op)&&!['elapsed','button'].includes(n.logic.op)),
+    limits:graph.nodes.filter(n=>isThreshold(n.logic,count(n.id)))
+  };
+}
+function scenarioEditor({graph,write,defaultId=null,setDefault,defaultLabel='Load when presenting'}){
+  const D=Decisions, list=graph.scenarios||[], {inputs,limits}=scenarioFields(graph);
+  for(const s of list)s.id??=scenarioUid();
+  const unitOf=n=>n.logic.unit||'';
+  const sourceUnit=n=>unitOf(graph.nodes.find(a=>a.id===graph.links.find(l=>l.to===n.id)?.from)||{logic:{}});
+  let pick=scenarioPick.get(graph.id);
+  if(!list.some(s=>s.id===pick))pick=list[0]?.id;
+  const el=document.createElement('div');
+  el.className='scenario-editor';
+  const current=list.find(s=>s.id===pick);
+  const option=(v,label,selected)=>`<option value="${esc(v)}" ${selected?'selected':''}>${esc(label)}</option>`;
+  const fallback=n=>D.format(D.initial(n.logic),unitOf(n));
+  function inputField(n){
+    const c=n.logic, v=current.values?.[n.id], set=v!==undefined, id=esc(n.id);
+    let field;
+    if(c.op==='switch')field=`<select data-val="${id}">${option('','Default · '+fallback(n),!set)}${option('off','Off',set&&!v)}${option('on','On',set&&v)}</select>`;
+    else if(c.op==='choice')field=`<select data-val="${id}">${option('','Default · '+fallback(n),!set)}${(c.options||[]).map(o=>option(o,o,set&&v===o)).join('')}</select>`;
+    else if(c.op==='text')field=`<input type="text" data-val="${id}" value="${set?esc(v):''}" placeholder="Default · ${esc(fallback(n))}">`;
+    else field=`<span class="th-step"><button type="button" data-nudge="-1" aria-label="Decrease ${esc(n.name)}">−</button>
+      <input type="number" inputmode="decimal" data-val="${id}" min="${+c.min}" max="${+c.max}" step="${+c.step||'any'}" value="${set?+v:''}" placeholder="${esc(fallback(n))}">
+      <button type="button" data-nudge="1" aria-label="Increase ${esc(n.name)}">+</button></span>`;
+    return `<div class="sc-field${set?' set':''}"><span>${esc(n.name)}${unitOf(n)&&!['switch','choice','text'].includes(c.op)?' <small>'+esc(unitOf(n))+'</small>':''}</span>
+      ${field}${set?`<button type="button" class="sc-clear" data-clear="${id}" title="Use the drawing default" aria-label="Use the default for ${esc(n.name)}">↺</button>`:''}</div>`;
+  }
+  function limitField(n){
+    const t=current.thresholds?.[n.id]||{}, set=t.test!==undefined||t.limit!==undefined, id=esc(n.id);
+    const ops=['≤','<','≥','>','=','≠'];
+    return `<div class="sc-field sc-th${set?' set':''}"><span>${esc(n.name)}${sourceUnit(n)?' <small>'+esc(sourceUnit(n))+'</small>':''}</span>
+      <span class="sc-limit"><select data-test="${id}" aria-label="${esc(n.name)} comparison">${option('','Default · '+(n.logic.test||'≥'),t.test===undefined)}${ops.map(o=>option(o,o,t.test===o)).join('')}</select>
+      <input type="number" inputmode="decimal" step="any" data-limit="${id}" aria-label="${esc(n.name)} threshold" value="${t.limit??''}" placeholder="${esc(String(n.logic.limit??0))}"></span>
+      ${set?`<button type="button" class="sc-clear" data-unlimit="${id}" title="Use the drawing threshold" aria-label="Use the default threshold for ${esc(n.name)}">↺</button>`:''}</div>`;
+  }
+  function compare(){
+    const cell=(n,s,kind)=>{
+      if(kind==='limit'){
+        const t=s?.thresholds?.[n.id]||{}, set=t.test!==undefined||t.limit!==undefined;
+        return `<td class="${set?'set':''}">${esc((t.test??n.logic.test??'≥')+' '+D.format(t.limit??n.logic.limit??0,sourceUnit(n)))}</td>`;
+      }
+      const v=s?.values?.[n.id], set=v!==undefined;
+      return `<td class="${set?'set':''}">${esc(D.format(set?v:D.initial(n.logic),unitOf(n)))}</td>`;
+    };
+    const row=(n,kind)=>`<tr><th>${esc(n.name)}</th>${cell(n,null,kind)}${list.map(s=>cell(n,s,kind)).join('')}</tr>`;
+    return `<details class="sc-compare"><summary>Compare all scenarios</summary><div class="sc-table"><table>
+      <thead><tr><th></th><th>Drawing</th>${list.map(s=>`<th>${esc(s.name)}</th>`).join('')}</tr></thead>
+      <tbody>${inputs.map(n=>row(n,'value')).join('')}${limits.map(n=>row(n,'limit')).join('')}</tbody></table></div></details>`;
+  }
+  const chips=list.map(s=>`<button type="button" class="sc-chip${s.id===pick?' on':''}" data-pick="${esc(s.id)}" aria-pressed="${s.id===pick}">${s.id===defaultId?'▶ ':''}${esc(s.name)}</button>`).join('');
+  el.innerHTML=`<h4>Scenarios <button type="button" class="sc-new" data-new>+ New</button></h4>
+    ${list.length?`<div class="sc-chips">${chips}</div>`:`<p class="sc-hint">${inputs.length||limits.length?'Save named sets of input values and thresholds, then switch between them when presenting. A new scenario starts from the drawing defaults.':'Add sliders, switches or thresholds to create scenarios.'}</p>`}
+    ${current?`<div class="sc-body">
+      <label class="sc-name"><span>Name</span><input data-name value="${esc(current.name)}" maxlength="60"></label>
+      ${setDefault?`<label class="sc-default"><input type="checkbox" data-default ${current.id===defaultId?'checked':''}> ${esc(defaultLabel)}</label>`:''}
+      ${inputs.length?'<div class="sc-group">Inputs</div>'+inputs.map(inputField).join(''):''}
+      ${limits.length?'<div class="sc-group">Thresholds <small>blank keeps the drawing value</small></div>'+limits.map(limitField).join(''):''}
+      <small class="sc-alert" role="alert"></small>
+      <div class="sc-actions"><button type="button" data-duplicate>Duplicate</button><button type="button" data-delete>Delete</button></div>
+      ${list.length>1||inputs.length?compare():''}</div>`:''}`;
+  const q=s=>el.querySelector(s), alert=q('.sc-alert');
+  for(const event of ['input','change','focusin','click','keydown','pointerdown'])el.addEventListener(event,e=>e.stopPropagation());
+  // Every edit writes a fresh list, so the host can keep its own undo history.
+  function commit(change){
+    const next=structuredClone(list), item=next.find(s=>s.id===pick);
+    if(change(item,next)===false)return;
+    for(const s of next){
+      if(s.values&&!Object.keys(s.values).length)delete s.values;
+      if(s.thresholds&&!Object.keys(s.thresholds).length)delete s.thresholds;
+    }
+    write(next);
+  }
+  function uniqueName(base){
+    const used=new Set(list.map(s=>s.name));
+    let name=base;
+    for(let i=2;used.has(name);i++)name=base+' '+i;
+    return name;
+  }
+  q('[data-new]').onclick=()=>{
+    const id=scenarioUid();scenarioPick.set(graph.id,id);
+    commit((_,next)=>{next.push({id,name:uniqueName('Scenario '+(list.length+1))})});
+  };
+  el.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{
+    scenarioPick.set(graph.id,b.dataset.pick);
+    el.replaceWith(scenarioEditor({graph,write,defaultId,setDefault,defaultLabel}));
+  });
+  if(!current)return el;
+  q('[data-name]').onchange=e=>{
+    const name=e.target.value.trim();
+    if(!name){e.target.value=current.name;return}
+    commit(item=>{item.name=name});
+  };
+  q('[data-name]').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+  if(setDefault)q('[data-default]').onchange=e=>setDefault(e.target.checked?current.id:null);
+  q('[data-duplicate]').onclick=()=>{
+    const id=scenarioUid();scenarioPick.set(graph.id,id);
+    commit((item,next)=>{next.splice(next.indexOf(item)+1,0,{...structuredClone(item),id,name:uniqueName(item.name+' copy')})});
+  };
+  q('[data-delete]').onclick=()=>{
+    if(!confirm('Delete the scenario “'+current.name+'”?'))return;
+    const index=list.indexOf(current);
+    scenarioPick.set(graph.id,list[index+1]?.id||list[index-1]?.id);
+    if(current.id===defaultId)setDefault?.(null);
+    commit((item,next)=>{next.splice(next.indexOf(item),1)});
+  };
+  function value(n,field){
+    const c=n.logic;
+    if(c.op==='switch')return field.value===''?undefined:field.value==='on';
+    if(c.op==='choice'||c.op==='text')return field.value===''?undefined:field.value;
+    if(field.value==='')return undefined;
+    let v=field.valueAsNumber;
+    if(!Number.isFinite(v)){alert.textContent='Enter a number for '+n.name+'.';return null}
+    v=Math.min(c.max,Math.max(c.min,v));
+    const step=c.step>0?c.step:0;
+    if(step)v=Number((c.min+Math.round((v-c.min)/step)*step).toPrecision(14));
+    return Math.min(c.max,v);
+  }
+  for(const field of el.querySelectorAll('[data-val]')){
+    const n=inputs.find(a=>a.id===field.dataset.val);
+    field.onchange=()=>{
+      const v=value(n,field);
+      if(v===null)return;
+      commit(item=>{
+        item.values??={};
+        if(v===undefined)delete item.values[n.id];else item.values[n.id]=v;
+      });
+    };
+    if(field.type==='number')field.onkeydown=e=>{if(e.key==='Enter')field.blur()};
+  }
+  el.querySelectorAll('[data-nudge]').forEach(b=>b.onclick=()=>{
+    const field=b.parentElement.querySelector('[data-val]'), n=inputs.find(a=>a.id===field.dataset.val);
+    const base=field.value===''?D.initial(n.logic):field.valueAsNumber;
+    field.value=base+Number(b.dataset.nudge)*(n.logic.step>0?n.logic.step:1);
+    field.onchange();
+  });
+  el.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>commit(item=>{delete item.values?.[b.dataset.clear]}));
+  el.querySelectorAll('[data-unlimit]').forEach(b=>b.onclick=()=>commit(item=>{delete item.thresholds?.[b.dataset.unlimit]}));
+  function setLimit(id,patch){
+    commit(item=>{
+      const t={...item.thresholds?.[id],...patch};
+      for(const k of Object.keys(t))if(t[k]===undefined)delete t[k];
+      item.thresholds??={};
+      if(Object.keys(t).length)item.thresholds[id]=t;else delete item.thresholds[id];
+    });
+  }
+  el.querySelectorAll('[data-test]').forEach(s=>s.onchange=()=>setLimit(s.dataset.test,{test:s.value||undefined}));
+  el.querySelectorAll('[data-limit]').forEach(f=>{
+    f.onchange=()=>{
+      if(f.value!==''&&!Number.isFinite(f.valueAsNumber)){alert.textContent='Enter a number for the threshold.';return}
+      setLimit(f.dataset.limit,{limit:f.value===''?undefined:f.valueAsNumber});
+    };
+    f.onkeydown=e=>{if(e.key==='Enter')f.blur()};
+  });
+  return el;
+}
+
+// On a phone the details panel becomes a bottom sheet. Selecting a box shows a
+// bar of large buttons above the dock, and Properties opens the sheet. The
+// drawing stays visible above the sheet, so changes show as they are made.
+const Phone=(()=>{
+  const query=matchMedia('(max-width:640px)');
+  let hooks=null, bar=null;
+  function init(options){
+    hooks=options;
+    const panel=options.panel;
+    const head=document.createElement('div');
+    head.className='sheet-bar';
+    head.innerHTML='<b>Properties</b><button type="button" class="sheet-close" aria-label="Close properties">✕</button>';
+    head.querySelector('button').onclick=()=>hooks.close();
+    panel.prepend(head);
+    // Swipe the bar down to close the sheet.
+    let start=null;
+    head.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))start=e.clientY});
+    head.addEventListener('pointerup',e=>{if(start!==null&&e.clientY-start>40)hooks.close();start=null});
+    head.addEventListener('pointercancel',()=>start=null);
+    bar=document.createElement('div');
+    bar.id='sel-bar';bar.hidden=true;
+    bar.setAttribute('role','toolbar');
+    document.body.append(bar);
+    for(const event of ['pointerdown','click','keydown'])bar.addEventListener(event,e=>e.stopPropagation());
+    query.addEventListener('change',()=>{if(!query.matches)bar.hidden=true;else hooks.refresh?.()});
+  }
+  // `item` is {title, actions:[{label, fn, danger}]} or null to hide the bar.
+  function select(item){
+    if(!bar)return;
+    if(!query.matches||!item){bar.hidden=true;return}
+    bar.hidden=false;
+    bar.innerHTML=`<span>${esc(item.title||'Box')}</span>`;
+    for(const a of item.actions){
+      const b=document.createElement('button');
+      b.type='button';b.textContent=a.label;
+      if(a.primary)b.className='primary';
+      if(a.danger)b.className='danger';
+      b.onclick=()=>a.fn();
+      bar.append(b);
+    }
+  }
+  function title(text){
+    const b=hooks?.panel.querySelector('.sheet-bar b');
+    if(b)b.textContent=text||'Properties';
+  }
+  return {get on(){return query.matches},init,select,title,open:()=>hooks?.open(),close:()=>hooks?.close()};
+})();
+
 /* ------------------------------------------------------------------ the deck model
    Scenes form a graph. Each scene has one `next` (where Continue goes) and any number of
    `detours` (side quests). The TRUNK is the chain from the start scene along `next`. A scene off
@@ -1092,6 +2417,9 @@ function dgBounds(dg) {
   const add = (x, y) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); };
   for (const b of dg.boxes) if (!b.ghost) { add(b.x, b.y); add(b.x + b.w, b.y + b.h); }
   for (const l of dg.links) if (!l.ghost) for (const q of [...(l.pts || []), ...(l.extra || []).flat()]) add(q[0], q[1]);
+  for(const stroke of dg.diagramInk||[])if(validInkStroke(stroke)){
+    const b=inkBounds([stroke]);add(b.x,b.y);add(b.x+b.w,b.y+b.h);
+  }
   return x0 === Infinity ? { x: 0, y: 0, w: 0, h: 0 } : { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }
 /* Move and scale the whole diagram: every box, and the routed lines with them. */
@@ -1099,6 +2427,7 @@ function dgTransform(dg, src, ax, ay, k, dx = 0, dy = 0) {
   const T = (x, y) => [Math.round(ax + (x - ax) * k + dx), Math.round(ay + (y - ay) * k + dy)];
   src.boxes.forEach((b0, i) => { const b = dg.boxes[i], [x, y] = T(b0.x, b0.y); b.x = x; b.y = y; b.w = Math.max(4, Math.round(b0.w * k)); b.h = Math.max(4, Math.round(b0.h * k)); });
   src.links.forEach((l0, i) => { const l = dg.links[i]; if (l0.pts) l.pts = l0.pts.map(q => T(q[0], q[1])); if (l0.extra) l.extra = l0.extra.map(e => e.map(q => T(q[0], q[1]))); });
+  if(src.diagramInk)dg.diagramInk=src.diagramInk.filter(validInkStroke).map(({color,points})=>({color,points:points.map(([x,y,w])=>[ax+(x-ax)*k+dx,ay+(y-ay)*k+dy,w*k])}));
   dg.frame = dgBounds(dg);
 }
 /* The space a diagram has on its template. */
@@ -1611,13 +2940,20 @@ function diagramHTML(dg, edit, marks) {
   }
   /* groups first, the biggest at the back, so a group inside a group sits on top of it */
   const isG = b => b.shape === 'group', tab = ts < .8;
+  const logic=dg.logic?Decisions.create(dg.logic):null;
   const boxes = [...dg.boxes].sort((a, b) => isG(b) - isG(a) || (isG(a) && isG(b) ? b.w * b.h - a.w * a.h : 0)).map(b => { const m = marks?.get(b.id);
+    const rule=logic&&blockSummary(logic,b.id);
+    const sum=logic?.nodes.get(b.id)?.logic.op==='add';
+    const title=sum?` title="${esc(b.label)}"`:'';
+    if(sum)b={...b,label:'Σ',sub:''};
+    else if(rule)b={...b,sub:rule};
     const pad = [10 * ts, 16 * ts], bw = Math.max(1.5, 3 * ts), target = clamp(30 * ts * 1.3, 11, 30);
     const f = isG(b) ? clamp(24 * ts * 1.3, 11, 24) : b.shape === 'bar' ? clamp(22 * ts * 1.2, 11, 22) : fitFont(b.label, b.w - 2 * (pad[1] + bw), (b.h - 2 * (pad[0] + bw)) * (b.sub ? .66 : 1), target);
     const sty = ts < .999 ? `;--ts:${ts.toFixed(3)};padding:${pad[0].toFixed(1)}px ${pad[1].toFixed(1)}px;border-width:${bw.toFixed(1)}px;border-radius:${b.shape === 'pill' || b.shape === 'circle' ? '' : (22 * ts).toFixed(1) + 'px'}` : '';
     const native = b.lbShape && !isG(b) && !['rounded','pill','ellipse','note'].includes(b.lbShape);
     const silhouette = native ? `<svg viewBox="0 0 ${+b.w} ${+b.h}" preserveAspectRatio="none">${shapeSVG(b.lbShape,clamp(+b.w,1,5000),clamp(+b.h,1,5000))}</svg>` : '';
-    return `<div class="dbox${native ? ' native-shape' : ''} sh-${b.shape || 'rounded'}${b.ghost ? ' ghost' : ''}${isG(b) && tab ? ' tabbed' : ''}${edit && st.edSel === 'b:' + b.id ? ' sel' : ''}${m ? ' sq-anchor' : ''}" data-mid="b:${b.id}" data-bid="${b.id}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;--c:${PAL[b.color] || PAL.slate}${m ? `;--qc:${m.color}` : ''}${sty}">${silhouette}${b.shape === 'term' ? '' : `<div class="dl1"${f !== 30 ? ` style="font-size:${f.toFixed(1)}px"` : ''}>${esc(b.label)}</div>`}${b.sub ? `<div class="ds"${f !== 30 ? ` style="font-size:${Math.max(9, f * .66).toFixed(1)}px"` : ''}>${esc(b.sub)}</div>` : ''}${m ? `<div class="sqb" data-choice="${m.i}" title="Side quest ${m.i + 1}: ${esc(m.label)}">${m.i + 1}</div>` : ''}${edit ? '<div class="dhandle" title="Drag to another box to connect"></div>' : ''}</div>`; }).join('');
+    return `<div class="dbox${native ? ' native-shape' : ''} sh-${b.shape || 'rounded'}${b.ghost ? ' ghost' : ''}${isG(b) && tab ? ' tabbed' : ''}${edit && st.edSel === 'b:' + b.id ? ' sel' : ''}${m ? ' sq-anchor' : ''}" data-mid="b:${b.id}" data-bid="${b.id}"${title} style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;--c:${PAL[b.color] || PAL.slate}${m ? `;--qc:${m.color}` : ''}${sty}">${silhouette}${b.shape === 'term' ? '' : `<div class="dl1"${f !== 30 ? ` style="font-size:${f.toFixed(1)}px"` : ''}>${esc(b.label)}</div>`}${b.sub ? `<div class="ds"${f !== 30 ? ` style="font-size:${Math.max(9, f * .66).toFixed(1)}px"` : ''}>${esc(b.sub)}</div>` : ''}${m ? `<div class="sqb" data-choice="${m.i}" title="Side quest ${m.i + 1}: ${esc(m.label)}">${m.i + 1}</div>` : ''}${edit ? '<div class="dhandle" title="Drag to another box to connect"></div>' : ''}</div>`; }).join('');
+  if(dg.diagramInk?.length)svg+=`<g class="slide-ink" fill="none" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">${diagramStrokesSVG(dg.diagramInk.filter(validInkStroke))}</g>`;
   const groups = boxes; // groups sorted first so they sit underneath
   /* In the editor the whole diagram has a frame: click empty space inside it (or its tab) to pick
      the diagram up as one thing, then drag to move it, drag a corner to resize it, Delete to remove it. */
@@ -1676,6 +3012,7 @@ function makeSlide(s, opt = {}) {
   el.className = `slide th-${deck.theme} signs-${deck.signposts || 'badges'} dens-${densityOf(s)}${s.template === 'document' ? ' docfull' : ''}${opt.edit ? ' edit' : ''}${opt.edit && st.lbPick && s.c.lb ? ' lbpick' : ''}`; el.dataset.sid = s.id;
   const bs = brandStyle(); if (bs) el.style.cssText = bs;
   el.innerHTML = slideHTML(s, opt) + brandHTML(s, opt);
+  if (opt.present) { addPulloutPins(el,s); if(PR.on)mountDecisionSlide(el,s); }
   if (opt.present && isPuzzle(s) && el.querySelector('.dg')) {
     el.classList.add('pzon'); el.querySelector('.dg .dlinks').insertAdjacentHTML('afterend', `<svg class="pzwires" viewBox="0 0 ${W} ${H}"></svg>`);
     el.insertAdjacentHTML('beforeend', `<div class="pzbar"><b>Wire it yourself</b><span class="pzs"></span><button data-pz="check">Check</button><button data-pz="reveal">Show the answer</button><button data-pz="reset" title="Take every wire away">Start again</button></div>`);
@@ -4299,7 +5636,10 @@ function renderInspector() {
       <li>Tablet: swipe to move on or back, long-press for side quests; pinch to zoom the map. Right-click or long-press a card or box for Copy, Paste and more.</li></ul></div>`; }
     else h = `<div class="sec" style="padding-bottom:12px"><div class="btns" style="margin-top:0"><button class="btn sm primary" data-act="present-here">▶ Present from here</button><button class="btn sm" data-act="edit">Edit scene</button><button class="btn sm" data-act="dup">Duplicate</button><button class="btn sm danger" data-act="del">Delete</button></div></div>` + sceneSettings(s);
   } else h = editorInspector(s);
-  $('#insp').innerHTML = h;
+  $('#insp').innerHTML = h + (s ? decisionInspector(s) : '');
+  if(s&&st.view==='scene'&&st.edSel?.startsWith('b:'))slideBlock(s,st.edSel.slice(2));
+  else if(s)slideScenarios(s);
+  slidePhoneSelection(s);
 }
 function timingSection() {
   const T = A.T, tt = trunkTime(), B = budgetS(), qs = questsOnce(), all = tt + qs.reduce((t, q) => t + Math.max(0, questCost(q).add), 0);
@@ -4443,6 +5783,7 @@ function editorInspector(s) {
         <div class="btns"><button class="btn sm primary" data-act="lb-edit">✎ ${lbd ? 'Edit in Linkboard' : 'Open in Linkboard'}</button>${lbd ? '<button class="btn sm" data-act="lb-unlink">Unlink</button>' : ''}<button class="btn sm" data-act="lb-pick">Use a saved drawing…</button></div>
         <p class="hint">Linkboard is the full drawing app: ports, signal tags, buses, routing, parts. Work there without the slideshow and the slide follows.</p></div>${lbd ? viewSection(s, lbd) : ''}`; }
   }
+  h += pulloutSettings(s);
   h += `<div class="sec"><h4>Speaker notes</h4><textarea class="inp" data-c="notes" style="min-height:90px" placeholder="Only you see these, in the presenter view">${esc(c.notes)}</textarea></div>`;
   h += sceneSettings(s);
   if (["diagram","diagram-notes"].includes(t)) h = `<div class="sec"><button class="btn sm primary" data-link-viewers>Link viewers · ${c.probes?.length || 0}</button></div>` + h;
@@ -4511,7 +5852,11 @@ document.addEventListener('pointerdown', e => {
        rarely produce a browser double-click. */
     if (edTap && edTap.id === b.id && now - edTap.t < 420) { edTap = null; const lab = $(`#edbox [data-bid="${b.id}"] .dl1`); if (lab) startTextEdit(lab, b.id); e.preventDefault(); return; }
     edTap = { id: b.id, t: now };
-    st.edSel = 'b:' + b.id; edDrag = { type: 'move', b, x0: b.x, y0: b.y, p, moved: false, sx: e.clientX, sy: e.clientY, pt: e.pointerType }; renderEditor(); renderInspector(); e.preventDefault(); return;
+    st.edSel = 'b:' + b.id; edDrag = { type: 'move', b, x0: b.x, y0: b.y, p, moved: false, sx: e.clientX, sy: e.clientY, pt: e.pointerType }; renderEditor(); renderInspector();
+    if($('#insp .block-editor')&&!Phone.on){
+      $('#right').classList.add('drawer-open');$('#left').classList.remove('drawer-open');$('#right').scrollTop=0;
+    }
+    e.preventDefault(); return;
   }
   const lk = e.target.closest('[data-link]');
   if (lk) { st.edSel = 'l:' + lk.dataset.link; renderEditor(); renderInspector(); return; }
@@ -4571,26 +5916,27 @@ document.addEventListener('pointerup', e => {
   if (['move', 'imove', 'iresize', 'dgmove', 'dgscale'].includes(d.type)) { if (d.moved) changed(); else if (d.type.startsWith('dg')) renderInspector(); return; }
   $('#edtmp')?.remove();
   const tEl = document.elementFromPoint(e.clientX, e.clientY)?.closest('.dbox');
-  if (tEl && tEl.dataset.bid !== d.from) { const s = S(st.sel); mutate(() => { const l = { id: uid('l'), from: d.from, to: tEl.dataset.bid, label: '', color: 'slate' }; s.c.diagram.links.push(l); st.edSel = 'l:' + l.id; }); }
+  if (tEl && tEl.dataset.bid !== d.from) { const s = S(st.sel); mutate(() => { const l = { id: uid('l'), from: d.from, to: tEl.dataset.bid, label: '', color: 'slate' }; s.c.diagram.links.push(l); slideWire(s,l); st.edSel = 'l:' + l.id; }); }
 });
 function deleteEdSel() {
   const s = S(st.sel), dg = s?.c.diagram; if (!s || !st.edSel) return;
   if (st.edSel === 'dg') { deleteDiagram(s); return; }
   if (st.edSel.startsWith('i:')) { const id = st.edSel.slice(2); mutate(() => { s.c.images = s.c.images.filter(x => x.id !== id); st.edSel = null; }); return; }
-  mutate(() => { if (st.edSel.startsWith('b:')) { const id = st.edSel.slice(2); dg.boxes = dg.boxes.filter(b => b.id !== id); dg.links = dg.links.filter(l => l.from !== id && l.to !== id); } else dg.links = dg.links.filter(l => 'l:' + l.id !== st.edSel); st.edSel = null; });
+  mutate(()=>removeSlideItem(s,st.edSel));
 }
 function eraseEd(e) {
   if (VIEWER) return;
-  const s = S(st.sel), dg = s.c.diagram, bEl = edBoxAt(e), lk = e.target.closest('[data-link]');
-  if (bEl) { const id = bEl.dataset.bid; mutate(() => { dg.boxes = dg.boxes.filter(b => b.id !== id); dg.links = dg.links.filter(l => l.from !== id && l.to !== id); st.edSel = null; }); toast('Erased · Ctrl+Z to undo'); }
-  else if (lk) { mutate(() => { dg.links = dg.links.filter(l => l.id !== lk.dataset.link); st.edSel = null; }); toast('Erased · Ctrl+Z to undo'); }
+  const s=S(st.sel), b=e.target.closest('[data-bid]'), l=e.target.closest('[data-link]');
+  if(!b&&!l)return;
+  mutate(()=>removeSlideItem(s,b?'b:'+b.dataset.bid:'l:'+l.dataset.link));
+  toast('Erased · Ctrl+Z to undo');
 }
 function startTextEdit(el, boxId) {
   const s = S(st.sel); if (!s) return;
   el.contentEditable = 'true'; el.classList.add('inl'); el.focus();
   const range = document.createRange(); range.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
   const finish = () => { el.contentEditable = 'false'; const v = el.textContent.trim();
-    mutate(() => { if (boxId) { const b = s.c.diagram.boxes.find(x => x.id === boxId); if (b) b.label = v; } else if (el.dataset.pl) { const l = s.c.diagram.links.find(x => x.id === el.dataset.pl); if (l) l.label = v; } else { const k = el.dataset.field; s.c[k] = k === 'cite' ? v.replace(/^[—–-]\s*/, '') : v; } }); };
+    mutate(() => { if (boxId) { const b = s.c.diagram.boxes.find(x => x.id === boxId); if (b) renameSlideBlock(s,b,v); } else if (el.dataset.pl) { const l = s.c.diagram.links.find(x => x.id === el.dataset.pl); if (l) l.label = v; } else { const k = el.dataset.field; s.c[k] = k === 'cite' ? v.replace(/^[—–-]\s*/, '') : v; } }); };
   el.addEventListener('blur', finish, { once: true });
   el.addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); el.blur(); } if (ev.key === 'Escape') { el.blur(); } ev.stopPropagation(); });
 }
@@ -4966,7 +6312,7 @@ insp.addEventListener('input', e => {
   else if (el.dataset.f === 'dlabel') { s.detours[+el.dataset.i].label = el.value; changed(true); refreshSoft(); }
   else if (el.dataset.f === 'dname') { const d = s.detours[+el.dataset.i]; if (hubOwn(s, d)) { S(d.to).c.title = el.value; d.label = ''; } else d.label = el.value; changed(true); refreshSoft(); }
   else if (el.dataset.f === 'dsub') { const d = s.detours[+el.dataset.i]; S(d.to).c.sub = el.value; changed(true); refreshSoft(); }
-  else if (el.dataset.b) { const b = s.c.diagram.boxes.find(x => 'b:' + x.id === st.edSel); b[el.dataset.b] = el.value; changed(true); refreshSoft(); }
+  else if (el.dataset.b) { const b = s.c.diagram.boxes.find(x => 'b:' + x.id === st.edSel); if(el.dataset.b==='label')renameSlideBlock(s,b,el.value);else b[el.dataset.b] = el.value; changed(true); refreshSoft(); }
   else if (el.dataset.l) { const l = s.c.diagram.links.find(x => 'l:' + x.id === st.edSel); l[el.dataset.l] = el.value; if (el.dataset.l === 'label') l.kind = el.value;
     if (el.dataset.l === 'detail' && l.signals) {
       const prior = l.signals;
@@ -5098,12 +6444,12 @@ insp.addEventListener('click', e => {
     case 'bcolor': mutate(() => { box.color = v; }); break;
     case 'bend-left': case 'bend-right': if (box?.shape === 'bar') setBarEnd(s, box, act.slice(5), v); break;
     case 'bshape': mutate(() => { box.shape = v; if (v === 'bar') { box.h = 12; box.w = Math.max(box.w, 600); } else if (v === 'term') { box.w = 22; box.h = 44; } else if (box.h < 60) { box.h = 110; box.w = 240; } if (v === 'circle') box.h = box.w = Math.max(box.w, box.h); }); break;
-    case 'bdel': mutate(() => { dg.boxes = dg.boxes.filter(x => x !== box); dg.links = dg.links.filter(l => l.from !== box.id && l.to !== box.id); st.edSel = null; }); break;
+    case 'bdel': deleteEdSel(); break;
     case 'quest-from-box': addQuest(s.id, box); st.view = 'scene'; render(); break;
     case 'lcolor': mutate(() => { link.color = v; }); break;
     case 'lstyle': mutate(() => { link.style = v; }); break;
     case 'lflip': mutate(() => { [link.from, link.to] = [link.to, link.from]; }); break;
-    case 'ldel': mutate(() => { dg.links = dg.links.filter(x => x !== link); st.edSel = null; }); break;
+    case 'ldel': deleteEdSel(); break;
   }
 });
 
@@ -5286,7 +6632,7 @@ rightClick($('#scene'), e => {
       { label: 'Stub about this slide', fn: () => addQuest(s.id) }, { label: 'Copy this scene', fn: () => { st.edSel = null; copyNow(); } }, { label: '▶ Present from here', fn: () => present(s.id) }]);
     return;
   }
-  openMenu(pt(e), box ? [{ h: box.label || 'Box' }, { label: 'Copy', d: 'Ctrl+C', fn: () => copyNow() }, { label: 'Cut', d: 'Ctrl+X', fn: () => copyNow(true) }, { label: 'Paste', d: 'Ctrl+V', fn: pasteFromMenu }, { label: 'Duplicate', d: 'Ctrl+D', fn: dupBox },
+  openMenu(pt(e), box ? [{ h: box.label || 'Box' }, { label: 'Properties', fn: openSlideProperties }, { label: 'Copy', d: 'Ctrl+C', fn: () => copyNow() }, { label: 'Cut', d: 'Ctrl+X', fn: () => copyNow(true) }, { label: 'Paste', d: 'Ctrl+V', fn: pasteFromMenu }, { label: 'Duplicate', d: 'Ctrl+D', fn: dupBox },
       { label: 'Rename', d: 'double-tap', fn: () => { const lab = $(`#edbox [data-bid="${box.id}"] .dl1`); if (lab) startTextEdit(lab, box.id); } }, { label: 'Select the whole diagram', d: 'Ctrl+A', fn: () => { st.edSel = 'dg'; renderEditor(); renderInspector(); } }, { sep: true }, { label: 'Side quest from this box', fn: () => { addQuest(s.id, box); st.view = 'scene'; render(); } }, { sep: true }, { label: 'Delete', d: 'Del', fn: del }]
     : lk ? [{ h: 'Connection' }, { label: 'Reverse', fn: () => { const l = s.c.diagram.links.find(x => x.id === lk.dataset.link); mutate(() => { [l.from, l.to] = [l.to, l.from]; }); } }, { label: 'Delete', d: 'Del', fn: del }]
     : [{ label: 'Paste', d: 'Ctrl+V', fn: pasteFromMenu }, { label: 'Add a picture…', fn: () => pickImage() }, { label: 'New box here', fn: () => { addBox(); const b = s.c.diagram.boxes[s.c.diagram.boxes.length - 1]; b.x = Math.round((p.x - b.w / 2) / 10) * 10; b.y = Math.round((p.y - b.h / 2) / 10) * 10; changed(); } }, { label: 'Copy this scene', fn: () => { st.edSel = null; copyNow(); } }, { label: '✎ Edit the drawing in Linkboard', fn: () => editInLinkboard(s) }, { sep: true }, { label: 'Stub about this slide', d: 'extra slides', fn: () => addQuest(s.id) }, ...(A.tIdx.has(s.id) ? [{ label: 'Detail path from here', fn: () => addQuest(s.id, null, 'alt') }] : []), { label: '▶ Preview the transition into it', d: 'T', fn: () => previewInto(s) }, ...slideLayoutItems(s), { label: 'Theme and logo', d: '›', fn: () => setTimeout(() => themeMenu(pt(e)), 0) }, { sep: true }, { label: '▶ Present from here', fn: () => present(s.id) }]);
@@ -5305,14 +6651,21 @@ let clipMem = null;
 const clone = x => JSON.parse(JSON.stringify(x));
 const typingNow = () => { const a = document.activeElement; return !!a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable); };
 const textSelected = () => { const g = getSelection(); return !!g && !g.isCollapsed && String(g).trim() !== ''; };
+function copyBlockModel(dg,boxes){
+  if(!dg.logic)return {};
+  const ids=new Set(boxes.map(b=>b.id));
+  const nodes=dg.logic.nodes.filter(n=>ids.has(n.id));
+  if(!nodes.length)return {};
+  return {logic:clone({...dg.logic,nodes,links:dg.logic.links.filter(l=>ids.has(l.from)&&ids.has(l.to))})};
+}
 function copyPayload() {
   const s = S(st.sel); if (!s) return null;
-  if (st.view === 'scene' && st.edSel === 'dg' && s.c.diagram.boxes.length) return { sidequest: 1, kind: 'boxes', boxes: clone(s.c.diagram.boxes), links: clone(s.c.diagram.links) };
+  if (st.view === 'scene' && st.edSel === 'dg' && s.c.diagram.boxes.length) return { sidequest: 1, kind: 'boxes', ...copyBlockModel(s.c.diagram,s.c.diagram.boxes), boxes: clone(s.c.diagram.boxes), links: clone(s.c.diagram.links) };
   if (st.view === 'scene' && st.edSel?.startsWith('b:')) {
     const b = s.c.diagram.boxes.find(x => 'b:' + x.id === st.edSel); if (!b) return null;
     const inside = b.shape === 'group' ? s.c.diagram.boxes.filter(x => x !== b && x.x >= b.x && x.y >= b.y && x.x + x.w <= b.x + b.w && x.y + x.h <= b.y + b.h) : [];
     const ids = new Set([b, ...inside].map(x => x.id));
-    return { sidequest: 1, kind: 'boxes', boxes: clone([b, ...inside]), links: clone(s.c.diagram.links.filter(l => ids.has(l.from) && ids.has(l.to))) };
+    return { sidequest: 1, kind: 'boxes', ...copyBlockModel(s.c.diagram,[b,...inside]), boxes: clone([b, ...inside]), links: clone(s.c.diagram.links.filter(l => ids.has(l.from) && ids.has(l.to))) };
   }
   return { sidequest: 1, kind: 'scenes', scenes: [clone(s)] };
 }
@@ -5356,7 +6709,7 @@ function pasteScenes(list, after) {
   toast(list.length > 1 ? `Pasted ${list.length} scenes` : 'Pasted the scene after “' + sceneName(after) + '”');
 }
 function pasteAsScene(dg, after, title) {
-  mutate(() => { const n = blankScene('diagram', { title: title || 'Pasted', diagram: { boxes: clone(dg.boxes), links: clone(dg.links || []) } }); insertAfter(after, n); });
+  mutate(() => { const n = blankScene('diagram', { title: title || 'Pasted', diagram: { ...(dg.logic?{logic:{...clone(dg.logic),id:uid("model")}}:{}), boxes: clone(dg.boxes), links: clone(dg.links || []) } }); insertAfter(after, n); });
   toast('Pasted as a new diagram scene');
 }
 function pasteBoxes(c, s, placed) {
@@ -5374,6 +6727,17 @@ function pasteBoxes(c, s, placed) {
       }
       if (l.pinMap) copy.pinMap = l.pinMap.filter(m=>idm.has(m.node)).map(m=>({...m,node:idm.get(m.node)}));
       dg.links.push(copy);
+    }
+    if(c.logic?.nodes?.length){
+      const graph=slideModel(s);
+      for(const orig of c.logic.nodes){
+        if(!idm.has(orig.id))continue;
+        const n=clone(orig);n.id=idm.get(orig.id);
+        if(n.logic.visible)n.logic.visible=idm.get(n.logic.visible)||n.logic.visible;
+        if(!graph.nodes.some(a=>a.id===n.id))graph.nodes.push(n);
+      }
+      for(const l of c.logic.links)if(idm.has(l.from)&&idm.has(l.to))graph.links.push({from:idm.get(l.from),to:idm.get(l.to)});
+      syncBlockModel(s,true);
     }
     st.edSel = first ? 'b:' + first.id : null;
   });
@@ -5418,6 +6782,15 @@ document.addEventListener('click', e => {
 function command(cmd, el, ev) {
   const s = S(st.sel);
   switch (cmd) {
+    case "journey-panel": case "details-panel": {
+      const panel = el.getAttribute("aria-controls");
+      for (const side of ["left", "right"]) {
+        const p = document.getElementById(side);
+        p.classList.toggle("drawer-open", panel === side && !p.classList.contains("drawer-open"));
+      }
+      if (Phone.on && st.view === 'scene') renderEditor();
+      break;
+    }
     case 'undo': undo(); break;
     case 'add-after': if (s) addAfter(s.id); else toast('Select a scene first'); break;
     case 'add-quest': if (s) addQuest(s.id); else toast('Select a scene first'); break;
@@ -5448,7 +6821,7 @@ function command(cmd, el, ev) {
     case 'library': openLibrary(); break;
     case 'fork': copyDeck(deck); break;
     case 'new-menu-old': openMenu(el, [{ h: 'Start a presentation' }, { label: 'Design review', d: 'sample with side quests', fn: () => loadDeck(sampleDeck()) }, { label: 'Product pitch', d: 'outline', fn: () => loadDeck(pitchDeck()) }, { label: 'Project update', d: 'outline', fn: () => loadDeck(updateDeck()) }, { label: 'Blank', fn: () => loadDeck(blankDeck()) }]); break;
-    case 'export-menu': openMenu(el, [{ h: 'Share' }, { label: 'Presentation file (HTML)', d: 'present anywhere, map included', fn: () => exportHTML('view') }, { label: 'Editable file (HTML)', d: 'opens in the editor', fn: () => exportHTML('edit') }, { h: 'Handout' }, ...(() => { const r = lastRun(); return r ? [{ label: 'The talk you gave', d: `${r.rehearse ? 'rehearsed' : 'given'} ${new Date(r.at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}: your route, the rest after it`, fn: () => openHandout(r) }] : [{ label: 'The talk you gave', d: 'present first: the handout follows your route', fn: () => toast('Present the talk (or rehearse it) and the handout follows the route you took') }]; })(), { label: 'The whole deck', d: 'the main path, then every side quest', fn: () => openHandout(wholeDeckRun()) }, { sep: true }, {label:'Portable backup (JSON)',d:'includes all attachments',fn:() => exportHTML('json')},
+    case 'export-menu': openMenu(el, [{ h: 'Share' }, { label: 'Presentation file (HTML)', d: 'present anywhere, map included', fn: () => exportHTML('view') }, { label: 'Editable file (HTML)', d: 'opens in the editor', fn: () => exportHTML('edit') }, { label: 'Questions & actions', d: 'Review or export private meeting notes', fn: () => reviewMeeting() }, { h: 'Handout' }, ...(() => { const r = lastRun(); return r ? [{ label: 'The talk you gave', d: `${r.rehearse ? 'rehearsed' : 'given'} ${new Date(r.at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}: your route, the rest after it`, fn: () => openHandout(r) }] : [{ label: 'The talk you gave', d: 'present first: the handout follows your route', fn: () => toast('Present the talk (or rehearse it) and the handout follows the route you took') }]; })(), { label: 'The whole deck', d: 'the main path, then every side quest', fn: () => openHandout(wholeDeckRun()) }, { sep: true }, {label:'Portable backup (JSON)',d:'includes all attachments',fn:() => exportHTML('json')},
       {label:'Attachments and storage…',fn:showAssets},
       {label:'Recovery copies…',fn:() => recoverCopies('deck',loadDeck)}]); break;
   }
@@ -5495,6 +6868,8 @@ function lbToDiagram(d, tpl, frame, view) {
     if (nodes.length >= 2) buses.set(e.id,drawing.bus(e,nodes));
   }
   const extents = [...buses.values()].flat(2).map(p => ({...p,w:0,h:0}));
+  const ink=!part&&Array.isArray(d.diagramInk)?d.diagramInk.filter(validInkStroke):[];
+  if(ink.length)extents.push(inkBounds(ink));
   const bounds = [...(fit.length ? fit : all),...extents];
   const x0 = Math.min(...bounds.map(n => n.x)), y0 = Math.min(...bounds.map(n => n.y)), x1 = Math.max(...bounds.map(n => n.x + n.w)), y1 = Math.max(...bounds.map(n => n.y + n.h));
   const R = frame?.w > 20 && frame?.h > 20 ? frame : dgRegion(tpl);
@@ -5505,7 +6880,8 @@ function lbToDiagram(d, tpl, frame, view) {
   const SQS = ['rounded', 'pill', 'circle', 'sticky', 'bar', 'term'];
   const tags = new Map((d.tags || []).map(t => [t.id, t]));
   const info = n => [n.notes, ...(n.props || []).filter(p => p && p[0]).map(p => `${p[0]}: ${p[1] || ''}`), ...(n.ports || []).map(p => `${p.name}${p.volts ? ' · ' + p.volts + ' V' : ''}`).slice(0, 8).map((x, i) => (i ? '' : 'Ports: ') + x)].filter(Boolean).join('\n');
-  return { boxes: ns.map(n => ({ id: n.id, label: n.name, ports: n.ports || [], lbShape:n.sqShape ? null : n.shape, sub: n.sqSub || '', info: info(n), color: n.color || 'slate', shape: kids.has(n.id) ? 'group' : SQS.includes(n.sqShape) ? n.sqShape : n.shape === 'pill' ? 'pill' : n.shape === 'ellipse' || n.shape === 'gear' ? 'circle' : n.shape === 'note' ? 'sticky' : 'rounded',
+  const diagramInk=ink.map(({color,points})=>({color,points:points.map(([x,y,w])=>[ox+(x-x0)*k,oy+(y-y0)*k,w*k])}));
+  return { ...(diagramInk.length?{diagramInk}:{}), ...(d.nodes.some(n=>n.logic) ? {logic:slideDecisionModel(d)} : {}), boxes: ns.map(n => ({ id: n.id, label: n.name, ports: n.ports || [], lbShape:n.sqShape ? null : n.shape, sub: n.sqSub || '', info: info(n), color: n.color || 'slate', shape: kids.has(n.id) ? 'group' : SQS.includes(n.sqShape) ? n.sqShape : n.shape === 'pill' ? 'pill' : n.shape === 'ellipse' || n.shape === 'gear' ? 'circle' : n.shape === 'note' ? 'sticky' : 'rounded',
       x: Math.round(ox + (n.x - x0) * k), y: Math.round(oy + (n.y - y0) * k), w: Math.round(n.w * k), h: Math.round(n.h * k), ...(ghost(n.id) ? { ghost: true } : {}) })),
     links: (d.edges || []).flatMap(e => { const handles = endsOf(e); const ends = [e.from, e.to, ...(e.taps || []).map(t => t.node)].filter(x => x && ids.has(x)), t = tags.get(e.tag);
       /* Linkboard's routed paths for this connection, in slide coordinates; each goes to the end it reaches, and any left over (a bus backbone, a tee) rides with the first */
@@ -5581,7 +6957,12 @@ function diagramToLb(s) {
     } else if (l.label) { const key = l.label + '|' + (l.color || 'slate'); tag = tags.get(key); if (!tag) { tag = { id: uid('t'), name: l.label, color: l.color || 'slate', style: 'solid', arrow: 'end', signals: lines(l.detail).map(x => { const m = x.match(/^(.+?)(?:\s+[—–-]\s+|:\s+)(.*)$/); return m ? { name: m[1], detail: m[2] } : { name: x }; }) }; tags.set(key, tag); } }
     return { id: l.id, from: l.from, to: l.to, fromPort:l.fromPort, toPort:l.toPort, pinMap:l.pinMap, taps: [], tag: tag?.id || null, style: l.style === 'dashed' ? 'dashed' : 'solid', arrow: l.arrow === false ? 'none' : 'end', label: '', note: l.label ? '' : (l.detail || ''), waypoints: [] };
   });
-  return { id: uid('d'), title: s.c.title || 'Slide drawing', desc: `Drawn for “${deck.title}”, slide ${slideNum(s)}`, nodes, edges, tags: [...tags.values()], fromSlide: true, updated: Date.now() };
+  if(dg.logic){
+    const logic=new Map(dg.logic.nodes.map(n=>[n.id,n.logic]));
+    for(const n of nodes)if(logic.has(n.id))n.logic=logic.get(n.id);
+    for(const e of edges)if(logic.has(e.from)&&logic.has(e.to)&&!dg.logic.links.some(l=>l.from===e.from&&l.to===e.to))e.logicOff=true;
+  }
+  return { id: uid('d'), ...(dg.diagramInk?{diagramInk:clone(dg.diagramInk)}:{}), ...(dg.logic?{logicScenarios:dg.logic.scenarios}:{}), title: s.c.title || 'Slide drawing', desc: `Drawn for “${deck.title}”, slide ${slideNum(s)}`, nodes, edges, tags: [...tags.values()], fromSlide: true, updated: Date.now() };
 }
 function lbSave(d) {
   try {
@@ -5593,7 +6974,13 @@ const lbDoc = id => { try { return JSON.parse(ls.get('linkboard.doc.' + id) || '
 function editInLinkboard(s) {
   if (!s) return;
   let id = s.c.lb && lbDoc(s.c.lb) ? s.c.lb : null;
-  if (!id) { const d = diagramToLb(s); if (!lbSave(d)) return; id = d.id; mutate(() => { s.c.lb = id; if (!['diagram', 'diagram-notes'].includes(s.template)) s.template = 'diagram'; }); }
+  if (!id) { const d = diagramToLb(s); if (!lbSave(d)) return; id = d.id; mutate(() => {
+    const old=s.c.diagram.logic?.id;
+    if(old)for(const scene of deck.scenes){
+      if(scene.c.diagram?.logic?.id===old){scene.c.diagram.logic.id=id;scene.c.lb=id}
+      for(const o of [scene,...scene.detours])if(o.decision?.graph===old)o.decision.graph=id;
+    }
+    s.c.lb = id; if (!['diagram', 'diagram-notes'].includes(s.template)) s.template = 'diagram'; }); }
   const url = `../index.html?doc=${encodeURIComponent(id)}&from=sidequest&scene=${encodeURIComponent(s.id)}&n=${encodeURIComponent(slideNum(s))}&deck=${encodeURIComponent(deck.title)}`;
   const w = window.open(url, 'linkboard-' + id);
   if (!w) location.href = url;
@@ -5744,7 +7131,7 @@ function rehearseHud() {
   const p = pace(), s = S(PR.id), e = visitTarget(s), over = p.here > e;
   el.innerHTML = `<span class="rk">${PR.pauseAt ? 'Paused' : '● Rehearsing'}</span><span class="rt${over ? ' over' : ''}" title="On this slide · its time">${fmtM(p.here)} <small>/ ${fmtM(e)}</small></span><span class="rt" title="The talk so far${p.B ? ' · the time for it' : ''}">${fmtM(p.el)}${p.B ? ` <small>/ ${fmtM(p.B)}</small>` : ''}</span>${p.B ? `<span class="rt ${p.slack < 0 ? 'over' : 'tok'}" title="When the talk will end at this rate">${p.slack < 0 ? fmtM(-p.slack) + ' over' : fmtM(p.slack) + ' spare'}</span>` : ''}<button data-pcmd="discussion">${PR.qaStart ? 'End Q&A' : 'Q&A'} (Q)</button><button data-pcmd="pause">${PR.pauseAt ? 'Resume (H)' : 'Pause (H)'}</button><button data-pcmd="exit">Finish</button>`;
 }
-setInterval(() => { if (PR.on && PR.run?.rehearse && !PR.pauseAt) rehearseHud(); if (PR.on && PR.panel) panelTime(); }, 1000);
+setInterval(() => { if (PR.on && PR.run?.rehearse && !PR.pauseAt) rehearseHud(); if (PR.on && PR.panel) panelTime(); if (PR.on && !AUDIENCE) updateProgress(); }, 1000);
 function panelTime() {
   const el = $('#ptime'); if (!el) return; const p = pace();
   el.querySelector('.timer').textContent = fmtM(p.el);
@@ -5786,6 +7173,38 @@ function openHandout(run, opt = {}) {
   w.document.open(); w.document.write(handoutHTML(run, opt)); w.document.close();
 }
 function wholeDeckRun() { return { whole: true, at: Date.now(), visits: (A || reA()).T.map(s => ({ id: s.id, ms: slideT(s) * 1000 })) }; }
+
+/* Mutually exclusive branches compete for the shortest/longest suffix.
+   Returning choices at a questions hub can each be taken once before leaving. */
+function routeBounds() {
+  const seen = new Set([PR.id, ...(PR.run?.visits || []).map(v => v.id)]);
+  const suffix = new Map();
+  for (let i = A.T.length - 1; i >= 0; i--) {
+    const s = A.T[i], next = suffix.get(s.next) || [0, 0];
+    let [lo, hi] = next, optional = 0;
+    for (const d of s.detours) {
+      if (seen.has(d.to)) continue;
+      const q = A.quest.get(d.to);
+      if (q?.from === s && q.rejoin === s && s.template === 'questions') {
+        optional += sumT(q.steps) + returnTime(s);
+        continue;
+      }
+      const tail = q ? (q.rejoin ? suffix.get(q.rejoin.id) : [0, 0]) : suffix.get(d.to);
+      if (!tail) continue;
+      const cost = q ? sumT(q.steps) : 0;
+      lo = Math.min(lo, cost + tail[0]);
+      hi = Math.max(hi, cost + tail[1]);
+    }
+    const duration = s.id === PR.id ? 0 : slideT(s);
+    suffix.set(s.id, [duration + lo, duration + hi + optional]);
+  }
+  const q = A.quest.get(PR.id);
+  if (!q) return suffix.get(PR.id) || [0, 0];
+  const rest = sumT(q.steps.slice(q.step + 1));
+  const hub = q.rejoin === q.from && q.from.template === 'questions';
+  const tail = suffix.get(q.rejoin?.id) || [0, 0];
+  return tail.map(t => t + rest + (hub ? returnTime(q.from) - slideT(q.from) : 0));
+}
 
 function handoutHTML(run, opt = {}) {
   reA(); const k = 560 / W;
@@ -5838,6 +7257,391 @@ ${!run.whole && skipped.length ? `<h2>Also in the deck <small>main-path slides n
 }
 
 
+// A deck carries a portable copy. Repeated views of one drawing share one run.
+function decisionGraphs(){
+  const result=new Map();
+  for(const s of deck.scenes){
+    const graph=s.c.diagram?.logic;
+    if(graph?.nodes?.length&&!result.has(graph.id))result.set(graph.id,graph);
+  }
+  return result;
+}
+function decisionTargets(s){
+  return [...(s.next?[{to:s.next,key:'next',owner:s}]:[]),
+    ...s.detours.map((d,i)=>({to:d.to,key:String(i),owner:d}))].filter(r=>S(r.to));
+}
+function decisionInspector(s){
+  const graphs=decisionGraphs(), current=s.c.diagram?.logic, opts=[];
+  const targets=decisionTargets(s);
+  if(!graphs.size&&!targets.some(r=>r.owner.decision))return '';
+  for(const [id,g] of graphs)for(const n of g.nodes){
+    if(Decisions.type(n.logic.op)==='boolean')opts.push({id,node:n.id,label:(g.title||id)+' · '+n.name});
+  }
+  const select=(key,field,items,v)=>`<select data-route-key="${key}" data-route-field="${field}">${items.map(([value,label])=>`<option value="${esc(value)}" ${value===v?'selected':''}>${esc(label)}</option>`).join('')}</select>`;
+  const rows=targets.map(({to,key,owner})=>{
+    const rule=owner.decision, ref=rule?JSON.stringify([rule.graph,rule.node]):'';
+    const choices=[['','No condition'],...opts.map(o=>[JSON.stringify([o.id,o.node]),o.label])];
+    if(rule&&!choices.some(([k])=>k===ref))choices.push([ref,'Missing decision']);
+    return `<label class="fld"><span>${key==='next'?'Continue':'Side quest '+(+key+1)} · ${esc(sceneName(S(to)))}</span>
+      ${select(key,'source',choices,ref)}</label>
+      ${rule?select(key,'when',[['true','When on'],['false','When off']],String(rule.when))+
+      select(key,'mode',[['recommend','Recommend'],['restrict','Restrict unless true'],['auto','Automatic on change']],rule.mode):''}`;
+  }).join('');
+  if(!current&&!rows)return '';
+  return `<div class="sec decision-config"><h4>Live decisions</h4>
+    ${current?select('view','view',[['live','Interactive boxes'],['drawing','Original diagram']],s.c.decisionView||'live'):''}
+    ${rows}<p class="hint">Inputs persist across slides using the same drawing. Automatic routes fire when a condition changes from unmet to met. The presenter can override restrictions.</p></div>`;
+}
+document.addEventListener('change',e=>{
+  const field=e.target.dataset.routeField;
+  if(!field)return;
+  const s=S(st.sel), key=e.target.dataset.routeKey, v=e.target.value;
+  const owner=decisionTargets(s).find(r=>r.key===key)?.owner;
+  mutate(()=>{
+    if(field==='view'){s.c.decisionView=v;return}
+    if(!owner)return;
+    if(field==='source'){
+      if(!v){delete owner.decision;return}
+      const [graph,node]=JSON.parse(v);
+      owner.decision={graph,node,when:true,mode:'recommend'};
+    }else if(field==='when')owner.decision.when=v==='true';
+    else if(field==='mode')owner.decision.mode=v;
+  });
+});
+const decisionSession={runs:new Map(),previous:new Map(),views:new Map()};
+function stopDecisionSession(){
+  clearInterval(decisionSession.timer);
+  for(const view of decisionSession.views.values())view.dispose();
+  decisionSession.views.clear();decisionSession.runs.clear();decisionSession.previous.clear();
+  $('#routeBar')?.remove();
+}
+function startDecisionSession(){
+  stopDecisionSession();
+  const now=performance.now();
+  for(const [id,g] of decisionGraphs())decisionSession.runs.set(id,Decisions.create(g,now));
+  if(!AUDIENCE&&decisionSession.runs.size)decisionSession.timer=setInterval(stepDecisions,100);
+}
+function mountDecisionSlide(el,s){
+  const graph=s.c.diagram?.logic, run=decisionSession.runs.get(graph?.id);
+  if(!run||s.c.decisionView==='drawing'||isPuzzle(s)||!el.querySelector('.dg'))return;
+  const r=dgRegion(s.template), host=document.createElement('div');
+  host.style.cssText=`position:absolute;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;z-index:4`;
+  const surface=el.querySelector('.dg'),dg=s.c.diagram;
+  surface.replaceWith(host);
+  const drawing={surface,boxes:dg.boxes.filter(b=>!b.ghost),bounds:dgBounds(dg),links:dg.links};
+  const save=AUDIENCE||VIEWER?null:(item,index)=>{
+    const list=clone(run.graph.scenarios||[]);
+    if(index<0)list.push(item);else list[index]=item;
+    mutate(()=>setDeckScenarios(graph.id,list));
+  };
+  const view=decisionView(host,run,{change:stepDecisions,readonly:AUDIENCE,drawing,save});
+  decisionSession.views.set(host,view);
+}
+function paintDecisionSlides(){
+  for(const [host,v] of decisionSession.views){
+    if(host.isConnected)v.paint();
+    else {v.dispose();decisionSession.views.delete(host)}
+  }
+}
+function sendDecisions(){
+  if(!bc||!audienceLive||AUDIENCE)return;
+  const run=decisionSession.runs.get(S(PR.id)?.c.diagram?.logic?.id);
+  if(run)bc.postMessage({t:'decision',id:run.graph.id,values:run.values,errors:run.errors,thresholds:run.overrides});
+}
+function receiveDecisions(m){
+  const run=decisionSession.runs.get(m.id);
+  if(!run)return;
+  run.clearThresholds();
+  for(const [id,patch] of m.thresholds||[])run.setThreshold(id,patch);
+  run.values.clear();run.errors.clear();
+  for(const [id,v] of m.values)run.values.set(id,v);
+  for(const [id,v] of m.errors)run.errors.set(id,v);
+  paintDecisionSlides();
+}
+function stepDecisions(){
+  if(!PR.on||AUDIENCE)return;
+  const now=performance.now();
+  for(const run of decisionSession.runs.values())run.tick(now);
+  paintDecisionSlides();sendDecisions();updateDecisionRoutes();
+}
+function routeResult(rule){
+  const run=decisionSession.runs.get(rule.graph);
+  return {met:run?.values.get(rule.node)===rule.when,why:run?.explain(rule.node)||'Drawing unavailable'};
+}
+function routeAllowed(id,how){
+  if(AUDIENCE||how==='back'||decisionSession.override)return true;
+  const route=decisionTargets(S(PR.id)).find(r=>r.to===id);
+  const rule=route?.owner.decision;
+  if(rule?.mode!=='restrict'||routeResult(rule).met)return true;
+  toast('Condition not met. Use Override to continue manually.');
+  return false;
+}
+// A slide can open with a scenario. Returning to it keeps any changes made since.
+function applySlideScenario(){
+  const s=S(PR.id), id=s?.c.decisionScenario, run=decisionSession.runs.get(s?.c.diagram?.logic?.id);
+  if(!run||!id||run.scenario===id)return;
+  const item=(run.graph.scenarios||[]).find(x=>x.id===id);
+  if(!item)return;
+  loadScenario(run,item);
+  if(PR.on)stepDecisions();
+}
+function setDeckScenarios(graphId,list){
+  for(const scene of deck.scenes){
+    const g=scene.c.diagram?.logic;
+    if(g?.id===graphId){g.scenarios=clone(list);g.scenariosEdited=true}
+    if(scene.c.decisionScenario&&g?.id===graphId&&!list.some(x=>x.id===scene.c.decisionScenario))delete scene.c.decisionScenario;
+  }
+  const run=decisionSession.runs.get(graphId);
+  if(run)run.graph.scenarios=clone(list);
+}
+function slideScenarios(s){
+  const graph=s.c.diagram?.logic;
+  if(VIEWER||AUDIENCE||!graph?.nodes?.length)return;
+  const editor=scenarioEditor({graph,defaultId:s.c.decisionScenario||null,defaultLabel:'Load when this slide opens',
+    write:list=>mutate(()=>setDeckScenarios(graph.id,list)),
+    setDefault:id=>mutate(()=>{if(id)s.c.decisionScenario=id;else delete s.c.decisionScenario})});
+  const anchor=$('#insp .decision-config');
+  if(anchor)anchor.after(editor);else $('#insp').append(editor);
+}
+function setupDecisionRoutes(){
+  if(AUDIENCE)return;
+  applySlideScenario();
+  $('#routeBar')?.remove();
+  decisionSession.previous.clear();decisionSession.override=false;
+  const routes=decisionTargets(S(PR.id)).filter(r=>r.owner.decision);
+  if(!routes.length)return;
+  const bar=document.createElement('div');bar.id='routeBar';
+  for(const r of routes){
+    const button=document.createElement('button');button.dataset.rule=r.key;
+    button.onclick=()=>r.key==='next'?goNext():goDetour(+r.key);
+    bar.append(button);
+  }
+  const why=document.createElement('button');why.textContent='Why?';
+  const override=document.createElement('button');override.textContent='Override';
+  const reasons=document.createElement('div');reasons.hidden=true;
+  why.onclick=()=>reasons.hidden=!reasons.hidden;
+  override.onclick=()=>{
+    decisionSession.override=!decisionSession.override;
+    override.textContent=decisionSession.override?'Resume rules':'Override';
+    updateDecisionRoutes();
+  };
+  bar.append(why,override,reasons);
+  bar.onclick=e=>e.stopPropagation();
+  presentEl.append(bar);updateDecisionRoutes();
+}
+function updateDecisionRoutes(){
+  const bar=$('#routeBar');if(!bar)return;
+  const reasons=[], prev=decisionSession.previous;
+  let auto=null;
+  for(const {key,to,owner} of decisionTargets(S(PR.id))){
+    const rule=owner.decision;if(!rule)continue;
+    const {met,why}=routeResult(rule), label=sceneName(S(to));
+    const button=bar.querySelector('[data-rule="'+key+'"]');if(!button)continue;
+    const locked=!decisionSession.override&&rule.mode==='restrict'&&!met;
+    const note=locked?'Locked':met?(rule.mode==='recommend'?'Recommended':'Ready'):'Unmet';
+    button.disabled=locked;button.classList.toggle('met',met);
+    if(button.textContent!==note+' · '+label)button.textContent=note+' · '+label;
+    button.title=why;
+    for(const el of presentEl.querySelectorAll('[data-choice="'+key+'"],[data-pgo="'+key+'"],[data-pchoice="'+key+'"]')){
+      el.classList.toggle('route-locked',locked);
+      el.classList.toggle('route-met',met);
+    }
+    reasons.push(label+' · needs '+(rule.when?'On':'Off')+'\n'+why);
+    if(rule.mode==='auto'&&met&&prev.get(key)===false&&!decisionSession.override&&!PR.busy&&!TV.on&&!PR.pauseAt&&!$('.ovl.on')&&!document.querySelector('dialog[open]'))auto??=to;
+    prev.set(key,met);
+  }
+  const detail=bar.querySelector('div'), text=reasons.join('\n\n');
+  if(detail.textContent!==text)detail.textContent=text;
+  if(auto)go(auto,'jump');
+}
+
+// Each drawing has one shared decision model in a deck. Slide edits belong
+// to that deck, even when Linkboard later refreshes the linked drawing.
+function slideDecisionModel(d){
+  const graph=Decisions.model(d);
+  const saved=deck?.scenes?.find(s=>s.c.diagram?.logic?.id===d.id)?.c.diagram.logic;
+  for(const n of graph.nodes){
+    const prior=saved?.nodes.find(a=>a.id===n.id);
+    if(prior?.logicOverride){n.logicOverride=prior.logicOverride;n.logic=clone(prior.logicOverride)}
+    if(prior?.nameOverride)n.name=n.nameOverride=prior.nameOverride;
+    const override=prior?.thresholdOverride;
+    if(override&&isThreshold(n.logic,graph.links.filter(l=>l.to===n.id).length)){
+      n.thresholdOverride=override;
+      n.logic={...n.logic,...override};
+    }
+  }
+  // Scenarios edited in the deck stay with the deck when the drawing refreshes.
+  if(saved?.scenariosEdited)return {...graph,title:d.title,scenarios:clone(saved.scenarios||[]),scenariosEdited:true};
+  return {...graph,title:d.title};
+}
+// A drawing can appear on several slides. Properties belong
+// to its model, while the slide boxes retain their own positions and sizes.
+function slideModel(s){
+  const dg=s.c.diagram;
+  return dg.logic??={id:s.c.lb||uid('model'),title:sceneName(s),nodes:[],links:[],scenarios:[]};
+}
+function syncBlockModel(s,structural=false){
+  const dg=s.c.diagram, graph=dg.logic;
+  if(!graph)return;
+  const siblings=deck.scenes.filter(scene=>scene!==s&&scene.c.diagram?.logic?.id===graph.id);
+  if(structural){
+    // A different set of wires needs its own run. Leave other slides linked.
+    if(siblings.length){
+      const old=graph.id;
+      graph.id=uid('model');
+      for(const owner of [s,...s.detours])if(owner.decision?.graph===old)owner.decision.graph=graph.id;
+    }
+    if(s.c.lb||siblings.length){
+      delete s.c.lb;delete s.c.lbView;
+      toast('This slide now has its own diagram. Other slides and the source drawing are unchanged.');
+    }
+    if(!graph.nodes.length)delete dg.logic;
+  }else{
+    for(const scene of siblings){
+      const other=scene.c.diagram;
+      const previous=other.logic;
+      other.logic=clone(graph);
+      for(const box of other.boxes){
+        const node=graph.nodes.find(n=>n.id===box.id);
+        if(node)sizeSum(box,previous.nodes.find(n=>n.id===box.id)?.logic.op,node.logic.op,true);
+        if(node?.nameOverride)box.label=node.name;
+      }
+    }
+  }
+}
+function renameSlideBlock(s,box,name){
+  box.label=name;
+  const node=s.c.diagram.logic?.nodes.find(n=>n.id===box.id);
+  if(node){node.name=name;node.nameOverride=name;syncBlockModel(s)}
+}
+function slideBlock(s,id){
+  if(VIEWER||AUDIENCE)return;
+  const dg=s.c.diagram, box=dg.boxes.find(b=>b.id===id);
+  if(!box||['bar','group','term'].includes(box.shape))return;
+  const graph=dg.logic||{nodes:[],links:[]};
+  const editor=blockInspector({
+    graph,id,name:box.label,scope:'Saved in this deck',
+    rename:name=>mutate(()=>renameSlideBlock(s,box,name)),
+    configure:(logic,full,first)=>{
+      const apply=()=>{
+        const g=slideModel(s),node=g.nodes.find(n=>n.id===id);
+        sizeSum(box,node?.logic.op,logic?.op,true);
+        if(!logic){
+          g.nodes=g.nodes.filter(n=>n.id!==id);
+          g.links=g.links.filter(l=>l.from!==id&&l.to!==id);
+          dg.links=dg.links.filter(l=>!l.logicWire||(l.from!==id&&l.to!==id));
+        }else if(node){
+          if(node.logic.op!==logic.op&&node.name===Decisions.names[node.logic.op])
+            box.label=node.name=node.nameOverride=blockName(logic.op,dg.boxes.map(b=>b.label));
+          node.logic=logic;node.logicOverride=logic;
+          delete node.thresholdOverride;
+        }else{
+          g.nodes.push({id,name:box.label,logic});
+          for(const l of dg.links)if((l.to===id||l.from===id)&&g.nodes.some(n=>n.id===l.to)&&g.nodes.some(n=>n.id===l.from))
+            g.links.push({from:l.from,to:l.to});
+        }
+        syncBlockModel(s,!node||!logic);
+      };
+      if(full){mutate(apply);return}
+      if(first){undoStack.push(JSON.stringify(deck));if(undoStack.length>120)undoStack.shift()}
+      apply();changed(true);refreshSoft();
+    },
+    rewire:ids=>mutate(()=>{
+      graph.links=graph.links.filter(l=>l.to!==id);
+      graph.links.push(...ids.map(from=>({from,to:id})));
+      const incoming=l=>l.to===id&&graph.nodes.some(n=>n.id===l.from);
+      const pending=dg.links.filter(incoming);
+      const links=ids.map(from=>{
+        const index=pending.findIndex(l=>l.from===from);
+        return index<0?{...logicWire(from,id),color:'slate',arrow:true,label:''}:pending.splice(index,1)[0];
+      });
+      dg.links=dg.links.filter(l=>!incoming(l)).concat(links);
+      syncBlockModel(s,true);
+    })
+  });
+  if(editor.querySelector('[data-block-name]'))$('#insp').querySelector('[data-b="label"]')?.closest('label')?.remove();
+  $('#insp').prepend(editor);
+}
+function addSlideBlock(op){
+  const s=S(st.sel);
+  if(!s||!Object.hasOwn(Decisions.names,op)||VIEWER||AUDIENCE)return;
+  mutate(()=>{
+    if(!['diagram','diagram-notes'].includes(s.template))s.template='diagram';
+    const dg=s.c.diagram,r=dgRegion(s.template),g=slideModel(s);
+    const n=logicBox(blockName(op,dg.boxes.map(b=>b.label)),blockConfig(op),0,0);
+    const box={id:n.id,label:n.name,color:n.color,shape:'rounded',w:250,h:112,x:r.x,y:r.y};
+    sizeSum(box,null,op,true);
+    const cols=Math.floor(r.w/280),rows=Math.floor(r.h/135);
+    for(let i=0;i<cols*rows;i++){
+      box.x=r.x+10+(i%cols)*280;box.y=r.y+10+Math.floor(i/cols)*135;
+      if(!dg.boxes.some(b=>b.shape!=='group'&&b.x<box.x+box.w&&b.x+b.w>box.x&&b.y<box.y+box.h&&b.y+b.h>box.y))break;
+      if(i===cols*rows-1){box.x=r.x+(r.w-box.w)/2;box.y=r.y+(r.h-box.h)/2}
+    }
+    dg.boxes.push(box);g.nodes.push({id:n.id,name:n.name,logic:n.logic});
+    syncBlockModel(s,true);st.edSel='b:'+box.id;
+  });
+  $('#right').scrollTop=0;
+  if(Phone.on)Phone.open();
+}
+$('#block-add').innerHTML=blockOptions();
+$('#block-add').onchange=e=>{const op=e.target.value;e.target.value='';addSlideBlock(op)};
+function slideWire(s,l){
+  const g=s.c.diagram.logic;
+  if(!g||!g.nodes.some(n=>n.id===l.from)||!g.nodes.some(n=>n.id===l.to))return;
+  g.links.push({from:l.from,to:l.to});l.logicWire=true;syncBlockModel(s,true);
+}
+function removeSlideItem(s,key){
+  const dg=s.c.diagram,g=dg.logic,id=key.slice(2);
+  let edited=false;
+  if(key.startsWith('b:')){
+    dg.boxes=dg.boxes.filter(b=>b.id!==id);
+    dg.links=dg.links.filter(l=>l.from!==id&&l.to!==id);
+    if(g?.nodes.some(n=>n.id===id)){
+      g.nodes=g.nodes.filter(n=>n.id!==id);
+      g.links=g.links.filter(l=>l.from!==id&&l.to!==id);
+      edited=true;
+    }
+  }else{
+    const link=dg.links.find(l=>l.id===id);
+    dg.links=dg.links.filter(l=>l.id!==id);
+    const index=g?.links.findIndex(l=>l.from===link?.from&&l.to===link?.to);
+    if(index>=0){g.links.splice(index,1);edited=true}
+  }
+  if(edited)syncBlockModel(s,true);
+  st.edSel=null;
+}
+
+// Phones: properties open in a bottom sheet and the slide is fitted above it.
+function openSlideProperties(){
+  $('#right').classList.add('drawer-open');$('#left').classList.remove('drawer-open');$('#right').scrollTop=0;
+  if(Phone.on&&st.view==='scene')renderEditor();
+}
+function closeSlideProperties(){
+  $('#right').classList.remove('drawer-open');
+  if(Phone.on&&st.view==='scene')renderEditor();
+}
+function slidePhoneSelection(s){
+  if(VIEWER||AUDIENCE||!Phone.on){Phone.select(null);return}
+  const key=st.view==='scene'&&st.edSel||'', id=key.slice(2), dg=s?.c.diagram;
+  const box=key.startsWith('b:')&&dg?.boxes.find(b=>b.id===id), link=key.startsWith('l:')&&dg?.links.find(l=>l.id===id);
+  Phone.title(box?box.label||'Box':link?'Connection':s?sceneName(s):'Details');
+  if(!box&&!link){Phone.select(null);return}
+  const actions=[{label:'Properties',primary:true,fn:openSlideProperties}];
+  if(box)actions.push({label:'Duplicate',fn:dupBox});
+  actions.push({label:'Delete',danger:true,fn:deleteEdSel});
+  Phone.select({title:box?box.label||'Box':'Connection',actions});
+}
+Phone.init({panel:$('#right'),open:openSlideProperties,close:closeSlideProperties,refresh:()=>renderInspector()});
+// Android back: close presentations, overlays and drawers, return from scene to
+// map view, and only then leave the app.
+backLayers.push(
+  ()=>{if(!PR.on)return;if(AUDIENCE)return false;if($('.ovl.on'))closeOverlays();else exitPresent();return true},
+  ()=>{for(const id of ['library','rehearsal','imgtool'])if($('#'+id)?.classList.contains('on')){id==='library'?closeLibrary():$('#'+id).classList.remove('on');return true}},
+  ()=>{if($('#right').classList.contains('drawer-open')){closeSlideProperties();return true}},
+  ()=>{if($('#left').classList.contains('drawer-open')){$('#left').classList.remove('drawer-open');return true}},
+  ()=>{if(st.view!=='map'){setView('map');return true}}
+);
+
 /* ------------------------------------------------------------------ presenting */
 const PR = { on: false, id: null, hist: [], t0: 0, arr: 0, run: null, pauseAt: 0, busy: false, panel: false, inter: false, hl: null, pin: null, buildStep: 0, mt: { k: 1, x: 0, y: 0 } };
 const presentEl = $('#present'), player = $('#player');
@@ -5850,14 +7654,14 @@ function present(startId, opt = {}) {
   presentEl.classList.toggle('rehearsing', !!opt.rehearse); presentEl.classList.remove('paused');
   PR.inter = deck.interactive === 'on'; PR.hl = PR.pin = null; hidePeek(); $('#menu').style.display = 'none';
   presentEl.classList.add('on'); presentEl.classList.toggle('panel', PR.panel); presentEl.classList.toggle('inter', PR.inter);
-  layoutPlayer(); showNow(); rehearseHud();
+  startDecisionSession(); startMeeting(); layoutPlayer(); showNow(); rehearseHud();
   bc?.postMessage({ t: 'state', id: PR.id, deck });
   if (!AUDIENCE && document.documentElement.requestFullscreen && !VIEWER) document.documentElement.requestFullscreen().catch(() => {});
 }
 function exitPresent() {
   if (AUDIENCE) return;
   const run = PR.run; if (run) { logVisit(); PR.run = null; PR.pauseAt = 0; }
-  PR.on = false; closeTravel(); presentEl.classList.remove('on', 'panel', 'black', 'rehearsing', 'paused'); closeOverlays(); rehearseHud();
+  stopDecisionSession(); resetLive(); PR.on = false; closeTravel(); presentEl.classList.remove('on', 'panel', 'black', 'rehearsing', 'paused'); closeOverlays(); rehearseHud();
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   st.sel = PR.id; render();
   /* what was shown, and for how long, is kept for the handout; a rehearsal asks whether to keep its times */
@@ -5865,34 +7669,38 @@ function exitPresent() {
     const n = new Set(run.visits.map(v => v.id)).size;
     if (run.rehearse || n >= 2) saveRun({ ...run, title: deck.title });
     if (run.rehearse) rehearsalSummary(run);
+    else if (meetingNotes().some(x => x.at >= run.at))
+      toastAct('Questions and notes from this presentation', 'Review & export', reviewMeeting);
     else if (n >= 3) toastAct('Done. A handout of the talk you just gave?', 'Make handout', () => openHandout(run));
   }
 }
 function layoutPlayer() {
   const r = $('#pstage').getBoundingClientRect();
   player.innerHTML = '<div class="stagebox" id="pbox"></div>'; pbox = $('#pbox');
-  fitStage(player, pbox, r.width, r.height);
+  fitStage(player, pbox, r.width, r.height); mountLive();
 }
 function applyBuildState() {
   const s = S(PR.id), slide = pbox?.querySelector(':scope > .slide');
   if (!s || !slide || !s.c?.builds) return;
+  if (!AUDIENCE) $('#prevMeeting').disabled = !PR.hist.length && !PR.buildStep;
   const items = [...slide.querySelectorAll('.pts li, .cards > div, .cols > div')];
   items.forEach((el, i) => { el.style.opacity = i <= PR.buildStep ? '' : '0.08'; el.style.transition = 'opacity .25s'; });
 }
 function showNow() {
   PR.buildStep = 0;
+  if (live.pin != null) showPullout();
   pbox.innerHTML = ''; const s = S(PR.id); pbox.appendChild(makeSlide(s, { num: slideNum(s), at: s.id, present: true })); hud(); applyHL(); applyBuildState();
   if (TV.on) { mountTravel(); TV.busy = false; TV.cam = clampTv(TV.cam); applyTv(false); tvTarget(TV.target || PR.id, false); }
 }
 /* From search or the presenter's minimap: dive if the map is out, otherwise fly. */
 const travelTo = id => TV.on ? (TV.busy ? null : diveTo(id)) : jump(id);
 async function go(toId, how, detour, focus) {
-  if (PR.busy || !toId) return;
+  if (PR.busy || !toId || !routeAllowed(toId,how)) return;
   const from = S(PR.id), to = S(toId); if (!to) return;
   const last = how === 'back' ? PR.hist[PR.hist.length - 1]?.tr : null;
   const tr = pickTransition(from, to, how, detour, last);
   if (TV.on) closeTravel();
-  PR.busy = true; closeOverlays(); PR.hl = PR.pin = null; applyHL();
+  resetLive(); PR.busy = true; closeOverlays(); PR.hl = PR.pin = null; applyHL();
   if (!AUDIENCE) bc?.postMessage({ t: 'go', to: toId, tr, from: from.id, focus });
   CV.delete(to.id); DVV.delete(to.id);
   if(focus) DVV.set(to.id,{...focus});
@@ -5934,14 +7742,12 @@ function openRadialKeys() {
 }
 const jump = id => { if (id !== PR.id) go(id, 'jump'); };
 function hud() {
-  reA();
-  const s = S(PR.id), q = A.quest.get(s.id), T = A.T;
-  const ti = A.tIdx.has(s.id) ? A.tIdx.get(s.id) : q ? A.tIdx.get(q.from.id) + .5 : 0;
-  const nq = s.detours.filter(d => S(d.to)).length;
-  $('#phud').innerHTML = `<div class="hud prog"><i style="width:${(ti + 1) / T.length * 100}%"></i></div>
+  reA();setupDecisionRoutes();
+  const s = S(PR.id), q = A.quest.get(s.id);
+  $('#phud').innerHTML = `<div class="hud prog"><i style="width:${100 - (PR.progress ?? 100)}%"></i></div>
     <div class="hud questbar${q ? ' on' : ''}" style="--qc:${q?.color || '#818cf8'}"><span class="qd"></span>${q ? `${kindName(q)} · ${esc(q.name)} <small>${q.step + 1}/${q.steps.length} · ${q.kind === 'alt' ? 'rejoins at' : 'back to'} ${esc(sceneName(q.rejoin))}</small>` : ''}</div>
-    <div class="hud ibadge">Exploring the diagram · I to stop</div>
-    <div class="hud phint">Space or click: continue${nq ? ` · right-click: side quest${nq > 1 ? 's (1–' + nq + ')' : ''}` : ''} · ← back${deck.interactive !== 'off' && ['diagram', 'diagram-notes'].includes(s.template) ? ' · I explore' : ''} · G or pinch: map · P presenter · Esc</div>`;
+    <div class="hud ibadge">Exploring the diagram · I to stop</div>`;
+  if (!AUDIENCE) updateMeeting();
   if (PR.panel) renderPanel();
 }
 function thumb(s, w = 112) { const el = makeSlide(s, { at: s.id }); el.style.transform = `scale(${w / W})`; return el.outerHTML; }
@@ -6027,7 +7833,7 @@ async function tvAnim(to, ms) {
 async function openTravel(remote) {
   if (TV.on || PR.busy || !pbox || (AUDIENCE && !remote)) return;
   closeOverlays(); PR.pin = PR.hl = null; applyHL(); if (!AUDIENCE) bc?.postMessage({ t: 'hl', hl: null, inter: PR.inter });
-  TV.on = true; TV.busy = true; presentEl.classList.add('traveling');
+  resetLive(); TV.on = true; TV.busy = true; presentEl.classList.add('traveling');
   mountTravel(); const s = S(PR.id); TV.cam = focusCam(s); TV.el.classList.add('opening'); applyTv(false); tvTarget(PR.id, false);
   if (!AUDIENCE) bc?.postMessage({ t: 'tv', op: 'open' });
   try { await tvAnim(overviewCam(s), 950); } finally { TV.busy = false; TV.el?.classList.remove('opening'); if (TV.pend) { const m = TV.pend; TV.pend = null; tvRemote(m); } }
@@ -6037,7 +7843,7 @@ function tvRemote(m) { if (!TV.on) return; TV.cam = m.cam; applyTv(false); if (m
 function closeTravel() { TV.el?.remove(); TV.el = TV.world = null; TV.on = TV.busy = false; TV.pan = null; presentEl.classList.remove('traveling'); }
 /* Dive: the camera falls into the card until it fills the screen, and the card becomes the slide. */
 async function diveTo(id, remote) {
-  if (!TV.on || TV.busy) return; const to = S(id); if (!to) return;
+  if (!TV.on || TV.busy || !routeAllowed(id,"jump")) return; const to = S(id); if (!to) return;
   if (!AUDIENCE && !remote) bc?.postMessage({ t: 'tv', op: 'dive', id });
   TV.busy = true; tvTarget(id, false); TV.el.classList.add('diving'); TV.el.classList.remove('follow');
   try {
@@ -6737,6 +8543,7 @@ presentEl.addEventListener('click', e => {
   if (e.target.closest('.pzon .dbox,.pzbar')) return;
   if (PR.inter && e.target.closest('#pbox')) { const k = hlKeyOf(e.target); if (k) { PR.pin = PR.pin && sameHL(PR.pin, k) ? null : {...k,locked:true}; setHL(PR.pin || k); return; } }
   if (e.target.closest('.chart,.dv')) return;
+  if (live.tool && e.target.closest('#pstage')) return;
   if (e.target.closest('#pstage') && !e.target.closest('.choice')) { if (PR.pin) { PR.pin = null; setHL(null); return; } goNext(); }
 });
 function presenterCmd(c) {
@@ -6754,11 +8561,19 @@ function presenterCmd(c) {
   else if (c === 'pause') togglePause();
   else if (c === 'panel') { PR.panel = !PR.panel; presentEl.classList.toggle('panel', PR.panel); layoutPlayer(); showNow(); }
 }
-let idleT; presentEl.addEventListener('pointermove', () => { presentEl.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => presentEl.classList.add('idle'), 1800); });
+let idleT;
+function wakeMeetingBar() {
+  presentEl.classList.remove('idle'); clearTimeout(idleT);
+  idleT = setTimeout(() => presentEl.classList.add('idle'), 2400);
+}
+presentEl.addEventListener('pointermove', wakeMeetingBar);
+presentEl.addEventListener('pointerdown', wakeMeetingBar);
 document.addEventListener('keydown', e => {
   const tag = e.target.tagName; if (tag === 'INPUT' || tag === 'TEXTAREA' || e.target.isContentEditable) return;
   if (PR.on) {
+    if (e.target.closest('#meetingBar button,#routeBar button') && ['Enter',' '].includes(e.key)) return;
     if (AUDIENCE && e.key !== 'f' && e.key !== 'F') return;
+    if (!AUDIENCE && !TV.on && !$('.ovl.on') && liveKey(e)) return;
     if (TV.on) { if (!$('.ovl.on')) tvKey(e); else if (e.key === 'Escape') closeOverlays(); return; }
     switch (e.key) {
       case 'ArrowRight': case ' ': case 'PageDown': case 'Enter': e.preventDefault(); goNext(); break;
@@ -6828,7 +8643,7 @@ function showEditKeys() {
   let d = $('#keyhelp');
   if (!d) { d = document.createElement('dialog'); d.id = 'keyhelp'; document.body.appendChild(d); d.addEventListener('click', ev => { if (ev.target === d || ev.target.closest('[data-close]')) d.close(); }); }
   d.innerHTML = `<div class="kh"><h3>Editing shortcuts</h3><dl>${EDIT_KEYS.map(([a, b]) => `<dt><kbd>${esc(a)}</kbd></dt><dd>${esc(b)}</dd>`).join('')}</dl>
-    <p>Presenting: Space or → next, ← back, 1–9 side quests, G map, / search, P presenter panel, B black, F full screen, Esc stop.</p><button class="btn" data-close>Close</button></div>`;
+    <p>Presenting: Space or → next, ← back, 1–9 side quests, G map, / search, P presenter panel, N question, S spotlight, D fading ink, W scratchpad, B black, F full screen, Esc stop.</p><button class="btn" data-close>Close</button></div>`;
   d.showModal();
 }
 addEventListener('resize', () => { if ($('#library').classList.contains('on')) fitThumbs(); if (PR.on) { layoutPlayer(); showNow(); } else if (st.view === 'scene') renderEditor(); });
@@ -6840,7 +8655,13 @@ function audienceFollow() { if (!audienceLive || PR.on || AUDIENCE || !S(st.sel)
 if (bc) bc.onmessage = ev => {
   const m = ev.data || {};
   if (AUDIENCE) {
-    if (m.t === 'deck' || m.t === 'state') { deck = m.deck || deck; reA(); }
+    if (m.t === 'progress') {
+      PR.progress = m.pct;
+      $('#phud .prog i').style.width = (100 - m.pct) + '%';
+    }
+    if (m.t === 'decision') receiveDecisions(m);
+    if (m.t === 'live') receiveLive(m);
+    if (m.t === 'deck' || m.t === 'state') { deck = m.deck || deck; reA(); if(PR.on)startDecisionSession(); }
     if (m.t === 'state') { if (!PR.on) present(m.id); else { PR.id = m.id; showNow(); } }
     if (m.t === 'tv' && PR.on) {
       if (m.op === 'open') openTravel(true);
@@ -6858,7 +8679,8 @@ if (bc) bc.onmessage = ev => {
     if (m.t === 'show' && PR.on && !PR.busy && S(m.id)) { if (TV.on) closeTravel(); PR.id = m.id; showNow(); }
   } else if (m.t === 'hello' && PR.on) {
     audienceLive = true;
-    bc.postMessage({t:'state',id:PR.id,deck});
+    bc.postMessage({t:'state',id:PR.id,deck}); sendLive();sendDecisions();
+    bc.postMessage({t:'progress',pct:PR.progress});
     bc.postMessage({t:'hl',hl:PR.hl,inter:PR.inter});
   } else if (m.t === 'hello') {
     /* opened while editing: it shows the selected slide, follows edits, and plays previews */
@@ -6870,7 +8692,6 @@ if (bc) bc.onmessage = ev => {
 
 
 /* ------------------------------------------------------------------ export */
-function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 const fileBase = () => (deck.title || 'presentation').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'presentation';
 async function exportHTML(mode) {
   try { await writeExport(mode); } catch (e) { toast('Export failed. ' + e.message); }
@@ -7127,8 +8948,25 @@ function introDeck() {
 }
 /* The examples. They are built from code each time, so editing one never changes it: the first
    edit makes your own copy. */
+function decisionDemo(){
+  const d=exampleDecisionDrawing(), graph=lbToDiagram(d,'diagram');
+  const demo=build('Project approval · live decisions','paper',[
+    {k:'start',t:'diagram',key:true,next:'ready',det:[['review','Review requirements']],c:{
+      title:'Can we approve this project?',kicker:'Live decision · change the cost or lead time',
+      diagram:graph,notes:'Try a cost above £10,000, a lead time over 21 days, or a supply outside 22–26 V. Select Why? to show the inputs behind the recommendation.'}},
+    {k:'ready',t:'section',c:{title:'Ready to proceed',sub:'Record the agreed cost, lead time and supply requirements.'}},
+    {k:'review',t:'diagram',next:'ready',c:{title:'Review requirements',kicker:'Adjust the inputs to meet all four conditions',
+      diagram:structuredClone(graph),notes:'The project values have carried over. Correct the issue or select Reset to restore the defaults.'}}
+  ]);
+  const rule={graph:d.id,node:d.decision,mode:'restrict',when:true};
+  demo.scenes[0].decision=rule;
+  demo.scenes[0].detours[0].decision={...rule,mode:'recommend',when:false};
+  demo.scenes[2].decision={...rule};
+  demo.mapmoves='off';autoLayoutDeck(demo);return demo;
+}
 const DEMOS = [
   { key: 'intro', make: introDeck, blurb: 'An introduction to Linkboard and Side quest, presented in Side quest: every feature area, a live CAN FD decode and firmware map, and the roadmap with mock-ups as side quests.', tags: ['Introduction', 'Data viewers', 'Roadmap'] },
+  { key: 'decisions', make: decisionDemo, blurb: 'Change cost, delivery time and supply voltage. See which route is recommended and why.', tags: ['Live logic', 'Decisions', 'Scenarios'] },
   { key: 'review', make: sampleDeck, blurb: 'An engineering design review. Diagrams that morph from slide to slide, a detail path that replaces the power slide, stubs with a live chart.', tags: ['Diagrams', 'Detail path', 'Chart'] },
   { key: 'lecture', make: lectureDeck, blurb: 'A teaching talk with a beginner route and an expert detail path through arbitration, plus stubs for the questions people always ask.', tags: ['Teaching', 'Detail path', 'Chart'] },
   { key: 'qbr', make: qbrDeck, blurb: 'A quarterly review that leads with numbers: interactive charts on the main path, breakdowns as stubs, and the full plan as a detail path.', tags: ['Charts', 'Stubs', 'Business'] },
@@ -7146,6 +8984,10 @@ function autoLayoutDeck(d) { const keep = deck; deck = d; A = null; autoLayout()
 function normalize(d) {
   migrate(d, 'deck');
   d.scenes = (d.scenes || []).map(s => ({ ...blankScene(s.template), ...s, c: { ...blankScene().c, ...(s.c || {}), diagram: { boxes: [], links: [], ...(s.c?.diagram || {}) } }, detours: s.detours || [] }));
+  for(const {c:{diagram}} of d.scenes)if(diagram.logic){
+    const sums=new Set(diagram.logic.nodes.filter(n=>n.logic.op==='add').map(n=>n.id));
+    for(const b of diagram.boxes)if(sums.has(b.id)&&b.w===250&&b.h===112&&!b.beforeSum)sizeSum(b,null,'add',true);
+  }
   if (!S2(d, d.start)) d.start = d.scenes[0]?.id;
   { /* older decks: a side quest that comes back to the very next slide is a stub, one that comes back further on is a detail path */
     const byId = new Map(d.scenes.map(x => [x.id, x])), T = [], seen = new Set(); let x = byId.get(d.start);
@@ -7400,47 +9242,99 @@ $('#library').addEventListener('click', e => {
 });
 
 
-/* ------------------------------------------------------------------ the app switcher
-   Click the logo to move between the apps in this series. The list is read from apps.json beside
-   the apps, so adding an app means adding one entry there; this copy is the fallback when that file
-   cannot be read. Work is saved before leaving. Not shown in exported files, which stand alone. */
-const APP_ID = 'sidequest', APP_ROOT = '../';
-const APPS_BUILTIN = [{"id": "linkboard", "name": "Linkboard", "tagline": "Drawings: boxes, signals, buses and parts", "path": "", "bg": "linear-gradient(135deg,#34d399,#059669)", "icon": "<svg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\"><rect x=\"2\" y=\"3\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/><rect x=\"11\" y=\"12\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/><path d=\"M5.5 8v4a2.5 2.5 0 0 0 2.5 2.5h3\"/></svg>"}, {"id": "sidequest", "name": "Side quest", "tagline": "Presentations with side quests and a map", "path": "sidequest/", "bg": "linear-gradient(135deg,#818cf8,#4f46e5)", "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke-linecap=\"round\"><path d=\"M3 15h18\" stroke=\"#fff\" stroke-width=\"2.2\"/><path d=\"M7.5 15c0-6 9-6 9 0\" stroke=\"#fbbf24\" stroke-width=\"2.2\"/><circle cx=\"3.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"20.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/></svg>"}];
-let appsList = null;
-async function loadApps() {
-  if (appsList) return appsList;
-  try { const r = await fetch(APP_ROOT + 'apps.json', { cache: 'no-cache' }); if (r.ok) { const j = await r.json(); if (Array.isArray(j.apps) && j.apps.length) appsList = j.apps; } } catch (_) {}
-  return (appsList = appsList || APPS_BUILTIN);
-}
 const appsMenu = () => document.getElementById('appsw'), appsLogo = () => document.querySelector('#titlebar .logo');
-function closeApps() { appsMenu()?.classList.remove('on'); appsLogo()?.classList.remove('open'); }
-async function openApps() {
-  const m = appsMenu(), logo = appsLogo(); if (!m || !logo) return;
-  if (m.classList.contains('on')) { closeApps(); return; }
-  const list = await loadApps();
-  m.innerHTML = '<div class="ah">Apps</div>' + list.map(a => `<a href="${esc(APP_ROOT + (a.path || ''))}" class="${a.id === APP_ID ? 'cur' : ''}" data-app="${esc(a.id)}"><span class="ai" style="background:${esc(a.bg || '#64748b')}">${a.icon || ''}</span><span class="at"><b>${esc(a.name)}</b><small>${esc(a.tagline || '')}</small></span>${a.id === APP_ID ? '<span class="ck">✓ open</span>' : ''}</a>`).join('')
-    + `<div class="ft">Your work is saved as you go, so switching loses nothing. Ctrl-click opens an app in a new tab.${list.length < 3 ? ' More apps in this series will appear here.' : ''}</div>`;
-  const r = logo.getBoundingClientRect(); m.style.left = Math.max(8, r.left - 6) + 'px'; m.style.top = (r.bottom + 12) + 'px';
-  m.classList.add('on'); logo.classList.add('open'); (m.querySelector('a.cur') || m.querySelector('a'))?.focus();
-}
-function setupApps() {
-  const logo = appsLogo(); if (!logo || VIEWER || AUDIENCE || EMB || location.protocol === 'file:') return;
-  if (!appsMenu()) document.body.insertAdjacentHTML('beforeend', '<div id="appsw" role="menu"></div>');
+function closeApps() { appsMenu()?.classList.remove('on'); appsLogo()?.classList.remove('open'); appsLogo()?.setAttribute('aria-expanded', 'false'); }
+
+// Use the bundled manifest when apps.json is unavailable, including local files.
+function installAppSwitcher(APP_ID, APP_ROOT, saveBeforeSwitch) {
+  const APPS_BUILTIN = [{"id": "linkboard", "name": "Linkboard", "tagline": "Drawings: boxes, signals, buses and parts", "path": "", "bg": "linear-gradient(135deg,#34d399,#059669)", "icon": "\u003csvg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\">\u003crect x=\"2\" y=\"3\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003crect x=\"11\" y=\"12\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003cpath d=\"M5.5 8v4a2.5 2.5 0 0 0 2.5 2.5h3\"/>\u003c/svg>"}, {"id": "sidequest", "name": "Side quest", "tagline": "Presentations with side quests and a map", "path": "sidequest/", "bg": "linear-gradient(135deg,#818cf8,#4f46e5)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke-linecap=\"round\">\u003cpath d=\"M3 15h18\" stroke=\"#fff\" stroke-width=\"2.2\"/>\u003cpath d=\"M7.5 15c0-6 9-6 9 0\" stroke=\"#fbbf24\" stroke-width=\"2.2\"/>\u003ccircle cx=\"3.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003ccircle cx=\"20.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003c/svg>"}, {"id": "floorplan", "name": "Floorplan", "tagline": "Room layouts, walkways and service points", "path": "floorplan/", "bg": "linear-gradient(135deg,#2dd4bf,#0d9488)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"white\" stroke-width=\"2\">\u003cpath d=\"M3 3H21V21H3ZM3 14H11V3M15 14H21\"/>\u003c/svg>"}];
+  let appsList = null;
+  const updates = nativeApp && window.Capacitor?.Plugins?.AppUpdates;
+  let checkPending = false, status = '';
+  function updateFooter(m) {
+    const button = m.querySelector('[data-update-check]');
+    const version = m.querySelector('[data-version]');
+    const paint = () => {
+      const check = m.querySelector('[data-update-check]');
+      if (!check) return;
+      check.disabled = checkPending;
+      m.querySelector('[role=status]').textContent = status;
+    };
+    updates.installed().then(info => version.textContent = 'Version ' + info.version)
+      .catch(() => version.textContent = 'Version unavailable');
+    paint();
+    button.onclick = async e => {
+      e.stopPropagation();
+      if (checkPending) return;
+      checkPending = true;
+      status = 'Checking for updates…';
+      paint();
+      try {
+        const result = await updates.check();
+        const messages = {
+          current: 'You’re up to date.',
+          installing: 'Installing update…',
+          ready: 'Version ' + result.version + ' is ready. Leave the app to install it.',
+          confirm: 'Version ' + result.version + ' is ready. Follow the Android prompts to update.'
+        };
+        status = messages[result.state] || 'Couldn’t check for updates. Check Tailscale and try again.';
+      } catch {
+        status = 'Couldn’t check for updates. Try again.';
+      } finally {
+        checkPending = false;
+        paint();
+      }
+    };
+  }
+  async function loadApps() {
+    if (appsList) return appsList;
+    if (location.protocol === 'file:') return APPS_BUILTIN;
+    try { const r = await fetch(APP_ROOT + 'apps.json', { cache: 'no-cache' }); if (r.ok) { const j = await r.json(); if (Array.isArray(j.apps) && j.apps.length) appsList = j.apps; } } catch (_) {}
+    return (appsList = appsList || APPS_BUILTIN);
+  }
+  function appHref(app) {
+    const path = APP_ROOT + (app.path || '');
+    return location.protocol === 'file:' ? path + 'index.html' : appPage(path);
+  }
+  async function openApps() {
+    const m = appsMenu(), logo = appsLogo(); if (!m || !logo) return;
+    if (m.classList.contains('on')) { closeApps(); return; }
+    const list = await loadApps();
+    m.innerHTML = '<div class="ah">Apps</div>' + list.map(a => `<a role="menuitem" href="${esc(appHref(a))}" class="${a.id === APP_ID ? 'cur' : ''}" data-app="${esc(a.id)}"><span class="ai" style="background:${esc(a.bg || '#64748b')}">${a.icon || ''}</span><span class="at"><b>${esc(a.name)}</b><small>${esc(a.tagline || '')}</small></span>${a.id === APP_ID ? '<span class="ck">✓ open</span>' : ''}</a>`).join('')
+      + (updates ? `<div class="ft"><div class="update-row"><span data-version>Version…</span>
+        <button type="button" role="menuitem" data-update-check>Check for updates</button></div>
+        <div role="status" aria-live="polite"></div></div>` : `<div class="ft">Ctrl-click to open an app in a new tab.</div>`);
+    if (updates) updateFooter(m);
+    const r = logo.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(r.left - 6, innerWidth - 338)) + 'px'; m.style.top = (r.bottom + 12) + 'px';
+    m.classList.add('on'); logo.classList.add('open'); logo.setAttribute('aria-expanded', 'true'); (m.querySelector('a.cur') || m.querySelector('a'))?.focus();
+  }
+  const logo = appsLogo();
+  if (!logo || logo.classList.contains('apps')) return;
+  if (location.protocol === 'file:' && !location.pathname.endsWith('/index.html')) return;
+  if (!appsMenu()) document.body.insertAdjacentHTML('beforeend', '<div id="appsw" role="menu" aria-label="Apps"></div>');
   logo.classList.add('apps'); logo.setAttribute('role', 'button'); logo.tabIndex = 0; logo.title = 'Switch app';
+  logo.setAttribute('aria-label', 'Switch app');
+  logo.setAttribute('aria-haspopup', 'menu');
+  logo.setAttribute('aria-controls', 'appsw');
+  logo.setAttribute('aria-expanded', 'false');
   logo.addEventListener('click', e => { e.stopPropagation(); openApps(); });
-  logo.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openApps(); } });
+  logo.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); openApps(); } });
   appsMenu().addEventListener('click', async e => {
     const a = e.target.closest('a[data-app]'); if (!a) return; e.stopPropagation();
     if (a.dataset.app === APP_ID) { e.preventDefault(); closeApps(); return; }
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) { closeApps(); return; }   /* a new tab: let the browser open it */
-    e.preventDefault(); closeApps(); if (flushDeck()) location.href = a.href;
+    e.preventDefault(); closeApps(); if (await saveBeforeSwitch()) location.href = a.href;
   });
   appsMenu().addEventListener('keydown', e => {
-    const items = [...appsMenu().querySelectorAll('a')], i = items.indexOf(document.activeElement);
+    const items = [...appsMenu().querySelectorAll('a,button:enabled')], i = items.indexOf(document.activeElement);
     if (e.key === 'Escape') { closeApps(); logo.focus(); } else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length]?.focus(); } else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length]?.focus(); }
     e.stopPropagation();
   });
   document.addEventListener('pointerdown', e => { if (appsMenu()?.classList.contains('on') && !e.target.closest('#appsw,#titlebar .logo')) closeApps(); }, true);
+}
+
+function setupApps() {
+  if (!VIEWER && !AUDIENCE && !EMB) installAppSwitcher('sidequest', '../', flushDeck);
 }
 
 // Indexed separately from rolling recovery and presentation attachments.
@@ -7736,6 +9630,564 @@ async function receiveReview(id) {
   toast('Review saved to your presentations');
 }
 
+/* ------------------------------------------------------------------ presenting with a pen
+   A hovering pen shows a laser dot. Drawing with the pen leaves ink that fades a few seconds
+   after the pen lifts, so you can circle a point without changing the slide. A pen tap still
+   moves on, and the side button still takes a side quest. */
+const PINK = { canvas: null, strokes: [], cur: null, start: null, laser: null, laserT: 0, raf: 0 };
+const PINK_HOLD = 2600, PINK_FADE = 1000;
+const pinkPresenting = () => presentEl.classList.contains('on') && !AUDIENCE;
+const pinkSkip = t => t.closest?.('.chart,.dv,.pzon .dbox,.pzbar,.ovl,#minimap,button,a,input,textarea,select,[data-probe],[data-choice],[data-pchoice],[data-pgo],[data-pjump],.wipe-wrap');
+function pinkCanvas() {
+  if (!PINK.canvas) {
+    PINK.canvas = document.createElement('canvas');
+    PINK.canvas.id = 'pink'; PINK.canvas.setAttribute('aria-hidden', 'true');
+    presentEl.append(PINK.canvas);
+  }
+  return PINK.canvas;
+}
+function pinkFrame() {
+  PINK.raf = 0;
+  const c = pinkCanvas(), dpr = devicePixelRatio || 1, ctx = c.getContext('2d');
+  if (c.width !== Math.round(innerWidth * dpr) || c.height !== Math.round(innerHeight * dpr)) {
+    c.width = Math.round(innerWidth * dpr); c.height = Math.round(innerHeight * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, innerWidth, innerHeight);
+  if (!PR.on) { PINK.strokes = []; PINK.laser = null; return; }
+  const now = performance.now();
+  PINK.strokes = PINK.strokes.filter(s => !s.end || now - s.end < PINK_HOLD + PINK_FADE);
+  ctx.lineCap = ctx.lineJoin = 'round';
+  for (const s of PINK.strokes) {
+    ctx.globalAlpha = s.end ? clamp(1 - (now - s.end - PINK_HOLD) / PINK_FADE, 0, 1) : 1;
+    ctx.strokeStyle = '#ff3b4f'; ctx.shadowColor = 'rgba(255,59,79,.7)'; ctx.shadowBlur = 8;
+    for (let i = 1; i < s.pts.length; i++) {
+      const a = s.pts[i - 1], b = s.pts[i];
+      ctx.lineWidth = 2.5 + (a[2] + b[2]) * 2.5;
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    }
+  }
+  const laserOn = PINK.laser && now - PINK.laserT < 900;
+  if (laserOn) {
+    ctx.globalAlpha = 1; ctx.shadowColor = 'rgba(255,40,60,.95)'; ctx.shadowBlur = 18; ctx.fillStyle = '#ff2a3c';
+    ctx.beginPath(); ctx.arc(PINK.laser[0], PINK.laser[1], 7, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+  if (PINK.strokes.length || laserOn) PINK.raf = requestAnimationFrame(pinkFrame);
+}
+const pinkKick = () => { if (!PINK.raf) PINK.raf = requestAnimationFrame(pinkFrame); };
+const pinkPoint = e => [e.clientX, e.clientY, e.pressure > 0 ? e.pressure : .5];
+pstage.addEventListener('pointerdown', e => {
+  if (!pinkPresenting() || (live.tool ? live.tool !== 'ink' : e.pointerType !== 'pen') || e.button !== 0 || TV.on || pinkSkip(e.target)) return;
+  if (live.tool === 'ink' && e.target === $('#liveCanvas') && e.isTrusted) e.target.setPointerCapture(e.pointerId);
+  PINK.start = { sent:0, id: e.pointerId, x: e.clientX, y: e.clientY, pts: [pinkPoint(e)] };
+  PINK.laser = null;
+}, true);
+addEventListener('pointermove', e => {
+  if (!pinkPresenting() || document.querySelector('dialog[open]') || (live.tool ? live.tool !== 'ink' : e.pointerType !== 'pen')) return;
+  const s = PINK.start;
+  if (s && e.pointerId === s.id) {
+    const list = e.getCoalescedEvents?.();
+    for (const c of list?.length ? list : [e]) s.pts.push(pinkPoint(c));
+    if (!PINK.cur && Math.hypot(e.clientX - s.x, e.clientY - s.y) > 7) { PINK.cur = { pts: s.pts, end: 0 }; PINK.strokes.push(PINK.cur); sw = null; }
+    if (PINK.cur) { pinkKick(); sendInk(); }
+    return;
+  }
+  if (!e.buttons && !TV.on && e.target.closest?.('#player')) { PINK.laser = [e.clientX, e.clientY]; PINK.laserT = performance.now(); pinkKick(); sendInk(); }
+}, true);
+function pinkUp(e) {
+  if (!PINK.start || e.pointerId !== PINK.start.id) return;
+  // An inked stroke is not a tap or a swipe.
+  if (PINK.cur) { PINK.cur.end = performance.now(); noClickUntil = Date.now() + 450; sw = null; }
+  sendInk(true); PINK.start = PINK.cur = null; pinkKick();
+}
+addEventListener('pointerup', pinkUp, true);
+addEventListener('pointercancel', pinkUp, true);
+presentEl.addEventListener('pointerleave', e => { if (e.pointerType === 'pen') { PINK.laser = null; pinkKick(); } });
+
+/* Stream only new points, relative to the actual slide on each display. */
+function sendInk(end = false) {
+  if (!bc || (!PINK.cur && !PINK.laser)) return;
+  const r = player.getBoundingClientRect();
+  const project = ([x,y,p]) => [(x-r.left)/r.width,(y-r.top)/r.height,p];
+  const s = PINK.start, ink = {end};
+  if (PINK.laser) ink.laser = project(PINK.laser);
+  else {
+    ink.start = !s.sent; ink.pts = s.pts.slice(s.sent).map(project); s.sent = s.pts.length;
+  }
+  bc.postMessage({t:'live',ink});
+}
+function receiveInk(m) {
+  if (m.clear) {
+    PINK.strokes = []; PINK.cur = PINK.laser = null;
+    if (PINK.canvas) pinkKick();
+    return;
+  }
+  const r = player.getBoundingClientRect();
+  const project = ([x,y,p]) => [r.left+x*r.width,r.top+y*r.height,p];
+  if (m.laser) { PINK.laser = project(m.laser); PINK.laserT = performance.now(); }
+  else {
+    PINK.laser = null;
+    if (m.start || !PINK.cur) {
+      PINK.cur = {pts:[],end:0}; PINK.strokes.push(PINK.cur);
+    }
+    PINK.cur.pts.push(...m.pts.map(project));
+    if (m.end) { PINK.cur.end = performance.now(); PINK.cur = null; }
+  }
+  pinkKick();
+}
+
+/* Private presenter controls and meeting records. These never enter deck or PR.run. */
+const meetingBar = document.createElement('div');
+meetingBar.id = 'meetingBar';
+if (!AUDIENCE) {
+  presentEl.append(meetingBar);
+  meetingBar.innerHTML = `<div id="routeTime"><progress max="100"></progress><span></span></div>
+    <div class="meetRow"><button id="prevMeeting" aria-label="Previous slide">‹</button><button data-pgo="next" aria-label="Next slide">›</button>
+    <button data-tool="spot" title="Spotlight (S) · Wheel to resize, click to lock, drag a rectangle">Spotlight</button>
+    <button data-tool="ink" title="Fading ink (D)">Ink</button><button data-tool="pad" title="Scratchpad (W)">Scratchpad</button>
+    <button id="askMeeting" title="Capture a question (N)">＋ Question</button><button id="reviewMeeting">Review</button>
+    <button id="resumeMeeting" hidden>Resume</button><button data-pcmd="map">Map</button><button data-pcmd="panel">Presenter</button></div>
+    <div id="padTools" class="meetRow" hidden><button data-mode="pen">Pen</button><button data-mode="arrow">Arrow</button><button data-mode="box">Box</button><button data-mode="text">Text</button>
+    <button id="padBG">Show slide</button><button id="padUndo">Undo</button><button id="padClear">Clear</button><button id="padSave">Save to notes</button><button data-tool="pad">Done</button></div>`;
+  $('#prevMeeting').onclick = e => { e.stopPropagation(); goBack(); };
+  $('#askMeeting').onclick = () => captureMeeting();
+  $('#reviewMeeting').onclick = () => reviewMeeting();
+  $('#resumeMeeting').onclick = () => {
+    if (PR.busy) return;
+    const id = PR.resume; PR.resume = null; $('#resumeMeeting').hidden = true; jump(id);
+  };
+  meetingBar.addEventListener('click', e => e.target.closest('button')?.blur());
+}
+function startMeeting() {
+  PR.resume = null; PR.progress = null;
+  live.pad = []; live.white = true; live.mode = 'pen';
+  resetLive();
+
+  if (!AUDIENCE) {
+    $('#resumeMeeting').hidden = true;
+    wakeMeetingBar();
+  }
+}
+function updateMeeting() {
+  PR.bounds = routeBounds();
+  updateProgress();
+  const n = meetingNotes().filter(x => !x.done && x.kind !== 'Note').length;
+  $('#reviewMeeting').textContent = 'Review' + (n ? ' · ' + n : '');
+  $('#prevMeeting').disabled = !PR.hist.length && !PR.buildStep;
+}
+function updateProgress() {
+  if (!PR.bounds || !PR.run) return;
+  const p = pace(), here = Math.max(0, visitTarget(S(PR.id)) - p.here);
+  const [lo,hi] = PR.bounds.map(t => t + here);
+  const q = A.quest.get(PR.id);
+  const main = q ? sumT(A.T.slice(A.tIdx.get(q.from.id) + 1)) : here + timeToGo(PR.id);
+  const pct = clamp(Math.round(10 * main / (trunkTime() || 1)) * 10, 0, 100);
+  const minutes = t => Math.round(t / 60);
+  const range = hi < 30 ? '<1 min' : minutes(lo) === minutes(hi) ? minutes(hi) + ' min' : (minutes(lo) || '<1') + '–' + minutes(hi) + ' min';
+  $('#routeTime span').textContent = '~' + pct + '% remaining · ' + range;
+  $('#routeTime progress').value = 100 - pct;
+  $('#routeTime').title = 'Shortest ' + fmtM(lo) + ' · Current ' + fmtM(p.end - p.el) + ' · Longest ' + fmtM(hi) + (p.B ? ' · Budget left ' + fmtM(p.B - p.el) : '');
+  $('#phud .prog i').style.width = (100 - pct) + '%';
+  if (PR.progress !== pct) {
+    PR.progress = pct;
+    bc?.postMessage({t:'progress',pct});
+  }
+}
+const meetingCache = new Map();
+const meetingKey = () => 'sidequest.notes.' + runKey();
+function meetingNotes() {
+  const key = meetingKey();
+  if (!meetingCache.has(key)) {
+    let data;
+    try { data = JSON.parse(ls.get(key)); } catch {}
+    meetingCache.set(key, Array.isArray(data) ? data : []);
+  }
+  return meetingCache.get(key);
+}
+function persistMeeting() {
+  const ok = ls.set(meetingKey(), JSON.stringify(meetingNotes()));
+  if (PR.on) { updateMeeting(); wakeMeetingBar(); }
+  if (!ok) {
+    const warning = 'Notes kept in this tab only. Export before closing.';
+    const dlg = $('dialog.meetingDialog[open] p');
+    if (dlg) dlg.textContent = warning;
+    else toast(warning);
+  }
+  return ok;
+}
+function meetingDialog(html) {
+  const dlg = document.createElement('dialog');
+  dlg.className = 'meetingDialog';
+  dlg.innerHTML = html;
+  dlg.onkeydown = e => e.stopPropagation();
+  dlg.onclick = e => e.stopPropagation();
+  dlg.onclose = () => dlg.remove();
+  document.body.append(dlg); dlg.showModal();
+  $('[data-dismiss]', dlg).onclick = () => dlg.close();
+  return dlg;
+}
+function slideStamp() {
+  const s = S(PR.id);
+  return {id:s.id, label:'Slide ' + slideNum(s) + ' · ' + sceneName(s), at:Date.now()};
+}
+function captureMeeting() {
+  const stamp = slideStamp();
+  const d = meetingDialog(`<header><b>Capture a question</b><button data-dismiss aria-label="Close">×</button></header>
+    <p>${esc(stamp.label)}</p><select aria-label="Entry type"><option>Question</option><option>Action</option><option>Note</option></select>
+    <textarea autofocus placeholder="Type here, sketch below, or both…" aria-label="Meeting note"></textarea>
+    <canvas width="1080" height="300" aria-label="Handwriting area"></canvas>
+    <footer><button class="undoDraw">Undo stroke</button><small>Hidden in Audience</small><button class="saveEntry">Save · Ctrl+Enter</button></footer>`);
+  const canvas = $('canvas',d), input = $('textarea',d), strokes = [];
+  const render = () => drawMarks(canvas, strokes);
+  bindDrawing(canvas, () => 'pen', strokes, render);
+  $('.undoDraw',d).onclick = () => { strokes.pop(); render(); };
+  function save() {
+    if (!input.value.trim() && !strokes.length) { input.focus(); return; }
+    meetingNotes().push({...stamp, kind:$('select',d).value, text:input.value.trim(), image:strokes.length ? canvas.toDataURL() : ''});
+    input.blur(); d.close(); if (persistMeeting()) toast('Saved to meeting notes');
+  }
+  $('.saveEntry',d).onclick = save;
+  d.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); save(); } });
+  input.focus();
+}
+function meetingRecord(x, exporting = false) {
+  return `<strong>${esc(x.kind)} · ${esc(x.label)}</strong><small> · ${esc(new Date(x.at).toLocaleString())}</small>
+    <div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(x.text)}</div>
+    ${exporting && x.followup ? `<p>Follow-up · ${esc(x.followup)}</p>` : ''}
+    ${x.image ? `<img style="width:100%;background:white" alt="Sketch" src="${esc(x.image)}">` : ''}`;
+}
+function reviewMeeting() {
+  const entries = meetingNotes();
+  const d = meetingDialog(`<header><b>Questions &amp; actions</b><button data-dismiss aria-label="Close">×</button></header>
+    <p>${esc(deck.title)} · Saved in this browser across meetings</p>
+    <div class="records"></div><footer><button class="exportNotes">Export notes</button></footer>`);
+  const list = $('.records',d);
+  if (!entries.length) list.textContent = 'Press N while presenting to capture your first question.';
+  entries.forEach(x => {
+    const row = document.createElement('article');
+    row.innerHTML = (S(x.id) ? `<div class="noteThumb" inert>${thumb(S(x.id),112)}</div>` : '') + meetingRecord(x) + `
+      <input type="text" aria-label="Follow-up" placeholder="Answer, owner or next step…" value="${esc(x.followup)}">
+      <footer><label><input type="checkbox" ${x.done?'checked':''}> ${x.kind === 'Question'?'Answered':'Done'}</label>
+      <button class="removeNote">Delete</button><button class="returnNote" ${S(x.id)?'':'disabled'}>Go to slide</button></footer>`;
+    $('input[type=text]',row).oninput = e => { x.followup = e.target.value; persistMeeting(); };
+    $('input[type=checkbox]',row).onchange = e => { x.done = e.target.checked; persistMeeting(); };
+    $('.removeNote',row).onclick = e => {
+      if (e.target.textContent === 'Delete') { e.target.textContent = 'Confirm delete'; return; }
+      entries.splice(entries.indexOf(x),1); persistMeeting(); row.remove();
+    };
+    $('.returnNote',row).onclick = () => {
+      if (PR.busy) return;
+      d.close();
+      if (!PR.on) return present(x.id);
+      if (x.id === PR.id) return;
+      PR.resume ||= PR.id;
+      $('#resumeMeeting').hidden = false;
+      $('#resumeMeeting').textContent = 'Resume ' + slideNum(S(PR.resume));
+      jump(x.id);
+    };
+    list.prepend(row);
+  });
+  $('.exportNotes',d).onclick = () => download(fileBase()+'-meeting.html',
+    '<!doctype html><meta charset="utf-8"><title>Meeting notes</title><style>body{font:16px/1.6 system-ui;max-width:800px;margin:3em auto}article{padding:1em;border-top:1px solid #ddd;break-inside:avoid}</style><h1>'+esc(deck.title)+'</h1>'+
+    entries.map(x=>'<article>'+(x.done?'✓ ':x.kind==='Note'?'':'Open · ')+meetingRecord(x,true)+'</article>').join(''),'text/html');
+}
+
+/* Keep all public drawing coordinates in slide space, independent of window size. */
+const live = {tool:'', mode:'pen', pad:[], white:true, radius:155, spot:null, pin:null};
+function canvasPoint(c,e) {
+  const r = c.getBoundingClientRect();
+  return [Math.round((e.clientX-r.left)*c.width/r.width),Math.round((e.clientY-r.top)*c.height/r.height)];
+}
+function drawMarks(c,marks) {
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  ctx.lineWidth = 5; ctx.lineCap = ctx.lineJoin = 'round'; ctx.font = '36px system-ui';
+  for (const m of marks) {
+    const [x,y] = m.points[0], [u,v] = m.points.at(-1);
+    ctx.strokeStyle = ctx.fillStyle = m.color || '#2454cd';
+    ctx.beginPath(); ctx.moveTo(x,y);
+    if (m.type === 'text') ctx.fillText(m.text,x,y);
+    else if (m.type === 'box') ctx.rect(x,y,u-x,v-y);
+    else if (m.type === 'arrow') {
+      const a = Math.atan2(v-y,u-x);
+      ctx.lineTo(u,v);
+      for (const theta of [a-.5,a+.5]) { ctx.moveTo(u,v); ctx.lineTo(u-26*Math.cos(theta),v-26*Math.sin(theta)); }
+    } else {
+      ctx.lineTo(x+.1,y);
+      for (const p of m.points) ctx.lineTo(...p);
+    }
+    ctx.stroke();
+  }
+}
+function bindDrawing(c,mode,marks,paint) {
+  let mark, pointer;
+  c.onpointerdown = e => {
+    if (mark || e.button || !mode()) return;
+    e.stopPropagation(); e.preventDefault();
+    const p = canvasPoint(c,e);
+    if (mode() === 'text') {
+      const d = meetingDialog('<header>Place text<button data-dismiss>×</button></header><form><input autofocus required placeholder="Type on scratchpad"><button>Add</button></form>');
+      $('form',d).onsubmit = ev => {
+        ev.preventDefault(); marks.push({type:'text',text:$('input',d).value,points:[p]}); d.close(); paint();
+      };
+      return;
+    }
+    pointer = e.pointerId; c.setPointerCapture(pointer);
+    mark = {type:mode(), points:[p]}; marks.push(mark); paint();
+  };
+  c.onpointermove = e => {
+    if (!mark || pointer !== e.pointerId) return;
+    if (mark.type !== 'pen') mark.points.length = 1;
+    mark.points.push(canvasPoint(c,e)); paint();
+  };
+  c.onlostpointercapture = e => { if (pointer === e.pointerId) mark = null; };
+}
+function mountLive() {
+  const c = document.createElement('canvas');
+  c.id = 'liveCanvas'; c.width = W; c.height = H; player.append(c);
+  if (!AUDIENCE) {
+    bindDrawing(c, () => live.tool === 'pad' && live.mode, live.pad, paintLive);
+    c.onclick = e => e.stopPropagation();
+    c.oncontextmenu = e => { e.stopPropagation(); e.preventDefault(); };
+    let origin;
+    c.addEventListener('pointerdown', e => {
+      if (live.tool === 'pad') return;
+      e.stopPropagation();
+      if (live.tool !== 'spot') return;
+      c.setPointerCapture(e.pointerId);
+      origin = canvasPoint(c,e);
+    });
+    c.addEventListener('pointermove', e => {
+      if (live.tool !== 'spot' || (live.lock && !origin)) return;
+      const [x,y] = canvasPoint(c,e);
+      live.spot = origin ? [...origin,x-origin[0],y-origin[1]] : [x,y];
+      paintLive();
+    });
+    c.onpointerup = e => {
+      if (!origin) return;
+      const [x,y] = canvasPoint(c,e), dx = x-origin[0], dy = y-origin[1];
+      if (Math.abs(dx)>8 && Math.abs(dy)>8) { live.lock = true; live.spot = [...origin,dx,dy]; }
+      else { live.lock = !live.lock; live.spot = [x,y]; }
+      origin = null; paintLive();
+    };
+    c.onpointercancel = () => { origin = null; };
+    c.onwheel = e => {
+      if (live.tool !== 'spot') return;
+      e.preventDefault(); e.stopPropagation();
+      live.radius = clamp(live.radius - Math.sign(e.deltaY)*20,45,620); paintLive();
+    };
+  }
+  renderLive();
+}
+function renderLive() {
+  const c = $('#liveCanvas');
+  if (!c) return;
+  c.style.pointerEvents = live.tool && !AUDIENCE ? 'auto' : 'none';
+  c.style.background = live.tool === 'pad' && live.white ? 'white' : '';
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+  if (live.tool === 'pad') drawMarks(c,live.pad);
+  if (live.tool === 'spot') {
+    const [x,y,w,h] = live.spot;
+    ctx.fillStyle = 'rgba(3,7,18,.76)'; ctx.fillRect(0,0,W,H);
+    ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = '#000';
+    ctx.beginPath();
+    if (w && h) ctx.rect(x,y,w,h); else ctx.arc(x,y,live.radius,0,Math.PI*2);
+    ctx.fill(); ctx.restore();
+  }
+  if (AUDIENCE) return;
+  $('#padTools').hidden = live.tool !== 'pad';
+  $('#padBG').textContent = live.white ? 'Show slide' : 'White background';
+  for (const b of $$('[data-tool]',meetingBar)) b.setAttribute('aria-pressed',b.dataset.tool === live.tool);
+  for (const b of $$('[data-mode]',meetingBar)) b.setAttribute('aria-pressed',b.dataset.mode === live.mode);
+}
+function sendLive() {
+  if (AUDIENCE || !PR.on) return;
+  const {tool,white,radius,spot,pin,expanded,scroll} = live;
+  bc?.postMessage({t:'live',tool,white,radius,spot,pin,expanded,scroll,pad:tool === 'pad' ? live.pad : []});
+}
+function receiveLive(m) {
+  if (m.ink) return receiveInk(m.ink);
+  if (m.scrollOnly) { live.scroll = m.scrollOnly; restorePulloutScroll(); return; }
+  Object.assign(live,{tool:m.tool,white:m.white,radius:m.radius,spot:m.spot,pin:m.pin,expanded:m.expanded,scroll:m.scroll,pad:m.pad});
+  renderLive(); showPullout();
+}
+let liveFrame;
+function paintLive() {
+  if (!liveFrame) liveFrame = requestAnimationFrame(() => { liveFrame = 0; renderLive(); sendLive(); });
+}
+function resetLive() {
+  live.tool = ''; live.lock = false; live.pin = null;
+  PINK.strokes = []; PINK.laser = PINK.cur = PINK.start = null;
+  if (PINK.canvas) pinkKick();
+  $('#pulloutCard')?.remove();
+  if (!AUDIENCE) bc?.postMessage({t:'live', ink:{clear:true}});
+  renderLive(); sendLive();
+}
+function selectLive(tool) {
+  if (PR.busy) return;
+  wakeMeetingBar();
+  const next = live.tool === tool ? '' : tool;
+  resetLive(); live.tool = next; live.spot = [W/2,H/2];
+  renderLive(); sendLive();
+}
+// A short press toggles. Holding the key temporarily enables the tool.
+let heldTool;
+document.addEventListener('keyup', e => {
+  if (heldTool?.key !== e.key.toLowerCase()) return;
+  if (PR.on && !AUDIENCE && performance.now() - heldTool.at > 350 && live.tool === heldTool.tool && !live.lock) resetLive();
+  heldTool = null;
+});
+function liveKey(e) {
+  if (e.altKey || e.ctrlKey || e.metaKey) return false;
+  const k = e.key.toLowerCase(), tool = {s:'spot',d:'ink',w:'pad'}[k];
+  if (k === 'escape' && (live.tool || live.pin != null)) resetLive();
+  else if (k === 'n') { if (!e.repeat) captureMeeting(); }
+  else if (tool) {
+    if (!e.repeat) {
+      selectLive(tool);
+      if (tool !== 'pad') heldTool = {key:k,tool,at:performance.now()};
+    }
+  }
+  else return false;
+  e.preventDefault(); return true;
+}
+if (!AUDIENCE) {
+  for (const b of $$('[data-tool]',meetingBar)) b.onclick = () => selectLive(b.dataset.tool);
+  for (const b of $$('[data-mode]',meetingBar)) b.onclick = () => { live.mode = b.dataset.mode; renderLive(); };
+  $('#padBG').onclick = () => { live.white = !live.white; paintLive(); };
+  $('#padUndo').onclick = () => { live.pad.pop(); paintLive(); };
+  $('#padClear').onclick = () => { live.pad.length = 0; paintLive(); };
+  $('#padSave').onclick = () => {
+    if (!live.pad.length) return toast('Draw or type on the scratchpad first');
+    renderLive();
+    meetingNotes().push({...slideStamp(),kind:'Note',text:'Scratchpad',image:$('#liveCanvas').toDataURL()});
+    if (persistMeeting()) toast('Sketch saved to meeting notes');
+  };
+}
+
+/* Public supporting information, stored with the scene and included in portable decks. */
+function pulloutSettings(s) {
+  return `<div class="sec"><h4>Pull-out information</h4><div class="btns">
+    ${(s.c.pullouts || []).map((p,i)=>`<button class="btn sm" data-pull-edit="${i}">${esc(p.title)}</button>`).join('')}
+    <button class="btn sm" data-pull-edit="-1">＋ Add pull-out</button></div></div>`;
+}
+function pulloutPosition(s,p) {
+  const b = s.c.diagram?.boxes.find(b => b.id === p.box);
+  return [clamp(b ? b.x + b.w : Number(p.x)||W/2,26,W-26), clamp(b ? b.y : Number(p.y)||H/2,26,H-26)];
+}
+insp.addEventListener('click', e => {
+  const btn = e.target.closest('[data-pull-edit]');
+  if (!btn) return;
+  const s = S(st.sel), i = +btn.dataset.pullEdit;
+  const p = {...(s.c.pullouts?.[i] || {x:W*.8,y:H*.24,box:st.edSel?.startsWith('b:') ? st.edSel.slice(2) : ''})};
+  const d = meetingDialog(`<header><b>Pull-out information</b><button data-dismiss>×</button></header>
+    <form><input autofocus required name="title" placeholder="Title" value="${esc(p.title)}">
+    <p>Click the preview to place the information button, or attach it to a box.</p>
+    <div class="pinPreview"><div></div><i>i</i></div>
+    <select name="anchor" aria-label="Anchor"><option value="">Fixed position</option>${(s.c.diagram?.boxes||[]).map(b=>`<option value="${esc(b.id)}">${esc(b.label)}</option>`).join('')}</select>
+    <textarea name="body" placeholder="Supporting information">${esc(p.body)}</textarea>
+    <details ${p.data||p.image||p.url||p.to?'open':''}><summary>Table, chart, picture, link or side quest</summary>
+    <select name="format"><option value="table">Table</option><option value="line">Line chart</option><option value="bar">Bar chart</option></select>
+    <textarea name="data" placeholder="Paste spreadsheet rows or comma-separated data">${esc(p.data)}</textarea>
+    <input type="file" accept="image/*" aria-label="Add picture"><button type="button" class="removeImage" ${p.image?'':'hidden'}>Remove picture</button>
+    <input type="url" name="url" pattern="https?://.+" placeholder="https://…" value="${esc(p.url)}">
+    <select name="to" aria-label="Side quest"><option value="">No side quest</option>${s.detours.map(a=>`<option value="${esc(a.to)}">${esc(a.label || sceneName(S(a.to)))}</option>`).join('')}</select></details>
+    <footer><button type="button" class="del" ${i<0?'hidden':''}>Delete</button><button class="saveEntry">Save pull-out</button></footer></form>`);
+  const f = $('form',d), fields = f.elements, preview = $('.pinPreview',d);
+  const slide = makeSlide(s);
+  $('.pinPreview div',d).append(slide);
+  slide.style.transformOrigin = '0 0';
+  slide.style.transform = 'scale(' + preview.clientWidth/W + ')';
+  fields.anchor.value = p.box || ''; fields.format.value = p.format || 'table'; fields.to.value = p.to || '';
+  const place = () => {
+    const [x,y] = pulloutPosition(s,p);
+    Object.assign($('i',preview).style,{left:x/W*100+'%',top:y/H*100+'%'});
+  };
+  place();
+  fields.anchor.onchange = () => { p.box = fields.anchor.value; place(); };
+  preview.onclick = ev => {
+    const r = preview.getBoundingClientRect();
+    p.x = W*(ev.clientX-r.left)/r.width; p.y = H*(ev.clientY-r.top)/r.height;
+    fields.anchor.value = p.box = ''; place();
+  };
+  const file = $('input[type=file]',d);
+  file.onchange = async () => {
+    if (!file.files.length) return;
+    $('.saveEntry',d).disabled = true;
+    try { p.image = (await readImageFile(file.files[0])).src; $('.removeImage',d).hidden = false; }
+    catch { file.setCustomValidity('Choose a readable picture'); file.reportValidity(); }
+    finally { $('.saveEntry',d).disabled = false; }
+  };
+  file.onclick = () => file.setCustomValidity('');
+  $('.removeImage',d).onclick = ev => { delete p.image; file.value = ''; ev.target.hidden = true; };
+  $('.del',d).onclick = () => { mutate(()=>s.c.pullouts.splice(i,1)); d.close(); };
+  f.onsubmit = ev => {
+    ev.preventDefault();
+    for (const k of ['title','body','data','format','url','to']) p[k] = fields.namedItem(k).value.trim();
+    mutate(()=>{ const a = s.c.pullouts ||= []; a[i<0?a.length:i] = p; });
+    d.close();
+  };
+});
+function addPulloutPins(el,s) {
+  (s.c.pullouts || []).forEach((p,i) => {
+    const [x,y] = pulloutPosition(s,p), b = document.createElement('button');
+    b.className = 'infoPin'; b.textContent = 'i'; b.title = p.title; b.setAttribute('aria-label',p.title);
+    b.style.left = x+'px'; b.style.top = y+'px';
+    b.onclick = e => {
+      e.stopPropagation();
+      if (AUDIENCE || PR.busy) return;
+      live.pin = live.pin === i ? null : i;
+      live.expanded = false; live.scroll = [0,0];
+      showPullout(); sendLive();
+    };
+    el.append(b);
+  });
+}
+function showPullout() {
+  $('#pulloutCard')?.remove();
+  const s = S(PR.id), p = s?.c.pullouts?.[live.pin];
+  if (!p || live.pin == null) return;
+  const card = document.createElement('aside');
+  card.id = 'pulloutCard';
+  card.classList.toggle('expanded',!!live.expanded);
+  card.style[pulloutPosition(s,p)[0] > W/2 ? 'left' : 'right'] = '3%';
+  const branch = s.detours.findIndex(a => a.to === p.to && S(a.to));
+  let data = '';
+  if (p.data) {
+    if (['line','bar'].includes(p.format)) data = chartInner({id:'pullout',c:{chart:{data:p.data,type:p.format}}});
+    else data = '<table>'+p.data.split(/\r?\n/).map(row=>'<tr>'+row.split(/[\t,]/).map(cell=>'<td>'+esc(cell)+'</td>').join('')+'</tr>').join('')+'</table>';
+  }
+  card.innerHTML = `<header><b>${esc(p.title)}</b><button class="expand">${live.expanded?'Shrink':'Expand'}</button><button class="close" aria-label="Close information">×</button></header>
+    <div style="white-space:pre-wrap">${esc(p.body)}</div>${data}
+    ${/^data:image\/(png|webp|jpeg);base64,/.test(p.image)?`<img src="${esc(p.image)}" alt="">`:''}
+    ${/^https?:\/\//i.test(p.url)?`<a target="_blank" rel="noopener noreferrer" href="${esc(p.url)}">Open link ↗</a>`:''}
+    ${branch>=0?`<button class="follow">→ ${esc(s.detours[branch].label || sceneName(S(p.to)))}</button>`:''}`;
+  card.onclick = e => e.stopPropagation();
+  $('.expand',card).onclick = () => {
+    if (AUDIENCE) return;
+    live.expanded = !live.expanded; live.scroll = [0,0]; showPullout(); sendLive();
+  };
+  $('.close',card).onclick = () => { if (!AUDIENCE) resetLive(); };
+  if (branch>=0) $('.follow',card).onclick = () => { if (!AUDIENCE) goDetour(branch); };
+  player.append(card);
+  if (!AUDIENCE) card.onscroll = () => {
+    live.scroll = [card.scrollLeft/Math.max(1,card.scrollWidth-card.clientWidth),
+      card.scrollTop/Math.max(1,card.scrollHeight-card.clientHeight)];
+    bc?.postMessage({t:'live',scrollOnly:live.scroll});
+  };
+  restorePulloutScroll();
+  const image = $('img',card);
+  if (image) image.onload = restorePulloutScroll;
+}
+
+function restorePulloutScroll() {
+  const card = $('#pulloutCard');
+  if (!card || !live.scroll) return;
+  card.scrollLeft = live.scroll[0] * (card.scrollWidth - card.clientWidth);
+  card.scrollTop = live.scroll[1] * (card.scrollHeight - card.clientHeight);
+}
+
 /* ------------------------------------------------------------------ toast + boot */
 let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.remove('act'); t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2800); }
 function toastAct(m, label, fn) {
@@ -7794,6 +10246,9 @@ if(!EMB && !AUDIENCE && !VIEWER && QS.get('probe') && deck.id===QS.get('presenta
     openProbe(p);
   } else toast('This viewer link is no longer available');
 }
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) flushDeck();
+});
 })();
 </script>
 </body>

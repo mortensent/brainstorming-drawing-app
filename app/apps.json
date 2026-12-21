@@ -16,6 +16,14 @@
       "path": "sidequest/",
       "bg": "linear-gradient(135deg,#818cf8,#4f46e5)",
       "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke-linecap=\"round\"><path d=\"M3 15h18\" stroke=\"#fff\" stroke-width=\"2.2\"/><path d=\"M7.5 15c0-6 9-6 9 0\" stroke=\"#fbbf24\" stroke-width=\"2.2\"/><circle cx=\"3.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"20.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/></svg>"
+    },
+    {
+      "id": "floorplan",
+      "name": "Floorplan",
+      "tagline": "Room layouts, walkways and service points",
+      "path": "floorplan/",
+      "bg": "linear-gradient(135deg,#2dd4bf,#0d9488)",
+      "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"white\" stroke-width=\"2\"><path d=\"M3 3H21V21H3ZM3 14H11V3M15 14H21\"/></svg>"
     }
   ]
 }

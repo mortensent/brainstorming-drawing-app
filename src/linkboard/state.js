@@ -93,6 +93,7 @@ function normalize(d) {
   d.tags = Array.isArray(d.tags) ? d.tags : [];
   for (const n of d.nodes) { n.ports = Array.isArray(n.ports) ? n.ports.filter(Boolean).map(p => ({ ...p, id: p.id || uid('p'), dir: p.dir || 'bidir' })) : []; n.props = n.props || []; n.w = n.w || 140; n.h = n.h || 56; n.color = COLOR_DEF[n.color] ? n.color : 'slate'; n.shape = n.shape || 'rounded'; }
   for (const t of d.tags) { t.signals = t.signals || []; t.color = COLOR_DEF[t.color] ? t.color : 'slate'; if (t.extends && !d.tags.some(x => x.id === t.extends)) delete t.extends; }
+  for(const n of d.nodes)if(n.logic?.op==='add'&&n.w===190&&n.h===74&&!n.beforeSum)sizeSum(n,null,'add');
   identifySignals(d);
   const ids = new Set(d.nodes.map(n => n.id));
   for (const n of d.nodes) if (n.parent && !ids.has(n.parent)) n.parent = null;

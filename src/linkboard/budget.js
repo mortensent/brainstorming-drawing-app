@@ -188,11 +188,11 @@ function budgetReview(k,i,profile) {
   const lines=k==='rails'?[...railAnalysis(i,profile).rows.values()].map(r=>inputName(r)+(r.parent?' on '+r.parent.n.name:'')+' · '+r.label):[...treeOrder()].filter(([n])=>!n.parent || totals.get(n.id).status==='over').map(([n])=>n.name+' · '+totals.get(n.id).label);
   if(k==='rails') for(const n of doc.nodes) if(n.rail?.battery && totals.get(n.id)?.role==='source') lines.push(batterySummary(n,i));
   const findings=[...doc.nodes,...doc.edges].flatMap(n=>(n.evidence || []).map(a=>(n.name || n.label || tagOf(n)?.name || 'Connection')+' · '+a.summary));
-  const win=window.open('about:blank','_blank');
+  const win=presentationTarget();
   if(!win) return toast('Allow pop-ups to create slides');
   revisionOp('reviews','add',{id,type:'budget',title:doc.title,metric:(profile==='Base'?'':profile+' · ')+conditions[i]+' '+(k==='rails'?'Power rails':quantities[k][0]),total:totals.get(null).label,lines,findings})
-    .then(()=>win.location.href=new URL('sidequest/?review='+id,location.href).href)
-    .catch(e=>{win.close();toast(e.message);});
+    .then(()=>win.location.href=new URL(appPage('sidequest/') + '?review='+id,location.href).href)
+    .catch(e=>{if (!nativeApp) win.close();toast(e.message);});
 }
 
 // Evidence blobs stay local. Revisions and undo retain immutable references.
@@ -289,7 +289,7 @@ function linkedViewers(id,host) {
       const a=document.createElement('a');
       a.className='btn sm'; a.textContent=title+' · '+p.name+' → '+p.label;
       a.target='_blank'; a.rel='noopener';
-      a.href='sidequest/?'+new URLSearchParams({presentation:deckId,scene:s.id,probe:p.key});
+      a.href=appPage('sidequest/') + '?'+new URLSearchParams({presentation:deckId,scene:s.id,probe:p.key});
       host.append(a);
     }
   }

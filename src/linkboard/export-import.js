@@ -1,8 +1,4 @@
 /* ------------------------------------------------------------------ export / import */
-function download(name, text, type) {
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name;
-  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-}
 const fileBase = () => (doc.title || 'diagram').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'diagram';
 function exportHTML(mode) {
   const d = JSON.parse(JSON.stringify(doc)); d.updated = Date.now(); d.layoutCache = cacheForDoc();
@@ -18,8 +14,8 @@ function downloadJSON() { download(fileBase() + '.json', JSON.stringify(doc, nul
 function exportSVG() {
   const cs = getComputedStyle(document.documentElement);
   const clone = svg.cloneNode(true);
-  clone.querySelectorAll('.handle,.rz,.selbox,.selc,.cbtn-g,.hit,.wp,.wpadd,.segh,.jhit,.zone').forEach(x => x.remove());
-  const bs = doc.nodes.filter(n => !isHidden(n)).map(box);
+  clone.querySelectorAll('.handle,.rz,.rz-hit,.selbox,.selc,.cbtn-g,.hit,.wp,.wpadd,.segh,.jhit,.zone').forEach(x => x.remove());
+  const bs = doc.nodes.filter(n => !isHidden(n)).map(box).concat(diagramInkBoxes());
   if (!bs.length) { toast('Nothing visible to export.'); return; }
   const x0 = Math.min(...bs.map(b => b.x)) - 40, y0 = Math.min(...bs.map(b => b.y)) - 40;
   const x1 = Math.max(...bs.map(b => b.x + b.w)) + 40, y1 = Math.max(...bs.map(b => b.y + b.h)) + 40;
@@ -102,7 +98,7 @@ function applyTheme(t) { if (t === 'auto' || !t) delete document.documentElement
 
 document.addEventListener('keydown', e => {
   const tag = e.target.tagName;
-  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.querySelector('dialog[open]')) return;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.querySelector('dialog[open], #drawing-presentation')) return;
   const mod = e.ctrlKey || e.metaKey;
   if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); openJumpPalette(); return; }
   if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); if (!EDIT) return; e.shiftKey ? redo() : undo(); return; }

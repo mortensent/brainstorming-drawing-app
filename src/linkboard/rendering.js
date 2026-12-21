@@ -4,6 +4,7 @@ function render() { renderCanvas(); renderLegend(); renderPalette(); renderInspe
 function applyTransform() {
   const t = `translate(${r1(view.tx)},${r1(view.ty)}) scale(${view.k})`;
   vp.setAttribute('transform', t);
+  vp.style.setProperty('--k', view.k);
   $('#grid').setAttribute('patternTransform', t);
   $('#zoom-lbl').textContent = Math.round(view.k * 100) + '%';
   if (view.boPop) placeBreakoutPop();
@@ -35,7 +36,9 @@ function renderCanvas() {
   runChecks();
   if (EDIT) for (const z of doc.zones) h += zoneSVG(z);
   h += explodeBackdropSVG();
-  for (const n of nodes) h += nodeSVG(n, focusNodes);
+  const logic=doc.nodes.some(n=>n.logic)?Decisions.create(Decisions.model(doc)):null;
+  $('#blocks-present').hidden=!logic;
+  for (const n of nodes) h += nodeSVG(n, focusNodes,logic);
   h += edgesSVG(buildRoutes(), focusEdges);
   h += annotationsOverlaySVG();
   h += eventOverlaySVG();
@@ -44,10 +47,11 @@ function renderCanvas() {
   if (drag?.type === 'zone-new' && drag.moved && drag.cur) { const r = normRect(drag.w, drag.cur); h += `<rect class="zdraft z-${view.zoneKind}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8"/>`; }
   if (drag?.guides?.length) h += guidesSVG(drag.guides);
   layer.innerHTML = h;
+  renderDiagramInk();
   ensureMarkers();
 }
 
-function nodeSVG(n, focusNodes) {
+function nodeSVG(n, focusNodes,logic) {
   const b = box(n), { w, h } = b, cont = isContainer(n), explodedHull = view.exploded?.rootId === n.id;
   const col = n.collapsed && cont && !explodedHull && !isExplodedMember(n.id);
   const sel = view.sel.has(n.id);
@@ -70,6 +74,8 @@ function nodeSVG(n, focusNodes) {
       if (hasPM) s += `<text class="badge" x="14" y="30">${badgeText(n)}</text>`;
     }
     s += `<g class="cbtn-g" data-collapse="${n.id}" transform="translate(${w - 30},8)"><rect class="cbtn" width="22" height="22" rx="7"/><path class="cbtn-i" d="${col ? 'M7,11H15M11,7V15' : 'M7,11H15'}"/></g>`;
+  } else if (n.logic?.op==='add') {
+    s+=`<title>${esc(n.name)}</title><text class="lbl" style="font-size:${Math.min(26,w*.6,h*.6)}px" x="${w/2}" y="${h/2}" dominant-baseline="central" text-anchor="middle">Σ</text>`;
   } else if (n.shape === 'breakout') {
     s += `<text class="lbl bo-lbl" x="${w / 2}" y="-9" text-anchor="middle">${esc(n.name)}</text>`;
   } else if (n.facts?.length && h >= 44) {
@@ -83,9 +89,11 @@ function nodeSVG(n, focusNodes) {
   } else {
     const f = textFactor[n.shape] || .9, iw = w * f - 8;
     const extra = n.shape === 'person' ? 6 : 0;
-    const lines = wrap(n.name, iw - extra * 2, Math.max(1, Math.floor((h * (n.shape === 'diamond' ? .6 : 1) - (hasPM ? 18 : 6)) / 16)));
+    const rule=logic&&blockSummary(logic,n.id);
+    const lines = wrap(n.name, iw - extra * 2, Math.max(1, Math.floor((h * (n.shape === 'diamond' ? .6 : 1) - (hasPM ? 18 : 6)) / 16)-(rule?1:0)));
+    if(rule)lines.push(rule);
     const cy = h / 2 - (lines.length - 1) * 8 + 4.5 - (hasPM ? 7 : 0) + (n.shape === 'triangle' ? h * .18 : 0);
-    lines.forEach((l, i) => { s += `<text class="lbl" x="${w / 2 + extra}" y="${r1(cy + i * 16)}" text-anchor="middle">${esc(l)}</text>`; });
+    lines.forEach((l, i) => { s += `<text class="lbl" ${rule&&i===lines.length-1?`style="font-size:${Math.min(12,iw/(l.length*.6))}px"`:''} x="${w / 2 + extra}" y="${r1(cy + i * 16)}" text-anchor="middle">${esc(l)}</text>`; });
     if (hasPM) s += `<text class="badge" x="${w / 2}" y="${r1(cy + (lines.length - 1) * 16 + 16)}" text-anchor="middle">${badgeText(n)}</text>`;
     if (doc.showPorts && n.ports?.length && h >= 44) s += edgePortsSVG(n, w, h);
   }
@@ -96,11 +104,12 @@ function nodeSVG(n, focusNodes) {
   if (drag?.type === 'connect' && drag.moved && drag.cands?.has(n.id)) s += `<rect class="cand ${drag.cands.get(n.id) ? 'ok' : 'bad'}" x="-6" y="-6" width="${w + 12}" height="${h + 12}" rx="10"/>`;
   if (sel) {
     s += `<rect class="selbox" x="-5" y="-5" width="${w + 10}" height="${h + 10}" rx="9"/>`;
-    for (const [cx, cy] of [[-5, -5], [w + 5, -5], [-5, h + 5]]) s += `<rect class="selc" x="${cx - 3.5}" y="${cy - 3.5}" width="7" height="7" rx="2"/>`;
-    if (!(EDIT && view.sel.size === 1 && !col)) s += `<rect class="selc" x="${w + 1.5}" y="${h + 1.5}" width="7" height="7" rx="2"/>`;
+    if (!(EDIT && view.sel.size === 1 && !col)) for (const [cx, cy] of [[-5, -5], [w + 5, -5], [-5, h + 5], [w + 5, h + 5]]) s += `<rect class="selc" x="${cx - 3.5}" y="${cy - 3.5}" width="7" height="7" rx="2"/>`;
   }
   if (EDIT) {
-    if (sel && view.sel.size === 1 && !col) s += `<rect class="rz" data-resize="${n.id}" x="${w + 1.5}" y="${h + 1.5}" width="7" height="7" rx="2"/>`;
+    // Every corner resizes. The hit area stays about 18 screen px at any zoom for pens and fingers.
+    if (sel && view.sel.size === 1 && !col) for (const [c, cx, cy] of [['nw', -5, -5], ['ne', w + 5, -5], ['sw', -5, h + 5], ['se', w + 5, h + 5]])
+      s += `<circle class="rz-hit rz-${c}" data-resize="${n.id}:${c}" cx="${cx}" cy="${cy}" r="9"/><circle class="rz rz-${c}" data-resize="${n.id}:${c}" cx="${cx}" cy="${cy}" r="4"/>`;
     for (const [x, y] of [[w / 2, 0], [w, h / 2], [w / 2, h], [0, h / 2]]) s += `<circle class="handle" data-handle="${n.id}" cx="${x}" cy="${y}" r="4.5"/>`;
   }
   return s + budgetBadge(n,w,h) + sigFlagsSVG(n, w, h) + railFlagsSVG(n, w) + '</g>';

@@ -163,8 +163,35 @@ These are chosen automatically unless a scene sets one:
 | G or M | Pull back to the map (see Fast travel below) |
 | / | Search for a scene by name, key points first |
 | P | Presenter view: timer, notes, Continue and detour cards with thumbnails, a clickable minimap |
+| N | Capture a private question, action or note |
+| S | Spotlight |
+| D | Fading ink with a mouse, touch or pen |
+| W | Shared scratchpad |
 | B | Black screen |
 | Esc | Exit |
+
+### Presenting a meeting
+
+Open **Audience** and share just that window in Teams. Keep the presenter window for controls and private notes. Sharing your entire screen or the presenter window exposes anything you type there.
+
+Move the mouse to show the toolbar. The percentage remaining uses estimated time on the main path, rounded to the nearest 10%. The minute range accounts for the remaining time on this slide and the shortest and longest compatible routes. Only one of several alternative paths can be taken at the same branch. A questions hub can visit each remaining choice that returns to the hub once. Hover over the estimate for more precise times and your remaining budget. Estimates use planned slide times, rehearsal history or template defaults.
+
+- **Spotlight (S)** dims the slide around the pointer. Scroll to change the radius, click to lock or release the circle, or drag to frame a rectangle. Tap S to toggle or hold it for a temporary spotlight.
+- **Ink (D)** lets you point and draw with the mouse. Marks fade a few seconds after you lift. Hold D for temporary ink. A pen can still write directly on ordinary slides.
+- **Scratchpad (W)** lets you draw, add arrows and boxes, or click to place text. Choose **Show slide** to use the current slide as the background. The marks stay available across slides until you end this presentation. **Save to notes** keeps a snapshot of the marks alone. The audience sees the pad while it is open.
+- **Escape** closes the current tool or pull-out before exiting the talk.
+
+### Pull-out information
+
+In the scene editor’s inspector choose **Add pull-out**. Click the preview to place an information button, or choose a diagram box to follow. Give the card a title and add any supporting text, picture, spreadsheet data, web link or existing side quest. Spreadsheet rows can display as a table, line chart or bar chart. Click an existing title in the inspector to change or delete it.
+
+During the talk click the **i** button to show the card. Expand, shrink and scroll it in place. The audience window follows. A web link opens in a separate browser tab. Pull-outs travel with the deck.
+
+### Questions and follow-up
+
+Choose **＋ Question** or press **N**. Pick Question, Action or Note, then type, write in the white area, or do both. **Ctrl+Enter** saves the entry with the current slide and time. **Review** shows the open question and action count. You can record a follow-up, mark an item answered or done, and jump to its slide. **Resume** returns to the slide you left.
+
+After the talk use **Export → Questions & actions** to review the same list. Entries stay in this browser for this presentation across meetings. They are excluded from deck exports and handouts. **Export notes** downloads a separate HTML record with sketches and follow-ups. Export before clearing browser storage or moving to a different computer.
 
 **Signposts.** The audience can see that more detail is there:
 

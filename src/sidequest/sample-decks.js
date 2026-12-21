@@ -230,8 +230,25 @@ function introDeck() {
 }
 /* The examples. They are built from code each time, so editing one never changes it: the first
    edit makes your own copy. */
+function decisionDemo(){
+  const d=exampleDecisionDrawing(), graph=lbToDiagram(d,'diagram');
+  const demo=build('Project approval · live decisions','paper',[
+    {k:'start',t:'diagram',key:true,next:'ready',det:[['review','Review requirements']],c:{
+      title:'Can we approve this project?',kicker:'Live decision · change the cost or lead time',
+      diagram:graph,notes:'Try a cost above £10,000, a lead time over 21 days, or a supply outside 22–26 V. Select Why? to show the inputs behind the recommendation.'}},
+    {k:'ready',t:'section',c:{title:'Ready to proceed',sub:'Record the agreed cost, lead time and supply requirements.'}},
+    {k:'review',t:'diagram',next:'ready',c:{title:'Review requirements',kicker:'Adjust the inputs to meet all four conditions',
+      diagram:structuredClone(graph),notes:'The project values have carried over. Correct the issue or select Reset to restore the defaults.'}}
+  ]);
+  const rule={graph:d.id,node:d.decision,mode:'restrict',when:true};
+  demo.scenes[0].decision=rule;
+  demo.scenes[0].detours[0].decision={...rule,mode:'recommend',when:false};
+  demo.scenes[2].decision={...rule};
+  demo.mapmoves='off';autoLayoutDeck(demo);return demo;
+}
 const DEMOS = [
   { key: 'intro', make: introDeck, blurb: 'An introduction to Linkboard and Side quest, presented in Side quest: every feature area, a live CAN FD decode and firmware map, and the roadmap with mock-ups as side quests.', tags: ['Introduction', 'Data viewers', 'Roadmap'] },
+  { key: 'decisions', make: decisionDemo, blurb: 'Change cost, delivery time and supply voltage. See which route is recommended and why.', tags: ['Live logic', 'Decisions', 'Scenarios'] },
   { key: 'review', make: sampleDeck, blurb: 'An engineering design review. Diagrams that morph from slide to slide, a detail path that replaces the power slide, stubs with a live chart.', tags: ['Diagrams', 'Detail path', 'Chart'] },
   { key: 'lecture', make: lectureDeck, blurb: 'A teaching talk with a beginner route and an expert detail path through arbitration, plus stubs for the questions people always ask.', tags: ['Teaching', 'Detail path', 'Chart'] },
   { key: 'qbr', make: qbrDeck, blurb: 'A quarterly review that leads with numbers: interactive charts on the main path, breakdowns as stubs, and the full plan as a detail path.', tags: ['Charts', 'Stubs', 'Business'] },
@@ -249,6 +266,10 @@ function autoLayoutDeck(d) { const keep = deck; deck = d; A = null; autoLayout()
 function normalize(d) {
   migrate(d, 'deck');
   d.scenes = (d.scenes || []).map(s => ({ ...blankScene(s.template), ...s, c: { ...blankScene().c, ...(s.c || {}), diagram: { boxes: [], links: [], ...(s.c?.diagram || {}) } }, detours: s.detours || [] }));
+  for(const {c:{diagram}} of d.scenes)if(diagram.logic){
+    const sums=new Set(diagram.logic.nodes.filter(n=>n.logic.op==='add').map(n=>n.id));
+    for(const b of diagram.boxes)if(sums.has(b.id)&&b.w===250&&b.h===112&&!b.beforeSum)sizeSum(b,null,'add',true);
+  }
   if (!S2(d, d.start)) d.start = d.scenes[0]?.id;
   { /* older decks: a side quest that comes back to the very next slide is a stub, one that comes back further on is a detail path */
     const byId = new Map(d.scenes.map(x => [x.id, x])), T = [], seen = new Set(); let x = byId.get(d.start);

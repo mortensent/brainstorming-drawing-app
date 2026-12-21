@@ -118,6 +118,7 @@ presentEl.addEventListener('click', e => {
   if (e.target.closest('.pzon .dbox,.pzbar')) return;
   if (PR.inter && e.target.closest('#pbox')) { const k = hlKeyOf(e.target); if (k) { PR.pin = PR.pin && sameHL(PR.pin, k) ? null : {...k,locked:true}; setHL(PR.pin || k); return; } }
   if (e.target.closest('.chart,.dv')) return;
+  if (live.tool && e.target.closest('#pstage')) return;
   if (e.target.closest('#pstage') && !e.target.closest('.choice')) { if (PR.pin) { PR.pin = null; setHL(null); return; } goNext(); }
 });
 function presenterCmd(c) {
@@ -135,11 +136,19 @@ function presenterCmd(c) {
   else if (c === 'pause') togglePause();
   else if (c === 'panel') { PR.panel = !PR.panel; presentEl.classList.toggle('panel', PR.panel); layoutPlayer(); showNow(); }
 }
-let idleT; presentEl.addEventListener('pointermove', () => { presentEl.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => presentEl.classList.add('idle'), 1800); });
+let idleT;
+function wakeMeetingBar() {
+  presentEl.classList.remove('idle'); clearTimeout(idleT);
+  idleT = setTimeout(() => presentEl.classList.add('idle'), 2400);
+}
+presentEl.addEventListener('pointermove', wakeMeetingBar);
+presentEl.addEventListener('pointerdown', wakeMeetingBar);
 document.addEventListener('keydown', e => {
   const tag = e.target.tagName; if (tag === 'INPUT' || tag === 'TEXTAREA' || e.target.isContentEditable) return;
   if (PR.on) {
+    if (e.target.closest('#meetingBar button,#routeBar button') && ['Enter',' '].includes(e.key)) return;
     if (AUDIENCE && e.key !== 'f' && e.key !== 'F') return;
+    if (!AUDIENCE && !TV.on && !$('.ovl.on') && liveKey(e)) return;
     if (TV.on) { if (!$('.ovl.on')) tvKey(e); else if (e.key === 'Escape') closeOverlays(); return; }
     switch (e.key) {
       case 'ArrowRight': case ' ': case 'PageDown': case 'Enter': e.preventDefault(); goNext(); break;
@@ -209,7 +218,7 @@ function showEditKeys() {
   let d = $('#keyhelp');
   if (!d) { d = document.createElement('dialog'); d.id = 'keyhelp'; document.body.appendChild(d); d.addEventListener('click', ev => { if (ev.target === d || ev.target.closest('[data-close]')) d.close(); }); }
   d.innerHTML = `<div class="kh"><h3>Editing shortcuts</h3><dl>${EDIT_KEYS.map(([a, b]) => `<dt><kbd>${esc(a)}</kbd></dt><dd>${esc(b)}</dd>`).join('')}</dl>
-    <p>Presenting: Space or → next, ← back, 1–9 side quests, G map, / search, P presenter panel, B black, F full screen, Esc stop.</p><button class="btn" data-close>Close</button></div>`;
+    <p>Presenting: Space or → next, ← back, 1–9 side quests, G map, / search, P presenter panel, N question, S spotlight, D fading ink, W scratchpad, B black, F full screen, Esc stop.</p><button class="btn" data-close>Close</button></div>`;
   d.showModal();
 }
 addEventListener('resize', () => { if ($('#library').classList.contains('on')) fitThumbs(); if (PR.on) { layoutPlayer(); showNow(); } else if (st.view === 'scene') renderEditor(); });
@@ -221,7 +230,13 @@ function audienceFollow() { if (!audienceLive || PR.on || AUDIENCE || !S(st.sel)
 if (bc) bc.onmessage = ev => {
   const m = ev.data || {};
   if (AUDIENCE) {
-    if (m.t === 'deck' || m.t === 'state') { deck = m.deck || deck; reA(); }
+    if (m.t === 'progress') {
+      PR.progress = m.pct;
+      $('#phud .prog i').style.width = (100 - m.pct) + '%';
+    }
+    if (m.t === 'decision') receiveDecisions(m);
+    if (m.t === 'live') receiveLive(m);
+    if (m.t === 'deck' || m.t === 'state') { deck = m.deck || deck; reA(); if(PR.on)startDecisionSession(); }
     if (m.t === 'state') { if (!PR.on) present(m.id); else { PR.id = m.id; showNow(); } }
     if (m.t === 'tv' && PR.on) {
       if (m.op === 'open') openTravel(true);
@@ -239,7 +254,8 @@ if (bc) bc.onmessage = ev => {
     if (m.t === 'show' && PR.on && !PR.busy && S(m.id)) { if (TV.on) closeTravel(); PR.id = m.id; showNow(); }
   } else if (m.t === 'hello' && PR.on) {
     audienceLive = true;
-    bc.postMessage({t:'state',id:PR.id,deck});
+    bc.postMessage({t:'state',id:PR.id,deck}); sendLive();sendDecisions();
+    bc.postMessage({t:'progress',pct:PR.progress});
     bc.postMessage({t:'hl',hl:PR.hl,inter:PR.inter});
   } else if (m.t === 'hello') {
     /* opened while editing: it shows the selected slide, follows edits, and plays previews */

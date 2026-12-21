@@ -4,11 +4,54 @@
 
 An interactive diagram mockup for brainstorming how the parts of a system connect: PCB components, mechanical assemblies, or project plans.
 
+See [Android installation, drawing and release builds](docs/ANDROID.md) for the phone and tablet app.
+
 Open the generated [Linkboard page](app/index.html) directly or use the existing server. Side quest loads its optional STEP reader from [app/sidequest/step](app/sidequest/step) on demand. Exported HTML files are self-contained, apart from external links and hosted viewers.
+
+## Live logic and decisions
+
+In Linkboard, open **Shapes → Interactive boxes**. Drag a box onto the drawing, click to place one or choose **All box types…**. In Side quest, use **Add block…** in the scene editor. Select any ordinary box and change **Box type** to turn it into an input, maths operation, gate or output. Select a box to edit its properties and see the result on the canvas.
+
+Side quest shares properties across slides using the same model. Adding or removing interactive boxes or changing their wiring gives that slide an independent copy, leaving the other slides and source drawing intact.
+
+To try a complete example in Linkboard, choose **Add decision example** on a blank drawing and then **Present**. The example adds boxes and ordinary connections to the current drawing, so you can undo it. Change the cost, lead time, approval switch or voltage. Select the title of **Proceed** to see which conditions passed. **Reset** restores defaults and clears timer, counter, latch and signal history state.
+
+- Connect a source to its destination with the drawing tools or choose the inputs in the block form. The order matters for subtraction, division, percentages, truth tables and comparisons. A second comparison input replaces the fixed threshold. Percentages use A ÷ B × 100.
+- Use **Slider** or **Number** for quantities such as hours, cost, current, speed and temperature. **Elapsed time** is a separate clock that starts with the run. Units are labels. Use **Scale + offset** for explicit conversion. Direct comparisons and sums flag conflicting units. A comparison with hysteresis retains its active state until the value crosses back beyond the band.
+- Use **Switch** for a maintained state and **Momentary button** for a pulse. A latch takes set then optional reset. A counter counts rising edges on its first input. Reset takes priority. For a truth table, enter one row per combination, for example `01=1`. Lookup tables use exact numeric matches. Missing rows, circular wiring and incompatible types produce errors.
+- **Present** places live controls on the original drawing. Ordinary shapes, labels, ink and routed connections stay in view. Arithmetic operators use symbols. Select one to inspect its calculation. Full drawings imported into Side quest include diagram ink. Filtered imports exclude freehand ink because it is not tied to individual boxes. **Save as new** stores the current inputs and any live threshold changes as a scenario. **Update** overwrites the loaded scenario. Loading a scenario starts a fresh run. On a slide, the live view takes its colours from the deck theme. **Signal history** compares two signals on the same time axis with individual scales. The latest 300 samples are kept in memory. The browser samples roughly every 100 ms and on input changes. This is a presentation simulator with no real-time guarantees.
+
+### Scenarios
+
+Scenarios are edited with the drawing. In Linkboard, select nothing to see **Scenarios** at the top of the properties panel. In Side quest, select the slide; the panel follows **Live decisions**. Use **+ New**, **Duplicate**, **Delete** and the name field. Each scenario lists the inputs and thresholds. A blank field keeps the drawing default, and **↺** clears an override. **Compare all scenarios** shows every value side by side, with overrides in bold. **Load when presenting** (Linkboard) or **Load when this slide opens** (Side quest) picks the scenario a run starts with. Side quest loads a slide's scenario on arrival. Returning keeps any changes made since. Scenarios edited in a deck stay with the deck when its Linkboard drawing refreshes.
+
+### Phones
+
+At phone width the properties panel becomes a bottom sheet. Tap a box to show **Properties**, **Duplicate** and **Delete** above the toolbar. **Properties** opens the sheet and moves the drawing or slide above it. Long-press a box for the same **Properties** item. Swipe the sheet's top bar down or tap **✕** to close it. Linkboard's toolbar has a **+ Logic** picker for sliders, sums, thresholds and gates. Connect them with the **Input** pickers in the sheet. With nothing selected, the panel button opens the drawing's scenarios. Tablets and desktops keep the side panel.
+
+### Editing thresholds
+
+Select a box in Linkboard and choose **Make Threshold**, or choose **Threshold** as the box type in the properties panel. Pick a numeric input, choose the comparison and set the limit in the properties panel. Select an existing Threshold box to change its limit with the number field, step buttons or slider. Units and step size come from the connected input. A single-input Compare box has the same controls. Two-input comparisons still use the second signal as the limit.
+
+In the Side quest scene editor, select a Threshold box to change the rule for every view of that drawing in this deck. The drawing in Linkboard keeps its own settings. During a presentation, select a Threshold card to try a temporary rule. The audience sees the updated rule and result. Reset, loading a scenario or starting a new run restores the saved settings.
+
+### Using a decision in Side quest
+
+Open the [project approval example](app/sidequest/index.html?demo=decisions&slide=1), press **Present**, then choose **Scenarios → Over budget**. Select **Why?** to inspect the decision and **Review requirements** to try another value.
+
+On a scene, choose **Use a drawing…** to import a saved Linkboard model. In **Live decisions**, choose a Boolean result and required state for Continue or a side quest. **Recommend** highlights a route. **Restrict** blocks that route until the condition passes or the presenter selects **Override**. **Automatic** follows a transition from unmet to met while presenting. If several qualify together, Continue takes priority, followed by side quests in order. Backtracking remains available.
+
+Slides referencing the same drawing share inputs and running timers. Choose **Original diagram** on a slide to show the static drawing while keeping the run. The separate audience window receives the current values. Presentation HTML includes a copy of the logic and saved scenarios. Each new presentation starts with the drawing defaults.
+
+## Floorplan
+
+Open [Floorplan](app/floorplan/index.html) from the app switcher. Choose **Whole floor** to explore a furnished example or use **File → Create plan** to name a copy, a blank floor or a single room. Split a floor into rooms and merge adjacent areas to make L-shaped rooms. Browse the catalogue to place furniture, equipment, doors and utility connections. Press **Space** to rotate a part or drag its rotation handle for finer angles.
+
+Plans save in the current browser on this device. Existing prototype layouts are available under their original names. Use **File → Download backup** to transfer a plan and **File → Open backup** to import a separate copy. **File → Recovery copies** also opens a separate copy.
 
 ## Development
 
-Edit the templates and JavaScript in [src](src). Each app has its own index template, stylesheet and source modules. The build expands `/* @inline … */` markers in order, including shared drawing geometry, wiring checks, storage and attachment management. Keep both generated pages in sync with the source.
+Edit the templates and JavaScript in [src](src). Each app has its own index template, stylesheet and source modules. The build expands `/* @inline … */` markers in order, including shared drawing geometry, wiring checks, storage and attachment management. Keep all three generated pages in sync with the source.
 
 ```sh
 python3 build.py
@@ -18,9 +61,14 @@ python3 build.py --check
 The build uses Python's standard library. The browser tests use Node 22 and Playwright. They serve the generated pages through an isolated browser route and use a fresh browser profile. No development server or personal drafts are needed.
 
 ```sh
-npm install --no-save --no-package-lock playwright@1.66.1
+npm ci
 npx playwright install chromium
 node tests/regression.cjs
+node tests/mobile.cjs
+node tests/floorplan.cjs
+node tests/decisions.cjs
+node tests/scenarios.cjs
+node tests/back.cjs
 ```
 
 Set `CHROME_PATH` to use an existing Chromium installation. GitHub Actions runs the build check and browser tests on pushes and pull requests.

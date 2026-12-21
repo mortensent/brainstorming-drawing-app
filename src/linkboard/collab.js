@@ -36,6 +36,8 @@ function initCollabChannel() {
           doc.edges = mergeById(doc.edges, m.doc.edges);
           doc.tags = mergeById(doc.tags, m.doc.tags);
           doc.annotations = mergeById(doc.annotations || [], m.doc.annotations || []);
+          if (!document.querySelector('#ink-notes[open]:not(.diagram-mode)')) doc.inkNotes = m.doc.inkNotes;
+          if (!document.querySelector('#ink-notes.diagram-mode[open]')) doc.diagramInk = m.doc.diagramInk;
           doc.updated = Math.max(doc.updated || 0, m.ts || Date.now());
           doc._collabSeq = m.seq || 0;
           forceFull = true;

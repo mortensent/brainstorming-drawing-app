@@ -18,6 +18,15 @@ document.addEventListener('click', e => {
 function command(cmd, el, ev) {
   const s = S(st.sel);
   switch (cmd) {
+    case "journey-panel": case "details-panel": {
+      const panel = el.getAttribute("aria-controls");
+      for (const side of ["left", "right"]) {
+        const p = document.getElementById(side);
+        p.classList.toggle("drawer-open", panel === side && !p.classList.contains("drawer-open"));
+      }
+      if (Phone.on && st.view === 'scene') renderEditor();
+      break;
+    }
     case 'undo': undo(); break;
     case 'add-after': if (s) addAfter(s.id); else toast('Select a scene first'); break;
     case 'add-quest': if (s) addQuest(s.id); else toast('Select a scene first'); break;
@@ -48,7 +57,7 @@ function command(cmd, el, ev) {
     case 'library': openLibrary(); break;
     case 'fork': copyDeck(deck); break;
     case 'new-menu-old': openMenu(el, [{ h: 'Start a presentation' }, { label: 'Design review', d: 'sample with side quests', fn: () => loadDeck(sampleDeck()) }, { label: 'Product pitch', d: 'outline', fn: () => loadDeck(pitchDeck()) }, { label: 'Project update', d: 'outline', fn: () => loadDeck(updateDeck()) }, { label: 'Blank', fn: () => loadDeck(blankDeck()) }]); break;
-    case 'export-menu': openMenu(el, [{ h: 'Share' }, { label: 'Presentation file (HTML)', d: 'present anywhere, map included', fn: () => exportHTML('view') }, { label: 'Editable file (HTML)', d: 'opens in the editor', fn: () => exportHTML('edit') }, { h: 'Handout' }, ...(() => { const r = lastRun(); return r ? [{ label: 'The talk you gave', d: `${r.rehearse ? 'rehearsed' : 'given'} ${new Date(r.at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}: your route, the rest after it`, fn: () => openHandout(r) }] : [{ label: 'The talk you gave', d: 'present first: the handout follows your route', fn: () => toast('Present the talk (or rehearse it) and the handout follows the route you took') }]; })(), { label: 'The whole deck', d: 'the main path, then every side quest', fn: () => openHandout(wholeDeckRun()) }, { sep: true }, {label:'Portable backup (JSON)',d:'includes all attachments',fn:() => exportHTML('json')},
+    case 'export-menu': openMenu(el, [{ h: 'Share' }, { label: 'Presentation file (HTML)', d: 'present anywhere, map included', fn: () => exportHTML('view') }, { label: 'Editable file (HTML)', d: 'opens in the editor', fn: () => exportHTML('edit') }, { label: 'Questions & actions', d: 'Review or export private meeting notes', fn: () => reviewMeeting() }, { h: 'Handout' }, ...(() => { const r = lastRun(); return r ? [{ label: 'The talk you gave', d: `${r.rehearse ? 'rehearsed' : 'given'} ${new Date(r.at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}: your route, the rest after it`, fn: () => openHandout(r) }] : [{ label: 'The talk you gave', d: 'present first: the handout follows your route', fn: () => toast('Present the talk (or rehearse it) and the handout follows the route you took') }]; })(), { label: 'The whole deck', d: 'the main path, then every side quest', fn: () => openHandout(wholeDeckRun()) }, { sep: true }, {label:'Portable backup (JSON)',d:'includes all attachments',fn:() => exportHTML('json')},
       {label:'Attachments and storage…',fn:showAssets},
       {label:'Recovery copies…',fn:() => recoverCopies('deck',loadDeck)}]); break;
   }

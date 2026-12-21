@@ -64,7 +64,7 @@ async function tvAnim(to, ms) {
 async function openTravel(remote) {
   if (TV.on || PR.busy || !pbox || (AUDIENCE && !remote)) return;
   closeOverlays(); PR.pin = PR.hl = null; applyHL(); if (!AUDIENCE) bc?.postMessage({ t: 'hl', hl: null, inter: PR.inter });
-  TV.on = true; TV.busy = true; presentEl.classList.add('traveling');
+  resetLive(); TV.on = true; TV.busy = true; presentEl.classList.add('traveling');
   mountTravel(); const s = S(PR.id); TV.cam = focusCam(s); TV.el.classList.add('opening'); applyTv(false); tvTarget(PR.id, false);
   if (!AUDIENCE) bc?.postMessage({ t: 'tv', op: 'open' });
   try { await tvAnim(overviewCam(s), 950); } finally { TV.busy = false; TV.el?.classList.remove('opening'); if (TV.pend) { const m = TV.pend; TV.pend = null; tvRemote(m); } }
@@ -74,7 +74,7 @@ function tvRemote(m) { if (!TV.on) return; TV.cam = m.cam; applyTv(false); if (m
 function closeTravel() { TV.el?.remove(); TV.el = TV.world = null; TV.on = TV.busy = false; TV.pan = null; presentEl.classList.remove('traveling'); }
 /* Dive: the camera falls into the card until it fills the screen, and the card becomes the slide. */
 async function diveTo(id, remote) {
-  if (!TV.on || TV.busy) return; const to = S(id); if (!to) return;
+  if (!TV.on || TV.busy || !routeAllowed(id,"jump")) return; const to = S(id); if (!to) return;
   if (!AUDIENCE && !remote) bc?.postMessage({ t: 'tv', op: 'dive', id });
   TV.busy = true; tvTarget(id, false); TV.el.classList.add('diving'); TV.el.classList.remove('follow');
   try {

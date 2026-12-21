@@ -1,0 +1,1878 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Floorplan</title>
+<style>
+:root{
+  --canvas:#f3f4f6;--dot:#d3d7de;--panel:rgba(255,255,255,.88);--surface:#ffffff;--field:#f2f3f6;--field-h:#e9ebf0;
+  --line:rgba(15,23,42,.08);--line2:rgba(15,23,42,.13);--ink:#0f172a;--ink2:#334155;--muted:#64748b;--faint:#94a3b8;
+  --accent:#6366f1;--accent-soft:rgba(99,102,241,.12);--accent-ink:#4f46e5;--hover:rgba(15,23,42,.05);
+  --shadow:0 0 0 1px rgba(15,23,42,.05),0 2px 4px rgba(15,23,42,.04),0 12px 32px -8px rgba(15,23,42,.16);
+  --node-shadow:drop-shadow(0 1px 1px rgba(15,23,42,.06)) drop-shadow(0 3px 8px rgba(15,23,42,.07));
+  --font:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --st-todo:#94a3b8;--st-doing:#3b82f6;--st-done:#10b981;--st-blocked:#ef4444;color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --canvas:#0b0d11;--dot:#232831;--panel:rgba(21,24,30,.88);--surface:#171b22;--field:#20252d;--field-h:#272d36;
+  --line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--ink:#e9ecf2;--ink2:#c5cbd6;--muted:#8d96a7;--faint:#5c6575;
+  --accent:#818cf8;--accent-soft:rgba(129,140,248,.16);--accent-ink:#a5b4fc;--hover:rgba(255,255,255,.06);
+  --shadow:0 0 0 1px rgba(255,255,255,.05),0 12px 32px -8px rgba(0,0,0,.65);
+  --node-shadow:drop-shadow(0 1px 2px rgba(0,0,0,.45)) drop-shadow(0 4px 12px rgba(0,0,0,.3));
+  --st-doing:#60a5fa;--st-done:#34d399;--st-blocked:#f87171;color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --canvas:#0b0d11;--dot:#232831;--panel:rgba(21,24,30,.88);--surface:#171b22;--field:#20252d;--field-h:#272d36;
+  --line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--ink:#e9ecf2;--ink2:#c5cbd6;--muted:#8d96a7;--faint:#5c6575;
+  --accent:#818cf8;--accent-soft:rgba(129,140,248,.16);--accent-ink:#a5b4fc;--hover:rgba(255,255,255,.06);
+  --shadow:0 0 0 1px rgba(255,255,255,.05),0 12px 32px -8px rgba(0,0,0,.65);
+  --node-shadow:drop-shadow(0 1px 2px rgba(0,0,0,.45)) drop-shadow(0 4px 12px rgba(0,0,0,.3));
+  --st-doing:#60a5fa;--st-done:#34d399;--st-blocked:#f87171;color-scheme:dark;}
+
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(var(--dot) 1px,transparent 1px) 0 0/20px 20px,var(--canvas);color:var(--ink);font:13.5px/1.45 var(--font);-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit;border:1px solid transparent;padding:7px 9px;background:var(--field);border-radius:8px;min-width:0}
+button,select,summary{cursor:pointer}
+button:hover,select:hover,input:hover{background:var(--field-h)}
+button.active{background:var(--accent-soft);color:var(--accent-ink)}
+button:disabled{opacity:.4;cursor:default}
+button.primary{color:white;background:#4f46e5}
+button.primary:hover{background:#4338ca}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header,.row,.legend,label.layer,footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.float,aside,#status,section footer,.legend{background:var(--panel);border-radius:14px;box-shadow:var(--shadow);backdrop-filter:blur(18px) saturate(1.6)}
+header{padding:12px;justify-content:space-between}
+.float{display:flex;align-items:center;gap:4px;height:48px;padding:0 10px 0 8px;min-width:0}
+.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#2dd4bf,#0d9488);display:grid;place-items:center;flex:none;margin-right:4px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.logo svg{width:20px;height:20px}
+header strong{font-weight:800;font-size:13px;letter-spacing:-.01em;margin-right:6px}
+#plan{max-width:min(230px,28vw);text-overflow:ellipsis;font-size:14px;font-weight:600;background:transparent}
+#plan:hover,#actions button:hover,#tools button:not(.active,.primary):hover{background:var(--hover)}
+#plan option{background:var(--surface)}
+#saved{color:var(--muted);font-size:11.5px;padding:0 4px}
+#saved.failure{color:light-dark(#b91c1c,#fca5a5)}
+#actions button,#tools button[data-mode]{display:flex;align-items:center;gap:7px;min-height:34px}
+#actions button[hidden]{display:none}
+#actions button,#tools button:not(.active,.primary){background:transparent;color:var(--ink2)}
+#actions svg,#tools button[data-mode] svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.spacer{flex:1}
+main{display:grid;grid-template-columns:204px minmax(0,1fr) 278px;gap:12px;padding:0 12px 12px;min-height:calc(100dvh - 72px)}
+aside{padding:16px;min-width:0}
+@media(min-width:1081px){main{height:calc(100dvh - 72px);grid-template-rows:minmax(0,1fr);min-height:530px}aside{overflow-y:auto}}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:11px;color:var(--muted);letter-spacing:1.35px;text-transform:uppercase;margin:22px 0 10px}h3:first-child{margin-top:0}
+p,small{font-size:12px;color:var(--muted);margin:8px 0}button{font-weight:550;font-size:13px}
+#tools button{display:block;width:100%;text-align:left;margin:5px 0}#tools select{width:100%}
+.layer{margin:9px 0;font-size:13px}.layer input{accent-color:var(--accent);margin:0 2px 0 auto}
+.badge{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--color);color:white;font-size:10px;font-weight:bold}
+section{min-height:0;display:flex;flex-direction:column;gap:8px;min-width:0}
+#status{padding:14px 18px;font-size:13px;min-height:44px;color:var(--ink2)}
+#drawing{display:block;width:100%;min-height:360px;height:0;flex:1;touch-action:none;user-select:none;font-family:var(--font)}
+#drawing [data-id]{cursor:grab}#drawing.placing,#drawing.placing *{cursor:crosshair}
+footer{padding:12px 16px;color:var(--muted);font-size:12px;}
+.legend{gap:12px;padding:6px 14px;font-size:12px}.legend span{display:flex;align-items:center;gap:4px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.fields label{font-size:12px;color:var(--muted)}.fields input{display:block;width:100%;color:var(--ink);margin-top:3px}.wide{grid-column:1/-1}
+#inspector .row{margin:10px 0}#inspector .row button{flex:1}
+#report button{display:block;width:100%;padding:8px;text-align:left;margin:6px 0;color:#9b441d;background:#fff1de;border-color:#f1d3ad}
+.good{background:#e6f6ef;color:#136952;border-radius:8px;padding:10px;font-size:13px}
+.distance{display:flex;align-items:center;gap:7px;font-size:13px;margin:9px 0}.distance b{margin-left:auto;font-variant-numeric:tabular-nums}
+#readout{font-variant-numeric:tabular-nums}
+@media(max-width:1080px){main{grid-template-columns:minmax(0,1fr) 246px}#tools{grid-column:1/-1;padding:10px 14px;min-width:0}#tools button,#tools button[data-mode],#tools #browse.primary,#tools select{width:auto;display:inline-flex;margin:2px}#tools h3,#tools p{display:none}#layers{display:inline-flex;gap:10px;flex-wrap:wrap;margin-left:6px}.layer{margin:4px 0}.layer input{order:-1}#drawing{min-height:310px}.legend{display:none}}
+@media(max-width:810px){main{display:block;min-height:0}header{padding:8px}#saved:not(.failure){display:none}main{padding:0 8px 8px;min-height:0}section{margin:8px 0}#drawing{flex:none;height:auto;min-height:0;aspect-ratio:1.45}#inspector{display:grid;grid-template-columns:1fr 1fr;gap:20px}#tools button,#tools select{padding:6px}#tools{padding:6px 10px}#status{padding:8px 12px;min-height:36px}footer{padding:6px 10px}#layers{margin:2px 0;gap:6px}.layer{font-size:11px}.badge{width:18px;height:18px;font-size:9px}}
+@media(max-width:520px){#inspector{display:block}#drawing{aspect-ratio:1.18}header{gap:6px}#titlebar{flex:1}header strong,#actions svg{display:none}#plan{max-width:none;flex:1}#actions, #titlebar{padding:0 6px;gap:0}header button,header select{padding:5px}}
+#roomList:empty{display:none}
+#roomList button{border-left:5px solid var(--zone);padding:6px;font-size:12px}
+#roomList button small{float:right;margin:0 0 0 6px}
+#roomList button.active{background:var(--accent-soft);color:var(--accent-ink)}
+#roomList button.active small{color:inherit}
+.point{display:block;margin:5px 0;width:100%;text-align:left}
+#properties h2{overflow-wrap:anywhere}
+@media(max-width:1080px){#roomList:not(:empty){display:flex;overflow:auto;gap:4px;padding:4px 0}#roomList button{white-space:nowrap;flex:none}}
+#tools #browse{display:flex;align-items:center;gap:8px;justify-content:center}
+#tools #repeat{display:none}
+#tools #repeat.ready{display:inline-block;overflow-wrap:anywhere}
+#catalogue{width:min(940px,95vw);max-width:none;height:min(780px,91dvh);max-height:none;padding:0;border:0;border-radius:16px;color:var(--ink);background:var(--surface);box-shadow:var(--shadow)}
+#catalogue::backdrop{background:#0b253a88}
+#catalogue[open]{display:flex;flex-direction:column}
+body:has(#catalogue[open]){overflow:hidden}
+.catHead{padding:20px 24px 16px;border-bottom:1px solid var(--line)}
+.catHead h2{font-size:22px;margin:0;letter-spacing:-.6px}
+#catClose{font-size:22px;line-height:1;border:none}
+#query{width:100%;margin:14px 0 12px;padding:10px 14px;background:var(--field)}
+#catalogue :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#categories{display:flex;gap:5px;flex-wrap:wrap}
+#categories button{border-radius:18px;padding:6px 13px;font-weight:500}
+#categories button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent)}
+#count{margin-left:auto;color:var(--muted);font-size:13px;align-self:center}
+#parts{background:var(--canvas);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:14px;overflow:auto;overscroll-behavior:contain;padding:18px 24px;flex:1}
+#parts button{display:flex;flex-direction:column;text-align:left;gap:5px;padding:12px;border-radius:12px;font-weight:400;background:var(--surface);border-color:var(--line)}
+#parts button:hover{background:var(--surface);border-color:var(--accent);box-shadow:0 3px 10px #20384912}
+#parts svg{width:100%;height:105px;background:radial-gradient(#d1dce3 .8px,transparent 1px) 0 0/12px 12px,#f5f8fa;border-radius:7px}
+#parts strong{font-size:15px;margin-top:5px;display:flex;justify-content:space-between;width:100%;align-items:center}
+#parts strong:after{content:'＋';color:var(--accent-ink);font-size:18px}
+#parts .dims{font-weight:600;color:var(--accent-ink);font-variant-numeric:tabular-nums}
+#parts .desc{color:var(--muted);line-height:1.45}
+#parts .empty{grid-column:1/-1;text-align:center;padding:40px 0}
+#catalogue footer{padding:12px 24px}
+@media(max-width:770px){#parts{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:10px}.catHead{padding:14px}#parts svg{height:85px}#categories button{padding:5px 8px;font-size:12px}#count{font-size:12px}#parts button{padding:9px}#catalogue footer{padding:10px 14px}}
+@media(max-width:450px){#count{display:none}#categories{gap:3px}#categories button{padding:5px 6px}#parts .desc,#parts .dims{font-size:12px}#parts strong{font-size:14px}#parts svg{height:75px}}
+@media(min-width:811px){#inspector{overflow-y:auto;scrollbar-gutter:stable}}
+@media(min-width:811px) and (max-width:1080px){
+ main{height:calc(100dvh - 72px);min-height:660px;grid-template-rows:auto minmax(0,1fr)}
+}
+@media(max-width:520px){section footer{gap:4px}section footer :is(button,select){padding:6px}#readout{font-size:11px}}
+#drawing:has(#rotateHandle):active{cursor:grabbing}
+#drawing [data-opening]{cursor:grab}
+#drawing [data-opening]:hover .swing,.movingDoor .swing{fill:#15988624;stroke:var(--accent-ink)}
+#drawing.placing [data-opening]{cursor:crosshair}
+
+.planDialog{width:min(440px,94vw);border:0;border-radius:16px;color:var(--ink);padding:22px;background:var(--surface);box-shadow:var(--shadow)}
+.planDialog::backdrop{background:#102c4277}
+.planDialog form.row{justify-content:space-between}
+.planDialog h2{margin:0}
+.planDialog form.row button{font-size:20px;border:none}
+#fileSummary{overflow-wrap:anywhere}
+#createPlan{margin:16px 0;padding-bottom:20px;display:grid;gap:14px;border-bottom:1px solid var(--line)}
+#createPlan label{display:grid;gap:5px}
+#fileFeedback{color:light-dark(#a0391b,#fca5a5)}
+@media(max-width:360px){header{flex-direction:column;align-items:stretch}#titlebar{flex:none}#actions{justify-content:space-evenly;height:40px}}
+
+.logo.apps{cursor:pointer;position:relative;transition:box-shadow .12s,transform .12s}
+.logo.apps:hover,.logo.apps:focus-visible,.logo.apps.open{box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 0 0 3px var(--accent-soft);outline:0}
+.logo.apps::after{content:"";position:absolute;right:-5px;bottom:-4px;width:11px;height:11px;border-radius:50%;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2.5 4l2.5 2.5L7.5 4' fill='none' stroke='%2364748b' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center/9px no-repeat;box-shadow:0 0 0 1px var(--line2)}
+#appsw{position:fixed;z-index:120;width:min(330px, calc(100vw - 16px));max-height:calc(100dvh - 80px);overflow:auto;padding:6px;border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow),0 18px 40px -12px rgba(0,0,0,.35);display:none;font-family:var(--font)}
+#appsw.on{display:block}
+#appsw .ah{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 10px 6px}
+#appsw a{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px;color:inherit;text-decoration:none}
+#appsw a:hover,#appsw a:focus-visible{background:var(--hover);outline:0}
+#appsw a.cur{background:var(--accent-soft)}
+#appsw .ai{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+#appsw .ai svg{width:21px;height:21px}
+#appsw .at{flex:1;min-width:0}
+#appsw b{display:block;font-size:14px;font-weight:650}
+#appsw small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+#appsw .ck{color:var(--accent-ink);font-weight:700;font-size:12px}
+#appsw .ft{font-size:11.5px;line-height:1.45;color:var(--muted);padding:9px 10px 6px;margin-top:4px;border-top:1px solid var(--line)}
+#appsw .update-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px}
+#appsw [data-update-check]{border:0;border-radius:9px;background:var(--accent-soft);color:var(--accent-ink);font:inherit;font-weight:600;min-height:42px;padding:8px 12px;cursor:pointer}
+#appsw [data-update-check]:disabled{opacity:.6;cursor:wait}
+#appsw [role=status]:not(:empty){margin-top:6px;font-size:13px}
+
+</style></head>
+<body>
+<header>
+ <div id="titlebar" class="float">
+  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M3 3H21V21H3ZM3 14H11V3M15 14H21"/></svg></div>
+  <strong>Floorplan</strong>
+  <select id="plan" aria-label="Choose plan"><option>Workshop</option><option>Whole floor</option><option>Blank floor</option><option>House</option><option>Blank room</option></select>
+  <span id="saved"></span>
+ </div>
+ <div id="actions" class="float">
+  <button id="undo"><svg viewBox="0 0 16 16"><path d="M6 3 2 7l4 4M2 7h8a4 4 0 0 1 4 4v2"/></svg>Undo</button>
+  <button id="reset">Reset</button>
+  <button id="fileMenu" aria-haspopup="dialog"><svg viewBox="0 0 16 16"><path d="M2 3h5l2 2h5v8H2Z"/></svg>File</button>
+ </div>
+</header>
+<main>
+<aside id="tools">
+<h3>Layout tools</h3>
+<button data-mode="move" class="active"><svg viewBox="0 0 16 16"><path d="M3 2l10 7-5 1-2 4Z"/></svg>Select &amp; move</button>
+<button data-mode="measure"><svg viewBox="0 0 16 16"><path d="M2 8h12M5 5 2 8l3 3m6-6 3 3-3 3"/></svg>Measure</button>
+<button data-mode="room"><svg viewBox="0 0 16 16"><path d="M2 2h12v12H2ZM2 9h5V2m3 7h4"/></svg>Floor size</button>
+<div id="roomList"></div>
+<h3>Place on plan</h3>
+<button class="primary" id="browse" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 1h5v5H1zM10 1h5v5h-5zM1 10h5v5H1zM10 10h5v5h-5z"/></svg>Parts catalogue</button>
+<button id="repeat"></button>
+<p>Choose a part, then click on the plan. Esc cancels placement.</p>
+<h3>Visible layers</h3><div id="layers"></div>
+</aside>
+<section>
+<div id="status" role="status"></div>
+<svg xmlns="http://www.w3.org/2000/svg" id="drawing" tabindex="-1" viewBox="-850 -750 9700 7000" aria-label="Editable floorplan"></svg>
+<footer><span id="readout"></span><span class="spacer"></span><label>Snap <select id="snap"><option value="1">Off</option><option value="50" selected>50 mm</option><option value="100">100 mm</option><option value="250">250 mm</option></select></label><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="plus" aria-label="Zoom in">＋</button></footer>
+<div class="legend" id="legend"></div>
+</section>
+<aside id="inspector"><div id="properties"></div><div><div id="distances"></div><h3>Layout checks</h3><div id="report"></div><p>Checks use the footprints and clearances you draw. Distances are straight lines in plan view.</p></div></aside>
+</main>
+<dialog id="catalogue" aria-labelledby="catTitle">
+<div class="catHead">
+<div class="row"><h2 id="catTitle">Parts catalogue</h2><span class="spacer"></span><button id="catClose" aria-label="Close catalogue">×</button></div>
+<input type="search" id="query" placeholder="Search parts, descriptions or dimensions…" aria-label="Search catalogue" autofocus>
+<div id="categories" role="group" aria-label="Filter by category">
+<button aria-pressed="true">All</button><button aria-pressed="false">Furniture</button><button aria-pressed="false">Tools</button><button aria-pressed="false">Infrastructure</button><span id="count" role="status"></span>
+</div></div>
+<div id="parts"></div>
+<footer>Choose a part to place it. Sizes are editable defaults in millimetres.</footer>
+</dialog>
+<dialog id="files" class="planDialog" aria-labelledby="fileTitle">
+ <form method="dialog" class="row"><h2 id="fileTitle">Floor plans</h2><button aria-label="Close">×</button></form>
+ <form id="createPlan">
+  <label>Plan name<input id="planTitle" maxlength="80" required autocomplete="off" placeholder="My workshop"></label>
+  <label>Start with<select id="startFrom"><option value="copy">Copy of current plan</option><option value="Blank floor">Blank floor with rooms</option><option value="Blank room">Blank room</option></select></label>
+  <button class="primary">Create plan</button>
+ </form>
+ <h3>Current plan</h3>
+ <p id="fileSummary"></p>
+ <div class="row"><button id="exportPlan">Download backup</button><button id="importPlan">Open backup…</button>
+ <button id="recoverPlan">Recovery copies</button></div>
+ <input id="planFile" type="file" accept=".json,application/json" hidden>
+ <p id="fileFeedback" role="alert"></p>
+</dialog>
+<script>
+'use strict';
+// The same pages run in standalone exports, browsers and the bundled Android WebView.
+const nativeApp = window.Capacitor?.isNativePlatform?.() === true;
+function appPage(path) {
+  return nativeApp && path.endsWith('/') ? path + 'index.html' : path;
+}
+function presentationTarget() {
+  return nativeApp ? window : window.open('about:blank', '_blank');
+}
+function downloadBlob(name, blob) {
+  if (nativeApp) {
+    saveDocument(name, blob).catch(e => toast('Could not save file. ' + e.message));
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+}
+function download(name, text, type) {
+  downloadBlob(name, new Blob([text], { type }));
+}
+async function saveDocument(name, blob) {
+  const files = window.Capacitor.Plugins.Documents;
+  const result = await files.create({ name, type: blob.type.split(';')[0] });
+  if (result?.cancelled) return;
+  try {
+    // Bound each bridge message even for presentations with large attachments.
+    const size = 384 * 1024;
+    for (let offset = 0; offset < blob.size; offset += size) {
+      const data = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(reader.error);
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.readAsDataURL(blob.slice(offset, offset + size));
+      });
+      await files.write({ data });
+    }
+  } finally {
+    await files.finish();
+  }
+  toast('Saved ' + name);
+}
+// Android back closes the top layer first: a menu, then a dialog, then whatever
+// each app registers in order (presentations, drawers, views). The app is left
+// only when nothing remains open. Handlers return true when they closed something.
+const backLayers = [];
+function appBack() {
+  try {
+    const menu = document.getElementById('menu');
+    if (menu && getComputedStyle(menu).display !== 'none') { menu.style.display = 'none'; return true; }
+    if (typeof closeApps === 'function' && document.querySelector('#appsw.on')) { closeApps(); return true; }
+    const dialog = [...document.querySelectorAll('dialog[open]')].pop();
+    if (dialog) {
+      const cancel = new Event('cancel', { cancelable: true });
+      dialog.dispatchEvent(cancel);
+      if (!cancel.defaultPrevented && dialog.open) dialog.close();
+      return true;
+    }
+    const editing = document.activeElement;
+    if (editing?.isContentEditable) { editing.blur(); return true; }
+    for (const layer of backLayers) if (layer()) return true;
+  } catch (e) { console.error(e); }
+  return false;
+}
+window.appBack = appBack;
+
+// Documents without a schema version predate the versioned format.
+function migrate(d, kind) {
+  if (!d || typeof d !== 'object' || Array.isArray(d)) throw Error('Invalid document');
+  const version = d.schemaVersion ?? 0;
+  if (![0, 1].includes(version) || (d.schemaKind && d.schemaKind !== kind))
+    throw Error('Unsupported document format. Open it in a newer version.');
+  const items = kind === 'drawing' ? d.nodes : d.scenes;
+  if (!Array.isArray(items) || (kind === 'deck' && !items.length)) throw Error('Invalid ' + kind);
+  const ids = new Map();
+  for (const item of items) {
+    if (!item || typeof item.id !== 'string' || !item.id || ids.has(item.id)) throw Error('Missing or duplicate item ID');
+    ids.set(item.id, item);
+  }
+  if (kind === 'deck') {
+    for (const s of items) {
+      if (s.c == null) s.c = {};
+      if (typeof s.c !== 'object' || Array.isArray(s.c) || (s.detours && !Array.isArray(s.detours)))
+        throw Error('Invalid scene data');
+      for (const a of [s.c.doc,s.c.signal,s.c.proto]) if (a?.fileId && (typeof a.fileId !== 'string' || a.fileId.startsWith('recovery:')))
+        throw Error('Invalid attachment ID');
+    }
+  }
+  if (kind === 'drawing') {
+    for (const n of items) {
+      const seen = new Set();
+      for (let p = n; p; p = ids.get(p.parent)) {
+        if (seen.has(p)) throw Error('A box cannot contain itself');
+        seen.add(p);
+      }
+    }
+  }
+  d.schemaVersion = 1;
+  d.schemaKind = kind;
+  return d;
+}
+
+// Do not acknowledge a write until both the document and its library entry exist.
+function saveIndexed(key, data, indexKey, entry) {
+  const old = localStorage.getItem(key);
+  let index = [];
+  try { const parsed = JSON.parse(localStorage.getItem(indexKey) || '[]'); if (Array.isArray(parsed)) index = parsed; } catch {}
+  const next = JSON.stringify([entry, ...index.filter(x => x.id !== entry.id)]);
+  localStorage.setItem(key, JSON.stringify(data));
+  try { localStorage.setItem(indexKey, next); }
+  catch (e) {
+    if (old == null) localStorage.removeItem(key); else localStorage.setItem(key, old);
+    throw e;
+  }
+}
+function saveAlert(message, backup, retry) {
+  let bar = document.getElementById('save-alert');
+  if (!message) { bar?.remove(); return; }
+  if (!bar) { bar = document.createElement('div'); bar.id = 'save-alert'; document.body.append(bar); }
+  bar.style.cssText = 'position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:99999;background:#801b26;color:white;padding:12px 18px;border-radius:10px;font:15px system-ui;max-width:95vw';
+  bar.setAttribute('role','alert');
+  bar.textContent = message;
+  for (const [name,fn] of [['Download backup',backup],['Retry',retry]]) if (fn) {
+    const b = document.createElement('button'); b.textContent = name; b.onclick = fn;
+    b.style.cssText = 'margin:4px 0 4px 12px;padding:6px 10px;border-radius:6px;color:#471720;background:white;cursor:pointer'; bar.append(b);
+  }
+}
+
+// The same IndexedDB database holds binary attachments and rolling recovery
+// copies. The original 'f' store remains compatible with earlier Side quest files.
+let vaultDB;
+function vault() {
+  return vaultDB ||= new Promise((resolve,reject) => {
+    const req = indexedDB.open('sidequest-files', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('f');
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  }).catch(e => { vaultDB = null; throw e; });
+}
+async function vaultOp(method, ...args) {
+  const db = await vault();
+  return new Promise((resolve,reject) => {
+    const tx = db.transaction('f', ['get','getAllKeys'].includes(method) ? 'readonly' : 'readwrite');
+    const req = tx.objectStore('f')[method](...args);
+    tx.oncomplete = () => resolve(req.result);
+    tx.onabort = () => reject(tx.error || Error('Storage unavailable'));
+  });
+}
+const recoveryPrefix = kind => 'recovery:' + kind + ':';
+const recoveryJobs = new Map();
+function checkpoint(kind, d) {
+  if (d.demo) return;
+  const key = recoveryPrefix(kind) + d.id;
+  const copy = JSON.stringify(d);
+  const task = (recoveryJobs.get(key) || Promise.resolve()).then(async () => {
+    const list = await vaultOp('get',key) || [];
+    if (list[0]?.copy === copy) return;
+    // Keep a current copy and four earlier points, spaced a minute apart.
+    const at = Date.now();
+    if (list.length > 1 && at - list[1].at < 60000) list.shift();
+    await vaultOp('put', [{at,copy}, ...list].slice(0,5), key);
+  }).catch(() => { console.warn('Recovery storage unavailable'); });
+  recoveryJobs.set(key,task);
+  task.then(() => { if (recoveryJobs.get(key) === task) recoveryJobs.delete(key); });
+}
+function storageDialog(title) {
+  const dlg = document.createElement('dialog');
+  dlg.style.cssText = 'color:#182337;background:#fff;padding:22px;border:0;border-radius:14px;width:min(660px,90vw);max-height:80vh;overflow:auto;font:15px/1.5 system-ui;margin:auto';
+  const heading = document.createElement('h2'); heading.textContent = title; dlg.append(heading);
+  function row(label,button,action) {
+    const line = document.createElement('div'); line.style.cssText='display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #dae1ed;overflow-wrap:anywhere';
+    const text = document.createElement('span'); text.style.flex = '1'; text.textContent = label; line.append(text);
+    if (button) {
+      const b = document.createElement('button'); b.textContent = button;
+      b.style.cssText='padding:7px 12px;background:#e8effc;color:#183960;border:0;border-radius:7px;cursor:pointer';
+      b.onclick = async () => { try { await action(dlg,line); } catch(e) { alert(e.message); } }; line.append(b);
+    }
+    dlg.append(line);
+  }
+  row('Stored in this browser on this device', 'Close', () => dlg.close());
+  document.body.append(dlg); dlg.onclose = () => dlg.remove(); dlg.showModal();
+  return row;
+}
+async function recoverCopies(kind, restore) {
+  const row = storageDialog('Recovery copies');
+  try {
+    await Promise.all(recoveryJobs.values());
+    const keys = (await vaultOp('getAllKeys')).filter(k => String(k).startsWith(recoveryPrefix(kind)));
+    if (!keys.length) row('No recovery copies yet.');
+    for (const key of keys) {
+      const list = await vaultOp('get',key);
+      for (const {at,copy} of list || []) {
+        const d = JSON.parse(copy);
+        row(d.title + ' · ' + new Date(at).toLocaleString(), 'Open as copy', dlg => {
+          d.id = uid(kind === 'drawing' ? 'd' : 'k'); d.title += ' (recovered)';
+          dlg.close(); return restore(d);
+        });
+      }
+      row('Retained even after deletion', 'Forget history', async dlg => {
+        if (!confirm('Remove these recovery copies permanently?')) return;
+        await vaultOp('delete',key); dlg.close(); recoverCopies(kind,restore);
+      });
+    }
+  } catch { row('Recovery storage is unavailable in this browser.'); }
+}
+
+const $=id=>document.getElementById(id), svg=$('drawing');
+const services={
+ '240 V':['240','#cf6130'],'110 V':['110','#b78916'],'Network':['N','#3868c2'],
+ 'Air':['A','#8053ac'],'Water':['W','#078eae']
+};
+// One set of specifications supplies the preview, placement and inspector.
+const catalogue={
+ Furniture:{
+  Table:[1600,850,'Rectangular table for dining, meetings or project work.'],
+  Sofa:[2100,850,'Three-seat sofa with arms and a padded back.'],
+  Bed:[2000,1500,'Double bed with pillows at the head end.'],
+  Chair:[550,550,'Single chair for a desk or dining table.'],
+  Desk:[1400,700,'Writing desk with a drawer pedestal on the right.'],
+  Cabinet:[1200,600,'Two-door storage unit for supplies or household items.'],
+  Shelving:[1600,500,'Open shelving divided into four bays.'],
+  Wardrobe:[1800,650,'Wide cupboard with three hanging sections.']
+ },
+ Tools:{
+  Workbench:[2200,900,'Large work surface for assembly, repairs and fabrication.'],
+  Machine:[1000,850,'General equipment footprint. Adjust to match your machine.'],
+  'Table saw':[1200,900,'Saw table with a blade slot and rip fence. Allow extra feed space.'],
+  'Drill press':[650,800,'Floor-standing pillar drill with a work table.'],
+  Lathe:[1800,750,'Metalworking lathe with headstock, bed and tailstock.'],
+  'Tool trolley':[850,500,'Mobile drawer chest for hand tools.'],
+  'Air compressor':[1100,500,'Horizontal receiver tank with a motor and pump.']
+ },
+ Infrastructure:{
+  Wall:[2000,120,'Freestanding partition. Use Split to create a room boundary.'],
+  Window:[1500,120,'Glazed opening centred on the wall line.'],
+  Door:[900,900,'Hinged door with a quarter-circle swing. Place on a shared wall to cut an opening.'],
+  'Double doors':[1800,900,'Two 900 mm leaves hinged at opposite ends. Place on a shared wall or on the plan.'],
+  'Sliding door':[1000,180,'Wall-mounted panel. Leave one opening width of clear wall on the slide side.'],
+  'Garage door':[2500,2100,'Sectional overhead door. Dashed lines show the track area above the floor.'],
+  Walkway:[3000,1000,'Marked aisle that flags obstructions and reports the remaining width.'],
+  '240 V':[0,0,'240 V electrical outlet for mains-powered equipment.'],
+  '110 V':[0,0,'110 V electrical outlet for workshop tools.'],
+  Network:[0,0,'Wired Ethernet data point for a computer or machine.'],
+  Air:[0,0,'Compressed air connection for pneumatic tools and hoses.'],
+  Water:[0,0,'Water supply point for a sink, tap or equipment.']
+ }
+};
+const types=Object.assign({},...Object.values(catalogue));
+const defaultHeight=1100;
+const doorTypes={door:'Door',double:'Double doors',sliding:'Sliding door',garage:'Garage door'};
+const doorStyle=d=>d.kind||(d.double?'double':'door');
+const doorPart=type=>Object.values(doorTypes).includes(type);
+function doorSpec(type){
+ if(type===doorTypes.double)return {double:true};
+ if(type===doorTypes.sliding)return {kind:'sliding'};
+ if(type===doorTypes.garage)return {kind:'garage',travel:types[type][1]};
+ return {};
+}
+function partSpec(type){
+ return doorPart(type)?{type:'Door',...doorSpec(type)}:{type};
+}
+const partName=type=>type==='Air'?'Compressed air':type;
+let chosenPart=null,category='All',placementAngle=0;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const metres=n=>(n/1000).toFixed(2)+' m';
+let serial=0;
+function item(type,x,y,w=types[type][0],h=types[type][1],name=type){
+ return {id:++serial,...partSpec(type),x,y,w,h,name,angle:0,locked:!!services[type],height:services[type]?defaultHeight:0};
+}
+
+// Rooms are connected groups of rectangles. Matching edges form one shared partition.
+let activeRoom=null, partition=null, edges=[],movingDoor=null;
+const colours=['#cce9f4','#fbe6c8','#c9eee3','#e4dff9','#fae1da','#deedc7'];
+const zones=()=>Object.keys(room.names||{}).map(Number);
+const parts=id=>room.cells.filter(c=>c.id===id);
+const area=id=>parts(id).reduce((a,c)=>a+c.w*c.h,0)/1e6;
+function atRoom(x,y){
+ return room.cells?.find(c=>x>=c.x&&x<=c.x+c.w&&y>=c.y&&y<=c.y+c.h)?.id;
+}
+const objectRoom=i=>atRoom(...pivot(i));
+const lengthKey=axis=>axis==='x'?'w':'h';
+const across=axis=>axis==='x'?'y':'x';
+const endOf=(c,axis)=>c[axis]+c[lengthKey(axis)];
+function neighbours(cells){
+ const result=[];
+ for(const a of cells)for(const b of cells)for(const axis of ['x','y']){
+  if(endOf(a,axis)!==b[axis])continue;
+  const cross=across(axis),lo=Math.max(a[cross],b[cross]),hi=Math.min(endOf(a,cross),endOf(b,cross));
+  if(lo<hi)result.push({a,b,axis,pos:b[axis],lo,hi});
+ }
+ return result;
+}
+function partitions(cells=room.cells){
+ const result=[];
+ for(const e of neighbours(cells).filter(e=>e.a.id!==e.b.id).sort((a,b)=>a.lo-b.lo)){
+  const prior=result.find(p=>p.axis===e.axis&&p.pos===e.pos&&p.a.id===e.a.id&&p.b.id===e.b.id&&p.hi===e.lo);
+  if(prior)prior.hi=e.hi;else result.push(e);
+ }
+ return result;
+}
+const belongs=(o,e)=>o.axis===e.axis&&o.pos===e.pos&&o.start>=e.lo&&o.start+o.width<=e.hi;
+const openings=e=>room.openings.filter(o=>belongs(o,e)).sort((a,b)=>a.start-b.start);
+function wallSegments(e){
+ let from=e.lo;const spans=[];
+ for(const o of openings(e)){spans.push([from,o.start]);from=o.start+o.width}
+ spans.push([from,e.hi]);return spans.filter(([a,b])=>a<b);
+}
+function roomDrawing(){
+ let out='';
+ for(const c of room.cells){
+  out+='<rect data-room="'+c.id+'" x="'+c.x+'" y="'+c.y+'" width="'+c.w+'" height="'+c.h+'" fill="'+colours[(c.id-1)%colours.length]+'" opacity="'+(activeRoom===c.id?.76:.35)+'"/>';
+ }
+ for(const id of zones()){
+  const c=parts(id).sort((a,b)=>b.w*b.h-a.w*a.h)[0];
+  const name=room.names[id],size=Math.min(240,c.w*1.48/Math.max(6,name.length),c.h/4);
+  const width=Math.max(6,name.length)*size*.62;
+  const obstacles=room.items.filter(visible).map(i=>i.type==='Door'?swingBounds(i):i).concat(room.openings.map(swingBounds));
+  const candidates=[];
+  for(const fy of [.5,.35,.65,.22,.78])for(const fx of [.5,.35,.65,.22,.78]){
+   const x=c.x+c.w*fx,y=c.y+c.h*fy;
+   const box={x:x-width/2,y:y-size*1.3,w:width,h:size*2.6};
+   if(box.x<c.x||box.y<c.y||box.x+box.w>c.x+c.w||box.y+box.h>c.y+c.h)continue;
+   if(!obstacles.some(a=>intersects(a,box)))candidates.push({x,y,d:Math.hypot(fx-.5,fy-.5)});
+  }
+  if(!candidates.length)continue;
+  const {x,y}=candidates.sort((a,b)=>a.d-b.d)[0];
+  out+=label(x,y-size*.5,name,size,activeRoom===id?'#00665a':'#324c62')+label(x,y+size*.65,area(id).toFixed(1)+' m²',size*.8,'#52687a');
+ }
+ return out;
+}
+function wallDrawing(){
+ let out='';
+ edges.forEach((e,index)=>{
+  const vertical=e.axis==='x',colour=partition===index?'#078a7b':'#344f60';
+  const path=(a,b,c,w)=>vertical?line(e.pos,a,e.pos,b,c,w):line(a,e.pos,b,e.pos,c,w);
+  out+='<g data-wall="'+index+'" style="cursor:'+(vertical?'ew':'ns')+'-resize">';
+  out+=path(e.lo,e.hi,'transparent',260);
+  for(const [from,to] of wallSegments(e))out+=path(from,to,colour,125);
+  for(const o of openings(e)){
+   const moving=drag?.opening===o||movingDoor===o;
+   out+='<g data-opening="'+room.openings.indexOf(o)+'" class="'+(moving?'movingDoor':'')+'"><title>Drag along the wall to move this doorway</title>'+
+    doorGraphic(o,moving?'#087e74':colour)+'</g>';
+  }
+  out+='</g>';
+ });
+ return out;
+}
+function floorConflicts(){
+ const issues=[];
+ for(const e of edges){
+  for(const a of room.items.filter(i=>solid(i)||i.type==='Walkway')){
+   if(wallSegments(e).some(([lo,hi])=>intersects(a,e.axis==='x'?
+     {x:e.pos-62.5,y:lo,w:125,h:hi-lo}:{x:lo,y:e.pos-62.5,w:hi-lo,h:125})))
+    issues.push([a,a,a.name+' crosses the wall between '+room.names[e.a.id]+' and '+room.names[e.b.id]]);
+  }
+  for(const o of openings(e)){
+   const warning=trackWarning(o,e);
+   if(warning)issues.push([o,o,warning]);
+   for(const a of room.items.filter(solid))if(blocksDoor(o,a))
+    issues.push([a,a,a.name+(o.kind==='sliding'?' blocks the sliding panel':o.kind==='garage'?' blocks the garage threshold':' obstructs a doorway')]);
+  }
+ }
+ return issues;
+}
+function selectRoom(id){
+ activeRoom=id;partition=selected=null;setMode('move');
+}
+function floorInput(key,title,value,min=0){
+ return '<label>'+title+'<input type="number" data-floor="'+key+'" min="'+min+'" value="'+value+'"></label>';
+}
+function floorInspector(panel){
+ const e=edges[partition];
+ if(e){
+  const names=esc(room.names[e.a.id])+' / '+esc(room.names[e.b.id]);
+  panel.innerHTML='<h3>Shared wall · '+metres(e.hi-e.lo)+'</h3><h2>'+names+'</h2><div class="fields">'+floorInput('position',e.axis==='x'?'From left · mm':'From top · mm',e.pos)+'</div>'+
+   '<p>Drag the partition or type a position. Aligned sections move together.</p>'+
+   openings(e).map((o,i)=>openingControls(o,i,e)).join('')+
+   '<div class="row"><button data-floor-action="door">Add doorway</button><button data-floor-action="double">Add double doors</button></div><div class="row"><button data-floor-action="sliding">Sliding door</button><button data-floor-action="garage">Garage door</button></div><div class="row"><button data-floor-action="merge">Merge rooms</button></div>';
+  return;
+ }
+ const contents=room.items.filter(i=>objectRoom(i)===activeRoom);
+ const cells=parts(activeRoom);
+ panel.innerHTML='<h3>Selected room · '+area(activeRoom).toFixed(2)+' m²</h3><div class="fields"><label class="wide">Room name<input data-floor="name" maxlength="36" value="'+esc(room.names[activeRoom])+'"></label></div>'+
+ '<p>'+cells.map(c=>metres(c.w)+' × '+metres(c.h)).join(' + ')+'</p>'+
+ '<div class="row"><button data-mode="splitX">Split ↔</button><button data-mode="splitY">Split ↕</button></div>'+
+ '<p>Select a shared wall to move it, add a doorway or merge rooms.</p><h3>Connections</h3>'+
+ (contents.filter(service).map(i=>'<button class="point" data-issue="'+i.id+'">'+badge(i.type)+' '+esc(i.name)+' · '+i.height+' mm high</button>').join('')||'<p>No connection points</p>');
+}
+function floorMessage(msg){render();$('status').textContent=msg}
+function splitSpace(axis,pos){
+ const candidates=parts(activeRoom),newId=Math.max(...zones())+1, cells=[];
+ for(const c of candidates){
+  if(pos<=c[axis]||pos>=endOf(c,axis)){cells.push({...c,id:c[axis]>=pos?newId:activeRoom});continue}
+  if(Math.min(pos-c[axis],endOf(c,axis)-pos)<300)return floorMessage('Leave at least 300 mm on both sides of the split.');
+  cells.push({...c,[lengthKey(axis)]:pos-c[axis]},{...c,[axis]:pos,[lengthKey(axis)]:endOf(c,axis)-pos,id:newId});
+ }
+ for(const id of [activeRoom,newId]){
+  const group=cells.filter(c=>c.id===id);
+  if(!group.length)return floorMessage('Click inside the selected room.');
+  const connected=new Set([group[0]]),pairs=neighbours(group);
+  for(const c of connected)for(const {a,b} of pairs)if(a===c||b===c)connected.add(a===c?b:a);
+  if(connected.size!==group.length)return floorMessage('This split would leave disconnected spaces. Try a different position.');
+ }
+ const prior=room.cells;
+ const updated=prior.filter(c=>c.id!==activeRoom).concat(cells);
+ const walls=partitions(updated);
+ if(room.openings.some(o=>!walls.some(e=>belongs(o,e))))return floorMessage('Move the doorway away from this split first.');
+ remember();room.cells=updated;
+ room.names[newId]='Room '+newId;selectRoom(newId);save();
+}
+function shiftWall(e,value){
+ const axis=e.axis,delta=value-e.pos,dim=lengthKey(axis),cross=across(axis);
+ if(!delta)return false;
+ const before=room.cells.filter(c=>endOf(c,axis)===e.pos),after=room.cells.filter(c=>c[axis]===e.pos);
+ if(before.some(c=>c[dim]+delta<300)||after.some(c=>c[dim]-delta<300))return false;
+ // Preserve door offsets on a moving wall, and keep perpendicular openings clear of junctions.
+ for(const o of room.openings)if(o.axis===cross){
+  const wall=edges.find(w=>belongs(o,w));
+  if(wall&&((wall.lo===e.pos&&value>o.start)||(wall.hi===e.pos&&value<o.start+o.width)))return false;
+ }
+ // Validate the resulting junctions before applying a drag across another partition.
+ const trial=room.cells.map(c=>before.includes(c)?{...c,[dim]:c[dim]+delta}:after.includes(c)?{...c,[axis]:value,[dim]:c[dim]-delta}:c);
+ const next=partitions(trial);
+ if(room.openings.some(o=>!next.some(w=>belongs(o.axis===axis&&o.pos===e.pos?{...o,pos:value}:o,w))))return false;
+ if(!drag?.moved)remember();
+ if(drag)drag.moved=true;
+ for(const c of before)c[dim]+=delta;
+ for(const c of after){c[axis]=value;c[dim]-=delta}
+ for(const o of room.openings)if(o.axis===axis&&o.pos===e.pos)o.pos=value;
+ for(const i of room.items)if(service(i)&&i[axis]===e.pos&&edges.some(w=>w.axis===axis&&w.pos===e.pos&&i[cross]>=w.lo&&i[cross]<=w.hi))i[axis]=value;
+ partition=partitions().findIndex(w=>w.a===e.a&&w.b===e.b&&w.axis===axis);
+ if(partition<0)partition=null;
+ return true;
+}
+function editFloor(input){
+ const k=input.dataset.floor,e=edges[partition];
+ if(k==='name'){
+  const name=input.value.trim();if(name){remember();room.names[activeRoom]=name}
+ }else{
+  const value=Math.round(input.valueAsNumber);
+  if(!Number.isFinite(value)||value<+input.min)return render();
+  if(k==='position'){
+   if(!shiftWall(e,value))return floorMessage('Keep at least 300 mm on each side and leave all doorways clear.');
+  }else{
+   const [key,index]=k.split('-'),o=openings(e)[index];
+   const start=key==='offset'?e.lo+value:o.start,width=key==='width'?value:o.width;
+   if(start+width>e.hi||openings(e).some(a=>a!==o&&start<a.start+a.width&&start+width>a.start))return floorMessage('Doorways must fit on the wall without overlapping.');
+   remember();Object.assign(o,{start,width});
+  }
+ }
+ commit();
+}
+function floorAction(b){
+ if(mode==='moveDoor')setMode('move');
+ const e=edges[partition],k=b.dataset.floorAction;
+ if(b.dataset.mode){setMode(b.dataset.mode);return}
+ if(!e)return;
+ if(b.dataset.moveDoor!==undefined){
+  movingDoor=openings(e)[b.dataset.moveDoor];
+  setMode('moveDoor');svg.focus({preventScroll:true});return;
+ }
+ if(k==='merge'){
+  remember();
+  const removed=e.b.id;
+  for(const c of parts(e.b.id))c.id=e.a.id;
+  delete room.names[removed];
+  const remaining=partitions();
+  room.openings=room.openings.filter(o=>remaining.some(w=>belongs(o,w)));
+  selectRoom(e.a.id);
+ }else if(Object.hasOwn(doorTypes,k)){
+  const type=doorTypes[k],width=types[type][0];
+  const spans=wallSegments(e);
+  const span=(k==='sliding'&&spans.find(([a,b])=>b-a>=width*2))||spans.find(([a,b])=>b-a>=width);
+  if(!span)return floorMessage('No uninterrupted '+width+' mm section available. You can also convert a narrower doorway.');
+  const occupied=k==='sliding'?Math.min(span[1]-span[0],2*width):width;
+  remember();room.openings.push({axis:e.axis,pos:e.pos,start:Math.round((span[0]+span[1]-occupied)/2),width,...doorSpec(type)});
+ }else if(b.dataset.closeDoor!==undefined){
+  remember();room.openings.splice(room.openings.indexOf(openings(e)[b.dataset.closeDoor]),1);
+ }else return;
+ commit();
+}
+
+function wholeFloor(blank=false){
+ const floor={w:12000,h:8000,items:[],cells:[],names:{},openings:[]};
+ function space(id,name,x,y,w,h){
+  floor.names[id]=name;floor.cells.push({id,x,y,w,h});
+ }
+ if(blank){space(1,'Room 1',0,0,floor.w,floor.h);return floor}
+ space(1,'Office',0,0,3600,3400);
+ space(2,'Utility',3600,0,2600,3400);
+ space(3,'Workshop',6200,0,5800,8000);
+ space(4,'Hall',0,3400,6200,1400);
+ space(5,'Living room',0,4800,6200,3200);
+ floor.openings=[['y',3400,2250],['y',3400,4250],['x',6200,3650],['y',4800,1600]].map(([axis,pos,start])=>({axis,pos,start,width:900}));
+ const put=(...a)=>floor.items.push(item(...a));
+ put('Workbench',500,300,2300,800,'Desk');put('Cabinet',3900,250,1950,700,'Laundry');
+ put('Workbench',6950,300,3000,900,'Electronics');put('Machine',10200,1750,1400,1450,'Mill');
+ put('Workbench',7750,4900,2600,1050,'Assembly bench');
+ put('Shelving',7100,7150,3200,550,'Storage');put('Walkway',6500,3540,5000,1100,'Main aisle');
+ put('Sofa',550,6750,2600,950);put('Table',4100,6350);
+ put('Door',0,3650,900,900);floor.items.at(-1).angle=90;
+ for(const [type,x,y] of [['Network',800,0],['240 V',1450,0],['Water',4800,0],['240 V',5500,0],['Network',7750,0],['110 V',8450,0],['240 V',9500,0],['Air',12000,2050],['240 V',12000,2750],['Air',12000,5300],['Network',2700,8000],['240 V',3350,8000]])put(type,x,y);
+ return floor;
+}
+function sample(key){
+ if(key==='Whole floor'||key==='Blank floor')return wholeFloor(key==='Blank floor');
+ const room={w:8000,h:5500,items:[]}, put=(...args)=>room.items.push(item(...args));
+ if(key==='Blank room')return room;
+ if(key==='Workshop'){
+  put('Workbench',2900,1900,2300,950,'Assembly bench');
+  put('Workbench',350,300,2450,800,'Electronics');
+  put('Cabinet',3400,250,1400,600,'Tool cabinet');
+  put('Machine',6050,450,1450,1200,'Mill');
+  put('Shelving',7300,2050,550,950,'Parts');
+  put('Shelving',2450,4650,2400,550,'Storage');
+  put('Cabinet',5650,4500,1800,750,'Wet bench');
+  put('Walkway',500,3100,7200,1100,'Main aisle');
+  put('Walkway',500,1250,1000,1850,'Access');
+  put('Door',500,4500,1000,1000);
+  put('Window',1150,0,1500,100);put('Window',4900,0,1250,100);
+  for(const point of [['240 V',500,0],['Network',980,0],['110 V',2900,0],['240 V',5300,0],['Air',8000,750],['240 V',8000,1300],['Water',6650,5500],['110 V',5800,5500],['Air',3800,5500],['Network',0,1850]])put(...point);
+ }else{
+  put('Table',4350,900);put('Bed',450,350);put('Sofa',4700,4500);
+  put('Cabinet',250,2300,1650,550,'Wardrobe');put('Cabinet',7250,300,650,2200,'Kitchen');
+  put('Wall',3200,0,120,3000);put('Wall',0,3000,2100,120);put('Wall',3000,3000,320,120);
+  put('Door',2100,2100);put('Door',3400,4600);put('Window',750,0);put('Window',4950,0);
+  put('Walkway',850,3400,6600,1000,'Hall');
+  put('Water',8000,1150);put('Network',5200,5500);put('240 V',6150,5500);put('240 V',0,1100);
+ }
+ return room;
+}
+
+let room,selected,mode='move',historyStack=[],drag=null,measure=[],zoom=1,center,hidden=new Set();
+const current=()=>room.items.find(i=>i.id===selected);
+function remember(){historyStack.push(JSON.stringify(room));if(historyStack.length>80)historyStack.shift()}
+function refreshHandle(){
+ if($('rotateHandle'))draw(checks().concat(room.cells?floorConflicts():[]));
+}
+new ResizeObserver(refreshHandle).observe(svg);
+function fit(){zoom=1;center=[room.w/2,room.h/2];view()}
+function view(){
+ const scale=Math.max(room.w/8000,room.h/5500);
+ let mx=850*scale,my=750*scale;
+ for(const d of room.items)if(d.type==='Door'&&d.reverseSwing){
+  const b=extent(swingBounds(d));
+  mx=Math.max(mx,150-b.x,b.x+b.w-room.w+150);
+  my=Math.max(my,150-b.y,b.y+b.h-room.h+150);
+ }
+ const w=(room.w+2*mx)/zoom,h=(room.h+2*my)/zoom;
+ svg.setAttribute('viewBox',[center[0]-w/2,center[1]-h/2,w,h].join(' '));
+ $('fit').textContent=zoom===1?'Fit':Math.round(100*zoom)+'%';
+ refreshHandle();
+}
+function setMode(m){
+ if(m!=='moveDoor')movingDoor=null;
+ mode=m;measure=[];if(m==='room')selected=activeRoom=partition=null;
+ document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));
+ svg.classList.toggle('placing',['measure','place','splitX','splitY','moveDoor'].includes(m));render();
+}
+function point(e){
+ const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+ return [p.x,p.y];
+}
+const snap=n=>Math.round(n/+$('snap').value)*+$('snap').value;
+const service=i=>!!services[i.type];
+const layer=i=>service(i)?i.type:i.type==='Walkway'?'Walkways':'Layout';
+const visible=i=>!hidden.has(layer(i));
+const solid=i=>!service(i)&&!['Walkway','Door','Window'].includes(i.type);
+
+// Saved quarter turns already swap w and h. Keep that convention and apply
+// only the remaining angle to the rectangle and its local axes.
+const quarter=i=>Math.round((i.angle||0)/90)*90;
+const tilt=i=>(i.angle||0)-quarter(i);
+const radians=a=>a*Math.PI/180;
+const degrees=a=>a*180/Math.PI;
+const normalAngle=a=>((Math.round((a%360)*10)+3600)%3600)/10;
+function snapAngle(a){
+ const nearest=Math.round(a/45)*45;
+ return normalAngle(Math.abs(a-nearest)<=2+1e-8?nearest:a);
+}
+function rotateXY(x,y,a){
+ const t=radians(a),c=Math.cos(t),s=Math.sin(t);
+ return [x*c-y*s,x*s+y*c];
+}
+function pivot(i){
+ if(i.type==='Window')return i.w>=i.h?[i.x+i.w/2,i.y]:[i.x,i.y+i.h/2];
+ return [i.x+i.w/2,i.y+i.h/2];
+}
+function centreOn(i,[x,y]){
+ const [cx,cy]=pivot(i);
+ i.x+=x-cx;i.y+=y-cy;
+}
+function corners(i){
+ const [cx,cy]=pivot(i);
+ return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{
+  const [x,y]=rotateXY(a*i.w/2,b*i.h/2,tilt(i));
+  return [cx+x,cy+y];
+ });
+}
+function extent(i){
+ const [cx,cy]=pivot(i),t=radians(tilt(i)),c=Math.abs(Math.cos(t)),s=Math.abs(Math.sin(t));
+ const w=i.w*c+i.h*s,h=i.h*c+i.w*s;
+ return {x:cx-w/2,y:cy-h/2,w,h};
+}
+function rotated(i,angle,centre=pivot(i)){
+ const next={...i,angle:normalAngle(angle)};
+ if((quarter(next)-quarter(i))%180)[next.w,next.h]=[i.h,i.w];
+ centreOn(next,centre);
+ return confine(next)?next:null;
+}
+function rotateSelection(angle){
+ const i=current();
+ if(!i||i.locked||service(i))return;
+ const next=rotated(i,angle);
+ if(!next)return floorMessage('That rotation does not fit within the floor.');
+ if(next.angle===i.angle)return;
+ remember();Object.assign(i,next);commit();
+}
+function localPoint(i,[x,y]){
+ const [cx,cy]=pivot(i);
+ return rotateXY(x-cx,y-cy,-tilt(i));
+}
+function pointDistance(i,p){
+ const [x,y]=localPoint(i,p);
+ return Math.hypot(Math.max(0,Math.abs(x)-i.w/2),Math.max(0,Math.abs(y)-i.h/2));
+}
+function distance(a,b){
+ if(!a.w&&!a.h)return pointDistance(b,pivot(a));
+ if(!b.w&&!b.h)return pointDistance(a,pivot(b));
+ if(intersects(a,b))return 0;
+ return Math.min(...corners(a).map(p=>pointDistance(b,p)),...corners(b).map(p=>pointDistance(a,p)));
+}
+// Separating axes of both rectangles. Edge contact alone is allowed.
+function intersects(a,b){
+ const [ax,ay]=pivot(a),[bx,by]=pivot(b);
+ for(const box of [a,b]){
+  const [x,y]=rotateXY(bx-ax,by-ay,-tilt(box)),other=box===a?b:a;
+  const t=radians(tilt(other)-tilt(box)),c=Math.abs(Math.cos(t)),s=Math.abs(Math.sin(t));
+  if(2*Math.abs(x)>=box.w+c*other.w+s*other.h-1e-7||
+     2*Math.abs(y)>=box.h+s*other.w+c*other.h-1e-7)return false;
+ }
+ return true;
+}
+function confine(i){
+ const {w,h}=extent(i);
+ if(w>room.w+1e-7||h>room.h+1e-7)return false;
+ const [cx,cy]=pivot(i),windowLine=i.type==='Window'&&!tilt(i);
+ const dx=windowLine&&i.h>i.w?0:w/2,dy=windowLine&&i.w>=i.h?0:h/2;
+ centreOn(i,[clamp(cx,dx,room.w-dx),clamp(cy,dy,room.h-dy)]);
+ return true;
+}
+
+// Local +X runs from the hinge along the closed leaf, +Y along the open leaf.
+// Reflecting either axis leaves the opening in exactly the same place.
+const openingWidth=d=>d.axis?d.width:quarter(d)%180?d.h:d.w;
+const leafWidth=d=>openingWidth(d)/(d.double?2:1);
+function doorDepth(d,width=openingWidth(d)){
+ if(d.kind==='sliding')return types[doorTypes.sliding][1];
+ if(d.kind==='garage')return d.travel??types[doorTypes.garage][1];
+ return width/(d.double?2:1);
+}
+function doorFrame(d){
+ const shared=!!d.axis,vertical=d.axis==='x',width=openingWidth(d);
+ const angle=shared?(vertical?90:0):d.angle;
+ const [x,y]=shared?(vertical?[d.pos,d.start]:[d.start,d.pos]):pivot(d);
+ const [u,v]=rotateXY(shared?0:-width/2,shared?0:doorDepth(d)/2,angle);
+ const [tx,ty]=rotateXY(1,0,angle);
+ const side=(shared?1:-1)*(d.reverseSwing?-1:1),hand=d.reverseHinge?-1:1;
+ const offset=d.reverseHinge?width:0;
+ return {width,hx:x+u+offset*tx,hy:y+v+offset*ty,ax:tx*hand,ay:ty*hand,bx:-ty*side,by:tx*side};
+}
+// The opening spans the full width. Each leaf sweeps its own quarter circle.
+function doorLeaves(d){
+ const frame=doorFrame(d);
+ if(!d.double)return [frame];
+ const {width,hx,hy,ax,ay}=frame;
+ return [{...frame,width:width/2},
+  {...frame,width:width/2,hx:hx+ax*width,hy:hy+ay*width,ax:-ax,ay:-ay}];
+}
+function swingBounds(d,thresholdOnly=false){
+ const frame=doorFrame(d),{hx,hy,ax,ay,bx,by}=frame;
+ const width=frame.width*(d.kind==='sliding'?2:1);
+ const depth=thresholdOnly&&d.kind==='garage'?150:doorDepth(d);
+ const cx=hx+(ax*width+bx*depth)/2,cy=hy+(ay*width+by*depth)/2;
+ const turn=d.axis?d.axis==='x':quarter(d)%180;
+ const w=turn?depth:width,h=turn?width:depth;
+ return {x:cx-w/2,y:cy-h/2,w,h,angle:d.angle||0};
+}
+function blocksDoor(d,obstacle){
+ if(!intersects(swingBounds(d,true),obstacle))return false;
+ if(d.kind)return true;
+ return doorLeaves(d).some(leaf=>blocksLeaf(leaf,obstacle));
+}
+function blocksLeaf({width,hx,hy,ax,ay,bx,by},obstacle){
+ // Clip to the swing quadrant before checking the radius, including rotated furniture.
+ let points=corners(obstacle).map(([x,y])=>[(x-hx)*ax+(y-hy)*ay,(x-hx)*bx+(y-hy)*by]);
+ for(const axis of [0,1]){
+  const clipped=[];
+  points.forEach((p,j)=>{
+   const q=points[(j+1)%points.length];
+   if(p[axis]>=0)clipped.push(p);
+   if((p[axis]>=0)!==(q[axis]>=0)){
+    const t=p[axis]/(p[axis]-q[axis]);
+    clipped.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])]);
+   }
+  });
+  points=clipped;
+ }
+ return points.some(([x,y],j)=>{
+  const [u,v]=points[(j+1)%points.length],dx=u-x,dy=v-y;
+  const t=clamp(-(x*dx+y*dy)/(dx*dx+dy*dy||1),0,1);
+  return Math.hypot(x+t*dx,y+t*dy)<width-1e-7;
+ });
+}
+// Sliding panels travel one opening width beyond the jamb. Garage tracks
+// occupy overhead space, so only the threshold counts as a floor obstruction.
+function trackGraphic(d,colour,active,bad){
+ const {width:w,hx,hy,ax,ay,bx,by}=doorFrame(d);
+ const sliding=d.kind==='sliding',depth=doorDepth(d,w);
+ const ink=bad?'#ce542f':active?'#008579':colour;
+ const gap=d.axis?'<rect y="-130" width="'+w+'" height="260" fill="transparent"/>':line(0,0,w,0,'#eef3f5',155);
+ const arrow=(x,y,u,v)=>{
+  const length=Math.min(w*.12,110),angle=Math.atan2(v-y,u-x);
+  return line(x,y,u,v,ink,24)+[-.55,.55].map(a=>line(u,v,u-length*Math.cos(angle+a),v-length*Math.sin(angle+a),ink,24)).join('');
+ };
+ let detail;
+ if(sliding){
+  detail=`<g class="slide-track">
+   <rect width="${w}" y="48" height="92" fill="#cae8eb" stroke="${ink}" stroke-width="20"/>
+   <rect x="${w}" width="${w}" y="48" height="92" stroke="${ink}" stroke-width="18" stroke-dasharray="55 30" fill="#75b7bf30"/>
+   ${line(0,165,w*2,165,ink,14)}${arrow(.28*w,275,1.72*w,275)}
+  </g>`;
+ }else{
+  const slats=Array.from({length:5},(_,n)=>line(40,depth*(n+1)/6,w-40,depth*(n+1)/6,'#97adba',12)).join('');
+  detail=`<g class="garage-track" pointer-events="none">
+   <rect width="${w}" height="${depth}" fill="#a5c1d029" stroke="${ink}" stroke-width="18" stroke-dasharray="80 45"/>
+   ${slats}${line(45,0,45,depth,ink,22)}${line(w-45,0,w-45,depth,ink,22)}
+   ${arrow(w/2,depth*.22,w/2,depth*.78)}
+  </g>
+  <rect width="${w}" height="150" fill="#d5e5ec" stroke="${ink}" stroke-width="22"/>
+  ${line(0,75,w,75,ink,15)}`;
+ }
+ return `<g transform="matrix(${ax} ${ay} ${bx} ${by} ${hx} ${hy})">
+  ${gap}${detail}
+  ${active?`<rect x="-30" y="-30" width="${w+60}" height="${depth+60}" fill="none" stroke="#008c80" stroke-width="22" stroke-dasharray="55 35" pointer-events="none"/>`:''}
+ </g>`;
+}
+function trackWarning(d,wall){
+ if(!d.kind)return '';
+ const travel=swingBounds(d);
+ if(d.kind==='sliding'&&wall){
+  const from=d.reverseHinge?d.start-d.width:d.start+d.width;
+  if(!wallSegments(wall).some(([a,b])=>from>=a&&from+d.width<=b))
+   return 'Sliding door needs a clear wall beside the opening. Try reversing the slide.';
+ }
+ const b=extent(travel);
+ if(b.x<-.01||b.y<-.01||endOf(b,'x')>room.w+.01||endOf(b,'y')>room.h+.01)
+  return d.kind==='garage'?'Garage tracks extend outside the floor.':'Sliding panel travels outside the floor.';
+ return '';
+}
+function doorStyleControls(d,index,disabled){
+ const style=doorStyle(d);
+ const options=Object.entries(doorTypes).map(([kind,name])=>
+  `<option value="${kind}" ${kind===style?'selected':''}>${name}</option>`).join('');
+ return `<div class="fields"><label class="wide">Door type<select style="width:100%" data-door-style ${disabled}>${options}</select></label>
+ ${style==='garage'?`<label class="wide">Overhead travel · mm<input data-travel type="number" min="300" max="20000" value="${doorDepth(d)}" ${disabled}></label>`:''}</div>`;
+}
+function changeDoor(door,style,travel=door.travel){
+ if(!door||door.locked)return;
+ if(mode==='moveDoor')setMode('move');
+ const spec={...door,double:style==='double',kind:['garage','sliding'].includes(style)?style:undefined};
+ if(style==='garage')spec.travel=travel??types[doorTypes.garage][1];
+ else delete spec.travel;
+ if(door.axis){
+  remember();Object.assign(door,spec);
+ }else{
+  const next=resizeDoor(door,openingWidth(door),spec),bounds=extent(next);
+  if(bounds.x<-.000001||bounds.y<-.000001||endOf(bounds,'x')>room.w+.000001||endOf(bounds,'y')>room.h+.000001)
+   return floorMessage('The new door needs more space. Move the opening or reduce its dimensions.');
+  if(door.name===doorTypes[doorStyle(door)])next.name=doorTypes[style];
+  remember();Object.assign(door,next);
+ }
+ if(style!=='garage')delete door.travel;
+ commit();
+}
+function inspectorDoor(el){
+ const index=el.closest('[data-door-index]').dataset.doorIndex;
+ return index===''?current():openings(edges[partition])[+index];
+}
+function doorGraphic(d,colour,active=false,bad=false){
+ if(d.kind)return trackGraphic(d,colour,active,bad);
+ const {width,hx,hy,ax,ay,bx,by}=doorFrame(d);
+ const shared=!!d.axis;
+ const gap=shared?'<rect y="-130" width="'+width+'" height="260" fill="transparent"/>':line(0,0,width,0,'#eef3f5',155);
+ const arc=shared?'#668196':colour;
+ const base=`<g transform="matrix(${ax} ${ay} ${bx} ${by} ${hx} ${hy})">
+  ${gap}
+  ${active?`<rect x="-30" y="-30" width="${width+60}" height="${leafWidth(d)+60}" fill="none" stroke="#008c80" stroke-width="22" stroke-dasharray="55 35" pointer-events="none"/>`:''}
+ </g>`;
+ return base+doorLeaves(d).map(({width:w,hx,hy,ax,ay,bx,by})=>`<g transform="matrix(${ax} ${ay} ${bx} ${by} ${hx} ${hy})">
+  <path class="swing" d="M0 0V${w} A${w} ${w} 0 0 0 ${w} 0" stroke="${arc}" stroke-width="16" stroke-dasharray="45 30" fill="${bad?'#ee75512b':shared?'transparent':'#68839810'}"/>
+  ${line(0,0,0,w,colour,shared?36:50)}
+  <circle r="49" fill="${colour}"/>
+ </g>`).join('');
+}
+function doorButtons(d,index=''){
+ const disabled=d.locked?'disabled':'';
+ const controls=doorStyleControls(d,index,disabled);
+ if(d.kind)return `<div data-door-index="${index}">${controls}
+  <p>${d.kind==='sliding'?'Keep '+openingWidth(d)+' mm of wall clear for the panel.':'Only the threshold is checked for floor obstructions. Check overhead clearance separately.'}</p>
+  <div class="row"><button data-flip="reverseSwing" ${disabled}>${d.kind==='garage'?'Flip tracks':'Flip wall side'}</button>
+  ${d.kind==='sliding'?`<button data-flip="reverseHinge" ${disabled}>Reverse slide</button>`:''}</div></div>`;
+ return `<div data-door-index="${index}">${controls}
+  <p>${d.double?'2 × '+leafWidth(d)+' mm leaves':'Single leaf · '+leafWidth(d)+' mm'}</p>
+  <div class="row"><button data-convert-door ${disabled}>${d.double?'Make single':'Make double'}</button>
+  </div><div class="row">
+  <button data-flip="reverseSwing" ${disabled}>Flip swing</button>
+  ${d.double?'':`<button data-flip="reverseHinge" ${disabled}>Swap hinges</button>`}
+ </div></div>`;
+}
+function openingControls(o,index,wall){
+ const opensInto=(wall.axis==='x')!==!!o.reverseSwing?wall.a:wall.b;
+ return `<h3>Doorway ${index+1}</h3><p>${o.kind==='garage'?'Tracks in':o.kind==='sliding'?'Panel in':'Opens into'} ${esc(room.names[opensInto.id])}</p>
+  <div class="fields">${floorInput('offset-'+index,'Offset · mm',o.start-wall.lo)}${floorInput('width-'+index,'Width · mm',o.width,300)}</div>
+  ${doorButtons(o,index)}
+  <div class="row"><button data-move-door="${index}">Move to wall</button><button data-close-door="${index}">Close opening</button></div>`;
+}
+// Resize about the midpoint of the threshold, even for angled or outward-opening doors.
+function resizeDoor(d,width,spec=d){
+ const old=doorFrame(d),depth=doorDepth(spec,width);
+ const [dx,dy]=rotateXY(0,-depth/2,d.angle);
+ const turn=quarter(d)%180;
+ const next={...spec,w:turn?depth:width,h:turn?width:depth};
+ centreOn(next,[old.hx+old.ax*old.width/2+dx,old.hy+old.ay*old.width/2+dy]);
+ return next;
+}
+function dragDoor(x,y){
+ const {opening,offset,min,max}=drag;
+ const start=clamp(snap((opening.axis==='x'?y:x)+offset),min,max);
+ if(start===opening.start)return;
+ if(!drag.moved){remember();drag.moved=true}
+ opening.start=start;render();
+}
+function placeOpening(index,x,y,source=null){
+ const wall=edges[index],width=source?.width??types[chosenPart][0];
+ const mid=wall.axis==='x'?y:x;
+ const start=clamp(Math.round(mid-width/2),wall.lo,wall.hi-width);
+ if(wall.hi-wall.lo<width||openings(wall).some(o=>o!==source&&start<o.start+o.width&&start+width>o.start))
+  return floorMessage('Choose a clear section of wall at least '+width+' mm long.');
+ remember();
+ const door=source||doorSpec(chosenPart);
+ Object.assign(door,{axis:wall.axis,pos:wall.pos,start,width});
+ if(!source)room.openings.push(door);
+ partition=index;selected=activeRoom=null;setMode('move');save();
+}
+
+// Cross-sections change slope at projected corners. Work in aisle coordinates
+// so that a diagonal aisle measures clearance perpendicular to its centre line.
+function clearWidth(aisle){
+ const horizontal=aisle.w>=aisle.h,half=Math.max(aisle.w,aisle.h)/2,side=Math.min(aisle.w,aisle.h)/2;
+ const stops=new Set([-half,half]);
+ const blocks=room.items.filter(i=>solid(i)&&intersects(i,aisle)).map(i=>{
+  const poly=corners(i).map(p=>{
+   const [x,y]=localPoint(aisle,p);
+   return horizontal?[x,y]:[y,x];
+  });
+  const edges=poly.map(([x,y],j)=>{
+   const [u,v]=poly[(j+1)%4];
+   if(x>-half&&x<half)stops.add(x);
+   return {x,y,u,v};
+  });
+  return edges;
+ });
+ let narrowest=2*side;
+ for(const at of stops){
+  const spans=[];
+  for(const edges of blocks){
+   const ys=[];
+   for(const {x,y,u,v} of edges){
+    if(at<Math.min(x,u)||at>Math.max(x,u))continue;
+    if(x===u)ys.push(y,v);
+    else ys.push(y+(v-y)*(at-x)/(u-x));
+   }
+   const low=Math.min(...ys),high=Math.max(...ys);
+   if(low<side&&high>-side)spans.push([low,high]);
+  }
+  let last=-side,free=0;
+  for(const [lo,hi] of spans.sort((a,b)=>a[0]-b[0])){
+   free=Math.max(free,lo-last);last=Math.max(last,hi);
+  }
+  narrowest=Math.min(narrowest,Math.max(free,side-last));
+ }
+ return Math.round(narrowest);
+}
+function checks(){
+ const result=[], blocks=room.items.filter(solid);
+ for(const a of room.items){
+  const warning=trackWarning(a);
+  if(warning)result.push([a,a,warning]);
+  for(const b of blocks){
+   if(a===b||solid(a)&&a.id>b.id||a.type==='Window')continue;
+   if(service(a)){
+    if(distance(a,b)<1&&b.type!=='Wall')result.push([b,a,b.name+' covers '+a.name]);
+   }else if(a.type==='Door'?blocksDoor(a,b):intersects(a,b)){
+    const detail=a.type==='Walkway'?' · '+clearWidth(a)+' mm clear of '+Math.min(a.w,a.h)+' mm':'';
+    result.push([b,a,b.name+(a.type==='Walkway'?' blocks ':a.type==='Door'?' obstructs ':' overlaps ')+a.name+detail]);
+   }
+  }
+ }
+ return result;
+}
+
+const line=(x,y,X,Y,c='#6f8895',w=14)=>`<path d="M${x} ${y}L${X} ${Y}" stroke="${c}" stroke-width="${w}" fill="none"/>`;
+const label=(x,y,t,size=155,c='#334f5d',angle=0)=>`<text transform="translate(${x} ${y}) rotate(${angle})" text-anchor="middle" dominant-baseline="central" fill="${c}" font-size="${size}" font-weight="600" pointer-events="none">${esc(t)}</text>`;
+// Draw details in local coordinates so they rotate with the footprint.
+function partDetails(type,w,h,stroke,angle){
+ if(Math.min(w,h)<200)return '';
+ const turn=angle%180!==0,W=turn?h:w,H=turn?w:h;
+ const x=n=>n*W,y=n=>n*H;
+ const rect=(a,b,c,d,r=18)=>`<rect x="${x(a)}" y="${y(b)}" width="${x(c)}" height="${y(d)}" rx="${r}" fill="white" fill-opacity=".42"/>`;
+ const dot=(a,b,r)=>`<circle cx="${x(a)}" cy="${y(b)}" r="${r}" fill="${stroke}"/>`;
+ const rule=(a,b,c,d)=>line(x(a),y(b),x(c),y(d),stroke,14);
+ let detail='';
+ switch(type){
+  case 'Workbench': case 'Table':
+   for(const a of [.06,.94])for(const b of [.12,.88])detail+=dot(a,b,26);
+   if(type==='Workbench')detail+=rule(.02,.22,.98,.22)+rect(.12,.02,.16,.12);
+   break;
+  case 'Sofa':
+   detail=rect(.02,.04,.96,.22,48)+rect(.02,.3,.09,.65,45)+rect(.89,.3,.09,.65,45);
+   for(let k=0;k<3;k++)detail+=rect(.12+k*.255,.29,.245,.66,48);
+   break;
+  case 'Chair':detail=rect(.06,.06,.88,.18,30)+rect(.1,.29,.8,.63,50);break;
+  case 'Bed':detail=rect(.05,.07,.2,.4,66)+rect(.05,.53,.2,.4,66)+rect(.3,.03,.67,.94,36)+rule(.4,.03,.4,.97);break;
+  case 'Desk':detail=rect(.75,.08,.2,.84)+rule(.79,.8,.91,.8);break;
+  case 'Cabinet':case 'Wardrobe':case 'Shelving':{
+   const count=type==='Cabinet'?2:type==='Wardrobe'?3:4;
+   for(let k=1;k<count;k++)detail+=rule(k/count,0,k/count,1);
+   if(type!=='Shelving')for(let k=0;k<count;k++)detail+=rule((k+.35)/count,.84,(k+.65)/count,.84);
+   break;
+  }
+  case 'Machine':detail=rect(.08,.09,.84,.82,65)+dot(.18,.22,35);break;
+  case 'Table saw':detail=rule(.12,0,.12,1)+rule(.87,0,.87,1)+rect(.46,.2,.08,.6)+rule(.5,.28,.5,.72)+rect(.68,.02,.06,.96);break;
+  case 'Drill press':detail=rect(.12,.4,.76,.47,36)+rect(.32,.08,.36,.58,80)+dot(.5,.53,38);break;
+  case 'Lathe':detail=rect(.04,.15,.22,.7)+rect(.26,.3,.69,.4)+rect(.76,.19,.13,.62)+rule(.26,.5,.76,.5);break;
+  case 'Tool trolley':detail=rect(.06,.09,.88,.82)+rule(.15,.76,.85,.76)+rule(.15,.24,.85,.24);break;
+  case 'Air compressor':detail=rect(.02,.07,.96,.86,H*.43)+rect(.28,.22,.27,.56)+rect(.59,.32,.14,.36);break;
+ }
+ return `<g transform="translate(${w/2} ${h/2}) rotate(${angle}) translate(${-W/2} ${-H/2})" stroke="${stroke}" stroke-width="14" opacity=".65">${detail}</g>`;
+}
+function shape(i,bad,preview=false){
+ const {x,y,w,h,type,name}=i,active=!preview&&selected===i.id;
+ const stroke=bad?'#ce542f':active?'#008f81':'#496175', fill=bad?'#ffe5d3':active?'#b9eee2':type==='Workbench'?'#f4dfbf':'#dce6ec';
+ const box=(x,y,w,h,f,c=stroke,r=30)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${c}" stroke-width="${active?30:17}"/>`;
+ let body='';
+ if(service(i)){
+  const [abbr,color]=services[type];
+  body=`<circle r="161" fill="${color}" stroke="${active?'#142f46':'white'}" stroke-width="30"/>`+label(0,0,abbr,abbr.length>1?120:165,'white');
+ }else if(type==='Door'){
+  return '<g data-id="'+i.id+'"><title>'+esc(name)+'</title>'+doorGraphic(i,stroke,active,bad)+'</g>';
+ }else if(type==='Window'){
+  body=box(0,-h*.5,w,h,'#dcf5ff','#4387a6',0)+line(0,0,w,0,'#4387a6');
+  if(h>w)body=box(-w*.5,0,w,h,'#dcf5ff','#4387a6',0)+line(0,0,0,h,'#4387a6');
+ }else if(type==='Wall')body=box(0,0,w,h,'#334d61',stroke,0);
+ else{
+  const vertical=h>w, length=Math.max(w,h),depth=Math.min(w,h);
+  const title=(t,offset=0,size=150,color='#203d50')=>label(w/2+(vertical?offset:0),h/2+(vertical?0:offset),t,Math.min(size,length*1.46/Math.max(1,t.length),depth*.55),color,vertical?-90:0);
+  if(type==='Walkway'){
+   const c=bad?'#bd5229':'#38866e';
+   body=`<rect width="${w}" height="${h}" stroke="${c}" stroke-dasharray="70 45" stroke-width="16" fill="${bad?'#ffdfce':'#ddf3e9'}" fill-opacity=".8"/>`+
+    (preview?title('←     →',0,360,c):title(name+' · '+depth+' mm',0,150,c));
+   if(length>4000&&!vertical)body+=label(300,h/2,'←',230,c)+label(w-300,h/2,'→',230,c);
+  }else{
+   body=box(0,0,w,h,fill);
+   body+=partDetails(type,w,h,stroke,quarter(i));
+   if(!preview)body+=title(name,active&&depth>600?-110:0);
+   if(active&&depth>600)body+=title(w+' × '+h+' mm',115,132,'#066d62');
+  }
+ }
+ if(active&&!service(i)){
+  const [cx,cy]=pivot(i);
+  body+=`<rect x="${cx-x-w/2-30}" y="${cy-y-h/2-30}" width="${w+60}" height="${h+60}" fill="none" stroke="#008c80" stroke-width="22" stroke-dasharray="55 35" pointer-events="none"/>`;
+ }
+ const [cx,cy]=pivot(i);
+ return `<g data-id="${i.id}" transform="translate(${x} ${y}) rotate(${tilt(i)} ${cx-x} ${cy-y})"><title>${esc(name)}${i.locked?' · Locked':''}</title>${body}</g>`;
+}
+function rotationHandle(i){
+ const [cx,cy]=pivot(i),scale=1/svg.getScreenCTM().a;
+ const half=(quarter(i)%180?i.w:i.h)/2;
+ const [dx,dy]=rotateXY(0,-1,i.angle);
+ // Flip the handle to the opposite edge when the usual side is off-screen.
+ const rect=svg.getBoundingClientRect();
+ const end=half+36*scale;
+ const pt=new DOMPoint(cx+dx*end,cy+dy*end).matrixTransform(svg.getScreenCTM());
+ const offscreen=pt.x<rect.left+16||pt.x>rect.right-16||pt.y<rect.top+16||pt.y>rect.bottom-16;
+ const sign=drag?.rotate?drag.sign:(offscreen?-1:1);
+ const x=cx+dx*end*sign,y=cy+dy*end*sign;
+ return line(cx+dx*half*sign,cy+dy*half*sign,x,y,'#087e74',2*scale)+
+  `<g id="rotateHandle" data-side="${sign}" transform="translate(${x} ${y}) scale(${scale})" style="cursor:grab">
+   <title>Drag to rotate · Snaps within 2° of 45° increments</title>
+   <circle r="18" fill="transparent"/><circle r="12" fill="#087e74" stroke="white" stroke-width="2"/>
+   <path d="M5 0a5 5 0 1 1-1.5-3.6M4-7v4H0" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>`;
+}
+function draw(issues){
+ const {w,h}=room, bad=new Set(issues.flatMap(([a,b])=>[a.id,b.id]));
+ let content=`<defs><pattern id="grid" width="250" height="250" patternUnits="userSpaceOnUse"><path d="M250 0H0V250" stroke="#e3eaee" fill="none" stroke-width="10"/></pattern></defs>
+ <rect width="${w}" height="${h}" fill="white"/><rect width="${w}" height="${h}" fill="url(#grid)" stroke="#334d61" stroke-width="125"/>`;
+ content+=line(0,-450,w,-450)+line(-450,0,-450,h);
+ for(const x of [0,w])content+=line(x,-565,x,-245);
+ for(const y of [0,h])content+=line(-565,y,-245,y);
+ content+=label(w/2,-605,metres(w),170,'var(--ink2)')+label(-625,h/2,metres(h),170,'var(--ink2)',-90);
+ if(room.cells)content+=roomDrawing()+wallDrawing();
+ const rank=i=>service(i)?4:i.type==='Walkway'?0:i.type==='Door'?2:i.type==='Wall'?1:3;
+ for(const i of room.items.filter(visible).sort((a,b)=>rank(a)-rank(b)))content+=shape(i,bad.has(i.id));
+ const chosen=current();
+ if(mode==='move'&&chosen&&!chosen.locked&&!service(chosen)&&visible(chosen))content+=rotationHandle(chosen);
+ if(measure.length){
+  for(const [x,y] of measure)content+=`<circle cx="${x}" cy="${y}" r="55" fill="#cc4b23"/>`;
+  if(measure.length===2){
+   const [[x,y],[u,v]]=measure;
+   content+=line(x,y,u,v,'#cc4b23',28)+label((x+u)/2,(y+v)/2-140,Math.round(Math.hypot(u-x,v-y))+' mm',165,'#ac3915');
+  }
+ }
+ svg.innerHTML=content;
+}
+const badge=k=>`<span class="badge" style="--color:${services[k][1]}">${services[k][0]}</span>`;
+
+function field(k,title,v,min=0){
+ return `<label>${title}<input aria-label="${title}" type="number" data-field="${k}" min="${min}" step="1" value="${v}"></label>`;
+}
+function inspect(){
+ const i=current(),panel=$('properties');
+ if(!i&&room.cells&&(edges[partition]||activeRoom))return floorInspector(panel);
+ if(!i){
+  panel.innerHTML=`<h3>${room.cells?'Floor':'Room'} · mm</h3><h2>${esc(planName())}</h2><div class="fields">${field('w','Width',room.w,2500)}${field('h','Depth',room.h,2500)}</div><p>${(room.w*room.h/1e6).toFixed(1)} m² · Select an item to edit its position.</p>`;
+  return;
+ }
+ const bounds=tilt(i)?extent(i):i;
+ panel.innerHTML=`<h3>${i.type==='Door'?doorTypes[doorStyle(i)]:i.type} · mm</h3><div class="fields"><label class="wide">Label<input data-field="name" value="${esc(i.name)}" maxlength="40"></label>
+ ${field('x',service(i)?'X':'Left',Math.round(bounds.x))}${field('y',service(i)?'Y':'Top',Math.round(bounds.y))}
+ ${service(i)?field('height','Above floor',i.height):i.type==='Door'?field('w','Opening width',openingWidth(i),100):field('w','Width',i.w,100)+field('h','Depth',i.h,100)}</div>
+ ${service(i)?'':`<div class="fields"><label class="wide">Angle (°)<input type="number" data-field="angle" step="0.1" value="${i.angle}"></label></div>`}
+ <p>Measured from the top-left corner.${service(i)||i.locked?'':' Space turns 90°. Drag the circular handle to rotate freely.'}</p>
+ ${i.type==='Door'?doorButtons(i):''}
+ <div class="row"><button data-action="lock">${i.locked?'Unlock':'Lock'}</button>${service(i)?'':'<button data-action="rotate">Rotate 90°</button>'}</div>
+ <div class="row"><button data-action="copy">Duplicate</button><button data-action="delete">Remove</button></div>`;
+ if(i.locked)panel.querySelectorAll('input,button[data-action=rotate],button[data-action=delete]').forEach(b=>b.disabled=true);
+}
+function render(){
+ const i=current();
+ if(i){activeRoom=objectRoom(i);partition=null}
+ edges=room.cells?partitions():[];
+ const issues=checks().concat(room.cells?floorConflicts():[]);
+ $('roomList').innerHTML=room.cells?'<h3>Rooms · '+zones().length+'</h3>'+zones().map(id=>
+  '<button data-zone="'+id+'" style="--zone:'+colours[(id-1)%colours.length]+'" class="'+(id===activeRoom?'active':'')+'"><small>'+area(id).toFixed(1)+' m²</small>'+esc(room.names[id])+'</button>').join(''):'';
+ draw(issues);inspect();
+ $('status').textContent=mode==='place'?'Click to place '+partName(chosenPart)+' · Esc cancels':mode==='measure'?measure.length===2?'Distance: '+Math.round(Math.hypot(measure[1][0]-measure[0][0],measure[1][1]-measure[0][1]))+' mm · Click to measure again':measure.length?'Pick the end point':'Pick a starting point':i?i.name+(i.locked?' · Locked in place':' · Drag to move or edit dimensions'):'Select an object or adjust the room dimensions';
+ if(i&&!service(i)&&!i.locked&&mode==='move')$('status').textContent=i.name+' · '+i.angle+'°'+(drag?.rotate?(i.angle%45===0?' · Snapped':' · Rotating'):' · Space turns 90° · Drag the handle to rotate');
+ if(room.cells&&mode==='move'&&!i)$('status').textContent=edges[partition]?'Drag the wall to resize rooms or drag a doorway along it':activeRoom?room.names[activeRoom]+' · '+area(activeRoom).toFixed(2)+' m² · Select a wall or split this room':'Select a room or a shared wall';
+ if(mode==='place'&&!services[chosenPart])$('status').textContent='Place '+partName(chosenPart)+' · '+placementAngle+'° · Space turns 90° · Esc cancels';
+ if(mode==='moveDoor')$('status').textContent='Click a shared wall for the doorway · Esc cancels';
+ if(drag?.opening)$('status').textContent='Doorway · '+(drag.opening.start-edges[partition].lo)+' mm from wall start · Drag along wall';
+ if(mode.startsWith('split'))$('status').textContent='Click inside '+room.names[activeRoom]+' to add a '+(mode==='splitX'?'vertical':'horizontal')+' wall · Esc cancels';
+ $('readout').textContent=metres(room.w)+' × '+metres(room.h)+'  ·  '+(room.w*room.h/1e6).toFixed(1)+' m²';
+ $('distances').innerHTML=i&&!service(i)&&solid(i)&&i.type!=='Wall'?'<h3>Nearest connections'+(room.cells?' · '+esc(room.names[objectRoom(i)]):'')+'</h3>'+Object.keys(services).map(k=>{
+  const nearest=room.items.filter(a=>a.type===k&&(!room.cells||objectRoom(a)===objectRoom(i))).sort((a,b)=>distance(a,i)-distance(b,i))[0];
+  return `<div class="distance">${badge(k)} ${k==='Air'?'Compressed air':k}<b>${nearest?metres(distance(nearest,i)):'—'}</b></div>`;
+ }).join(''):'';
+ if(i?.type==='Walkway')$('distances').innerHTML='<h3>Narrowest open width</h3><b>'+clearWidth(i)+' mm</b> of '+Math.min(i.w,i.h)+' mm';
+ $('report').innerHTML=issues.length?issues.map(([a,b,t])=>`<button ${a.axis?'data-wall-issue="'+edges.findIndex(e=>belongs(a,e))+'"':'data-issue="'+a.id+'"'}>${esc(t)}</button>`).join(''):'<div class="good">✓ No conflicts detected</div>';
+ for(const b of $('layers').querySelectorAll('input'))b.checked=!hidden.has(b.value);
+}
+function commit(){
+ if(zoom===1&&current()?.type==='Door')view();
+ save();render();
+}
+function action(k){
+ const i=current();if(!i||i.locked&&!['copy','lock'].includes(k))return;
+ if(k==='rotate')return rotateSelection(i.angle+90);
+ remember();
+ if(k==='delete'){room.items=room.items.filter(a=>a!==i);selected=null}
+ if(k==='copy'){
+  const a={...i,id:++serial,x:i.x+250,y:i.y+250,locked:false};
+  confine(a);room.items.push(a);selected=a.id;
+ }
+ if(k==='lock')i.locked=!i.locked;
+ commit();
+}
+$('properties').onchange=e=>{
+ const input=e.target,k=input.dataset.field,i=current(),target=i||room;
+ if(input.hasAttribute('data-door-style'))return changeDoor(inspectorDoor(input),input.value);
+ if(input.hasAttribute('data-travel')){
+  if(!input.value||!input.checkValidity())return inspect();
+  return changeDoor(inspectorDoor(input),'garage',input.valueAsNumber);
+ }
+ if(input.dataset.floor)return editFloor(input);
+ if(!k)return;
+ if(k==='angle'){
+  if(!Number.isFinite(input.valueAsNumber))return inspect();
+  rotateSelection(input.valueAsNumber);inspect();return;
+ }
+ let value=k==='name'?input.value.trim():Math.round(input.valueAsNumber);
+ if(k==='name'?!value:!Number.isFinite(value)||value<Number(input.min)||value>50000){inspect();return}
+ if(i){
+  const next=i.type==='Door'&&k==='w'?resizeDoor(i,value):{...i,[k]:value};
+  if(tilt(i)&&(k==='x'||k==='y'))next[k]+=i[k]-extent(i)[k];
+  if(!confine(next))return floorMessage('Those dimensions do not fit within the floor.');
+  remember();Object.assign(i,next);commit();return;
+ }
+ if(room.items.some(a=>{
+  const axis=k==='w'?'x':'y';
+  if(room.cells&&service(a)&&a[axis]===room[k])return false;
+  const b=extent(a);
+  return endOf(b,axis)>value+1e-7;
+ })){
+  inspect();$('status').textContent='Move items inside the new boundary before shrinking the room.';return;
+ }
+ if(!i&&room.cells){
+  const axis=k==='w'?'x':'y',outer=room.cells.filter(c=>endOf(c,axis)===room[k]);
+  if(outer.some(c=>value-c[axis]<300)||room.openings.some(o=>o.axis!==axis&&o.start+o.width>value))return floorMessage('Leave space for each room and doorway.');
+  remember();
+  for(const c of outer)c[k]=value-c[axis];
+  for(const a of room.items)if(service(a)&&a[axis]===room[k])a[axis]=value;
+ }else remember();
+ target[k]=value;
+ fit();
+ commit();
+};
+$('inspector').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.hasAttribute('data-wall-issue')){
+  selected=activeRoom=null;partition=+b.dataset.wallIssue;setMode('move');return;
+ }
+ if(b.dataset.flip||b.hasAttribute('data-convert-door')){
+  const door=inspectorDoor(b);
+  if(!door||door.locked)return;
+  if(!b.dataset.flip)return changeDoor(door,door.double?'door':'double');
+  if(mode==='moveDoor')setMode('move');
+  remember();door[b.dataset.flip]=!door[b.dataset.flip];commit();return;
+ }
+ if(b.matches('[data-floor-action],[data-mode],[data-close-door],[data-move-door]'))return floorAction(b);
+ const {action:k,issue}=b.dataset;
+ if(k)action(k);
+ if(issue){selected=+issue;hidden.delete(layer(current()));setMode('move')}
+};
+
+function beginRotation(e,x,y){
+ const i=current(),[cx,cy]=pivot(i);
+ drag={id:e.pointerId,rotate:true,sign:Number($('rotateHandle').dataset.side),original:{...i},cx,cy,start:degrees(Math.atan2(y-cy,x-cx))};
+ svg.setPointerCapture(e.pointerId);
+ e.preventDefault();
+}
+function dragRotation(x,y){
+ const {original,cx,cy,start}=drag;
+ if(Math.hypot(x-cx,y-cy)<1)return;
+ const angle=snapAngle(original.angle+degrees(Math.atan2(y-cy,x-cx))-start);
+ const i=current();
+ if(angle===i.angle)return;
+ const next=rotated(original,angle,[cx,cy]);
+ if(!next){$('status').textContent='That angle does not fit within the floor.';return}
+ if(!drag.moved){remember();drag.moved=true}
+ Object.assign(i,next);render();
+}
+svg.onpointerdown=e=>{
+ if(e.button!==0||drag)return;
+ svg.focus({preventScroll:true});
+ const [x,y]=point(e),X=clamp(snap(x),0,room.w),Y=clamp(snap(y),0,room.h);
+ if(e.target.closest('#rotateHandle'))return beginRotation(e,x,y);
+ if(mode.startsWith('split')){
+  if(atRoom(x,y)!==activeRoom)return floorMessage('Click inside the highlighted room.');
+  return mode==='splitX'?splitSpace('x',X):splitSpace('y',Y);
+ }
+ if(mode==='measure'){
+  if(measure.length===2)measure=[];measure.push([X,Y]);render();return;
+ }
+ const wallHit=e.target.closest('[data-wall]');
+ if(mode==='moveDoor'){
+  if(!wallHit)return floorMessage('Choose a shared wall, or press Esc to cancel.');
+  return placeOpening(+wallHit.dataset.wall,X,Y,movingDoor);
+ }
+ if(mode==='place'){
+  if(wallHit&&doorPart(chosenPart))return placeOpening(+wallHit.dataset.wall,X,Y);
+  const a=item(chosenPart,X,Y);
+  a.name=partName(chosenPart);a.angle=placementAngle;
+  if(placementAngle%180)[a.w,a.h]=[a.h,a.w];
+  a.x-=a.w/2;a.y-=a.h/2;
+  if(wallHit&&service(a)){const wall=edges[+wallHit.dataset.wall];a[wall.axis]=wall.pos}
+  if(a.type==='Window'){if(a.w>=a.h)a.y=Y;else a.x=X}
+  if(!confine(a))return floorMessage('This part does not fit within the floor.');
+  remember();room.items.push(a);selected=a.id;hidden.delete(layer(a));setMode('move');save();return;
+ }
+ if(wallHit){
+  selected=activeRoom=null;partition=+wallHit.dataset.wall;
+  const wall=edges[partition];
+  const doorHit=e.target.closest('[data-opening]');
+  if(doorHit){
+   const opening=room.openings[+doorHit.dataset.opening],list=openings(wall),n=list.indexOf(opening);
+   const prev=list[n-1],next=list[n+1];
+   drag={id:e.pointerId,opening,offset:opening.start-(wall.axis==='x'?y:x),
+    min:prev?prev.start+prev.width:wall.lo,max:(next?.start??wall.hi)-opening.width};
+  }else drag={id:e.pointerId,wall:true,offset:wall.pos-(wall.axis==='x'?x:y)};
+  svg.setPointerCapture(e.pointerId);setMode('move');return;
+ }
+ partition=null;activeRoom=atRoom(x,y);
+ const hit=e.target.closest('[data-id]');
+ selected=hit?+hit.dataset.id:null;
+ const i=current();
+ if(i&&!i.locked)drag={id:e.pointerId,part:true,x,y,left:i.x,top:i.y,px:x,py:y};
+ else if(!i&&zoom>1)drag={id:e.pointerId,pan:true,x,y};
+ if(drag)svg.setPointerCapture(e.pointerId);
+ setMode('move');
+};
+svg.onpointermove=e=>{
+ if(!drag||e.pointerId!==drag.id)return;
+ const [x,y]=point(e);
+ if(drag.rotate)return dragRotation(x,y);
+ if(drag.opening)return dragDoor(x,y);
+ if(drag.wall){
+  const e=edges[partition];
+  if(e&&shiftWall(e,snap((e.axis==='x'?x:y)+drag.offset)))render();
+  return;
+ }
+ if(drag.pan){
+  center=[clamp(center[0]+drag.x-x,0,room.w),clamp(center[1]+drag.y-y,0,room.h)];view();return;
+ }
+ const i=current();if(!i)return;
+ drag.px=x;drag.py=y;
+ const bounds=extent(i),dx=tilt(i)?bounds.x-i.x:0,dy=tilt(i)?bounds.y-i.y:0;
+ const X=snap(drag.left+dx+x-drag.x)-dx,Y=snap(drag.top+dy+y-drag.y)-dy;
+ if(i.x===X&&i.y===Y)return;
+ if(!drag.moved){remember();drag.moved=true}
+ i.x=X;i.y=Y;confine(i);render();
+};
+svg.onlostpointercapture=e=>{if(drag?.id===e.pointerId){drag=null;commit()}};
+
+function partPreview(type,w,h){
+ const pad=Math.max(type===doorTypes.sliding?160:100,w*.08,h*.08);
+ const bounds=services[type]?'-270 -270 540 540':[-pad,-pad-(type==='Window'?h/2:0),w*(type===doorTypes.sliding?2:1)+2*pad,h+2*pad+(type===doorTypes.sliding?130:0)].join(' ');
+ const part={...partSpec(type),name:partName(type),x:0,y:0,w,h,angle:0,id:'preview'};
+ return `<svg viewBox="${bounds}" aria-hidden="true">${shape(part,false,true)}</svg>`;
+}
+function renderCatalogue(){
+ const normalise=s=>s.toLowerCase().replace(/(\d)\s*[x×]\s*(?=\d)/g,'$1 ').replace(/(\d)\s*(mm|v)\b/g,'$1 $2');
+ const terms=normalise($('query').value).trim().split(/\s+/);
+ const cards=[];
+ for(const [group,entries] of Object.entries(catalogue)){
+  if(category!=='All'&&group!==category)continue;
+  for(const [type,[w,h,description]] of Object.entries(entries)){
+   const dims=type===doorTypes.sliding?w+' mm opening · '+w+' mm slide':type===doorTypes.garage?w+' mm opening · '+h+' mm travel':services[type]?defaultHeight+' mm above floor':w+' × '+h+' mm';
+   const text=normalise([partName(type),group,dims,description].join(' '));
+   if(!terms.every(t=>text.includes(t)))continue;
+   cards.push(`<button data-part="${type}">${partPreview(type,w,h)}<strong>${partName(type)}</strong><span class="dims">${dims}</span><span class="desc">${description}</span></button>`);
+  }
+ }
+ $('count').textContent=cards.length+(cards.length===1?' part':' parts');
+ $('parts').innerHTML=cards.join('')||'<div class="empty"><h2>No matching parts</h2><button id="clearSearch">Clear filters</button></div>';
+ $('parts').scrollTop=0;
+ for(const b of $('categories').querySelectorAll('button'))b.setAttribute('aria-pressed',b.textContent===category);
+}
+function openCatalogue(){
+ renderCatalogue();$('catalogue').showModal();$('query').focus();$('query').select();
+}
+$('categories').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ category=b.textContent;renderCatalogue();
+};
+$('query').oninput=renderCatalogue;
+$('parts').onclick=e=>{
+ if(e.target.id==='clearSearch'){
+  category='All';$('query').value='';renderCatalogue();$('query').focus();return;
+ }
+ const card=e.target.closest('[data-part]');if(!card)return;
+ chosenPart=card.dataset.part;placementAngle=0;
+ $('repeat').textContent='＋ '+partName(chosenPart);
+ $('repeat').classList.add('ready');
+ $('catalogue').close();setMode('place');svg.focus({preventScroll:true});
+};
+$('catalogue').onkeydown=e=>e.stopPropagation();
+$('catClose').onclick=()=>$('catalogue').close();
+$('browse').onclick=openCatalogue;
+$('repeat').onclick=()=>{setMode('place');svg.focus({preventScroll:true})};
+
+$('layers').innerHTML=['Layout','Walkways',...Object.keys(services)].map(k=>`<label class="layer">${services[k]?badge(k):''}${k==='Air'?'Compressed air':k}<input type="checkbox" checked value="${k}"></label>`).join('');
+$('legend').innerHTML=Object.keys(services).map(k=>`<span>${badge(k)} ${k==='Air'?'Compressed air':k}</span>`).join('');
+$('layers').onchange=e=>{
+ const k=e.target.value;e.target.checked?hidden.delete(k):hidden.add(k);
+ if(current()&&!visible(current()))selected=null;render();
+};
+$('roomList').onclick=e=>{const b=e.target.closest('[data-zone]');if(b)selectRoom(+b.dataset.zone)};
+for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>setMode(b.dataset.mode);
+$('reset').onclick=resetPlan;
+$('undo').onclick=()=>{
+ if(!historyStack.length)return;
+ room=JSON.parse(historyStack.pop());partition=null;activeRoom=room.cells?.[0]?.id;if(!current())selected=null;
+ fit();setMode('move');save();
+};
+$('fit').onclick=fit;
+function zoomBy(f){
+ if(f>1&&current()){const a=current();center=[a.x+a.w/2,a.y+a.h/2]}
+ zoom=clamp(zoom*f,1,5);zoom===1?fit():view();
+}
+$('minus').onclick=()=>zoomBy(1/1.35);$('plus').onclick=()=>zoomBy(1.35);
+function turnDraggedPart(i){
+ // Rotate the centre about the grabbed point, then rebase subsequent movement.
+ const [cx,cy]=pivot(i),{px,py}=drag;
+ const next=rotated(i,i.angle+90,[px-(cy-py),py+(cx-px)]);
+ if(!next)return floorMessage('That rotation does not fit within the floor.');
+ if(!drag.moved){remember();drag.moved=true}
+ Object.assign(i,next);
+ Object.assign(drag,{x:px,y:py,left:i.x,top:i.y});
+ render();
+}
+document.addEventListener('keydown',e=>{
+ if(document.querySelector('dialog[open]')||/INPUT|SELECT/.test(e.target.tagName))return;
+ if(drag){
+  if(drag.part&&e.key===' '&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+   e.preventDefault();
+   const i=current();
+   if(!e.repeat&&i&&!i.locked&&!service(i))turnDraggedPart(i);
+  }
+  return;
+ }
+ if(e.key===' '&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest('button')){
+  if(mode==='place'&&!services[chosenPart]){
+   e.preventDefault();
+   if(!e.repeat){placementAngle=(placementAngle+90)%360;render()}
+  }else if(mode==='move'&&current()&&!service(current())&&!current().locked){
+   e.preventDefault();if(!e.repeat)action('rotate');
+  }
+  return;
+ }
+ if(e.key==='Escape')setMode('move');
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$('undo').click()}
+ if(e.key==='Delete')action('delete');
+ if(e.key.toLowerCase()==='r'&&!e.ctrlKey&&!e.metaKey)action('rotate');
+ const delta={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key],i=current();
+ if(delta&&i&&!i.locked){
+  e.preventDefault();remember();i.x+=delta[0]*+$('snap').value;i.y+=delta[1]*+$('snap').value;confine(i);commit();
+ }
+});
+
+// Check imported values before using them in the SVG or replacing the live layout.
+function readDocument(doc){
+ if(doc?.schemaKind!=='floorplan'||doc.schemaVersion!==1||typeof doc.title!=='string')
+  throw Error('Choose a Floorplan JSON backup.');
+ return {title:doc.title,layout:validateLayout(doc.layout)};
+}
+function validateLayout(layout){
+ const ensure=ok=>{if(!ok)throw Error('Invalid floor plan data.')};
+ const positive=n=>Number.isFinite(n)&&n>0;
+ const validId=n=>Number.isSafeInteger(n)&&n>0&&n<Number.MAX_SAFE_INTEGER;
+ const dimensions=a=>positive(a.w)&&positive(a.h);
+ function checkDoor(d){
+  ensure(d.kind===undefined||['garage','sliding'].includes(d.kind));
+  if(d.travel!==undefined)ensure(positive(d.travel));
+ }
+ ensure(layout&&dimensions(layout)&&Array.isArray(layout.items));
+ const ids=new Set();
+ for(const i of layout.items){
+  ensure(i&&validId(i.id)&&!ids.has(i.id));
+  ids.add(i.id);
+  ensure(typeof i.type==='string'&&Object.hasOwn(types,i.type)&&typeof i.name==='string');
+  ensure([i.x,i.y,i.w,i.h,i.angle,i.height].every(Number.isFinite));
+  ensure(service(i)?i.w===0&&i.h===0:dimensions(i));
+  ensure(i.axis===undefined&&(i.kind===undefined||i.type==='Door'));
+  checkDoor(i);
+ }
+ if(layout.cells===undefined){
+  ensure(layout.names===undefined&&layout.openings===undefined);
+  return layout;
+ }
+ const {cells,names,openings:doors}=layout;
+ ensure(Array.isArray(cells)&&cells.length&&names&&typeof names==='object'&&Array.isArray(doors));
+ const rooms=new Set();
+ let total=0;
+ for(const c of cells){
+  ensure(c&&validId(c.id)&&typeof names[c.id]==='string'&&dimensions(c));
+  ensure(Number.isFinite(c.x)&&Number.isFinite(c.y)&&c.x>=0&&c.y>=0);
+  ensure(c.x+c.w<=layout.w&&c.y+c.h<=layout.h);
+  rooms.add(c.id);total+=c.w*c.h;
+ }
+ ensure(total===layout.w*layout.h&&rooms.size===Object.keys(names).length);
+ for(let i=0;i<cells.length;i++)for(let j=0;j<i;j++){
+  const a=cells[i],b=cells[j];
+  ensure(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y);
+ }
+ const walls=partitions(cells);
+ for(const o of doors){
+  ensure(o&&Number.isFinite(o.start)&&positive(o.width)&&walls.some(e=>belongs(o,e)));
+  checkDoor(o);
+  ensure(!doors.some(b=>o!==b&&o.axis===b.axis&&o.pos===b.pos&&o.start<b.start+b.width&&o.start+o.width>b.start));
+ }
+ return layout;
+}
+
+// Keep the original five slots readable. Named plans use a separate key per
+// document, so creating a plan or importing a file never replaces an example.
+const planPrefix='floorplan.plan.';
+const planSelect=$('plan');
+const builtIns=new Set(Array.from(planSelect.options,o=>o.value));
+const planName=()=>planSelect.selectedOptions[0].textContent;
+const uid=prefix=>prefix+Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(36)).join('-');
+let activeId,storedVersion,unsaved=false;
+function toast(message){
+ if($('files').open)$('fileFeedback').textContent=message;
+ else $('status').textContent=message;
+}
+function documentFor(id,title,layout){
+ return {schemaKind:'floorplan',schemaVersion:1,id,title,layout};
+}
+function snapshot(){return documentFor(activeId,planName(),room)}
+function downloadPlan(){
+ const filename=planName().replace(/[^a-z0-9_-]+/gi,'-').slice(0,80);
+ download(filename+'.floorplan.json',JSON.stringify(snapshot(),null,2),'application/json');
+}
+function writePlan(doc){
+ localStorage.setItem(planPrefix+doc.id,JSON.stringify(doc));
+ checkpoint('floorplan',doc);
+}
+function save(){
+ $('undo').disabled=!historyStack.length;
+ const doc=snapshot();
+ try{
+  const stored=localStorage.getItem(planPrefix+activeId);
+  if(stored!==storedVersion)throw Error('This plan changed in another tab.');
+  const next=JSON.stringify(doc);
+  if(next!==storedVersion)writePlan(doc);
+  storedVersion=next;
+  unsaved=false;
+  $('saved').textContent='Saved locally';
+  $('saved').classList.remove('failure');
+  saveAlert('');
+  return true;
+ }catch(e){
+  unsaved=true;
+  $('saved').textContent='Unsaved changes';
+  $('saved').classList.add('failure');
+  saveAlert('Floorplan could not save. '+e.message,downloadPlan,save);
+  return false;
+ }
+}
+function activate(id,layout,raw){
+ activeId=id;room=layout;storedVersion=raw;
+ planSelect.value=id;historyStack=[];drag=null;hidden.clear();
+ serial=Math.max(serial,...room.items.map(i=>i.id));
+ activeRoom=room.cells?.[0]?.id;partition=null;
+ selected=room.cells?null:room.items[0]?.id;
+ $('reset').hidden=!builtIns.has(id);
+ $('undo').disabled=true;
+ document.title=planName()+' · Floorplan';
+ $('saved').textContent=raw?'Saved locally':'Local plan';
+ $('saved').classList.remove('failure');
+ unsaved=false;saveAlert('');
+ fit();setMode('move');
+ try{localStorage.setItem('floorplan.current',id)}catch{}
+}
+function resetPlan(){
+ if(!builtIns.has(activeId))return;
+ remember();
+ room=sample(activeId);
+ selected=room.cells?null:room.items[0]?.id;
+ activeRoom=room.cells?.[0]?.id;partition=null;hidden.clear();
+ fit();setMode('move');save();
+}
+function openPlan(id){
+ if(unsaved){planSelect.value=activeId;return toast('Back up or save your changes before switching.')}
+ try{
+  const raw=localStorage.getItem(planPrefix+id);
+  let layout;
+  if(raw!==null)layout=readDocument(JSON.parse(raw)).layout;
+  else if(builtIns.has(id)){
+   const old=localStorage.getItem('floorplan.prototype.'+id);
+   layout=old===null?sample(id):validateLayout(JSON.parse(old));
+  }else throw Error('This plan is no longer available.');
+  activate(id,layout,raw);
+  // A reload may have interrupted the last asynchronous recovery write.
+  if(raw)checkpoint('floorplan',snapshot());
+ }catch(e){
+  if(activeId)planSelect.value=activeId;
+  else{
+   // Never save a fallback over a document that could not be read.
+   const fallback=uid('p');
+   planSelect.add(new Option('Temporary plan',fallback));
+   activate(fallback,sample('Blank floor'),null);
+  }
+  toast('Cannot open this plan. '+e.message);
+ }
+}
+function createPlan(title,layout){
+ const names=new Set(Array.from(planSelect.options,o=>o.textContent));
+ const base=title.trim().slice(0,80)||'Untitled floor';
+ let name=base;
+ for(let n=2;names.has(name);n++)name=base+' ('+n+')';
+ const doc=documentFor(uid('p'),name,layout);
+ try{writePlan(doc)}
+ catch(e){throw Error('Cannot create a local plan. '+e.message)}
+ planSelect.add(new Option(name,doc.id));
+ $('files').close();
+ activate(doc.id,layout,JSON.stringify(doc));
+}
+function startPlans(){
+ let chosen='Workshop';
+ try{
+  for(let i=0;i<localStorage.length;i++){
+   const key=localStorage.key(i);
+   if(!key.startsWith(planPrefix))continue;
+   const id=key.slice(planPrefix.length);
+   if(builtIns.has(id))continue;
+   try{
+    const doc=JSON.parse(localStorage.getItem(key));
+    if(doc.id===id&&typeof doc.title==='string')planSelect.add(new Option(doc.title,id));
+   }catch{} // One damaged record must not hide the rest of the library.
+  }
+  const last=localStorage.getItem('floorplan.current');
+  if(Array.from(planSelect.options).some(o=>o.value===last))chosen=last;
+ }catch{}
+ const url=new URL(location.href);
+ if(url.searchParams.has('floor')){
+  chosen='Whole floor';
+  url.searchParams.delete('floor');
+  history.replaceState(null,'',url);
+ }
+ openPlan(chosen);
+}
+planSelect.onchange=()=>openPlan(planSelect.value);
+$('fileMenu').onclick=()=>{
+ $('fileFeedback').textContent='';
+ $('planTitle').value='';
+ $('startFrom').value='copy';
+ $('fileSummary').textContent=planName()+' · '+(room.w*room.h/1e6).toFixed(1)+' m² · '+room.items.length+' items';
+ $('files').showModal();
+};
+$('createPlan').onsubmit=e=>{
+ e.preventDefault();
+ const source=$('startFrom').value;
+ if(!$('planTitle').value.trim())return toast('Enter a plan name.');
+ if(unsaved&&source!=='copy')return toast('Save a copy of the current plan first.');
+ try{createPlan($('planTitle').value,source==='copy'?room:sample(source))}
+ catch(error){toast(error.message)}
+};
+$('exportPlan').onclick=downloadPlan;
+$('recoverPlan').onclick=()=>{
+ if(unsaved)return toast('Save a copy of the current plan first.');
+ $('files').close();
+ recoverCopies('floorplan',doc=>createPlan(doc.title,readDocument(doc).layout));
+};
+$('importPlan').onclick=()=>$('planFile').click();
+$('planFile').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ e.target.value='';
+ try{
+  const doc=readDocument(JSON.parse(await file.text()));
+  if(unsaved)return toast('Save a copy of the current plan first.');
+  createPlan(doc.title,doc.layout);
+ }catch(error){toast('Cannot open backup. '+error.message)}
+};
+window.addEventListener('beforeunload',e=>{
+ if(unsaved){e.preventDefault();e.returnValue=''}
+});
+
+const appsMenu = () => document.getElementById('appsw'), appsLogo = () => document.querySelector('#titlebar .logo');
+function closeApps() { appsMenu()?.classList.remove('on'); appsLogo()?.classList.remove('open'); appsLogo()?.setAttribute('aria-expanded', 'false'); }
+
+// Use the bundled manifest when apps.json is unavailable, including local files.
+function installAppSwitcher(APP_ID, APP_ROOT, saveBeforeSwitch) {
+  const APPS_BUILTIN = [{"id": "linkboard", "name": "Linkboard", "tagline": "Drawings: boxes, signals, buses and parts", "path": "", "bg": "linear-gradient(135deg,#34d399,#059669)", "icon": "\u003csvg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\">\u003crect x=\"2\" y=\"3\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003crect x=\"11\" y=\"12\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003cpath d=\"M5.5 8v4a2.5 2.5 0 0 0 2.5 2.5h3\"/>\u003c/svg>"}, {"id": "sidequest", "name": "Side quest", "tagline": "Presentations with side quests and a map", "path": "sidequest/", "bg": "linear-gradient(135deg,#818cf8,#4f46e5)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke-linecap=\"round\">\u003cpath d=\"M3 15h18\" stroke=\"#fff\" stroke-width=\"2.2\"/>\u003cpath d=\"M7.5 15c0-6 9-6 9 0\" stroke=\"#fbbf24\" stroke-width=\"2.2\"/>\u003ccircle cx=\"3.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003ccircle cx=\"20.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003c/svg>"}, {"id": "floorplan", "name": "Floorplan", "tagline": "Room layouts, walkways and service points", "path": "floorplan/", "bg": "linear-gradient(135deg,#2dd4bf,#0d9488)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"white\" stroke-width=\"2\">\u003cpath d=\"M3 3H21V21H3ZM3 14H11V3M15 14H21\"/>\u003c/svg>"}];
+  let appsList = null;
+  const updates = nativeApp && window.Capacitor?.Plugins?.AppUpdates;
+  let checkPending = false, status = '';
+  function updateFooter(m) {
+    const button = m.querySelector('[data-update-check]');
+    const version = m.querySelector('[data-version]');
+    const paint = () => {
+      const check = m.querySelector('[data-update-check]');
+      if (!check) return;
+      check.disabled = checkPending;
+      m.querySelector('[role=status]').textContent = status;
+    };
+    updates.installed().then(info => version.textContent = 'Version ' + info.version)
+      .catch(() => version.textContent = 'Version unavailable');
+    paint();
+    button.onclick = async e => {
+      e.stopPropagation();
+      if (checkPending) return;
+      checkPending = true;
+      status = 'Checking for updates…';
+      paint();
+      try {
+        const result = await updates.check();
+        const messages = {
+          current: 'You’re up to date.',
+          installing: 'Installing update…',
+          ready: 'Version ' + result.version + ' is ready. Leave the app to install it.',
+          confirm: 'Version ' + result.version + ' is ready. Follow the Android prompts to update.'
+        };
+        status = messages[result.state] || 'Couldn’t check for updates. Check Tailscale and try again.';
+      } catch {
+        status = 'Couldn’t check for updates. Try again.';
+      } finally {
+        checkPending = false;
+        paint();
+      }
+    };
+  }
+  async function loadApps() {
+    if (appsList) return appsList;
+    if (location.protocol === 'file:') return APPS_BUILTIN;
+    try { const r = await fetch(APP_ROOT + 'apps.json', { cache: 'no-cache' }); if (r.ok) { const j = await r.json(); if (Array.isArray(j.apps) && j.apps.length) appsList = j.apps; } } catch (_) {}
+    return (appsList = appsList || APPS_BUILTIN);
+  }
+  function appHref(app) {
+    const path = APP_ROOT + (app.path || '');
+    return location.protocol === 'file:' ? path + 'index.html' : appPage(path);
+  }
+  async function openApps() {
+    const m = appsMenu(), logo = appsLogo(); if (!m || !logo) return;
+    if (m.classList.contains('on')) { closeApps(); return; }
+    const list = await loadApps();
+    m.innerHTML = '<div class="ah">Apps</div>' + list.map(a => `<a role="menuitem" href="${esc(appHref(a))}" class="${a.id === APP_ID ? 'cur' : ''}" data-app="${esc(a.id)}"><span class="ai" style="background:${esc(a.bg || '#64748b')}">${a.icon || ''}</span><span class="at"><b>${esc(a.name)}</b><small>${esc(a.tagline || '')}</small></span>${a.id === APP_ID ? '<span class="ck">✓ open</span>' : ''}</a>`).join('')
+      + (updates ? `<div class="ft"><div class="update-row"><span data-version>Version…</span>
+        <button type="button" role="menuitem" data-update-check>Check for updates</button></div>
+        <div role="status" aria-live="polite"></div></div>` : `<div class="ft">Ctrl-click to open an app in a new tab.</div>`);
+    if (updates) updateFooter(m);
+    const r = logo.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(r.left - 6, innerWidth - 338)) + 'px'; m.style.top = (r.bottom + 12) + 'px';
+    m.classList.add('on'); logo.classList.add('open'); logo.setAttribute('aria-expanded', 'true'); (m.querySelector('a.cur') || m.querySelector('a'))?.focus();
+  }
+  const logo = appsLogo();
+  if (!logo || logo.classList.contains('apps')) return;
+  if (location.protocol === 'file:' && !location.pathname.endsWith('/index.html')) return;
+  if (!appsMenu()) document.body.insertAdjacentHTML('beforeend', '<div id="appsw" role="menu" aria-label="Apps"></div>');
+  logo.classList.add('apps'); logo.setAttribute('role', 'button'); logo.tabIndex = 0; logo.title = 'Switch app';
+  logo.setAttribute('aria-label', 'Switch app');
+  logo.setAttribute('aria-haspopup', 'menu');
+  logo.setAttribute('aria-controls', 'appsw');
+  logo.setAttribute('aria-expanded', 'false');
+  logo.addEventListener('click', e => { e.stopPropagation(); openApps(); });
+  logo.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); openApps(); } });
+  appsMenu().addEventListener('click', async e => {
+    const a = e.target.closest('a[data-app]'); if (!a) return; e.stopPropagation();
+    if (a.dataset.app === APP_ID) { e.preventDefault(); closeApps(); return; }
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) { closeApps(); return; }   /* a new tab: let the browser open it */
+    e.preventDefault(); closeApps(); if (await saveBeforeSwitch()) location.href = a.href;
+  });
+  appsMenu().addEventListener('keydown', e => {
+    const items = [...appsMenu().querySelectorAll('a,button:enabled')], i = items.indexOf(document.activeElement);
+    if (e.key === 'Escape') { closeApps(); logo.focus(); } else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length]?.focus(); } else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length]?.focus(); }
+    e.stopPropagation();
+  });
+  document.addEventListener('pointerdown', e => { if (appsMenu()?.classList.contains('on') && !e.target.closest('#appsw,#titlebar .logo')) closeApps(); }, true);
+}
+
+startPlans();
+installAppSwitcher('floorplan', '../', () => !unsaved || save());
+</script></body></html>

@@ -19,6 +19,9 @@ function renderInspector() {
       : zoneById(id) ? (EDIT ? inspZone(zoneById(id)) : '') : inspDoc();
   } else h = EDIT ? inspDoc() : roDoc();
   insp.innerHTML = traceInspector(ids) + h + engineeringInspector(ids);
+  if(EDIT&&ids.length===1)drawingBlock(ids[0]);
+  if(EDIT&&!ids.length)drawingScenarios();
+  phoneSelection();
 }
 function inspDoc() {
   const used = new Map(); for (const e of doc.edges) if (e.tag) used.set(e.tag, (used.get(e.tag) || 0) + 1);
@@ -338,6 +341,7 @@ insp.addEventListener('click', e => {
     case 'var-new': { const nm = prompt('Name this alternative design variant:', `Variant ${(o.variants?.length || 1) + 1}`); if (nm != null) createVariant(o.id, nm); break; }
     case 'var-del': deleteVariant(o.id, o.activeVariant); break;
     case 'ann-add': { const inp = $('#ann-text'), k = $('#ann-kind')?.value || 'question'; if (inp?.value.trim()) addAnnotation(v, b.dataset.id, k, inp.value); break; }
+    case 'ann-ink': writeReviewNote(v, b.dataset.id, $('#ann-kind')?.value || 'question'); break;
     case 'ann-reply': { const inp = insp.querySelector(`[data-rep-for="${b.dataset.id}"]`); if (inp?.value.trim()) addAnnotationReply(b.dataset.id, inp.value); break; }
     case 'ann-toggle': toggleAnnotationStatus(b.dataset.id); break;
     case 'ann-del': deleteAnnotation(b.dataset.id); break;

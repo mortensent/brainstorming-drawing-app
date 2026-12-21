@@ -56,3 +56,6 @@ if(!EMB && !AUDIENCE && !VIEWER && QS.get('probe') && deck.id===QS.get('presenta
     openProbe(p);
   } else toast('This viewer link is no longer available');
 }
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) flushDeck();
+});

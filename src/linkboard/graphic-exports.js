@@ -6,8 +6,9 @@ function buildExport(o) {
      wrap the drawing with a title block and a legend. */
   const savedSel = view.sel; view.sel = new Set(); renderCanvas();
   const holder = document.createElementNS('http://www.w3.org/2000/svg', 'g'); holder.innerHTML = layer.innerHTML;
+  if (o.area !== 'selection' || !savedSel.size) holder.append($('#diagram-ink').cloneNode(true));
   view.sel = savedSel; renderCanvas();
-  holder.querySelectorAll('.handle,.rz,.selbox,.selc,.cbtn-g,.hit,.wp,.wpadd,.segh,.jhit,.zone,.busplus,.busend,.zdraft,.temp,.dropbox,.guide,.guide-t' + (o.flags ? '' : ',.flag')).forEach(x => x.remove());
+  holder.querySelectorAll('.handle,.rz,.rz-hit,.selbox,.selc,.cbtn-g,.hit,.wp,.wpadd,.segh,.jhit,.zone,.busplus,.busend,.zdraft,.temp,.dropbox,.guide,.guide-t' + (o.flags ? '' : ',.flag')).forEach(x => x.remove());
   const root = document.documentElement, prev = root.dataset.theme;
   if (o.theme !== 'current') root.dataset.theme = o.theme;
   const cs = getComputedStyle(root), vars = EXPORT_VARS().map(v => `${v}:${cs.getPropertyValue(v).trim()}`).join(';');
@@ -18,6 +19,7 @@ function buildExport(o) {
   if (o.area === 'view') { const r = stageRect(), a = toWorld(r.left, r.top), b = toWorld(r.right, r.bottom); B = { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y }; }
   else {
     const ns = (o.area === 'selection' && sel.length ? sel.flatMap(n => [n, ...descendants(n.id)]) : doc.nodes).filter(n => !isHidden(n)).map(box);
+    if (o.area !== 'selection' || !sel.length) ns.push(...diagramInkBoxes());
     const pts = o.area === 'selection' && sel.length ? [] : [...lastRoutes.values()].flatMap(it => it.result?.paths?.flatMap(p => p.pts) || []);
     const xs = [...ns.flatMap(b => [b.x, b.x + b.w]), ...pts.map(p => p.x)], ys = [...ns.flatMap(b => [b.y, b.y + b.h]), ...pts.map(p => p.y)];
     if (!xs.length) { xs.push(0, 400); ys.push(0, 300); }
@@ -52,7 +54,6 @@ async function svgToCanvas(x, scale) {
   g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
   return c;
 }
-function downloadBlob(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800); }
 /* A PDF with the drawing as one high-resolution image, sized to the page asked for. */
 function jpegPdf(jpeg, pxW, pxH, page) {
   const sizes = { a4: [841.89, 595.28], a3: [1190.55, 841.89], letter: [792, 612] };

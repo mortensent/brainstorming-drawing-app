@@ -7,7 +7,7 @@ insp.addEventListener('input', e => {
   else if (el.dataset.f === 'dlabel') { s.detours[+el.dataset.i].label = el.value; changed(true); refreshSoft(); }
   else if (el.dataset.f === 'dname') { const d = s.detours[+el.dataset.i]; if (hubOwn(s, d)) { S(d.to).c.title = el.value; d.label = ''; } else d.label = el.value; changed(true); refreshSoft(); }
   else if (el.dataset.f === 'dsub') { const d = s.detours[+el.dataset.i]; S(d.to).c.sub = el.value; changed(true); refreshSoft(); }
-  else if (el.dataset.b) { const b = s.c.diagram.boxes.find(x => 'b:' + x.id === st.edSel); b[el.dataset.b] = el.value; changed(true); refreshSoft(); }
+  else if (el.dataset.b) { const b = s.c.diagram.boxes.find(x => 'b:' + x.id === st.edSel); if(el.dataset.b==='label')renameSlideBlock(s,b,el.value);else b[el.dataset.b] = el.value; changed(true); refreshSoft(); }
   else if (el.dataset.l) { const l = s.c.diagram.links.find(x => 'l:' + x.id === st.edSel); l[el.dataset.l] = el.value; if (el.dataset.l === 'label') l.kind = el.value;
     if (el.dataset.l === 'detail' && l.signals) {
       const prior = l.signals;
@@ -139,12 +139,12 @@ insp.addEventListener('click', e => {
     case 'bcolor': mutate(() => { box.color = v; }); break;
     case 'bend-left': case 'bend-right': if (box?.shape === 'bar') setBarEnd(s, box, act.slice(5), v); break;
     case 'bshape': mutate(() => { box.shape = v; if (v === 'bar') { box.h = 12; box.w = Math.max(box.w, 600); } else if (v === 'term') { box.w = 22; box.h = 44; } else if (box.h < 60) { box.h = 110; box.w = 240; } if (v === 'circle') box.h = box.w = Math.max(box.w, box.h); }); break;
-    case 'bdel': mutate(() => { dg.boxes = dg.boxes.filter(x => x !== box); dg.links = dg.links.filter(l => l.from !== box.id && l.to !== box.id); st.edSel = null; }); break;
+    case 'bdel': deleteEdSel(); break;
     case 'quest-from-box': addQuest(s.id, box); st.view = 'scene'; render(); break;
     case 'lcolor': mutate(() => { link.color = v; }); break;
     case 'lstyle': mutate(() => { link.style = v; }); break;
     case 'lflip': mutate(() => { [link.from, link.to] = [link.to, link.from]; }); break;
-    case 'ldel': mutate(() => { dg.links = dg.links.filter(x => x !== link); st.edSel = null; }); break;
+    case 'ldel': deleteEdSel(); break;
   }
 });
 

@@ -222,119 +222,125 @@ function executeJump(i) {
 function autoLayout(scopeId = null, dir = 'LR') {
   const LR = dir !== 'TB';
   mutate(() => {
-    function layoutScope(parentId) {
-      const children = doc.nodes.filter(n => (n.parent || null) === parentId);
-      if (!children.length) return;
-      /* Layout nested containers bottom-up first so their sizes are settled. */
-      for (const c of children) {
-        if (isContainer(c) && !c.collapsed) {
-          layoutScope(c.id);
-          const ch = kids(c.id);
-          if (ch.length) {
-            const bs = ch.map(box);
-            const pad = 28, topPad = 44;
-            const x0 = Math.min(...bs.map(b => b.x)) - pad, y0 = Math.min(...bs.map(b => b.y)) - topPad;
-            const x1 = Math.max(...bs.map(b => b.x + b.w)) + pad, y1 = Math.max(...bs.map(b => b.y + b.h)) + pad;
-            c.x = Math.round(x0); c.y = Math.round(y0);
-            c.w = Math.max(180, Math.round(x1 - x0)); c.h = Math.max(110, Math.round(y1 - y0));
-          }
-        }
-      }
-      const idSet = new Set(children.map(n => n.id));
-      const repOf = nid => {
-        let cur = byId(nid);
-        while (cur && !idSet.has(cur.id)) cur = cur.parent ? byId(cur.parent) : null;
-        return cur ? cur.id : null;
-      };
-      const adj = new Map(children.map(n => [n.id, new Set()]));
-      const rev = new Map(children.map(n => [n.id, new Set()]));
-      for (const e of doc.edges) {
-        const ens = endNodes(e).map(repOf).filter(Boolean);
-        if (ens.length < 2) continue;
-        const u = ens[0];
-        for (let i = 1; i < ens.length; i++) {
-          const v = ens[i];
-          if (u !== v) { adj.get(u).add(v); rev.get(v).add(u); }
-        }
-      }
-      /* Assign layers via cycle-safe longest path from sources. */
-      const rank = new Map();
-      const visiting = new Set();
-      const dfs = id => {
-        if (rank.has(id)) return rank.get(id);
-        visiting.add(id);
-        let r = 0;
-        for (const p of rev.get(id)) {
-          if (!visiting.has(p)) r = Math.max(r, dfs(p) + 1);
-        }
-        visiting.delete(id);
-        rank.set(id, r);
-        return r;
-      };
-      for (const n of children) dfs(n.id);
-      const layers = new Map();
-      for (const n of children) {
-        const r = rank.get(n.id) || 0;
-        if (!layers.has(r)) layers.set(r, []);
-        layers.get(r).push(n);
-      }
-      const maxR = Math.max(0, ...layers.keys());
-      /* Barycenter ordering (2 sweeps) to minimize crossings. */
-      for (let sweep = 0; sweep < 2; sweep++) {
-        for (let r = 1; r <= maxR; r++) {
-          const prev = layers.get(r - 1) || [];
-          const pos = new Map(prev.map((n, i) => [n.id, i]));
-          (layers.get(r) || []).sort((a, b) => {
-            const ba = [...rev.get(a.id)].filter(p => pos.has(p));
-            const bb = [...rev.get(b.id)].filter(p => pos.has(p));
-            const ma = ba.length ? ba.reduce((s, p) => s + pos.get(p), 0) / ba.length : 1e6;
-            const mb = bb.length ? bb.reduce((s, p) => s + pos.get(p), 0) / bb.length : 1e6;
-            return ma - mb;
-          });
-        }
-      }
-      /* Compute coordinates while shifting descendants of moved containers. */
-      const gapMain = 90, gapCross = 52;
-      let cursorMain = 80;
-      const moveWithKids = (n, nx, ny) => {
-        const dx = Math.round(nx - n.x), dy = Math.round(ny - n.y);
-        if (!dx && !dy) return;
-        n.x += dx; n.y += dy;
-        for (const d of descendants(n.id)) { d.x += dx; d.y += dy; }
-      };
-      for (let r = 0; r <= maxR; r++) {
-        const list = layers.get(r) || [];
-        const maxThick = Math.max(...list.map(n => LR ? box(n).w : box(n).h), 120);
-        let cursorCross = 80;
-        for (const n of list) {
-          const b = box(n);
-          moveWithKids(n, LR ? cursorMain : cursorCross, LR ? cursorCross : cursorMain);
-          cursorCross += (LR ? b.h : b.w) + gapCross;
-        }
-        cursorMain += maxThick + gapMain;
-      }
-    }
-    layoutScope(scopeId);
-    if (scopeId) {
-      const p = byId(scopeId);
-      if (p) {
-        const ch = kids(p.id);
-        if (ch.length) {
-          const bs = ch.map(box);
-          const pad = 28, topPad = 44;
-          p.x = Math.round(Math.min(...bs.map(b => b.x)) - pad);
-          p.y = Math.round(Math.min(...bs.map(b => b.y)) - topPad);
-          p.w = Math.max(180, Math.round(Math.max(...bs.map(b => b.x + b.w)) + pad - p.x));
-          p.h = Math.max(110, Math.round(Math.max(...bs.map(b => b.y + b.h)) + pad - p.y));
-        }
-      }
-    }
+    layoutDiagram(scopeId, dir);
     doc.edges.forEach(e => { e.path = null; e.waypoints = []; });
   });
   forceFull = true;
   render();
   fitView();
   toast(`Auto-laid out (${LR ? 'left → right' : 'top → bottom'})`);
+}
+
+// Can also run inside a conversion transaction, scoped to newly created objects.
+function layoutDiagram(scopeId, dir, only = null) {
+  const LR = dir !== 'TB';
+  function layoutScope(parentId) {
+    const children = doc.nodes.filter(n => (!only || only.has(n.id)) && (n.parent || null) === parentId);
+    if (!children.length) return;
+    /* Layout nested containers bottom-up first so their sizes are settled. */
+    for (const c of children) {
+      if (isContainer(c) && !c.collapsed) {
+        layoutScope(c.id);
+        const ch = kids(c.id);
+        if (ch.length) {
+          const bs = ch.map(box);
+          const pad = 28, topPad = 44;
+          const x0 = Math.min(...bs.map(b => b.x)) - pad, y0 = Math.min(...bs.map(b => b.y)) - topPad;
+          const x1 = Math.max(...bs.map(b => b.x + b.w)) + pad, y1 = Math.max(...bs.map(b => b.y + b.h)) + pad;
+          c.x = Math.round(x0); c.y = Math.round(y0);
+          c.w = Math.max(180, Math.round(x1 - x0)); c.h = Math.max(110, Math.round(y1 - y0));
+        }
+      }
+    }
+    const idSet = new Set(children.map(n => n.id));
+    const repOf = nid => {
+      let cur = byId(nid);
+      while (cur && !idSet.has(cur.id)) cur = cur.parent ? byId(cur.parent) : null;
+      return cur ? cur.id : null;
+    };
+    const adj = new Map(children.map(n => [n.id, new Set()]));
+    const rev = new Map(children.map(n => [n.id, new Set()]));
+    for (const e of doc.edges) {
+      const ens = endNodes(e).map(repOf).filter(Boolean);
+      if (ens.length < 2) continue;
+      const u = ens[0];
+      for (let i = 1; i < ens.length; i++) {
+        const v = ens[i];
+        if (u !== v) { adj.get(u).add(v); rev.get(v).add(u); }
+      }
+    }
+    /* Assign layers via cycle-safe longest path from sources. */
+    const rank = new Map();
+    const visiting = new Set();
+    const dfs = id => {
+      if (rank.has(id)) return rank.get(id);
+      visiting.add(id);
+      let r = 0;
+      for (const p of rev.get(id)) {
+        if (!visiting.has(p)) r = Math.max(r, dfs(p) + 1);
+      }
+      visiting.delete(id);
+      rank.set(id, r);
+      return r;
+    };
+    for (const n of children) dfs(n.id);
+    const layers = new Map();
+    for (const n of children) {
+      const r = rank.get(n.id) || 0;
+      if (!layers.has(r)) layers.set(r, []);
+      layers.get(r).push(n);
+    }
+    const maxR = Math.max(0, ...layers.keys());
+    /* Barycenter ordering (2 sweeps) to minimize crossings. */
+    for (let sweep = 0; sweep < 2; sweep++) {
+      for (let r = 1; r <= maxR; r++) {
+        const prev = layers.get(r - 1) || [];
+        const pos = new Map(prev.map((n, i) => [n.id, i]));
+        (layers.get(r) || []).sort((a, b) => {
+          const ba = [...rev.get(a.id)].filter(p => pos.has(p));
+          const bb = [...rev.get(b.id)].filter(p => pos.has(p));
+          const ma = ba.length ? ba.reduce((s, p) => s + pos.get(p), 0) / ba.length : 1e6;
+          const mb = bb.length ? bb.reduce((s, p) => s + pos.get(p), 0) / bb.length : 1e6;
+          return ma - mb;
+        });
+      }
+    }
+    /* Compute coordinates while shifting descendants of moved containers. */
+    const gapMain = 90, gapCross = 52;
+    let cursorMain = 80;
+    const moveWithKids = (n, nx, ny) => {
+      const dx = Math.round(nx - n.x), dy = Math.round(ny - n.y);
+      if (!dx && !dy) return;
+      n.x += dx; n.y += dy;
+      for (const d of descendants(n.id)) { d.x += dx; d.y += dy; }
+    };
+    for (let r = 0; r <= maxR; r++) {
+      const list = layers.get(r) || [];
+      const maxThick = Math.max(...list.map(n => LR ? box(n).w : box(n).h), 120);
+      let cursorCross = 80;
+      for (const n of list) {
+        const b = box(n);
+        moveWithKids(n, LR ? cursorMain : cursorCross, LR ? cursorCross : cursorMain);
+        cursorCross += (LR ? b.h : b.w) + gapCross;
+      }
+      cursorMain += maxThick + gapMain;
+    }
+  }
+  layoutScope(scopeId);
+  if (scopeId) {
+    const p = byId(scopeId);
+    if (p) {
+      const ch = kids(p.id);
+      if (ch.length) {
+        const bs = ch.map(box);
+        const pad = 28, topPad = 44;
+        p.x = Math.round(Math.min(...bs.map(b => b.x)) - pad);
+        p.y = Math.round(Math.min(...bs.map(b => b.y)) - topPad);
+        p.w = Math.max(180, Math.round(Math.max(...bs.map(b => b.x + b.w)) + pad - p.x));
+        p.h = Math.max(110, Math.round(Math.max(...bs.map(b => b.y + b.h)) + pad - p.y));
+      }
+    }
+  }
 }
 
 function tidySelection() {

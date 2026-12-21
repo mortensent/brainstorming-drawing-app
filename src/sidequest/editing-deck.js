@@ -109,7 +109,10 @@ function renderInspector() {
       <li>Tablet: swipe to move on or back, long-press for side quests; pinch to zoom the map. Right-click or long-press a card or box for Copy, Paste and more.</li></ul></div>`; }
     else h = `<div class="sec" style="padding-bottom:12px"><div class="btns" style="margin-top:0"><button class="btn sm primary" data-act="present-here">▶ Present from here</button><button class="btn sm" data-act="edit">Edit scene</button><button class="btn sm" data-act="dup">Duplicate</button><button class="btn sm danger" data-act="del">Delete</button></div></div>` + sceneSettings(s);
   } else h = editorInspector(s);
-  $('#insp').innerHTML = h;
+  $('#insp').innerHTML = h + (s ? decisionInspector(s) : '');
+  if(s&&st.view==='scene'&&st.edSel?.startsWith('b:'))slideBlock(s,st.edSel.slice(2));
+  else if(s)slideScenarios(s);
+  slidePhoneSelection(s);
 }
 function timingSection() {
   const T = A.T, tt = trunkTime(), B = budgetS(), qs = questsOnce(), all = tt + qs.reduce((t, q) => t + Math.max(0, questCost(q).add), 0);
@@ -253,6 +256,7 @@ function editorInspector(s) {
         <div class="btns"><button class="btn sm primary" data-act="lb-edit">✎ ${lbd ? 'Edit in Linkboard' : 'Open in Linkboard'}</button>${lbd ? '<button class="btn sm" data-act="lb-unlink">Unlink</button>' : ''}<button class="btn sm" data-act="lb-pick">Use a saved drawing…</button></div>
         <p class="hint">Linkboard is the full drawing app: ports, signal tags, buses, routing, parts. Work there without the slideshow and the slide follows.</p></div>${lbd ? viewSection(s, lbd) : ''}`; }
   }
+  h += pulloutSettings(s);
   h += `<div class="sec"><h4>Speaker notes</h4><textarea class="inp" data-c="notes" style="min-height:90px" placeholder="Only you see these, in the presenter view">${esc(c.notes)}</textarea></div>`;
   h += sceneSettings(s);
   if (["diagram","diagram-notes"].includes(t)) h = `<div class="sec"><button class="btn sm primary" data-link-viewers>Link viewers · ${c.probes?.length || 0}</button></div>` + h;

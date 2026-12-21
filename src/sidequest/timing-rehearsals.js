@@ -103,7 +103,7 @@ function rehearseHud() {
   const p = pace(), s = S(PR.id), e = visitTarget(s), over = p.here > e;
   el.innerHTML = `<span class="rk">${PR.pauseAt ? 'Paused' : '● Rehearsing'}</span><span class="rt${over ? ' over' : ''}" title="On this slide · its time">${fmtM(p.here)} <small>/ ${fmtM(e)}</small></span><span class="rt" title="The talk so far${p.B ? ' · the time for it' : ''}">${fmtM(p.el)}${p.B ? ` <small>/ ${fmtM(p.B)}</small>` : ''}</span>${p.B ? `<span class="rt ${p.slack < 0 ? 'over' : 'tok'}" title="When the talk will end at this rate">${p.slack < 0 ? fmtM(-p.slack) + ' over' : fmtM(p.slack) + ' spare'}</span>` : ''}<button data-pcmd="discussion">${PR.qaStart ? 'End Q&A' : 'Q&A'} (Q)</button><button data-pcmd="pause">${PR.pauseAt ? 'Resume (H)' : 'Pause (H)'}</button><button data-pcmd="exit">Finish</button>`;
 }
-setInterval(() => { if (PR.on && PR.run?.rehearse && !PR.pauseAt) rehearseHud(); if (PR.on && PR.panel) panelTime(); }, 1000);
+setInterval(() => { if (PR.on && PR.run?.rehearse && !PR.pauseAt) rehearseHud(); if (PR.on && PR.panel) panelTime(); if (PR.on && !AUDIENCE) updateProgress(); }, 1000);
 function panelTime() {
   const el = $('#ptime'); if (!el) return; const p = pace();
   el.querySelector('.timer').textContent = fmtM(p.el);
@@ -145,3 +145,35 @@ function openHandout(run, opt = {}) {
   w.document.open(); w.document.write(handoutHTML(run, opt)); w.document.close();
 }
 function wholeDeckRun() { return { whole: true, at: Date.now(), visits: (A || reA()).T.map(s => ({ id: s.id, ms: slideT(s) * 1000 })) }; }
+
+/* Mutually exclusive branches compete for the shortest/longest suffix.
+   Returning choices at a questions hub can each be taken once before leaving. */
+function routeBounds() {
+  const seen = new Set([PR.id, ...(PR.run?.visits || []).map(v => v.id)]);
+  const suffix = new Map();
+  for (let i = A.T.length - 1; i >= 0; i--) {
+    const s = A.T[i], next = suffix.get(s.next) || [0, 0];
+    let [lo, hi] = next, optional = 0;
+    for (const d of s.detours) {
+      if (seen.has(d.to)) continue;
+      const q = A.quest.get(d.to);
+      if (q?.from === s && q.rejoin === s && s.template === 'questions') {
+        optional += sumT(q.steps) + returnTime(s);
+        continue;
+      }
+      const tail = q ? (q.rejoin ? suffix.get(q.rejoin.id) : [0, 0]) : suffix.get(d.to);
+      if (!tail) continue;
+      const cost = q ? sumT(q.steps) : 0;
+      lo = Math.min(lo, cost + tail[0]);
+      hi = Math.max(hi, cost + tail[1]);
+    }
+    const duration = s.id === PR.id ? 0 : slideT(s);
+    suffix.set(s.id, [duration + lo, duration + hi + optional]);
+  }
+  const q = A.quest.get(PR.id);
+  if (!q) return suffix.get(PR.id) || [0, 0];
+  const rest = sumT(q.steps.slice(q.step + 1));
+  const hub = q.rejoin === q.from && q.from.template === 'questions';
+  const tail = suffix.get(q.rejoin?.id) || [0, 0];
+  return tail.map(t => t + rest + (hub ? returnTime(q.from) - slideT(q.from) : 0));
+}

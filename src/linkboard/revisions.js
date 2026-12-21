@@ -166,13 +166,13 @@ async function openRevisions(showSaved = false) {
     if (!/^https?:$/.test(location.protocol)) {
       status.textContent='Open Linkboard on the shared host to generate a Side quest presentation.'; return;
     }
-    const win = window.open('about:blank','_blank');
+    const win = presentationTarget();
     if (!win) { status.textContent='Allow pop-ups to open Side quest.'; return; }
     const id = uid('review');
     const meta = r=>({name:r.name,doc:r.doc,note:r.note});
     revisionOp('reviews','add',{id,a:meta(pair.a),b:meta(pair.b),diff:pair.diff,html:pair.html})
-      .then(()=>{ win.location.href = new URL('sidequest/?review='+id,location.href).href; })
-      .catch(e=>{win.close();fail(e);});
+      .then(()=>{ win.location.href = new URL(appPage('sidequest/') + '?review='+id,location.href).href; })
+      .catch(e=>{if (!nativeApp) win.close();fail(e);});
   };
   refresh(showSaved);
 }

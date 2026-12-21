@@ -10,14 +10,14 @@ function present(startId, opt = {}) {
   presentEl.classList.toggle('rehearsing', !!opt.rehearse); presentEl.classList.remove('paused');
   PR.inter = deck.interactive === 'on'; PR.hl = PR.pin = null; hidePeek(); $('#menu').style.display = 'none';
   presentEl.classList.add('on'); presentEl.classList.toggle('panel', PR.panel); presentEl.classList.toggle('inter', PR.inter);
-  layoutPlayer(); showNow(); rehearseHud();
+  startDecisionSession(); startMeeting(); layoutPlayer(); showNow(); rehearseHud();
   bc?.postMessage({ t: 'state', id: PR.id, deck });
   if (!AUDIENCE && document.documentElement.requestFullscreen && !VIEWER) document.documentElement.requestFullscreen().catch(() => {});
 }
 function exitPresent() {
   if (AUDIENCE) return;
   const run = PR.run; if (run) { logVisit(); PR.run = null; PR.pauseAt = 0; }
-  PR.on = false; closeTravel(); presentEl.classList.remove('on', 'panel', 'black', 'rehearsing', 'paused'); closeOverlays(); rehearseHud();
+  stopDecisionSession(); resetLive(); PR.on = false; closeTravel(); presentEl.classList.remove('on', 'panel', 'black', 'rehearsing', 'paused'); closeOverlays(); rehearseHud();
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   st.sel = PR.id; render();
   /* what was shown, and for how long, is kept for the handout; a rehearsal asks whether to keep its times */
@@ -25,34 +25,38 @@ function exitPresent() {
     const n = new Set(run.visits.map(v => v.id)).size;
     if (run.rehearse || n >= 2) saveRun({ ...run, title: deck.title });
     if (run.rehearse) rehearsalSummary(run);
+    else if (meetingNotes().some(x => x.at >= run.at))
+      toastAct('Questions and notes from this presentation', 'Review & export', reviewMeeting);
     else if (n >= 3) toastAct('Done. A handout of the talk you just gave?', 'Make handout', () => openHandout(run));
   }
 }
 function layoutPlayer() {
   const r = $('#pstage').getBoundingClientRect();
   player.innerHTML = '<div class="stagebox" id="pbox"></div>'; pbox = $('#pbox');
-  fitStage(player, pbox, r.width, r.height);
+  fitStage(player, pbox, r.width, r.height); mountLive();
 }
 function applyBuildState() {
   const s = S(PR.id), slide = pbox?.querySelector(':scope > .slide');
   if (!s || !slide || !s.c?.builds) return;
+  if (!AUDIENCE) $('#prevMeeting').disabled = !PR.hist.length && !PR.buildStep;
   const items = [...slide.querySelectorAll('.pts li, .cards > div, .cols > div')];
   items.forEach((el, i) => { el.style.opacity = i <= PR.buildStep ? '' : '0.08'; el.style.transition = 'opacity .25s'; });
 }
 function showNow() {
   PR.buildStep = 0;
+  if (live.pin != null) showPullout();
   pbox.innerHTML = ''; const s = S(PR.id); pbox.appendChild(makeSlide(s, { num: slideNum(s), at: s.id, present: true })); hud(); applyHL(); applyBuildState();
   if (TV.on) { mountTravel(); TV.busy = false; TV.cam = clampTv(TV.cam); applyTv(false); tvTarget(TV.target || PR.id, false); }
 }
 /* From search or the presenter's minimap: dive if the map is out, otherwise fly. */
 const travelTo = id => TV.on ? (TV.busy ? null : diveTo(id)) : jump(id);
 async function go(toId, how, detour, focus) {
-  if (PR.busy || !toId) return;
+  if (PR.busy || !toId || !routeAllowed(toId,how)) return;
   const from = S(PR.id), to = S(toId); if (!to) return;
   const last = how === 'back' ? PR.hist[PR.hist.length - 1]?.tr : null;
   const tr = pickTransition(from, to, how, detour, last);
   if (TV.on) closeTravel();
-  PR.busy = true; closeOverlays(); PR.hl = PR.pin = null; applyHL();
+  resetLive(); PR.busy = true; closeOverlays(); PR.hl = PR.pin = null; applyHL();
   if (!AUDIENCE) bc?.postMessage({ t: 'go', to: toId, tr, from: from.id, focus });
   CV.delete(to.id); DVV.delete(to.id);
   if(focus) DVV.set(to.id,{...focus});
@@ -94,14 +98,12 @@ function openRadialKeys() {
 }
 const jump = id => { if (id !== PR.id) go(id, 'jump'); };
 function hud() {
-  reA();
-  const s = S(PR.id), q = A.quest.get(s.id), T = A.T;
-  const ti = A.tIdx.has(s.id) ? A.tIdx.get(s.id) : q ? A.tIdx.get(q.from.id) + .5 : 0;
-  const nq = s.detours.filter(d => S(d.to)).length;
-  $('#phud').innerHTML = `<div class="hud prog"><i style="width:${(ti + 1) / T.length * 100}%"></i></div>
+  reA();setupDecisionRoutes();
+  const s = S(PR.id), q = A.quest.get(s.id);
+  $('#phud').innerHTML = `<div class="hud prog"><i style="width:${100 - (PR.progress ?? 100)}%"></i></div>
     <div class="hud questbar${q ? ' on' : ''}" style="--qc:${q?.color || '#818cf8'}"><span class="qd"></span>${q ? `${kindName(q)} · ${esc(q.name)} <small>${q.step + 1}/${q.steps.length} · ${q.kind === 'alt' ? 'rejoins at' : 'back to'} ${esc(sceneName(q.rejoin))}</small>` : ''}</div>
-    <div class="hud ibadge">Exploring the diagram · I to stop</div>
-    <div class="hud phint">Space or click: continue${nq ? ` · right-click: side quest${nq > 1 ? 's (1–' + nq + ')' : ''}` : ''} · ← back${deck.interactive !== 'off' && ['diagram', 'diagram-notes'].includes(s.template) ? ' · I explore' : ''} · G or pinch: map · P presenter · Esc</div>`;
+    <div class="hud ibadge">Exploring the diagram · I to stop</div>`;
+  if (!AUDIENCE) updateMeeting();
   if (PR.panel) renderPanel();
 }
 function thumb(s, w = 112) { const el = makeSlide(s, { at: s.id }); el.style.transform = `scale(${w / W})`; return el.outerHTML; }

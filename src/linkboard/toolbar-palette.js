@@ -60,10 +60,13 @@ function pickTag(a, anchor) {
 async function backToSlide() {
   if (!(await saveNow())) return;
   try { if (window.opener && !window.opener.closed) { window.opener.focus(); window.close(); return; } } catch (_) {}
-  location.href = 'sidequest/?scene=' + encodeURIComponent(QS.get('scene') || '');
+  location.href = appPage('sidequest/') + '?scene=' + encodeURIComponent(QS.get('scene') || '');
 }
 function command(cmd, el) {
   switch (cmd) {
+    case 'draw-ink': if (EDIT) openInkNotes(true); break;
+    case 'pen-mode': if (EDIT) setPenMode(!penOn()); break;
+    case 'ink-notes': openInkNotes(); break;
     case 'sq-back': backToSlide(); break;
     case 'undo': undo(); break;
     case 'redo': redo(); break;

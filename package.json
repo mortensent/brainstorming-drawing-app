@@ -1,0 +1,19 @@
+{
+  "name": "linkboard",
+  "version": "1.19.0",
+  "private": true,
+  "scripts": {
+    "android:sync": "python3 build.py --android && cap sync android",
+    "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug",
+    "android:publish": "npm run android:release && bash android/publish.sh",
+    "android:release": "bash android/release.sh"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.7.1",
+    "@capacitor/core": "8.7.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.7.1",
+    "playwright": "1.66.1"
+  }
+}

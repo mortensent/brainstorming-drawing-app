@@ -43,6 +43,9 @@ function dgBounds(dg) {
   const add = (x, y) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); };
   for (const b of dg.boxes) if (!b.ghost) { add(b.x, b.y); add(b.x + b.w, b.y + b.h); }
   for (const l of dg.links) if (!l.ghost) for (const q of [...(l.pts || []), ...(l.extra || []).flat()]) add(q[0], q[1]);
+  for(const stroke of dg.diagramInk||[])if(validInkStroke(stroke)){
+    const b=inkBounds([stroke]);add(b.x,b.y);add(b.x+b.w,b.y+b.h);
+  }
   return x0 === Infinity ? { x: 0, y: 0, w: 0, h: 0 } : { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }
 /* Move and scale the whole diagram: every box, and the routed lines with them. */
@@ -50,6 +53,7 @@ function dgTransform(dg, src, ax, ay, k, dx = 0, dy = 0) {
   const T = (x, y) => [Math.round(ax + (x - ax) * k + dx), Math.round(ay + (y - ay) * k + dy)];
   src.boxes.forEach((b0, i) => { const b = dg.boxes[i], [x, y] = T(b0.x, b0.y); b.x = x; b.y = y; b.w = Math.max(4, Math.round(b0.w * k)); b.h = Math.max(4, Math.round(b0.h * k)); });
   src.links.forEach((l0, i) => { const l = dg.links[i]; if (l0.pts) l.pts = l0.pts.map(q => T(q[0], q[1])); if (l0.extra) l.extra = l0.extra.map(e => e.map(q => T(q[0], q[1]))); });
+  if(src.diagramInk)dg.diagramInk=src.diagramInk.filter(validInkStroke).map(({color,points})=>({color,points:points.map(([x,y,w])=>[ax+(x-ax)*k+dx,ay+(y-ay)*k+dy,w*k])}));
   dg.frame = dgBounds(dg);
 }
 /* The space a diagram has on its template. */
@@ -151,13 +155,20 @@ function diagramHTML(dg, edit, marks) {
   }
   /* groups first, the biggest at the back, so a group inside a group sits on top of it */
   const isG = b => b.shape === 'group', tab = ts < .8;
+  const logic=dg.logic?Decisions.create(dg.logic):null;
   const boxes = [...dg.boxes].sort((a, b) => isG(b) - isG(a) || (isG(a) && isG(b) ? b.w * b.h - a.w * a.h : 0)).map(b => { const m = marks?.get(b.id);
+    const rule=logic&&blockSummary(logic,b.id);
+    const sum=logic?.nodes.get(b.id)?.logic.op==='add';
+    const title=sum?` title="${esc(b.label)}"`:'';
+    if(sum)b={...b,label:'Σ',sub:''};
+    else if(rule)b={...b,sub:rule};
     const pad = [10 * ts, 16 * ts], bw = Math.max(1.5, 3 * ts), target = clamp(30 * ts * 1.3, 11, 30);
     const f = isG(b) ? clamp(24 * ts * 1.3, 11, 24) : b.shape === 'bar' ? clamp(22 * ts * 1.2, 11, 22) : fitFont(b.label, b.w - 2 * (pad[1] + bw), (b.h - 2 * (pad[0] + bw)) * (b.sub ? .66 : 1), target);
     const sty = ts < .999 ? `;--ts:${ts.toFixed(3)};padding:${pad[0].toFixed(1)}px ${pad[1].toFixed(1)}px;border-width:${bw.toFixed(1)}px;border-radius:${b.shape === 'pill' || b.shape === 'circle' ? '' : (22 * ts).toFixed(1) + 'px'}` : '';
     const native = b.lbShape && !isG(b) && !['rounded','pill','ellipse','note'].includes(b.lbShape);
     const silhouette = native ? `<svg viewBox="0 0 ${+b.w} ${+b.h}" preserveAspectRatio="none">${shapeSVG(b.lbShape,clamp(+b.w,1,5000),clamp(+b.h,1,5000))}</svg>` : '';
-    return `<div class="dbox${native ? ' native-shape' : ''} sh-${b.shape || 'rounded'}${b.ghost ? ' ghost' : ''}${isG(b) && tab ? ' tabbed' : ''}${edit && st.edSel === 'b:' + b.id ? ' sel' : ''}${m ? ' sq-anchor' : ''}" data-mid="b:${b.id}" data-bid="${b.id}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;--c:${PAL[b.color] || PAL.slate}${m ? `;--qc:${m.color}` : ''}${sty}">${silhouette}${b.shape === 'term' ? '' : `<div class="dl1"${f !== 30 ? ` style="font-size:${f.toFixed(1)}px"` : ''}>${esc(b.label)}</div>`}${b.sub ? `<div class="ds"${f !== 30 ? ` style="font-size:${Math.max(9, f * .66).toFixed(1)}px"` : ''}>${esc(b.sub)}</div>` : ''}${m ? `<div class="sqb" data-choice="${m.i}" title="Side quest ${m.i + 1}: ${esc(m.label)}">${m.i + 1}</div>` : ''}${edit ? '<div class="dhandle" title="Drag to another box to connect"></div>' : ''}</div>`; }).join('');
+    return `<div class="dbox${native ? ' native-shape' : ''} sh-${b.shape || 'rounded'}${b.ghost ? ' ghost' : ''}${isG(b) && tab ? ' tabbed' : ''}${edit && st.edSel === 'b:' + b.id ? ' sel' : ''}${m ? ' sq-anchor' : ''}" data-mid="b:${b.id}" data-bid="${b.id}"${title} style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;--c:${PAL[b.color] || PAL.slate}${m ? `;--qc:${m.color}` : ''}${sty}">${silhouette}${b.shape === 'term' ? '' : `<div class="dl1"${f !== 30 ? ` style="font-size:${f.toFixed(1)}px"` : ''}>${esc(b.label)}</div>`}${b.sub ? `<div class="ds"${f !== 30 ? ` style="font-size:${Math.max(9, f * .66).toFixed(1)}px"` : ''}>${esc(b.sub)}</div>` : ''}${m ? `<div class="sqb" data-choice="${m.i}" title="Side quest ${m.i + 1}: ${esc(m.label)}">${m.i + 1}</div>` : ''}${edit ? '<div class="dhandle" title="Drag to another box to connect"></div>' : ''}</div>`; }).join('');
+  if(dg.diagramInk?.length)svg+=`<g class="slide-ink" fill="none" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">${diagramStrokesSVG(dg.diagramInk.filter(validInkStroke))}</g>`;
   const groups = boxes; // groups sorted first so they sit underneath
   /* In the editor the whole diagram has a frame: click empty space inside it (or its tab) to pick
      the diagram up as one thing, then drag to move it, drag a corner to resize it, Delete to remove it. */
@@ -216,6 +227,7 @@ function makeSlide(s, opt = {}) {
   el.className = `slide th-${deck.theme} signs-${deck.signposts || 'badges'} dens-${densityOf(s)}${s.template === 'document' ? ' docfull' : ''}${opt.edit ? ' edit' : ''}${opt.edit && st.lbPick && s.c.lb ? ' lbpick' : ''}`; el.dataset.sid = s.id;
   const bs = brandStyle(); if (bs) el.style.cssText = bs;
   el.innerHTML = slideHTML(s, opt) + brandHTML(s, opt);
+  if (opt.present) { addPulloutPins(el,s); if(PR.on)mountDecisionSlide(el,s); }
   if (opt.present && isPuzzle(s) && el.querySelector('.dg')) {
     el.classList.add('pzon'); el.querySelector('.dg .dlinks').insertAdjacentHTML('afterend', `<svg class="pzwires" viewBox="0 0 ${W} ${H}"></svg>`);
     el.insertAdjacentHTML('beforeend', `<div class="pzbar"><b>Wire it yourself</b><span class="pzs"></span><button data-pz="check">Check</button><button data-pz="reveal">Show the answer</button><button data-pz="reset" title="Take every wire away">Start again</button></div>`);

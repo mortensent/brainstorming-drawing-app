@@ -59,7 +59,11 @@ document.addEventListener('pointerdown', e => {
        rarely produce a browser double-click. */
     if (edTap && edTap.id === b.id && now - edTap.t < 420) { edTap = null; const lab = $(`#edbox [data-bid="${b.id}"] .dl1`); if (lab) startTextEdit(lab, b.id); e.preventDefault(); return; }
     edTap = { id: b.id, t: now };
-    st.edSel = 'b:' + b.id; edDrag = { type: 'move', b, x0: b.x, y0: b.y, p, moved: false, sx: e.clientX, sy: e.clientY, pt: e.pointerType }; renderEditor(); renderInspector(); e.preventDefault(); return;
+    st.edSel = 'b:' + b.id; edDrag = { type: 'move', b, x0: b.x, y0: b.y, p, moved: false, sx: e.clientX, sy: e.clientY, pt: e.pointerType }; renderEditor(); renderInspector();
+    if($('#insp .block-editor')&&!Phone.on){
+      $('#right').classList.add('drawer-open');$('#left').classList.remove('drawer-open');$('#right').scrollTop=0;
+    }
+    e.preventDefault(); return;
   }
   const lk = e.target.closest('[data-link]');
   if (lk) { st.edSel = 'l:' + lk.dataset.link; renderEditor(); renderInspector(); return; }
@@ -119,26 +123,27 @@ document.addEventListener('pointerup', e => {
   if (['move', 'imove', 'iresize', 'dgmove', 'dgscale'].includes(d.type)) { if (d.moved) changed(); else if (d.type.startsWith('dg')) renderInspector(); return; }
   $('#edtmp')?.remove();
   const tEl = document.elementFromPoint(e.clientX, e.clientY)?.closest('.dbox');
-  if (tEl && tEl.dataset.bid !== d.from) { const s = S(st.sel); mutate(() => { const l = { id: uid('l'), from: d.from, to: tEl.dataset.bid, label: '', color: 'slate' }; s.c.diagram.links.push(l); st.edSel = 'l:' + l.id; }); }
+  if (tEl && tEl.dataset.bid !== d.from) { const s = S(st.sel); mutate(() => { const l = { id: uid('l'), from: d.from, to: tEl.dataset.bid, label: '', color: 'slate' }; s.c.diagram.links.push(l); slideWire(s,l); st.edSel = 'l:' + l.id; }); }
 });
 function deleteEdSel() {
   const s = S(st.sel), dg = s?.c.diagram; if (!s || !st.edSel) return;
   if (st.edSel === 'dg') { deleteDiagram(s); return; }
   if (st.edSel.startsWith('i:')) { const id = st.edSel.slice(2); mutate(() => { s.c.images = s.c.images.filter(x => x.id !== id); st.edSel = null; }); return; }
-  mutate(() => { if (st.edSel.startsWith('b:')) { const id = st.edSel.slice(2); dg.boxes = dg.boxes.filter(b => b.id !== id); dg.links = dg.links.filter(l => l.from !== id && l.to !== id); } else dg.links = dg.links.filter(l => 'l:' + l.id !== st.edSel); st.edSel = null; });
+  mutate(()=>removeSlideItem(s,st.edSel));
 }
 function eraseEd(e) {
   if (VIEWER) return;
-  const s = S(st.sel), dg = s.c.diagram, bEl = edBoxAt(e), lk = e.target.closest('[data-link]');
-  if (bEl) { const id = bEl.dataset.bid; mutate(() => { dg.boxes = dg.boxes.filter(b => b.id !== id); dg.links = dg.links.filter(l => l.from !== id && l.to !== id); st.edSel = null; }); toast('Erased · Ctrl+Z to undo'); }
-  else if (lk) { mutate(() => { dg.links = dg.links.filter(l => l.id !== lk.dataset.link); st.edSel = null; }); toast('Erased · Ctrl+Z to undo'); }
+  const s=S(st.sel), b=e.target.closest('[data-bid]'), l=e.target.closest('[data-link]');
+  if(!b&&!l)return;
+  mutate(()=>removeSlideItem(s,b?'b:'+b.dataset.bid:'l:'+l.dataset.link));
+  toast('Erased · Ctrl+Z to undo');
 }
 function startTextEdit(el, boxId) {
   const s = S(st.sel); if (!s) return;
   el.contentEditable = 'true'; el.classList.add('inl'); el.focus();
   const range = document.createRange(); range.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
   const finish = () => { el.contentEditable = 'false'; const v = el.textContent.trim();
-    mutate(() => { if (boxId) { const b = s.c.diagram.boxes.find(x => x.id === boxId); if (b) b.label = v; } else if (el.dataset.pl) { const l = s.c.diagram.links.find(x => x.id === el.dataset.pl); if (l) l.label = v; } else { const k = el.dataset.field; s.c[k] = k === 'cite' ? v.replace(/^[—–-]\s*/, '') : v; } }); };
+    mutate(() => { if (boxId) { const b = s.c.diagram.boxes.find(x => x.id === boxId); if (b) renameSlideBlock(s,b,v); } else if (el.dataset.pl) { const l = s.c.diagram.links.find(x => x.id === el.dataset.pl); if (l) l.label = v; } else { const k = el.dataset.field; s.c[k] = k === 'cite' ? v.replace(/^[—–-]\s*/, '') : v; } }); };
   el.addEventListener('blur', finish, { once: true });
   el.addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); el.blur(); } if (ev.key === 'Escape') { el.blur(); } ev.stopPropagation(); });
 }
