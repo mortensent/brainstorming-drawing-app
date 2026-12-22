@@ -9,6 +9,7 @@ function present(startId, opt = {}) {
   PR.run = AUDIENCE ? null : { rehearse: !!opt.rehearse, at: Date.now(), budget: deck.budget || 0, visits: [] };
   presentEl.classList.toggle('rehearsing', !!opt.rehearse); presentEl.classList.remove('paused');
   PR.inter = deck.interactive === 'on'; PR.hl = PR.pin = null; hidePeek(); $('#menu').style.display = 'none';
+  UI.close(); UI.select(''); $('#app').style.visibility = 'hidden';   // nothing behind the slide needs drawing
   presentEl.classList.add('on'); presentEl.classList.toggle('panel', PR.panel); presentEl.classList.toggle('inter', PR.inter);
   startDecisionSession(); startMeeting(); layoutPlayer(); showNow(); rehearseHud();
   bc?.postMessage({ t: 'state', id: PR.id, deck });
@@ -19,6 +20,7 @@ function exitPresent() {
   const run = PR.run; if (run) { logVisit(); PR.run = null; PR.pauseAt = 0; }
   stopDecisionSession(); resetLive(); PR.on = false; closeTravel(); presentEl.classList.remove('on', 'panel', 'black', 'rehearsing', 'paused'); closeOverlays(); rehearseHud();
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  $('#app').style.visibility = '';
   st.sel = PR.id; render();
   /* what was shown, and for how long, is kept for the handout; a rehearsal asks whether to keep its times */
   if (run && run.visits.length) {

@@ -25,7 +25,7 @@
 .dv-node[data-state=error] output,.dv-node.dv-warn output{font-size:14px;white-space:normal;line-height:18px;margin-top:6px}
 .dv-control{margin-top:auto}
 .dv-control :is(button,input,select){padding:4px 8px}
-.dv-node:is([data-op=switch],[data-op=choice],[data-op=text]):not([data-state=error]) output{display:none}
+.dv-node:is([data-op=number],[data-op=switch],[data-op=choice],[data-op=text]):not([data-state=error]) output{display:none}
 .dv-node [role=switch]{font-size:18px;font-weight:650}
 .dv-node:not(:has(.dv-control>*)){justify-content:center;gap:5px}
 .dv-control:empty{display:none}
@@ -133,3 +133,31 @@
 .sc-field.sc-th{grid-template-columns:minmax(0,1fr) 30px}
 .sc-field.sc-th>span:first-child{grid-column:1/-1}
 .sc-field.sc-th .sc-limit{grid-template-columns:96px 1fr}
+
+/* Scenario buttons and the quiet menu around a live diagram. */
+.dv-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px}
+.dv-chips:empty{display:none}
+.dv-chips button{flex:none;border:0!important;border-radius:20px!important;min-height:34px;padding:0 13px!important;background:var(--surface);color:var(--ink2);box-shadow:0 0 0 1px var(--line2);font:500 13px var(--font);cursor:pointer}
+.dv-chips button[aria-pressed=true]{background:var(--ink)!important;color:var(--surface)!important}
+.dv-tools{position:relative;z-index:3}
+.dv-more{position:absolute;right:10px;top:calc(100% + 6px);display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-radius:12px;background:var(--surface);box-shadow:0 0 0 1px var(--line2),0 14px 40px -12px #0006;max-width:min(560px,96%)}
+.live-stack{display:none}
+@media (max-width:640px) and (orientation:portrait){
+  .live-stack{display:flex;flex-direction:column;gap:8px;overflow-y:auto;overscroll-behavior:contain;padding:10px 12px;color:var(--ink);font:15px var(--font);touch-action:pan-y}
+  .live-stack section{flex:none;background:var(--surface);border-radius:14px;padding:12px 14px;box-shadow:0 0 0 1px var(--line2)}
+  .live-stack section>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .live-stack b{font-size:18px;font-variant-numeric:tabular-nums}
+  .live-stack i{margin-left:auto;font-style:normal;display:flex;gap:4px}
+  .live-stack em{font-style:normal;font-weight:650;font-size:13px;padding:3px 8px;border-radius:8px;background:light-dark(#e2f5ed,#0b3b2c);color:light-dark(#047857,#6ee7b7)}
+  .live-stack em.no{background:light-dark(#fdf0df,#47300d);color:light-dark(#b45309,#fdba74)}
+  .live-stack input[type=range]{width:100%;height:36px;margin:4px 0 0;accent-color:var(--accent)}
+  .live-stack :is(select,input[type=text]){width:100%;min-height:44px;font-size:16px;margin-top:8px;border:1px solid var(--line2);border-radius:10px;background:var(--field);color:var(--ink);padding:0 10px}
+  .live-stack .k-switch{display:flex;align-items:center;justify-content:space-between}
+  .live-stack [role=switch]{width:58px;height:34px;padding:4px;border:0;border-radius:20px;background:#94a3b8;display:flex}
+  .live-stack [role=switch]::before{content:"";width:26px;height:26px;border-radius:50%;background:white}
+  .live-stack [role=switch][aria-checked=true]{background:#047857;justify-content:flex-end}
+  .live-stack .k-button button{width:100%;min-height:48px;margin-top:8px;border:0;border-radius:10px;background:var(--accent);color:white;font:600 16px var(--font)}
+  .ls-out{flex:none;border-radius:14px;background:var(--surface);box-shadow:0 0 0 1px var(--line2);padding:4px 14px}
+  .ls-out p{display:flex;justify-content:space-between;gap:12px;margin:10px 0}.ls-out .ok b{color:light-dark(#047857,#6ee7b7)}.ls-out .no b{color:light-dark(#b45309,#fdba74)}
+}
+.live-stack .dv-chips{flex:none}

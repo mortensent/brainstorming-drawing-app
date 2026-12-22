@@ -87,8 +87,6 @@ function toast(msg, action) {
   if (action) t.querySelector('button').onclick = () => { action.fn(); t.classList.remove('show'); };
   t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), action ? 8000 : 2600);
 }
-function showPanel(side) { if (innerWidth <= 900) { appEl.classList.add('show-' + side); appEl.classList.remove('show-' + (side === 'left' ? 'right' : 'left')); } }
-function hidePanelsSm() { if (innerWidth <= 900) appEl.classList.remove('show-left', 'show-right'); }
 function cycleTheme() {
   const cur = document.documentElement.dataset.theme || 'auto';
   const next = cur === 'auto' ? 'dark' : cur === 'dark' ? 'light' : 'auto';

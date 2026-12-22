@@ -1,15 +1,49 @@
+const scenarioChips=(list,current)=>list.length?`<button data-chip="" aria-pressed="${current<0}">Start values</button>`+list.map((s,i)=>`<button data-chip="${i}" aria-pressed="${i===current}">${esc(s.name)}</button>`).join(''):'';
+// On an upright phone a diagram is too small to operate. The same run is shown
+// as a stack: each input with the limits it feeds, then the results.
+const UPRIGHT=matchMedia('(max-width:640px) and (orientation:portrait)');
+function liveStack(run,{change}){
+  const D=Decisions,el=document.createElement('div');el.className='live-stack';
+  const nodes=[...run.nodes.values()],feeds=id=>run.graph.links.filter(l=>l.from===id).map(l=>run.nodes.get(l.to)).filter(Boolean);
+  const inputs=nodes.filter(n=>D.controls.includes(n.logic.op)&&n.logic.op!=='elapsed'),results=nodes.filter(n=>['status','warning','lamp','display','gauge','label'].includes(n.logic.op)||(D.type(n.logic.op)==='boolean'&&!D.controls.includes(n.logic.op)&&!feeds(n.id).length));
+  el.innerHTML='<div class="dv-chips"></div>'+inputs.map(n=>{const c=n.logic,id=esc(n.id),name=esc(n.name);
+    const field=c.op==='slider'||c.op==='number'?`<input type="range" min="${+c.min}" max="${+c.max}" step="${+c.step||'any'}" aria-label="${name}">`:c.op==='choice'?`<select aria-label="${name}">${(c.options||[]).map(o=>`<option>${esc(o)}</option>`).join('')}</select>`:c.op==='text'?`<input type="text" aria-label="${name}">`:c.op==='button'?`<button type="button">Hold</button>`:`<button type="button" role="switch" aria-label="${name}"></button>`;
+    return `<section data-in="${id}" class="k-${c.op}"><div><span>${name}</span><b></b><i></i></div>${field}</section>`}).join('')+(results.length?`<div class="ls-out">${results.map(n=>`<p data-out="${esc(n.id)}"><span>${esc(n.name)}</span><b></b></p>`).join('')}</div>`:'');
+  let list='';
+  const put=(id,v)=>{run.settings.set(id,v);change()};
+  el.querySelector('.dv-chips').onclick=e=>{const b=e.target.closest('[data-chip]');if(b){loadScenario(run,b.dataset.chip===''?null:run.graph.scenarios[+b.dataset.chip]);change();paint()}};
+  for(const s of el.querySelectorAll('[data-in]')){
+    const id=s.dataset.in,op=run.nodes.get(id).logic.op,f=s.querySelector('input,select,button');
+    if(op==='switch')f.onclick=()=>put(id,!run.settings.get(id));
+    else if(op==='button'){f.onpointerdown=()=>put(id,true);f.onpointerup=f.onpointercancel=f.onpointerleave=()=>{if(run.settings.get(id))put(id,false)}}
+    else f.oninput=()=>put(id,f.type==='range'?f.valueAsNumber:f.value);
+  }
+  for(const ev of ['pointerdown','pointerup','click','touchstart','touchend','keydown'])el.addEventListener(ev,e=>e.stopPropagation());
+  function paint(){
+    const sc=run.graph.scenarios||[],cur=sc.findIndex(s=>s.id&&s.id===run.scenario),html=scenarioChips(sc,cur);
+    if(html!==list){list=html;el.querySelector('.dv-chips').innerHTML=html}
+    for(const s of el.querySelectorAll('[data-in]')){
+      const id=s.dataset.in,c=run.nodes.get(id).logic,v=run.values.get(id),f=s.querySelector('input,select,button');
+      s.querySelector('b').textContent=c.op==='switch'?'':D.format(v,c.unit);
+      s.querySelector('i').innerHTML=feeds(id).filter(n=>n.logic.op==='threshold'||['range','outside','compare'].includes(n.logic.op)).map(n=>`<em class="${run.values.get(n.id)?'':'no'}">${esc(thresholdLabel(run,n.id)||n.logic.min+' – '+n.logic.max+(c.unit?' '+c.unit:''))}</em>`).join('');
+      if(c.op==='switch')f.setAttribute('aria-checked',String(!!v));else if(c.op!=='button'&&document.activeElement!==f||f.type==='range')f.value=v??'';
+    }
+    for(const p of el.querySelectorAll('[data-out]')){const n=run.nodes.get(p.dataset.out),v=run.values.get(n.id);p.className=v===false?'no':v===true?'ok':'';p.querySelector('b').textContent=run.errors.has(n.id)?'Check inputs':n.logic.op==='warning'&&v?n.logic.message:D.format(v,n.logic.unit)}
+  }
+  paint();return {el,paint};
+}
 // The live view never mutates the drawing. The caller owns the clock and session.
 function decisionView(host, run, {change, save, readonly=false,drawing}={}) {
   const D=Decisions, nodes=[...run.nodes.values()], scenarios=()=>run.graph.scenarios||[];
   host.classList.add('decision-view');
   const opts=list=>list.map((x,i)=>`<option value="${i}">${esc(x)}</option>`).join('');
-  host.innerHTML=`<div class="dv-tools">
-    <button data-reset>Reset</button>
+  host.innerHTML=`<div class="dv-tools"><span class="dv-chips" role="group" aria-label="Scenarios"></span><span class="dv-health" role="status"></span>
+    <button data-dv-more aria-expanded="false" aria-label="More for this diagram">⋯</button>
+    <div class="dv-more" hidden><button data-reset>Reset</button>
     <select aria-label="Load scenario" data-scenario></select>
     ${save?'<button data-save title="Save the current inputs and thresholds as a new scenario">Save as new</button><button data-update hidden>Update</button>':''}
-    <span class="dv-health"></span>
     <button data-trace>Signal history</button>
-    <button data-fit>Fit</button><button data-zoom="-1" aria-label="Zoom out">−</button><button data-zoom="1" aria-label="Zoom in">+</button>
+    <button data-fit>Fit</button><button data-zoom="-1" aria-label="Zoom out">−</button><button data-zoom="1" aria-label="Zoom in">+</button></div>
     </div><div class="dv-workspace"><div class="dv-scroll"><div class="dv-map"></div></div></div>
     <div class="dv-detail" hidden></div><div class="dv-history" hidden></div>`;
   const q=s=>host.querySelector(s), map=q('.dv-map'), scroll=q('.dv-scroll');
@@ -70,6 +104,8 @@ function decisionView(host, run, {change, save, readonly=false,drawing}={}) {
   q('[data-reset]').onclick=()=>reset();
   // The list belongs to the host, which may replace it after a save or an edit elsewhere.
   let listed='';
+  q('[data-dv-more]').onclick=e=>{const more=q('.dv-more');more.hidden=!more.hidden;e.currentTarget.setAttribute('aria-expanded',String(!more.hidden))};
+  q('.dv-chips').onclick=e=>{const b=e.target.closest('[data-chip]');if(b)reset(b.dataset.chip===''?null:scenarios()[+b.dataset.chip])};
   function menu(){
     const list=scenarios(), current=list.findIndex(s=>s.id&&s.id===run.scenario);
     const key=JSON.stringify([list.map(s=>s.name),current]);
@@ -78,6 +114,7 @@ function decisionView(host, run, {change, save, readonly=false,drawing}={}) {
     const select=q('[data-scenario]');
     select.innerHTML=`<option value="">${list.length?'Scenarios':'No scenarios'}</option>`+opts(list.map(s=>s.name));
     select.value=current<0?'':String(current);
+    q('.dv-chips').innerHTML=scenarioChips(list,current);
     const updateButton=q('[data-update]');
     if(updateButton){
       updateButton.hidden=current<0;
@@ -128,7 +165,7 @@ function decisionView(host, run, {change, save, readonly=false,drawing}={}) {
     if(op==='compare')detail=(c.test||'≥')+' '+(run.inputs.get(n.id).length===2?'B':D.format(c.limit,unit));
     if(['range','outside','clamp'].includes(op))detail=(op==='outside'?'Outside ':'')+c.min+' – '+c.max+(unit?' '+unit:'');
     if(['onDelay','offDelay'].includes(op))detail+=' '+c.seconds+' s';
-    if(detail===n.name||D.controls.includes(op)||op==='status')detail='';
+    if(detail===n.name||D.controls.includes(op)||op==='status')detail=op==='number'?c.unit||'':'';
     el.innerHTML=`<button class="dv-why" title="Explain result"><b>${label}</b><small>${esc(detail)}</small></button>
       <output></output><div class="dv-control">${control}</div>`;
     const threshold=isThreshold(c,run.inputs.get(n.id).length);
@@ -246,7 +283,7 @@ function decisionView(host, run, {change, save, readonly=false,drawing}={}) {
     const detail=q('.dv-detail');
     detail.hidden=selected===null;
     if(selected!==null)detail.textContent=run.explain(selected);
-    q('.dv-health').textContent=run.errors.size?run.errors.size+' invalid · check connections':'Live';
+    q('.dv-health').textContent=run.errors.size?run.errors.size+' invalid · check connections':'';
     menu();
     if(!history.hidden)trace();
   }

@@ -58,6 +58,7 @@ function appBack() {
       if (!cancel.defaultPrevented && dialog.open) dialog.close();
       return true;
     }
+    if (typeof UI !== 'undefined' && UI.close()) return true;
     const editing = document.activeElement;
     if (editing?.isContentEditable) { editing.blur(); return true; }
     for (const layer of backLayers) if (layer()) return true;

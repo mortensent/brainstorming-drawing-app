@@ -21,7 +21,7 @@ function renderInspector() {
   insp.innerHTML = traceInspector(ids) + h + engineeringInspector(ids);
   if(EDIT&&ids.length===1)drawingBlock(ids[0]);
   if(EDIT&&!ids.length)drawingScenarios();
-  phoneSelection();
+  arrangeDetails(ids);
 }
 function inspDoc() {
   const used = new Map(); for (const e of doc.edges) if (e.tag) used.set(e.tag, (used.get(e.tag) || 0) + 1);
@@ -157,7 +157,7 @@ function inspBusLine(e) {
     ${problemsHTML(problemsFor(e.id))}
     <p class="hint-sm">${ends.length ? `${ends.length} box${ends.length === 1 ? '' : 'es'} hang off this line.` : 'No boxes on this line yet.'}</p>
     <div class="fld"><span>Add a box</span><div class="btns" style="margin-top:0"><button class="btn sm primary" data-act="bus-add" data-v="-1">＋ ${H ? 'Above' : 'Left'}</button><button class="btn sm primary" data-act="bus-add" data-v="1">＋ ${H ? 'Below' : 'Right'}</button></div></div>
-    <p class="hint-sm">Or click a ＋ beside the selected line, or drag from any box's edge dot onto the line. New boxes use the shape and colour picked in the left palette.</p>
+    <p class="hint-sm">Or click a ＋ beside the selected line, or drag from any box's edge dot onto the line. New boxes use the last shape and colour you picked.</p>
     <label class="fld"><span>Tag (signal bundle)</span><select data-f="e.tag"><option value="">— No tag —</option>${doc.tags.map(x => `<option value="${x.id}"${e.tag === x.id ? ' selected' : ''}>${esc(x.name)}${x.cat ? ' · ' + esc(x.cat) : ''}</option>`).join('')}</select></label>
     ${interfaceInspectorHTML('edge', e)}
     ${annotationInspectorHTML('edge', e.id)}
@@ -190,7 +190,7 @@ function inspEdge(e) {
     <label class="fld"><span>Tag (signal bundle)</span><select data-f="e.tag"><option value="">— No tag —</option>${doc.tags.map(x => `<option value="${x.id}"${e.tag === x.id ? ' selected' : ''}>${esc(x.name)}${x.cat ? ' · ' + esc(x.cat) : ''}</option>`).join('')}</select></label>
     ${interfaceInspectorHTML('edge', e)}
     ${annotationInspectorHTML('edge', e.id)}
-    <p class="hint-sm">Tip: with this connection selected, click any tag in the left palette to apply it.</p>
+    <p class="hint-sm">Tip: with this connection selected, choose Connection type beside it.</p>
     <label class="fld"><span>Label</span><input data-f="e.label" value="${esc(e.label || '')}" placeholder="e.g. 400 kHz, 2 m cable"></label>
     <div class="fld"><span>Line</span>${seg('style', e.style, [['solid', lineIcon('solid', 'none')], ['dashed', lineIcon('dashed', 'none')], ['dotted', lineIcon('dotted', 'none')]])}</div>
     <div class="fld"><span>Arrows${bus ? ' — none, at every branch, or at every end' : ''}</span>${seg('arrow', e.arrow, [['none', lineIcon('solid', 'none')], ['end', lineIcon('solid', 'end')], ['both', lineIcon('solid', 'both')]])}</div>
@@ -298,7 +298,7 @@ function handleField(el, live) {
 insp.addEventListener('input', e => { const el = e.target; if (el.tagName === 'SELECT' || el.type === 'checkbox' || el.id === 'sig-bulk') return; handleField(el, true); if (el.type === 'range') { const o = el.parentElement.querySelector('output'); if (o) o.textContent = el.value; } });
 insp.addEventListener('change', e => { const el = e.target; if (el.dataset.ifacePick) { const o = selObj(); if (o && el.value) { el.dataset.ifacePick === 'node' ? applyInterfaceToNode(o.id, el.value) : applyInterfaceToEdge(o.id, el.value); } return; } if (el.dataset.varPick) { switchVariant(el.dataset.varPick, el.value); return; } if (el.tagName === 'SELECT' || el.type === 'checkbox') handleField(el, false); });
 insp.addEventListener('keydown', e => { if (e.target.id === 'sig-bulk' && e.key === 'Enter') { e.preventDefault(); insp.querySelector('[data-act="sig-add"]')?.click(); } });
-insp.addEventListener('click', e => {
+const inspectorClick = e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act, v = b.dataset.v, o = selObj(), sel = [...view.sel];
   const tg = b.dataset.tag && tagById(b.dataset.tag);
@@ -368,7 +368,8 @@ insp.addEventListener('click', e => {
     case 'toggle-collapse': o.collapsed = !o.collapsed; render(); break;
     case 'toggle-expand': o.expanded = !o.expanded; render(); break;
   }
-});
+};
+insp.addEventListener('click', inspectorClick);
 function newTag() {
   mutate(() => {
     const t = { id: uid('t'), src: null, name: 'New tag', cat: 'Custom', color: 'pink', style: 'solid', arrow: 'both', signals: [{ name: 'SIG1', detail: '' }], note: '' };

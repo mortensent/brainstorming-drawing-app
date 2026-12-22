@@ -2,7 +2,7 @@
 async function boot() {
   injectColorCSS();
   applyTheme(ls.get('linkboard.theme'));
-  view.ltab = ls.get('linkboard.ltab') || 'shapes';
+  view.ltab = 'shapes';
   if (EMBEDDED && Array.isArray(EMBEDDED.nodes)) {
     if (!EDIT) loadDoc(EMBEDDED);
     else {
@@ -57,7 +57,7 @@ async function boot() {
     toast(`Drawing for slide ${QS.get('n') || ''} of “${QS.get('deck') || 'your presentation'}”: every save updates the slide`);
   }
   setupApps(); wirePartEditor(); showPenMode(); syncNativePen();
-  window.addEventListener('resize', () => { if (innerWidth > 900) appEl.classList.remove('show-left', 'show-right'); });
+  window.addEventListener('resize', () => UI.placeBar());
 }
 boot().catch(e => {
   toast('Could not open drawing. ' + e.message);

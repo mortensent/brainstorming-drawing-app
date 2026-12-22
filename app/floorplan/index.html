@@ -156,41 +156,195 @@ body:has(#catalogue[open]){overflow:hidden}
 #appsw [data-update-check]:disabled{opacity:.6;cursor:wait}
 #appsw [role=status]:not(:empty){margin-top:6px;font-size:13px}
 
+/* Shell shared by all three apps. See shared/ui.js. */
+.ui-pop{position:fixed;z-index:70;max-width:calc(100vw - 16px);max-height:min(620px,calc(100dvh - 24px));overflow:auto;overscroll-behavior:contain;padding:8px;border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line2),0 20px 50px -14px rgba(15,23,42,.45);font:13.5px/1.4 var(--font)}
+.ui-pop h5,.ins-h5{margin:12px 6px 6px;font-size:11px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.ui-pop h5:first-child{margin-top:4px}
+.ui-pop .fld{margin:6px}
+.ui-search{width:100%;padding:10px 12px;border:1px solid transparent;border-radius:10px;background:var(--field);color:var(--ink);font:14px var(--font)}
+.ui-search:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.ui-hits{margin-top:6px}
+.ui-hits button{display:flex;width:100%;gap:14px;align-items:center;border:0;background:none;color:inherit;text-align:left;padding:9px 11px;border-radius:9px;font:inherit;cursor:pointer}
+.ui-hits button span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ui-hits small,.ui-none{color:var(--muted)}
+.ui-hits button.on,.ui-hits button:hover{background:var(--accent-soft);color:var(--accent-ink)}
+.ui-none{padding:10px;margin:0}
+.ui-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
+.ui-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:64px;height:auto;padding:7px 4px;border:1px solid transparent;border-radius:10px;background:var(--field);color:var(--ink2);font:500 12px/1.2 var(--font);text-align:center;cursor:pointer;overflow-wrap:anywhere}
+.ui-grid button:hover{background:var(--accent-soft);color:var(--accent-ink)}
+.ui-grid button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+.ui-grid button>b{font-size:18px;line-height:22px;color:var(--accent-ink)}
+.ui-grid button svg{width:34px;height:23px;overflow:visible}
+.ui-swatches{display:grid;grid-template-columns:repeat(6,36px);gap:2px}
+.ui-swatches button{width:36px;height:36px;border:0;border-radius:9px;background:none;display:grid;place-items:center;cursor:pointer;padding:0}
+.ui-swatches button:hover,.ui-swatches button.on{background:var(--hover)}
+.ui-swatches i,.ui-dot{width:20px;height:20px;border-radius:50%;display:block;background:var(--c)}
+.ui-swatches .on i{outline:2px solid var(--accent);outline-offset:2px}
+
+#sel-bar{position:fixed;z-index:24;display:flex;align-items:center;gap:1px;padding:4px;border-radius:12px;background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line2),0 10px 28px -10px rgba(15,23,42,.4);font:13.5px var(--font);max-width:calc(100vw - 16px)}
+#sel-bar[hidden]{display:none}
+#sel-bar button{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 9px;border:0;border-radius:8px;background:none;color:var(--ink2);font:500 13.5px var(--font);white-space:nowrap;cursor:pointer}
+#sel-bar button:hover{background:var(--hover);color:var(--ink)}
+#sel-bar button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent-ink)}
+#sel-bar button svg{width:22px;height:16px;overflow:visible}
+#sel-bar .ui-sep{width:1px;height:20px;background:var(--line2);margin:0 3px;flex:none}
+#sel-bar .ui-name{display:none}
+#sel-bar .ui-value{display:inline-flex;align-items:center;gap:5px;padding:0 6px;white-space:nowrap}
+#sel-bar .ui-value input[type=number],#sel-bar .ui-value input[type=text]{width:84px;padding:6px 8px;border:1px solid var(--line2);border-radius:8px;background:var(--field);color:var(--ink);font:600 13.5px var(--font);font-variant-numeric:tabular-nums}
+#sel-bar .ui-value select{border:1px solid var(--line2);border-radius:8px;padding:6px;background:var(--field);color:var(--ink);font:600 13.5px var(--font)}
+#sel-bar .ui-value small{color:var(--muted)}
+#sel-bar .ui-value .ok{color:light-dark(#047857,#6ee7b7);font-weight:650}#sel-bar .ui-value .no{color:light-dark(#b45309,#fdba74);font-weight:650}
+.dragging-canvas #sel-bar{visibility:hidden!important}
+
+/* Details card. Closed until asked for, or pinned. */
+.sheet-bar{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:2px;padding:9px 8px 5px 16px;background:var(--surface)}
+.sheet-bar b{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet-bar button{border:0;background:none;color:var(--muted);min-width:32px;height:32px;border-radius:8px;font:13px var(--font);cursor:pointer}
+.sheet-bar button:hover{background:var(--hover);color:var(--ink)}
+.sheet-bar button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent-ink)}
+.ui-tabs{display:flex;gap:2px;padding:0 10px;border-bottom:1px solid var(--line2);position:sticky;top:46px;z-index:3;background:var(--surface);overflow-x:auto;scrollbar-width:none}
+.ui-tabs button{border:0;background:none;padding:8px 8px 9px;color:var(--muted);font:550 13px var(--font);cursor:pointer;white-space:nowrap}
+.ui-tabs button:hover{color:var(--ink)}
+.ui-tabs button[aria-selected=true]{color:var(--accent-ink);box-shadow:inset 0 -2px var(--accent)}
+.ui-pane[hidden],.ui-pane [hidden]{display:none!important}
+.ui-pane>.sub-h:first-child,.ui-pane>h3:first-child,.ui-pane>h4:first-child{margin-top:0}
+.ui-pane>h3:has(.kind):not(:has(.partchip)){display:none!important}
+.ui-add{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.ui-add small{color:var(--muted);margin-right:2px}
+.ui-add button{border:0;background:var(--field);color:var(--accent-ink);border-radius:20px;padding:5px 10px;font:500 12.5px var(--font);cursor:pointer}
+.ui-add button:hover{background:var(--accent-soft)}
+#right:not(.hints) .ui-pane>:is(.hint,.hint-sm):not([id]){display:none}
+
+.ui-find{background:var(--field)!important;color:var(--muted)!important;font-weight:500}
+.ui-find kbd{font:11px var(--mono);opacity:.75}
+.ui-count{min-width:18px;height:18px;padding:0 5px;border-radius:9px;display:inline-grid;place-items:center;font:700 11px var(--font);background:#f59e0b;color:#241602}
+.ui-count:empty{display:none}.ui-count.err{background:#dc2626;color:white}
+
+#dock .tb.on{background:var(--accent-soft);color:var(--accent-ink);box-shadow:none}
+.tb.primary,#blocks-present.primary{background:var(--accent)!important;color:white!important}
+.tb.primary:hover{filter:brightness(1.08)}
+#actions{width:max-content}
+@media (min-width:761px){#actions{left:auto}}
+.ins-grid5 .ui-grid,#left .ui-grid{grid-template-columns:repeat(5,1fr)}
+@media (max-width:640px){#left .ui-grid{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:760px){#actions{width:auto}}
+@media (max-width:1000px){#actions .hide-sm{display:none}}
+@media (min-width:761px){#titlebar{max-width:min(470px,calc(100vw - 400px))}}
+.ui-pane>.sec{padding:0 0 12px;margin-bottom:12px}
+
+/* Phone layout shared by Linkboard and Side quest. See shared/phone.js. */
+@media (max-width:640px){
+  #right.panel{position:fixed;display:block!important;top:auto!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;max-width:none!important;
+    height:auto;max-height:min(62dvh,560px);border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom);z-index:40;overflow-y:auto;overscroll-behavior:contain;
+    transform:translateY(105%);visibility:hidden;transition:transform .22s ease,visibility 0s .22s;box-shadow:0 -10px 40px rgba(15,23,42,.25)}
+  #app.show-right #right.panel,#right.panel.drawer-open{transform:none;visibility:visible;transition:transform .22s ease}
+  .sheet-bar{padding:12px 8px 4px 18px;touch-action:none}
+  .sheet-bar::before{content:"";position:absolute;top:6px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--line2)}
+  .sheet-bar button{min-width:44px;height:44px;font-size:16px}
+  .sheet-bar [data-pin]{display:none}
+  .ui-tabs{top:60px}
+  .ui-tabs button{min-height:44px;font-size:15px;padding:0 10px}
+  /* Finger-sized fields. 16px text stops the browser zooming on focus. */
+  #right :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){font-size:16px;min-height:44px}
+  #right :is(button,.btn){min-height:40px}
+  #right input[type=range]{min-height:32px}
+  #right .block-editor>label{flex-direction:column;align-items:stretch;gap:4px}
+  #right .block-editor>label>:is(input,select,textarea){width:100%;flex:none}
+  #right .threshold-editor .th-step button{min-width:48px;min-height:44px;font-size:20px}
+  #right .sc-field{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) 36px}
+  #right .sc-field.sc-th{grid-template-columns:minmax(0,1fr) 36px}
+  #right .scenario-editor .th-step button{min-width:44px;min-height:40px}
+  #right .scenario-editor .sc-chip{min-height:40px}
+  #sel-bar:not([hidden]){left:8px;right:8px;bottom:var(--selbar-bottom,76px);top:auto;flex-wrap:wrap;gap:4px;padding:8px;border-radius:18px;z-index:35}
+  #sel-bar .ui-name{display:block;flex:1 0 100%;padding:2px 8px 0;font-weight:650;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #sel-bar button{flex:1 1 auto;justify-content:center;min-height:44px;background:var(--field);font-size:14.5px}
+  #sel-bar .ui-sep,#sel-bar .ui-wide{display:none}
+  #sel-bar .ui-value{order:-1;flex:1 0 100%;flex-wrap:wrap;justify-content:center;font-size:16px;padding:4px 0}
+  #sel-bar .ui-name{order:-2}
+  #sel-bar .ui-value :is(input[type=number],input[type=text],select){min-height:44px;font-size:17px;width:auto;flex:1;min-width:0;text-align:center}
+  #sel-bar .ui-value .ui-step{flex:none;width:54px;font-size:20px}
+  #sel-bar .ui-value select{flex:none!important;width:62px!important}
+  #sel-bar .ui-value [data-result]:not(:empty){flex:none;padding:0 6px}
+  #sel-bar .ui-value input[type=number]{min-width:60px!important;width:60px!important}
+  #sel-bar [data-bar=note],#sel-bar [data-bar=star]{display:none}
+  #sel-bar [data-bar=more],#sel-bar [data-bar=colour]{flex:0 0 46px}
+  .ui-pop{left:0!important;right:0;top:auto!important;bottom:0;width:auto!important;max-width:none;max-height:min(66dvh,600px);border-radius:20px 20px 0 0;padding:18px 14px calc(14px + env(safe-area-inset-bottom));z-index:75}
+  .ui-pop::before{content:"";position:absolute;top:7px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--line2)}
+  .ui-pop.ui-finder{top:8px!important;bottom:auto;left:8px!important;right:8px;border-radius:16px}
+  .ui-search{font-size:16px;min-height:46px}.ui-hits button{min-height:46px;font-size:15px}
+  .ui-swatches{grid-template-columns:repeat(6,1fr)}.ui-swatches button{width:auto;height:46px}
+  body:has(#app.show-right) #sel-bar,body:has(#right.drawer-open) #sel-bar{display:none}
+}
+
+/* Floating shell, matching Linkboard and Side quest. */
+html,body{height:100%}body{overflow:hidden}
+main{display:block;position:fixed;inset:0;padding:0;min-height:0;height:auto}
+#drawing{position:absolute;left:0;right:0;top:62px;width:100%;height:calc(100dvh - 134px);min-height:0;outline:none!important;aspect-ratio:auto}
+.float{position:absolute;z-index:20;background:var(--panel)}
+#titlebar{left:12px;top:12px}#actions{right:12px;top:12px;gap:2px}
+#dock{left:50%;bottom:14px;transform:translateX(-50%);height:52px;padding:6px;gap:3px}
+#dock button,#actions button,#zoombar button{background:transparent;min-height:38px;color:var(--ink2);white-space:nowrap}
+#dock button:hover,#actions button:hover,#zoombar button:hover{background:var(--hover)}
+#dock button.active{background:var(--accent-soft);color:var(--accent-ink)}#actions button.active{background:transparent;color:var(--ink2)}
+#dock #repeat{display:none}#dock #repeat.ready{display:block;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+.ui-sep{width:1px;height:22px;background:var(--line2);margin:0 3px}
+#zoombar{right:12px;bottom:16px;height:46px;padding:0 6px}#zoombar label{color:var(--muted);font-size:12px}#zoombar #readout{display:none}
+#checkPill{right:12px;top:70px;height:36px;padding:0 13px;font-weight:650;color:light-dark(#047857,#6ee7b7)}#checkPill.bad{color:light-dark(#b45309,#fdba74)}
+#right.drawer-open~#checkPill,main:has(#right.drawer-open) #checkPill{right:326px}
+#status{position:absolute;z-index:19;left:50%;bottom:76px;transform:translateX(-50%);width:max-content;max-width:92vw;min-height:0;padding:9px 15px;border-radius:12px;background:var(--ink);color:var(--surface);transition:opacity .15s}
+#status[data-quiet=true]{opacity:0;pointer-events:none}
+#right{display:none;top:70px;right:12px;width:302px;height:auto;padding:0;max-height:calc(100dvh - 150px);overflow-y:auto;z-index:22;background:var(--surface)}
+#right.drawer-open{display:block}
+#inspector{padding:8px 16px 16px;overflow:visible!important}#inspector h2{font-size:15px}
+.sheet-bar [data-hints]{display:none}
+#properties .row:has([data-action]){display:none}
+#layers .layer{display:flex;margin:0;font-size:13.5px}#layers .layer input{order:0;margin-left:auto;width:18px;height:18px}
+#roomList button{display:block;width:100%;text-align:left;margin:4px 0;background:transparent}#roomList:not(:empty){display:block!important}
+#layers{display:block!important}
+.layer{padding:5px 8px;border-radius:8px}.layer:hover{background:var(--hover)}
+#sel-bar button:disabled,#sel-bar input:disabled{opacity:.4}
+#sel-bar .ui-value input[type=number]{width:74px}
+#parts svg{background-color:#f5f8fa}
+@media(max-width:900px){.hide-sm,#zoombar label{display:none}}
+@media(max-width:640px){
+ #titlebar{left:8px;right:8px}#plan{flex:1;max-width:none}
+ #actions{left:8px;right:8px;top:66px;justify-content:space-between}
+ #drawing{top:158px;height:calc(100dvh - 300px)}
+ #zoombar{display:none}#dock{left:8px;right:8px;transform:none;justify-content:space-between}#dock button{min-height:42px}
+ #checkPill{top:118px;right:8px}#layers .layer{min-height:44px;font-size:16px}main:has(#right.drawer-open) #checkPill{right:8px}
+ #sel-bar .ui-value{flex:1 0 40%!important}
+}
+
 </style></head>
 <body>
-<header>
- <div id="titlebar" class="float">
-  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M3 3H21V21H3ZM3 14H11V3M15 14H21"/></svg></div>
-  <strong>Floorplan</strong>
-  <select id="plan" aria-label="Choose plan"><option>Workshop</option><option>Whole floor</option><option>Blank floor</option><option>House</option><option>Blank room</option></select>
-  <span id="saved"></span>
- </div>
- <div id="actions" class="float">
-  <button id="undo"><svg viewBox="0 0 16 16"><path d="M6 3 2 7l4 4M2 7h8a4 4 0 0 1 4 4v2"/></svg>Undo</button>
-  <button id="reset">Reset</button>
-  <button id="fileMenu" aria-haspopup="dialog"><svg viewBox="0 0 16 16"><path d="M2 3h5l2 2h5v8H2Z"/></svg>File</button>
- </div>
-</header>
-<main>
-<aside id="tools">
-<h3>Layout tools</h3>
-<button data-mode="move" class="active"><svg viewBox="0 0 16 16"><path d="M3 2l10 7-5 1-2 4Z"/></svg>Select &amp; move</button>
-<button data-mode="measure"><svg viewBox="0 0 16 16"><path d="M2 8h12M5 5 2 8l3 3m6-6 3 3-3 3"/></svg>Measure</button>
-<button data-mode="room"><svg viewBox="0 0 16 16"><path d="M2 2h12v12H2ZM2 9h5V2m3 7h4"/></svg>Floor size</button>
-<div id="roomList"></div>
-<h3>Place on plan</h3>
-<button class="primary" id="browse" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 1h5v5H1zM10 1h5v5h-5zM1 10h5v5H1zM10 10h5v5h-5z"/></svg>Parts catalogue</button>
-<button id="repeat"></button>
-<p>Choose a part, then click on the plan. Esc cancels placement.</p>
-<h3>Visible layers</h3><div id="layers"></div>
-</aside>
-<section>
-<div id="status" role="status"></div>
+<main id="app">
 <svg xmlns="http://www.w3.org/2000/svg" id="drawing" tabindex="-1" viewBox="-850 -750 9700 7000" aria-label="Editable floorplan"></svg>
-<footer><span id="readout"></span><span class="spacer"></span><label>Snap <select id="snap"><option value="1">Off</option><option value="50" selected>50 mm</option><option value="100">100 mm</option><option value="250">250 mm</option></select></label><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="plus" aria-label="Zoom in">＋</button></footer>
-<div class="legend" id="legend"></div>
-</section>
-<aside id="inspector"><div id="properties"></div><div><div id="distances"></div><h3>Layout checks</h3><div id="report"></div><p>Checks use the footprints and clearances you draw. Distances are straight lines in plan view.</p></div></aside>
+<div id="titlebar" class="float">
+ <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M3 3H21V21H3ZM3 14H11V3M15 14H21"/></svg></div>
+ <select id="plan" aria-label="Choose plan"><option>Workshop</option><option>Whole floor</option><option>Blank floor</option><option>House</option><option>Blank room</option></select>
+ <span id="saved"></span>
+</div>
+<div id="actions" class="float">
+ <button id="findButton" class="ui-find" title="Find an item or command (Ctrl+K)">⌕<span class="hide-sm">Find or do anything</span><kbd class="hide-sm">Ctrl K</kbd></button>
+ <button id="roomsButton" aria-haspopup="dialog" hidden>Rooms</button>
+ <button id="layersButton" aria-haspopup="dialog">Layers</button>
+ <button id="sizeButton" data-mode="room" title="Room width and depth">Size</button>
+ <button id="fileMenu" aria-haspopup="dialog">File</button>
+</div>
+<button id="checkPill" class="float" title="Show layout checks"></button>
+<div id="status" role="status" data-quiet="true"></div>
+<div id="dock" class="float">
+ <button class="tb active" data-mode="move">Select</button>
+ <button class="tb primary" id="browse" aria-haspopup="dialog">＋ Insert</button>
+ <button class="tb" id="repeat" title="Place another"></button>
+ <button class="tb" id="measureButton" data-mode="measure">Measure</button>
+ <i class="ui-sep"></i>
+ <button class="tb" id="undo" aria-label="Undo" title="Undo (Ctrl+Z)">↶</button>
+ <button class="tb" id="reset" title="Put this example back as it was">Reset</button>
+</div>
+<div id="zoombar" class="float"><span id="readout"></span><label>Snap <select id="snap"><option value="1">Off</option><option value="50" selected>50 mm</option><option value="100">100 mm</option><option value="250">250 mm</option></select></label><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="plus" aria-label="Zoom in">＋</button></div>
+<aside id="right" class="float panel"><div id="inspector"><div id="properties"></div><div><div id="distances"></div><h3>Layout checks</h3><div id="report"></div></div></div></aside>
+<div id="spare" hidden><div id="layers"></div><div id="roomList"></div></div>
 </main>
 <dialog id="catalogue" aria-labelledby="catTitle">
 <div class="catHead">
@@ -278,6 +432,7 @@ function appBack() {
       if (!cancel.defaultPrevented && dialog.open) dialog.close();
       return true;
     }
+    if (typeof UI !== 'undefined' && UI.close()) return true;
     const editing = document.activeElement;
     if (editing?.isContentEditable) { editing.blur(); return true; }
     for (const layer of backLayers) if (layer()) return true;
@@ -753,11 +908,206 @@ function sample(key){
  return room;
 }
 
+// The shared shell: popovers, the bar beside a selection, a command finder and
+// the organiser behind the Details card. Apps supply content and actions.
+const UI = (() => {
+  let pop = null, popAt = null, onClose = null, closedAt = null, closedTime = 0;
+  function close() {
+    if (!pop) return false;
+    const p = pop, f = onClose;
+    closedAt = popAt; closedTime = Date.now();
+    pop = popAt = onClose = null; p.remove(); f?.();
+    return true;
+  }
+  // `at` is an element or {x,y}. Content is HTML or a node. Returns the popover.
+  function open(at, content, { width, cls = '', label = '', onclose } = {}) {
+    // A second click on the same button closes what the first one opened.
+    if (at?.isConnected && at === closedAt && Date.now() - closedTime < 350) { closedAt = null; return null; }
+    close();
+    pop = document.createElement('div'); pop.className = 'ui-pop ' + cls; popAt = at; onClose = onclose;
+    pop.setAttribute('role', 'dialog'); if (label) pop.setAttribute('aria-label', label);
+    if (width) pop.style.width = width + 'px';
+    if (typeof content === 'string') pop.innerHTML = content; else pop.append(content);
+    pop.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { close(); at?.focus?.(); } });
+    document.body.append(pop); place();
+    pop.querySelector('[data-focus]')?.focus({ preventScroll: true });
+    return pop;
+  }
+  function place() {
+    if (!pop) return;
+    const r = popAt?.getBoundingClientRect ? popAt.getBoundingClientRect() : { left: popAt?.x || 0, top: popAt?.y || 0, bottom: popAt?.y || 0, width: 0 };
+    const h = pop.offsetHeight, w = pop.offsetWidth, below = innerHeight - r.bottom - 16, above = r.top - 16;
+    const y = below >= h || below >= above ? r.bottom + 8 : r.top - h - 8;
+    pop.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
+    pop.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + 'px';
+  }
+  document.addEventListener('pointerdown', e => {
+    if (pop && !pop.contains(e.target) && !e.target.closest('#menu')) close();
+  }, true);
+  document.addEventListener('keydown', e => { if (pop && e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); } }, true);
+  addEventListener('resize', () => { if (!pop?.contains(document.activeElement)) close(); });
+
+  // ---- the bar beside the selection
+  let bar = null, barKey = '', barRect = null;
+  function select(key, html, bind, rect) {
+    if (!bar) {
+      bar = document.createElement('div'); bar.id = 'sel-bar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Selection');
+      for (const ev of ['pointerdown', 'dblclick', 'contextmenu', 'wheel']) bar.addEventListener(ev, e => e.stopPropagation());
+      bar.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') e.target.blur(); });
+      document.body.append(bar);
+    }
+    if (!html) { bar.hidden = true; barKey = ''; barRect = null; return; }
+    bar.hidden = false; barRect = rect;
+    if (barKey !== key + html) {
+      // Keep a field mounted while someone is typing in it.
+      if (barKey.startsWith(key + '<') && bar.contains(document.activeElement) && document.activeElement.matches('input')) { placeBar(); return; }
+      barKey = key + html; bar.innerHTML = html; bind?.(bar);
+    }
+    placeBar();
+  }
+  function placeBar() {
+    if (!bar || bar.hidden) return;
+    if (matchMedia('(max-width:640px)').matches) { bar.style.left = bar.style.top = ''; return; }
+    const r = barRect?.();
+    if (!r || r.bottom < 40 || r.top > innerHeight - 40) { bar.style.visibility = 'hidden'; return; }
+    bar.style.visibility = '';
+    const w = bar.offsetWidth, h = bar.offsetHeight, top = 68, foot = innerHeight - 78;
+    const card = document.querySelector('#app.show-right #right,#right.drawer-open'), right = innerWidth - 8 - (card ? card.offsetWidth + 16 : 0);
+    let y = r.top - h - 14;
+    if (y < top) y = r.bottom + 14 + h > foot ? top : r.bottom + 14;
+    bar.style.left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, right - w)) + 'px';
+    bar.style.top = Math.max(top, Math.min(y, foot - h)) + 'px';
+  }
+
+  // ---- find anything
+  function finder(at, placeholder, search) {
+    const box = document.createElement('div'); let hits = [], on = 0;
+    box.innerHTML = `<input data-focus class="ui-search" placeholder="${esc(placeholder)}" aria-label="${esc(placeholder)}" autocomplete="off"><div class="ui-hits"></div>`;
+    const input = box.firstElementChild, list = box.lastElementChild;
+    const run = i => { const h = hits[i]; if (h) { close(); setTimeout(() => h.fn(), 0); } };   // after this click, which would close a menu it opens
+    const paint = () => {
+      hits = search(input.value.trim().toLowerCase()).slice(0, 40); on = Math.min(on, Math.max(0, hits.length - 1));
+      list.innerHTML = hits.map((h, i) => `<button data-hit="${i}" class="${i === on ? 'on' : ''}"><span>${esc(h.label)}</span><small>${esc(h.kind || '')}</small></button>`).join('') || '<p class="ui-none">Nothing matches.</p>';
+    };
+    input.oninput = () => { on = 0; paint(); };
+    input.onkeydown = e => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); on = (on + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % (hits.length || 1); paint(); list.querySelector('.on')?.scrollIntoView({ block: 'nearest' }); }
+      if (e.key === 'Enter') { e.preventDefault(); run(on); }
+    };
+    list.onclick = e => { const b = e.target.closest('[data-hit]'); if (b) run(+b.dataset.hit); };
+    paint();
+    return open(at, box, { width: 400, cls: 'ui-finder', label: 'Find' });
+  }
+
+  // ---- Details: sort rendered fields into tabs and fold away the empty ones.
+  // The original nodes move, so every existing listener keeps working.
+  const activeTab = {}, revealed = new Set();
+  function organise(root, { kind, id, tabs, always = /^$/ }) {
+    const panes = tabs.map(t => { const d = document.createElement('div'); d.className = 'ui-pane sec'; d.dataset.tab = t[0]; return d; });
+    const pick = text => tabs.findIndex(t => t[1]?.test(text));
+    const headText = el => (el.querySelector?.('.kind') || el.querySelector?.('summary') || el).firstChild?.textContent.trim() || el.textContent.trim();
+    const visit = (el, section) => {
+      if (el.nodeType !== 1) { if (el.textContent.trim()) panes[section.last].append(el); else el.remove(); return; }
+      let to = -1;
+      if (/^H[1-4]$/.test(el.tagName) || el.classList.contains('sub-h')) { to = pick(headText(el)); section.now = section.last = to < 0 ? section.base : to; }
+      else if (el.tagName === 'DETAILS') { to = pick(headText(el)); section.last = to < 0 ? section.now : to; }
+      else if (el.matches('.fld,.row,label.rng')) { to = pick([...el.querySelectorAll('span')].map(x => x.textContent).join(' ')); section.last = to < 0 ? section.now : to; }
+      else if (el.matches('.chk')) { to = pick(el.textContent.trim()); section.last = to < 0 ? section.now : to; }
+      panes[section.last].append(el);
+    };
+    for (const top of [...root.children]) {
+      const own = top.dataset.uiTab ? tabs.findIndex(t => t[0] === top.dataset.uiTab) : -1;
+      if (own >= 0) { panes[own].append(top); continue; }
+      if (!top.classList.contains('sec')) { panes[0].append(top); continue; }
+      const h = top.querySelector(':scope > h3,:scope > h4,:scope > details > summary'), base = Math.max(0, h ? pick(headText(h)) : 0);
+      if (top.classList.length > 1) { panes[base].append(top); continue; }   // a panel with its own behaviour stays whole
+      const section = { base, now: base, last: base };
+      for (const el of [...top.childNodes]) visit(el, section);
+      top.remove();
+    }
+    const shown = panes.filter(p => p.children.length);
+    for (const p of shown) foldEmpty(p, id, always);
+    let cur = activeTab[kind]; if (!shown.some(p => p.dataset.tab === cur)) cur = shown[0]?.dataset.tab;
+    root.replaceChildren(...shown);
+    if (shown.length > 1) {
+      const nav = document.createElement('div'); nav.className = 'ui-tabs'; nav.setAttribute('role', 'tablist');
+      nav.innerHTML = shown.map(p => `<button type="button" role="tab" data-ui-tab="${p.dataset.tab}">${p.dataset.tab}</button>`).join('');
+      nav.onclick = e => { const b = e.target.closest('[data-ui-tab]'); if (b) { e.stopPropagation(); activeTab[kind] = b.dataset.uiTab; show(b.dataset.uiTab); root.parentElement.scrollTop = 0; } };
+      root.prepend(nav);
+    }
+    function show(name) {
+      for (const p of shown) p.hidden = p.dataset.tab !== name;
+      root.querySelectorAll('[data-ui-tab]').forEach(b => { if (b.closest('.ui-tabs')) b.setAttribute('aria-selected', String(b.dataset.uiTab === name)); });
+    }
+    show(cur);
+  }
+  function foldEmpty(pane, id, always) {
+    const chips = [];
+    for (const f of pane.querySelectorAll('.fld')) {
+      const inputs = [...f.querySelectorAll('input,textarea,select')], name = (f.querySelector('span')?.firstChild?.textContent || '').trim();
+      if (f.closest('.sec') !== pane || f.closest('details') || f.querySelector('[data-load-entry],[data-box-rail]')) continue;
+      if (!name || !inputs.length || f.querySelector('.seg,button') || inputs.some(i => i.disabled ? false : i.type === 'checkbox' || i.type === 'range' || i.value) || always.test(name)) continue;
+      const key = id + ':' + name; if (revealed.has(key)) continue;
+      f.hidden = true; chips.push([name, key, f]);
+    }
+    for (const r of pane.querySelectorAll('.row')) if (r.children.length && [...r.children].every(c => c.hidden)) r.hidden = true;
+    if (!chips.length) return;
+    const add = document.createElement('div'); add.className = 'ui-add'; add.innerHTML = '<small>Add</small>';
+    for (const [name, key, f] of chips) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = '＋ ' + name;
+      b.onclick = e => { e.stopPropagation(); revealed.add(key); f.hidden = false; const row = f.closest('.row'); if (row) row.hidden = false; b.remove(); if (!add.querySelector('button')) add.remove(); f.querySelector('input,textarea,select')?.focus(); };
+      add.append(b);
+    }
+    pane.append(add);
+  }
+  function reveal(el) {
+    const pane = el.closest('.ui-pane'), root = pane?.parentElement; if (!pane) return;
+    root.querySelector(`.ui-tabs [data-ui-tab="${pane.dataset.tab}"]`)?.click();
+    for (const h of [el.closest('.fld'), el.closest('.row')]) if (h) h.hidden = false;
+  }
+  const openTab = (kind, name) => { activeTab[kind] = name; };
+  return { open, close, place, select, placeBar, finder, organise, openTab, reveal, get popup() { return pop; } };
+})();
+
+// The Details card. On a phone it is a bottom sheet and the drawing stays
+// visible above it. On larger screens it floats and can be pinned open.
+const Phone=(()=>{
+  const query=matchMedia('(max-width:640px)');
+  let hooks=null;
+  const pinned=()=>!query.matches&&!!hooks?.pinned?.();
+  function init(options){
+    hooks=options;
+    const panel=options.panel,head=document.createElement('div');
+    head.className='sheet-bar';
+    head.innerHTML='<b>Details</b><button type="button" data-hints aria-pressed="false" title="Show tips" aria-label="Show tips">?</button>'+
+      '<button type="button" data-pin aria-pressed="false" title="Keep Details open" aria-label="Keep Details open">Pin</button>'+
+      '<button type="button" class="sheet-close" aria-label="Close details">✕</button>';
+    head.querySelector('.sheet-close').onclick=()=>{if(pinned())hooks.pin(false);hooks.close();paint()};
+    head.querySelector('[data-pin]').onclick=()=>{hooks.pin(!pinned());paint()};
+    head.querySelector('[data-hints]').onclick=e=>e.currentTarget.setAttribute('aria-pressed',String(panel.classList.toggle('hints')));
+    const paint=()=>head.querySelector('[data-pin]').setAttribute('aria-pressed',String(pinned()));
+    paint();
+    panel.prepend(head);
+    // Swipe the bar down to close the sheet.
+    let start=null;
+    head.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))start=e.clientY});
+    head.addEventListener('pointerup',e=>{if(query.matches&&start!==null&&e.clientY-start>40)hooks.close();start=null});
+    head.addEventListener('pointercancel',()=>start=null);
+    query.addEventListener('change',()=>{if(query.matches)hooks.close();paint();hooks.refresh?.()});
+  }
+  function title(text){
+    const b=hooks?.panel.querySelector('.sheet-bar b');
+    if(b)b.textContent=text||'Details';
+  }
+  return {get on(){return query.matches},init,title,get pinned(){return pinned()},open:()=>hooks?.open(),close:()=>hooks?.close()};
+})();
+
 let room,selected,mode='move',historyStack=[],drag=null,measure=[],zoom=1,center,hidden=new Set();
 const current=()=>room.items.find(i=>i.id===selected);
 function remember(){historyStack.push(JSON.stringify(room));if(historyStack.length>80)historyStack.shift()}
 function refreshHandle(){
  if($('rotateHandle'))draw(checks().concat(room.cells?floorConflicts():[]));
+ if(typeof shellReady==='function'&&shellReady()){planDistances();UI.placeBar()}
 }
 new ResizeObserver(refreshHandle).observe(svg);
 function fit(){zoom=1;center=[room.w/2,room.h/2];view()}
@@ -1293,6 +1643,7 @@ function render(){
  if(i?.type==='Walkway')$('distances').innerHTML='<h3>Narrowest open width</h3><b>'+clearWidth(i)+' mm</b> of '+Math.min(i.w,i.h)+' mm';
  $('report').innerHTML=issues.length?issues.map(([a,b,t])=>`<button ${a.axis?'data-wall-issue="'+edges.findIndex(e=>belongs(a,e))+'"':'data-issue="'+a.id+'"'}>${esc(t)}</button>`).join(''):'<div class="good">✓ No conflicts detected</div>';
  for(const b of $('layers').querySelectorAll('input'))b.checked=!hidden.has(b.value);
+ if(typeof shellRender==='function'&&shellReady())shellRender(issues);
 }
 function commit(){
  if(zoom===1&&current()?.type==='Door')view();
@@ -1505,7 +1856,6 @@ $('browse').onclick=openCatalogue;
 $('repeat').onclick=()=>{setMode('place');svg.focus({preventScroll:true})};
 
 $('layers').innerHTML=['Layout','Walkways',...Object.keys(services)].map(k=>`<label class="layer">${services[k]?badge(k):''}${k==='Air'?'Compressed air':k}<input type="checkbox" checked value="${k}"></label>`).join('');
-$('legend').innerHTML=Object.keys(services).map(k=>`<span>${badge(k)} ${k==='Air'?'Compressed air':k}</span>`).join('');
 $('layers').onchange=e=>{
  const k=e.target.value;e.target.checked?hidden.delete(k):hidden.add(k);
  if(current()&&!visible(current()))selected=null;render();
@@ -1781,6 +2131,87 @@ $('planFile').onchange=async e=>{
 window.addEventListener('beforeunload',e=>{
  if(unsaved){e.preventDefault();e.returnValue=''}
 });
+
+let shellUp=false;function shellReady(){return shellUp}
+// The plan fills the window. Sizes and the first actions sit beside the item,
+// distances are drawn on the plan, and Details holds the rest.
+const store_=k=>{try{return localStorage.getItem(k)}catch{return null}},keep_=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+const panel_=$('right'),detailsOpen=()=>panel_.classList.contains('drawer-open');
+function openDetails(){UI.close();panel_.classList.add('drawer-open');UI.placeBar()}
+function closeDetails(){panel_.classList.remove('drawer-open');UI.placeBar();shellBar()}
+Phone.init({panel:panel_,open:openDetails,close:closeDetails,refresh:()=>render(),pinned:()=>store_('floorplan.pin')==='1',pin:on=>{keep_('floorplan.pin',on?'1':'0');if(on)openDetails()}});
+function planDistances(){
+ svg.querySelector('#planDistances')?.remove();
+ const i=current();if(!i||service(i)||drag?.rotate||['Door','Window','Wall','Walkway'].includes(i.type)||mode!=='move')return;
+ const b=extent(i),cy=b.y+b.h/2,cx=b.x+b.w/2,others=room.items.filter(a=>a!==i&&solid(a)&&visible(a)&&a.type!=='Wall').map(a=>extent(a));
+ // To the nearest thing on each side: another item, or the outer wall.
+ const across=others.filter(o=>o.y<cy&&o.y+o.h>cy),down=others.filter(o=>o.x<cx&&o.x+o.w>cx);
+ const left=Math.max(0,...across.filter(o=>o.x+o.w<=b.x+1).map(o=>o.x+o.w)),right=Math.min(room.w,...across.filter(o=>o.x>=b.x+b.w-1).map(o=>o.x));
+ const top=Math.max(0,...down.filter(o=>o.y+o.h<=b.y+1).map(o=>o.y+o.h)),bottom=Math.min(room.h,...down.filter(o=>o.y>=b.y+b.h-1).map(o=>o.y));
+ const s=Math.max(room.w/8000,room.h/5500)/zoom,part=(x,y,X,Y)=>{const d=Math.round(Math.hypot(X-x,Y-y));if(d<30)return'';const mx=(x+X)/2,my=(y+Y)/2,w=String(d).length*82*s+90*s;
+  return `<path d="M${x} ${y}L${X} ${Y}" stroke="#0d9488" stroke-width="${16*s}" stroke-dasharray="${50*s} ${38*s}" fill="none"/>`+(d>w*1.1||y!==Y&&d>190*s?`<rect x="${mx-w/2}" y="${my-85*s}" width="${w}" height="${170*s}" rx="${40*s}" fill="white"/>${label(mx,my,String(d),125*s,'#0f766e')}`:'')};
+ const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='planDistances';g.setAttribute('pointer-events','none');
+ g.innerHTML=part(left,cy,b.x,cy)+part(b.x+b.w,cy,right,cy)+part(cx,top,cx,b.y)+part(cx,b.y+b.h,cx,bottom);
+ const handle=$('rotateHandle');handle?svg.insertBefore(g,handle):svg.append(g);
+}
+function shellBar(){
+ const i=current(),btn=(k,l,t='')=>`<button type="button" data-bar="${k}" title="${t||l}">${l}</button>`,sep='<i class="ui-sep"></i>',tail=sep+`<button type="button" data-bar="details" aria-pressed="${detailsOpen()}">Details</button>`;
+ const num=(k,l,v)=>`<label class="ui-value"><small>${l}</small><input type="number" data-size="${k}" value="${v}" aria-label="${l==='W'?'Width':'Depth'} in mm"></label>`;
+ let html='',rect=null;
+ if(mode!=='move')html='';
+ else if(i){
+  html=`<span class="ui-name">${esc(i.name)}</span>`+(service(i)?'':i.type==='Door'?num('w','W',openingWidth(i)):num('w','W',i.w)+num('h','D',i.h))+(service(i)?'':btn('rotate','⟳ 90°','Rotate (Space)'))+btn('lock',i.locked?'Unlock':'Lock')+(!service(i)&&solid(i)&&i.type!=='Wall'?btn('near','Services','Nearest power, network, air and water'):'')+btn('copy','Duplicate')+btn('delete','Remove')+tail;
+  rect=()=>{ // clear of the rotate handle as well as the item
+   const a=svg.querySelector('[data-id="'+i.id+'"]')?.getBoundingClientRect(),h=$('rotateHandle')?.getBoundingClientRect();if(!a||!h)return a;
+   const top=Math.min(a.top,h.top),bottom=Math.max(a.bottom,h.bottom);return{left:a.left,right:a.right,width:a.width,top,bottom}};
+ }else if(room.cells&&edges[partition]){
+  html=`<span class="ui-name">Shared wall</span><button data-floor-action="door">＋ Doorway</button><button data-floor-action="double">＋ Double doors</button>`+tail;
+  rect=()=>svg.querySelector('[data-wall="'+partition+'"]')?.getBoundingClientRect();
+ }else if(room.cells&&activeRoom&&roomPicked){
+  html=`<span class="ui-name">${esc(room.names[activeRoom])}</span>`+btn('splitX','Split ↔')+btn('splitY','Split ↕')+tail;
+  rect=()=>{const c=parts(activeRoom)[0],m=svg.getScreenCTM(),x=c.x*m.a+m.e,y=c.y*m.d+m.f;return{left:x,right:x+c.w*m.a,width:c.w*m.a,top:y+70,bottom:y+c.h*m.d}};
+ }
+ UI.select(String(selected??partition??activeRoom),html,root=>{
+  for(const f of root.querySelectorAll('[data-size]'))f.onchange=()=>{const field=$('properties').querySelector('[data-field="'+f.dataset.size+'"]');if(!field)return;field.value=f.value;field.dispatchEvent(new Event('change',{bubbles:true}));f.value=current()?.[f.dataset.size]??f.value};
+  root.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+   if(b.dataset.floorAction)return floorAction(b);
+   const k=b.dataset.bar;
+   if(k==='details')return detailsOpen()?(keep_('floorplan.pin','0'),closeDetails()):(openDetails(),shellBar());
+   if(k==='near'){UI.open(b,$('distances').innerHTML,{width:230,label:'Nearest connections'});return}
+   if(k.startsWith('split'))return setMode(k);
+   action(k)};
+  if(i?.locked)root.querySelectorAll('[data-size],[data-bar=rotate],[data-bar=delete]').forEach(x=>x.disabled=true);
+ },rect);
+}
+let roomPicked=false;
+svg.addEventListener('pointerup',()=>{roomPicked=true;setTimeout(shellBar)});
+function shellRender(issues){
+ planDistances();shellBar();
+ const pill=$('checkPill');pill.textContent=issues.length?issues.length+(issues.length===1?' conflict':' conflicts'):'✓ No conflicts';pill.classList.toggle('bad',!!issues.length);
+ // Hints appear only while placing, measuring or turning something.
+ $('status').dataset.quiet=String(mode==='move'&&!drag?.rotate&&!drag?.opening);
+ statusText=$('status').textContent;
+ $('roomsButton').hidden=!room.cells;
+ const i=current();Phone.title(i?i.name:room.cells&&edges[partition]?'Shared wall':room.cells&&activeRoom?room.names[activeRoom]:planName());
+ if(Phone.pinned)panel_.classList.add('drawer-open');
+}
+let statusText='';
+new MutationObserver(()=>{if($('status').textContent===statusText)return;$('status').dataset.quiet='false';clearTimeout(shellRender.t);shellRender.t=setTimeout(()=>{if(mode==='move'&&!drag)$('status').dataset.quiet='true'},4500)}).observe($('status'),{childList:true,characterData:true,subtree:true});
+$('checkPill').onclick=()=>{openDetails();$('report').scrollIntoView({block:'nearest'})};
+const layersBox=$('layers'),roomBox=$('roomList'),spare=$('spare');
+$('layersButton').onclick=e=>UI.open(e.currentTarget,layersBox,{width:220,label:'Layers',onclose:()=>spare.append(layersBox)});
+$('roomsButton').onclick=e=>UI.open(e.currentTarget,roomBox,{width:250,label:'Rooms',onclose:()=>spare.append(roomBox)});
+roomBox.addEventListener('click',e=>{if(e.target.closest('[data-zone]')){roomPicked=true;UI.close();shellBar()}});
+$('findButton').onclick=e=>UI.finder(e.currentTarget,'Find an item, room or command',q=>[
+ ...room.items.filter(i=>i.name.toLowerCase().includes(q)).map(i=>({label:i.name,kind:service(i)?'Service':'Item',fn:()=>{selected=i.id;setMode('move')}})),
+ ...(room.cells?zones().filter(z=>room.names[z].toLowerCase().includes(q)).map(z=>({label:room.names[z],kind:'Room',fn:()=>{selectRoom(z);roomPicked=true;shellBar()}})):[]),
+ ...[['Insert a part','browse'],['Measure a distance','measureButton'],['Room size','sizeButton'],['Show or hide layers','layersButton'],['Plans, backups and recovery','fileMenu'],['Layout checks','checkPill'],['Undo','undo'],['Reset this plan','reset']].filter(c=>c[0].toLowerCase().includes(q)).map(([label,id])=>({label,kind:'Command',fn:()=>$(id).click()}))]);
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('findButton').click()}});
+$('sizeButton').addEventListener('click',()=>{openDetails();setMode('move')});
+addEventListener('resize',()=>UI.placeBar());
+if(Phone.pinned)openDetails();
+backLayers.push(()=>{if(mode!=='move'){setMode('move');return true}},()=>{if(detailsOpen()){keep_('floorplan.pin','0');closeDetails();return true}});
+shellUp=true;
 
 const appsMenu = () => document.getElementById('appsw'), appsLogo = () => document.querySelector('#titlebar .logo');
 function closeApps() { appsMenu()?.classList.remove('on'); appsLogo()?.classList.remove('open'); appsLogo()?.setAttribute('aria-expanded', 'false'); }

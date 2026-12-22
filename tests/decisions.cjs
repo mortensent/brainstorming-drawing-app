@@ -1,3 +1,4 @@
+const {cmd,pin,tab}=require('./shell.cjs');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {chromium}=require('playwright');
@@ -52,7 +53,7 @@ console.log('PASS clock, edge detection, timers, reset, counter, latch, hysteres
    if(u.pathname==='/')return r.fulfill({path:'app/index.html'});
    return r.abort();
   });
-  const p=await ctx.newPage();
+  await pin(ctx);const p=await ctx.newPage();
   await p.goto('https://app.test/');
   await p.waitForSelector('[data-node]');
   await p.evaluate(()=>Linkboard.load({id:'mixed',title:'Workshop',nodes:[
@@ -63,7 +64,7 @@ console.log('PASS clock, edge detection, timers, reset, counter, latch, hysteres
   diagramInk:[{color:'#e3404c',points:[[-270,40,3],[-90,44,3]]}]}));
   await p.click('#blocks-present');
   const live=p.locator('#drawing-presentation');
-  await live.locator('input[type=range]').press('End');
+  await live.locator('.dv-map input[type=range]').press('End');
   assert.match(await live.locator('.dv-threshold').innerText(),/Fail/);
   assert.equal(await live.locator('[data-node=motor]').textContent(),'Motor drive');
   assert.equal(await live.locator('[data-edge=ordinary] .line').count(),1);
@@ -75,7 +76,7 @@ console.log('PASS clock, edge detection, timers, reset, counter, latch, hysteres
     {id:'condition',name:'Temperature limit',x:250,y:0}
   ],edges:[]}));
   await p.click('#canvas [data-node=condition]');
-  await p.click('[data-make-threshold]');
+  await p.click('#sel-bar [data-bar=type]');await p.click('.ui-pop [data-block=threshold]');
   await p.getByRole('combobox',{name:'Input',exact:true}).selectOption('sensor');
   await p.fill('#insp [data-limit]','19.5');
   assert.match(await p.innerText('#insp .th-result'),/Pass/);
@@ -85,7 +86,7 @@ console.log('PASS clock, edge detection, timers, reset, counter, latch, hysteres
   await p.locator('#insp [data-slider]').press('ArrowRight');
   assert.equal(await p.inputValue('#insp [data-limit]'),'19.5');
   assert.equal(await p.evaluate(()=>Linkboard.doc.nodes[1].logic.op),'threshold');
-  await p.click('[data-block=add]');
+  await p.click('[data-cmd=insert]');await p.click('#left [data-block=add]');
   const sumBox=p.locator('#canvas [data-node]').filter({hasText:/Σ/});
   assert.equal(await sumBox.locator('.lbl').textContent(),'Σ');
   const size=()=>p.evaluate(()=>{const {w,h}=Linkboard.doc.nodes.at(-1);return [w,h]});
@@ -101,10 +102,10 @@ console.log('PASS clock, edge detection, timers, reset, counter, latch, hysteres
   assert.match(await p.innerText('.dv-source'),/Sum · 19.5/);
   await p.click('[data-return]');
   await p.evaluate(()=>Linkboard.load({id:'testLogic',title:'Decision model',nodes:[{id:'context',name:'Project notes',x:0,y:0,w:180,h:80}],diagramInk:[{color:'#e3404c',points:[[0,85,3],[180,93,3]]}],edges:[],tags:[]}));
-  await p.click('[data-example]');await p.click('#blocks-present');
+  await p.click('[data-cmd=insert]');await p.click('[data-example]');await p.click('#blocks-present');
   const result=p.getByText('Ready to proceed',{exact:true});
   await result.waitFor();
-  await p.selectOption('[data-scenario]','0');await p.getByText('Review requirements',{exact:true}).waitFor();
+  await p.click('[data-dv-more]');await p.selectOption('[data-scenario]','0');await p.getByText('Review requirements',{exact:true}).waitFor();
   await p.click('.dv-node .dv-why:has-text("Proceed")');
   assert.match(await p.innerText('.dv-detail'),/£12500/);
   p.once('dialog',dialog=>dialog.accept('Too expensive'));
@@ -113,12 +114,12 @@ console.log('PASS clock, edge detection, timers, reset, counter, latch, hysteres
   await p.selectOption('[aria-label="Compare signal"]',{label:'Proceed'});
   assert.equal(await p.locator('.dv-history path').count(),2);
   await p.click('[data-return]');
-  await p.click('[data-block=slider]');
+  await p.click('[data-cmd=insert]');await p.click('#left [data-block=slider]');
   const setField=async(sel,value)=>{await p.fill(sel,value);await p.locator(sel).press('Tab')};
   await setField('[data-block-name]','Current');
   await p.selectOption('[data-prop=unit]','A');
   await setField('[data-prop=value]','20');
-  await p.click('[data-block=threshold]');
+  await p.click('[data-cmd=insert]');await p.click('#left [data-block=threshold]');
   await setField('[data-block-name]','Current limit');
   await p.selectOption('[data-source="0"]',{label:'Current'});
   await p.selectOption('#insp [data-test]','≥');
@@ -143,7 +144,7 @@ console.log('PASS clock, edge detection, timers, reset, counter, latch, hysteres
   await p.fill('#insp [data-limit]','24');
   await p.waitForFunction(()=>JSON.parse(localStorage.getItem('linkboard.doc.testLogic'))?.nodes.find(n=>n.name==='On schedule')?.logic.limit===24);
   await p.reload();await box.waitFor();assert.match(await box.textContent(),/24 days · Pass/);
-  await p.click('#blocks-present');await p.selectOption('[data-scenario]',{label:'Too expensive'});
+  await p.click('#blocks-present');await p.click('[data-dv-more]');await p.selectOption('[data-scenario]',{label:'Too expensive'});
   await p.getByText('Review requirements',{exact:true}).waitFor();
   await p.goto('https://app.test/sidequest/');
   await p.waitForFunction(()=>window.hooks&&window.SideQuest?.deck);
@@ -158,6 +159,7 @@ console.log('PASS clock, edge detection, timers, reset, counter, latch, hysteres
     for(const i of [1,0]){st.sel=d.scenes[i].id;importLinkboard('testLogic')}
   });
   const route=k=>p.locator('[data-route-key="'+k+'"][data-route-field=source]');
+  await tab(p,'Live');
   await route('next').selectOption({label:'Decision model · Proceed'});
   await p.selectOption('[data-route-key=next][data-route-field=mode]','restrict');
   await route('0').selectOption({label:'Decision model · Proceed'});
@@ -190,7 +192,7 @@ console.log('PASS clock, edge detection, timers, reset, counter, latch, hysteres
   assert.equal(await audience.locator('.threshold-editor').count(),0);
   assert.ok(await p.isDisabled('#routeBar [data-rule=next]'));
   assert.equal(await p.evaluate(()=>SideQuest.deck.scenes[0].c.diagram.logic.nodes.find(n=>n.name==='On schedule').logic.limit),24);
-  await p.click('#pbox [data-reset]');
+  await p.click('#pbox [data-dv-more]');await p.click('#pbox [data-reset]');
   assert.match(await deadline.innerText(),/24 days/);
   await p.click('#pbox [role=switch]');
   await audience.getByText('Review requirements',{exact:true}).first().waitFor();
@@ -205,7 +207,7 @@ console.log('PASS clock, edge detection, timers, reset, counter, latch, hysteres
   await p.evaluate(()=>{SideQuest.exit();SideQuest.deck.scenes[0].detours[0].decision.mode='auto';SideQuest.present(SideQuest.deck.start)});
   assert.equal(await p.getAttribute('#pbox [role=switch]','aria-checked'),'true');
   await p.click('#pbox [role=switch]');
-  await p.waitForFunction(()=>!hooks.PR.busy&&hooks.PR.id===SideQuest.deck.scenes[2].id);
+  await p.waitForFunction(()=>!hooks.PR.busy&&hooks.PR.id===SideQuest.deck.scenes[2].id,null,{timeout:15000});
   await p.goto('https://app.test/sidequest/?demo=decisions&slide=1');
   await p.locator('#edbox .dbox').filter({hasText:'On schedule'}).click();
   await p.fill('#insp [data-limit]','12');
@@ -218,20 +220,20 @@ console.log('PASS clock, edge detection, timers, reset, counter, latch, hysteres
   assert.ok(!await p.isDisabled('#routeBar [data-rule=next]'));
   await p.evaluate(()=>{SideQuest.exit();SideQuest.present(SideQuest.deck.start)});
   assert.match(await deadline.innerText(),/12 days/);
-  await p.selectOption('#pbox [data-scenario]','0');
+  await p.click('#pbox [data-dv-more]');await p.selectOption('#pbox [data-scenario]','0');
   await p.waitForSelector('#routeBar [data-rule=next]:disabled');
   await p.click('#routeBar button:has-text("Why?")');
   assert.match(await p.innerText('#routeBar div'),/£12500/);
   await p.evaluate(()=>{SideQuest.exit();hooks.st.sel=SideQuest.deck.start;hooks.st.view='scene';hooks.render()});
   const shared=()=>p.evaluate(()=>SideQuest.deck.scenes.map(s=>s.c.diagram.logic).filter(Boolean).map(g=>[g.id,g.nodes.length]));
   const before=await shared();
-  await p.selectOption('#block-add','mul');
+  const add=async op=>{await p.click('#edtools [data-cmd=insert]');await p.click('.ui-pop [data-block='+op+']')};
+  await add('mul');
   const after=await shared();
   assert.notEqual(after[0][0],after[1][0]);
   assert.equal(after[0][1],before[0][1]+1);
   assert.deepEqual(after[1],before[1]);
   await p.evaluate(()=>{SideQuest.exit();hooks.loadDeck(hooks.build('Canvas','paper',[{k:'a',t:'diagram',c:{title:'Example'}}]));hooks.st.sel=SideQuest.deck.start;hooks.st.view='scene';hooks.render()});
-  const add=async op=>p.selectOption('#block-add',op);
   await add('number');await setField('[data-prop=value]','12');
   await add('slider');await setField('[data-prop=value]','3');
   await add('mul');

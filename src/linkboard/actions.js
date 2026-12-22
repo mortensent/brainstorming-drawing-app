@@ -146,8 +146,8 @@ function zoomAt(sx, sy, f) {
 }
 function zoomCenter(f) { const r = stageRect(); zoomAt(r.width / 2, r.height / 2, f); }
 function insets() {
-  const mob = innerWidth <= 900;
-  return { l: !mob && EDIT && !appEl.classList.contains('no-left') ? 292 : 16, r: !mob && !appEl.classList.contains('no-right') ? 332 : 16, t: mob ? 124 : 76, b: EDIT ? 80 : 24 };
+  const mob = innerWidth <= 760;
+  return { l: 16, r: innerWidth > 640 && appEl.classList.contains('show-right') ? 332 : 16, t: mob ? 124 : 76, b: EDIT ? 80 : 24 };
 }
 function fitView() {
   const ns = doc.nodes.filter(n => !isHidden(n)); const r = stageRect(), m = insets();

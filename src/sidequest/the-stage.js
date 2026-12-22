@@ -85,8 +85,8 @@ async function runTransition(box, curEl, nxtEl, tr, from, to) {
 /* Fly over the map: the slide becomes its card on the map, the camera pulls out to show both
    ends, travels, and dives into the target card, which becomes the next slide. */
 function flyWorld(opt = {}) {
-  const w = document.createElement('div'); w.className = 'flyworld';
-  w.innerHTML = backdropHTML() + mapEdgesSVG(opt) + deck.scenes.map(s => cardHTML(s, opt)).join('');
+  const w = document.createElement('div'); w.className = 'flyworld'; roadVars(w, bgStyle() === 'off' ? {} : bgLook());
+  w.innerHTML = backdropHTML(false, false) + mapEdgesSVG(opt) + deck.scenes.map(s => cardHTML(s, opt)).join('');
   return w;
 }
 async function flyTransition(box, curEl, nxtEl, from, to) {

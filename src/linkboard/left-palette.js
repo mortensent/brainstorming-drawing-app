@@ -5,10 +5,8 @@ function renderPalette() {
   const tab = view.ltab || 'shapes';
   document.querySelectorAll('[data-ltab]').forEach(b => b.classList.toggle('on', b.dataset.ltab === tab));
   document.querySelectorAll('.lpane').forEach(p => p.classList.toggle('on', p.dataset.pane === tab));
-  renderParts();
+  renderInsert(); renderParts();
   renderSignalPane();
-  $('#shape-grid').innerHTML = SHAPES.map(([s, l]) => `<button class="shape-btn${view.tool === 'box' && !view.newPart && view.newShape === s ? ' on' : ''}" draggable="true" data-shape="${s}" title="${l}: drag onto the drawing, or click to place several">${shapeIcon(s)}</button>`).join('');
-  $('#color-row').innerHTML = COLORS.map(c => `<button class="sw-btn${view.newColor === c ? ' on' : ''}" data-color="${c}" title="${c}" style="background:var(--c-${c})"></button>`).join('');
   const at = $('#active-tag');
   at.className = 'active-tag' + (view.activeTag ? ' set' : '');
   at.innerHTML = view.activeTag ? `New connections: <b>${esc(activeTagName())}</b><button data-cmd="clear-active" title="Clear">✕</button>` : 'Pick a tag to use for new connections, or to apply to the selected connection.';

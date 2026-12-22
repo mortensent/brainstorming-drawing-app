@@ -1,3 +1,4 @@
+const {tab}=require('./shell.cjs');
 // Exercise presenter and audience using the standalone build, without a server.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
@@ -14,6 +15,7 @@ const fs = require('node:fs');
     await ctx.route('**/*', r => r.fulfill({contentType:'text/html',body:html}));
     const p = await ctx.newPage(), url = 'https://app.test/sidequest/';
     await p.goto(url+'?demo=lecture&slide=3');
+    await p.click('[data-cmd=menu-slide]');await p.locator('#menu .mi').last().click();await tab(p,'Notes');
     await p.click('[data-pull-edit="-1"]');
     await p.fill('dialog [name=title]', 'Supply limits');
     await p.fill('dialog [name=body]', 'Battery rating');
@@ -62,12 +64,12 @@ const fs = require('node:fs');
     await p.selectOption('dialog select','Action');
     await p.fill('dialog textarea','Send slides');
     await p.click('dialog .saveEntry');
-    await p.click('#reviewMeeting');
+    await p.click('#moreMeeting');await p.locator('#menu .mi',{hasText:'Questions and notes'}).click();
     assert.equal(await p.locator('dialog article img').count(),2);
     await p.locator('dialog input[type=text]').first().fill('Owner: Sam');
     await p.locator('dialog input[type=checkbox]').first().check();
     await p.locator('.returnNote').last().click();
-    await p.waitForFunction(id=>!hooks.PR.busy && hooks.PR.id === id,start);
+    await p.waitForFunction(id=>!hooks.PR.busy && hooks.PR.id === id,start,{timeout:15000}); // a map flight, drawn in software here
     await p.click('#resumeMeeting');
     await p.waitForFunction(id=>!hooks.PR.busy && hooks.PR.id !== id,start);
     await p.keyboard.press('Escape');

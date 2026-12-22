@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------ rendering */
-function render() { renderCanvas(); renderLegend(); renderPalette(); renderInspector(); renderTop(); renderBreakoutPop(); }
+function render() { renderCanvas(); renderLegend(); renderPalette(); renderInspector(); renderTop(); renderBreakoutPop(); selectionBar(); if (Phone.pinned) showPanel('right'); }
 
 function applyTransform() {
   const t = `translate(${r1(view.tx)},${r1(view.ty)}) scale(${view.k})`;
@@ -9,6 +9,7 @@ function applyTransform() {
   $('#zoom-lbl').textContent = Math.round(view.k * 100) + '%';
   if (view.boPop) placeBreakoutPop();
   if (typeof renderMinimap === 'function') renderMinimap();
+  UI.placeBar();
 }
 
 function renderCanvas() {
@@ -37,7 +38,6 @@ function renderCanvas() {
   if (EDIT) for (const z of doc.zones) h += zoneSVG(z);
   h += explodeBackdropSVG();
   const logic=doc.nodes.some(n=>n.logic)?Decisions.create(Decisions.model(doc)):null;
-  $('#blocks-present').hidden=!logic;
   for (const n of nodes) h += nodeSVG(n, focusNodes,logic);
   h += edgesSVG(buildRoutes(), focusEdges);
   h += annotationsOverlaySVG();

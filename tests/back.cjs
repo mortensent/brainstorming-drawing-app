@@ -1,4 +1,5 @@
 // Android back calls appBack() and leaves the app only when it returns false.
+const {cmd,pin,tab}=require('./shell.cjs');
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 (async()=>{
@@ -25,7 +26,7 @@ const {chromium}=require('playwright');
     assert.equal(await back(),true);
     assert.equal(await p.locator('#present.on').count(),0);
     await p.locator('#edbox .dbox').filter({hasText:'Within budget'}).tap();
-    await p.locator('#sel-bar button').filter({hasText:'Properties'}).tap();
+    await p.locator('#sel-bar button').filter({hasText:'Details'}).tap();
     assert.equal(await back(),true);
     assert.equal(await p.locator('#right.drawer-open').count(),0);
     assert.ok(await p.isVisible('#edbox'));
@@ -39,13 +40,13 @@ const {chromium}=require('playwright');
       {id:'speed',name:'Speed',x:0,y:0,w:190,h:74,logic:{op:'slider',value:25,min:0,max:100,step:1}}],edges:[],tags:[]}));
     await p.click('#blocks-present');
     await p.waitForSelector('#drawing-presentation');
-    await p.click('[data-cmd=ink-notes]').catch(()=>{});
+    await cmd(p,'ink-notes').catch(()=>{});
     await p.evaluate(()=>document.querySelector('#appsw')?.classList.add('on'));
     assert.equal(await back(),true);
     assert.ok(await p.isVisible('#drawing-presentation'));
     assert.equal(await back(),true);
     assert.equal(await p.locator('#drawing-presentation').count(),0);
-    await p.click('[data-cmd=ink-notes]');
+    await cmd(p,'ink-notes');
     await p.waitForSelector('dialog[open]');
     assert.equal(await back(),true);
     assert.equal(await p.locator('dialog[open]').count(),0);

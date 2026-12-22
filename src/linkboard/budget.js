@@ -219,13 +219,13 @@ function engineeringInspector(ids) {
       ${budgetKeys.filter(key=>!group || key!=='voltage').map(key=>`<label class="fld"><span>${quantities[key][0]}</span>
       <input data-quantity="${key}" placeholder="${unitSpec(key)[1]}" value="${esc(n[field]?.[key] ?? '')}" ${EDIT?'':'readonly'}></label>`).join('')}
       ${EDIT?'<button class="btn sm" data-budget>All budgets</button>':''}</details>`:''}
-    ${EDIT?'<button class="btn sm" data-viewers>Viewer links</button><div class="hint-sm" id="linked-viewers"></div>':''}
     <details><summary>Evidence · ${files.length}</summary>
     ${files.map((a,j)=>`<p>${esc(a.summary)}</p>${a.fileId?`<button class="btn sm" data-download="${j}">${esc(a.filename)}</button>`:''}
       ${EDIT?`<button class="btn sm" data-unlink="${j}">Remove</button>`:''}`).join('')}
     ${EDIT?`<label class="fld"><span>Finding for review slides</span><textarea id="finding" maxlength="240"></textarea></label>
     <input type="file" id="proof" style="max-width:100%"><p class="hint-sm">Optional file stays in this browser. Removing a reference keeps the file for older revisions.</p>
-    <button class="btn sm" data-proof>Add finding</button>`:''}</details></div>`;
+    <button class="btn sm" data-proof>Add finding</button>`:''}</details>
+    ${EDIT?'<button class="btn sm" data-viewers>Viewer links</button><div class="hint-sm" id="linked-viewers"></div>':''}</div>`;
 }
 insp.addEventListener('change',({target:t})=>{
   const k=t.dataset.quantity, n=byId([...view.sel][0]);

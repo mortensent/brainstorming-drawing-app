@@ -13,11 +13,11 @@ const palPayload = el => el.dataset.block ? {kind:'block',id:el.dataset.block} :
 $('#left').addEventListener('dragstart', e => {
   const el = e.target.closest?.('[data-block],[data-shape],#part-list [data-part],#tag-groups [data-tpl],#tag-groups [data-tag],#sig-list [data-sigdef]');
   const p = el && EDIT && palPayload(el); if (!p) return;
-  palDrag = p; hideTip(); closeMenu();
+  palDrag = p; hideTip(); closeMenu(); setTimeout(() => { if (palDrag) appEl.classList.add('pal-dragging'); }, 0);
   e.dataTransfer.setData(DND, JSON.stringify(p)); e.dataTransfer.setData('text/plain', ''); e.dataTransfer.effectAllowed = 'copy';
 });
 function endPalDrag() {
-  palDrag = null; dropEdgeEl = markDrop(dropEdgeEl, null); dropBoxEl = markDrop(dropBoxEl, null);
+  palDrag = null; appEl.classList.remove('pal-dragging', 'show-left'); dropEdgeEl = markDrop(dropEdgeEl, null); dropBoxEl = markDrop(dropBoxEl, null);
 }
 $('#left').addEventListener('dragend', endPalDrag);
 function palDropAt(e) {

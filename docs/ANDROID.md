@@ -8,18 +8,18 @@ Back closes the top layer first: a menu, a dialog or the Notes page, then a pres
 
 ## Drawing
 
-- Tap the plus button and choose a blank drawing or an example. Swipe the upper action strip sideways for more commands.
-- Tap the box tool, then tap the canvas. Select the arrow tool to move a box. Double-tap a box to rename it.
+- Tap the arrow by the title, then **New drawing**, for a blank drawing or an example.
+- Tap **＋ Insert** and choose a shape, part or control. It is placed in a free spot. Drag to move it. Double-tap a box to rename it.
 - Tap Connect, then tap the two boxes. Long-press for the context menu. Pinch with two fingers to zoom.
 - The S Pen uses standard pen events. Touch events are ignored while drawing with a pen and briefly after pen movement. Button and eraser events depend on the tablet and WebView.
-- Tap **Notes** in the upper toolbar to write or sketch on a separate page for this drawing. The pressure reading shows what the WebView reports. Choose colour and width, try varying pressure, or switch to Eraser to remove whole strokes. Leave **Finger drawing** off for palm rejection. Enable it for a phone without a pen.
+- Tap **Pen → Notes page** to write or sketch on a separate page for this drawing. The pressure reading shows what the WebView reports. Choose colour and width, try varying pressure, or switch to Eraser to remove whole strokes. Leave **Finger drawing** off for palm rejection. Enable it for a phone without a pen.
 - In Notes, select **Pen**, hold the S Pen side button and touch a stroke to erase it. Release the button to write again. The Eraser button highlights when the side button is detected. A red ring marks tip contact on the page. Lift the pen and release the button before writing. Hovering alone does not erase. The diagram canvas keeps its context menu shortcut.
 - **Done** returns to the diagram. Notes save with the draft and travel with JSON and standalone HTML. **Save PNG** exports just the handwriting on white. Notes do not appear on diagram image exports.
 - Tap the green logo to switch to Side quest.
 
 ## Drawing over a diagram
 
-Tap **Draw** in the upper toolbar. Write directly over the diagram with the S Pen. For touch input, turn on **Finger drawing**. Use **Pan** to move the view, **−** and **+** to change scale, and **Pen** to resume drawing. The S Pen side button and **Eraser** remove ink without deleting components. **Done** returns to diagram editing.
+Tap **Pen → Draw on the diagram**. Write directly over the diagram with the S Pen. For touch input, turn on **Finger drawing**. Use **Pan** to move the view, **−** and **+** to change scale, and **Pen** to resume drawing. The S Pen side button and **Eraser** remove ink without deleting components. **Done** returns to diagram editing.
 
 The pen layer is fixed to diagram coordinates. It follows pan and zoom and stays in place when individual components move. Whole-diagram and current-view image exports include the ink. Selected-component exports omit it. **Clear** in Draw clears the overlay only. The separate Notes page is unchanged.
 
@@ -40,7 +40,7 @@ For individual shapes, enable **Hold to straighten** under **Smart Ink**. Pause 
 
 ## Pen mode in 1.10
 
-The first S Pen contact in the diagram editor turns on pen mode. **Pen** in the upper toolbar turns it off or back on, and the choice is remembered. In pen mode, fingers pan and pinch, and the pen edits:
+The first S Pen contact in the diagram editor turns on pen mode. **Pen → Edit with the pen** turns it off or back on, and the choice is remembered. In pen mode, fingers pan and pinch, and the pen edits:
 
 | With the pen | Result |
 |---|---|

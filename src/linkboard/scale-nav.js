@@ -150,6 +150,7 @@ function panFromMinimap(ev) {
 /* ---------- Global Search & Jump-to (Ctrl+K) ---------- */
 let jumpItems = [], jumpIdx = 0;
 function openJumpPalette() {
+  if (typeof findAnything === 'function') { findAnything(); return; }
   const boxEl = $('#jump-box'); if (!boxEl) return;
   boxEl.hidden = false;
   const inp = $('#jump-in');

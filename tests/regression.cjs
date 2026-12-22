@@ -1,5 +1,6 @@
 // Run directly with Playwright installed. Only the test browser receives
 // the test hooks, never a generated page or exported file.
+const {cmd,drag,pin,tab}=require('./shell.cjs');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const { readFileSync } = require('node:fs');
@@ -8,6 +9,7 @@ async function main() {
   const browser = await chromium.launch({executablePath:process.env.CHROME_PATH || undefined});
   try {
     const ctx = await browser.newContext({viewport:{width:1600,height:960}});
+    await pin(ctx);
     ctx.setDefaultTimeout(10000);
     const errors = [];
     ctx.on('page', page => page.on('pageerror', err => errors.push(err.message)));
@@ -190,7 +192,7 @@ async function main() {
     assert.equal(await trace.locator('[data-trace-back]').count(),0);
     await wiring.evaluate(()=>testHooks.saveNow());
     await wiring.reload();
-    await wiring.locator('[data-node]').filter({hasText:'Controller'}).last().click();
+    await wiring.locator('[data-node]').filter({hasText:'Controller'}).last().click();await tab(wiring,'Electrical');
     await trace.locator('[data-trace]').filter({hasText:'SDA'}).first().click();
     assert.match(await trace.innerText(),/5 boxes/);
     const tracedDrawing = await wiring.evaluate(()=>Linkboard.doc);
@@ -268,7 +270,7 @@ async function main() {
     await review.close();
     await rev.click('[data-cmd=close-dlg]');
     await rev.reload();
-    await rev.click('[data-cmd=revisions]');
+    await cmd(rev,'revisions');
     await rev.fill('[name=revision]','Bench baseline');
     await rev.fill('[name=author]','Reviewer');
     await rev.click('.rev-form button');
@@ -280,7 +282,7 @@ async function main() {
     await rev.locator('[data-restore]').last().click();
     await rev.locator('#dlg').waitFor({state:'hidden'});
     assert.ok(await rev.evaluate(()=>Linkboard.doc.nodes.some(n=>n.name==='Test socket')));
-    await rev.click('[data-cmd=revisions]');
+    await cmd(rev,'revisions');
     await rev.locator('.rev-history').getByText('Before restoring Rev A',{exact:true}).last().waitFor();
     await rev.locator('[data-branch]').first().click();
     await rev.locator('#dlg').waitFor({state:'hidden'});
@@ -310,7 +312,7 @@ async function main() {
       assert.match(await result.innerText(),/Check rails/);
       await page.selectOption('#metric','power');
       await page.click('#budget-overlay');
-      await page.locator('[data-node]').filter({hasText:'Controller'}).last().click();
+      await page.locator('[data-node]').filter({hasText:'Controller'}).last().click();await tab(page,'Notes');
       await page.locator('summary').filter({hasText:'Evidence'}).click();
       await page.fill('#finding','Verify trace margin');
       await page.setInputFiles('#proof',{name:'private.bin',mimeType:'application/octet-stream',buffer:Buffer.from('secret bytes')});
@@ -327,13 +329,13 @@ async function main() {
       await copy.setInputFiles('#file-in',{name:'copy.evidence.json',mimeType:'application/json',buffer:readFileSync(await (await archive).path())});
       await copy.waitForFunction(id=>Linkboard.doc?.id!==id && Linkboard.doc?.nodes.some(n=>n.evidence?.length),await page.evaluate(()=>Linkboard.doc.id));
       assert.notEqual(await copy.evaluate(()=>Linkboard.doc.id),await page.evaluate(()=>Linkboard.doc.id));
-      await copy.locator('[data-node]').filter({hasText:'Controller'}).last().click();
+      await copy.locator('[data-node]').filter({hasText:'Controller'}).last().click();await tab(copy,'Notes');
       await copy.locator('summary').filter({hasText:'Evidence'}).click();
       const restored=copy.waitForEvent('download');
       await copy.click('[data-download]');
       assert.equal(readFileSync(await (await restored).path()).toString(),'secret bytes');
       await copy.close();
-      await page.click('[data-cmd=budget]');
+      await cmd(page,'budget');
       page.once('dialog',d=>d.accept());
       await page.selectOption('#currency','EUR');
       assert.equal(await page.evaluate(()=>testHooks.quantity('cost','€4',1)),4);
@@ -355,7 +357,7 @@ async function main() {
       },drawing);
       const scene=await review.evaluate(()=>SideQuest.deck.start);
       await review.goto(origin+'/sidequest/?scene='+scene);
-      await review.click('[data-link-viewers]');
+      await tab(review,'Diagram');await review.click('[data-link-viewers]');
       const dialog=review.locator('.probe-dialog');
       await dialog.locator('#source').selectOption({label:'Controller'});
       await dialog.locator('#focus').selectOption({label:'SDA'});
@@ -365,7 +367,7 @@ async function main() {
       await dialog.locator('button.primary').click();
       await dialog.locator('form button').click();
       assert.equal(await review.evaluate(()=>{testHooks.flushDeck();return SideQuest.deck.scenes[0].c.probes.length}),2);
-      await page.click('[data-viewers]');
+      await tab(page,'Notes');await page.click('[data-viewers]');
       const link=page.locator('#linked-viewers a').first();
       const jump=page.waitForEvent('popup');
       await link.click();
@@ -482,6 +484,7 @@ async function main() {
       await p.locator('#menu button').filter({hasText:'Power rail'}).click();
       await p.locator('#menu button').filter({hasText:'5 V regulator'}).click();
       assert.deepEqual(await feed('device'),[ids.five]);
+      await tab(p,'Electrical');
       await p.fill('[data-load-entry]','25');
       await p.keyboard.press('Tab');
       assert.equal(await p.evaluate(id=>testHooks.railAnalysis(2).rows.get(id).output,ids.five),270);
@@ -544,19 +547,19 @@ async function main() {
       await buses.filter({hasText:'270 mA'}).click();
       await p.locator('#menu button').filter({hasText:'Sensors'}).click();
       await p.locator('#canvas .edge.sel').waitFor();
-      await p.click('[data-cmd=power-visibility]');
+      await cmd(p,'power-visibility');
       assert.equal(await buses.count(),0);
       assert.equal(await p.locator('#canvas .edge').count(),3);
       assert.match(await p.locator('#canvas').textContent(),/I2C/);
       assert.deepEqual(await stats(),before);
-      await p.click('[data-cmd=power-visibility]');
-      await p.click('[data-cmd=menu-route]');
+      await cmd(p,'power-visibility');
+      await cmd(p,'menu-route');
       await p.locator('#menu button').filter({hasText:'Shared power buses'}).click();
       assert.equal(await buses.count(),0);
       assert.equal(await p.locator('#canvas .edge').count(),before.edges);
       await p.click('[data-cmd=undo]');
       assert.equal(await buses.count(),3);
-      await p.locator('#canvas [data-node]').filter({hasText:'Sensors'}).click();
+      await p.locator('#canvas [data-node]').filter({hasText:'Sensors'}).click();await tab(p,'Electrical');
       await p.locator('[data-input-edge]').filter({hasText:'Analogue'}).click();
       await p.fill('.rail-form [name=amount]','40 mA');
       await p.click('.rail-form .primary');
@@ -572,18 +575,18 @@ async function main() {
       await p.reload();
       await p.waitForFunction(()=>window.Linkboard?.doc?.nodes.length===9);
       assert.deepEqual((await stats()).input,[30,40,10]);
-      await p.click('[data-cmd=budget]');
+      await cmd(p,'budget');
       await p.selectOption('#metric','rails');
       await p.click('[data-plan=pick-2]');
       assert.match(await p.locator('.rail-host').innerText(),/Sensors · Analogue/);
       await p.click('[data-plan=pick-3]');
       assert.match(await p.locator('.rail-host').innerText(),/Sensors · Logic/);
       await p.click('#dlg [data-cmd=close-dlg]');
-      await p.locator('#canvas [data-node]').filter({hasText:'Sensors'}).click();
+      await p.locator('#canvas [data-node]').filter({hasText:'Sensors'}).click();await tab(p,'Electrical');
       await p.locator('[data-input-edge]').filter({hasText:'Logic'}).click();
       await p.click('.rail-form [data-remove]');
       assert.deepEqual((await stats()).input,[40,10]);
-      await p.click('[data-cmd=budget]');
+      await cmd(p,'budget');
       await p.selectOption('#metric','rails');
       await p.click('[data-plan=pick-3]');
       await p.click('[data-plan=input]');
@@ -685,15 +688,14 @@ async function main() {
       assert.equal(pod.nodes.find(n=>n.name==='Test socket').ports[0].type,'com-i2c');
       assert.ok([pod.edges[0].from,pod.edges[0].to].every(id=>pod.nodes.some(n=>n.id===id)));
       const download=p.waitForEvent('download');
-      await p.click('[data-cmd=parts-export]');
+      await p.click('[data-cmd=insert]');await p.click('[data-cmd=menu-parts]');await p.click('#menu [data-menu=parts-export]');
       const file=await (await download).path();
       await p.goto(origin+'/?example=power');
       await p.waitForFunction(()=>window.Linkboard?.doc?.nodes.length===9);
-      await p.click('[data-ltab=parts]');
+      await p.click('[data-cmd=insert]');
       await p.setInputFiles('#parts-in',{name:'parts.json',mimeType:'application/json',buffer:readFileSync(file)});
       const pair=p.locator('#part-list .part-item').filter({hasText:'Control pair'});
-      await pair.nth(1).click();
-      await p.mouse.click(720,175);
+      await pair.nth(1).click();   // placed at once in a free spot
       const stats=()=>p.evaluate(()=>{
         const d=Linkboard.doc, root=d.nodes.find(n=>n.name==='Control pair');
         const children=d.nodes.filter(n=>n.parent===root?.id), link=d.edges.find(e=>children.some(n=>n.id===e.from));
@@ -710,8 +712,7 @@ async function main() {
       await p.fill('dialog[open] [name=title]','Control pair v2');
       await p.click('dialog[open] .primary');
       assert.equal((await stats())[1],2);
-      await p.click('[data-part=system-can]');
-      await p.mouse.click(940,650);
+      await p.click('[data-cmd=insert]');await p.click('[data-part=system-can]');
       assert.equal(await p.evaluate(()=>Linkboard.doc.nodes.filter(n=>n.systemId==='system-can').length),1);
       await p.close();
       console.log('PASS nested subsystems, split bus, library round trip, remapped pins, undo and independent copies');
@@ -832,16 +833,18 @@ async function main() {
         };
       });
       await p.click(`[data-node="${ids.mcu}"]`);
+      await tab(p,'Electrical');
       await p.selectOption('[data-iface-pick="node"]', 'if-jstgh-i2c');
       assert.ok(await p.evaluate(id => Linkboard.doc.nodes.find(n => n.id === id).ports.some(pt => pt.ifaceId === 'if-jstgh-i2c'), ids.mcu));
       await p.evaluate(eid => { testHooks.view.sel = new Set([eid]); testHooks.render(); }, ids.edge);
+      await tab(p,'Signals');
       await p.selectOption('[data-iface-pick="edge"]', 'if-jstgh-i2c');
       assert.equal(await p.evaluate(eid => Linkboard.doc.edges.find(e => e.id === eid).pinMap.length, ids.edge), 8);
 
       // 2. Alternative designs (variants) on Drive Module
       await p.click(`[data-node="${ids.drv}"] .tab`);
       p.once('dialog', d => d.accept('Low-cost GaN'));
-      await p.click('[data-act="var-new"]');
+      await tab(p,'Basics');await p.click('[data-act="var-new"]');
       await p.evaluate(id => {
         const motor = Linkboard.doc.nodes.find(n => n.parent === id && n.name === 'BLDC Motor');
         motor.name = 'PMSM Motor';
@@ -855,20 +858,21 @@ async function main() {
       assert.ok(await p.evaluate(id => Linkboard.doc.nodes.some(n => n.parent === id && n.name === 'PMSM Motor'), ids.drv));
 
       // 3. Design review annotations + export open questions to Side quest
+      await tab(p,'Notes');
       await p.fill('#ann-text', 'Confirm 48V isolation clearance on Drive Module');
       await p.click('[data-act="ann-add"]');
       assert.equal(await p.locator('.ann-pin').count(), 1);
-      await p.click('[data-cmd="annotations"]');
+      await cmd(p,'annotations');
       const [qsq] = await Promise.all([p.waitForEvent('popup'), p.click('[data-annd="slides"]')]);
       await qsq.waitForFunction(() => window.SideQuest?.deck?.title.includes('Open Questions'));
       assert.ok(await qsq.evaluate(() => SideQuest.deck.scenes.some(s => s.template === 'questions' && s.detours.length === 1)));
 
       // 4. Side quest reusable review templates (PDR + Save current as template)
-      await qsq.click('[data-cmd="library"]');
+      await qsq.click('[data-cmd="menu-file"]'); await qsq.locator('#menu .mi', { hasText: 'Open or create' }).click();
       await qsq.click('[data-ltpl="tpl-pdr"]');
       await qsq.waitForFunction(() => window.SideQuest?.deck?.title === 'Preliminary Design Review');
       assert.equal(await qsq.evaluate(() => SideQuest.deck.scenes.length), 8);
-      await qsq.click('[data-cmd="library"]');
+      await qsq.click('[data-cmd="menu-file"]'); await qsq.locator('#menu .mi', { hasText: 'Open or create' }).click();
       qsq.once('dialog', d => d.accept('My Team PDR'));
       await qsq.click('[data-lsavetpl]');
       assert.ok((await qsq.textContent('#library')).includes('My Team PDR'));
@@ -1011,46 +1015,47 @@ async function main() {
       const count = () => p.evaluate(() => Linkboard.doc.nodes.length);
       const stage = await p.locator('#canvas').boundingBox(), spot = (dx, dy) => ({ x: stage.x + stage.width / 2 + dx, y: stage.y + stage.height / 2 + dy });
       // A shape dragged onto the drawing lands where it is dropped; the tool goes back to select.
-      await p.click('[data-ltab="shapes"]');
+      await p.click('[data-cmd=insert]');
       const at = spot(-150, 260);
-      await p.dragAndDrop('[data-shape="hexagon"]', '#canvas', { targetPosition: { x: at.x - stage.x, y: at.y - stage.y } });
+      await drag(p, '[data-shape="hexagon"]', at.x, at.y);
       assert.equal(await count(), 3);
       const placed = await p.evaluate(({ x, y }) => { const n = Linkboard.doc.nodes.at(-1), r = document.querySelector(`[data-node="${n.id}"] .shape`).getBoundingClientRect();
         return { shape: n.shape, near: Math.hypot(r.left + r.width / 2 - x, r.top + r.height / 2 - y) < 20, tool: testHooks.view.tool }; }, at);
       assert.deepEqual(placed, { shape: 'hexagon', near: true, tool: 'select' });
       await p.keyboard.press('Escape');
-      // Clicking a shape keeps it picked: each click places another, Esc stops.
-      await p.click('[data-shape="rect"]');
-      for (const dx of [-250, -50]) { const q = spot(dx, 160); await p.mouse.click(q.x, q.y); await p.keyboard.press('Enter'); }
+      // Clicking a shape places it in a free spot, selected and ready to name.
+      for (let i = 0; i < 2; i++) { await p.click('[data-cmd=insert]'); await p.click('[data-shape="rect"]'); await p.keyboard.press('Enter'); }
       assert.equal(await count(), 5);
-      assert.equal(await p.evaluate(() => testHooks.view.tool), 'box');
+      assert.ok(await p.evaluate(() => { const n = Linkboard.doc.nodes, z = n.at(-1); return n.slice(0, -1).every(b => b.x >= z.x + z.w || z.x >= b.x + b.w || b.y >= z.y + z.h || z.y >= b.y + b.h); }), 'no overlap');
       await p.keyboard.press('Escape');
       assert.equal(await p.evaluate(() => testHooks.view.tool), 'select');
       // A part dragged from the library brings its ports.
-      await p.click('[data-ltab="parts"]');
+      await p.click('[data-cmd=insert]');
       const q = spot(250, 260);
-      await p.dragAndDrop('[data-part="mcu-generic"]', '#canvas', { targetPosition: { x: q.x - stage.x, y: q.y - stage.y } });
+      await drag(p, '[data-part="mcu-generic"]', q.x, q.y);
       assert.ok(await p.evaluate(() => Linkboard.doc.nodes.at(-1).ports.some(x => x.type === 'sig-gpio')));
       await p.keyboard.press('Escape');
       // A tag dragged onto a connection applies to it.
-      await p.click('[data-ltab="tags"]');
+      await cmd(p,'types');
       await p.locator('details[data-cat="Communications"]').evaluate(d => { d.open = true; });
       const hit = await p.evaluate(() => { const r = document.querySelector('[data-edge="e1"] .hit').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
       const st2 = await p.locator('#canvas').boundingBox();
-      await p.dragAndDrop('#tag-groups [data-tpl="com-i2c"]', '#canvas', { targetPosition: { x: hit.x - st2.x, y: hit.y - st2.y } });
+      await drag(p, '#tag-groups [data-tpl="com-i2c"]', hit.x, hit.y);
       assert.equal(await p.evaluate(() => testHooks.view.sel.size && Linkboard.doc.tags.find(t => t.id === Linkboard.doc.edges[0].tag)?.src), 'com-i2c');
       await p.keyboard.press('Escape');
 
       // Signals: make IMU_INT, drag it onto the IMU (it drives it), click-assign it to the MCU (it takes the GPIO).
-      await p.click('[data-ltab="signals"]');
+      await cmd(p,'types');await p.click('[data-ltab="signals"]');
       await p.fill('#sig-new-name', 'IMU INT');
       await p.press('#sig-new-name', 'Enter');
       assert.equal(await p.evaluate(() => Linkboard.doc.signals.map(s => s.name).join()), 'IMU_INT');
-      await p.click('#sig-list [data-sigdef]'); // unpick (adding picked it)
+      await p.keyboard.press('Escape'); // unpick (adding picked it, ready to click boxes)
+      await cmd(p,'types');await p.click('[data-ltab="signals"]');
       const imu = await p.locator('[data-node="imu"] .shape').boundingBox(), st3 = await p.locator('#canvas').boundingBox();
-      await p.dragAndDrop('#sig-list [data-sigdef]', '#canvas', { targetPosition: { x: imu.x + imu.width / 2 - st3.x, y: imu.y + 20 - st3.y } });
+      await drag(p, '#sig-list [data-sigdef]', imu.x + imu.width / 2, imu.y + 20);
       assert.deepEqual(await p.evaluate(() => Linkboard.doc.nodes.find(n => n.id === 'imu').sigs.map(a => a.role)), ['out']);
       assert.ok(await p.evaluate(() => testHooks.runChecks().all.some(x => /IMU_INT is only on IMU/.test(x.msg))));
+      await cmd(p,'types');await p.click('[data-ltab="signals"]');
       await p.click('#sig-list [data-sigdef]');
       const mcu = await p.locator('[data-node="mcu"] .shape').boundingBox();
       await p.mouse.click(mcu.x + mcu.width / 2, mcu.y + 30);
@@ -1123,8 +1128,8 @@ async function main() {
       assert.equal(model.ipc.flags, model.protel.flags);
 
       // Build it from the New menu, with the example release.
-      await p.click('[data-cmd="menu-new"]');
-      await p.locator('#menu .mi', { hasText: 'Board overview example' }).click();
+      await cmd(p,'menu-new');
+      await p.locator('#menu .mi', { hasText: 'From an example' }).click(); await p.locator('#menu .mi', { hasText: 'Board overview' }).click();
       await p.waitForSelector('#dlg.release .rel-nums');
       assert.equal(await p.textContent('#dlg.release .rel-nums'), '84parts→13boxes3rails as flags1signal as flags11lines');
       await p.fill('#rel-fanout', '3'); await p.dispatchEvent('#rel-fanout', 'change');
@@ -1223,7 +1228,7 @@ async function main() {
       await p.evaluate(() => { const s = SideQuest.deck.scenes[0]; s.c.density = 'dense'; SideQuest.deck.brand = { logo: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', accent: '#C2410C', footer: 'Example Co' }; testHooks.st.sel = s.id; testHooks.render(); });
       const look = await p.evaluate(() => { const el = document.querySelector('#edbox .slide'); return [el.classList.contains('dens-dense'), !!el.querySelector('.blogo img'), el.querySelector('.bfoot')?.textContent, el.style.getPropertyValue('--s-accent')]; });
       assert.deepEqual(look, [true, true, 'Example Co', '#C2410C']);
-      await p.click('[data-cmd="theme-menu"]');
+      await p.click('[data-cmd="theme-menu"]'); await p.click('[data-brand]');
       await p.locator('#menu .mi', { hasText: 'Save as company template' }).click();
       assert.equal(await p.evaluate(() => { const d = testHooks.blankDeck(); return [d.theme, d.brand.footer].join(); }), 'clean,Example Co');
       // The audience window while editing: it shows the selected slide and follows the selection.

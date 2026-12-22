@@ -3,6 +3,7 @@ const current=()=>room.items.find(i=>i.id===selected);
 function remember(){historyStack.push(JSON.stringify(room));if(historyStack.length>80)historyStack.shift()}
 function refreshHandle(){
  if($('rotateHandle'))draw(checks().concat(room.cells?floorConflicts():[]));
+ if(typeof shellReady==='function'&&shellReady()){planDistances();UI.placeBar()}
 }
 new ResizeObserver(refreshHandle).observe(svg);
 function fit(){zoom=1;center=[room.w/2,room.h/2];view()}

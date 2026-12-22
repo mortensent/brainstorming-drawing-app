@@ -1,4 +1,5 @@
 // Exercise the production pages with a touch viewport and a simulated document picker.
+const {cmd,pin,tab}=require('./shell.cjs');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 
@@ -65,7 +66,7 @@ const { chromium } = require('playwright');
       assert.ok(dock.x >= 0 && dock.x + dock.width <= width && dock.y > actions.y + actions.height);
     }
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.locator('[data-cmd="ink-notes"]').tap();
+    await cmd(page,'ink-notes');
     const ink = page.locator('#ink-notes canvas');
     const bounds = await ink.boundingBox();
     const x = bounds.x + 35, y = bounds.y + 45;
@@ -169,11 +170,11 @@ const { chromium } = require('playwright');
     await page.reload();
     await page.waitForSelector('[data-node]');
     assert.equal(await count(), 2);
-    await page.locator('[data-cmd="ink-notes"]').tap();
+    await cmd(page,'ink-notes');
     await page.locator('#ink-done').tap();
     await page.setViewportSize({ width:390, height:844 });
     console.log('PASS ink pressure, touch rejection, stroke eraser, undo/redo, rotation, PNG and persistence');
-    await page.locator('[data-cmd="draw-ink"]').tap();
+    await cmd(page,'draw-ink');
     const draw = async (x0,y0,x1,y1) => {
       for (const [type,x,y] of [['mousePressed',x0,y0],['mouseMoved',x1,y1],['mouseReleased',x1,y1]]) {
         await cdp.send('Input.dispatchMouseEvent', {type,x,y,pointerType:'pen',button:'left',
@@ -183,6 +184,7 @@ const { chromium } = require('playwright');
     await draw(110,380,200,380);
     const world = await page.evaluate(() => Linkboard.doc.diagramInk[0].points[0]);
     await draw(110,490,200,490);
+    await page.waitForTimeout(50);
     assert.ok(await ink.evaluate(canvas => {
       const ctx = canvas.getContext('2d');
       return [380,490].every(y => ctx.getImageData(150*devicePixelRatio, y*devicePixelRatio,1,1).data[3] > 0);
@@ -198,7 +200,7 @@ const { chromium } = require('playwright');
       return [point.x, point.y];
     }, world);
     assert.ok(Math.abs(at[0]-104.5)<1 && Math.abs(at[1]-377.4)<1, 'diagram coordinates follow pan and zoom');
-    await page.locator('[data-cmd="draw-ink"]').tap();
+    await cmd(page,'draw-ink');
     await page.evaluate(() => {
       window.Capacitor.Plugins.Handwriting = {recognize:async ({strokes}) => {
         window.sentInk = strokes;
@@ -223,12 +225,13 @@ const { chromium } = require('playwright');
     assert.equal(await count(),2);
     console.log('PASS diagram ink, zoom, pan, recognition review with mock provider, cancellation, correction and undo');
     await page.locator('[data-cmd="menu-share"]').tap();
-    await page.locator('#menu').getByText("Download JSON").tap({ timeout: 3000 });
+    await page.locator('#menu').getByText("Data files").tap();
+    await page.locator('#menu').getByText("Drawing file (JSON)").tap({ timeout: 3000 });
     await page.waitForFunction(() => window.finished);
     assert.equal(await page.evaluate(() => JSON.parse(chunks.join('')).nodes[0].name), 'A');
     assert.equal(await page.evaluate(() => JSON.parse(chunks.join('')).diagramInk.length), 1);
     await page.locator('[data-cmd="menu-share"]').tap();
-    await page.locator('#menu').getByText('Export image or PDF', {exact:false}).tap();
+    await page.locator('#menu').getByText('Image or PDF').tap();
     const exported = await page.locator('#xprev img').evaluate(async img => (await fetch(img.src)).text());
     assert.match(exported, /id="diagram-ink"[^>]*><g stroke="#e3404c"><path/);
     await page.keyboard.press('Escape');

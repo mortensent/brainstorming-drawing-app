@@ -307,15 +307,8 @@ function renderTop() {
   document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === view.tool));
   $('[data-cmd="undo"]').disabled = !undoStack.length;
   $('[data-cmd="redo"]').disabled = !redoStack.length;
-  $('[data-cmd="delete"]').disabled = !view.sel.size;
-  $('[data-cmd="detail"]').classList.toggle('on', view.explodeAll);
-  const power=$('[data-cmd="power-visibility"]');
-  power.setAttribute('aria-pressed',String(!view.hidePower));
-  power.title=view.hidePower?'Show power connections':'Hide power connections';
-  power.querySelector('span').textContent=view.hidePower?'Power hidden':'Power';
-  power.classList.toggle('on',!view.hidePower);
   const cc = $('#checks-cnt'), cb = $('#checks-btn'); cc.textContent = lastChecks.errors + lastChecks.warnings || '';
-  cb.classList.toggle('has-err', lastChecks.errors > 0); cb.classList.toggle('has-warn', !lastChecks.errors && lastChecks.warnings > 0);
+  cc.classList.toggle('err', lastChecks.errors > 0); cb.title = lastChecks.errors + lastChecks.warnings ? `${lastChecks.errors + lastChecks.warnings} things to check` : 'Tools';
   const hint = $('#hint');
   if (!EDIT) hint.textContent = 'Hover or tap a connection tag to see its signals · drag to pan · pinch or scroll to zoom';
   else if (view.tool === 'box' && view.newPart) hint.textContent = `Click to place “${partById(view.newPart)?.name || 'part'}”, and again for another · Esc to stop`;

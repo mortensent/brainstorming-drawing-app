@@ -15,7 +15,7 @@ function setPenMode(on, quiet) {
   if (!quiet) toast(on ? 'Pen mode on: fingers pan and zoom, the pen edits and draws gestures' : 'Pen mode off: the pen works like a finger');
 }
 function showPenMode() {
-  const b = $('[data-cmd=pen-mode]'); if (!b) return;
+  const b = $('[data-cmd=menu-pen]'); if (!b) return;
   b.classList.toggle('on', penOn()); b.setAttribute('aria-pressed', String(penOn()));
   appEl.classList.toggle('pen-mode', penOn());
 }
@@ -24,7 +24,7 @@ function penNoticed() {
   if (!EDIT || penActive || penPref === 'off') return;
   penActive = true; penPref = 'on'; ls.set(PEN_KEY, 'on');
   showPenMode(); syncNativePen();
-  toast('Pen detected. Pen mode is on: fingers pan, the pen edits. Tap Pen in the toolbar to turn it off.');
+  toast('Pen detected. Pen mode is on: fingers pan, the pen edits. Tap Pen to turn it off.');
 }
 /* Android: side-button contacts never reach the WebView, so the app routes them here. */
 function syncNativePen() {

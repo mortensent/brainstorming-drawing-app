@@ -1,5 +1,6 @@
 // Pen mode in the diagram editor, handwritten review notes and presentation ink.
 // Pen events are synthesised the way Chromium and the Android side-button route deliver them.
+const {cmd,pin,tab}=require('./shell.cjs');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 
@@ -43,9 +44,9 @@ const { chromium } = require('playwright');
 
     // The first pen contact turns pen mode on and hands side-button contacts to the editor.
     await fresh();
-    assert.equal(await page.getAttribute('[data-cmd=pen-mode]', 'aria-pressed'), 'false');
+    assert.equal(await page.getAttribute('[data-cmd=menu-pen]', 'aria-pressed'), 'false');
     await page.evaluate(() => { const a = box('a'); stroke([[a.cx, a.y + a.h + 120]]); });
-    assert.equal(await page.getAttribute('[data-cmd=pen-mode]', 'aria-pressed'), 'true');
+    assert.equal(await page.getAttribute('[data-cmd=menu-pen]', 'aria-pressed'), 'true');
     await page.waitForFunction(() => window.nativePenMode === 'editor');
 
     // A wobbly line from box to box wires them, undirected. An in-stroke head sets direction.
@@ -181,17 +182,19 @@ const { chromium } = require('playwright');
     assert.equal(d.annotations[0].ink.strokes.length, 2);
     assert.ok(d.annotations[0].ink.strokes.every(s => s.points.length > 5));
     await page.evaluate(() => { const a = box('a'); stroke([[a.cx, a.cy]]); });
+    await page.locator('#sel-bar [data-bar=details]').click();await tab(page,'Notes');
     await page.waitForSelector('#insp .ann-ink');
+    await page.locator('.sheet-close').click();
 
     // Turning pen mode off: the pen pans like a finger and draws no gestures.
-    await page.locator('[data-cmd=pen-mode]').click();
+    await cmd(page,'pen-mode');
     await page.waitForFunction(() => window.nativePenMode === 'off');
     await page.evaluate(() => { const a = box('a'), b = box('b'); stroke(line([a.x + a.w + 6, a.cy], [b.x - 8, b.cy])); });
     assert.equal((await doc()).edges.length, 0);
     await page.reload();
     await page.waitForSelector('[data-node]');
     await page.evaluate(() => { const a = box(document.querySelector('[data-node]').dataset.node); stroke([[a.cx, a.y + a.h + 150]]); });
-    assert.equal(await page.getAttribute('[data-cmd=pen-mode]', 'aria-pressed'), 'false', 'off stays off');
+    assert.equal(await page.getAttribute('[data-cmd=menu-pen]', 'aria-pressed'), 'false', 'off stays off');
     console.log('PASS pen mode: wires, arrows, V arrows, scribble delete, lasso, shapes, side-button menu/lasso/fine move, corner resize, finger pan, handwritten review notes');
 
     // Presenting: pen ink fades without moving on; a pen tap still moves on.

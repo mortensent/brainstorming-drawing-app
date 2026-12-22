@@ -200,9 +200,7 @@ function endPointer(e) {
         if (dbl) { lastTap = null; const bn = byId(d.id); if (isBreakout(d.id) && EDIT) openBreakoutWiring(d.id); else if (bn?.ref && (bn.facts || bn.folded)) openReleaseBox(d.id); else if (EDIT) inlineRename(d.id, true); return; }
         if (d.shift) { view.sel.has(d.id) ? view.sel.delete(d.id) : view.sel.add(d.id); } else view.sel = new Set([d.id]);
         render();
-        if(byId(d.id)?.logic&&!Phone.on){
-          appEl.classList.remove('no-right');showPanel('right');insp.parentElement.scrollTop=0;
-        }else if(!EDIT)showPanel('right');
+        if(!EDIT)showPanel('right');
       } else {
         if (scribbledNode(d)) break;
         const target = d.target;
@@ -315,7 +313,7 @@ function canvasMenu(e) {
   if (flagEl) { const [nid, sid] = flagEl.dataset.sigflag.split('|'); sigFlagMenu(nid, sid, anchor); return; }
   if (sigEl) { const [eid, sid] = sigEl.dataset.sig.split('|'), ed0 = edgeById(eid), s = ed0 && sigs(ed0).find(x => x.id === sid); if (s) items.push(...signalItems(ed0, s, anchor), { sep: true }); }
   else if (ed && one && edgeById(one)) { items.push(...connectionMenuItems(edgeById(one), w, anchor)); if (EDIT && conductive(tagOf(edgeById(one)))) items.push({ label: 'Show as flags', d: tagOf(edgeById(one)).rel && doc.edges.filter(x => x.tag === edgeById(one).tag).length > 1 ? 'every line of this bundle' : 'instead of a line', fn: () => edgeToFlags(edgeById(one)) }); }
-  if (EDIT && one && (nd || ed)) items.push({ label: 'Properties', d: Phone.on ? '' : 'side panel', fn: openProperties });
+  if (Phone.on && EDIT && one && (nd || ed)) items.push({ label: 'Details', d: 'everything about this', fn: () => openProperties() });
   if (nd && one && isBreakout(one)) items.push({ label: 'Wiring…', d: 'double-click', fn: () => openBreakoutWiring(one) });
   if (nd && one && byId(one)?.ref && (byId(one).facts || byId(one).folded)) items.push({ label: 'Parts folded in…', d: 'double-click', fn: () => openReleaseBox(one) });
   if (EDIT && nd && one && byId(one)?.rel?.dividers?.length) items.push({ label: 'Threshold reference…', d: `${byId(one).rel.vref.v} V${byId(one).rel.vref.known ? '' : ', assumed'}`, fn: () => floatInput(anchor, String(byId(one).rel.vref.v), 'Threshold reference in volts', v => setReleaseVref(one, parseFloat(v))) });
@@ -325,10 +323,14 @@ function canvasMenu(e) {
     if(boxes.every(n=>!isContainer(n))) items.push({label:'Power rail',d:'›',fn:()=>boxRailMenu(boxes,{x:e.clientX,y:e.clientY})});
   }
   if (nodes === 1 && nd && isContainer(byId(nd.dataset.node))) {
-    items.push({ label: view.exploded?.rootId === nd.dataset.node ? 'Collapse exploded view' : 'Explode view', fn: () => toggleExplodeView(nd.dataset.node) });
-    if (EDIT) items.push({ label: 'Present subsystem in Side quest', fn: () => generatePresentation(nd.dataset.node) });
+    const inside = [];
+    inside.push({ label: view.exploded?.rootId === nd.dataset.node ? 'Collapse exploded view' : 'Explode view', fn: () => toggleExplodeView(nd.dataset.node) });
+    inside.push({ label: 'Drill into it', fn: () => drillInto(nd.dataset.node) });
+    if (EDIT) inside.push({ label: 'Save as a part', fn: saveSystem });
+    if (EDIT) inside.push({ label: 'Present subsystem in Side quest', fn: () => generatePresentation(nd.dataset.node) });
+    items.push({ label: 'Container', d: '›', fn: () => setTimeout(() => openMenu(anchor, inside), 0) });
   }
-  if(EDIT && (nodes>1 || [...view.sel].some(id=>byId(id) && isContainer(byId(id))))) items.push({label:'Save subsystem',fn:saveSystem});
+  if(EDIT && nodes>1) items.push({label:'Save subsystem',fn:saveSystem});
   if (nodes) items.push({ label: 'Copy', d: 'Ctrl+C', fn: () => { if (copySel(false)) toast(`Copied ${nodes} box${nodes > 1 ? 'es' : ''}`); } });
   if (nodes && EDIT) items.push({ label: 'Cut', d: 'Ctrl+X', fn: () => copySel(true) }, { label: 'Duplicate', d: 'Ctrl+D', fn: duplicateSel });
   if (EDIT) items.push({ label: 'Paste here', d: 'Ctrl+V', fn: () => readClip().then(tx => { if (!pasteText(tx, w)) toast('Nothing to paste: copy some boxes first'); }) });

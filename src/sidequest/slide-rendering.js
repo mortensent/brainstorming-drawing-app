@@ -1,7 +1,22 @@
 /* ------------------------------------------------------------------ slide rendering */
 const lines = t => String(t || '').split('\n').map(x => x.trim()).filter(Boolean);
 const hd = (c, noSub) => `<header class="hd">${c.kicker ? `<div class="kick stext" data-mid="kicker" data-field="kicker">${esc(c.kicker)}</div><br>` : ''}<h2 class="stext" data-mid="title" data-field="title">${esc(c.title || 'Untitled')}</h2>${c.sub && !noSub ? `<br><p class="hsub stext" data-mid="hsub" data-field="sub">${esc(c.sub)}</p>` : ''}</header>`;
-function route(a, b) {
+/* A line never runs behind an unrelated box, which would make it look connected to that box. */
+function clearRoute(pts, a, b, others) {
+  const O = others.filter(o => o !== a && o !== b && !['group', 'bar', 'term'].includes(o.shape) && !o.ghost); if (!O.length) return pts;
+  const hits = P => { let n = 0; for (let i = 1; i < P.length; i++) { const p = P[i - 1], q = P[i], x0 = Math.min(p.x, q.x), x1 = Math.max(p.x, q.x), y0 = Math.min(p.y, q.y), y1 = Math.max(p.y, q.y); for (const o of O) if (x1 > o.x - 4 && x0 < o.x + o.w + 4 && y1 > o.y - 4 && y0 < o.y + o.h + 4) n++; } return n; };
+  if (!hits(pts)) return pts;
+  const A = { x: a.x + a.w / 2, y: a.y + a.h / 2 }, B = { x: b.x + b.w / 2, y: b.y + b.h / 2 }, P = (x, y) => ({ x, y }), C = [], gap = 26;
+  const r = B.x > A.x, d = B.y > A.y, ax = r ? a.x + a.w : a.x, ay = d ? a.y + a.h : a.y, bx = r ? b.x : b.x + b.w, by = d ? b.y : b.y + b.h;
+  if ((B.x - ax) * (r ? 1 : -1) > gap && (by - A.y) * (d ? 1 : -1) > gap) C.push([P(ax, A.y), P(B.x, A.y), P(B.x, by)]);
+  if ((bx - A.x) * (r ? 1 : -1) > gap && (B.y - ay) * (d ? 1 : -1) > gap) C.push([P(A.x, ay), P(A.x, B.y), P(bx, B.y)]);
+  const xs = O.flatMap(o => [o.x - gap, o.x + o.w + gap]).concat((ax + bx) / 2), ys = O.flatMap(o => [o.y - gap, o.y + o.h + gap]).concat((ay + by) / 2);
+  for (const x of xs) for (const [e, f] of [[ax, bx], [a.x + a.w, b.x + b.w], [a.x, b.x]]) if (Math.abs(x - e) > 12 && Math.abs(x - f) > 12 && (x > a.x + a.w || x < a.x) && (x > b.x + b.w || x < b.x)) C.push([P(x > A.x ? a.x + a.w : a.x, A.y), P(x, A.y), P(x, B.y), P(x > B.x ? b.x + b.w : b.x, B.y)]);
+  for (const y of ys) if ((y > a.y + a.h + 8 || y < a.y - 8) && (y > b.y + b.h + 8 || y < b.y - 8)) C.push([P(A.x, y > A.y ? a.y + a.h : a.y), P(A.x, y), P(B.x, y), P(B.x, y > B.y ? b.y + b.h : b.y)]);
+  const cost = Q => hits(Q) * 5000 + Q.length * 40 + Q.reduce((t, q, i) => i ? t + Math.abs(q.x - Q[i - 1].x) + Math.abs(q.y - Q[i - 1].y) : 0, 0);
+  return [pts, ...C].reduce((m, Q) => cost(Q) < cost(m) ? Q : m);
+}
+function route(a, b, others = []) {
   const ac = { x: a.x + a.w / 2, y: a.y + a.h / 2 }, bc2 = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
   let pts;
   if (a.shape === 'bar' || b.shape === 'bar') {
@@ -22,7 +37,7 @@ function route(a, b) {
       pts = Math.abs(p1.x - p2.x) < 2 ? [p1, { x: p1.x, y: p2.y }] : [p1, { x: p1.x, y: my }, { x: p2.x, y: my }, p2];
     }
   }
-  return roundPath(pts);
+  return roundPath(a.shape === 'bar' || b.shape === 'bar' ? pts : clearRoute(pts, a, b, others));
 }
 /* A polyline with rounded corners, the middle of its longest run (for the tag) and its end angle (for the arrow). */
 function roundPath(pts, rad = 18) {
@@ -139,7 +154,7 @@ function diagramHTML(dg, edit, marks) {
       continue;
     }
     const own = l.pts?.length >= 2 && boxDist(l.pts[0], a) < 6 && boxDist(l.pts[l.pts.length - 1], b) < 6;
-    const r = own ? roundPath(l.pts.map(q => ({ x: q[0], y: q[1] })), 18 * ts) : route(a, b), c = PAL[l.color] || PAL.slate, sel = edit && st.edSel === 'l:' + l.id;
+    const r = own ? roundPath(l.pts.map(q => ({ x: q[0], y: q[1] })), 18 * ts) : route(a, b, dg.boxes), c = PAL[l.color] || PAL.slate, sel = edit && st.edSel === 'l:' + l.id;
     const extra = own ? (l.extra || []).map(e => roundPath(e.map(q => ({ x: q[0], y: q[1] })), 18 * ts).d).join('') : '';
     svg += `<g data-lid="${l.id}"${l.ghost ? ' class="ghost"' : ''} style="--c:${c}"><path class="dlink-hit" data-link="${l.id}" d="${r.d}${extra}"/><path class="dl ${l.style || ''}${sel ? ' sel' : ''}" style="stroke-width:${lw.toFixed(1)}px" d="${r.d}${extra}"/>`;
     if (l.arrow !== false && b.shape !== 'bar') { const s = Math.max(8, 16 * ts), a1 = r.ang + 2.6, a2 = r.ang - 2.6; svg += `<path class="darrow" d="M${r.end.x},${r.end.y} L${r.end.x + Math.cos(a1) * s},${r.end.y + Math.sin(a1) * s} L${r.end.x + Math.cos(a2) * s},${r.end.y + Math.sin(a2) * s}Z"/>`; }

@@ -1,5 +1,4 @@
 $('layers').innerHTML=['Layout','Walkways',...Object.keys(services)].map(k=>`<label class="layer">${services[k]?badge(k):''}${k==='Air'?'Compressed air':k}<input type="checkbox" checked value="${k}"></label>`).join('');
-$('legend').innerHTML=Object.keys(services).map(k=>`<span>${badge(k)} ${k==='Air'?'Compressed air':k}</span>`).join('');
 $('layers').onchange=e=>{
  const k=e.target.value;e.target.checked?hidden.delete(k):hidden.add(k);
  if(current()&&!visible(current()))selected=null;render();

@@ -24,6 +24,8 @@ jobs:
       - run: node tests/decisions.cjs
       - run: node tests/scenarios.cjs
       - run: node tests/back.cjs
+      - run: node tests/interface.cjs
+      - run: node tests/backdrops.cjs
   android:
     runs-on: ubuntu-24.04
     steps:

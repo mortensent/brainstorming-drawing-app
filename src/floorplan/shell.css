@@ -1,0 +1,38 @@
+/* Floating shell, matching Linkboard and Side quest. */
+html,body{height:100%}body{overflow:hidden}
+main{display:block;position:fixed;inset:0;padding:0;min-height:0;height:auto}
+#drawing{position:absolute;left:0;right:0;top:62px;width:100%;height:calc(100dvh - 134px);min-height:0;outline:none!important;aspect-ratio:auto}
+.float{position:absolute;z-index:20;background:var(--panel)}
+#titlebar{left:12px;top:12px}#actions{right:12px;top:12px;gap:2px}
+#dock{left:50%;bottom:14px;transform:translateX(-50%);height:52px;padding:6px;gap:3px}
+#dock button,#actions button,#zoombar button{background:transparent;min-height:38px;color:var(--ink2);white-space:nowrap}
+#dock button:hover,#actions button:hover,#zoombar button:hover{background:var(--hover)}
+#dock button.active{background:var(--accent-soft);color:var(--accent-ink)}#actions button.active{background:transparent;color:var(--ink2)}
+#dock #repeat{display:none}#dock #repeat.ready{display:block;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+.ui-sep{width:1px;height:22px;background:var(--line2);margin:0 3px}
+#zoombar{right:12px;bottom:16px;height:46px;padding:0 6px}#zoombar label{color:var(--muted);font-size:12px}#zoombar #readout{display:none}
+#checkPill{right:12px;top:70px;height:36px;padding:0 13px;font-weight:650;color:light-dark(#047857,#6ee7b7)}#checkPill.bad{color:light-dark(#b45309,#fdba74)}
+#right.drawer-open~#checkPill,main:has(#right.drawer-open) #checkPill{right:326px}
+#status{position:absolute;z-index:19;left:50%;bottom:76px;transform:translateX(-50%);width:max-content;max-width:92vw;min-height:0;padding:9px 15px;border-radius:12px;background:var(--ink);color:var(--surface);transition:opacity .15s}
+#status[data-quiet=true]{opacity:0;pointer-events:none}
+#right{display:none;top:70px;right:12px;width:302px;height:auto;padding:0;max-height:calc(100dvh - 150px);overflow-y:auto;z-index:22;background:var(--surface)}
+#right.drawer-open{display:block}
+#inspector{padding:8px 16px 16px;overflow:visible!important}#inspector h2{font-size:15px}
+.sheet-bar [data-hints]{display:none}
+#properties .row:has([data-action]){display:none}
+#layers .layer{display:flex;margin:0;font-size:13.5px}#layers .layer input{order:0;margin-left:auto;width:18px;height:18px}
+#roomList button{display:block;width:100%;text-align:left;margin:4px 0;background:transparent}#roomList:not(:empty){display:block!important}
+#layers{display:block!important}
+.layer{padding:5px 8px;border-radius:8px}.layer:hover{background:var(--hover)}
+#sel-bar button:disabled,#sel-bar input:disabled{opacity:.4}
+#sel-bar .ui-value input[type=number]{width:74px}
+#parts svg{background-color:#f5f8fa}
+@media(max-width:900px){.hide-sm,#zoombar label{display:none}}
+@media(max-width:640px){
+ #titlebar{left:8px;right:8px}#plan{flex:1;max-width:none}
+ #actions{left:8px;right:8px;top:66px;justify-content:space-between}
+ #drawing{top:158px;height:calc(100dvh - 300px)}
+ #zoombar{display:none}#dock{left:8px;right:8px;transform:none;justify-content:space-between}#dock button{min-height:42px}
+ #checkPill{top:118px;right:8px}#layers .layer{min-height:44px;font-size:16px}main:has(#right.drawer-open) #checkPill{right:8px}
+ #sel-bar .ui-value{flex:1 0 40%!important}
+}

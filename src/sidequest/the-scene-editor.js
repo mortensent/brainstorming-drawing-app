@@ -6,7 +6,7 @@ function renderEditor() {
   host.innerHTML = '<div class="stagebox" id="edbox"></div>';
   const box = $('#edbox'); edK = fitStage(host, box, wrap.width - 20, wrap.height - 20);
   box.appendChild(makeSlide(s, { edit: true, num: slideNum(s), at: s.id }));
-  applyEdT();
+  applyEdT(); mountLiveFields(); placeAroundSlide(); renderBar();
 }
 function edBoxAt(e) { return e.target.closest('.dbox'); }
 function edPoint(e) { const r = $('#edbox').getBoundingClientRect(), k = r.width / W || edK; return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k }; }
@@ -17,6 +17,12 @@ document.addEventListener('pointerdown', e => {
   if (e.pointerType === 'pen' && (e.button === 5 || (e.buttons & 32))) { eraseEd(e); return; }
   if (e.button !== 0) return;
   const s = S(st.sel), dg = s.c.diagram, p = edPoint(e);
+  if (st.edConnect) {
+    const to = edBoxAt(e)?.dataset.bid, from = st.edConnect; e.preventDefault();
+    if (!to) { st.edConnect = null; toast('Connecting stopped'); return; }
+    if (from === '?' || from === to) { st.edConnect = to; st.edSel = 'b:' + to; renderEditor(); renderInspector(); toast('Now tap the box to connect to'); return; }
+    st.edConnect = null; connectBoxes(s, from, to); return;
+  }
   const hnd = e.target.closest('.dhandle');
   if (hnd) { edDrag = { type: 'link', from: edBoxAt(e).dataset.bid, p }; e.preventDefault(); return; }
   const ih = e.target.closest('.ihandle'), iEl = e.target.closest('.simg');
@@ -60,9 +66,6 @@ document.addEventListener('pointerdown', e => {
     if (edTap && edTap.id === b.id && now - edTap.t < 420) { edTap = null; const lab = $(`#edbox [data-bid="${b.id}"] .dl1`); if (lab) startTextEdit(lab, b.id); e.preventDefault(); return; }
     edTap = { id: b.id, t: now };
     st.edSel = 'b:' + b.id; edDrag = { type: 'move', b, x0: b.x, y0: b.y, p, moved: false, sx: e.clientX, sy: e.clientY, pt: e.pointerType }; renderEditor(); renderInspector();
-    if($('#insp .block-editor')&&!Phone.on){
-      $('#right').classList.add('drawer-open');$('#left').classList.remove('drawer-open');$('#right').scrollTop=0;
-    }
     e.preventDefault(); return;
   }
   const lk = e.target.closest('[data-link]');
@@ -123,8 +126,11 @@ document.addEventListener('pointerup', e => {
   if (['move', 'imove', 'iresize', 'dgmove', 'dgscale'].includes(d.type)) { if (d.moved) changed(); else if (d.type.startsWith('dg')) renderInspector(); return; }
   $('#edtmp')?.remove();
   const tEl = document.elementFromPoint(e.clientX, e.clientY)?.closest('.dbox');
-  if (tEl && tEl.dataset.bid !== d.from) { const s = S(st.sel); mutate(() => { const l = { id: uid('l'), from: d.from, to: tEl.dataset.bid, label: '', color: 'slate' }; s.c.diagram.links.push(l); slideWire(s,l); st.edSel = 'l:' + l.id; }); }
+  if (tEl && tEl.dataset.bid !== d.from) connectBoxes(S(st.sel), d.from, tEl.dataset.bid);
 });
+function connectBoxes(s, from, to) {
+  mutate(() => { const l = { id: uid('l'), from, to, label: '', color: 'slate' }; s.c.diagram.links.push(l); slideWire(s, l); st.edSel = s.c.diagram.logic?.nodes.some(n => n.id === to) ? 'b:' + to : 'l:' + l.id; });
+}
 function deleteEdSel() {
   const s = S(st.sel), dg = s?.c.diagram; if (!s || !st.edSel) return;
   if (st.edSel === 'dg') { deleteDiagram(s); return; }
@@ -175,7 +181,9 @@ function inlineEdit(el, text, commit, o = {}) {
 /* Jump to the place in the side panel where something is edited, and light it up. */
 function focusField(sel) {
   if (st.view !== 'scene' && !$('#insp ' + sel)) { st.view = 'scene'; render(); }
+  if (st.edSel && !$('#insp ' + sel)) { st.edSel = null; render(); }
   const el = $('#insp ' + sel); if (!el) return false;
+  UI.reveal(el); if (!detailsOpen()) { $('#right').classList.add('drawer-open'); settle(); }
   el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus({ preventScroll: true }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
   return true;
 }

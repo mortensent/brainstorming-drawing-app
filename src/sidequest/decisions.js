@@ -54,7 +54,7 @@ function stopDecisionSession(){
   clearInterval(decisionSession.timer);
   for(const view of decisionSession.views.values())view.dispose();
   decisionSession.views.clear();decisionSession.runs.clear();decisionSession.previous.clear();
-  $('#routeBar')?.remove();
+  $('#routeBar')?.remove();phoneStack?.el.remove();phoneStack=null;delete presentEl.dataset.fit;presentEl.classList.remove('stacked');
 }
 function startDecisionSession(){
   stopDecisionSession();
@@ -78,7 +78,17 @@ function mountDecisionSlide(el,s){
   const view=decisionView(host,run,{change:stepDecisions,readonly:AUDIENCE,drawing,save});
   decisionSession.views.set(host,view);
 }
+// On an upright phone the inputs sit under the slide at a usable size.
+let phoneStack=null;
+function mountLiveStack(){
+  phoneStack?.el.remove();phoneStack=null;
+  const s=S(PR.id),run=UPRIGHT.matches&&!AUDIENCE&&s.c.decisionView!=='drawing'&&!isPuzzle(s)&&decisionSession.runs.get(s.c.diagram?.logic?.id);
+  const was=presentEl.classList.contains('stacked');presentEl.classList.toggle('stacked',!!run);
+  if(run){phoneStack=liveStack(run,{change:stepDecisions});presentEl.append(phoneStack.el);phoneStack.el.classList.add('th-'+deck.theme)}
+  if(was!==!!run)requestAnimationFrame(()=>{if(PR.on&&!PR.busy){const old=presentEl.dataset.fit;if(old!==PR.id){presentEl.dataset.fit=PR.id;layoutPlayer();showNow()}}});
+}
 function paintDecisionSlides(){
+  phoneStack?.paint();
   for(const [host,v] of decisionSession.views){
     if(host.isConnected)v.paint();
     else {v.dispose();decisionSession.views.delete(host)}
@@ -104,6 +114,15 @@ function stepDecisions(){
   const now=performance.now();
   for(const run of decisionSession.runs.values())run.tick(now);
   paintDecisionSlides();sendDecisions();updateDecisionRoutes();
+}
+// Why, in one line per condition: what it needs and whether it is met.
+function whyHtml({graph,node}){
+  const run=decisionSession.runs.get(graph),n=run?.nodes.get(node);if(!n)return '<p>Drawing unavailable</p>';
+  const from=run.inputs.get(node),ids=Object.hasOwn(Decisions.groups.Gates,n.logic.op)&&from.length?from:[node];
+  const line=id=>{const a=run.nodes.get(id),on=run.values.get(id)===true,src=run.inputs.get(id)[0],s=run.nodes.get(src),rule=thresholdLabel(run,id);
+    const text=run.errors.get(id)||(s?Decisions.format(run.values.get(src),s.logic.unit)+' '+(rule||(['range','outside'].includes(a.logic.op)?(a.logic.op==='range'?'inside ':'outside ')+a.logic.min+' – '+a.logic.max:'')):on?'On':'Off');
+    return `<p class="${on?'yes':'no'}"><b>${on?'✓':'✕'}</b> ${esc(a.name)} <span>${esc(text)}</span></p>`};
+  return `<h6>${esc(n.name)}: ${run.values.get(node)?'yes':'no'}</h6>`+ids.map(line).join('');
 }
 function routeResult(rule){
   const run=decisionSession.runs.get(rule.graph);
@@ -150,6 +169,8 @@ function setupDecisionRoutes(){
   $('#routeBar')?.remove();
   decisionSession.previous.clear();decisionSession.override=false;
   const routes=decisionTargets(S(PR.id)).filter(r=>r.owner.decision);
+  mountLiveStack();
+  meetingBar.classList.toggle('routed',routes.some(r=>r.key==='next'));
   if(!routes.length)return;
   const bar=document.createElement('div');bar.id='routeBar';
   for(const r of routes){
@@ -158,17 +179,17 @@ function setupDecisionRoutes(){
     bar.append(button);
   }
   const why=document.createElement('button');why.textContent='Why?';
-  const override=document.createElement('button');override.textContent='Override';
+  const override=document.createElement('button');override.textContent='Override';override.className='route-override';
   const reasons=document.createElement('div');reasons.hidden=true;
-  why.onclick=()=>reasons.hidden=!reasons.hidden;
+  why.onclick=()=>{reasons.hidden=!reasons.hidden;why.setAttribute('aria-expanded',String(!reasons.hidden))};
   override.onclick=()=>{
     decisionSession.override=!decisionSession.override;
     override.textContent=decisionSession.override?'Resume rules':'Override';
     updateDecisionRoutes();
   };
-  bar.append(why,override,reasons);
+  bar.append(why,...(routes.some(r=>r.owner.decision.mode!=='recommend')?[override]:[]),reasons);
   bar.onclick=e=>e.stopPropagation();
-  presentEl.append(bar);updateDecisionRoutes();
+  $('#meetingBar .go').after(bar);updateDecisionRoutes();
 }
 function updateDecisionRoutes(){
   const bar=$('#routeBar');if(!bar)return;
@@ -181,18 +202,18 @@ function updateDecisionRoutes(){
     const locked=!decisionSession.override&&rule.mode==='restrict'&&!met;
     const note=locked?'Locked':met?(rule.mode==='recommend'?'Recommended':'Ready'):'Unmet';
     button.disabled=locked;button.classList.toggle('met',met);
-    if(button.textContent!==note+' · '+label)button.textContent=note+' · '+label;
+    const text=(note==='Unmet'?'':note+' · ')+label+' ›';if(button.textContent!==text)button.textContent=text;
     button.title=why;
     for(const el of presentEl.querySelectorAll('[data-choice="'+key+'"],[data-pgo="'+key+'"],[data-pchoice="'+key+'"]')){
       el.classList.toggle('route-locked',locked);
       el.classList.toggle('route-met',met);
     }
-    reasons.push(label+' · needs '+(rule.when?'On':'Off')+'\n'+why);
+    reasons.push(whyHtml(rule));
     if(rule.mode==='auto'&&met&&prev.get(key)===false&&!decisionSession.override&&!PR.busy&&!TV.on&&!PR.pauseAt&&!$('.ovl.on')&&!document.querySelector('dialog[open]'))auto??=to;
     prev.set(key,met);
   }
-  const detail=bar.querySelector('div'), text=reasons.join('\n\n');
-  if(detail.textContent!==text)detail.textContent=text;
+  const detail=bar.querySelector('div'), html=[...new Set(reasons)].join('');
+  if(bar.dataset.why!==html){bar.dataset.why=html;detail.innerHTML=html}
   if(auto)go(auto,'jump');
 }
 
@@ -255,16 +276,9 @@ function renameSlideBlock(s,box,name){
   const node=s.c.diagram.logic?.nodes.find(n=>n.id===box.id);
   if(node){node.name=name;node.nameOverride=name;syncBlockModel(s)}
 }
-function slideBlock(s,id){
-  if(VIEWER||AUDIENCE)return;
-  const dg=s.c.diagram, box=dg.boxes.find(b=>b.id===id);
-  if(!box||['bar','group','term'].includes(box.shape))return;
-  const graph=dg.logic||{nodes:[],links:[]};
-  const editor=blockInspector({
-    graph,id,name:box.label,scope:'Saved in this deck',
-    rename:name=>mutate(()=>renameSlideBlock(s,box,name)),
-    configure:(logic,full,first)=>{
-      const apply=()=>{
+function configureSlideBlock(s,id,logic,full,first){
+  const dg=s.c.diagram,box=dg.boxes.find(b=>b.id===id);if(!box)return;
+  const apply=()=>{
         const g=slideModel(s),node=g.nodes.find(n=>n.id===id);
         sizeSum(box,node?.logic.op,logic?.op,true);
         if(!logic){
@@ -277,6 +291,7 @@ function slideBlock(s,id){
           node.logic=logic;node.logicOverride=logic;
           delete node.thresholdOverride;
         }else{
+          if(box.label==='New box')box.label=blockName(logic.op,dg.boxes.map(b=>b.label));
           g.nodes.push({id,name:box.label,logic});
           for(const l of dg.links)if((l.to===id||l.from===id)&&g.nodes.some(n=>n.id===l.to)&&g.nodes.some(n=>n.id===l.from))
             g.links.push({from:l.from,to:l.to});
@@ -286,7 +301,16 @@ function slideBlock(s,id){
       if(full){mutate(apply);return}
       if(first){undoStack.push(JSON.stringify(deck));if(undoStack.length>120)undoStack.shift()}
       apply();changed(true);refreshSoft();
-    },
+    }
+function slideBlock(s,id){
+  if(VIEWER||AUDIENCE)return;
+  const dg=s.c.diagram, box=dg.boxes.find(b=>b.id===id);
+  if(!box||['bar','group','term'].includes(box.shape))return;
+  const graph=dg.logic||{nodes:[],links:[]};
+  const editor=blockInspector({
+    graph,id,name:box.label,scope:'Saved in this deck',
+    rename:name=>mutate(()=>renameSlideBlock(s,box,name)),
+    configure:(logic,full,first)=>configureSlideBlock(s,id,logic,full,first),
     rewire:ids=>mutate(()=>{
       graph.links=graph.links.filter(l=>l.to!==id);
       graph.links.push(...ids.map(from=>({from,to:id})));
@@ -321,11 +345,7 @@ function addSlideBlock(op){
     dg.boxes.push(box);g.nodes.push({id:n.id,name:n.name,logic:n.logic});
     syncBlockModel(s,true);st.edSel='b:'+box.id;
   });
-  $('#right').scrollTop=0;
-  if(Phone.on)Phone.open();
 }
-$('#block-add').innerHTML=blockOptions();
-$('#block-add').onchange=e=>{const op=e.target.value;e.target.value='';addSlideBlock(op)};
 function slideWire(s,l){
   const g=s.c.diagram.logic;
   if(!g||!g.nodes.some(n=>n.id===l.from)||!g.nodes.some(n=>n.id===l.to))return;
@@ -352,33 +372,13 @@ function removeSlideItem(s,key){
   st.edSel=null;
 }
 
-// Phones: properties open in a bottom sheet and the slide is fitted above it.
-function openSlideProperties(){
-  $('#right').classList.add('drawer-open');$('#left').classList.remove('drawer-open');$('#right').scrollTop=0;
-  if(Phone.on&&st.view==='scene')renderEditor();
-}
-function closeSlideProperties(){
-  $('#right').classList.remove('drawer-open');
-  if(Phone.on&&st.view==='scene')renderEditor();
-}
-function slidePhoneSelection(s){
-  if(VIEWER||AUDIENCE||!Phone.on){Phone.select(null);return}
-  const key=st.view==='scene'&&st.edSel||'', id=key.slice(2), dg=s?.c.diagram;
-  const box=key.startsWith('b:')&&dg?.boxes.find(b=>b.id===id), link=key.startsWith('l:')&&dg?.links.find(l=>l.id===id);
-  Phone.title(box?box.label||'Box':link?'Connection':s?sceneName(s):'Details');
-  if(!box&&!link){Phone.select(null);return}
-  const actions=[{label:'Properties',primary:true,fn:openSlideProperties}];
-  if(box)actions.push({label:'Duplicate',fn:dupBox});
-  actions.push({label:'Delete',danger:true,fn:deleteEdSel});
-  Phone.select({title:box?box.label||'Box':'Connection',actions});
-}
-Phone.init({panel:$('#right'),open:openSlideProperties,close:closeSlideProperties,refresh:()=>renderInspector()});
 // Android back: close presentations, overlays and drawers, return from scene to
 // map view, and only then leave the app.
 backLayers.push(
   ()=>{if(!PR.on)return;if(AUDIENCE)return false;if($('.ovl.on'))closeOverlays();else exitPresent();return true},
   ()=>{for(const id of ['library','rehearsal','imgtool'])if($('#'+id)?.classList.contains('on')){id==='library'?closeLibrary():$('#'+id).classList.remove('on');return true}},
-  ()=>{if($('#right').classList.contains('drawer-open')){closeSlideProperties();return true}},
-  ()=>{if($('#left').classList.contains('drawer-open')){$('#left').classList.remove('drawer-open');return true}},
+  ()=>{if($('#right').classList.contains('drawer-open')){ls.set('sidequest.pin','0');closeSlideProperties();return true}},
   ()=>{if(st.view!=='map'){setView('map');return true}}
 );
+
+document.addEventListener('pointerdown',e=>{const d=$('#routeBar div');if(d&&!d.hidden&&!e.target.closest('#routeBar'))d.hidden=true},true);

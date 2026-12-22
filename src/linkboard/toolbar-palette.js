@@ -4,15 +4,13 @@ document.addEventListener('click', e => {
   const tb = e.target.closest('[data-tool]');
   if (tb) { setTool(tb.dataset.tool); return; }
   const lt = e.target.closest('[data-ltab]');
-  if (lt) { view.ltab = lt.dataset.ltab; ls.set('linkboard.ltab', view.ltab); renderPalette(); return; }
+  if (lt) { openInsert(lt.dataset.ltab); return; }
   const pdel = e.target.closest('[data-part-del]');
   if (pdel) { const id = pdel.dataset.partDel, p = partById(id); if (p && confirm(`Remove “${p.name}” from the parts library? Boxes already placed keep their copy.`)) { saveUserParts(userParts().filter(x => x.id !== id)); renderParts(); } return; }
   const pt = e.target.closest('[data-part]');
-  if (pt && pt.closest('#part-list')) { view.newPart = view.newPart === pt.dataset.part && view.tool === 'box' ? null : pt.dataset.part; setTool(view.newPart ? 'box' : 'select'); hidePanelsSm(); return; }
+  if (pt && pt.closest('#part-list')) { insertThing('part', pt.dataset.part); return; }
   const sh = e.target.closest('[data-shape]');
-  if (sh) { view.newPart = null; view.newShape = sh.dataset.shape; setTool(view.tool === 'box' && sh.classList.contains('on') ? 'select' : 'box'); hidePanelsSm(); return; }
-  const co = e.target.closest('#color-row [data-color]');
-  if (co) { view.newColor = co.dataset.color; const ns = [...view.sel].map(byId).filter(Boolean); if (ns.length) mutate(() => ns.forEach(n => { n.color = view.newColor; })); else renderPalette(); return; }
+  if (sh) { insertThing('shape', sh.dataset.shape); return; }
   const ti = e.target.closest('[data-tpl],[data-tag]');
   if (ti && ti.closest('#tag-groups')) { pickTag(ti.dataset.tpl ? { kind: 'tpl', id: ti.dataset.tpl } : { kind: 'tag', id: ti.dataset.tag }, ti); return; }
   const fo = e.target.closest('[data-focus]');
@@ -21,11 +19,10 @@ document.addEventListener('click', e => {
   if (mi) { const fn = menuFns[+mi.dataset.mi]; const del = e.target.closest('[data-del]'); closeMenu(); fn && fn(!!del); return; }
   const c = e.target.closest('[data-cmd]');
   if (c) command(c.dataset.cmd, c);
-  else if (!e.target.closest('#menu,#canvas')) closeMenu();
+  else if (!e.target.closest('#menu,#canvas,#sel-bar')) closeMenu();
 });
 $('#left').addEventListener('toggle', e => { const d = e.target; if (d.dataset?.cat && !view.search) d.open ? openCats.add(d.dataset.cat) : openCats.delete(d.dataset.cat); }, true);
 $('#tag-search').addEventListener('input', e => { view.search = e.target.value; renderPalette(); });
-$('#part-search').addEventListener('input', e => { partSearch = e.target.value; renderParts(); });
 $('#left').addEventListener('toggle', e => { const d = e.target; if (d.dataset?.pcat && !partSearch) d.open ? openPartCats.add(d.dataset.pcat) : openPartCats.delete(d.dataset.pcat); }, true);
 $('#parts-in').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -40,6 +37,7 @@ $('#doc-title').addEventListener('keydown', e => { if (e.key === 'Enter') e.targ
 
 function setTool(t) { view.tool = t; view.pendingFrom = null; if (t !== 'connect') view.branchFor = null; renderTop(); renderPalette(); renderCanvas(); }
 function pickTag(a, anchor) {
+  if ([...view.sel].some(edgeById) || view.activeTag?.id !== a.id) appEl.classList.remove('show-left');
   if (a.kind === 'tpl' && a.id === 'pwr-dc') {
     askVolts(anchor || { x: innerWidth / 2 - 110, y: innerHeight / 3 }, v => { let id; mutate(() => { id = ensureDcTag(v); }); pickTag({ kind: 'tag', id }); });
     return;
@@ -52,7 +50,7 @@ function pickTag(a, anchor) {
     const same = view.activeTag && view.activeTag.kind === a.kind && view.activeTag.id === a.id;
     view.activeTag = same ? null : a;
     if (!same && view.tool !== 'connect') setTool('connect'); else { renderPalette(); renderTop(); }
-    if (!same) { toast(`New connections will use ${activeTagName()}`); hidePanelsSm(); }
+    if (!same) toast(`New connections will use ${activeTagName()}`);
   }
 }
 /* Opened from a Side quest slide: Done saves and goes back to it (the slide picks the change up
@@ -75,25 +73,38 @@ function command(cmd, el) {
     case 'zoom-out': zoomCenter(1 / 1.2); break;
     case 'zoom-reset': { const r = stageRect(); zoomAt(r.width / 2, r.height / 2, 1 / view.k); break; }
     case 'fit': fitView(); break;
-    case 'jump': openJumpPalette(); break;
-    case 'menu-view': {
-      const selCont = [...view.sel].map(byId).find(n => n && isContainer(n));
-      const setFlt = f => { view.filter = f; render(); };
-      openMenu(el, [
-        { label: (view.minimap ? '✓ ' : '') + 'Minimap', d: 'M', fn: toggleMinimap },
-        { label: 'Search & jump to…', d: 'Ctrl+K', fn: openJumpPalette },
-        { sep: true },
-        { h: 'Perspective / layer filter' },
-        { label: 'All layers', cur: !view.filter, fn: () => setFlt(null) },
-        { label: 'Electrical (Power, Comms, Signals)', cur: view.filter?.cat === 'Electrical', fn: () => setFlt({ cat: 'Electrical' }) },
-        { label: 'Power only', cur: view.filter?.cat === 'Power', fn: () => setFlt({ cat: 'Power' }) },
-        { label: 'Communications only', cur: view.filter?.cat === 'Communications', fn: () => setFlt({ cat: 'Communications' }) },
-        { label: 'Mechanical only', cur: view.filter?.cat === 'Mechanical', fn: () => setFlt({ cat: 'Mechanical' }) },
-        { label: 'Project only', cur: view.filter?.cat === 'Project', fn: () => setFlt({ cat: 'Project' }) },
-        ...(selCont ? [{ sep: true }, { label: `Isolate “${selCont.name}”`, cur: view.filter?.subsystem === selCont.id, fn: () => setFlt({ subsystem: selCont.id }) }, { label: `Drill into “${selCont.name}”`, fn: () => drillInto(selCont.id) }] : []),
-      ]);
-      break;
-    }
+    case 'jump': findAnything(); break;
+    case 'menu-view': openMenu(el, [
+      { label: 'Power connections', cmd: 'power-visibility', cur: !view.hidePower, d: view.hidePower ? 'hidden' : 'shown' },
+      { label: 'Individual signals', cmd: 'detail', cur: view.explodeAll, d: view.explodeAll ? 'shown' : 'bundled' },
+      { label: 'Minimap', cmd: 'minimap', cur: view.minimap, d: 'M' },
+      { label: 'Filter layers', cmd: 'menu-filter', cur: !!view.filter, d: '›' },
+      ...(EDIT ? [{ label: 'Connection types', cmd: 'types', d: 'tags and signals' }] : []),
+      { sep: true }, { label: 'Theme', cmd: 'theme', d: ls.get('linkboard.theme') || 'auto' }]); break;
+    case 'menu-filter': {
+      const selCont = [...view.sel].map(byId).find(n => n && isContainer(n)), setFlt = f => { view.filter = f; render(); };
+      openMenu(el, [{ h: 'Show only' }, { label: 'Everything', cur: !view.filter, fn: () => setFlt(null) },
+        ...['Electrical', 'Power', 'Communications', 'Mechanical', 'Project'].map(c => ({ label: c, cur: view.filter?.cat === c, fn: () => setFlt({ cat: c }) })),
+        ...(selCont ? [{ sep: true }, { label: `Only “${selCont.name}”`, cur: view.filter?.subsystem === selCont.id, fn: () => setFlt({ subsystem: selCont.id }) }] : [])]); break; }
+    case 'menu-tools': { const c = lastChecks.errors + lastChecks.warnings, q = (doc.annotations || []).filter(a => a.status !== 'resolved').length;
+      openMenu(el, [{ label: 'Checks', cmd: 'checks', d: c ? c + ' to look at' : 'all clear' }, { label: 'Review notes', cmd: 'annotations', d: q ? q + ' open' : '' }, { label: 'Engineering budgets', cmd: 'budget', d: 'power, cost, mass' }, { label: 'Plan and hours', cmd: 'summary' }, { label: 'Event walkthrough', cmd: 'events' },
+        ...(EDIT ? [{ sep: true }, ...(doc.nodes.some(n => n.logic) ? [{ label: 'Scenarios', cmd: 'scenarios', d: String(doc.logicScenarios?.length || '') }] : []), { label: 'Tidy and arrange', cmd: 'menu-route', d: '›' }] : [])]); break; }
+    case 'menu-pen': openMenu(el, [{ label: 'Edit with the pen', cmd: 'pen-mode', cur: penOn(), d: penOn() ? 'on' : 'gestures' }, { label: 'Draw on the diagram', cmd: 'draw-ink' }, { label: 'Notes page', cmd: 'ink-notes' }]); break;
+    case 'menu-file': openMenu(el, [{ label: 'New drawing', cmd: 'menu-new', d: '›' }, { label: 'Open', cmd: 'menu-drafts', d: '›' }, { label: 'Import', cmd: 'menu-import', d: 'Altium, KiCad… ›' }, { sep: true }, { label: 'Drawing settings', cmd: 'drawing' }, { label: 'Compare revisions', cmd: 'revisions' }, { label: 'Recovery copies', cmd: 'recover' }]); break;
+    case 'menu-import': openMenu(el, [{ label: 'Altium release', d: 'netlist and BOM, or .zip', fn: () => openReleaseImport() }, { label: 'KiCad or Mermaid', d: '.net or flowchart', fn: openImportDialog }, { label: 'Linkboard file', d: '.json or exported .html', fn: () => $('#file-in').click() }]); break;
+    case 'menu-data': openMenu(el, [{ label: 'BOM (CSV)', fn: exportBomCSV }, { label: 'Netlist (CSV)', fn: exportNetlistCSV }, { label: 'Netlist (JSON)', fn: exportNetlistJSON }, { sep: true }, { label: 'Drawing file (JSON)', fn: downloadJSON }, { label: 'Drawing with attachments', fn: () => evidenceArchive().catch(e => toast(e.message)) },
+      { label: 'Copy as JSON', fn: () => { if (!navigator.clipboard) { toast('Clipboard needs https. Use the drawing file instead.'); return; } navigator.clipboard.writeText(JSON.stringify(doc, null, 2)).then(() => toast('JSON copied'), () => toast('Clipboard not available')); } }, { label: 'Attachments and storage', fn: () => attachmentInventory() }]); break;
+    case 'menu-parts': openMenu(el, [{ label: 'Save selection as a part', cmd: 'system-save' }, { label: 'Export library', cmd: 'parts-export' }, { label: 'Import library…', cmd: 'parts-import' }, { label: 'Interface library', cmd: 'iface-mgr' }]); break;
+    case 'insert': if (appEl.classList.contains('show-left')) appEl.classList.remove('show-left'); else openInsert(); break;
+    case 'types': openInsert('tags'); break;
+    case 'signals': openInsert('signals'); break;
+    case 'minimap': toggleMinimap(); break;
+    case 'drawing': view.sel.clear(); render(); openProperties('Drawing'); break;
+    case 'scenarios': view.sel.clear(); render(); openProperties('Scenarios'); break;
+    case 'recover': recoverCopies('drawing', newDoc); break;
+    case 'share-link': openShareLinkDialog(); break;
+    case 'export': openExport(); break;
+    case 'slides': { const c = [...view.sel].map(byId).find(n => n && isContainer(n)); generatePresentation(c?.id || null); break; }
     case 'power-visibility': togglePowerVisibility(); break;
     case 'detail': view.explodeAll = !view.explodeAll; if (!view.explodeAll) doc.edges.forEach(e => { e.expanded = false; }); renderCanvas(); renderTop(); renderInspector(); break;
     case 'summary': openSummary(); break;
@@ -108,8 +119,8 @@ function command(cmd, el) {
     case 'clear-active': view.activeTag = null; renderPalette(); renderTop(); break;
     case 'new-tag': newTag(); break;
     case 'close-dlg': $('#dlg').close(); break;
-    case 'toggle-left': if (innerWidth <= 900) { appEl.classList.toggle('show-left'); appEl.classList.remove('show-right'); } else appEl.classList.toggle('no-left'); break;
-    case 'toggle-right': if (innerWidth <= 900) { appEl.classList.toggle('show-right'); appEl.classList.remove('show-left'); } else appEl.classList.toggle('no-right'); break;
+    case 'toggle-left': appEl.classList.remove('show-left'); break;
+    case 'toggle-right': detailsOpen() ? Phone.close() : openProperties(); break;
     case 'menu-route': openMenu(el, [
       {label:'Shared power buses',cur:!doc.separatePower,d:doc.separatePower?'Off':'On',fn:()=>mutate(()=>{doc.separatePower=!doc.separatePower;})},
       { h: 'Default route for connections' },
@@ -129,8 +140,12 @@ function command(cmd, el) {
     ]); break;
     case 'download-json': downloadJSON(); break;
     case 'menu-new': openMenu(el, [
-      { h: 'Start from' },
-      { label: 'Blank diagram', fn: () => newDoc(blankDoc()) },
+      { label: 'Blank drawing', fn: () => newDoc(blankDoc()) },
+      { label: 'From an example', d: '›', fn: () => setTimeout(() => command('menu-examples', el), 0) },
+      { label: 'Duplicate this drawing', fn: () => newDoc({ ...JSON.parse(JSON.stringify(doc)), id: uid('d'), title: doc.title + ' (copy)' }) },
+    ]); break;
+    case 'menu-examples': openMenu(el, [
+      { h: 'Examples' },
       { label: 'PCB / electronics example', d: 'power, I2C, SPI, CAN', fn: () => newDoc(examplePCB()) },
       { label: 'Trace a signal', d: 'I²C through two connectors', fn: () => newDoc(exampleTrace()) },
       { label: 'Follow the event', d: 'button → MCU → CAN → motor', fn: async () => { if (await newDoc(exampleEvents())) startEvent(doc.events[0].id, false); } },
@@ -143,11 +158,7 @@ function command(cmd, el) {
       { label: 'Mechanical drivetrain example', d: 'gears, couplings, bolts', fn: () => newDoc(exampleMech()) },
       { label: 'Project plan example', d: 'tasks, tests, hours', fn: () => newDoc(examplePM()) },
       { label: 'CAN network example', d: 'bus line, terminated', fn: () => newDoc(exampleCAN()) },
-      { sep: true },
-      { label: 'From an Altium release…', d: 'netlist and BOM, or the release .zip', fn: () => openReleaseImport() },
-      { label: 'Import KiCad / Mermaid…', d: '.net netlist or Mermaid flowchart', fn: openImportDialog },
-      { label: 'Board overview example', d: 'a 24 V motor controller release', fn: () => openReleaseImport(SAMPLE_RELEASE) },
-      { label: 'Open file…', d: '.json or exported .html', fn: () => $('#file-in').click() },
+      { label: 'Board overview', d: 'a 24 V motor controller release', fn: () => openReleaseImport(SAMPLE_RELEASE) },
     ]); break;
     case 'events': openEvents(); break;
     case 'annotations': openAnnotationsDialog(); break;
@@ -155,36 +166,24 @@ function command(cmd, el) {
     case 'revisions': openRevisions().catch(e=>toast(e.message)); break;
     case 'menu-drafts': openDrafts(el); break;
     case 'menu-share': openMenu(el, [
-      { h: 'Standalone HTML file' },
-      { label: 'Export view-only HTML', d: 'pan, zoom, hover details', fn: () => exportHTML('view') },
-      { label: 'Export editable HTML', d: 'full editor + this diagram', fn: () => exportHTML('edit') },
-      { label: 'Create share link…', d: 'viewer, commenter or editor', fn: openShareLinkDialog },
-      { label: 'Generate Side quest presentation', d: 'progressive walkthrough slides', fn: () => { const selCont = [...view.sel].map(byId).find(n => n && isContainer(n)); generatePresentation(selCont?.id || null); } },
-      { sep: true },
-      { h: 'Data' },
-      { label: 'Export BOM (CSV)', d: 'parts, quantities, cost & mass', fn: exportBomCSV },
-      { label: 'Export netlist (CSV)', d: 'nets, signals, ports & pins', fn: exportNetlistCSV },
-      { label: 'Export netlist (JSON)', d: 'structured netlist data', fn: exportNetlistJSON },
-      { sep: true },
-      { label:'Presentation attachments…', fn:() => attachmentInventory() },
-      { label:'Recovery copies…', fn:() => recoverCopies('drawing',newDoc) },
-      { label: 'Download JSON', fn: downloadJSON },
-      { label: 'Download with evidence', d: 'drawing JSON including attached files', fn: () => evidenceArchive().catch(e=>toast(e.message)) },
-      { label: 'Copy JSON to clipboard', fn: () => { if (!navigator.clipboard) { toast('Clipboard needs https — use Download JSON'); return; } navigator.clipboard.writeText(JSON.stringify(doc, null, 2)).then(() => toast('JSON copied'), () => toast('Clipboard not available')); } },
-      { sep: true },
-      { h: 'Images and documents' },
-      { label: 'Export image or PDF…', d: 'PNG, PDF, SVG', fn: openExport },
+      { label: 'Share link', cmd: 'share-link', d: 'view, comment or edit' },
+      { label: 'Image or PDF', cmd: 'export' },
+      { label: 'Web page', d: 'pan, zoom and details', fn: () => exportHTML('view') },
+      { label: 'Editable web page', d: 'includes the editor', fn: () => exportHTML('edit') },
+      { label: 'Turn into slides', cmd: 'slides' },
+      { label: 'Data files', cmd: 'menu-data', d: 'BOM, netlist, JSON ›' },
     ]); break;
   }
 }
 let menuFns = [];
 function openMenu(anchor, items) {
+  UI.close();
   const m = $('#menu'); menuFns = [];
   m.innerHTML = items.map(it => {
     if (it.sep) return '<div class="sep"></div>';
     if (it.h) return `<div class="mh">${esc(it.h)}</div>`;
-    menuFns.push(it.fn);
-    return `<button class="mi${it.cur ? ' cur' : ''}" data-mi="${menuFns.length - 1}">${esc(it.label)}${it.d ? `<span class="d">${esc(it.d)}</span>` : ''}${it.del ? '<span class="del" data-del title="Delete">✕</span>' : ''}</button>`;
+    menuFns.push(it.cmd ? () => setTimeout(() => command(it.cmd, anchor), 0) : it.fn);
+    return `<button class="mi${it.cur ? ' cur' : ''}" data-mi="${menuFns.length - 1}"${it.cmd ? ` data-menu="${it.cmd}"` : ''}>${esc(it.label)}${it.d ? `<span class="d">${esc(it.d)}</span>` : ''}${it.del ? '<span class="del" data-del title="Delete">✕</span>' : ''}</button>`;
   }).join('');
   m.style.display = 'block';
   const r = anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : { left: anchor.x, bottom: anchor.y }, mw = m.offsetWidth;

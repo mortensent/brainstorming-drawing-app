@@ -30,22 +30,26 @@ function render() {
   $('#map').classList.toggle('on', st.view === 'map'); $('#scene').classList.toggle('on', st.view === 'scene');
   $('#dock').style.display = st.view === 'map' ? '' : 'none';
   $('#edtools').style.display = st.view === 'scene' ? '' : 'none';
-  renderOutline();
+  syncShell(); renderOutline();
   if (st.view === 'map') renderMap(); else renderEditor();
+  placeAroundSlide();
   renderInspector();
   audienceFollow();
 }
+const stripThumb = s => st.view === 'scene' && $('#app').classList.contains('strip-on') ? `<span class="th"><span>${thumbHTML(s, '', '')}</span></span>` : '';
 function renderOutline() {
+  if (st.view === 'map') { $('#outline').innerHTML = ''; return; }
   const T = A.T, B = budgetS(), tt = trunkTime(); let h = T.length ? `<div class="oltime" title="The main path${B ? ', against the time for the talk' : ''}">⏱ Main path <b>${fmtM(tt)}</b>${B ? ` of ${fmtM(B)}${tt > B ? ' <b class="over">over</b>' : ''}` : ''}</div>` : '';
   const tm = s => { const x = secs(s); return `<span class="tm${x.src === 'guess' ? ' g' : ''}" title="${x.src === 'plan' ? 'Set by hand' : x.src === 'take' ? 'From rehearsals' : 'A guess: rehearse to measure it'}">${fmtM(x.v)}</span>`; };
   T.forEach((s, i) => {
-    h += `<div class="oli${st.sel === s.id ? ' sel' : ''}" data-go="${s.id}"><span class="num">${i + 1}</span><span class="t">${esc(sceneName(s))}</span>${s.key ? '<span class="star">★</span>' : ''}${tm(s)}</div>`;
+    h += `<div class="oli${st.sel === s.id ? ' sel' : ''}" data-go="${s.id}">${stripThumb(s)}<span class="num">${i + 1}</span><span class="t">${esc(sceneName(s))}</span>${s.key ? '<span class="star">★</span>' : ''}${tm(s)}</div>`;
     for (const d of s.detours) { const q = A.quest.get(d.to); if (!q) continue;
-      q.steps.forEach((x, j) => { if (A.quest.get(x.id).from !== s) return; h += `<div class="oli q${st.sel === x.id ? ' sel' : ''}" data-go="${x.id}" style="--qc:${q.color}"><span class="t">${j === 0 ? '<b>' + esc(q.name) + '</b> · ' : ''}${esc(sceneName(x))}</span>${j === 0 ? `<span class="tm qc" title="${esc(kindName(q))}: what taking it adds to the talk">${fmtM(questCost(q).add, true)}</span>` : ''}${j === q.steps.length - 1 ? `<span class="rj">↩ ${q.rejoin ? A.tIdx.get(q.rejoin.id) + 1 : '?'}</span>` : ''}</div>`; }); }
+      q.steps.forEach((x, j) => { if (A.quest.get(x.id).from !== s) return; h += `<div class="oli q${st.sel === x.id ? ' sel' : ''}" data-go="${x.id}" style="--qc:${q.color}">${stripThumb(x)}<span class="t">${j === 0 ? '<b>' + esc(q.name) + '</b> · ' : ''}${esc(sceneName(x))}</span>${j === 0 ? `<span class="tm qc" title="${esc(kindName(q))}: what taking it adds to the talk">${fmtM(questCost(q).add, true)}</span>` : ''}${j === q.steps.length - 1 ? `<span class="rj">↩ ${q.rejoin ? A.tIdx.get(q.rejoin.id) + 1 : '?'}</span>` : ''}</div>`; }); }
   });
   const stray = deck.scenes.filter(s => !A.tIdx.has(s.id) && !A.quest.has(s.id));
   if (stray.length) h += `<div class="hint" style="padding:8px 10px 0">Not reachable yet</div>` + stray.map(s => `<div class="oli q${st.sel === s.id ? ' sel' : ''}" data-go="${s.id}" style="--qc:var(--faint)"><span class="t">${esc(sceneName(s))}</span></div>`).join('');
-  $('#outline').innerHTML = h;
+  const host = $('#outline'), was = host.dataset.sel; host.innerHTML = h; host.dataset.sel = st.sel || '';
+  if (was !== host.dataset.sel) host.querySelector('.sel')?.scrollIntoView({ block: 'nearest' });
 }
 const opts = (cur, list, none = '— none —') => `<option value="">${none}</option>` + list.map(s => `<option value="${s.id}"${cur === s.id ? ' selected' : ''}>${esc(slideNum(s) + ' · ' + sceneName(s))}</option>`).join('');
 const segH = (act, cur, list) => `<div class="seg">${list.map(([v, l]) => `<button data-act="${act}" data-v="${v}" class="${cur === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
@@ -97,7 +101,8 @@ function renderInspector() {
       <p class="hint">${deck.mapmoves === 'off' ? 'Scenes change without leaving the slide.' : deck.mapmoves === 'all' ? 'Every step rises to the map, follows the path and settles into the next scene. Stepping onto a side quest, its region lights up and its name is announced.' : 'Stepping onto a side quest rises to the map: its region lights up, its name is announced, and the path draws in. Coming back to the trunk says so. Steps along the trunk keep their own transitions.'} A scene’s own transition (not Auto) always wins.</p></div>
       ${timingSection()}
       <div class="sec"><h4>Map backdrop</h4>
-      <div class="bgtiles">${BGS.map(([v, l]) => `<button class="bgtile${(bgStyle()) === v ? ' on' : ''}" data-act="mapbg" data-v="${v}" style="--sw:${bgSwatch(v)}"><i></i>${l}</button>`).join('')}</div>
+      ${BG_GROUPS.map(([g, list]) => `<div class="bggroup">${g}</div><div class="bgtiles">${list.map(([v, l]) => `<button class="bgtile${bgStyle() === v ? ' on' : ''}" data-act="mapbg" data-v="${v}" style="--sw:${bgSwatch(v)}"><i></i>${l}</button>`).join('')}</div>`).join('')}
+      <label class="chk"><input type="checkbox" data-deck-motion${deck.mapmotion === 'off' ? '' : ' checked'}> Small movements, such as boats, trains and drifting clouds</label>
       <div class="btns"><button class="btn sm${deck.mapbg === 'image' ? ' primary' : ''}" data-act="mapimg">${deck.mapimg ? 'Change image…' : 'Use your own image…'}</button>${deck.mapimg ? `${deck.mapbg !== 'image' ? '<button class="btn sm" data-act="mapbg" data-v="image">Show image</button>' : ''}<button class="btn sm danger" data-act="mapimg-del">Remove image</button>` : ''}</div>
       <p class="hint">One picture behind the whole map, here and when presenting, drawn from your scenes and paths. Side quests get a named region. The map fades out at its edges and panning stops there. Presenting, <kbd>G</kbd> pulls back to it.</p></div>
       <div class="sec"><h4>How it works</h4><ul class="hint" style="padding-left:18px;margin:0">
@@ -112,7 +117,8 @@ function renderInspector() {
   $('#insp').innerHTML = h + (s ? decisionInspector(s) : '');
   if(s&&st.view==='scene'&&st.edSel?.startsWith('b:'))slideBlock(s,st.edSel.slice(2));
   else if(s)slideScenarios(s);
-  slidePhoneSelection(s);
+  arrangeSlideDetails(s);
+  renderBar();
 }
 function timingSection() {
   const T = A.T, tt = trunkTime(), B = budgetS(), qs = questsOnce(), all = tt + qs.reduce((t, q) => t + Math.max(0, questCost(q).add), 0);
@@ -204,7 +210,6 @@ function editorInspector(s) {
   h += f('kicker', t === 'section' ? 'Number' : 'Kicker', false, t === 'section' ? '02' : 'Small heading') + f('title', 'Title');
   if (t !== 'quote') h += f('sub', t === 'stat' ? 'Supporting text' : 'Subtitle', true, t === 'title' || t === 'section' || t === 'stat' ? '' : 'Optional line under the title');
   if (['bullets', 'diagram-notes'].includes(t)) h += f('body', 'Points (one per line)', true);
-  if (['diagram', 'diagram-notes'].includes(t) && !sel) h += puzzleSettings(s);
   if (t === 'stat') h += f('stat', 'Big number') + f('statLabel', 'Label');
   if (t === 'quote') h += f('quote', 'Quote', true) + f('cite', 'Who said it');
   if (t === 'compare') h += f('leftTitle', 'Left heading') + f('left', 'Left points', true) + f('rightTitle', 'Right heading') + f('right', 'Right points', true);

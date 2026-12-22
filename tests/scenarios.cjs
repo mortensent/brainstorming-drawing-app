@@ -1,4 +1,5 @@
 // Scenario editing in both editors, slide-themed live views and the phone properties sheet.
+const {cmd,pin,tab}=require('./shell.cjs');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {chromium}=require('playwright');
@@ -25,7 +26,7 @@ async function open(browser,options={}){
     await p.goto('https://app.test/');
     await p.waitForSelector('[data-node]');
     await p.evaluate(()=>Linkboard.load({id:'scenarios',title:'Scenarios',nodes:[],edges:[],tags:[]}));
-    await p.click('[data-example]');
+    await p.click('[data-cmd=insert]');await p.click('[data-example]');await cmd(p,'scenarios');
     const ed=p.locator('#insp .scenario-editor');
     assert.deepEqual(await ed.locator('[data-pick]').allInnerTexts(),['Over budget','Late delivery']);
     await ed.locator('[data-new]').click();
@@ -51,7 +52,7 @@ async function open(browser,options={}){
     assert.equal(await live.locator('[data-scenario]').evaluate(s=>s.selectedOptions[0].text),'Rush job');
     assert.match(await live.locator('.dv-threshold').filter({hasText:'Within budget'}).innerText(),/≤ £9000\.00/);
     await live.locator('.dv-node[data-op=number] input').fill('11');
-    await live.locator('[data-update]').click();
+    await live.locator('[data-dv-more]').click();await live.locator('[data-update]').click();
     [rush]=await saved();
     assert.equal(Object.values(rush.values).includes(11),true);
     assert.equal(Object.values(rush.thresholds)[0].limit,9000);
@@ -64,6 +65,7 @@ async function open(browser,options={}){
 
     // Side quest: per-slide default scenario, kept when the slide is revisited.
     await p.goto('https://app.test/sidequest/?demo=decisions&slide=1');
+    await p.click('#scenechips [data-scene-set]:nth-child(3)');await p.click('#scenechips [data-scene-edit]');
     await p.waitForSelector('#insp .scenario-editor');
     const sqEd=p.locator('#insp .scenario-editor');
     await sqEd.locator('[data-pick]').filter({hasText:'Late delivery'}).click();
@@ -94,7 +96,7 @@ async function open(browser,options={}){
       edges:[{id:'signal',from:'speed',to:'guard',logicWire:true}]}));
     await m.tap('[data-node=guard]');
     assert.equal(await m.isVisible('#right'),false);
-    await m.locator('#sel-bar button').filter({hasText:'Properties'}).tap();
+    await m.locator('#sel-bar button').filter({hasText:'Details'}).tap();
     await m.locator('#right .threshold-editor').waitFor();
     await m.waitForTimeout(400);
     const sheet=await m.locator('#right').boundingBox();
@@ -104,12 +106,12 @@ async function open(browser,options={}){
     await m.locator('#right [data-up]').tap();
     assert.equal(await m.evaluate(()=>Linkboard.doc.nodes[1].logic.limit),51);
     await m.locator('.sheet-close').tap();
-    await m.selectOption('#block-add-dock','add');
+    await m.click('[data-cmd=insert]');await m.click('#left [data-block=add]');await m.locator('#sel-bar button').filter({hasText:'Details'}).tap();
     await m.locator('#right [data-source="0"]').selectOption({label:'Speed'});
     assert.equal(await m.evaluate(()=>Linkboard.doc.edges.filter(e=>e.to===Linkboard.doc.nodes[2].id).length),1);
     await m.goto('https://app.test/sidequest/?demo=decisions&slide=1');
     await m.locator('#edbox .dbox').filter({hasText:'Within budget'}).tap();
-    await m.locator('#sel-bar button').filter({hasText:'Properties'}).tap();
+    await m.locator('#sel-bar button').filter({hasText:'Details'}).tap();
     await m.locator('#right.drawer-open .threshold-editor').waitFor();
     await m.waitForTimeout(400);
     const slide=await m.locator('#edbox').boundingBox(), panel=await m.locator('#right').boundingBox();

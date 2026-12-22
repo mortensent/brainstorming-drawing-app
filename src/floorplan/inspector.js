@@ -42,6 +42,7 @@ function render(){
  if(i?.type==='Walkway')$('distances').innerHTML='<h3>Narrowest open width</h3><b>'+clearWidth(i)+' mm</b> of '+Math.min(i.w,i.h)+' mm';
  $('report').innerHTML=issues.length?issues.map(([a,b,t])=>`<button ${a.axis?'data-wall-issue="'+edges.findIndex(e=>belongs(a,e))+'"':'data-issue="'+a.id+'"'}>${esc(t)}</button>`).join(''):'<div class="good">✓ No conflicts detected</div>';
  for(const b of $('layers').querySelectorAll('input'))b.checked=!hidden.has(b.value);
+ if(typeof shellRender==='function'&&shellReady())shellRender(issues);
 }
 function commit(){
  if(zoom===1&&current()?.type==='Door')view();

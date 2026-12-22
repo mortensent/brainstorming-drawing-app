@@ -1,4 +1,5 @@
 // Run with the same Chromium configuration as tests/mobile.cjs.
+const {cmd,pin,tab}=require('./shell.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
@@ -92,7 +93,7 @@ console.log('PASS outlines, separate sides, nested text, lines, arrows and bus g
     await page.waitForSelector('[data-node]');
     async function open(strokes) {
       await page.evaluate(diagramInk=>Linkboard.load({id:'inkdemo',nodes:[{id:'existing',x:650,y:100,w:100,h:60,name:'Existing'}],edges:[],tags:[],diagramInk}),strokes);
-      await page.locator('[data-cmd=draw-ink]').tap();
+      await cmd(page,'draw-ink');
       await page.locator('#ink-smart').tap();
       await page.locator('#ink-all').tap();
       await page.waitForSelector('.smart-review[open]');
@@ -214,7 +215,7 @@ console.log('PASS outlines, separate sides, nested text, lines, arrows and bus g
     assert.equal((await getDoc()).edges.length,0);
     assert.equal((await getDoc()).diagramInk.length,4);
     await page.evaluate(()=>Linkboard.load({id:'hold',nodes:[],edges:[],tags:[]}));
-    await page.locator('[data-cmd=draw-ink]').tap();
+    await cmd(page,'draw-ink');
     await page.locator('#ink-smart').tap();
     await page.locator('#ink-hold').check();
     await page.mouse.move(55,315); await page.mouse.down();
@@ -228,7 +229,7 @@ console.log('PASS outlines, separate sides, nested text, lines, arrows and bus g
     assert.equal((await getDoc()).diagramInk.length,0);
     await page.locator('#dock [data-cmd=undo]').tap();
     assert.equal((await getDoc()).diagramInk.length,1);
-    await page.locator('[data-cmd=draw-ink]').tap();
+    await cmd(page,'draw-ink');
     await page.locator('#ink-smart').tap();
     await page.mouse.move(27,286); await page.mouse.down();
     await page.mouse.move(324,510,{steps:6}); await page.mouse.up();

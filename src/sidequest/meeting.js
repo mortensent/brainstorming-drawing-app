@@ -3,17 +3,19 @@ const meetingBar = document.createElement('div');
 meetingBar.id = 'meetingBar';
 if (!AUDIENCE) {
   presentEl.append(meetingBar);
-  meetingBar.innerHTML = `<div id="routeTime"><progress max="100"></progress><span></span></div>
-    <div class="meetRow"><button id="prevMeeting" aria-label="Previous slide">‹</button><button data-pgo="next" aria-label="Next slide">›</button>
-    <button data-tool="spot" title="Spotlight (S) · Wheel to resize, click to lock, drag a rectangle">Spotlight</button>
-    <button data-tool="ink" title="Fading ink (D)">Ink</button><button data-tool="pad" title="Scratchpad (W)">Scratchpad</button>
-    <button id="askMeeting" title="Capture a question (N)">＋ Question</button><button id="reviewMeeting">Review</button>
-    <button id="resumeMeeting" hidden>Resume</button><button data-pcmd="map">Map</button><button data-pcmd="panel">Presenter</button></div>
+  meetingBar.innerHTML = `<div id="routeTime"><progress max="100"></progress></div>
+    <div class="meetRow"><button id="prevMeeting" aria-label="Previous slide">‹</button><small id="slideCount"></small><button data-pgo="next" class="go" aria-label="Next slide"></button>
+    <i class="msep"></i><button data-tool="ink" title="Fading ink (D)">✎<span> Ink</span></button><button id="askMeeting" title="Capture a question (N)">＋<span> Question</span></button>
+    <button id="resumeMeeting" hidden>Resume</button><button id="moreMeeting" aria-haspopup="menu" aria-label="More presenting tools">⋯</button></div>
     <div id="padTools" class="meetRow" hidden><button data-mode="pen">Pen</button><button data-mode="arrow">Arrow</button><button data-mode="box">Box</button><button data-mode="text">Text</button>
     <button id="padBG">Show slide</button><button id="padUndo">Undo</button><button id="padClear">Clear</button><button id="padSave">Save to notes</button><button data-tool="pad">Done</button></div>`;
+  $('#moreMeeting').onclick = e => { e.stopPropagation(); const n = meetingNotes().filter(x => !x.done && x.kind !== 'Note').length;
+    openMenu(e.currentTarget, [{ label: 'Presenter view', d: 'P', fn: () => presenterCmd('panel') }, { label: 'Map', d: 'G', fn: () => presenterCmd('map') }, { label: 'Audience window', fn: () => presenterCmd('audience') }, { sep: true },
+      ...(Phone.on ? [{ label: 'Ink', fn: () => selectLive('ink') }, { label: 'Capture a question', fn: () => captureMeeting() }, ...($('#routeBar .route-override') ? [{ label: $('#routeBar .route-override').textContent, fn: () => $('#routeBar .route-override').click() }] : [])] : []),
+      { label: 'Spotlight', d: 'S', fn: () => selectLive('spot') }, { label: 'Scratchpad', d: 'W', fn: () => selectLive('pad') }, { label: 'Black screen', d: 'B', fn: () => presenterCmd('black') }, { sep: true },
+      { label: 'Questions and notes', d: n ? n + ' open' : '', fn: () => reviewMeeting() }, { label: 'End presentation', d: 'Esc', fn: exitPresent }]); };
   $('#prevMeeting').onclick = e => { e.stopPropagation(); goBack(); };
   $('#askMeeting').onclick = () => captureMeeting();
-  $('#reviewMeeting').onclick = () => reviewMeeting();
   $('#resumeMeeting').onclick = () => {
     if (PR.busy) return;
     const id = PR.resume; PR.resume = null; $('#resumeMeeting').hidden = true; jump(id);
@@ -33,8 +35,10 @@ function startMeeting() {
 function updateMeeting() {
   PR.bounds = routeBounds();
   updateProgress();
-  const n = meetingNotes().filter(x => !x.done && x.kind !== 'Note').length;
-  $('#reviewMeeting').textContent = 'Review' + (n ? ' · ' + n : '');
+  const s = S(PR.id), next = S(s.next), main = A.tIdx.has(s.id), more = $('#moreMeeting');
+  more.dataset.open = meetingNotes().filter(x => !x.done && x.kind !== 'Note').length || '';
+  $('#slideCount').textContent = main ? `${A.tIdx.get(s.id) + 1} of ${A.T.length}` : slideNum(s);
+  const go = $('#meetingBar .go'); go.textContent = next ? 'Next: ' + sceneName(next) + ' ›' : 'End of talk'; go.disabled = !next;
   $('#prevMeeting').disabled = !PR.hist.length && !PR.buildStep;
 }
 function updateProgress() {
@@ -46,9 +50,9 @@ function updateProgress() {
   const pct = clamp(Math.round(10 * main / (trunkTime() || 1)) * 10, 0, 100);
   const minutes = t => Math.round(t / 60);
   const range = hi < 30 ? '<1 min' : minutes(lo) === minutes(hi) ? minutes(hi) + ' min' : (minutes(lo) || '<1') + '–' + minutes(hi) + ' min';
-  $('#routeTime span').textContent = '~' + pct + '% remaining · ' + range;
+  const left = '~' + pct + '% remaining · ' + range;
   $('#routeTime progress').value = 100 - pct;
-  $('#routeTime').title = 'Shortest ' + fmtM(lo) + ' · Current ' + fmtM(p.end - p.el) + ' · Longest ' + fmtM(hi) + (p.B ? ' · Budget left ' + fmtM(p.B - p.el) : '');
+  $('#routeTime').title = left + '\nShortest ' + fmtM(lo) + ' · Current ' + fmtM(p.end - p.el) + ' · Longest ' + fmtM(hi) + (p.B ? ' · Budget left ' + fmtM(p.B - p.el) : '');
   $('#phud .prog i').style.width = (100 - pct) + '%';
   if (PR.progress !== pct) {
     PR.progress = pct;

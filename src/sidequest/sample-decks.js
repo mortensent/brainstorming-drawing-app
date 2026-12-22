@@ -284,6 +284,7 @@ function normalize(d) {
   d.mapmoves = d.mapmoves || 'quests';        // the map in transitions: off | quests | all
   d.mapbg = BG_RENAMED[d.mapbg] || d.mapbg || 'islands';   // see BGS, or image
   if (d.mapbg === 'image' && !d.mapimg || d.mapbg !== 'image' && !BGS.some(([v]) => v === d.mapbg)) d.mapbg = 'islands';
+  if (oldRow(d)) autoLayoutDeck(d);
   return d;
 }
 const S2 = (d, id) => d.scenes.find(s => s.id === id);

@@ -29,6 +29,7 @@ function boot() {
     if (!d) d = demoDeck(DEMOS[0].key);
   }
   deck = normalize(d); syncStubs(); reA();
+  if (AUDIENCE) document.body.classList.add('aud');
   if (AUDIENCE) { dvObserver.observe($('#player'), { childList: true, subtree: true }); document.title = deck.title + ' · audience'; $('#app').style.display = 'none'; present(deck.start); bc?.postMessage({ t: 'hello' }); return; }
   if (VIEWER) $('#app').classList.add('viewer');
   dvObserver.observe($('#edhost'), { childList: true, subtree: true }); dvObserver.observe($('#player'), { childList: true, subtree: true });

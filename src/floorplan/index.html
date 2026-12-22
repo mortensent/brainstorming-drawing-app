@@ -5,41 +5,39 @@
 /* @inline shared/editor-theme.css */
 /* @inline floorplan/style.css */
 /* @inline shared/app-switcher.css */
+/* @inline shared/ui.css */
+/* @inline shared/phone.css */
+/* @inline floorplan/shell.css */
 </style></head>
 <body>
-<header>
- <div id="titlebar" class="float">
-  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M3 3H21V21H3ZM3 14H11V3M15 14H21"/></svg></div>
-  <strong>Floorplan</strong>
-  <select id="plan" aria-label="Choose plan"><option>Workshop</option><option>Whole floor</option><option>Blank floor</option><option>House</option><option>Blank room</option></select>
-  <span id="saved"></span>
- </div>
- <div id="actions" class="float">
-  <button id="undo"><svg viewBox="0 0 16 16"><path d="M6 3 2 7l4 4M2 7h8a4 4 0 0 1 4 4v2"/></svg>Undo</button>
-  <button id="reset">Reset</button>
-  <button id="fileMenu" aria-haspopup="dialog"><svg viewBox="0 0 16 16"><path d="M2 3h5l2 2h5v8H2Z"/></svg>File</button>
- </div>
-</header>
-<main>
-<aside id="tools">
-<h3>Layout tools</h3>
-<button data-mode="move" class="active"><svg viewBox="0 0 16 16"><path d="M3 2l10 7-5 1-2 4Z"/></svg>Select &amp; move</button>
-<button data-mode="measure"><svg viewBox="0 0 16 16"><path d="M2 8h12M5 5 2 8l3 3m6-6 3 3-3 3"/></svg>Measure</button>
-<button data-mode="room"><svg viewBox="0 0 16 16"><path d="M2 2h12v12H2ZM2 9h5V2m3 7h4"/></svg>Floor size</button>
-<div id="roomList"></div>
-<h3>Place on plan</h3>
-<button class="primary" id="browse" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 1h5v5H1zM10 1h5v5h-5zM1 10h5v5H1zM10 10h5v5h-5z"/></svg>Parts catalogue</button>
-<button id="repeat"></button>
-<p>Choose a part, then click on the plan. Esc cancels placement.</p>
-<h3>Visible layers</h3><div id="layers"></div>
-</aside>
-<section>
-<div id="status" role="status"></div>
+<main id="app">
 <svg xmlns="http://www.w3.org/2000/svg" id="drawing" tabindex="-1" viewBox="-850 -750 9700 7000" aria-label="Editable floorplan"></svg>
-<footer><span id="readout"></span><span class="spacer"></span><label>Snap <select id="snap"><option value="1">Off</option><option value="50" selected>50 mm</option><option value="100">100 mm</option><option value="250">250 mm</option></select></label><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="plus" aria-label="Zoom in">＋</button></footer>
-<div class="legend" id="legend"></div>
-</section>
-<aside id="inspector"><div id="properties"></div><div><div id="distances"></div><h3>Layout checks</h3><div id="report"></div><p>Checks use the footprints and clearances you draw. Distances are straight lines in plan view.</p></div></aside>
+<div id="titlebar" class="float">
+ <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M3 3H21V21H3ZM3 14H11V3M15 14H21"/></svg></div>
+ <select id="plan" aria-label="Choose plan"><option>Workshop</option><option>Whole floor</option><option>Blank floor</option><option>House</option><option>Blank room</option></select>
+ <span id="saved"></span>
+</div>
+<div id="actions" class="float">
+ <button id="findButton" class="ui-find" title="Find an item or command (Ctrl+K)">⌕<span class="hide-sm">Find or do anything</span><kbd class="hide-sm">Ctrl K</kbd></button>
+ <button id="roomsButton" aria-haspopup="dialog" hidden>Rooms</button>
+ <button id="layersButton" aria-haspopup="dialog">Layers</button>
+ <button id="sizeButton" data-mode="room" title="Room width and depth">Size</button>
+ <button id="fileMenu" aria-haspopup="dialog">File</button>
+</div>
+<button id="checkPill" class="float" title="Show layout checks"></button>
+<div id="status" role="status" data-quiet="true"></div>
+<div id="dock" class="float">
+ <button class="tb active" data-mode="move">Select</button>
+ <button class="tb primary" id="browse" aria-haspopup="dialog">＋ Insert</button>
+ <button class="tb" id="repeat" title="Place another"></button>
+ <button class="tb" id="measureButton" data-mode="measure">Measure</button>
+ <i class="ui-sep"></i>
+ <button class="tb" id="undo" aria-label="Undo" title="Undo (Ctrl+Z)">↶</button>
+ <button class="tb" id="reset" title="Put this example back as it was">Reset</button>
+</div>
+<div id="zoombar" class="float"><span id="readout"></span><label>Snap <select id="snap"><option value="1">Off</option><option value="50" selected>50 mm</option><option value="100">100 mm</option><option value="250">250 mm</option></select></label><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="plus" aria-label="Zoom in">＋</button></div>
+<aside id="right" class="float panel"><div id="inspector"><div id="properties"></div><div><div id="distances"></div><h3>Layout checks</h3><div id="report"></div></div></div></aside>
+<div id="spare" hidden><div id="layers"></div><div id="roomList"></div></div>
 </main>
 <dialog id="catalogue" aria-labelledby="catTitle">
 <div class="catHead">
@@ -72,6 +70,8 @@
 /* @inline floorplan/parts.js */
 /* @inline floorplan/rooms.js */
 /* @inline floorplan/examples.js */
+/* @inline shared/ui.js */
+/* @inline shared/phone.js */
 /* @inline floorplan/workspace.js */
 /* @inline floorplan/geometry.js */
 /* @inline floorplan/doors.js */
@@ -83,6 +83,7 @@
 /* @inline floorplan/controls.js */
 /* @inline floorplan/format.js */
 /* @inline floorplan/plans.js */
+/* @inline floorplan/shell.js */
 /* @inline shared/app-switcher.js */
 startPlans();
 installAppSwitcher('floorplan', '../', () => !unsaved || save());

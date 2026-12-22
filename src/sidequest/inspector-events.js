@@ -25,6 +25,7 @@ insp.addEventListener('input', e => {
   else if (el.dataset.dvmarkPage !== undefined) { s.c.doc.marks[+el.dataset.i].page = Math.max(1, +el.value || 1); changed(true); refreshSoft(); }
   else if (el.dataset.ch) { s.c.chart = { ...(s.c.chart || {}), [el.dataset.ch]: el.value }; changed(true); refreshSoft(); }
 });
+insp.addEventListener('change', e => { if (e.target.matches('[data-deck-motion]')) { const on = e.target.checked; mutate(() => { if (on) delete deck.mapmotion; else deck.mapmotion = 'off'; }); drawMotion(); } });
 insp.addEventListener('change', e => { const el = e.target; if (el.dataset.deck === 'budget') mutate(() => { const v = Math.max(0, +el.value || 0); if (v) deck.budget = v; else delete deck.budget; }); });
 insp.addEventListener('focusin', e => { if (e.target.matches('input,textarea')) undoStack.push(JSON.stringify(deck)); });
 function refreshSoft() { if (st.view === 'map') renderMap(); else renderEditor(); renderOutline(); }
@@ -47,7 +48,7 @@ insp.addEventListener('change', e => {
     } else if (f === 'dto') s.detours[i].to = el.value; else if (f === 'danchor') s.detours[i].anchor = el.value || null;
   });
 });
-insp.addEventListener('click', e => {
+insp.addEventListener('click', function inspectorClick(e) {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const s = S(st.sel), v = b.dataset.v, act = b.dataset.act, dg = s?.c.diagram;
   const box = st.edSel?.startsWith('b:') ? dg?.boxes.find(x => 'b:' + x.id === st.edSel) : null, link = st.edSel?.startsWith('l:') ? dg?.links.find(x => 'l:' + x.id === st.edSel) : null;

@@ -53,10 +53,8 @@ function blockInspector({graph,id,scope,configure,rewire,rename,name}){
   el.className='block-editor';
   const option=(key,label,v)=>`<option value="${esc(key)}" ${v===key?'selected':''}>${esc(label)}</option>`;
   el.innerHTML=`<label>Box type<select data-type>${blockOptions(fixed?'threshold':op,'Plain box')}</select></label>`;
-  if(!c)el.insertAdjacentHTML('beforeend','<button class="btn sm" data-make-threshold>Make Threshold</button>');
   const q=sel=>el.querySelector(sel);
   q('[data-type]').onchange=e=>configure(e.target.value?blockConfig(e.target.value):null,true);
-  if(!c)q('[data-make-threshold]').onclick=()=>configure(blockConfig('threshold'),true);
   for(const event of ['input','change','focusin','click','keydown'])el.addEventListener(event,e=>e.stopPropagation());
   if(!c)return el;
   const [min,max,kind]=D.spec(op);
@@ -143,4 +141,74 @@ function blockInspector({graph,id,scope,configure,rewire,rename,name}){
     alert.textContent=run.errors.get(id)||blockSummary(run,id);
   };
   return el;
+}
+const BLOCK_ICONS={switch:'◉',button:'●',slider:'↔',number:'#',choice:'▾',text:'T',elapsed:'◷',and:'∧',or:'∨',not:'¬',xor:'⊕',nand:'⊼',nor:'⊽',xnor:'⊙',threshold:'≤',compare:'≷',range:'↕',outside:'⇕',match:'=',status:'“ ”',select:'⑂',lookup:'▤',truth:'▦',add:'Σ',sub:'−',mul:'×',div:'÷',min:'↓',max:'↑',avg:'x̄',scale:'⤢',percent:'%',clamp:'][',round:'≈',latch:'⊓',onDelay:'⧖',offDelay:'⧗',count:'№',rise:'↗',fall:'↘',lamp:'☀',display:'8.8',gauge:'◔',warning:'⚠',label:'Aa'};
+const COMMON_BLOCKS=['slider','switch','number','threshold','add','mul','and','or'];
+// Common blocks first. A search or "All logic" shows the rest under headings.
+function blockGrid(query='',current='',all=false,drag=false){
+  const card=op=>`<button type="button" data-block="${op}" ${drag?'draggable="true"':''} class="${op===current?'on':''}"><b>${esc(BLOCK_ICONS[op]||'□')}</b>${esc(Decisions.names[op])}</button>`;
+  if(!query&&!all)return `<h5 class="ins-h5">Inputs and logic</h5><div class="ui-grid">${COMMON_BLOCKS.map(card).join('')}<button type="button" data-all-blocks><b>…</b>All logic</button></div>`;
+  return Object.entries(Decisions.groups).map(([title,ops])=>{
+    const hits=Object.keys(ops).filter(op=>!query||(ops[op]+' '+title+' logic').toLowerCase().includes(query));
+    return hits.length?`<h5 class="ins-h5">${title}</h5><div class="ui-grid">${hits.map(card).join('')}</div>`:'';
+  }).join('');
+}
+// Box type is one choice, whether the box is a shape or a live block.
+function boxTypePicker(at,{shapes,current,pickShape,pickBlock}){
+  const el=document.createElement('div');let all=false;
+  el.innerHTML='<input class="ui-search" placeholder="Search box types" aria-label="Search box types" autocomplete="off"><div></div>';
+  const input=el.firstElementChild,list=el.lastElementChild;
+  const paint=()=>{
+    const q=input.value.trim().toLowerCase(),hits=shapes.filter(s=>!q||(s.label+' shape box').toLowerCase().includes(q));
+    list.innerHTML=(hits.length?`<h5>Shapes</h5><div class="ui-grid">${hits.map(s=>`<button type="button" data-pick-shape="${esc(s.id)}" class="${s.id===current.shape&&!current.op?'on':''}">${s.icon}${esc(s.label)}</button>`).join('')}</div>`:'')+blockGrid(q,current.op,all)||'<p class="ui-none">Nothing matches.</p>';
+  };
+  input.oninput=paint;paint();
+  el.onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-all-blocks')){all=true;paint();return}
+    UI.close();
+    if(b.dataset.pickShape)pickShape(b.dataset.pickShape);else if(b.dataset.block)pickBlock(b.dataset.block);
+  };
+  return UI.open(at,el,{width:372,label:'Box type'});
+}
+// The one value people change most, edited beside or inside the box.
+function quickValue(graph,id){
+  const run=Decisions.create(graph),n=run.nodes.get(id);if(!n)return null;
+  const c=n.logic,op=c.op,unit=run.nodes.get(run.inputs.get(id)[0])?.logic.unit||'';
+  const fixed=isThreshold(c,run.inputs.get(id).length);
+  const step=(d,label)=>`<button type="button" class="ui-step" data-step="${d}" aria-label="${label}">${d<0?'−':'＋'}</button>`;
+  const result=()=>{
+    if(run.errors.has(id))return `<span class="no" title="${esc(run.errors.get(id))}">Check input</span>`;
+    return fixed?(run.values.get(id)?'<span class="ok">Pass</span>':'<span class="no">Fail</span>'):'';
+  };
+  let html='';
+  if(fixed)html=`<select data-q="test" aria-label="Comparison">${['≤','<','≥','>','=','≠'].map(t=>`<option ${t===(c.test||'≥')?'selected':''}>${esc(t)}</option>`).join('')}</select>${step(-1,'Lower the limit')}<input data-q="limit" type="number" step="any" aria-label="Limit" value="${+c.limit||0}">${step(1,'Raise the limit')}${unit?'<small>'+esc(unit)+'</small>':''}<span data-result>${result()}</span>`;
+  else if(op==='slider'||op==='number')html=`${step(-1,'Decrease')}<input data-q="value" type="number" step="any" aria-label="Value" value="${+c.value||0}">${step(1,'Increase')}${c.unit?'<small>'+esc(c.unit)+'</small>':''}`;
+  else if(op==='switch')html=`<button type="button" data-q="toggle" aria-pressed="${!!c.value}">${c.value?'On':'Off'}</button>`;
+  else if(op==='text')html=`<input data-q="value" type="text" aria-label="Value" value="${esc(c.value??'')}">`;
+  else if(run.errors.has(id))html=`<span data-result>${result()}</span>`;
+  return {html:html&&`<span class="ui-value">${html}</span>`,bind(root,write){
+    const inc=fixed?(run.nodes.get(run.inputs.get(id)[0])?.logic.step||1):c.step||1;
+    const set=patch=>{
+      if('value' in patch&&typeof patch.value==='number'){
+        let v=Math.min(c.max??Infinity,Math.max(c.min??-Infinity,patch.value));
+        if(c.step>0)v=Number((c.min+Math.round((v-c.min)/c.step)*c.step).toPrecision(14));
+        patch.value=Math.min(c.max??Infinity,v);
+      }
+      Object.assign(c,patch);write({...c});run.reset(0);
+      const out=root.querySelector('[data-result]');if(out)out.innerHTML=result();
+    };
+    for(const f of root.querySelectorAll('[data-q]'))f[f.tagName==='BUTTON'?'onclick':'onchange']=()=>{
+      const k=f.dataset.q;
+      if(k==='toggle'){set({value:!c.value});return}
+      const v=f.type==='number'?f.valueAsNumber:f.value;
+      if(f.type==='number'&&!Number.isFinite(v)){f.value=c[k]??0;return}
+      set({[k]:v});if(f.type==='number')f.value=c[k];
+    };
+    for(const f of root.querySelectorAll('input[data-q]'))f.onkeydown=e=>{if(e.key==='Enter')f.blur()};
+    for(const b of root.querySelectorAll('[data-step]'))b.onclick=()=>{
+      const k=fixed?'limit':'value',f=root.querySelector(`[data-q="${k}"]`);
+      set({[k]:Number(((+c[k]||0)+b.dataset.step*inc).toPrecision(14))});f.value=c[k];
+    };
+  }};
 }

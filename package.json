@@ -1,6 +1,6 @@
 {
   "name": "linkboard",
-  "version": "1.19.0",
+  "version": "1.21.0",
   "private": true,
   "scripts": {
     "android:sync": "python3 build.py --android && cap sync android",

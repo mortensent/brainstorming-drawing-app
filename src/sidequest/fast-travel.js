@@ -19,7 +19,7 @@ function overviewCam(s) {
 function mountTravel() {
   TV.el?.remove();
   const path = [...PR.hist.map(h => h.id), PR.id], walked = new Set(path), L = bgLook(), el = document.createElement('div');
-  el.className = 'travel' + (L.dark || L.style === 'off' ? ' bgdark' : '') + (AUDIENCE ? ' follow' : ''); el.style.background = L.style === 'off' ? '#05070c' : L.outer;
+  el.className = 'travel' + (L.dark || L.style === 'off' ? ' bgdark' : '') + (AUDIENCE ? ' follow' : ''); el.style.background = L.style === 'off' ? '#05070c' : L.outer; roadVars(el, L.style === 'off' ? {} : L);
   el.innerHTML = `<div class="tvworld">${backdropHTML()}${mapEdgesSVG({ path, present: true })}<svg class="medges tvline" width="1" height="1"><path pathLength="100"/></svg>${deck.scenes.map(s => cardHTML(s, { walked, here: PR.id, present: true })).join('')}</div>
     <div class="tvhead"><b>${esc(deck.title)}</b><span>Point or use the arrow keys · Enter or click to fly there · Esc to go back in · / to search</span></div><div class="tvinfo"></div>`;
   pbox.appendChild(el); TV.el = el; TV.world = el.querySelector('.tvworld'); TV.lastK = 0;
@@ -27,6 +27,7 @@ function mountTravel() {
 function applyTv(send = true) {
   if (!TV.world) return;
   TV.world.style.transform = camT(TV.cam); markMoving(TV.el);
+  drawMotion();
   if (TV.cam.k !== TV.lastK) { TV.lastK = TV.cam.k; tvIK(); }
   const p = TV.el.querySelector('.tvline path'); if (p) p.style.strokeWidth = 5 / TV.cam.k;
   if (send) tvSend();
@@ -67,7 +68,8 @@ async function openTravel(remote) {
   resetLive(); TV.on = true; TV.busy = true; presentEl.classList.add('traveling');
   mountTravel(); const s = S(PR.id); TV.cam = focusCam(s); TV.el.classList.add('opening'); applyTv(false); tvTarget(PR.id, false);
   if (!AUDIENCE) bc?.postMessage({ t: 'tv', op: 'open' });
-  try { await tvAnim(overviewCam(s), 950); } finally { TV.busy = false; TV.el?.classList.remove('opening'); if (TV.pend) { const m = TV.pend; TV.pend = null; tvRemote(m); } }
+  const wide = overviewCam(s); paintMotion(motionHost(), wide); wakeMotion();
+  try { await tvAnim(wide, 950); } finally { TV.busy = false; TV.el?.classList.remove('opening'); if (TV.pend) { const m = TV.pend; TV.pend = null; tvRemote(m); } }
   tvSend();
 }
 function tvRemote(m) { if (!TV.on) return; TV.cam = m.cam; applyTv(false); if (m.target !== TV.target) tvTarget(m.target, false); }
