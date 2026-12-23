@@ -1,0 +1,20 @@
+.logo.apps{cursor:pointer;position:relative;transition:box-shadow .12s,transform .12s}
+.logo.apps:hover,.logo.apps:focus-visible,.logo.apps.open{box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 0 0 3px var(--accent-soft);outline:0}
+.logo.apps::after{content:"";position:absolute;right:-5px;bottom:-4px;width:11px;height:11px;border-radius:50%;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2.5 4l2.5 2.5L7.5 4' fill='none' stroke='%2364748b' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center/9px no-repeat;box-shadow:0 0 0 1px var(--line2)}
+#appsw{position:fixed;z-index:120;width:min(330px, calc(100vw - 16px));max-height:calc(100dvh - 80px);overflow:auto;padding:6px;border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow),0 18px 40px -12px rgba(0,0,0,.35);display:none;font-family:var(--font)}
+#appsw.on{display:block}
+#appsw .ah{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 10px 6px}
+#appsw a{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px;color:inherit;text-decoration:none}
+#appsw a:hover,#appsw a:focus-visible{background:var(--hover);outline:0}
+#appsw a.cur{background:var(--accent-soft)}
+#appsw .ai{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+#appsw .ai svg{width:21px;height:21px}
+#appsw .at{flex:1;min-width:0}
+#appsw b{display:block;font-size:14px;font-weight:650}
+#appsw small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+#appsw .ck{color:var(--accent-ink);font-weight:700;font-size:12px}
+#appsw .ft{font-size:11.5px;line-height:1.45;color:var(--muted);padding:9px 10px 6px;margin-top:4px;border-top:1px solid var(--line)}
+#appsw .update-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px}
+#appsw [data-update-check]{border:0;border-radius:9px;background:var(--accent-soft);color:var(--accent-ink);font:inherit;font-weight:600;min-height:42px;padding:8px 12px;cursor:pointer}
+#appsw [data-update-check]:disabled{opacity:.6;cursor:wait}
+#appsw [role=status]:not(:empty){margin-top:6px;font-size:13px}

@@ -6,7 +6,7 @@ function renderEditor() {
   host.innerHTML = '<div class="stagebox" id="edbox"></div>';
   const box = $('#edbox'); edK = fitStage(host, box, wrap.width - 20, wrap.height - 20);
   box.appendChild(makeSlide(s, { edit: true, num: slideNum(s), at: s.id }));
-  applyEdT();
+  applyEdT(); mountLiveFields(); placeAroundSlide(); renderBar();
 }
 function edBoxAt(e) { return e.target.closest('.dbox'); }
 function edPoint(e) { const r = $('#edbox').getBoundingClientRect(), k = r.width / W || edK; return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k }; }
@@ -17,6 +17,12 @@ document.addEventListener('pointerdown', e => {
   if (e.pointerType === 'pen' && (e.button === 5 || (e.buttons & 32))) { eraseEd(e); return; }
   if (e.button !== 0) return;
   const s = S(st.sel), dg = s.c.diagram, p = edPoint(e);
+  if (st.edConnect) {
+    const to = edBoxAt(e)?.dataset.bid, from = st.edConnect; e.preventDefault();
+    if (!to) { st.edConnect = null; toast('Connecting stopped'); return; }
+    if (from === '?' || from === to) { st.edConnect = to; st.edSel = 'b:' + to; renderEditor(); renderInspector(); toast('Now tap the box to connect to'); return; }
+    st.edConnect = null; connectBoxes(s, from, to, e); return;
+  }
   const hnd = e.target.closest('.dhandle');
   if (hnd) { edDrag = { type: 'link', from: edBoxAt(e).dataset.bid, p }; e.preventDefault(); return; }
   const ih = e.target.closest('.ihandle'), iEl = e.target.closest('.simg');
@@ -59,7 +65,8 @@ document.addEventListener('pointerdown', e => {
        rarely produce a browser double-click. */
     if (edTap && edTap.id === b.id && now - edTap.t < 420) { edTap = null; const lab = $(`#edbox [data-bid="${b.id}"] .dl1`); if (lab) startTextEdit(lab, b.id); e.preventDefault(); return; }
     edTap = { id: b.id, t: now };
-    st.edSel = 'b:' + b.id; edDrag = { type: 'move', b, x0: b.x, y0: b.y, p, moved: false, sx: e.clientX, sy: e.clientY, pt: e.pointerType }; renderEditor(); renderInspector(); e.preventDefault(); return;
+    st.edSel = 'b:' + b.id; edDrag = { type: 'move', b, x0: b.x, y0: b.y, p, moved: false, sx: e.clientX, sy: e.clientY, pt: e.pointerType }; renderEditor(); renderInspector();
+    e.preventDefault(); return;
   }
   const lk = e.target.closest('[data-link]');
   if (lk) { st.edSel = 'l:' + lk.dataset.link; renderEditor(); renderInspector(); return; }
@@ -119,33 +126,39 @@ document.addEventListener('pointerup', e => {
   if (['move', 'imove', 'iresize', 'dgmove', 'dgscale'].includes(d.type)) { if (d.moved) changed(); else if (d.type.startsWith('dg')) renderInspector(); return; }
   $('#edtmp')?.remove();
   const tEl = document.elementFromPoint(e.clientX, e.clientY)?.closest('.dbox');
-  if (tEl && tEl.dataset.bid !== d.from) { const s = S(st.sel); mutate(() => { const l = { id: uid('l'), from: d.from, to: tEl.dataset.bid, label: '', color: 'slate' }; s.c.diagram.links.push(l); st.edSel = 'l:' + l.id; }); }
+  if (tEl && tEl.dataset.bid !== d.from) connectBoxes(S(st.sel), d.from, tEl.dataset.bid, e);
 });
+function connectBoxes(s, from, to, at) {
+  const el = $(`#edbox .dbox[data-bid="${CSS.escape(to)}"]`), r = el?.getBoundingClientRect(), row = s.c.diagram.logic && r && at && dropOnRange(s.c.diagram.logic, from, to, (at.clientX - r.x) / r.width, (at.clientY - r.y) / r.height);
+  if (row) { st.edSel = 'b:' + to; rewireSlide(s, to, row.ids, row.roles); toast(row.note); return; }
+  mutate(() => { const l = { id: uid('l'), from, to, label: '', color: 'slate' }; s.c.diagram.links.push(l); slideWire(s, l); st.edSel = s.c.diagram.logic?.nodes.some(n => n.id === to) ? 'b:' + to : 'l:' + l.id; });
+}
 function deleteEdSel() {
   const s = S(st.sel), dg = s?.c.diagram; if (!s || !st.edSel) return;
   if (st.edSel === 'dg') { deleteDiagram(s); return; }
   if (st.edSel.startsWith('i:')) { const id = st.edSel.slice(2); mutate(() => { s.c.images = s.c.images.filter(x => x.id !== id); st.edSel = null; }); return; }
-  mutate(() => { if (st.edSel.startsWith('b:')) { const id = st.edSel.slice(2); dg.boxes = dg.boxes.filter(b => b.id !== id); dg.links = dg.links.filter(l => l.from !== id && l.to !== id); } else dg.links = dg.links.filter(l => 'l:' + l.id !== st.edSel); st.edSel = null; });
+  mutate(()=>removeSlideItem(s,st.edSel));
 }
 function eraseEd(e) {
   if (VIEWER) return;
-  const s = S(st.sel), dg = s.c.diagram, bEl = edBoxAt(e), lk = e.target.closest('[data-link]');
-  if (bEl) { const id = bEl.dataset.bid; mutate(() => { dg.boxes = dg.boxes.filter(b => b.id !== id); dg.links = dg.links.filter(l => l.from !== id && l.to !== id); st.edSel = null; }); toast('Erased · Ctrl+Z to undo'); }
-  else if (lk) { mutate(() => { dg.links = dg.links.filter(l => l.id !== lk.dataset.link); st.edSel = null; }); toast('Erased · Ctrl+Z to undo'); }
+  const s=S(st.sel), b=e.target.closest('[data-bid]'), l=e.target.closest('[data-link]');
+  if(!b&&!l)return;
+  mutate(()=>removeSlideItem(s,b?'b:'+b.dataset.bid:'l:'+l.dataset.link));
+  toast('Erased · Ctrl+Z to undo');
 }
 function startTextEdit(el, boxId) {
   const s = S(st.sel); if (!s) return;
-  el.contentEditable = 'true'; el.classList.add('inl'); el.focus();
+  rawTokens(el); el.contentEditable = 'true'; el.classList.add('inl'); el.focus();
   const range = document.createRange(); range.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
   const finish = () => { el.contentEditable = 'false'; const v = el.textContent.trim();
-    mutate(() => { if (boxId) { const b = s.c.diagram.boxes.find(x => x.id === boxId); if (b) b.label = v; } else if (el.dataset.pl) { const l = s.c.diagram.links.find(x => x.id === el.dataset.pl); if (l) l.label = v; } else { const k = el.dataset.field; s.c[k] = k === 'cite' ? v.replace(/^[—–-]\s*/, '') : v; } }); };
+    mutate(() => { if (boxId) { const b = s.c.diagram.boxes.find(x => x.id === boxId); if (b) renameSlideBlock(s,b,v); } else if (el.dataset.pl) { const l = s.c.diagram.links.find(x => x.id === el.dataset.pl); if (l) l.label = v; } else { const k = el.dataset.field; s.c[k] = k === 'cite' ? v.replace(/^[—–-]\s*/, '') : v; } }); };
   el.addEventListener('blur', finish, { once: true });
   el.addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); el.blur(); } if (ev.key === 'Escape') { el.blur(); } ev.stopPropagation(); });
 }
 /* A list on the slide (points, a comparison column) edited in place: one line per point. */
 function startListEdit(el) {
   const s = S(st.sel), k = el.dataset.list; if (!s || !k) return;
-  el.querySelector('li.ph')?.remove(); if (!el.querySelector('li')) el.innerHTML = '<li><br></li>';
+  rawTokens(el); el.querySelector('li.ph')?.remove(); if (!el.querySelector('li')) el.innerHTML = '<li><br></li>';
   el.contentEditable = 'true'; el.classList.add('inl'); el.focus();
   const r = document.createRange(); r.selectNodeContents(el.lastElementChild); r.collapse(false); const g = getSelection(); g.removeAllRanges(); g.addRange(r);
   el.addEventListener('blur', () => { el.contentEditable = 'false'; el.classList.remove('inl'); const v = [...el.querySelectorAll('li')].map(x => x.textContent.trim()).filter(Boolean).join('\n'); if (v !== (s.c[k] || '')) mutate(() => { s.c[k] = v; }); else renderEditor(); }, { once: true });
@@ -170,7 +183,9 @@ function inlineEdit(el, text, commit, o = {}) {
 /* Jump to the place in the side panel where something is edited, and light it up. */
 function focusField(sel) {
   if (st.view !== 'scene' && !$('#insp ' + sel)) { st.view = 'scene'; render(); }
+  if (st.edSel && !$('#insp ' + sel)) { st.edSel = null; render(); }
   const el = $('#insp ' + sel); if (!el) return false;
+  UI.reveal(el); if (!detailsOpen()) { $('#right').classList.add('drawer-open'); settle(); }
   el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus({ preventScroll: true }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
   return true;
 }

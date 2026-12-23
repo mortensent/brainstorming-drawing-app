@@ -26,8 +26,8 @@ function niceTicks(a, b, n = 6) {
 const fmtN = v => { const a = Math.abs(v); return a >= 1e6 ? (v / 1e6).toFixed(a >= 1e7 ? 0 : 1) + 'M' : a >= 1e4 ? (v / 1e3).toFixed(a >= 1e5 ? 0 : 1) + 'k' : a >= 100 ? Math.round(v).toLocaleString() : +v.toPrecision(3) + ''; };
 const fmtD = (v, span) => { const d = new Date(v); return span > 2 * 864e5 ? d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }); };
 function chartInner(s, view) {
-  const ch = s.c.chart || {}, D = chartData(ch), v = view || {}, hidden = new Set(v.hidden || []);
-  if (!D) return `<svg viewBox="0 0 ${CW_} ${CH_}"><text x="${CW_ / 2}" y="${CH_ / 2}" text-anchor="middle" style="fill:var(--s-muted);font-size:30px">Paste numbers into the chart’s data in the side panel</text></svg>`;
+  const ch = fillChart(s.c.chart) || {}, D = chartData(ch), v = view || {}, hidden = new Set(v.hidden || []);
+  if (!D) return `<svg viewBox="0 0 ${CW_} ${CH_}"><text x="${CW_ / 2}" y="${CH_ / 2}" text-anchor="middle" style="fill:var(--s-muted);font-size:30px">Paste numbers into the chart’s data in Details</text></svg>`;
   const type = ch.type || 'line', bar = type === 'bar', cat = D.xkind === 'cat' || bar, n = D.xs.length, unit = ch.unit || '';
   const X = cat ? D.xs.map((_, i) => i) : D.xs;
   const m = { l: 104, r: 26, t: 64, b: 70 }, pw = CW_ - m.l - m.r, ph = CH_ - m.t - m.b;

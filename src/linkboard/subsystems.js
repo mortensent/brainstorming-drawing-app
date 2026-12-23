@@ -92,12 +92,8 @@ function saveSystem() {
     else list.push(p);
     if(!saveUserParts(list)) return;
     dlg.close();
-    partSearch=''; $('#part-search').value='';
-    view.ltab='parts'; openPartCats.add('Subsystems');
-    appEl.classList.remove('no-left');
-    if(innerWidth<=900) {appEl.classList.add('show-left'); appEl.classList.remove('show-right');}
-    renderPalette();
-    toast('Saved “'+name+'” in Parts → Subsystems');
+    openPartCats.add('Subsystems'); renderPalette();
+    toast('Saved “'+name+'” in Insert → Parts');
   };
   document.body.append(dlg); dlg.showModal(); dlg.querySelector('input').select();
 }

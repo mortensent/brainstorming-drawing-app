@@ -16,7 +16,7 @@ async function generatePresentation(rootId = null, eventId = null) {
     return;
   }
   if (EDIT && !(await saveNow())) return;
-  const win = window.open('about:blank', '_blank');
+  const win = presentationTarget();
   if (!win) {
     toast('Allow pop-ups to open Side quest.');
     return;
@@ -34,6 +34,6 @@ async function generatePresentation(rootId = null, eventId = null) {
     checks: lastChecks.all.filter(p => !p.accepted).map(p => p.msg),
   };
   revisionOp('reviews', 'add', payload)
-    .then(() => { win.location.href = new URL('sidequest/?review=' + id, location.href).href; })
-    .catch(e => { win.close(); toast('Could not open presentation. ' + e.message); });
+    .then(() => { win.location.href = new URL(appPage('sidequest/') + '?review=' + id, location.href).href; })
+    .catch(e => { if (!nativeApp) win.close(); toast('Could not open presentation. ' + e.message); });
 }

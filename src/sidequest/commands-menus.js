@@ -1,6 +1,7 @@
 /* ------------------------------------------------------------------ commands, menus */
 let menuFns = [], lastGo = null;
 function openMenu(anchor, items) {
+  UI.close();
   const m = $('#menu'); menuFns = [];
   m.innerHTML = items.map(it => it.sep ? '<div class="sep"></div>' : it.h ? `<div class="mh">${esc(it.h)}</div>` : (menuFns.push(it.fn), `<button class="mi" data-mi="${menuFns.length - 1}">${esc(it.label)}${it.d ? `<span class="d">${esc(it.d)}</span>` : ''}</button>`)).join('');
   m.style.display = 'block'; const r = anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : { left: anchor.x, bottom: anchor.y };
@@ -9,13 +10,14 @@ function openMenu(anchor, items) {
 document.addEventListener('click', e => {
   if (Date.now() - lpAt < 800 && !e.target.closest('#menu')) return;   // the click that ends a long press
   const mi = e.target.closest('#menu [data-mi]'); if (mi) { $('#menu').style.display = 'none'; menuFns[+mi.dataset.mi]?.(); return; }
-  if (!e.target.closest('#menu')) $('#menu').style.display = 'none';
+  if (!e.target.closest('#menu,#sel-bar')) $('#menu').style.display = 'none';
   const vb = e.target.closest('[data-view]'); if (vb) { st.view = vb.dataset.view; if (st.view === 'scene' && !st.sel) st.sel = A.T[0]?.id; render(); if (st.view === 'map') requestAnimationFrame(fitMap); return; }
   const go = e.target.closest('[data-go]');
   if (go) { const id = go.dataset.go, now = Date.now(), dbl = lastGo && lastGo.id === id && now - lastGo.t < 420; lastGo = dbl ? null : { id, t: now }; st.sel = id; st.edSel = null; render(); if (dbl) { const sc = S(id); inlineEdit($(`#outline [data-go="${id}"] .t`), sc.c.title || '', v => mutate(() => { sc.c.title = v; })); } return; }
   const c = e.target.closest('[data-cmd]'); if (c) command(c.dataset.cmd, c, e);
 });
 function command(cmd, el, ev) {
+  if (shellCommand(cmd, el)) return;
   const s = S(st.sel);
   switch (cmd) {
     case 'undo': undo(); break;
@@ -25,8 +27,8 @@ function command(cmd, el, ev) {
     case 'edit-scene': if (s) { st.view = 'scene'; render(); } break;
     case 'present-here': if (s) present(s.id); break;
     case 'audience-window': presenterCmd('audience'); break;
-    case 'present-start': present(ev?.shiftKey && s ? s.id : deck.start); break;
-    case 'rehearse': rehearse(ev?.shiftKey && s ? s.id : deck.start); break;
+    case 'present-start': present(ev?.shiftKey && s ? s.id : firstSlide()); break;
+    case 'rehearse': rehearse(ev?.shiftKey && s ? s.id : firstSlide()); break;
     case 'layout': mutate(autoLayout); fitMap(); break;
     case 'mz-in': zoomStep(1.25); break;
     case 'mz-out': zoomStep(1 / 1.25); break;
@@ -48,9 +50,7 @@ function command(cmd, el, ev) {
     case 'library': openLibrary(); break;
     case 'fork': copyDeck(deck); break;
     case 'new-menu-old': openMenu(el, [{ h: 'Start a presentation' }, { label: 'Design review', d: 'sample with side quests', fn: () => loadDeck(sampleDeck()) }, { label: 'Product pitch', d: 'outline', fn: () => loadDeck(pitchDeck()) }, { label: 'Project update', d: 'outline', fn: () => loadDeck(updateDeck()) }, { label: 'Blank', fn: () => loadDeck(blankDeck()) }]); break;
-    case 'export-menu': openMenu(el, [{ h: 'Share' }, { label: 'Presentation file (HTML)', d: 'present anywhere, map included', fn: () => exportHTML('view') }, { label: 'Editable file (HTML)', d: 'opens in the editor', fn: () => exportHTML('edit') }, { h: 'Handout' }, ...(() => { const r = lastRun(); return r ? [{ label: 'The talk you gave', d: `${r.rehearse ? 'rehearsed' : 'given'} ${new Date(r.at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}: your route, the rest after it`, fn: () => openHandout(r) }] : [{ label: 'The talk you gave', d: 'present first: the handout follows your route', fn: () => toast('Present the talk (or rehearse it) and the handout follows the route you took') }]; })(), { label: 'The whole deck', d: 'the main path, then every side quest', fn: () => openHandout(wholeDeckRun()) }, { sep: true }, {label:'Portable backup (JSON)',d:'includes all attachments',fn:() => exportHTML('json')},
-      {label:'Attachments and storage…',fn:showAssets},
-      {label:'Recovery copies…',fn:() => recoverCopies('deck',loadDeck)}]); break;
+    case 'export-menu': openMenu(el, [{ h: 'Share' }, { label: 'Presentation file (HTML)', d: 'present anywhere, map included', fn: () => exportHTML('view') }, { label: 'Editable file (HTML)', d: 'opens in the editor', fn: () => exportHTML('edit') }, { label: 'Questions & actions', d: 'Review or export private meeting notes', fn: () => reviewMeeting() }, { h: 'Handout' }, ...(() => { const r = lastRun(); return r ? [{ label: 'The talk you gave', d: `${r.rehearse ? 'rehearsed' : 'given'} ${new Date(r.at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}: your route, the rest after it`, fn: () => openHandout(r) }] : [{ label: 'The talk you gave', d: 'present first: the handout follows your route', fn: () => toast('Present the talk (or rehearse it) and the handout follows the route you took') }]; })(), { label: 'The whole deck', d: 'the main path, then every side quest', fn: () => openHandout(wholeDeckRun()) }, { sep: true }, {label:'Portable backup (JSON)',d:'includes all attachments',fn:() => exportHTML('json')}]); break;
   }
 }
 $('#deck-title').addEventListener('input', e => { deck.title = e.target.value; if (deck.demo && !VIEWER) forkDemo(true); changed(true); });

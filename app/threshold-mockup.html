@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Threshold properties · Linkboard concept</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:var(--foreground,#192239);--sub:color-mix(in srgb,var(--ink) 68%,transparent);--paper:var(--card,#fff);--line:var(--border,#dde2eb);--field:var(--secondary,#f2f4f8);--violet:light-dark(#5046d8,#aba4ff);--ok:light-dark(#04785b,#54d6ae);--bad:light-dark(#b14919,#ffae79);--radius:14px;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--ink:var(--foreground,#e7eaf3);--paper:var(--card,#191d27);--line:var(--border,#393f4d);--field:var(--secondary,#242935)}}
+body{margin:0;font:13px/1.4 var(--font-sans,Inter,system-ui,sans-serif);color:var(--ink);font-variant-numeric:tabular-nums}
+main{max-width:1140px;margin:auto}
+button,input,select{font:inherit;color:inherit;min-width:0}
+button,select,input[type=range]{cursor:pointer}
+button{border:0;background:none;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:550;padding:7px 10px}
+button:hover{background:var(--field)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+nav,.row,.bar,.seg{display:flex;align-items:center;gap:8px}
+nav{justify-content:space-between;margin-bottom:12px;flex-wrap:wrap}
+.seg{border-radius:11px;gap:2px;padding:3px;background:var(--field)}
+.seg [aria-pressed=true]{background:var(--paper);box-shadow:0 1px 4px #121b3820;color:var(--violet)}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) clamp(232px,31%,306px);gap:12px}
+.board,aside{border:1px solid var(--line);border-radius:var(--radius);padding:16px;min-width:0}
+.board{background:radial-gradient(circle,color-mix(in srgb,var(--sub) 24%,transparent) .85px,transparent 1px) 0 0/16px 16px,var(--field);display:flex;flex-direction:column;justify-content:center;position:relative}
+.slide .board{background:linear-gradient(145deg,#142340,#243663)}
+.slide h2{color:#fff}.slide .caption{color:#bdcaff}
+h2{font-size:clamp(17px,2.2vw,25px);letter-spacing:-.035em;margin:0 0 19px;line-height:1.2}
+.caption,.tag{font-weight:650;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--sub)}
+.caption{margin-bottom:6px;color:var(--violet)}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) 10% minmax(0,1.07fr);align-items:center;gap:0}
+.node,.result{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 2px 5px #0e172608,0 5px 12px #0e172604;min-width:0}
+.node{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:5px;min-height:112px}
+.source label{font-size:12px;color:var(--sub);font-weight:550}
+.source output,.value{font-size:clamp(18px,2.7vw,26px);font-weight:650;letter-spacing:-.04em;line-height:1.2}
+input[type=range]{width:100%;margin:4px 0;height:18px;accent-color:var(--violet)}
+.wire{height:2px;background:#969eb0;position:relative}
+.wire:after{content:'';position:absolute;right:0;top:-3px;border:4px solid transparent;border-left:6px solid #969eb0;border-right:none}
+.wire:before{content:'';position:absolute;left:-3px;top:-3px;width:8px;height:8px;background:#969eb0;border-radius:50%}
+.gate{position:relative;cursor:pointer;text-align:left;transition:box-shadow .12s}
+.gate:hover{border-color:var(--violet)}
+.gate[aria-pressed=true]{border-color:var(--violet);box-shadow:0 0 0 2px var(--violet),0 0 0 6px color-mix(in srgb,var(--violet) 11%,transparent)}
+.gate .tag{color:var(--violet);display:flex;align-items:center;gap:5px}
+.gate .tag svg{width:14px;height:14px}
+.gate b{font-size:13px;line-height:1.25}
+.gate .row{justify-content:space-between;gap:3px;flex-wrap:wrap}
+.pass{--state:var(--ok)}.fail{--state:var(--bad)}
+.badge{color:var(--state);background:color-mix(in srgb,var(--state) 10%,transparent);padding:3px 7px;border-radius:6px;font-weight:650;font-size:11px;white-space:nowrap}
+.result{display:flex;align-items:center;gap:10px;margin-top:20px;border-left:4px solid var(--state)}
+.result strong{font-size:15px;display:block;color:var(--state)}
+.result small,small{color:var(--sub);font-size:12px}
+.result .and{padding:7px;font-size:11px;background:var(--field);font-weight:750;border-radius:7px}
+.flow+.flow{margin-top:18px}
+aside{background:var(--paper);box-shadow:0 4px 14px #17212a08}
+.bar{justify-content:space-between;font-size:15px;font-weight:650;margin-bottom:15px}
+.bar button{padding:5px}
+.type{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--sub);padding-bottom:13px;border-bottom:1px solid var(--line)}
+.type b{color:var(--violet);font-size:13px}
+aside h3{font-size:17px;margin:15px 0 12px;letter-spacing:-.02em}
+aside label{display:block;font-size:12px;font-weight:550;color:var(--sub);margin:12px 0 5px}
+select,.stepper{background:var(--field);border-radius:9px;border:1px solid var(--line);color:var(--ink);width:100%;padding:8px}
+.stepper{display:flex;align-items:center;padding:3px;font-size:16px;font-weight:600;gap:3px}
+.stepper button{padding:5px;width:29px;background:var(--paper);font-size:18px;flex:none}
+.stepper input{width:100%;padding:3px 0;border:none;text-align:center;background:none;appearance:textfield}
+.stepper input::-webkit-inner-spin-button{appearance:none}
+.stepper span{color:var(--sub);font-size:12px}
+#limitRange{margin:12px 0 0}
+.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--sub)}
+.check{margin-top:16px;border-top:1px solid var(--line);padding-top:13px}
+.check .row{justify-content:space-between}
+.check b{font-size:14px}
+#margin{color:var(--state);font-size:12px;margin-top:5px}
+#hint{margin:12px 0 0;color:var(--sub);font-size:12px}
+[hidden]{display:none!important}
+@media(min-width:900px){body{margin-block:26px}.board{padding:32px}.node{padding:18px}.gate b,.source label{font-size:15px}.gate .value{font-size:24px}}
+@media(max-width:680px){.workspace{grid-template-columns:1fr}.node{padding:10px;min-height:108px}.board{padding:15px}.flow+.flow{margin-top:14px}.gate .value{font-size:17px}.badge{padding:2px 4px;font-size:10px}.gate .tag{font-size:10px}.result{margin-top:14px}h2{margin-bottom:14px}.bar{margin-bottom:7px}aside h3{margin:10px 0 4px}.type{padding-bottom:8px}#fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.check{margin-top:8px}.stepper button{width:22px}.stepper{font-size:14px}.seg button{padding:7px 8px}}
+</style></head>
+<body><main>
+<nav><div class="seg">
+<button id="drawing" aria-pressed="true"><svg viewBox="0 0 20 20"><rect x="2" y="3" width="7" height="5" rx="1"/><rect x="11" y="12" width="7" height="5" rx="1"/><path d="M5 8v4q0 3 3 3h3"/></svg>Drawing</button>
+<button id="slide" aria-pressed="false"><svg viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="11" rx="2"/><path d="M10 14v4m-4 0h8"/></svg>Slide</button></div>
+<button id="reset"><svg viewBox="0 0 20 20"><path d="M4 4v5h5M4 9a7 7 0 1 1 1 6"/></svg>Reset</button></nav>
+<div class="workspace">
+<section class="board">
+<div class="caption" id="caption">Linkboard · Project approval</div>
+<h2>Can we approve this project?</h2>
+<div id="flows"></div>
+<div class="result" id="result" aria-live="polite"><span class="and">AND</span><div><strong id="decision"></strong><small id="reason"></small></div></div>
+</section>
+<aside><div class="bar"><span id="heading">Box properties</span><button id="undo" title="Undo last change" aria-label="Undo last change"><svg viewBox="0 0 20 20"><path d="M8 3 3 8l5 5M3 8h9a5 5 0 0 1 5 5v3"/></svg></button></div>
+<div class="type">Box type <b>Threshold</b></div>
+<h3 id="name"></h3>
+<div id="fields"><div><label for="op">Pass when input is</label><select id="op"><option value="≤">≤ At most</option><option value="&lt;">&lt; Less than</option><option value="≥">≥ At least</option><option value="&gt;">&gt; Greater than</option><option value="=">= Equal to</option></select></div>
+<div><label for="limit" id="label">Threshold</label><div class="stepper"><button id="down" aria-label="Decrease threshold">−</button><input id="limit" type="number" required><button id="up" aria-label="Increase threshold">+</button></div></div></div>
+<input type="range" id="limitRange" aria-label="Adjust threshold"><div class="ticks"><span>0</span><span id="max"></span></div>
+<div class="check" id="check" aria-live="polite"><div class="row"><b id="equation"></b><span class="badge" id="state"></span></div><div id="margin"></div></div>
+<p id="hint"></p></aside>
+</div></main>
+<script>
+const el=id=>document.getElementById(id);
+const initial=[{input:'Project cost',name:'Within budget',value:8500,limit:10000,op:'≤',step:100,max:20000,unit:'£'},{input:'Lead time',name:'On schedule',value:24,limit:21,op:'≤',step:1,max:42,unit:'days'}];
+const fmt=(r,n)=>r.unit==='£'?'£'+n.toLocaleString('en-GB'):n+(n===1?' day':' days');
+const pass=r=>({'≤':r.value<=r.limit,'<':r.value<r.limit,'≥':r.value>=r.limit,'>':r.value>r.limit,'=':r.value===r.limit})[r.op];
+let saved=structuredClone(initial),trial=null,active=1;
+const rows=()=>trial||saved, current=()=>rows()[active];
+const changes=[[],[]],historyList=()=>changes[Number(!!trial)];
+function change(key,v,index=active){
+ const row=rows()[index];if(row[key]===v)return;
+ historyList().push({index,key,old:row[key]});row[key]=v;paint();
+}
+initial.forEach((r,i)=>{
+ el('flows').insertAdjacentHTML('beforeend','<div class="flow"><div class="node source"><label for="src'+i+'">'+r.input+'</label><output id="input'+i+'"></output><input id="src'+i+'" type="range" min="0" max="'+r.max+'" step="'+r.step+'"></div><div class="wire"></div><button class="node gate" id="gate'+i+'"><span class="tag"><svg viewBox="0 0 16 16"><path d="M1 12h6V4h8M2 8h2m6 0h3"/></svg>Threshold</span><b>'+r.name+'</b><span class="row"><span class="value" id="rule'+i+'"></span><span class="badge" id="badge'+i+'"></span></span></button></div>');
+ el('gate'+i).onclick=()=>{active=i;paint();if(innerWidth<=680)document.querySelector('aside').scrollIntoView({block:'nearest'})};
+ el('src'+i).oninput=e=>{active=i;change('value',+e.target.value,i)};
+});
+function paint(){
+ const r=current();
+ document.querySelector('main').classList.toggle('slide',!!trial);
+ el('slide').setAttribute('aria-pressed',!!trial);el('drawing').setAttribute('aria-pressed',!trial);
+ el('caption').textContent=trial?'Side quest · Slide 01':'Linkboard · Project approval';
+ el('heading').textContent=trial?'Presenter properties':'Box properties';
+ el('hint').textContent=trial?'Changes apply to this presentation only. Return to Drawing to discard them.':'Select either Threshold box to edit its rule. Switch to Slide to try temporary changes.';
+ rows().forEach((x,i)=>{
+  el('src'+i).value=x.value;el('input'+i).textContent=fmt(x,x.value);
+  el('gate'+i).setAttribute('aria-pressed',i===active);
+  el('gate'+i).className='node gate '+(pass(x)?'pass':'fail');
+  el('rule'+i).textContent=x.op+' '+fmt(x,x.limit);
+  el('badge'+i).textContent=pass(x)?'Pass':'Fail';
+ });
+ const failed=rows().filter(x=>!pass(x));
+ el('result').className='result '+(failed.length?'fail':'pass');
+ el('decision').textContent=failed.length?'Review requirements':'Ready to proceed';
+ el('reason').textContent=failed.length?failed.map(x=>x.input+(x.value===x.limit?' equals the strict limit':' is '+fmt(x,Math.abs(x.value-x.limit))+(x.value>x.limit?' above':' below')+' the limit')).join(' · '):'Both thresholds pass';
+ el('name').textContent=r.name;el('op').value=r.op;
+ for(const id of ['limitRange','limit']){
+  const f=el(id);f.min=0;f.max=r.max;f.step=1;if(f.valueAsNumber!==r.limit)f.value=r.limit;
+ }
+ el('label').textContent='Threshold ('+r.unit+')';el('max').textContent=fmt(r,r.max);
+ el('equation').textContent=fmt(r,r.value)+' '+r.op+' '+fmt(r,r.limit);
+ el('check').className='check '+(pass(r)?'pass':'fail');
+ el('state').textContent=pass(r)?'Pass':'Fail';
+ el('margin').textContent=r.value===r.limit?'Exactly at threshold':fmt(r,Math.abs(r.value-r.limit))+(r.value>r.limit?' above threshold':' below threshold');
+ el('down').disabled=r.limit===0;el('up').disabled=r.limit===r.max;
+ el('undo').disabled=!historyList().length;el('undo').style.opacity=el('undo').disabled ? .35 : 1;
+}
+el('op').onchange=e=>change('op',e.target.value);
+el('limit').oninput=e=>{if(e.target.validity.valid)change('limit',e.target.valueAsNumber)};
+el('limit').onblur=()=>el('limit').value=current().limit;
+el('limitRange').oninput=e=>change('limit',+e.target.value);
+el('down').onclick=()=>change('limit',Math.max(0,current().limit-current().step));
+el('up').onclick=()=>change('limit',Math.min(current().max,current().limit+current().step));
+el('undo').onclick=()=>{const c=historyList().pop();if(c){active=c.index;current()[c.key]=c.old;paint()}};
+el('slide').onclick=()=>{if(!trial){trial=structuredClone(saved);changes[1]=[];paint()}};
+el('drawing').onclick=()=>{trial=null;paint()};
+el('reset').onclick=()=>{if(trial)trial=structuredClone(saved);else saved=structuredClone(initial);historyList().length=0;active=1;paint()};
+paint();
+</script></body></html>

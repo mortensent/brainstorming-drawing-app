@@ -6,14 +6,21 @@ let clipMem = null;
 const clone = x => JSON.parse(JSON.stringify(x));
 const typingNow = () => { const a = document.activeElement; return !!a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable); };
 const textSelected = () => { const g = getSelection(); return !!g && !g.isCollapsed && String(g).trim() !== ''; };
+function copyBlockModel(dg,boxes){
+  if(!dg.logic)return {};
+  const ids=new Set(boxes.map(b=>b.id));
+  const nodes=dg.logic.nodes.filter(n=>ids.has(n.id));
+  if(!nodes.length)return {};
+  return {logic:clone({...dg.logic,nodes,links:dg.logic.links.filter(l=>ids.has(l.from)&&ids.has(l.to))})};
+}
 function copyPayload() {
   const s = S(st.sel); if (!s) return null;
-  if (st.view === 'scene' && st.edSel === 'dg' && s.c.diagram.boxes.length) return { sidequest: 1, kind: 'boxes', boxes: clone(s.c.diagram.boxes), links: clone(s.c.diagram.links) };
+  if (st.view === 'scene' && st.edSel === 'dg' && s.c.diagram.boxes.length) return { sidequest: 1, kind: 'boxes', ...copyBlockModel(s.c.diagram,s.c.diagram.boxes), boxes: clone(s.c.diagram.boxes), links: clone(s.c.diagram.links) };
   if (st.view === 'scene' && st.edSel?.startsWith('b:')) {
     const b = s.c.diagram.boxes.find(x => 'b:' + x.id === st.edSel); if (!b) return null;
     const inside = b.shape === 'group' ? s.c.diagram.boxes.filter(x => x !== b && x.x >= b.x && x.y >= b.y && x.x + x.w <= b.x + b.w && x.y + x.h <= b.y + b.h) : [];
     const ids = new Set([b, ...inside].map(x => x.id));
-    return { sidequest: 1, kind: 'boxes', boxes: clone([b, ...inside]), links: clone(s.c.diagram.links.filter(l => ids.has(l.from) && ids.has(l.to))) };
+    return { sidequest: 1, kind: 'boxes', ...copyBlockModel(s.c.diagram,[b,...inside]), boxes: clone([b, ...inside]), links: clone(s.c.diagram.links.filter(l => ids.has(l.from) && ids.has(l.to))) };
   }
   return { sidequest: 1, kind: 'scenes', scenes: [clone(s)] };
 }
@@ -53,11 +60,11 @@ function pasteText(text) {
   return true;
 }
 function pasteScenes(list, after) {
-  mutate(() => { let at = after; for (const x of list) { const n = normalize({ scenes: [clone(x)] }).scenes[0]; n.id = uid('s'); n.detours = []; n.key = false; insertAfter(at, n); at = n; } });
+  mutate(() => { let at = after; for (const x of list) { const n = normalize({ scenes: [clone(x)] }).scenes[0]; n.id = uid('s'); n.detours = []; delete n.route; n.key = false; insertAfter(at, n); at = n; } });
   toast(list.length > 1 ? `Pasted ${list.length} scenes` : 'Pasted the scene after “' + sceneName(after) + '”');
 }
 function pasteAsScene(dg, after, title) {
-  mutate(() => { const n = blankScene('diagram', { title: title || 'Pasted', diagram: { boxes: clone(dg.boxes), links: clone(dg.links || []) } }); insertAfter(after, n); });
+  mutate(() => { const n = blankScene('diagram', { title: title || 'Pasted', diagram: { ...(dg.logic?{logic:{...clone(dg.logic),id:uid("model")}}:{}), boxes: clone(dg.boxes), links: clone(dg.links || []) } }); insertAfter(after, n); });
   toast('Pasted as a new diagram scene');
 }
 function pasteBoxes(c, s, placed) {
@@ -75,6 +82,17 @@ function pasteBoxes(c, s, placed) {
       }
       if (l.pinMap) copy.pinMap = l.pinMap.filter(m=>idm.has(m.node)).map(m=>({...m,node:idm.get(m.node)}));
       dg.links.push(copy);
+    }
+    if(c.logic?.nodes?.length){
+      const graph=slideModel(s);
+      for(const orig of c.logic.nodes){
+        if(!idm.has(orig.id))continue;
+        const n=clone(orig);n.id=idm.get(orig.id);
+        if(n.logic.visible)n.logic.visible=idm.get(n.logic.visible)||n.logic.visible;
+        if(!graph.nodes.some(a=>a.id===n.id))graph.nodes.push(n);
+      }
+      for(const l of c.logic.links)if(idm.has(l.from)&&idm.has(l.to))graph.links.push({...l,from:idm.get(l.from),to:idm.get(l.to)});
+      syncBlockModel(s,true);
     }
     st.edSel = first ? 'b:' + first.id : null;
   });

@@ -7,7 +7,7 @@ insp.addEventListener('input', e => {
   else if (el.dataset.f === 'dlabel') { s.detours[+el.dataset.i].label = el.value; changed(true); refreshSoft(); }
   else if (el.dataset.f === 'dname') { const d = s.detours[+el.dataset.i]; if (hubOwn(s, d)) { S(d.to).c.title = el.value; d.label = ''; } else d.label = el.value; changed(true); refreshSoft(); }
   else if (el.dataset.f === 'dsub') { const d = s.detours[+el.dataset.i]; S(d.to).c.sub = el.value; changed(true); refreshSoft(); }
-  else if (el.dataset.b) { const b = s.c.diagram.boxes.find(x => 'b:' + x.id === st.edSel); b[el.dataset.b] = el.value; changed(true); refreshSoft(); }
+  else if (el.dataset.b) { const b = s.c.diagram.boxes.find(x => 'b:' + x.id === st.edSel); if(el.dataset.b==='label')renameSlideBlock(s,b,el.value);else b[el.dataset.b] = el.value; changed(true); refreshSoft(); }
   else if (el.dataset.l) { const l = s.c.diagram.links.find(x => 'l:' + x.id === st.edSel); l[el.dataset.l] = el.value; if (el.dataset.l === 'label') l.kind = el.value;
     if (el.dataset.l === 'detail' && l.signals) {
       const prior = l.signals;
@@ -25,6 +25,7 @@ insp.addEventListener('input', e => {
   else if (el.dataset.dvmarkPage !== undefined) { s.c.doc.marks[+el.dataset.i].page = Math.max(1, +el.value || 1); changed(true); refreshSoft(); }
   else if (el.dataset.ch) { s.c.chart = { ...(s.c.chart || {}), [el.dataset.ch]: el.value }; changed(true); refreshSoft(); }
 });
+insp.addEventListener('change', e => { if (e.target.matches('[data-deck-motion]')) { const on = e.target.checked; mutate(() => { if (on) delete deck.mapmotion; else deck.mapmotion = 'off'; }); drawMotion(); } });
 insp.addEventListener('change', e => { const el = e.target; if (el.dataset.deck === 'budget') mutate(() => { const v = Math.max(0, +el.value || 0); if (v) deck.budget = v; else delete deck.budget; }); });
 insp.addEventListener('focusin', e => { if (e.target.matches('input,textarea')) undoStack.push(JSON.stringify(deck)); });
 function refreshSoft() { if (st.view === 'map') renderMap(); else renderEditor(); renderOutline(); }
@@ -47,7 +48,7 @@ insp.addEventListener('change', e => {
     } else if (f === 'dto') s.detours[i].to = el.value; else if (f === 'danchor') s.detours[i].anchor = el.value || null;
   });
 });
-insp.addEventListener('click', e => {
+insp.addEventListener('click', function inspectorClick(e) {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const s = S(st.sel), v = b.dataset.v, act = b.dataset.act, dg = s?.c.diagram;
   const box = st.edSel?.startsWith('b:') ? dg?.boxes.find(x => 'b:' + x.id === st.edSel) : null, link = st.edSel?.startsWith('l:') ? dg?.links.find(x => 'l:' + x.id === st.edSel) : null;
@@ -110,7 +111,7 @@ insp.addEventListener('click', e => {
     case 'lb-unlink': unlinkLinkboard(s); break;
     case 'lb-pick': importMenu(b); break;
     case 'theme': mutate(() => { deck.theme = v; }); break;
-    case 'rehearse': rehearse(st.view === 'map' && s ? s.id : deck.start); break;
+    case 'rehearse': rehearse(st.view === 'map' && s ? s.id : firstSlide()); break;
     case 'takes-clear': mutate(() => { deck.scenes.forEach(x => { delete x.takes; delete x.returnTakes; }); }); toast('Rehearsal times forgotten'); break;
     case 'takes-clear1': mutate(() => { delete s.takes; delete s.returnTakes; }); break;
     case 'handout': { const r = lastRun(); if (r) openHandout(r); break; }
@@ -139,12 +140,12 @@ insp.addEventListener('click', e => {
     case 'bcolor': mutate(() => { box.color = v; }); break;
     case 'bend-left': case 'bend-right': if (box?.shape === 'bar') setBarEnd(s, box, act.slice(5), v); break;
     case 'bshape': mutate(() => { box.shape = v; if (v === 'bar') { box.h = 12; box.w = Math.max(box.w, 600); } else if (v === 'term') { box.w = 22; box.h = 44; } else if (box.h < 60) { box.h = 110; box.w = 240; } if (v === 'circle') box.h = box.w = Math.max(box.w, box.h); }); break;
-    case 'bdel': mutate(() => { dg.boxes = dg.boxes.filter(x => x !== box); dg.links = dg.links.filter(l => l.from !== box.id && l.to !== box.id); st.edSel = null; }); break;
+    case 'bdel': deleteEdSel(); break;
     case 'quest-from-box': addQuest(s.id, box); st.view = 'scene'; render(); break;
     case 'lcolor': mutate(() => { link.color = v; }); break;
     case 'lstyle': mutate(() => { link.style = v; }); break;
     case 'lflip': mutate(() => { [link.from, link.to] = [link.to, link.from]; }); break;
-    case 'ldel': mutate(() => { dg.links = dg.links.filter(x => x !== link); st.edSel = null; }); break;
+    case 'ldel': deleteEdSel(); break;
   }
 });
 

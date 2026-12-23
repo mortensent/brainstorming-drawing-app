@@ -9,7 +9,7 @@ async function docInner(s, v) {
     if (!g.url) return '<div class="dvmsg">The STEP file is missing. Attach the model again.</div>';
   }
   if (g.url && !(k === 'review' && !g.useLink)) return `${marks}<iframe class="dvframe" src="${esc(g.url)}" referrerpolicy="no-referrer" allow="fullscreen"></iframe>`;
-  if (!g.fileId) return '<div class="dvmsg">Choose a PDF, picture, STEP model or text file in the side panel, or paste a viewer link.</div>';
+  if (!g.fileId) return '<div class="dvmsg">Choose a PDF, picture, STEP model or text file in Details, or paste a viewer link.</div>';
   const u = await FILES.url(g.fileId); if (!u) return '<div class="dvmsg">The file is not in this browser</div>';
   if (k === 'review' || k === 'drawingReview') {
     // Portable comparisons run in an opaque origin, without the deck's storage.
@@ -21,7 +21,7 @@ async function docInner(s, v) {
   if (k === 'video') return `${marks}<video class="dvvid" src="${u}" controls playsinline style="width:100%;height:100%;object-fit:contain;background:#000"></video>`;
   if (k === 'image') return `${marks}<img class="dvimg" src="${u}" alt="${esc(g.name)}">`;
   if (k === 'text') { const t = await (await FILES.get(g.fileId)).text(); return `${marks}<pre class="dvtext">${esc(t.slice(0, 200000))}</pre>`; }
-  return `${marks}<div class="dvfile"><div class="dvfi">${k === 'step' ? '⬡' : k === 'altium' ? '▦' : '▤'}</div><b>${esc(g.name)}</b><span>${DOCNAME[k]} · ${fmtSize(g.size || 0)}</span><p>${k === 'altium' ? 'Give its viewer link from the Releases program in the side panel to show it here.' : 'This kind of file cannot be shown in the browser.'}</p><a class="dvopen" href="${u}" download="${esc(g.name)}">Download</a></div>`;
+  return `${marks}<div class="dvfile"><div class="dvfi">${k === 'step' ? '⬡' : k === 'altium' ? '▦' : '▤'}</div><b>${esc(g.name)}</b><span>${DOCNAME[k]} · ${fmtSize(g.size || 0)}</span><p>${k === 'altium' ? 'Give its viewer link from the Releases program in Details to show it here.' : 'This kind of file cannot be shown in the browser.'}</p><a class="dvopen" href="${u}" download="${esc(g.name)}">Download</a></div>`;
 }
 
 /* ================================================================ putting a viewer on the slide */

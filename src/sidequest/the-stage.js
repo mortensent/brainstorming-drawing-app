@@ -13,7 +13,7 @@ function rectIn(box, el) { const k = stageScale(box), r = el.getBoundingClientRe
    the box it explains, a rejoin pulls back out, and fast travel FLIES across the map. */
 const EASE = 'cubic-bezier(.65,0,.25,1)';
 function pickTransition(from, to, how, detour, last) {
-  if (how === 'jump') return { kind: 'fly' };
+  if (how === 'jump' || how === 'return') return { kind: 'fly' };
   if (how === 'back') {
     if (last?.kind === 'zoom-in') return { kind: 'zoom-back', anchor: last.anchor };
     if (last?.kind === 'slide') return { kind: 'slide', dir: { x: -last.dir.x, y: -last.dir.y } };
@@ -85,8 +85,8 @@ async function runTransition(box, curEl, nxtEl, tr, from, to) {
 /* Fly over the map: the slide becomes its card on the map, the camera pulls out to show both
    ends, travels, and dives into the target card, which becomes the next slide. */
 function flyWorld(opt = {}) {
-  const w = document.createElement('div'); w.className = 'flyworld';
-  w.innerHTML = backdropHTML() + mapEdgesSVG(opt) + deck.scenes.map(s => cardHTML(s, opt)).join('');
+  const w = document.createElement('div'); w.className = 'flyworld'; roadVars(w, bgStyle() === 'off' ? {} : bgLook());
+  w.innerHTML = backdropHTML(false, false) + mapEdgesSVG(opt) + deck.scenes.map(s => cardHTML(s, opt)).join('');
   return w;
 }
 async function flyTransition(box, curEl, nxtEl, from, to) {

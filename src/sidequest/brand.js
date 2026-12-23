@@ -47,9 +47,7 @@ function askColour(anchor, key, label) {
 /* The Theme button: themes, density, the logo and the company template, all in one menu. */
 function themeMenu(el) {
   const b = deck.brand || {}, a = el.getBoundingClientRect ? el : { x: el.x, y: el.y }, t = companyTemplate(), again = fn => () => setTimeout(fn, 0);
-  openMenu(el, [{ h: 'Slide theme' }, ...THEMES.map(([k, l]) => ({ label: (deck.theme === k ? '✓ ' : '') + l, fn: () => mutate(() => { deck.theme = k; }) })),
-    { sep: true }, { h: 'Layout for every slide' }, ...DENSITIES.map(([k, l]) => ({ label: ((deck.density || 'normal') === k ? '✓ ' : '') + l, d: k === 'sparse' ? 'room to breathe' : k === 'dense' ? 'fits more' : '', fn: () => mutate(() => { deck.density = k; }) })),
-    { sep: true }, { h: 'Company look' },
+  openMenu(el, [{ h: 'Company look' },
     { label: b.logo ? 'Replace the logo…' : 'Add a logo…', fn: pickLogo },
     ...(b.logo ? [{ label: 'Logo position', d: (LOGO_POS.find(p => p[0] === (b.logoPos || 'tr'))?.[1] || '') + ' ›', fn: again(() => openMenu(el, LOGO_POS.map(([k, l]) => ({ label: ((b.logoPos || 'tr') === k ? '✓ ' : '') + l, fn: () => mutate(() => { deck.brand.logoPos = k; }) })))) },
       { label: (b.logoOnTitle === false ? '' : '✓ ') + 'Logo on title slides', fn: () => mutate(() => { deck.brand.logoOnTitle = b.logoOnTitle === false; }) },

@@ -80,7 +80,7 @@ function openPartEditor(id, copy) {
   if (copy || src?.builtin) { d.id = null; d.cat = 'My parts'; d.name = (d.name || 'Part') + (copy ? ' (my version)' : ''); delete d.builtin; }
   d.ports = (d.ports || []).map(p => ({ ...p, id: p.id || uid('p') })); d.props = (d.props || []).map(x => [x[0] || '', x[1] || '']);
   view.partEd = d; view.newPart = null; if (view.tool === 'box') setTool('select');
-  if (view.ltab !== 'parts') { view.ltab = 'parts'; ls.set('linkboard.ltab', 'parts'); renderPalette(); }
+  if (!appEl.classList.contains('show-left')) openInsert(); view.partEd = d;
   renderPartEditor(); setTimeout(() => $('#part-ed [data-pe="name"]')?.focus(), 0);
 }
 function closePartEditor() { view.partEd = null; renderPartEditor(); }

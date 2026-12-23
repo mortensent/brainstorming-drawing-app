@@ -1,8 +1,4 @@
 /* ------------------------------------------------------------------ export / import */
-function download(name, text, type) {
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name;
-  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-}
 const fileBase = () => (doc.title || 'diagram').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'diagram';
 function exportHTML(mode) {
   const d = JSON.parse(JSON.stringify(doc)); d.updated = Date.now(); d.layoutCache = cacheForDoc();
@@ -18,8 +14,8 @@ function downloadJSON() { download(fileBase() + '.json', JSON.stringify(doc, nul
 function exportSVG() {
   const cs = getComputedStyle(document.documentElement);
   const clone = svg.cloneNode(true);
-  clone.querySelectorAll('.handle,.rz,.selbox,.selc,.cbtn-g,.hit,.wp,.wpadd,.segh,.jhit,.zone').forEach(x => x.remove());
-  const bs = doc.nodes.filter(n => !isHidden(n)).map(box);
+  clone.querySelectorAll('.handle,.rz,.rz-hit,.selbox,.selc,.cbtn-g,.hit,.wp,.wpadd,.segh,.jhit,.zone').forEach(x => x.remove());
+  const bs = doc.nodes.filter(n => !isHidden(n)).map(box).concat(diagramInkBoxes());
   if (!bs.length) { toast('Nothing visible to export.'); return; }
   const x0 = Math.min(...bs.map(b => b.x)) - 40, y0 = Math.min(...bs.map(b => b.y)) - 40;
   const x1 = Math.max(...bs.map(b => b.x + b.w)) + 40, y1 = Math.max(...bs.map(b => b.y + b.h)) + 40;
@@ -61,12 +57,13 @@ function openSummary() {
   const bar = p => `<div class="bar">${['done', 'doing', 'blocked', 'todo'].map(s => p.byS[s] ? `<i style="width:${p.byS[s] / (p.h || 1) * 100}%;background:${sc[s]}" title="${s}: ${fmtH(p.byS[s])}"></i>` : '').join('')}</div>`;
   const tagUse = new Map(); for (const e of doc.edges) { const t = tagOf(e); const k = t ? t.cat || 'Custom' : 'Untagged'; tagUse.set(k, (tagUse.get(k) || 0) + 1); }
   const S = schedule();
-  const tabs = [['overview', 'Overview'], ['timeline', 'Timeline'], ['workload', 'Workload'], ['swimlanes', 'Swimlanes'], ['trace', 'Traceability']];
+  const tabs = [['overview', 'Overview'], ['timeline', 'Timeline'], ['workload', 'Workload'], ['swimlanes', 'Swimlanes'], ['trace', 'Traceability'], ['harness', 'Harness & Pinouts']];
   let body = '';
   if (summaryTab === 'timeline') body = `<p class="hint-sm" style="margin-top:0">${S.rows.length ? `From ${fmtD(S.origin)} to ${fmtD(S.end)} · ${S.hpd} working hours a day · red outline = critical path (no slack). Click a row to show it on the canvas.` : ''}</p><div class="gantt-wrap">${timelineSVG()}</div>`;
   else if (summaryTab === 'workload') body = workloadHTML();
   else if (summaryTab === 'swimlanes') body = swimlanesHTML();
   else if (summaryTab === 'trace') body = traceabilityHTML();
+  else if (summaryTab === 'harness') body = harnessHTML();
   else body = `${tasks.length ? `<h4 style="margin:0">People & hours <span style="color:var(--muted);font-weight:500">· ${fmtH(total)} total${S.rows.length ? ` · finishes ${fmtD(S.end)}` : ''}</span></h4>
     <table class="sum"><tr><th>Owner</th><th class="n">Items</th><th class="n">Hours</th><th>Progress (by hours)</th></tr>
     ${[...people].sort((a, b) => b[1].h - a[1].h).map(([k, p]) => `<tr><td>${esc(k)}</td><td class="n">${p.n}</td><td class="n">${fmtH(p.h)}</td><td>${bar(p)}</td></tr>`).join('')}</table>
@@ -79,6 +76,7 @@ function openSummary() {
   $('#dlg-body').innerHTML = `<div class="seg dtabs">${tabs.map(([k, l]) => `<button data-dlg-act="sum-tab" data-v="${k}" class="${summaryTab === k ? 'on' : ''}">${l}</button>`).join('')}</div><div style="margin-top:14px">${body}</div>`;
   $('#dlg').className = summaryTab === 'overview' ? '' : 'wide';
   $('#dlg-body').querySelectorAll('[data-swim-focus]').forEach(btn => btn.onclick = () => { $('#dlg').close(); view.sel = new Set([btn.dataset.swimFocus]); render(); const n = byId(btn.dataset.swimFocus); if (n) fitViewToNodes([n]); });
+  const harnBtn = $('#harn-exp-html'); if (harnBtn) harnBtn.onclick = exportHarnessSheetHTML;
   if (!$('#dlg').open) $('#dlg').showModal();
 }
 
@@ -89,8 +87,6 @@ function toast(msg, action) {
   if (action) t.querySelector('button').onclick = () => { action.fn(); t.classList.remove('show'); };
   t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), action ? 8000 : 2600);
 }
-function showPanel(side) { if (innerWidth <= 900) { appEl.classList.add('show-' + side); appEl.classList.remove('show-' + (side === 'left' ? 'right' : 'left')); } }
-function hidePanelsSm() { if (innerWidth <= 900) appEl.classList.remove('show-left', 'show-right'); }
 function cycleTheme() {
   const cur = document.documentElement.dataset.theme || 'auto';
   const next = cur === 'auto' ? 'dark' : cur === 'dark' ? 'light' : 'auto';
@@ -100,7 +96,7 @@ function applyTheme(t) { if (t === 'auto' || !t) delete document.documentElement
 
 document.addEventListener('keydown', e => {
   const tag = e.target.tagName;
-  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.querySelector('dialog[open]')) return;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.querySelector('dialog[open], #drawing-presentation')) return;
   const mod = e.ctrlKey || e.metaKey;
   if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); openJumpPalette(); return; }
   if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); if (!EDIT) return; e.shiftKey ? redo() : undo(); return; }

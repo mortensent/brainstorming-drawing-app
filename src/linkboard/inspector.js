@@ -19,6 +19,9 @@ function renderInspector() {
       : zoneById(id) ? (EDIT ? inspZone(zoneById(id)) : '') : inspDoc();
   } else h = EDIT ? inspDoc() : roDoc();
   insp.innerHTML = traceInspector(ids) + h + engineeringInspector(ids);
+  if(EDIT&&ids.length===1)drawingBlock(ids[0]);
+  if(EDIT&&!ids.length)drawingScenarios();
+  arrangeDetails(ids);
 }
 function inspDoc() {
   const used = new Map(); for (const e of doc.edges) if (e.tag) used.set(e.tag, (used.get(e.tag) || 0) + 1);
@@ -90,7 +93,7 @@ function inspNode(n) {
     <div class="row" style="margin-top:6px"><label class="fld" style="margin:0"><span>Start (optional)</span><input type="date" data-f="n.start" value="${esc(n.start || '')}"></label><label class="fld" style="margin:0"><span>Planned</span><input disabled value="${(() => { const r = schedule().rows.find(x => x.n.id === n.id); return r ? fmtD(r.es) + ' → ' + fmtD(r.ef) : '—'; })()}"></label></div>
     ${cont ? (() => { const pg = progressOf(n); return pg.total ? `<p class="hint-sm">Contents: <b>${pct(pg)}% done</b>${hours(n) ? ` of <b>${fmtH(hours(n))}</b>` : ''}</p>` : ''; })() : ''}
     ${connList(n)}
-    <div class="btns">${cont ? '<button class="btn sm" data-act="fit">Fit to contents</button>' : ''}<button class="btn sm" data-act="dup">Duplicate</button><button class="btn sm danger" data-act="del">Delete${cont ? ' with contents' : ''}</button></div></div>`;
+    <div class="btns">${cont ? '<button class="btn sm" data-act="fit">Fit to contents</button>' : ''}${!cont && (n.shape === 'chip' || n.firmware) ? '<button class="btn sm" data-act="fw-res">Firmware resources…</button>' : ''}<button class="btn sm" data-act="dup">Duplicate</button><button class="btn sm danger" data-act="del">Delete${cont ? ' with contents' : ''}</button></div></div>`;
 }
 function roNode(n) {
   const cont = isContainer(n);
@@ -154,7 +157,7 @@ function inspBusLine(e) {
     ${problemsHTML(problemsFor(e.id))}
     <p class="hint-sm">${ends.length ? `${ends.length} box${ends.length === 1 ? '' : 'es'} hang off this line.` : 'No boxes on this line yet.'}</p>
     <div class="fld"><span>Add a box</span><div class="btns" style="margin-top:0"><button class="btn sm primary" data-act="bus-add" data-v="-1">＋ ${H ? 'Above' : 'Left'}</button><button class="btn sm primary" data-act="bus-add" data-v="1">＋ ${H ? 'Below' : 'Right'}</button></div></div>
-    <p class="hint-sm">Or click a ＋ beside the selected line, or drag from any box's edge dot onto the line. New boxes use the shape and colour picked in the left palette.</p>
+    <p class="hint-sm">Or click a ＋ beside the selected line, or drag from any box's edge dot onto the line. New boxes use the last shape and colour you picked.</p>
     <label class="fld"><span>Tag (signal bundle)</span><select data-f="e.tag"><option value="">— No tag —</option>${doc.tags.map(x => `<option value="${x.id}"${e.tag === x.id ? ' selected' : ''}>${esc(x.name)}${x.cat ? ' · ' + esc(x.cat) : ''}</option>`).join('')}</select></label>
     ${interfaceInspectorHTML('edge', e)}
     ${annotationInspectorHTML('edge', e.id)}
@@ -187,7 +190,7 @@ function inspEdge(e) {
     <label class="fld"><span>Tag (signal bundle)</span><select data-f="e.tag"><option value="">— No tag —</option>${doc.tags.map(x => `<option value="${x.id}"${e.tag === x.id ? ' selected' : ''}>${esc(x.name)}${x.cat ? ' · ' + esc(x.cat) : ''}</option>`).join('')}</select></label>
     ${interfaceInspectorHTML('edge', e)}
     ${annotationInspectorHTML('edge', e.id)}
-    <p class="hint-sm">Tip: with this connection selected, click any tag in the left palette to apply it.</p>
+    <p class="hint-sm">Tip: with this connection selected, choose Connection type beside it.</p>
     <label class="fld"><span>Label</span><input data-f="e.label" value="${esc(e.label || '')}" placeholder="e.g. 400 kHz, 2 m cable"></label>
     <div class="fld"><span>Line</span>${seg('style', e.style, [['solid', lineIcon('solid', 'none')], ['dashed', lineIcon('dashed', 'none')], ['dotted', lineIcon('dotted', 'none')]])}</div>
     <div class="fld"><span>Arrows${bus ? ' — none, at every branch, or at every end' : ''}</span>${seg('arrow', e.arrow, [['none', lineIcon('solid', 'none')], ['end', lineIcon('solid', 'end')], ['both', lineIcon('solid', 'both')]])}</div>
@@ -295,7 +298,7 @@ function handleField(el, live) {
 insp.addEventListener('input', e => { const el = e.target; if (el.tagName === 'SELECT' || el.type === 'checkbox' || el.id === 'sig-bulk') return; handleField(el, true); if (el.type === 'range') { const o = el.parentElement.querySelector('output'); if (o) o.textContent = el.value; } });
 insp.addEventListener('change', e => { const el = e.target; if (el.dataset.ifacePick) { const o = selObj(); if (o && el.value) { el.dataset.ifacePick === 'node' ? applyInterfaceToNode(o.id, el.value) : applyInterfaceToEdge(o.id, el.value); } return; } if (el.dataset.varPick) { switchVariant(el.dataset.varPick, el.value); return; } if (el.tagName === 'SELECT' || el.type === 'checkbox') handleField(el, false); });
 insp.addEventListener('keydown', e => { if (e.target.id === 'sig-bulk' && e.key === 'Enter') { e.preventDefault(); insp.querySelector('[data-act="sig-add"]')?.click(); } });
-insp.addEventListener('click', e => {
+const inspectorClick = e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act, v = b.dataset.v, o = selObj(), sel = [...view.sel];
   const tg = b.dataset.tag && tagById(b.dataset.tag);
@@ -338,6 +341,7 @@ insp.addEventListener('click', e => {
     case 'var-new': { const nm = prompt('Name this alternative design variant:', `Variant ${(o.variants?.length || 1) + 1}`); if (nm != null) createVariant(o.id, nm); break; }
     case 'var-del': deleteVariant(o.id, o.activeVariant); break;
     case 'ann-add': { const inp = $('#ann-text'), k = $('#ann-kind')?.value || 'question'; if (inp?.value.trim()) addAnnotation(v, b.dataset.id, k, inp.value); break; }
+    case 'ann-ink': writeReviewNote(v, b.dataset.id, $('#ann-kind')?.value || 'question'); break;
     case 'ann-reply': { const inp = insp.querySelector(`[data-rep-for="${b.dataset.id}"]`); if (inp?.value.trim()) addAnnotationReply(b.dataset.id, inp.value); break; }
     case 'ann-toggle': toggleAnnotationStatus(b.dataset.id); break;
     case 'ann-del': deleteAnnotation(b.dataset.id); break;
@@ -349,6 +353,7 @@ insp.addEventListener('click', e => {
     case 'del': deleteSel(); break;
     case 'dup': duplicateSel(); break;
     case 'fit': mutate(() => fitToContents(o)); break;
+    case 'fw-res': openFirmwareDialog(o.id); break;
     case 'prop-add': mutate(() => { o.props.push(['', '']); }); insp.querySelector('.sigrow:last-of-type input')?.focus(); break;
     case 'prop-del': mutate(() => { o.props.splice(+b.dataset.i, 1); }); break;
     case 'sig-del': mutate(() => { tg.signals.splice(+b.dataset.i, 1); }); break;
@@ -363,7 +368,8 @@ insp.addEventListener('click', e => {
     case 'toggle-collapse': o.collapsed = !o.collapsed; render(); break;
     case 'toggle-expand': o.expanded = !o.expanded; render(); break;
   }
-});
+};
+insp.addEventListener('click', inspectorClick);
 function newTag() {
   mutate(() => {
     const t = { id: uid('t'), src: null, name: 'New tag', cat: 'Custom', color: 'pink', style: 'solid', arrow: 'both', signals: [{ name: 'SIG1', detail: '' }], note: '' };

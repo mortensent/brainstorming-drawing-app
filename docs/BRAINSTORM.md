@@ -206,3 +206,48 @@ Routing makes or breaks this kind of tool. A diagram with 15 boxes is easy. One 
 - ✅ **Exploded architecture view.** Expand a nested box into a temporary spread of its contents while keeping external connections attached. Collapse back to the original layout after the explanation.
 - ✅ **Follow the event.** Step through or play a sequence of events across hardware and firmware. For example, follow a button press through an interrupt, CAN transmission, remote output and motor start. Highlight the active component and connection at each step.
 - ✅ **Automatic presentation generation.** Select a subsystem container (or whole diagram / event walkthrough) to generate a progressive, morphing Side quest deck.
+
+
+## 11. Hardware & firmware review extensions (M6+)
+
+- ✅ **Before / After image wipe slider** (Side quest `wipe` template with audience window mirroring & offline export).
+- ✅ **MCU firmware resource consumption** (Flash partition map: Bootloader, Slot 0, Slot 1, NVS, Free + RAM + GNU `.map` / Zephyr `rom_report.json` / `bloaty` CSV parser + build-to-build module growth diff, in both Linkboard & Side quest).
+- ✅ **Live CAN telemetry: CANable USB (`WebSerial` slcan) + MQTT-over-WebSocket → Protobuf** decoder in Side quest.
+- ✅ **Connector pinout & cable harness sheet** in Linkboard (`Summary → Harness & Pinouts`, printable HTML export, and `importCableHarnessJSON()`).
+- **Next on the roadmap:**
+  - Direct **Design Suite Cable Builder** connector/preset/harness live integration (once its JSON/API schema is connected).
+  - Switch [server/storage_server.py](../server/storage_server.py) to a live **PostgreSQL** instance (`psycopg` + [server/schema.sql](../server/schema.sql)) and add Postgres integration tests.
+
+## 12. Floorplans for houses and workshops
+
+**[Floorplan editor](../app/floorplan/index.html).** Draw a layout to scale and check whether furniture, workbenches and equipment fit while keeping walkways clear and essential connections accessible.
+
+- **Room dimensions.** Draw walls, doors and windows. Enter exact lengths and measure distances between objects and walls.
+- **Furniture and workbenches.** Set each item's footprint, position and rotation. Lock fixed items while trying different layouts.
+- **Walkways and working space.** Mark routes and set the clear width each needs. Highlight where an item blocks a walkway, a door swing or the space needed to use a bench.
+- **Connection points.** Mark 240 V and 110 V outlets, network ports, compressed air, water and custom services. Record each point's distance from a reference corner and height above the floor. Keep these points fixed when furniture moves.
+- **Service access.** Show or hide each service type. Select a bench or machine to see the distance to matching connection points and whether furniture obstructs access.
+
+**Example to test.** Move a workbench to the opposite wall. Check the narrowest remaining walkway, whether the door still opens and how far the bench is from 240 V power, networking and compressed air.
+
+
+### Whole-floor editing
+
+Choose **Whole floor** for a five-room example or **Blank floor** to start from one rectangle. Click a room, then choose **Split ↔** or **Split ↕** and click where the partition should go. Select a shared wall to drag it, set its position in millimetres, add and size doorways, or merge adjoining rooms. Select a door or doorway and choose **Flip swing** to open it on the opposite side of the wall, or **Swap hinges** to change the hinged end. Both keep the opening in place. Drag the doorway gap or swing to move it along the wall. To move it to another shared wall, select the doorway, choose **Move to wall** and click the destination. Merging can create an L-shaped room. Each example saves separately in this browser.
+
+Room areas use wall centrelines. Aligned wall sections move together. Items are assigned by their centre point and nearest connections are filtered to that room. The exterior is rectangular. A freestanding Wall item is an obstacle, while Split creates a room boundary.
+
+### Double doors
+
+Choose **Infrastructure → Double doors** in the catalogue or select a shared wall and choose **Add double doors**. The default opening is 1,800 mm wide. Both leaves swing to the same side and each uses half the opening width. **Flip swing** reverses both together. **Make double** and **Make single** preserve the opening width and position. Set the total width in the inspector to change both leaves. Clearance checks follow each arc separately.
+
+### Sliding and garage doors
+
+Choose **Infrastructure → Sliding door** or **Garage door**, select a shared wall to add one, or use **Door type** to convert an existing opening. Drag the threshold to reposition it.
+
+- **Sliding door** starts at 1,000 mm wide. The dashed panel shows where the door slides. Use **Reverse slide** to change direction and **Flip wall side** to mount it on the other side. The plan checks for furniture along the travel path and space beside a shared-wall opening.
+- **Garage door** starts at 2,500 mm wide with 2,100 mm of overhead travel. Change travel independently of the opening width and use **Flip tracks** to reverse the overhead projection. Floor obstruction checks cover the 150 mm threshold strip. Check ceiling height, overhead services and track clearance separately.
+
+### Rotating parts
+
+Press **Space** with an unlocked part selected, while dragging it, or while placing a catalogue part to turn it 90° clockwise. Drag the circular handle to rotate a selected part. The handle snaps within 2° of each 45° increment. Enter a value in **Angle (°)** for precise placement without snapping. One Undo reverses a complete drag. Point services and shared room boundaries have no rotation handle.

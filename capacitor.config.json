@@ -1,0 +1,6 @@
+{
+  "appId": "app.linkboard.editor",
+  "appName": "Linkboard",
+  "webDir": ".android-web",
+  "server": { "androidScheme": "https" }
+}

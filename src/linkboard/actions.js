@@ -56,6 +56,10 @@ function makeBus(ns) {
    and none at all still draws the connection for the checks to explain. */
 function createEdge(from, to, at, fromPort = null, toPort = null) {
   if (from === to) return;
+  if (byId(to)?.logic?.op === 'ranges' && at) {
+    const r = layer.querySelector(`.node[data-node="${CSS.escape(to)}"] .body`)?.getBoundingClientRect(), row = r && dropOnRange(Decisions.model(doc), from, to, (at.x - r.x) / r.width, (at.y - r.y) / r.height);
+    if (row) { view.sel = new Set([to]); rewireDrawing(to, row.ids, row.roles); toast(row.note); return; }
+  }
   const a = byId(from), b = byId(to);
   if (fromPort || toPort) {
     const pa = a.ports?.find(p => p.id === fromPort) || null;
@@ -75,7 +79,7 @@ function createEdge(from, to, at, fromPort = null, toPort = null) {
 const dcVoltsOfChoice = c => { const src = c.pa.dir === 'out' ? c.pa : c.pb.dir === 'out' ? c.pb : null; return (src || c.pa).volts || c.pb.volts || ''; };
 function makeEdge(from, to, useActive, choice, explicitFromPort = null, explicitToPort = null) {
   mutate(() => {
-    const e = { id: uid('e'), from, to, tag: null, style: 'solid', arrow: 'end', label: '', note: '', fromPort: explicitFromPort || choice?.pa?.id || null, toPort: explicitToPort || choice?.pb?.id || null };
+    const e = { id: uid('e'), from, to, tag: null, style: 'solid', arrow: takePenEdgeArrow() || 'end', label: '', note: '', fromPort: explicitFromPort || choice?.pa?.id || null, toPort: explicitToPort || choice?.pb?.id || null };
     applyTag(e, choice ? (choice.k === 'pwr-dc' ? ensureDcTag(dcVoltsOfChoice(choice)) : tagIdForType(choice.k)) : resolveActiveTag());
     if (explicitFromPort) e.fromPort = explicitFromPort;
     if (explicitToPort) e.toPort = explicitToPort;
@@ -146,14 +150,14 @@ function zoomAt(sx, sy, f) {
 }
 function zoomCenter(f) { const r = stageRect(); zoomAt(r.width / 2, r.height / 2, f); }
 function insets() {
-  const mob = innerWidth <= 900;
-  return { l: !mob && EDIT && !appEl.classList.contains('no-left') ? 292 : 16, r: !mob && !appEl.classList.contains('no-right') ? 332 : 16, t: mob ? 124 : 76, b: EDIT ? 80 : 24 };
+  const mob = innerWidth <= 760;
+  return { l: 16, r: innerWidth > 640 && appEl.classList.contains('show-right') ? 332 : 16, t: mob ? 124 : 76, b: EDIT ? 80 : 24 };
 }
 function fitView() {
   const ns = doc.nodes.filter(n => !isHidden(n)); const r = stageRect(), m = insets();
   const aw = Math.max(120, r.width - m.l - m.r), ah = Math.max(120, r.height - m.t - m.b);
-  if (!ns.length || !r.width) { view.tx = m.l + aw / 2; view.ty = m.t + ah / 2; view.k = 1; applyTransform(); return; }
-  const bs = ns.map(box);
+  const bs = ns.map(box).concat(diagramInkBoxes());
+  if (!bs.length || !r.width) { view.tx = m.l + aw / 2; view.ty = m.t + ah / 2; view.k = 1; applyTransform(); return; }
   const x0 = Math.min(...bs.map(b => b.x)) - 30, y0 = Math.min(...bs.map(b => b.y)) - 40;
   const x1 = Math.max(...bs.map(b => b.x + b.w)) + 30, y1 = Math.max(...bs.map(b => b.y + b.h)) + 30;
   view.k = Math.min(1.4, aw / (x1 - x0), ah / (y1 - y0));

@@ -1,5 +1,4 @@
 /* ------------------------------------------------------------------ export */
-function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 const fileBase = () => (deck.title || 'presentation').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'presentation';
 async function exportHTML(mode) {
   try { await writeExport(mode); } catch (e) { toast('Export failed. ' + e.message); }

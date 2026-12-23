@@ -4,11 +4,165 @@
 
 An interactive diagram mockup for brainstorming how the parts of a system connect: PCB components, mechanical assemblies, or project plans.
 
+See [Android installation, drawing and release builds](docs/ANDROID.md) for the phone and tablet app.
+
 Open the generated [Linkboard page](app/index.html) directly or use the existing server. Side quest loads its optional STEP reader from [app/sidequest/step](app/sidequest/step) on demand. Exported HTML files are self-contained, apart from external links and hosted viewers.
+
+## The interface
+
+The drawing, slide or plan fills the window. All three apps work the same way.
+
+- **Beside the selection.** Select something and its main actions appear next to it: box type, colour, connect and the value people change most. **⋯** or a right-click has the rest.
+- **＋ Insert** holds everything you can add in one searchable list. Click to place in a free spot, or drag to a position.
+- **Find or do anything** (`Ctrl+K`) searches boxes, slides, signals and every command. Use it for tools you rarely need.
+- **Details** opens on request. Fields sit in short tabs, empty ones wait behind **Add**, and **?** shows tips. **Pin** keeps it open while you work through several boxes. Older notes that say *inspector* or *properties panel* mean Details.
+- **Menus.** The arrow by the title has files, revisions and settings. In Linkboard, **View** has power, signals, layers and theme, **Tools** has checks, reviews, budgets, plan, events and tidying, **Share** has exports, and **Pen** has pen editing, drawing and notes.
+
+## Live logic and decisions
+
+Choose **＋ Insert** and pick a control, sum, threshold or gate. **All logic** shows every type. To convert an existing box, select it and choose its type in the bar beside it. In Linkboard the value or limit is edited in that bar. In Side quest it is edited on the slide itself: drag a slider, type a limit or flip a switch.
+
+Side quest shares properties across slides using the same model. Adding or removing interactive boxes or changing their wiring gives that slide an independent copy, leaving the other slides and source drawing intact.
+
+To try a complete example in Linkboard, choose **＋ Insert → Decision example** on a blank drawing and then **Present**. The example adds boxes and ordinary connections to the current drawing, so you can undo it. Change the cost, lead time, approval switch or voltage. Select the title of **Proceed** to see which conditions passed. **Reset** restores defaults and clears timer, counter, latch and signal history state.
+
+- Connect a source to its destination with the drawing tools or choose the inputs in the block form. The order matters for subtraction, division, percentages, truth tables and comparisons. A second comparison input replaces the fixed threshold. Percentages use A ÷ B × 100.
+- Use **Slider** or **Number** for quantities such as hours, cost, current, speed and temperature. **Elapsed time** is a separate clock that starts with the run. Units are labels. Use **Scale + offset** for explicit conversion. Direct comparisons and sums flag conflicting units. A comparison with hysteresis retains its active state until the value crosses back beyond the band.
+- Use **Switch** for a maintained state and **Momentary button** for a pulse. A latch takes set then optional reset. A counter counts rising edges on its first input. Reset takes priority. For a truth table, enter one row per combination, for example `01=1`. Lookup tables use exact numeric matches. Missing rows, circular wiring and incompatible types produce errors.
+- **Present** places live controls on the original drawing. Ordinary shapes, labels, ink and routed connections stay in view. Arithmetic operators use symbols. Select one to inspect its calculation. Full drawings imported into Side quest include diagram ink. Filtered imports exclude freehand ink because it is not tied to individual boxes. **Save as new** stores the current inputs and any live threshold changes as a scenario. **Update** overwrites the loaded scenario. Loading a scenario starts a fresh run. On a slide, the live view takes its colours from the deck theme. **Signal history** compares two signals on the same time axis with individual scales. The latest 300 samples are kept in memory. The browser samples roughly every 100 ms and on input changes. This is a presentation simulator with no real-time guarantees.
+
+### Dropdowns
+
+A dropdown's options are a table in **Details**: text, an optional number, and which one to start with. **＋ Add option** adds a row and **×** removes one, with a warning if a scenario or Text equals box uses it. Connected boxes take what they need: sums, thresholds and gauges get the number (with the dropdown's **Unit**), while **Text equals** and **Text display** get the text. An option without a number is an error only for a box that needs one. Untick **Show values to the audience** to show only the text; a connected sum can still reveal the figure.
+
+Connect one dropdown to another and the second follows the first. It takes its options and selection from there, cannot be changed on its own, and keeps its own numbers and unit. So one *High / Medium / Low* can set an hourly cost and a time estimate together. **＋ Linked dropdown** (in **Details**, or right-click) makes the second box and its connection in one step. Two dropdowns you already have can be connected instead: options are matched by name. Remove the connection and the second box has its own list again.
+
+### Limits from other boxes
+
+A slider's or number's **Minimum** and **Maximum** are each a fixed number, or come from another box: choose it beside the field in **Details**, and the connection is drawn for you. A connection you draw yourself sets the maximum, or the minimum if there is already a maximum. So a dropdown can raise the lowest allowed value, and a budget can cap a slider. When a limit moves past the slider, the slider is held at the limit, and goes back to your setting when it can. To share a budget between sliders, cap the first with the budget and each later one with what is left (**Subtract**).
+
+### Ranges
+
+A **Ranges** box turns a number into a result, depending on which range it falls in. It is a table read from the top, and the first row that fits wins: **Below** (<) leaves the limit out, **Up to** (≤) includes it, and **otherwise** covers the rest.
+
+- Every limit and every result is a typed number or comes from another box. Choose the box in **Details**, or drag a connection onto the row: the left half sets the limit and the right half sets the result. The first connection is the value to check.
+- A row can give a **word** as well as a number. Boxes that take text, such as Text display, get the word (“Hit”); boxes that take numbers get the number (1).
+- When the value comes from dice or another random box, each row shows how often it has come up. The count starts again when the odds change, for example when a slider moves a limit, and **↺** clears it. Turn it off with **Show how often each comes up**.
+- Each connection ends at the row it supplies, and the row names its source, so the logic can be read from a screenshot. A box used in several rows has one connection.
+- While presenting, the row in use is highlighted and connections to unused results fade. Limits must rise from top to bottom. If a slider moves one past the next, the box says which.
+- In Side quest the rows can also choose the next slide. They are listed by their words.
+
+**Sum** and **Multiply** count an On/Off signal as 1 or 0. Compare, Choose number, Subtract, Divide and Percentage boxes name their inputs, for example “Income − Costs”.
+
+![A Ranges box whose limits and results come from other boxes](docs/screens/ranges.png)
+
+### New box for any input
+
+**＋ New box…** is at the end of every list of sources in **Details**: a slider's maximum, a normal distribution's mean, an input of a Sum, what triggers a dice, or a row of a Ranges box. Pick the kind, name it and set its starting values. It is placed beside the box and connected in one step, and one undo removes it. Number inputs offer a slider, number, dice, random number or normal distribution; On/Off inputs offer a switch, button or timer; text inputs offer text or a dropdown.
+
+### Values on wires
+
+While presenting, open **⋯** beside the diagram and press **Values on wires** to label each connection with what it carries, like a LabVIEW probe. It is off to begin with. The audience window follows.
+
+![An attack roll with a value on each wire](docs/screens/attack.png)
+
+### Dice, random numbers and graphs
+
+Open the [chance example](app/sidequest/index.html?demo=chance&slide=1) and press **Present**.
+
+- **Dice** has any number of sides. Click it to roll. D4, D6, D8, D10, D12 and D20 are drawn and tumble as their usual solids; other sizes are a spinning disc. One box can hold up to 20 dice and add a fixed number or another box's value: “3D6 + 2” shows each dice and the total. **Which count** keeps only the highest or lowest, so 2D20 keeping the highest is a roll with advantage, and the dice left out are faint.
+- **Random number** gives any value between a minimum and maximum, rounded to steps, so 0 to 100 in steps of 0.25 can give 47.75. Every step is equally likely, both ends included. A step of 0 leaves it unrounded.
+- **Normal distribution** gives a number weighted by a **Mean** and **Standard deviation**.
+- **Repeat timer** turns on a set number of times per second, up to 1000. Connect it to one or more of the boxes above to trigger them. Any other On/Off box can trigger them too, once each time it turns on. Boxes on the same timer go together, so the sum of two dice is one sample per pair.
+- **Bar graph** counts how often each value comes up. Fed by a normal distribution it also draws the true bell curve; **Bell curve → Always** fits one to any other data. It starts again when the odds behind it change, and **↺** clears it. It holds 200,000 samples.
+- **Line graph** draws up to four signals: the last 200 new values, or the last minute for signals that do not involve chance.
+
+The mean, standard deviation, minimum, maximum, timer rate and the number added to dice can each come from another box, such as a slider. **＋ Repeat timer**, **＋ Bar graph** and **＋ Line graph** in **Details** add the box and its connection in one step. Before the first roll, boxes that depend on it show a dash. Results are not saved: each presentation starts fresh.
+
+![A bell curve forming from single samples of a normal distribution](docs/screens/bell-curve.png)
+
+![Two dice, their sum, and how often each total comes up](docs/screens/dice.png)
+
+### Scenarios
+
+In Side quest, scenarios are buttons under the slide. Choose one and change values on the slide to edit it; **Drawing values** edits the defaults. **＋ Scenario** keeps the current values under a new name and **Edit…** opens the full list. In Linkboard, open **Tools → Scenarios**. Use **+ New**, **Duplicate**, **Delete** and the name field. Each scenario lists the inputs and thresholds. A blank field keeps the drawing default, and **↺** clears an override. **Compare all scenarios** shows every value side by side, with overrides in bold. **Load when presenting** (Linkboard) or **Load when this slide opens** (Side quest) picks the scenario a run starts with. Side quest loads a slide's scenario on arrival. Returning keeps any changes made since. Scenarios edited in a deck stay with the deck when its Linkboard drawing refreshes.
+
+### Phones
+
+At phone width the same controls move to the bottom. Tap a box for its value and main actions with large buttons. **Details**, **＋ Insert** and the pickers open as sheets, and the drawing moves up so the box stays in view. Swipe a sheet down or tap **✕** to close it. Presenting upright, live inputs become a stack of large sliders and switches under the slide.
+
+### Editing thresholds
+
+Select a box and choose **Threshold** as its type, then connect a numeric input to it. Change the comparison and limit in the bar beside it, or on the slide in Side quest. **Details** adds a slider, hysteresis and the margin. Units and step size come from the connected input. A single-input Compare box has the same controls. Two-input comparisons still use the second signal as the limit.
+
+In the Side quest scene editor, select a Threshold box to change the rule for every view of that drawing in this deck. The drawing in Linkboard keeps its own settings. During a presentation, select a Threshold card to try a temporary rule. The audience sees the updated rule and result. Reset, loading a scenario or starting a new run restores the saved settings.
+
+### Using a decision in Side quest
+
+Open the [project approval example](app/sidequest/index.html?demo=decisions&slide=1), press **Present**, then choose **Scenarios → Over budget**. Select **Why?** to inspect the decision and **Review requirements** to try another value.
+
+On a scene, choose **Use a drawing…** to import a saved Linkboard model. In **Live decisions**, choose a Boolean result and required state for Continue or a side quest. **Recommend** highlights a route. **Restrict** blocks that route until the condition passes or the presenter selects **Override**. **Automatic** follows a transition from unmet to met while presenting. If several qualify together, Continue takes priority, followed by side quests in order. Backtracking remains available.
+
+### Arranging slides
+
+The list beside the slide editor adds, deletes and reorders slides. **＋ Slide** stays at the bottom of the list and adds one after the selected slide. Drag a slide to move it, or use the ⠿ grip with a finger or pen; **Alt+↑/↓** and **Move up / Move down** in the right-click menu do the same. ✕ deletes a slide, asking what to do with any side quests that leave from it.
+
+Side quests travel with the slide they leave from and come back to whatever slide follows it. A detail path is tied to the slides it replaces: moving its start takes those slides along, and it rejoins after the last of them, so its end can never come before its start. A slide dropped among them is replaced too. If they are all moved elsewhere, the detail path becomes an ordinary side quest. Slides inside a side quest can be reordered within it.
+
+Drag the edge between the list and the slide to resize the list; double-click it for the usual width. A wider list indents side quests further, and once there is room each detail path sits beside the slides it replaces. All other slides fill the width.
+
+![A wide slide list with a detail path beside the slide it replaces](docs/screens/wide-slide-list.png)
+
+![Dragging a slide up the list, with its side quest coming along](docs/screens/arrange-slides.png)
+
+### Choosing the next slide
+
+A box on a slide can decide which slide comes next. Select a dropdown on the slide and choose **Next slide** in the bar beside it, then pick a slide for each option. **＋ New slide** makes one, and **＋ A new slide for each** makes the rest, each leading back to the main path. **Anything else** is the slide's normal Continue, used for options without a slide of their own. While presenting, the **Next** button names the slide the current choice leads to, and the clicker, keyboard and audience window follow it.
+
+Yes/no boxes work the same way with **On** and **Off**, as do Conditional text and a Text display fed by a dropdown. In **Details → Live**, **Next slide chosen by** also offers boxes from other drawings in the deck, so an answer given early can steer a later slide. The map draws each path with its option's name. This sits alongside Recommend, Restrict and Automatic: a restricted Continue still holds until its condition is met.
+
+![A dropdown choosing the next slide, with a slide picked for each option](docs/screens/choose-next-slide.png)
+
+Slides referencing the same drawing share inputs and running timers. Choose **Original diagram** on a slide to show the static drawing while keeping the run. The separate audience window receives the current values. Presentation HTML includes a copy of the logic and saved scenarios. Each new presentation starts with the drawing defaults.
+
+### Values shared by every slide
+
+A value is something the whole presentation shares: a name, a number, a choice or a yes/no. **{ } Values** above the slide (in **⋯** on a phone) lists them, each with a default.
+
+- **Show it** in any text, chart data or speaker notes by typing its name in curly brackets, such as `{Price}`. Typing `{` offers the names. Renaming a value updates every slide.
+- **Set it** on a slide with the **Values table** layout (one choice on its own becomes large answer buttons), with a button, or as a slide opens. Buttons and opening values are under **Live** in Details. A button can also open another slide.
+- **Link a diagram** in a box's Details. A slider, number, switch, dropdown or text box has **Shared value**, and moves with it both ways. Any other box has **Save result as**, so other slides can use what it works out.
+- **Choose the next slide** with it, under **Next slide chosen by** in Details.
+
+While presenting, a value holds until something changes it. The defaults are not touched. **Reset to defaults** can be a button on any slide (press twice) and is always in the presenter's **⋯** menu. Both can be undone. Stopping and starting again, or reloading, keeps the values; closing the tab clears them. A handout uses the values from the talk.
+
+**Hide this slide**, in the slide's **⋯** or right-click menu, leaves it out of the talk, the numbering, the timing and handouts. Open it from the presenter's **⋯** menu, search or a button; Next then returns to where you were, and the audience window keeps showing the previous slide. Hidden is not private: an exported file still contains the slide.
+
+Two examples to open: *A quote that updates as you talk* and *A quiz that adapts to the answers*.
+
+![A client's requirements with the price worked out below](docs/screens/shared-values.png)
+
+![The hidden slide that works out the price](docs/screens/shared-values-workings.png)
+
+## Floorplan
+
+Open [Floorplan](app/floorplan/index.html) from the app switcher. Choose **Whole floor** to explore a furnished example or use **File → Create plan** to name a copy, a blank floor or a single room. Split a floor into rooms and merge adjacent areas to make L-shaped rooms. Browse the catalogue to place furniture, equipment, doors and utility connections. Press **Space** to rotate a part or drag its rotation handle for finer angles.
+
+### Walls
+
+Choose **Wall** in the dock (or press **W**). Drag to draw one wall, or click from corner to corner to draw a run. Walls straighten to 45° steps, and their ends snap to other walls, to the outside wall and into line with other corners. Type a length while drawing and press **Enter** to place it exactly. Reaching another wall, pressing **Esc** or clicking the last point again finishes the run. On a floor with rooms, a wall drawn right across a room divides it into two.
+
+Select a wall to see its length and the clear space on each side. Drag it sideways to move it: corners stay joined and neighbouring walls stretch. Drag a round handle to stretch or turn it. **Detach** moves one wall without the walls it meets. Length and thickness can be typed in the bar beside it.
+
+Doors and windows snap into drawn walls and the outside wall, slide along them, and move with them. **＋ Door** and **＋ Window** beside a selected wall add one in the longest clear stretch. Removing a wall removes its doors and windows.
+
+![A wall selected in Floorplan, showing its length, the space on each side and its end handles](docs/screens/floorplan-walls.png)
+
+Plans save in the current browser on this device. Existing prototype layouts are available under their original names. Use **File → Download backup** to transfer a plan and **File → Open backup** to import a separate copy. **File → Recovery copies** also opens a separate copy.
 
 ## Development
 
-Edit the templates and JavaScript in [src](src). Each app has its own index template, stylesheet and source modules. The build expands `/* @inline … */` markers in order, including shared drawing geometry, wiring checks, storage and attachment management. Keep both generated pages in sync with the source.
+Edit the templates and JavaScript in [src](src). Each app has its own index template, stylesheet and source modules. The build expands `/* @inline … */` markers in order, including shared drawing geometry, wiring checks, storage and attachment management. Keep all three generated pages in sync with the source.
 
 ```sh
 python3 build.py
@@ -18,9 +172,28 @@ python3 build.py --check
 The build uses Python's standard library. The browser tests use Node 22 and Playwright. They serve the generated pages through an isolated browser route and use a fresh browser profile. No development server or personal drafts are needed.
 
 ```sh
-npm install --no-save --no-package-lock playwright@1.66.1
+npm ci
 npx playwright install chromium
 node tests/regression.cjs
+node tests/mobile.cjs
+node tests/floorplan.cjs
+node tests/walls.cjs
+node tests/decisions.cjs
+node tests/scenarios.cjs
+node tests/back.cjs
+node tests/interface.cjs
+node tests/backdrops.cjs
+node tests/dropdown.cjs
+node tests/choose-slide.cjs
+node tests/values.cjs
+node tests/arrange-slides.cjs
+node tests/chance-engine.cjs
+node tests/chance.cjs
+node tests/ranges-engine.cjs
+node tests/ranges.cjs
+node tests/attack-engine.cjs
+node tests/attack.cjs
+node tests/routing.cjs
 ```
 
 Set `CHROME_PATH` to use an existing Chromium installation. GitHub Actions runs the build check and browser tests on pushes and pull requests.
@@ -71,7 +244,7 @@ Named revisions live in IndexedDB for this browser and origin, separately from r
   - **Direction**: each signal is out, in, both, power or ground, seen from the connection's first end. Built-in tags come with directions already set (UART TX out, RX in; SPI MISO in…). A fanned-out lane shows its flow with an arrow, and the name it has at each end: the first box's TX is the other box's RX, shown as `TX→RX`.
   - **Breakouts**: **Add breakout here** puts a breakout on a bundle, splitting it into two connections. Draw connections from the breakout's other side to split signals off. For example, a Sensor Connection (5V, GND, RX, TX) arrives, then 5V and GND go on to the power rail and RX and TX go on to the UART. Conductors join by name through a breakout (5V to 5V, `+5V` to `5V`, TX to TX). Double-click a breakout to see its wiring, cross-wire one signal or stop it there. A breakout is also in the shape palette, and **New breakout here** is on the canvas menu.
   - **Nets**: a net is everything electrically joined, across connections, connectors, shared ports and breakouts. Rails and ground (5V, 3V3, GND, VBUS…) are one net wherever they appear. Click a signal's name to highlight its net, and double-click to name it. Every conductor in the net takes the name, and conductors given the same name are one net. Right-click empty canvas → **Nets** lists them all.
-- **Placing from the palette.** Drag a shape or part straight onto the drawing (into a container if you drop it in one). Or click it, then click the canvas: it stays picked, so each click places another, until `Esc`. Drag a tag onto a connection to apply it.
+- **Placing from Insert.** Drag a shape or part straight onto the drawing (into a container if you drop it in one). Or click it to place it in a free spot, ready to name. Press `B` to place several with repeated clicks, until `Esc`. Drag a tag onto a connection to apply it.
 - **Signals (single wires).** The **Signals** tab holds named wires that aren't part of a bundle, such as `IMU_INT`. Drag one onto a box, or click it and then click boxes. Each box shows a flag: `→ IMU_INT · INT1` drives it, `← IMU_INT · PA3` listens. On a box with ports it takes a free GPIO, so the MCU's interrupt input uses one of its GPIOs and counts against it. Click a flag to highlight every box on the signal, double-click it to set the pin, and right-click it for drive/listen, port, or removal. Right-click a box → **Add signal** too. Checks: a signal on only one box, two boxes driving it, nothing driving it, and a GPIO port over its limit.
 - **Power rails as flags.** A rail is a signal of kind *rail*. Its flags sit on the top edge of each box on it: filled where the box makes the rail, outlined where the box runs from it. Click a flag to highlight every box on the rail. Right-click a box → **Add rail flag** to put one on by hand. Right-click a flag → **Draw as lines instead** to draw lines from the box that makes the rail to every box on it. Right-click a line → **Show as flags** does the reverse. Use flags for anything that reaches so many boxes that lines would only clutter the drawing: rails, reset, enable, sync. Checks: a rail that nothing makes, and a rail made by two boxes.
 - **Board overview from an Altium release** ([docs/ALTIUM.md](docs/ALTIUM.md)). **New → From an Altium release…** reads the release ZIP: its IPC-2581 output and the BOM spreadsheet in the same assembly folder. It also reads a Protel or WireList netlist (`.NET`) with a BOM (`.xlsx` or `.csv`).
@@ -144,7 +317,7 @@ See [docs/INTEGRATION.md](docs/INTEGRATION.md) for the storage adapter (local st
 
 **Switching apps.** Click the logo at the top left of either app to switch between them. The list lives in `app/apps.json`, so a new app in the series needs one entry there.
 
-**Presentations.** A gallery of seven example talks (design review, teaching, business review, data story, onboarding, pitch, update) and your own presentations. Examples never change: the first edit makes your own copy, and any presentation can be duplicated to experiment safely.
+**Presentations.** A gallery of eight example talks (an introduction to Linkboard and Side quest, design review, teaching, business review, data story, onboarding, pitch, update) and your own presentations. Examples never change: the first edit makes your own copy, and any presentation can be duplicated to experiment safely.
 
 **Building a talk.** Side quests are stubs (extra slides, back to the next one) or detail paths (the in-depth version of the next slides, taken instead of them). Click, double-click or right-click anything to edit it; choosing a transition previews it. Slides take pictures (with background removal), interactive charts (hover to read values, drag to zoom; the audience window follows) and diagrams drawn in Linkboard, which stay linked so every save in Linkboard updates the slide.
 
@@ -154,7 +327,7 @@ See [docs/INTEGRATION.md](docs/INTEGRATION.md) for the storage adapter (local st
 
 **Wire it yourself.** A diagram slide can be presented without its connections: drag from box to box to wire it, then Check marks each wire and counts what is missing. Choose Connectivity, Engineering or Expert grading in the inspector.
 
-**Fast travel.** While presenting, G (or a pinch) shrinks the slide into its card on the map; choose any scene and the camera dives into it. Stepping onto or off a side quest rises briefly to the map, lights up the quest's region and names it (deck setting: off, side quests, or every step). The map has a backdrop drawn from the deck (islands, old map, nebula, circuit board, watercolour, silk, or quieter contours, blueprint and plain, or your own image) with named side-quest regions and soft edges.
+**Fast travel.** While presenting, G (or a pinch) shrinks the slide into its card on the map; choose any scene and the camera dives into it. Stepping onto or off a side quest rises briefly to the map, lights up the quest's region and names it (deck setting: off, side quests, or every step). The map has a backdrop drawn from the deck (20 styles, from islands and a circuit board to a knitted jumper, most with small movements) with named side-quest regions and soft edges.
 
 **Both apps:**
 
@@ -164,13 +337,13 @@ See [docs/INTEGRATION.md](docs/INTEGRATION.md) for the storage adapter (local st
 
 ## Engineering budgets and viewer links
 
-Open `/?example=budget` to try a sensor module with illustrative loads. Choose **Budgets** and switch from typical to maximum power to see the drawing exceed its limit. The optional canvas badges show the selected quantity. You can also enter individual values under **Engineering values** in a box’s inspector.
+Open `/?example=budget` to try a sensor module with illustrative loads. Choose **Tools → Engineering budgets** and switch from typical to maximum power to see the drawing exceed its limit. The optional canvas badges show the selected quantity. You can also enter individual values under **Engineering values** in a box’s inspector.
 
 - Paste tab-separated cells into the grid. Use a single number or three ascending values such as `4 / 28 / 80 mA`. The headers give the default units. Costs default to GBP. USD, EUR, AUD and NZD are available. Changing the currency relabels amounts after confirmation without converting exchange rates. Power uses an explicit value first, then voltage times current.
 - A group row holds limits. Totals count each leaf once. Blank means unknown and zero means no load. Current totals require a common rail. Assign supply roles to distinguish independent sources at the same voltage. Data rates are simple sums without scheduling or protocol overhead.
 - Add a finding under **Evidence** on a box or connection. The optional file stays in IndexedDB on this browser and origin. Removing a reference retains the file for older revisions. Choose **Share → Download with evidence** to include all referenced files in a portable JSON archive. **Open file** restores it as a fresh drawing. This archive contains the current drawing and attachments only. **Create summary slides** sends totals and finding text to Side quest. It omits evidence files.
 
-In Side quest, add a diagram and one or more viewer slides. In the diagram inspector choose **Link viewers**. Select a box, connection or signal, choose the viewer and confirm the suggested destination. Adding a link enables Explore mode. During the talk, click a diagram item to open the linked view. Use **↩ Diagram** in the viewer to return and pin a diagram item. A new PCB comparison moves the matching link to the top when you pick a linked part or net.
+In Side quest, add a diagram and one or more viewer slides. In Details → Diagram choose **Link viewers**. Select a box, connection or signal, choose the viewer and confirm the suggested destination. Adding a link enables Explore mode. During the talk, click a diagram item to open the linked view. Use **↩ Diagram** in the viewer to return and pin a diagram item. A new PCB comparison moves the matching link to the top when you pick a linked part or net.
 
 STEP links can focus individual bodies, assembly groups or saved camera views. Captures support channels and time ranges. Protobuf links use message positions. Review links after changing source data. For linked drawings, save the deck and use **Viewer links** on the corresponding Linkboard item in the same browser and origin. Standalone decks carry their own slide links.
 
@@ -198,7 +371,7 @@ Use **Exclude** for a connection that should be omitted from the power model. Ea
 
 Open `/?example=power` for a sensor with separate logic and analogue supplies, alongside I²C, CAN controller and PWM connections.
 
-- **Power** in the toolbar hides or shows power wiring and power badges for the current view. Budgets still include every input. Image exports follow the current view. Reopening the drawing restores visibility.
+- **View → Power connections** hides or shows power wiring and power badges for the current view. Budgets still include every input. Image exports follow the current view. Reopening the drawing restores visibility.
 - **Routing → Shared power buses** groups compatible automatic routes with the same source, output port and power tag. This setting is stored in the drawing. Hand-routed connections stay separate. Click a bus to select a branch for editing. The bus label counts wired devices' demand. An unallocated estimate appears on the regulator instead.
 - Select a connected device and choose **+ Power input**, or select a rail in the budget planner and choose **+ Existing device input**. Name each input, select the upstream rail and enter current or power. Each input accepts a single value or min / typical / max. Click an input to edit or disconnect it.
 - Each input has its own connection and appears on its rail. The main grid edits the first input's electrical values. The device's wattage includes all inputs. Currents on separate rails stay separate. Cost and mass count once. Each additional input needs its own dedicated edge.
@@ -220,7 +393,7 @@ Open **New → Battery duty cycle** or `?example=runtime` for an illustrative 48
 
 Open **Parts → Subsystems**, choose **CAN interface**, then click the canvas to try the built-in example. Place inside an expanded box to nest the new subsystem.
 
-1. Select a container with contents or Shift-click several boxes. Choose **Save subsystem** in the inspector, context menu or Parts tab. Multiple top-level boxes get a container in the saved copy. Your drawing stays unchanged.
+1. Select a container with contents or Shift-click several boxes. Choose **Save subsystem** in the inspector, or the right-click menu. Multiple top-level boxes get a container in the saved copy. Your drawing stays unchanged.
 2. Review the external connections. The optional port setting creates missing ports for tagged links with a single endpoint inside the selection. Internal signal branches of shared buses stay connected. If a power source is outside, reconnect the consumers after placement.
 3. Name the subsystem and save it. Click its entry under **Parts → Subsystems**, then click to place an independent copy. The copy includes nested boxes, ports, properties, notes, internal wiring, signal definitions and pin mappings. Evidence attachments stay with the source drawing.
 4. To revise a template, edit a placed copy and select its outer container. Choose **Save subsystem** and tick **Replace** to update future placements. Existing placements stay unchanged. Leave the box unchecked to make a variant.
@@ -233,7 +406,7 @@ The library is local to this browser and site. Use **Export library** and **Impo
 Open **New → Follow the event** or `?example=events` for a motor-control system with nested containers and two ready-to-play event sequences.
 
 - **Exploded architecture view:** Select any container (even while collapsed) and choose **Explode view** in the inspector or right-click menu. Its contents spread out smoothly with dashed tethers back to the original footprint while external connections remain attached and routed. Saved coordinates and undo history are untouched; press `Esc` or **Collapse view** to return.
-- **Follow the event:** Click **Events** in the toolbar to create or play sequences of Hardware, Firmware, Bus/Comms, and Actuation steps. Each step highlights the active component and animates a travelling signal pulse along the routed connection. Works in view-only HTML exports too (`Space` plays/pauses, `←`/`→` steps, `Esc` closes).
+- **Follow the event:** Choose **Tools → Event walkthrough** to create or play sequences of Hardware, Firmware, Bus/Comms, and Actuation steps. Each step highlights the active component and animates a travelling signal pulse along the routed connection. Works in view-only HTML exports too (`Space` plays/pauses, `←`/`→` steps, `Esc` closes).
 - **Automatic presentation generation:** Select a container and click **Present subsystem** (or **Share → Generate Side quest presentation**, or **Create slides** from an event sequence) to open an editable, morphing Side quest deck covering system context, subsystem components, progressive connection layers, event steps, and review checks.
 
 
@@ -246,7 +419,7 @@ Open **New → Follow the event** or `?example=events` for a motor-control syste
 
 ### Interface definitions, Alternative designs, Review annotations, Templates & Shared storage
 
-- **Interface definitions:** Manage reusable connector pinouts (built-in JST-GH I²C, DB9 CAN, SWD 10-pin, M12 Power+CAN, plus custom interfaces) under **Parts → Interfaces** and apply them directly to any box or connection in the inspector to populate ports, signal bundles, and pin mappings.
+- **Interface definitions:** Manage reusable connector pinouts (built-in JST-GH I²C, DB9 CAN, SWD 10-pin, M12 Power+CAN, plus custom interfaces) with **Find → Interface library** and apply them directly to any box or connection in the inspector to populate ports, signal bundles, and pin mappings.
 - **Alternative designs:** Select any container box to create and switch between named internal **Variants** in the inspector without duplicating the drawing; external connections stay attached and automatically remap.
 - **Design review annotations:** Attach Questions, Decisions, and Risks to any box or connection in the inspector. Unresolved items show as clickable pins on the canvas, and **Review → Turn open items into Side quest slides** generates an interactive Questions Hub deck.
 - **Side quest review templates:** Open **Presentations** in Side quest to bootstrap a **PDR**, **CDR**, **TRR**, or **ECO** review deck, or save any open presentation as a reusable custom template.
@@ -268,3 +441,11 @@ Open **New → Follow the event** or `?example=events` for a motor-control syste
 - **KiCad & Mermaid importers + Altium §7b helpers:** Choose **New → Import KiCad / Mermaid…** to import KiCad `.net` S-expression netlists or Mermaid flowcharts (with nested subgraphs) straight into an auto-laid-out diagram.
 - **Side quest builds, video & radial key-point menu:** Enable `builds` on a slide for step-by-step reveals while presenting; attach `.mp4`/`.webm` clips on Document slides; press **K** while presenting to open the radial key-point jump ring.
 - **Real-time multi-tab collaboration, PM views & rich box visuals:** Open the same drawing in two tabs for live LWW sync and presence cursors; open **Summary → Swimlanes** or **Traceability** for owner lanes and Requirement → Design Block → Test coverage; add Markdown notes, icons, and risk/health badges to boxes, plus gear-ratio validation on Mechanical links.
+
+
+### Standalone hardware & review features (M6)
+
+- **Before / After image wipe slider (Side quest):** Choose the **Before / After** template to compare two images (thermal shots, scope captures, board rework) with a draggable vertical or horizontal wipe bar, mirrored live to the audience window and exported offline.
+- **MCU firmware resource consumption (Linkboard & Side quest):** Open **Firmware resources…** on any chip box in Linkboard (or choose the **Firmware** template in Side quest) to inspect Flash partitions (`Bootloader`, `Slot 0`, `Slot 1`, `NVS`, free headroom), RAM usage, and compilation size breakdown parsed from GNU linker `.map`, Zephyr `rom_report.json` / `ram_report.json`, or `bloaty` CSV/TSV — plus baseline build-to-build growth diffs (`+Δ / −Δ` per module).
+- **Live CAN capture (CANable USB & MQTT → Protobuf):** Side quest includes browser-native WebSerial `slcan` parsing (`parseSlcanFrame` for classic & CAN FD/BRS) and an MQTT-over-WebSocket subscriber (`connectMqttGateway`) that decodes incoming CAN/MQTT protobuf payloads against the slide's `.proto` schema.
+- **Connector pinout & cable harness sheet (Linkboard):** Open **Summary → Harness & Pinouts** to inspect connector pin-face tables and wire-by-wire cable schedules (with printable HTML export), plus `importCableHarnessJSON()` ready for direct design-suite cable builder integration.

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Floorplan</title>
+<style>
+/* @inline shared/editor-theme.css */
+/* @inline floorplan/style.css */
+/* @inline shared/app-switcher.css */
+/* @inline shared/ui.css */
+/* @inline shared/phone.css */
+/* @inline floorplan/shell.css */
+</style></head>
+<body>
+<main id="app">
+<svg xmlns="http://www.w3.org/2000/svg" id="drawing" tabindex="-1" viewBox="-850 -750 9700 7000" aria-label="Editable floorplan"></svg>
+<div id="titlebar" class="float">
+ <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M3 3H21V21H3ZM3 14H11V3M15 14H21"/></svg></div>
+ <select id="plan" aria-label="Choose plan"><option>Workshop</option><option>Whole floor</option><option>Blank floor</option><option>House</option><option>Blank room</option></select>
+ <span id="saved"></span>
+</div>
+<div id="actions" class="float">
+ <button id="findButton" class="ui-find" title="Find an item or command (Ctrl+K)">⌕<span class="hide-sm">Find or do anything</span><kbd class="hide-sm">Ctrl K</kbd></button>
+ <button id="roomsButton" aria-haspopup="dialog" hidden>Rooms</button>
+ <button id="layersButton" aria-haspopup="dialog">Layers</button>
+ <button id="sizeButton" data-mode="room" title="Room width and depth">Size</button>
+ <button id="fileMenu" aria-haspopup="dialog">File</button>
+</div>
+<button id="checkPill" class="float" title="Show layout checks"></button>
+<div id="status" role="status" data-quiet="true"></div>
+<div id="dock" class="float">
+ <button class="tb active" data-mode="move">Select</button>
+ <button class="tb" id="wallButton" data-mode="wall" title="Draw walls (W)">Wall</button>
+ <button class="tb primary" id="browse" aria-haspopup="dialog">＋ Insert</button>
+ <button class="tb" id="repeat" title="Place another"></button>
+ <button class="tb" id="measureButton" data-mode="measure">Measure</button>
+ <i class="ui-sep"></i>
+ <button class="tb" id="undo" aria-label="Undo" title="Undo (Ctrl+Z)">↶</button>
+ <button class="tb" id="reset" title="Put this example back as it was">Reset</button>
+</div>
+<div id="zoombar" class="float"><span id="readout"></span><label>Snap <select id="snap"><option value="1">Off</option><option value="50" selected>50 mm</option><option value="100">100 mm</option><option value="250">250 mm</option></select></label><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="plus" aria-label="Zoom in">＋</button></div>
+<aside id="right" class="float panel"><div id="inspector"><div id="properties"></div><div><div id="distances"></div><h3>Layout checks</h3><div id="report"></div></div></div></aside>
+<div id="spare" hidden><div id="layers"></div><div id="roomList"></div></div>
+</main>
+<dialog id="catalogue" aria-labelledby="catTitle">
+<div class="catHead">
+<div class="row"><h2 id="catTitle">Parts catalogue</h2><span class="spacer"></span><button id="catClose" aria-label="Close catalogue">×</button></div>
+<input type="search" id="query" placeholder="Search parts, descriptions or dimensions…" aria-label="Search catalogue" autofocus>
+<div id="categories" role="group" aria-label="Filter by category">
+<button aria-pressed="true">All</button><button aria-pressed="false">Furniture</button><button aria-pressed="false">Tools</button><button aria-pressed="false">Infrastructure</button><span id="count" role="status"></span>
+</div></div>
+<div id="parts"></div>
+<footer>Choose a part to place it. Sizes are editable defaults in millimetres.</footer>
+</dialog>
+<dialog id="files" class="planDialog" aria-labelledby="fileTitle">
+ <form method="dialog" class="row"><h2 id="fileTitle">Floor plans</h2><button aria-label="Close">×</button></form>
+ <form id="createPlan">
+  <label>Plan name<input id="planTitle" maxlength="80" required autocomplete="off" placeholder="My workshop"></label>
+  <label>Start with<select id="startFrom"><option value="copy">Copy of current plan</option><option value="Blank floor">Blank floor with rooms</option><option value="Blank room">Blank room</option></select></label>
+  <button class="primary">Create plan</button>
+ </form>
+ <h3>Current plan</h3>
+ <p id="fileSummary"></p>
+ <div class="row"><button id="exportPlan">Download backup</button><button id="importPlan">Open backup…</button>
+ <button id="recoverPlan">Recovery copies</button></div>
+ <input id="planFile" type="file" accept=".json,application/json" hidden>
+ <p id="fileFeedback" role="alert"></p>
+</dialog>
+<script>
+'use strict';
+/* @inline shared/platform.js */
+/* @inline shared/storage.js */
+/* @inline floorplan/parts.js */
+/* @inline floorplan/rooms.js */
+/* @inline floorplan/examples.js */
+/* @inline shared/ui.js */
+/* @inline shared/phone.js */
+/* @inline floorplan/workspace.js */
+/* @inline floorplan/geometry.js */
+/* @inline floorplan/doors.js */
+/* @inline floorplan/walls.js */
+/* @inline floorplan/clearances.js */
+/* @inline floorplan/drawing.js */
+/* @inline floorplan/inspector.js */
+/* @inline floorplan/pointer.js */
+/* @inline floorplan/catalogue.js */
+/* @inline floorplan/controls.js */
+/* @inline floorplan/format.js */
+/* @inline floorplan/plans.js */
+/* @inline floorplan/shell.js */
+/* @inline shared/app-switcher.js */
+startPlans();
+installAppSwitcher('floorplan', '../', () => !unsaved || save());
+</script></body></html>

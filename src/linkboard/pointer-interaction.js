@@ -4,12 +4,14 @@
 let penSeen = 0, lpT = null, lpFired = 0;
 svg.addEventListener('pointerdown', e => {
   if (e.pointerType === 'pen') {
-    penSeen = Date.now();
+    penSeen = Date.now(); penNoticed();
     for (const [id, p] of pointers) if (p.t === 'touch') pointers.delete(id);
     if (pinch) pinch = null; if (drag?.pt === 'touch') drag = null;
     if (e.button === 5 || (e.buttons & 32)) { eraseAt(e); return; }
+    if (e.button === 2 || (e.buttons & 2)) { if (pointers.size || drag) return; barrelDown(e); return; }
   }
-  if (e.pointerType === 'touch' && Date.now() - penSeen < 800) return;
+  if (e.pointerType === 'touch' && (Date.now() - penSeen < 800 || drag?.pt === 'pen')) return;
+  if (pointers.size >= 2) return;
   if (e.button === 2) return;
   hideTip(); closeMenu();
   if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
@@ -40,7 +42,7 @@ svg.addEventListener('pointerdown', e => {
   if (EDIT) {
     const pp = t.closest('[data-port-node]'); if (pp && EDIT) { drag = { type: 'connect', from: pp.dataset.portNode, fromPort: pp.dataset.portId, ...st }; return; }
     const hd = t.closest('[data-handle]'); if (hd) { drag = { type: 'connect', from: hd.dataset.handle, ...st }; return; }
-    const rz = t.closest('[data-resize]'); if (rz) { const n = byId(rz.dataset.resize); drag = { type: 'resize', id: n.id, w0: n.w, h0: n.h, ...st }; return; }
+    const rz = t.closest('[data-resize]'); if (rz) { const [rid, corner = 'se'] = rz.dataset.resize.split(':'), n = byId(rid); if (n) { drag = { type: 'resize', id: n.id, corner, x0: n.x, y0: n.y, w0: n.w, h0: n.h, ...st }; return; } }
   }
   const ed = t.closest('[data-edge]'); if (ed) { drag = { type: 'tap-edge', id: ed.dataset.edge, ...st }; return; }
   const nd = t.closest('[data-node]');
@@ -57,20 +59,32 @@ svg.addEventListener('pointerdown', e => {
 });
 svg.addEventListener('pointermove', e => {
   if (e.pointerType === 'pen') penSeen = Date.now();
-  if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.pointerType });
+  // A rejected palm can still send moves, up and cancel on the SVG.
+  if (!pointers.has(e.pointerId)) {
+    if (!drag && !pinch && e.pointerType !== 'touch') updateHover(e);
+    return;
+  }
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.pointerType });
   if (pinch) { updatePinch(); return; }
   if (!drag) { if (e.pointerType !== 'touch') updateHover(e); return; }
   const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
   if (!drag.moved && Math.hypot(dx, dy) < (drag.pt === 'touch' ? 8 : drag.pt === 'pen' ? 6 : 4)) return;
   const first = !drag.moved; drag.moved = true; clearTimeout(lpT);
-  const w = toWorld(e.clientX, e.clientY);
-  if (['tap-edge', 'tap-pill', 'tap-agg', 'tap-collapse', 'place'].includes(drag.type) || (drag.type === 'node' && (!EDIT || view.exploded))) {
+  let w = toWorld(e.clientX, e.clientY);
+  if (drag.fine) w = { x: drag.w.x + (w.x - drag.w.x) * drag.fine, y: drag.w.y + (w.y - drag.w.y) * drag.fine };
+  // Pen mode: fingers only pan; the pen draws gestures where it would have panned.
+  if (penOn() && drag.pt === 'touch' && drag.type !== 'pan') drag = { ...drag, type: 'pan', tx0: view.tx - dx, ty0: view.ty - dy };
+  // The pen moves only boxes that are already selected, so lines, loops and scribbles can start on a box.
+  else if (penOn() && drag.pt === 'pen' && !drag.barrel && (['pan', 'tap-edge', 'tap-pill', 'tap-agg', 'place'].includes(drag.type) || (drag.type === 'node' && !view.sel.has(drag.id) && !view.exploded))) drag = { ...drag, type: 'gesture', pts: [[drag.w.x, drag.w.y]] };
+  else if (['tap-edge', 'tap-pill', 'tap-agg', 'tap-collapse', 'place'].includes(drag.type) || (drag.type === 'node' && (!EDIT || view.exploded))) {
     drag = { ...drag, type: 'pan', tx0: view.tx - dx, ty0: view.ty - dy };
   }
   switch (drag.type) {
+    case 'gesture': case 'barrel': drag.pts.push([w.x, w.y]); drawPenTrail(drag); break;
     case 'pan': view.tx = drag.tx0 + dx; view.ty = drag.ty0 + dy; svg.classList.add('panning'); applyTransform(); break;
     case 'node': {
       if (first) { beginMove(drag); prepSnap(drag); }
+      if (drag.pt === 'pen' && penOn() && !drag.fine) (drag.trace ||= [[drag.w.x, drag.w.y]]).push([w.x, w.y]);
       const raw = { x: w.x - drag.w.x, y: w.y - drag.w.y };
       let ddx = snap(raw.x), ddy = snap(raw.y); drag.guides = [];
       if (!e.altKey) { const sn = snapMove(drag, raw); ddx = sn.x; ddy = sn.y; drag.guides = sn.guides; }
@@ -126,7 +140,12 @@ svg.addEventListener('pointermove', e => {
     case 'resize': {
       if (first) pushUndo();
       const n = byId(drag.id);
-      n.w = Math.max(40, snap(drag.w0 + (w.x - drag.w.x))); n.h = Math.max(30, snap(drag.h0 + (w.y - drag.w.y)));
+      // The opposite corner stays put.
+      const c = drag.corner, dx = w.x - drag.w.x, dy = w.y - drag.w.y;
+      const nw = Math.max(40, snap(drag.w0 + (c.includes('w') ? -dx : dx))), nh = Math.max(30, snap(drag.h0 + (c.includes('n') ? -dy : dy)));
+      if (c.includes('w')) n.x = drag.x0 + drag.w0 - nw;
+      if (c.includes('n')) n.y = drag.y0 + drag.h0 - nh;
+      n.w = nw; n.h = nh;
       scheduleCanvas(); break;
     }
     case 'connect': {
@@ -154,16 +173,20 @@ function beginMove(d) {
     .map(e => ({ e, wps: (e.waypoints || []).map(p => ({ ...p })), path: e.path ? e.path.pts.map(p => ({ ...p })) : null, hub: e.hub ? { ...e.hub } : null, bus: e.bus ? { ...e.bus, H: (e.bus.axis || lastRoutes.get(e.id)?.bl?.axis || 'h') === 'h' } : null }));
 }
 function endPointer(e) {
-  pointers.delete(e.pointerId); clearTimeout(lpT);
+  if (!pointers.delete(e.pointerId)) return;
+  clearTimeout(lpT);
   if (pinch) { if (pointers.size < 2) pinch = null; drag = null; return; }
   svg.classList.remove('panning');
   const d = drag; drag = null; overlay.innerHTML = ''; const hadDrop = dropTarget; dropTarget = null;
   if (!d) return;
   if (e.type === 'pointercancel') { renderCanvas(); return; }
+  if (d.barrel && !d.moved) { barrelTap(e); return; }
   const now = Date.now(), tapKey = d.type + ':' + (d.id || d.tapNode || '');
   const dbl = !d.moved && lastTap && lastTap.key === tapKey && now - lastTap.t < 380 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 20;
   lastTap = d.moved ? null : { key: tapKey, t: now, x: e.clientX, y: e.clientY };
   switch (d.type) {
+    case 'gesture': penGesture(d, e); break;
+    case 'barrel': lassoSelect(d.pts, e.shiftKey); break;
     case 'pan':
       if (!d.moved) {
         if (dbl && EDIT) { lastTap = null; placeBox(d.w, view.newShape, { part: null }); return; }
@@ -176,8 +199,10 @@ function endPointer(e) {
         if (view.armSig && EDIT && !d.shift) { lastTap = null; assignSignal(d.id, view.armSig); return; }
         if (dbl) { lastTap = null; const bn = byId(d.id); if (isBreakout(d.id) && EDIT) openBreakoutWiring(d.id); else if (bn?.ref && (bn.facts || bn.folded)) openReleaseBox(d.id); else if (EDIT) inlineRename(d.id, true); return; }
         if (d.shift) { view.sel.has(d.id) ? view.sel.delete(d.id) : view.sel.add(d.id); } else view.sel = new Set([d.id]);
-        render(); if (!EDIT) showPanel('right');
+        render();
+        if(!EDIT)showPanel('right');
       } else {
+        if (scribbledNode(d)) break;
         const target = d.target;
         for (const r of d.roots) {
           if (r === d.primary) { if ((r.parent || null) !== target) r.parent = target; }
@@ -267,7 +292,7 @@ function toggleExpand(id) {
 svg.addEventListener('pointerup', endPointer);
 svg.addEventListener('pointercancel', endPointer);
 svg.addEventListener('pointerleave', e => { if (!drag && e.pointerType !== 'touch') hideTip(); });
-svg.addEventListener('contextmenu', e => { e.preventDefault(); if (Date.now() - lpFired < 900) return; canvasMenu(e); });
+svg.addEventListener('contextmenu', e => { e.preventDefault(); if (Date.now() - lpFired < 900 || Date.now() - barrelAt < 900) return; canvasMenu(e); });
 function eraseAt(e) {
   if (!EDIT) return;
   const t = e.target, nd = t.closest('[data-node]'), ed = t.closest('[data-edge],[data-pill]');
@@ -288,6 +313,7 @@ function canvasMenu(e) {
   if (flagEl) { const [nid, sid] = flagEl.dataset.sigflag.split('|'); sigFlagMenu(nid, sid, anchor); return; }
   if (sigEl) { const [eid, sid] = sigEl.dataset.sig.split('|'), ed0 = edgeById(eid), s = ed0 && sigs(ed0).find(x => x.id === sid); if (s) items.push(...signalItems(ed0, s, anchor), { sep: true }); }
   else if (ed && one && edgeById(one)) { items.push(...connectionMenuItems(edgeById(one), w, anchor)); if (EDIT && conductive(tagOf(edgeById(one)))) items.push({ label: 'Show as flags', d: tagOf(edgeById(one)).rel && doc.edges.filter(x => x.tag === edgeById(one).tag).length > 1 ? 'every line of this bundle' : 'instead of a line', fn: () => edgeToFlags(edgeById(one)) }); }
+  if (Phone.on && EDIT && one && (nd || ed)) items.push({ label: 'Details', d: 'everything about this', fn: () => openProperties() });
   if (nd && one && isBreakout(one)) items.push({ label: 'Wiring…', d: 'double-click', fn: () => openBreakoutWiring(one) });
   if (nd && one && byId(one)?.ref && (byId(one).facts || byId(one).folded)) items.push({ label: 'Parts folded in…', d: 'double-click', fn: () => openReleaseBox(one) });
   if (EDIT && nd && one && byId(one)?.rel?.dividers?.length) items.push({ label: 'Threshold reference…', d: `${byId(one).rel.vref.v} V${byId(one).rel.vref.known ? '' : ', assumed'}`, fn: () => floatInput(anchor, String(byId(one).rel.vref.v), 'Threshold reference in volts', v => setReleaseVref(one, parseFloat(v))) });
@@ -297,13 +323,19 @@ function canvasMenu(e) {
     if(boxes.every(n=>!isContainer(n))) items.push({label:'Power rail',d:'›',fn:()=>boxRailMenu(boxes,{x:e.clientX,y:e.clientY})});
   }
   if (nodes === 1 && nd && isContainer(byId(nd.dataset.node))) {
-    items.push({ label: view.exploded?.rootId === nd.dataset.node ? 'Collapse exploded view' : 'Explode view', fn: () => toggleExplodeView(nd.dataset.node) });
-    if (EDIT) items.push({ label: 'Present subsystem in Side quest', fn: () => generatePresentation(nd.dataset.node) });
+    const inside = [];
+    inside.push({ label: view.exploded?.rootId === nd.dataset.node ? 'Collapse exploded view' : 'Explode view', fn: () => toggleExplodeView(nd.dataset.node) });
+    inside.push({ label: 'Drill into it', fn: () => drillInto(nd.dataset.node) });
+    if (EDIT) inside.push({ label: 'Save as a part', fn: saveSystem });
+    if (EDIT) inside.push({ label: 'Present subsystem in Side quest', fn: () => generatePresentation(nd.dataset.node) });
+    items.push({ label: 'Container', d: '›', fn: () => setTimeout(() => openMenu(anchor, inside), 0) });
   }
-  if(EDIT && (nodes>1 || [...view.sel].some(id=>byId(id) && isContainer(byId(id))))) items.push({label:'Save subsystem',fn:saveSystem});
+  if(EDIT && nodes>1) items.push({label:'Save subsystem',fn:saveSystem});
   if (nodes) items.push({ label: 'Copy', d: 'Ctrl+C', fn: () => { if (copySel(false)) toast(`Copied ${nodes} box${nodes > 1 ? 'es' : ''}`); } });
   if (nodes && EDIT) items.push({ label: 'Cut', d: 'Ctrl+X', fn: () => copySel(true) }, { label: 'Duplicate', d: 'Ctrl+D', fn: duplicateSel });
+  if (EDIT && nd && byId(nd.dataset.node)?.logic?.op === 'choice') items.push({ label: 'Add linked dropdown', d: 'mirrors this one', fn: () => addLinkedDropdown(nd.dataset.node) });
   if (EDIT) items.push({ label: 'Paste here', d: 'Ctrl+V', fn: () => readClip().then(tx => { if (!pasteText(tx, w)) toast('Nothing to paste: copy some boxes first'); }) });
+  if ((EDIT || MODE === 'comment') && one && (nd || ed)) items.push({ label: 'Handwritten review note…', d: 'question, decision or risk', fn: () => writeReviewNote(nd ? 'node' : 'edge', one) });
   if (EDIT && nd) items.push({ label: 'Rename', d: isBreakout(nd.dataset.node) ? 'Enter' : 'double-click', fn: () => inlineRename(nd.dataset.node, true) });
   if (EDIT && !id) items.push({ label: 'New box here', d: 'double-click', fn: () => placeBox(w, view.newShape, { part: null }) }, { label: 'New breakout here', fn: () => placeBox(w, 'breakout', { part: null }) });
   if (!id && doc.edges.some(x => conductive(tagOf(x)))) items.push({ label: 'Nets', d: '›', fn: () => setTimeout(() => allNetsMenu(anchor), 0) });

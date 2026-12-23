@@ -21,6 +21,8 @@ function lbToDiagram(d, tpl, frame, view) {
     if (nodes.length >= 2) buses.set(e.id,drawing.bus(e,nodes));
   }
   const extents = [...buses.values()].flat(2).map(p => ({...p,w:0,h:0}));
+  const ink=!part&&Array.isArray(d.diagramInk)?d.diagramInk.filter(validInkStroke):[];
+  if(ink.length)extents.push(inkBounds(ink));
   const bounds = [...(fit.length ? fit : all),...extents];
   const x0 = Math.min(...bounds.map(n => n.x)), y0 = Math.min(...bounds.map(n => n.y)), x1 = Math.max(...bounds.map(n => n.x + n.w)), y1 = Math.max(...bounds.map(n => n.y + n.h));
   const R = frame?.w > 20 && frame?.h > 20 ? frame : dgRegion(tpl);
@@ -31,7 +33,8 @@ function lbToDiagram(d, tpl, frame, view) {
   const SQS = ['rounded', 'pill', 'circle', 'sticky', 'bar', 'term'];
   const tags = new Map((d.tags || []).map(t => [t.id, t]));
   const info = n => [n.notes, ...(n.props || []).filter(p => p && p[0]).map(p => `${p[0]}: ${p[1] || ''}`), ...(n.ports || []).map(p => `${p.name}${p.volts ? ' · ' + p.volts + ' V' : ''}`).slice(0, 8).map((x, i) => (i ? '' : 'Ports: ') + x)].filter(Boolean).join('\n');
-  return { boxes: ns.map(n => ({ id: n.id, label: n.name, ports: n.ports || [], lbShape:n.sqShape ? null : n.shape, sub: n.sqSub || '', info: info(n), color: n.color || 'slate', shape: kids.has(n.id) ? 'group' : SQS.includes(n.sqShape) ? n.sqShape : n.shape === 'pill' ? 'pill' : n.shape === 'ellipse' || n.shape === 'gear' ? 'circle' : n.shape === 'note' ? 'sticky' : 'rounded',
+  const diagramInk=ink.map(({color,points})=>({color,points:points.map(([x,y,w])=>[ox+(x-x0)*k,oy+(y-y0)*k,w*k])}));
+  return { ...(diagramInk.length?{diagramInk}:{}), ...(d.nodes.some(n=>n.logic) ? {logic:slideDecisionModel(d)} : {}), boxes: ns.map(n => ({ id: n.id, label: n.name, ports: n.ports || [], lbShape:n.sqShape ? null : n.shape, sub: n.sqSub || '', info: info(n), color: n.color || 'slate', shape: kids.has(n.id) ? 'group' : SQS.includes(n.sqShape) ? n.sqShape : n.shape === 'pill' ? 'pill' : n.shape === 'ellipse' || n.shape === 'gear' ? 'circle' : n.shape === 'note' ? 'sticky' : 'rounded',
       x: Math.round(ox + (n.x - x0) * k), y: Math.round(oy + (n.y - y0) * k), w: Math.round(n.w * k), h: Math.round(n.h * k), ...(ghost(n.id) ? { ghost: true } : {}) })),
     links: (d.edges || []).flatMap(e => { const handles = endsOf(e); const ends = [e.from, e.to, ...(e.taps || []).map(t => t.node)].filter(x => x && ids.has(x)), t = tags.get(e.tag);
       /* Linkboard's routed paths for this connection, in slide coordinates; each goes to the end it reaches, and any left over (a bus backbone, a tee) rides with the first */
@@ -107,7 +110,13 @@ function diagramToLb(s) {
     } else if (l.label) { const key = l.label + '|' + (l.color || 'slate'); tag = tags.get(key); if (!tag) { tag = { id: uid('t'), name: l.label, color: l.color || 'slate', style: 'solid', arrow: 'end', signals: lines(l.detail).map(x => { const m = x.match(/^(.+?)(?:\s+[—–-]\s+|:\s+)(.*)$/); return m ? { name: m[1], detail: m[2] } : { name: x }; }) }; tags.set(key, tag); } }
     return { id: l.id, from: l.from, to: l.to, fromPort:l.fromPort, toPort:l.toPort, pinMap:l.pinMap, taps: [], tag: tag?.id || null, style: l.style === 'dashed' ? 'dashed' : 'solid', arrow: l.arrow === false ? 'none' : 'end', label: '', note: l.label ? '' : (l.detail || ''), waypoints: [] };
   });
-  return { id: uid('d'), title: s.c.title || 'Slide drawing', desc: `Drawn for “${deck.title}”, slide ${slideNum(s)}`, nodes, edges, tags: [...tags.values()], fromSlide: true, updated: Date.now() };
+  if(dg.logic){
+    const logic=new Map(dg.logic.nodes.map(n=>[n.id,n.logic]));
+    for(const n of nodes)if(logic.has(n.id))n.logic=logic.get(n.id);
+    for(const e of edges){const l=dg.logic.links.find(l=>l.from===e.from&&l.to===e.to);if(l?.role)e.logicRole=l.role;else delete e.logicRole}
+    for(const e of edges)if(logic.has(e.from)&&logic.has(e.to)&&!dg.logic.links.some(l=>l.from===e.from&&l.to===e.to))e.logicOff=true;
+  }
+  return { id: uid('d'), ...(dg.diagramInk?{diagramInk:clone(dg.diagramInk)}:{}), ...(dg.logic?{logicScenarios:dg.logic.scenarios}:{}), title: s.c.title || 'Slide drawing', desc: `Drawn for “${deck.title}”, slide ${slideNum(s)}`, nodes, edges, tags: [...tags.values()], fromSlide: true, updated: Date.now() };
 }
 function lbSave(d) {
   try {
@@ -119,7 +128,14 @@ const lbDoc = id => { try { return JSON.parse(ls.get('linkboard.doc.' + id) || '
 function editInLinkboard(s) {
   if (!s) return;
   let id = s.c.lb && lbDoc(s.c.lb) ? s.c.lb : null;
-  if (!id) { const d = diagramToLb(s); if (!lbSave(d)) return; id = d.id; mutate(() => { s.c.lb = id; if (!['diagram', 'diagram-notes'].includes(s.template)) s.template = 'diagram'; }); }
+  if (!id) { const d = diagramToLb(s); if (!lbSave(d)) return; id = d.id; mutate(() => {
+    const old=s.c.diagram.logic?.id;
+    if(old)for(const scene of deck.scenes){
+      if(scene.c.diagram?.logic?.id===old){scene.c.diagram.logic.id=id;scene.c.lb=id}
+      if(scene.route?.graph===old)scene.route.graph=id;
+      for(const o of [scene,...scene.detours])if(o.decision?.graph===old)o.decision.graph=id;
+    }
+    s.c.lb = id; if (!['diagram', 'diagram-notes'].includes(s.template)) s.template = 'diagram'; }); }
   const url = `../index.html?doc=${encodeURIComponent(id)}&from=sidequest&scene=${encodeURIComponent(s.id)}&n=${encodeURIComponent(slideNum(s))}&deck=${encodeURIComponent(deck.title)}`;
   const w = window.open(url, 'linkboard-' + id);
   if (!w) location.href = url;

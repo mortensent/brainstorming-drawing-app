@@ -1,4 +1,6 @@
 'use strict';
+// Keep the injected native bridge out of portable HTML exports.
+if (window.Capacitor?.isNativePlatform?.()) document.head.querySelectorAll('script[type="text/javascript"]').forEach(s => s.remove());
 const PRISTINE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -15,7 +17,10 @@ const TEMPLATES = [
   ['stat', 'Big number', [[8, 22, 44, 34], [8, 64, 30, 6]]], ['quote', 'Quote', [[12, 26, 74, 10], [12, 42, 58, 10], [12, 66, 22, 5]]],
   ['compare', 'Compare', [[8, 10, 34, 7], [8, 32, 40, 54], [52, 32, 40, 54]]], ['agenda', 'Agenda', [[8, 10, 30, 7], [8, 30, 70, 8], [8, 44, 70, 8], [8, 58, 70, 8]]],
   ['questions', 'Questions hub', [[8, 10, 34, 7], [8, 36, 40, 22], [52, 36, 40, 22], [8, 64, 40, 22]]], ['chart', 'Chart', [[8, 10, 34, 7], [10, 32, 4, 50], [10, 80, 80, 3], [18, 52, 10, 28], [32, 40, 10, 40], [46, 60, 10, 20], [60, 34, 10, 46]]],
-  ['signal', 'Signals', [[8, 10, 34, 7], [8, 34, 84, 3], [8, 42, 10, 12], [22, 42, 30, 12], [56, 42, 36, 12], [8, 62, 84, 3], [8, 70, 84, 12]]], ['proto', 'Messages', [[8, 10, 34, 7], [8, 30, 34, 8], [8, 42, 34, 8], [8, 54, 34, 8], [46, 30, 46, 56]]], ['document', 'Document', [[8, 10, 34, 7], [22, 28, 56, 62]]]];
+  ['signal', 'Signals', [[8, 10, 34, 7], [8, 34, 84, 3], [8, 42, 10, 12], [22, 42, 30, 12], [56, 42, 36, 12], [8, 62, 84, 3], [8, 70, 84, 12]]], ['proto', 'Messages', [[8, 10, 34, 7], [8, 30, 34, 8], [8, 42, 34, 8], [8, 54, 34, 8], [46, 30, 46, 56]]], ['document', 'Document', [[8, 10, 34, 7], [22, 28, 56, 62]]],
+  ['values', 'Values table', [[8, 12, 40, 8], [8, 34, 30, 7], [52, 34, 40, 7], [8, 50, 30, 7], [52, 50, 40, 7], [8, 66, 30, 7], [52, 66, 40, 7]]],
+  ['wipe', 'Before / After', [[8, 10, 34, 7], [10, 28, 39, 58], [51, 28, 39, 58]]],
+  ['firmware', 'Firmware', [[8, 10, 34, 7], [10, 30, 80, 14], [10, 52, 54, 8], [10, 64, 40, 8], [10, 76, 28, 8]]]];
 const PB_SAMPLE_SCHEMA = "syntax = \"proto3\";\n// One report from a sensor node\nmessage Reading {\n  uint32 node = 1;\n  float temperature = 2;   // \u00b0C\n  float humidity = 3;      // %RH\n  Status status = 4;\n  repeated sint32 accel = 5 [packed = true];  // mg, x y z\n  string note = 6;\n}\nenum Status { OK = 0; LOW_BATTERY = 1; FAULT = 2; }", PB_SAMPLE_DATA = "08 07 15 00 00 AC 41 1D CD CC 40 42 2A 04 18 07 D6 0F\n08 07 15 CD CC AC 41 1D 00 00 40 42 2A 04 14 05 D2 0F\n08 09 15 66 66 9E 41 1D 66 66 5C 42 20 01 2A 04 03 10 CC 0F 32 0E 62 61 74 74 65 72 79 20 33 2E 34 31 20 56\n08 07 15 33 33 AF 41 1D CD CC 3E 42 2A 04 1E 0B DA 0F\n08 09 15 9A 99 9D 41 1D 9A 99 5D 42 20 02 2A 03 00 00 00 32 12 49 4D 55 20 6E 6F 74 20 72 65 73 70 6F 6E 64 69 6E 67\n08 07 15 00 00 B0 41 1D 00 00 3E 42 2A 04 16 09 D4 0F";
 const TRANS = [['auto', 'Auto'], ['morph', 'Morph'], ['slide', 'Slide'], ['fade', 'Fade'], ['zoom', 'Zoom'], ['map', 'Map'], ['fly', 'Fly']];
 const EMB_EL = document.getElementById('embedded-deck');

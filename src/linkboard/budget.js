@@ -188,11 +188,11 @@ function budgetReview(k,i,profile) {
   const lines=k==='rails'?[...railAnalysis(i,profile).rows.values()].map(r=>inputName(r)+(r.parent?' on '+r.parent.n.name:'')+' · '+r.label):[...treeOrder()].filter(([n])=>!n.parent || totals.get(n.id).status==='over').map(([n])=>n.name+' · '+totals.get(n.id).label);
   if(k==='rails') for(const n of doc.nodes) if(n.rail?.battery && totals.get(n.id)?.role==='source') lines.push(batterySummary(n,i));
   const findings=[...doc.nodes,...doc.edges].flatMap(n=>(n.evidence || []).map(a=>(n.name || n.label || tagOf(n)?.name || 'Connection')+' · '+a.summary));
-  const win=window.open('about:blank','_blank');
+  const win=presentationTarget();
   if(!win) return toast('Allow pop-ups to create slides');
   revisionOp('reviews','add',{id,type:'budget',title:doc.title,metric:(profile==='Base'?'':profile+' · ')+conditions[i]+' '+(k==='rails'?'Power rails':quantities[k][0]),total:totals.get(null).label,lines,findings})
-    .then(()=>win.location.href=new URL('sidequest/?review='+id,location.href).href)
-    .catch(e=>{win.close();toast(e.message);});
+    .then(()=>win.location.href=new URL(appPage('sidequest/') + '?review='+id,location.href).href)
+    .catch(e=>{if (!nativeApp) win.close();toast(e.message);});
 }
 
 // Evidence blobs stay local. Revisions and undo retain immutable references.
@@ -219,13 +219,13 @@ function engineeringInspector(ids) {
       ${budgetKeys.filter(key=>!group || key!=='voltage').map(key=>`<label class="fld"><span>${quantities[key][0]}</span>
       <input data-quantity="${key}" placeholder="${unitSpec(key)[1]}" value="${esc(n[field]?.[key] ?? '')}" ${EDIT?'':'readonly'}></label>`).join('')}
       ${EDIT?'<button class="btn sm" data-budget>All budgets</button>':''}</details>`:''}
-    ${EDIT?'<button class="btn sm" data-viewers>Viewer links</button><div class="hint-sm" id="linked-viewers"></div>':''}
     <details><summary>Evidence · ${files.length}</summary>
     ${files.map((a,j)=>`<p>${esc(a.summary)}</p>${a.fileId?`<button class="btn sm" data-download="${j}">${esc(a.filename)}</button>`:''}
       ${EDIT?`<button class="btn sm" data-unlink="${j}">Remove</button>`:''}`).join('')}
     ${EDIT?`<label class="fld"><span>Finding for review slides</span><textarea id="finding" maxlength="240"></textarea></label>
     <input type="file" id="proof" style="max-width:100%"><p class="hint-sm">Optional file stays in this browser. Removing a reference keeps the file for older revisions.</p>
-    <button class="btn sm" data-proof>Add finding</button>`:''}</details></div>`;
+    <button class="btn sm" data-proof>Add finding</button>`:''}</details>
+    ${EDIT?'<button class="btn sm" data-viewers>Viewer links</button><div class="hint-sm" id="linked-viewers"></div>':''}</div>`;
 }
 insp.addEventListener('change',({target:t})=>{
   const k=t.dataset.quantity, n=byId([...view.sel][0]);
@@ -289,7 +289,7 @@ function linkedViewers(id,host) {
       const a=document.createElement('a');
       a.className='btn sm'; a.textContent=title+' · '+p.name+' → '+p.label;
       a.target='_blank'; a.rel='noopener';
-      a.href='sidequest/?'+new URLSearchParams({presentation:deckId,scene:s.id,probe:p.key});
+      a.href=appPage('sidequest/') + '?'+new URLSearchParams({presentation:deckId,scene:s.id,probe:p.key});
       host.append(a);
     }
   }

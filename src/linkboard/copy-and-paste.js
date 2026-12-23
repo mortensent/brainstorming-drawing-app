@@ -154,6 +154,7 @@ function updatePinch() {
 function updateHover(e) {
   const t = e.target;
   const el = t.closest('[data-sig],[data-pill],[data-edge],[data-agg],[data-node]');
+  penHover(e.pointerType === 'pen' ? el : null);
   if (!el || t.closest('[data-handle],[data-resize],[data-collapse]')) { hideTip(); return; }
   const key = el.dataset.sig ? 's:' + el.dataset.sig : el.dataset.pill ? 'e:' + el.dataset.pill : el.dataset.edge ? 'e:' + el.dataset.edge : el.dataset.agg ? 'a:' + el.dataset.agg : 'n:' + el.dataset.node;
   if (key !== hoverKey) {
@@ -169,7 +170,7 @@ function updateHover(e) {
   if (y + th > innerHeight - 8) y = e.clientY - th - 12;
   tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px';
 }
-function hideTip() { hoverKey = null; tip.style.display = 'none'; }
+function hideTip() { hoverKey = null; tip.style.display = 'none'; penHover(null); }
 function tipEdge(e) {
   if (!e) return '';
   const t = tagOf(e), col = t?.color || 'slate';

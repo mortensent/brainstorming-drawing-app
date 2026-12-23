@@ -2,7 +2,7 @@
 async function boot() {
   injectColorCSS();
   applyTheme(ls.get('linkboard.theme'));
-  view.ltab = ls.get('linkboard.ltab') || 'shapes';
+  view.ltab = 'shapes';
   if (EMBEDDED && Array.isArray(EMBEDDED.nodes)) {
     if (!EDIT) loadDoc(EMBEDDED);
     else {
@@ -56,11 +56,14 @@ async function boot() {
     const b = $('#sqback'); b.hidden = false; b.textContent = `✓ Done · back to slide ${QS.get('n') || ''}`.trim();
     toast(`Drawing for slide ${QS.get('n') || ''} of “${QS.get('deck') || 'your presentation'}”: every save updates the slide`);
   }
-  setupApps(); wirePartEditor();
-  window.addEventListener('resize', () => { if (innerWidth > 900) appEl.classList.remove('show-left', 'show-right'); });
+  setupApps(); wirePartEditor(); showPenMode(); syncNativePen();
+  window.addEventListener('resize', () => UI.placeBar());
 }
 boot().catch(e => {
   toast('Could not open drawing. ' + e.message);
   loadDoc(blankDoc());
   recoverCopies('drawing',newDoc);
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && saveT) saveNow();
 });

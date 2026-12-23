@@ -74,12 +74,26 @@ function sideCandidates(en) {
   return [p, horiz ? (a.y < c.y ? 'top' : 'bottom') : (a.x < c.x ? 'left' : 'right')];
 }
 /* @inline shared/ports.js */
-const stubOf = en => { const d = DIRV[SIDE_DIR[en.side]]; return { x: rh(en.port.x + d.x * STUB), y: rh(en.port.y + d.y * STUB) }; };
+/* How far a wire can go straight out before it meets a box. A gap narrower than the usual lead-out
+   gets a shorter one: a lead-out that ended inside a neighbour would let the route run through it. */
+let roomBoxes = [];
+function roomAt(en, pt = en.port) {
+  const d = DIRV[SIDE_DIR[en.side]], own = new Set([en.nid, ...ancestors(byId(en.nid)).map(a => a.id), ...descendants(en.nid).map(a => a.id)]);
+  let room = Infinity;
+  for (const { id, b } of roomBoxes) {
+    if (own.has(id)) continue;
+    if (d.x ? pt.y <= b.y - 2 || pt.y >= b.y + b.h + 2 : pt.x <= b.x - 2 || pt.x >= b.x + b.w + 2) continue;
+    const gap = d.x > 0 ? b.x - pt.x : d.x < 0 ? pt.x - b.x - b.w : d.y > 0 ? b.y - pt.y : pt.y - b.y - b.h;
+    if (gap >= 0) room = Math.min(room, gap);
+  }
+  return room;
+}
+const stubOf = en => { const d = DIRV[SIDE_DIR[en.side]]; const l = Math.min(en.stub || STUB, Math.max(3, roomAt(en) / 2)); return { x: rh(en.port.x + d.x * l), y: rh(en.port.y + d.y * l) }; };
 /* Ends that share a side of a box get their own slots, ordered by where they are heading so they
    do not cross on the way out; a fanned-out bundle reserves the width of all its lines. */
 function assignPorts(items) {
   const slots = new Map();
-  for (const it of items) for (const en of it.ends) { const k = en.nid + '|' + en.side; if (!slots.has(k)) slots.set(k, []); slots.get(k).push({ it, en }); }
+  for (const it of items) for (const en of it.ends) { if (en.slot != null) { en.along = en.slot; continue; } const k = en.nid + '|' + en.side; if (!slots.has(k)) slots.set(k, []); slots.get(k).push({ it, en }); }
   for (const list of slots.values()) {
     const { side, box: b } = list[0].en, horiz = side === 'top' || side === 'bottom';
     list.sort((p, q) => (horiz ? p.en.aim.x - q.en.aim.x : p.en.aim.y - q.en.aim.y) || (p.it.id < q.it.id ? -1 : p.it.id > q.it.id ? 1 : 0));
@@ -87,6 +101,9 @@ function assignPorts(items) {
     const total = ws.reduce((a, c) => a + c, 0) + gap * (list.length - 1);
     const sc = total > len * .8 ? len * .8 / total : 1;
     let acc = -total * sc / 2;
+    /* A lone wire into a Ranges row leaves level with it when it can, so it runs straight. */
+    const far = list.length === 1 && side === 'right' && list[0].it.kind === 'edge' && !list[0].it.wps.length ? list[0].it.ends.find(o => o !== list[0].en) : null;
+    if (far?.slot != null && far.box.x > b.x + b.w) { const off = far.box.y + far.box.h / 2 + far.slot - b.y - b.h / 2; if (Math.abs(off) < len * .3) { list[0].en.along = off; continue; } }
     list.forEach((x, i) => { x.en.along = acc + ws[i] * sc / 2; acc += (ws[i] + gap) * sc; });
   }
 }
@@ -108,7 +125,7 @@ const fallbackRoute = (s, d, t) => (d === 1 || d === 3)
 
 /* A* over a sparse grid: lines at every obstacle margin, zone edge and lane beside an existing
    connection, plus midpoints of wide gaps. ctx = { obs: boxes, keeps, chans, used: segments }. */
-function astar(s, dirS, t, dirT, ctx, myHw = 0) {
+function astar(s, dirS, t, dirT, ctx, myHw = 0, margin = MARGIN) {
   s = { x: rh(s.x), y: rh(s.y) }; t = { x: rh(t.x), y: rh(t.y) };
   if (dist(s, t) < .5) return [s, t];
   const x0 = Math.min(s.x, t.x), x1 = Math.max(s.x, t.x), y0 = Math.min(s.y, t.y), y1 = Math.max(s.y, t.y), W = 240;
@@ -116,7 +133,7 @@ function astar(s, dirS, t, dirT, ctx, myHw = 0) {
   const inside = (p, r) => p.x > r.x0 && p.x < r.x1 && p.y > r.y0 && p.y < r.y1;
   const rel = [];
   for (const b of ctx.obs) {
-    let r = { x0: b.x - MARGIN, y0: b.y - MARGIN, x1: b.x + b.w + MARGIN, y1: b.y + b.h + MARGIN };
+    let r = { x0: b.x - margin, y0: b.y - margin, x1: b.x + b.w + margin, y1: b.y + b.h + margin };
     if (!near(r)) continue;
     if (inside(s, r) || inside(t, r)) { r = { x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + b.h }; if (inside(s, r) || inside(t, r)) continue; }
     rel.push(r);
@@ -203,7 +220,8 @@ function astar(s, dirS, t, dirT, ctx, myHw = 0) {
       if (ng < g[nk]) { g[nk] = ng; prev[nk] = key; heap.push(nk, ng + hf(ni, nj)); }
     }
   }
-  if (bestKey < 0) return fallbackRoute(s, dirS, t);
+  /* Packed boxes leave no way through at the usual distance: go closer to them before giving up. */
+  if (bestKey < 0) return margin > 2 ? astar(s, dirS, t, dirT, ctx, myHw, margin > 6 ? 6 : 2) : fallbackRoute(s, dirS, t);
   const path = [];
   for (let k = bestKey; k >= 0; k = prev[k]) { const c = k >> 2; path.push({ x: xs[c % nx], y: ys[(c / nx) | 0] }); }
   return path.reverse();

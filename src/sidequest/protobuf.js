@@ -126,7 +126,7 @@ const PBROW = 46;
 function protoInner(s, d, v) {
   const g = s.c.proto || {};
   if (!d) return '<div class="dvmsg">Loading the messages…</div>';
-  if (!d.msgs.length) return `<div class="dvmsg">${esc(d.err || 'Paste messages, or bring in a file of them, in the side panel')}</div>`;
+  if (!d.msgs.length) return `<div class="dvmsg">${esc(d.err || 'Paste messages, or bring in a file of them, in Details')}</div>`;
   const sel = clamp(v.sel ?? 0, 0, d.msgs.length - 1), m = d.msgs[sel], q = (v.q || '').toLowerCase(), hits = q ? d.msgs.filter(x => x.flat.toLowerCase().includes(q)).map(x => x.i) : [];
   const top = clamp(v.scroll ?? Math.max(0, sel * PBROW - 200), 0, Math.max(0, d.msgs.length * PBROW - 470)), first = Math.floor(top / PBROW), rows = d.msgs.slice(first, first + 14);
   const sum = x => x.flat.split('\n').slice(0, 3).map(l => l.replace(/^[\w.]*\./, '')).join(' · ');

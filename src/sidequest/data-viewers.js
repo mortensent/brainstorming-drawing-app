@@ -288,7 +288,7 @@ const fmtT = (t, span) => { const a = Math.abs(span || t); return a >= 1 ? +t.to
 /* draw the signal viewer: toolbar, the lanes with decoded bands, a decode row, and an overview of the whole trace */
 function signalInner(s, d, v) {
   const g = s.c.signal || {}, Wd = 1408, Hd = 610, top = 64, gut = 112, pw = Wd - gut - 16;
-  if (!d) return `<div class="dvmsg">${g.source === 'capture' ? (g.fileId ? 'Loading the capture…' : 'Bring in a logic analyser capture (CSV) in the side panel') : 'Type some bytes in the side panel'}</div>`;
+  if (!d) return `<div class="dvmsg">${g.source === 'capture' ? (g.fileId ? 'Loading the capture…' : 'Bring in a logic analyser capture (CSV) in Details') : 'Type some bytes in Details'}</div>`;
   const t0 = v.t0 ?? 0, t1 = v.t1 ?? d.T, X = t => gut + (t - t0) / (t1 - t0) * pw;
   const nC = d.chans.length, hasAnalog = d.chans.some(c => c.analog), lane = clamp((Hd - top - 150) / Math.max(1, nC), hasAnalog ? 62 : 42, hasAnalog ? 128 : 86), y0 = top + 34;
   let g2 = '';

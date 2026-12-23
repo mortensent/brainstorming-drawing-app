@@ -163,9 +163,179 @@ function onboardDeck() {
   ]);
   d.mapbg = 'watercolour'; autoLayoutDeck(d); return d;
 }
+/* An introduction to the suite itself: what Linkboard and Side quest do today, and what comes next.
+   Every slide type it uses is live, so presenting it is also the demo. */
+function introDeck() {
+  const eco = { boxes: [B('rel', 'Altium release', 'red', 70, 290, 240, 100, { sub: 'IPC-2581 + BOM' }), B('imp', 'KiCad · Mermaid', 'slate', 70, 470, 240, 100, { sub: 'netlists, flowcharts' }), B('lb', 'Linkboard', 'blue', 450, 340, 300, 180, { sub: 'diagrams that know their wiring' }),
+      B('sq', 'Side quest', 'violet', 900, 340, 300, 180, { sub: 'talks that follow the questions' }), B('aud', 'Audience window', 'pink', 1320, 290, 220, 100), B('exp', 'HTML · PDF · PNG', 'teal', 1320, 470, 220, 100, { sub: 'self-contained files' }),
+      B('srv', 'Shared server', 'amber', 680, 680, 280, 110, { sub: 'drafts · revisions · share links' })],
+    links: [L('rel', 'lb', 'board overview', 'red'), L('imp', 'lb', 'import', 'slate'), L('lb', 'sq', 'linked', 'violet'), L('sq', 'aud', 'mirrors', 'pink'), L('sq', 'exp', 'export', 'teal'), L('lb', 'srv', '', 'amber', { arrow: false, style: 'dashed' }), L('sq', 'srv', '', 'amber', { arrow: false, style: 'dashed' })] };
+  const node = { boxes: [B('pwr', '3V3 buck', 'orange', 80, 280, 210, 100), B('usb', 'USB-C', 'slate', 80, 470, 210, 100), B('imu', 'IMU', 'teal', 80, 660, 210, 100), B('lb', 'ESP32-S3', 'blue', 450, 440, 240, 150, { sub: 'Wi-Fi · BLE' }),
+      B('can', 'CAN PHY', 'violet', 760, 280, 180, 100), B('bus', 'Vehicle CAN', 'violet', 700, 740, 260, 12, { shape: 'bar' })],
+    links: [L('usb', 'pwr', '5 V', 'red'), L('pwr', 'lb', '3V3', 'orange'), L('imu', 'lb', 'I2C + INT', 'teal'), L('lb', 'can', 'TXD / RXD', 'violet'), L('can', 'bus', 'CANH / CANL', 'violet', { arrow: false })] };
+  const board = { boxes: [B('j1', '24 V in', 'slate', 70, 270, 210, 100, { sub: 'J1 · fused, TVS' }), B('u1', 'eFuse TPS2660', 'red', 400, 270, 250, 100, { sub: 'Runs at 9.06–32.4 V' }), B('u2', 'Buck 24 → 5 V', 'orange', 770, 270, 250, 100, { sub: '2 A · 400 kHz' }),
+      B('u3', 'LDO 5 → 3V3', 'orange', 1140, 270, 240, 100), B('mcu', 'STM32G4', 'blue', 640, 480, 300, 150, { sub: '16 MHz · measures 24 V' }), B('can', 'CAN FD', 'violet', 1140, 460, 240, 100, { sub: 'Terminated · Protected' }),
+      B('drv', 'Gate driver', 'pink', 160, 480, 240, 100), B('imu', 'IMU', 'teal', 1140, 660, 240, 100), B('swd', 'Debug', 'slate', 160, 680, 240, 90)],
+    links: [L('j1', 'u1', '24 V', 'red'), L('u1', 'u2', '24 V', 'red'), L('u2', 'u3', '5 V', 'orange'), L('mcu', 'can', 'CAN', 'violet'), L('mcu', 'drv', 'PWM ×6', 'pink'), L('mcu', 'imu', 'I2C', 'teal'), L('swd', 'mcu', 'SWD', 'slate')] };
+  const map = { boxes: [['t1', 'Title'], ['t2', 'Overview'], ['t3', 'Design'], ['t4', 'Risks'], ['t5', 'Questions']].map(([id, l], i) => B(id, l, 'violet', 90 + i * 300, 320, 220, 100)).concat([
+      B('s1', 'Stub: the data', 'teal', 330, 560, 220, 90, { shape: 'pill' }), B('a1', 'Detail path', 'amber', 690, 640, 220, 90, { shape: 'pill' }), B('a2', 'In depth · 2', 'amber', 990, 640, 220, 90, { shape: 'pill' }), B('s2', 'Stub: why not X?', 'teal', 1290, 560, 220, 90, { shape: 'pill' })]),
+    links: [] };
+  map.links = map.boxes.slice(1, 5).map((b, i) => L(map.boxes[i].id, b.id, '', 'violet'));
+  map.links.push(L('t2', 's1', 'press 1', 'teal', { style: 'dashed' }), L('s1', 't3', 'back', 'teal', { style: 'dashed' }), L('t3', 'a1', 'instead', 'amber', { style: 'dashed' }), L('a1', 'a2', '', 'amber', { style: 'dashed' }), L('a2', 't5', 'rejoins', 'amber', { style: 'dashed' }), L('t5', 's2', '', 'teal', { style: 'dashed' }));
+  const rtos = { boxes: [B('isr', 'CAN RX ISR', 'red', 70, 300, 230, 100, { sub: 'priority 5' }), B('q', 'rxQueue', 'amber', 480, 300, 220, 100, { sub: '16 × frame' }), B('ctl', 'ControlTask', 'blue', 880, 290, 250, 120, { sub: '1 kHz · 120 µs budget' }),
+      B('mtx', 'motorMutex', 'slate', 880, 600, 250, 90), B('tel', 'TelemetryTask', 'violet', 1300, 290, 240, 120, { sub: '10 Hz' }), B('spec', 'Hand-off spec', 'teal', 1300, 590, 240, 110, { sub: 'checked against the code' })],
+    links: [L('isr', 'q', 'send from ISR', 'red'), L('q', 'ctl', 'receive', 'amber'), L('ctl', 'mtx', 'take / give', 'slate', { style: 'dashed' }), L('ctl', 'tel', 'notify', 'blue'), L('tel', 'spec', '', 'teal', { style: 'dotted', arrow: false })] };
+  const dragcan = { boxes: [B('box', 'Power box · logging whenever the system is powered', 'slate', 40, 240, 1010, 420, { shape: 'group' }), B('pc', 'Mini PC', 'amber', 690, 290, 330, 350, { shape: 'group' }),
+      B('gw', 'CAN gateway', 'violet', 90, 380, 300, 130, { sub: 'unwraps requests · forwards all frames' }), B('mq', 'MQTT broker', 'amber', 720, 348, 270, 112, { sub: 'topics can/tx · can/rx' }),
+      B('db', 'Message log', 'amber', 720, 500, 270, 125, { sub: 'records every message', lbShape: 'cylinder' }),
+      B('bus', 'CAN FD bus', 'violet', 40, 690, 1010, 12, { shape: 'bar' }), B('sens', 'Sensor node', 'teal', 200, 785, 240, 66), B('mot', 'Other nodes', 'slate', 600, 785, 220, 66),
+      B('op', 'Operator laptop', 'blue', 1150, 260, 410, 110, { sub: 'in control: sends requests' }), B('view', 'Viewer laptops', 'sky', 1150, 445, 410, 110, { sub: 'live sensor data, read only' }), B('hist', 'Any laptop, later', 'indigo', 1150, 630, 410, 110, { sub: 'logs from while it was away' })],
+    links: [L('op', 'mq', '① request · ⑥ reply', 'blue', { arrow: false }), L('mq', 'gw', '② can/tx · ⑤ can/rx', 'amber', { arrow: false }), L('gw', 'bus', '③ length + Request', 'violet'), L('sens', 'bus', '④ length + Reading', 'teal'),
+      L('mot', 'bus', '', 'slate', { arrow: false }), L('mq', 'db', '', 'amber'), L('mq', 'view', 'live data', 'sky'), L('db', 'hist', 'history', 'indigo')] };
+  const runtime = 'Report interval,Runtime on one charge (days)\nAlways on,2\nEvery 10 s,6.5\nEvery 30 s,14\nEvery 5 min,41';
+  const d = build('Introducing Linkboard and Side quest', 'midnight', [
+    { k: 'a', t: 'title', key: true, next: 'ag', c: { kicker: 'An introduction', title: 'Linkboard + Side quest', sub: 'Diagrams that know their wiring, and talks that follow the questions', notes: 'This deck is itself a Side quest presentation: every slide type in it is live. Press G at any point to show the map.' } },
+    { k: 'ag', t: 'agenda', next: 'eco', c: { kicker: 'Today', title: 'The route' } },
+    { k: 'eco', t: 'diagram', key: true, next: 'lb0', det: [['q-build', 'How it is built']], c: { kicker: 'The big picture', title: 'Two apps, one model', diagram: eco, notes: 'Linkboard holds the engineering model. Side quest presents it. Both read and write the same diagrams, and both run as a single HTML file.\nPress 1 if anyone asks how it is built.' } },
+    { k: 'lb0', t: 'section', key: true, next: 'lb1', c: { kicker: 'Part 1', title: 'Linkboard', sub: 'A block-diagram editor for engineers' } },
+    { k: 'lb1', t: 'diagram-notes', next: 'lb2', det: [['q-route', 'How the routing works']], c: { kicker: 'Drawing', title: 'Boxes, buses and tidy lines', diagram: node, body: '16 shapes, nesting, collapsing containers\nTags carry signal bundles: I2C, CAN, power\nBus lines with taps, terminators and devices\nElbow routes that avoid boxes and each other', notes: 'The ESP32 morphs across from the Linkboard box on the last slide.' } },
+    { k: 'lb2', t: 'bullets', next: 'alt', det: [['q-checks', 'What the checks catch']], c: { builds: true, kicker: 'Knowing the wiring', title: 'Signals, nets and checks', body: 'Fan a bundle out into one lane per signal, with directions (TX→RX)\nBreakouts split bundles; nets join everything electrically connected\nPin mapping and trace signal across connectors and branches\nRails and busy signals shown as flags instead of lines\nChecks flag shorted rails, undriven nets, address clashes, voltage mismatches' } },
+    { k: 'alt', t: 'diagram', key: true, next: 'bud', det: [['f1', 'What gets folded away']], c: { kicker: 'New', title: 'A board overview from an Altium release', diagram: board, notes: 'Drop in the release ZIP: IPC-2581 and the BOM. 84 parts become 13 boxes.\nThe values on the boxes are worked out from the folded parts: the eFuse divider gives its operating range.\nPress 1 for what gets folded.' } },
+    { k: 'bud', t: 'compare', next: 'rev', det: [['q-run', 'Battery runtime by report interval']], c: { kicker: 'Engineering budgets', title: 'Power, cost, mass and data', leftTitle: 'Budgets', left: 'Min / typical / max for every load\nBOM cost, mass and data rate roll-ups\nEvidence files attached to boxes\nBOM and netlist exports (CSV, JSON)', rightTitle: 'Power rails', right: 'Cascaded supplies and regulators\nSleep, startup, normal and peak profiles\nLine width by current or power\nBattery runtime per duty cycle' } },
+    { k: 'rev', t: 'bullets', next: 'scale', c: { builds: true, kicker: 'Reviews', title: 'Revisions and change reviews', body: 'Named revisions with an author, a note and a release mark\nCompare any two: overlay, added, removed, modified\nTime machine scrubs through every snapshot\nQuestions, decisions and risks pinned to the drawing\nOne click turns a comparison into a review deck' } },
+    { k: 'scale', t: 'bullets', next: 'sq0', c: { kicker: 'Big drawings, many people', title: 'Scale and teamwork', body: 'Minimap (M), find anything (Ctrl+K), drill into containers\nPerspectives: electrical, power, comms, mechanical, project\nReusable subsystems, variants and interface pinouts\nShared server with viewer, commenter and editor links\nExploded views and step-by-step event playback' } },
+    { k: 'sq0', t: 'section', key: true, next: 'sq1', c: { kicker: 'Part 2', title: 'Side quest', sub: 'Presentations that are a map, not a line' } },
+    { k: 'sq1', t: 'diagram', next: 'sq2', c: { kicker: 'The idea', title: 'A talk is a map', diagram: map, notes: 'The main path runs left to right. Stubs come back to the next slide; a detail path replaces slides and rejoins later.\nPress G now: this deck is laid out exactly like this.' } },
+    { k: 'sq2', t: 'bullets', next: 'sig', det: [['q-keys', 'Keys while presenting']], c: { builds: true, kicker: 'On the day', title: 'Presenting', body: 'Presenter view with notes, timer and the side quests that still fit\nAudience window that mirrors charts, zooms and viewers\nFast travel: G rises to the map, pick any scene\nRehearse to time every slide, then export a handout\nWire it yourself: the room draws the connections, then Check' } },
+    { k: 'sig', t: 'signal', next: 'fw', det: [['q-msg', 'Saved messages, decoded']], c: { kicker: 'Data viewers', title: 'CAN FD, decoded live', signal: { source: 'bytes', proto: 'can', rate: '500k / 2M', text: '0x210: 01 00\nfd brs 0x18FF50E5: 0D 08 DC 0B 10 DF 12 1D 00 00 26 42 20 01', marks: [], pbLen: 'prefix', pbType: 'MotorStatus', pbSchema: 'syntax = "proto3";\nmessage MotorStatus {\n  enum State { IDLE = 0; RUN = 1; FAULT = 2; }\n  uint32 rpm = 1;\n  sint32 current_ma = 2;\n  float temp_c = 3;\n  State state = 4;\n}' }, notes: 'Real bit timing: stuffing, CRC, the faster data phase after BRS.\nThe first payload byte is the message length; the rest decodes against the .proto. Hover the message row.\nThe same viewer reads logic-analyser captures, I2C, UART, SPI and analogue.' } },
+    { k: 'fw', t: 'firmware', next: 'link', c: { kicker: 'Data viewers', title: 'Where the flash and RAM go', notes: 'Reads a GNU .map, Zephyr rom_report.json or bloaty CSV, and compares two builds module by module.' } },
+    { k: 'link', t: 'bullets', next: 'nx0', c: { kicker: 'Better together', title: 'Linked to Linkboard', body: 'Diagrams stay linked: save in Linkboard, the slide updates\nClick a box while presenting to open its PCB, STEP model or capture\nGenerate a deck from a subsystem, an event sequence or open review items\nCopy and paste boxes between the two apps\nPDF, STEP and Altium release documents, before/after wipes, video' } },
+    { k: 'nx0', t: 'section', key: true, next: 'nx1', c: { kicker: 'Part 3', title: 'What comes next' } },
+    { k: 'nx1', t: 'bullets', next: 'qa', det: [['q-rtos', 'FreeRTOS thread maps'], ['q-can', 'DragCAN request round trip']], show: true, c: { builds: true, kicker: 'Roadmap', title: 'Coming up', body: 'FreeRTOS maps: tasks, queues and ISRs, as a spec for firmware agents\nDragCAN: protobuf over MQTT and CAN, every message logged in the box\nAltium: pin names, current-limit formulas, release-to-release diffs\nCable Builder: live connector and harness presets\nPostgreSQL behind the shared server', notes: 'The chips at the bottom are the two directions with mock-ups: take one if the room is interested.' } },
+    { k: 'qa', t: 'questions', next: 'end', det: [['q-try', 'Try it yourself'], ['q-build', 'How it is built']], c: { kicker: 'Over to you', title: 'Questions?' } },
+    { k: 'end', t: 'section', c: { kicker: '✓', title: 'Thank you', sub: 'Linkboard at :4200 · Side quest at :4200/sidequest/' } },
+    { k: 'q-build', t: 'bullets', next: 'lb0', c: { kicker: 'Stub', title: 'How it is built', body: 'Vanilla JavaScript, no framework, no build server\nbuild.py inlines everything into one HTML file per app\nWorks offline; exports are self-contained\nPlaywright regression suite runs on every push' } },
+    { k: 'q-route', t: 'bullets', next: 'lb2', c: { kicker: 'Stub', title: 'How the routing works', body: 'Exit sides chosen by trying each one\nA repair pass removes crossings; shared corridors keep lane order\nLabels slide along their route when covered\nRouting channels attract lines; keep-outs block them\nHand-dragged runs are kept exactly' } },
+    { k: 'q-checks', t: 'compare', next: 'alt', c: { kicker: 'Stub', title: 'What the checks catch', leftTitle: 'Connections', left: 'Wrong family (CAN into I2C)\nVoltage and logic-level mismatches\nTwo supplies on one rail\nI2C address clashes, missing CAN termination', rightTitle: 'Nets and signals', right: 'TX wired to TX\nA net nothing drives\n5 V joined to GND\nA rail that nothing makes' } },
+    { k: 'f1', t: 'bullets', next: 'f2', c: { kicker: 'Stub · 1 of 2', title: 'What gets folded away', body: 'Decoupling caps, pull-ups and test points\nRC filters, with the corner frequency on the box\nThreshold dividers, worked out into volts\nESD and TVS diodes, crystals, LEDs, terminations\nParts marked not fitted in the BOM' } },
+    { k: 'f2', t: 'stat', next: 'bud', c: { kicker: 'Stub · 2 of 2', title: 'On the example board', stat: '84 → 13', statLabel: 'parts in the release → boxes on the overview', sub: 'Re-importing a newer release keeps your layout, names and flag-or-line choices.' } },
+    { k: 'q-run', t: 'chart', next: 'rev', c: { kicker: 'Stub · the data', title: 'Battery runtime by report interval', chart: { type: 'bar', data: runtime, y: 'Runtime', unit: ' d', zero: true }, notes: 'Illustrative numbers: Linkboard works these out from the operating profiles and the battery capacity.' } },
+    { k: 'q-keys', t: 'compare', next: 'sig', c: { kicker: 'Stub', title: 'Keys while presenting', leftTitle: 'Moving', left: '→ / Space: next, ← back\n1, 2, 3: take a side quest\nG: fast travel to the map\nK: key-point ring\n/: find a slide', rightTitle: 'Showing', right: 'I: explore the diagram\nP: presenter panel\nB: black screen\nH: pause the timer\nF: full screen' } },
+    { k: 'q-msg', t: 'proto', next: 'fw', c: { kicker: 'Stub', title: 'Saved messages, decoded', notes: 'Protobuf data decoded against its .proto, searchable. Also fed live from a CANable over WebSerial, or MQTT over WebSocket.' } },
+    { k: 'q-rtos', t: 'diagram', next: 'qa', c: { kicker: 'Mock-up', title: 'FreeRTOS thread maps', diagram: rtos, notes: 'Planned: ISRs, tasks, queues and mutexes with time budgets, and a hand-off spec for the agent writing the firmware.' } },
+    { k: 'q-can', t: 'diagram', next: 'qa', c: { kicker: 'Mock-up', title: 'DragCAN: the system and one request', diagram: dragcan, notes: 'The broker and its message log run on a mini PC inside the power box, so whenever the system is powered every message is recorded, with or without a laptop connected.\n① The operator laptop encodes the protobuf Request that triggers a measurement, wraps it with the node’s CAN address in a SendCan message and publishes it to can/tx.\n② The gateway is subscribed to can/tx: it decodes the wrapper and sees a request to send a CAN message.\n③ It sends the Request as the CAN payload, prefixed with its length.\n④ The sensor node decodes it, takes the measurement, and replies with a length-prefixed protobuf Reading.\n⑤ The gateway forwards every frame on the bus to can/rx.\n⑥ The operator laptop decodes the Reading and shows the value.\nAny number of laptops can connect at once: one in control, others watching live data, or reading the log for periods they were not connected.' } },
+    { k: 'q-try', t: 'bullets', next: 'end', c: { kicker: 'Stub', title: 'Try it yourself', body: 'Linkboard: New → Board overview example\nLinkboard: New → Follow the event\nSide quest: Presentations → any example\nSide quest: Presentations → PDR, CDR, TRR or ECO template' } },
+  ]);
+  d.mapbg = 'circuit'; autoLayoutDeck(d); return d;
+}
 /* The examples. They are built from code each time, so editing one never changes it: the first
    edit makes your own copy. */
+function decisionDemo(){
+  const d=exampleDecisionDrawing(), graph=lbToDiagram(d,'diagram');
+  const demo=build('Project approval · live decisions','paper',[
+    {k:'start',t:'diagram',key:true,next:'ready',det:[['review','Review requirements']],c:{
+      title:'Can we approve this project?',kicker:'Live decision · change the cost or lead time',
+      diagram:graph,notes:'Try a cost above £10,000, a lead time over 21 days, or a supply outside 22–26 V. Select Why? to show the inputs behind the recommendation.'}},
+    {k:'ready',t:'section',c:{title:'Ready to proceed',sub:'Record the agreed cost, lead time and supply requirements.'}},
+    {k:'review',t:'diagram',next:'ready',c:{title:'Review requirements',kicker:'Adjust the inputs to meet all four conditions',
+      diagram:structuredClone(graph),notes:'The project values have carried over. Correct the issue or select Reset to restore the defaults.'}}
+  ]);
+  const rule={graph:d.id,node:d.decision,mode:'restrict',when:true};
+  demo.scenes[0].decision=rule;
+  demo.scenes[0].detours[0].decision={...rule,mode:'recommend',when:false};
+  demo.scenes[2].decision={...rule};
+  demo.mapmoves='off';autoLayoutDeck(demo);return demo;
+}
+/* Dice, a bell curve that forms while you watch, and a plain random number. */
+const logicDrawing=(title,list,wires)=>{
+    const boxes=[],nodes=[],id={};
+    for(const [k,name,op,x,y,extra={},w=0,h=0,color=''] of list){
+      const n=logicBox(name,{...blockConfig(op),...extra},0,0),box={id:n.id,label:name,color:color||n.color,shape:'rounded',w:250,h:112,x,y};
+      sizeSum(box,null,op,true);Object.assign(box,{x,y,...(w?{w,h}:{})});id[k]=n.id;boxes.push(box);nodes.push({id:n.id,name,logic:n.logic});
+    }
+    const links=wires.map(([a,b,role])=>({from:id[a],to:id[b],...(role?{role}:{})}));
+    return {boxes,links:links.map(l=>({...logicWire(l.from,l.to),color:'slate',arrow:true,label:'',...(l.role?{logicRole:l.role}:{})})),logic:{id:uid('model'),title,nodes,links,scenarios:[]}};
+  };
+/* Values shared by the whole talk: a price worked out as the room answers. */
+function quoteDemo(){
+  const V=(name,kind,value,more={})=>({id:'v-'+name.toLowerCase().replace(/ /g,'-'),name,kind,value,...more}),opt=(...list)=>list.map((text,i)=>({id:'o'+i,text}));
+  const plans=opt('Basic','Standard','Full');
+  const values=[V('Client','text','Northgate Storage'),V('Sites','number',4,{min:1,max:20,step:1}),V('Sensors per site','number',12,{min:2,max:40,step:1}),V('Support plan','choice','Standard',{options:plans}),V('Fast delivery','yesno',false),V('Budget','number',10000,{min:2000,max:60000,step:500,unit:'£'}),
+    V('Price','number',0),V('Equipment cost','number',0),V('Support cost','number',0),V('Delivery cost','number',0),V('All sensors','number',0),V('Within budget','yesno',false)];
+  const to=n=>({shared:'v-'+n.toLowerCase().replace(/ /g,'-')});
+  const works=logicDrawing('Price workings',[
+    ['n','Sensors per site','slider',70,225,{min:2,max:40,step:1,value:12,...to('Sensors per site')},260,112],['s','Sites','slider',70,385,{min:1,max:20,step:1,value:4,...to('Sites')},260,112],['p','Support plan','choice',70,545,{options:plans.map((o,i)=>({...o,value:[0,540,1320][i]})),value:'o1',...to('Support plan')},260,112],['f','Fast delivery','switch',70,705,{value:false,...to('Fast delivery')},260,112],
+    ['q','All sensors','mul',450,235,{...to('All sensors')},200,96],['fee','Fast delivery fee','number',450,755,{min:0,max:5000,step:50,value:1500,unit:'£'},230,100],
+    ['e','Equipment','scale',780,225,{factor:85,offset:0,unit:'£',...to('Equipment cost')},280,112],['su','Support for a year','mul',780,430,{unit:'£',...to('Support cost')},280,112],['d','Delivery','mul',780,640,{unit:'£',...to('Delivery cost')},280,112],
+    ['t','Price','add',1130,425,{unit:'£',...to('Price')},180,120],['b','Budget','slider',1270,700,{min:2000,max:60000,step:500,value:10000,unit:'£',...to('Budget')},260,112],['w','Within budget','compare',1370,430,{test:'≤',...to('Within budget')},160,112]],
+    [['n','q'],['s','q'],['q','e'],['s','su'],['p','su'],['f','d'],['fee','d'],['e','t'],['su','t'],['d','t'],['t','w'],['b','w']]);
+  const demo=build('A quote that updates as you talk','midnight',[
+    {k:'title',t:'title',key:true,next:'ask',c:{kicker:'Proposal',title:'Monitoring for {Client}',sub:'{Sites} sites, {Sensors per site} sensors at each',notes:'The client, the number of sites and everything else come from the next slide. Change them there and every slide follows.'}},
+    {k:'ask',t:'values',key:true,next:'price',c:{kicker:'Your requirements',title:'What do you need?',values:['Client','Sites','Sensors per site','Support plan','Fast delivery','Budget','Price'].map(n=>to(n).shared),notes:'Fill this in with the client. The price at the bottom is worked out as you go. Anything you change stays changed until it is changed again or reset.'}},
+    {k:'price',t:'stat',key:true,next:'split',c:{kicker:'First year',title:'Your price',stat:'{Price}',statLabel:'for {All sensors} sensors across {Sites} sites',sub:'Includes {Support plan} support for a year.',notes:'Next goes to the breakdown when the price is within {Budget}, and to ways of bringing it down when it is not. The workings are on a hidden slide; Next brings you back here.'}},
+    {k:'split',t:'chart',next:'sum',c:{kicker:'First year',title:'Where the {Price} goes',chart:{type:'bar',data:'Part,Cost\nEquipment,{Equipment cost}\nSupport,{Support cost}\nDelivery,{Delivery cost}',x:'',y:'Cost',unit:'',zero:true}}},
+    {k:'sum',t:'compare',key:true,c:{kicker:'In short',title:'Next steps for {Client}',leftTitle:'What you get',left:'{All sensors} sensors, fitted and set up\n{Sites} sites on one screen\n{Support plan} support',rightTitle:'What it costs',right:'{Price} for the first year\nYour budget: {Budget}\nFast delivery: {Fast delivery}',notes:'Finished? Reset to defaults clears this client’s answers before the next call.'}},
+    {k:'over',t:'bullets',next:'split',c:{kicker:'{Price} against a budget of {Budget}',title:'Ways to bring the price down',body:'Basic support answers within two working days\nStandard delivery takes three weeks\nEight sensors cover most sites',notes:'Each button changes one value. Watch the price at the top.'}},
+    {k:'works',t:'diagram',c:{kicker:'Hidden slide',title:'How the price is worked out',diagram:works}},
+  ]);
+  const at=t=>demo.scenes.find(s=>s.c.title===t),price=at('Your price'),over=at('Ways to bring the price down'),hid=at('How the price is worked out'),sum=at('Next steps for {Client}');
+  demo.values=values;hid.hidden=true;hid.next=price.next;
+  price.route={graph:'values',node:to('Within budget').shared,to:{off:over.id}};
+  price.buttons=[{do:'go',go:hid.id,label:'Show the workings'},{do:'go',go:at('What do you need?').id,label:'Change something'}];
+  over.buttons=[{do:'set',value:to('Support plan').shared,to:'Basic',label:'Basic support'},{do:'set',value:to('Fast delivery').shared,to:false,label:'Standard delivery'},{do:'set',value:to('Sensors per site').shared,to:8,label:'Eight sensors a site'}];
+  sum.buttons=[{do:'reset'}];
+  demo.mapmoves='off';autoLayoutDeck(demo);return demo;
+}
+/* The same feature for something unrelated: answers choose how the talk ends. */
+function quizDemo(){
+  const rows=(...list)=>list.map((text,i)=>({id:'a'+i,text})),Q=[['Question 1','Which ocean is the largest?',rows('Atlantic','Indian','Pacific'),2],['Question 2','How deep is the deepest point, roughly?',rows('4 km','11 km','25 km'),1],['Question 3','Which of these is a mammal?',rows('Whale shark','Dolphin','Tuna'),1]];
+  const id=i=>'v-q'+i;
+  const values=[...Q.map(([name,,all],i)=>({id:id(i),name,kind:'choice',value:all[0].text,options:all})),{id:'v-score',name:'Score',kind:'number',value:0},{id:'v-level',name:'Level',kind:'text',value:''}];
+  const marks=logicDrawing('Marking',[...Q.map(([name,,all,right],i)=>['q'+i,name,'choice',90,235+i*200,{options:all.map((o,k)=>({...o,value:+(k===right)})),value:all[0].id,shared:id(i)},320,130]),['s','Score','add',560,455,{shared:'v-score'}],['l','Level','ranges',820,330,{bands:[{id:'low',test:'≤',limit:1,to:0,text:'Beginner'},{id:'mid',test:'≤',limit:2,to:1,text:'Nearly there'}],other:2,otherText:'Expert',shared:'v-level'},480,320]],[['q0','s'],['q1','s'],['q2','s'],['s','l','value']]);
+  const demo=build('A quiz that adapts to the answers','ocean',[
+    {k:'title',t:'title',key:true,next:'q0',c:{kicker:'Three questions',title:'How well do you know the sea?',sub:'The last slide depends on your answers'}},
+    ...Q.map(([name,ask],i)=>({k:'q'+i,t:'values',key:true,next:i<2?'q'+(i+1):'mid',c:{kicker:name+' of 3',title:ask,values:[id(i)]}})),
+    {k:'mid',t:'stat',next:'end',c:{kicker:'{Level}',title:'Nearly there',stat:'{Score} of 3',statLabel:'One more read of the basics and you have it',sub:'The Pacific is the largest ocean, the deepest point is about 11 km down, and dolphins are mammals.'}},
+    {k:'end',t:'section',key:true,c:{kicker:'✓',title:'Thanks for playing',sub:'{Score} right out of 3'}},
+    {k:'low',t:'bullets',next:'end',c:{kicker:'{Level} · {Score} of 3',title:'Start with the basics',body:'The Pacific is larger than all the land on Earth together\nThe deepest point is about 11 km down\nDolphins breathe air, so they are mammals'}},
+    {k:'top',t:'quote',next:'end',c:{quote:'{Score} out of 3. You could be giving this talk.',cite:'{Level}'}},
+    {k:'marks',t:'diagram',c:{kicker:'Hidden slide',title:'How the answers are marked',diagram:marks}},
+  ]);
+  const at=k=>demo.scenes[['title','q0','q1','q2','mid','end','low','top','marks'].indexOf(k)];
+  demo.values=values;at('marks').hidden=true;at('marks').next=at('end').id;
+  at('q2').route={graph:'values',node:'v-level',to:{low:at('low').id,mid:at('mid').id,else:at('top').id}};
+  at('end').buttons=[{do:'reset',label:'Start again',go:at('title').id}];
+  demo.mapmoves='off';autoLayoutDeck(demo);return demo;
+}
+function chanceDemo(){
+  const draw=logicDrawing;
+  const demo=build('Chance: dice and bell curves','midnight',[
+    {k:'dice',t:'diagram',key:true,next:'bell',c:{title:'Why seven comes up most',kicker:'Click a dice, or start the timer',
+      diagram:draw('Two dice',[['t','Roll them','pulse',70,440,{rate:4}],['a','Red dice','dice',420,240,{},190,220,'red'],['b','Blue dice','dice',420,570,{},190,220,'blue'],['s','Total','add',720,475],['g','How often each total comes up','histogram',890,320,{curve:false},640,390]],[['t','a'],['t','b'],['a','s'],['b','s'],['s','g']]),
+      notes:'Click each dice once to show a single result. Then press Start and let the graph fill. Change the timer to 50 per second in Details to get there faster.'}},
+    {k:'bell',t:'diagram',key:true,next:'any',c:{title:'From noise to a bell curve',kicker:'Start the timer, then move the mean or the spread',
+      diagram:draw('Bell curve',[['m','Mean','slider',70,225,{min:20,max:80,step:1,value:50},270,125],['d','Standard deviation','slider',70,395,{min:2,max:20,step:1,value:10},270,125],['t','Sample','pulse',70,590,{rate:50},270,155],['n','One sample','normal',440,395,{mean:50,sd:10,step:.1},300,190],['g','All samples','histogram',840,270,{},690,450]],[['m','n','mean'],['d','n','sd'],['t','n'],['n','g']]),
+      notes:'Early on the bars are ragged. By a few thousand samples they sit on the curve. Moving a slider starts the graph again.'}},
+    {k:'any',t:'diagram',next:'crit',c:{title:'Any number in a range',kicker:'0 to 100 in steps of 0.25',
+      diagram:draw('Random number',[['t','Every half second','pulse',70,590,{rate:2},270,155],['r','Random number','random',70,300,{min:0,max:100,step:.25},300,190],['g','The last 200','plot',480,230,{},1050,560]],[['t','r'],['r','g']])}},
+    {k:'crit',t:'diagram',next:'band',c:{title:'A high roll doubles the score',kicker:'Roll both dice. 19 or more counts double',
+      diagram:draw('High roll',[['a','D20','dice',90,240,{sides:20},210,240,'violet'],['b','Score','dice',90,560,{},210,240,'red'],['r','Multiplier','ranges',430,270,{bands:[{id:'low',test:'<',limit:19,to:1}],other:2},400,230],['m','Doubled or not','mul',980,480],['g','Total','display',1270,480]],[['a','r','value'],['r','m'],['b','m'],['m','g']]),
+      notes:'The Ranges box reads from the top. Below 19 gives 1, anything else gives 2, and the score is multiplied by that.'}},
+    {k:'band',t:'diagram',next:'attack',c:{title:'Which range is it in?',kicker:'Move either slider',
+      diagram:draw('Ranges',[['v','Reading','slider',90,290,{min:0,max:100,step:1,value:45},300,130],['s','Low limit','slider',90,540,{min:0,max:70,step:1,value:30},300,130],['r','Range','ranges',560,310,{bands:[{id:'low',test:'<',limit:30,to:0},{id:'mid',test:'≤',limit:70,to:1}],other:2},460,330],['g','Result','display',1190,420]],[['v','r','value'],['s','r','limit-low'],['r','g']]),
+      notes:'Each wire ends at the row it supplies, and the row says where its limit comes from.'}},
+    {k:'attack',t:'diagram',key:true,c:{title:'Does the attack hit?',kicker:'Press Roll, then move the armour class',
+      diagram:draw('Attack roll',[['b','Roll','button',60,250,{},210,110],['a','D20','dice',60,560,{sides:20},210,230,'violet'],['c','AC','slider',370,240,{min:5,max:25,step:1,value:12},270,125],['r','Attack','ranges',500,455,{bands:[{id:'miss',test:'<',limit:12,to:0,text:'Miss'},{id:'hit',test:'≤',limit:19,to:1,text:'Hit'}],other:2,otherText:'Critical'},460,300],['w','Outcome','label',1040,680,{},300,120],['d','Damage dice','dice',995,225,{sides:6,count:3,bonus:2},300,190,'red'],['m','Damage × outcome','mul',1040,470,{},210,120],['g','Damage','display',1310,470,{},220,120]],[['b','a'],['b','d'],['a','r','value'],['c','r','limit-miss'],['r','w'],['r','m'],['d','m'],['m','g']]),
+      notes:'Below the armour class misses, 20 is critical, anything between hits. The percentages settle as you keep rolling, and start again when the armour class moves. ⋯ then Values on wires shows what each connection carries.'}}
+  ]);
+  demo.mapmoves='off';autoLayoutDeck(demo);return demo;
+}
 const DEMOS = [
+  { key: 'intro', make: introDeck, blurb: 'An introduction to Linkboard and Side quest, presented in Side quest: every feature area, a live CAN FD decode and firmware map, and the roadmap with mock-ups as side quests.', tags: ['Introduction', 'Data viewers', 'Roadmap'] },
+  { key: 'decisions', make: decisionDemo, blurb: 'Change cost, delivery time and supply voltage. See which route is recommended and why.', tags: ['Live logic', 'Decisions', 'Scenarios'] },
+  { key: 'quote', make: quoteDemo, blurb: 'Fill in a client’s needs once and every slide follows: the title, the price, the chart, and which slide comes next. With a reset button and a hidden slide for the workings.', tags: ['Shared values', 'Hidden slide', 'Live text'] },
+  { key: 'quiz', make: quizDemo, blurb: 'Three questions with answers to tap. The score is worked out on a hidden slide and picks how the talk ends.', tags: ['Shared values', 'Quiz', 'Chosen slide'] },
+  { key: 'chance', make: chanceDemo, blurb: 'Roll two dice, watch a bell curve form from single samples, and trace a random number. Timers, dice and graphs you can start and change.', tags: ['Live logic', 'Dice', 'Graphs'] },
   { key: 'review', make: sampleDeck, blurb: 'An engineering design review. Diagrams that morph from slide to slide, a detail path that replaces the power slide, stubs with a live chart.', tags: ['Diagrams', 'Detail path', 'Chart'] },
   { key: 'lecture', make: lectureDeck, blurb: 'A teaching talk with a beginner route and an expert detail path through arbitration, plus stubs for the questions people always ask.', tags: ['Teaching', 'Detail path', 'Chart'] },
   { key: 'qbr', make: qbrDeck, blurb: 'A quarterly review that leads with numbers: interactive charts on the main path, breakdowns as stubs, and the full plan as a detail path.', tags: ['Charts', 'Stubs', 'Business'] },
@@ -179,10 +349,14 @@ function demoDeck(key) {
   d.id = 'demo-' + m.key; d.demo = m.key; d.seed = 'demo-' + m.key; return d;
 }
 function blankDeck() { const d = build('Untitled presentation', 'midnight', [{ k: 'a', t: 'title', key: true, c: { title: 'Untitled presentation', sub: 'Subtitle' } }]); if (companyTemplate()?.forNew !== false) applyCompanyTemplate(d); return d; }
-function autoLayoutDeck(d) { const keep = deck; deck = d; A = null; autoLayout(); deck = keep; A = null; }
+function autoLayoutDeck(d) { const keep = deck; deck = d; A = null; autoLayout(); deck = keep; A = null; VAL.index = null; }
 function normalize(d) {
   migrate(d, 'deck');
   d.scenes = (d.scenes || []).map(s => ({ ...blankScene(s.template), ...s, c: { ...blankScene().c, ...(s.c || {}), diagram: { boxes: [], links: [], ...(s.c?.diagram || {}) } }, detours: s.detours || [] }));
+  for(const {c:{diagram}} of d.scenes)if(diagram.logic){
+    const sums=new Set(diagram.logic.nodes.filter(n=>n.logic.op==='add').map(n=>n.id));
+    for(const b of diagram.boxes)if(sums.has(b.id)&&b.w===250&&b.h===112&&!b.beforeSum)sizeSum(b,null,'add',true);
+  }
   if (!S2(d, d.start)) d.start = d.scenes[0]?.id;
   { /* older decks: a side quest that comes back to the very next slide is a stub, one that comes back further on is a detail path */
     const byId = new Map(d.scenes.map(x => [x.id, x])), T = [], seen = new Set(); let x = byId.get(d.start);
@@ -197,6 +371,7 @@ function normalize(d) {
   d.mapmoves = d.mapmoves || 'quests';        // the map in transitions: off | quests | all
   d.mapbg = BG_RENAMED[d.mapbg] || d.mapbg || 'islands';   // see BGS, or image
   if (d.mapbg === 'image' && !d.mapimg || d.mapbg !== 'image' && !BGS.some(([v]) => v === d.mapbg)) d.mapbg = 'islands';
+  if (oldRow(d)) autoLayoutDeck(d);
   return d;
 }
 const S2 = (d, id) => d.scenes.find(s => s.id === id);
