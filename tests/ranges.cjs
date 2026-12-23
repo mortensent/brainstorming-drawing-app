@@ -87,7 +87,9 @@ const pages={'/sidequest/':hook('app/sidequest/index.html','st,render,PR,present
     // Upright phone
     const m=await open({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),q=await m.newPage();await q.goto('https://app.test/sidequest/?demo=chance&slide=1');await q.waitForFunction(()=>window.hooks?.deck);await setup(q);await q.waitForTimeout(400);
     await q.locator('#edbox .dbox[data-bid=r]').tap();await q.locator('#sel-bar [data-bar=details]').tap();await q.locator('#insp .ranges-edit').waitFor();await q.waitForTimeout(400);await q.locator('#insp .ranges-edit').scrollIntoViewIfNeeded();await shot(q,'phone-details');assert.ok(await q.evaluate(()=>{const e=document.querySelector('#insp .ranges-edit');return e.scrollWidth<=e.clientWidth+1}));
-    await q.evaluate(()=>hooks.present(hooks.deck.scenes[0].id));const t=q.locator('.live-stack [data-table=r] svg');await t.scrollIntoViewIfNeeded();await q.waitForTimeout(400);await shot(q,'phone');assert.ok((await t.boundingBox()).width>280);
+    await q.evaluate(()=>hooks.present(hooks.deck.scenes[0].id));const t=q.locator('.live-stack [data-table=r] svg');await t.waitFor();await q.waitForTimeout(400);
+    // The slide may redraw as it settles, so find and scroll in one step rather than holding on to an element.
+    await q.evaluate(()=>document.querySelector('.live-stack [data-table=r] svg').scrollIntoView({block:'center'}));await q.waitForTimeout(400);await shot(q,'phone');assert.ok((await t.boundingBox()).width>280);
     assert.deepEqual(errors,[]);console.log('PASS ranges in both apps and on a phone');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
