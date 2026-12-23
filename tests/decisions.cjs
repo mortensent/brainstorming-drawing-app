@@ -233,6 +233,13 @@ console.log('PASS clock, edge detection, timers, reset, counter, latch, hysteres
   assert.notEqual(after[0][0],after[1][0]);
   assert.equal(after[0][1],before[0][1]+1);
   assert.deepEqual(after[1],before[1]);
+  // Insert opens again straight after choosing a block, however quickly it is pressed.
+  assert.ok(await p.evaluate(()=>{
+    const insert=()=>document.querySelector('#edtools [data-cmd=insert]').click();
+    insert();document.querySelector('.ui-pop [data-block=number]').click();insert();
+    return !!document.querySelector('.ui-pop [data-block]');
+  }));
+  await p.keyboard.press('Escape');
   await p.evaluate(()=>{SideQuest.exit();hooks.loadDeck(hooks.build('Canvas','paper',[{k:'a',t:'diagram',c:{title:'Example'}}]));hooks.st.sel=SideQuest.deck.start;hooks.st.view='scene';hooks.render()});
   await add('number');await setField('[data-prop=value]','12');
   await add('slider');await setField('[data-prop=value]','3');

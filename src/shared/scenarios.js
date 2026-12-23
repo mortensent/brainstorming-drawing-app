@@ -9,14 +9,14 @@ function loadScenario(run,s){
 // The inspector is rebuilt after every edit. Remember the open scenario per model.
 const scenarioPick=new Map();
 function scenarioFields(graph){
-  const count=id=>graph.links.filter(l=>l.to===id).length;
+  const count=id=>graph.links.filter(l=>l.to===id).length, run=Decisions.create(graph);
   return {
-    inputs:graph.nodes.filter(n=>Decisions.controls.includes(n.logic.op)&&!['elapsed','button'].includes(n.logic.op)),
+    inputs:graph.nodes.filter(n=>(Decisions.controls.includes(n.logic.op)||n.logic.op==='pulse')&&!['elapsed','button'].includes(n.logic.op)&&run.follows(n.id)===null),
     limits:graph.nodes.filter(n=>isThreshold(n.logic,count(n.id)))
   };
 }
 function scenarioEditor({graph,write,defaultId=null,setDefault,defaultLabel='Load when presenting'}){
-  const D=Decisions, list=graph.scenarios||[], {inputs,limits}=scenarioFields(graph);
+  const D=Decisions, run=D.create(graph), list=graph.scenarios||[], {inputs,limits}=scenarioFields(graph);
   for(const s of list)s.id??=scenarioUid();
   const unitOf=n=>n.logic.unit||'';
   const sourceUnit=n=>unitOf(graph.nodes.find(a=>a.id===graph.links.find(l=>l.to===n.id)?.from)||{logic:{}});
@@ -26,17 +26,17 @@ function scenarioEditor({graph,write,defaultId=null,setDefault,defaultLabel='Loa
   el.className='scenario-editor';
   const current=list.find(s=>s.id===pick);
   const option=(v,label,selected)=>`<option value="${esc(v)}" ${selected?'selected':''}>${esc(label)}</option>`;
-  const fallback=n=>D.format(D.initial(n.logic),unitOf(n));
+  const fallback=n=>run.label(n.id,D.initial(n.logic));
   function inputField(n){
     const c=n.logic, v=current.values?.[n.id], set=v!==undefined, id=esc(n.id);
     let field;
-    if(c.op==='switch')field=`<select data-val="${id}">${option('','Default · '+fallback(n),!set)}${option('off','Off',set&&!v)}${option('on','On',set&&v)}</select>`;
-    else if(c.op==='choice')field=`<select data-val="${id}">${option('','Default · '+fallback(n),!set)}${(c.options||[]).map(o=>option(o,o,set&&v===o)).join('')}</select>`;
+    if(['switch','pulse'].includes(c.op))field=`<select data-val="${id}">${option('','Default · '+fallback(n),!set)}${option('off','Off',set&&!v)}${option('on','On',set&&v)}</select>`;
+    else if(c.op==='choice')field=`<select data-val="${id}">${option('','Default · '+fallback(n),!set)}${rowOptions(run,n.id,set?D.findRow(run.rowsOf(n.id),v)?.id:null)}</select>`;
     else if(c.op==='text')field=`<input type="text" data-val="${id}" value="${set?esc(v):''}" placeholder="Default · ${esc(fallback(n))}">`;
     else field=`<span class="th-step"><button type="button" data-nudge="-1" aria-label="Decrease ${esc(n.name)}">−</button>
-      <input type="number" inputmode="decimal" data-val="${id}" min="${+c.min}" max="${+c.max}" step="${+c.step||'any'}" value="${set?+v:''}" placeholder="${esc(fallback(n))}">
+      <input type="number" inputmode="decimal" data-val="${id}" ${run.limitFrom(n.id).min===null?`min="${+c.min}"`:''} ${run.limitFrom(n.id).max===null?`max="${+c.max}"`:''} step="${run.inputs.get(n.id).length?'any':+c.step||'any'}" value="${set?+v:''}" placeholder="${esc(fallback(n))}">
       <button type="button" data-nudge="1" aria-label="Increase ${esc(n.name)}">+</button></span>`;
-    return `<div class="sc-field${set?' set':''}"><span>${esc(n.name)}${unitOf(n)&&!['switch','choice','text'].includes(c.op)?' <small>'+esc(unitOf(n))+'</small>':''}</span>
+    return `<div class="sc-field${set?' set':''}"><span>${esc(n.name)}${unitOf(n)&&!['switch','pulse','choice','text'].includes(c.op)?' <small>'+esc(unitOf(n))+'</small>':''}</span>
       ${field}${set?`<button type="button" class="sc-clear" data-clear="${id}" title="Use the drawing default" aria-label="Use the default for ${esc(n.name)}">↺</button>`:''}</div>`;
   }
   function limitField(n){
@@ -54,7 +54,7 @@ function scenarioEditor({graph,write,defaultId=null,setDefault,defaultLabel='Loa
         return `<td class="${set?'set':''}">${esc((t.test??n.logic.test??'≥')+' '+D.format(t.limit??n.logic.limit??0,sourceUnit(n)))}</td>`;
       }
       const v=s?.values?.[n.id], set=v!==undefined;
-      return `<td class="${set?'set':''}">${esc(D.format(set?v:D.initial(n.logic),unitOf(n)))}</td>`;
+      return `<td class="${set?'set':''}">${esc(run.label(n.id,set?v:D.initial(n.logic)))}</td>`;
     };
     const row=(n,kind)=>`<tr><th>${esc(n.name)}</th>${cell(n,null,kind)}${list.map(s=>cell(n,s,kind)).join('')}</tr>`;
     return `<details class="sc-compare"><summary>Compare all scenarios</summary><div class="sc-table"><table>
@@ -119,15 +119,14 @@ function scenarioEditor({graph,write,defaultId=null,setDefault,defaultLabel='Loa
   };
   function value(n,field){
     const c=n.logic;
-    if(c.op==='switch')return field.value===''?undefined:field.value==='on';
+    if(['switch','pulse'].includes(c.op))return field.value===''?undefined:field.value==='on';
     if(c.op==='choice'||c.op==='text')return field.value===''?undefined:field.value;
     if(field.value==='')return undefined;
     let v=field.valueAsNumber;
     if(!Number.isFinite(v)){alert.textContent='Enter a number for '+n.name+'.';return null}
-    v=Math.min(c.max,Math.max(c.min,v));
-    const step=c.step>0?c.step:0;
-    if(step)v=Number((c.min+Math.round((v-c.min)/step)*step).toPrecision(14));
-    return Math.min(c.max,v);
+    // A limit that comes from another box is applied when the scenario runs.
+    const from=run.limitFrom(n.id);
+    return D.fit(c.step,{min:from.min===null?c.min:undefined,max:from.max===null?c.max:undefined},v);
   }
   for(const field of el.querySelectorAll('[data-val]')){
     const n=inputs.find(a=>a.id===field.dataset.val);

@@ -54,6 +54,9 @@ function notifyHost() {
 function loadDoc(d, { fit = true } = {}) {
   doc = normalize(JSON.parse(JSON.stringify(d)));
   routeCache = new Map(Object.entries(doc.layoutCache || {})); delete doc.layoutCache; lastZones = null;
+  /* Wires between logic boxes used to lose their arrow when drawn with the pen. Direction matters
+     there, so put it back once; taking an arrow off later is respected. */
+  if (!doc.logicArrows) { for (const e of doc.edges) if (e.arrow === 'none' && !e.logicOff && !e.tag && byId(e.from)?.logic && byId(e.to)?.logic) e.arrow = 'end'; doc.logicArrows = true; }
   stopEventTimer();
   view.hidePower = false; view.budget = null; view.trace = null; view.netHi = null; view.exploded = null; view.eventPlay = null; view.sel.clear(); view.focusTag = null; view.pendingFrom = null;
   undoStack.length = 0; redoStack.length = 0; lastKey = null;

@@ -7,7 +7,7 @@ function wipeHTML(s) {
   const pct = (pos * 100).toFixed(1);
   const vert = w.axis === 'y';
   if (!w.before && !w.after) {
-    return `<div class="wipe-empty">Choose <b>Before</b> and <b>After</b> images in the side panel to compare them with an interactive wipe slider.</div>`;
+    return `<div class="wipe-empty">Choose <b>Before</b> and <b>After</b> images in Details to compare them with an interactive wipe slider.</div>`;
   }
   const clip = vert ? `inset(${pct}% 0 0 0)` : `inset(0 0 0 ${pct}%)`;
   return `<div class="wipe-wrap${vert ? ' vert' : ''}" data-wipe-sid="${s.id}">

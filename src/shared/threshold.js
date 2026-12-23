@@ -12,12 +12,14 @@ function thresholdSummary(run,id){
   const label=thresholdLabel(run,id);
   if(!label)return '';
   const source=run.inputs.get(id)[0],input=run.nodes.get(source);
-  const prefix=input?.logic.op==='add'&&!run.errors.has(source)?Decisions.format(run.values.get(source),input.logic.unit)+' ':'Threshold ';
+  const prefix=input?.logic.op==='add'&&!run.errors.has(source)?run.show(source)+' ':'Threshold ';
   return prefix+label+(run.errors.has(id)?'':run.values.get(id)?' · Pass':' · Fail');
 }
 function thresholdEditor(run,id,{scope,write,close}){
   const n=run.nodes.get(id), source=run.inputs.get(id)[0], input=run.nodes.get(source)?.logic;
   const unit=input?.unit||'', fmt=v=>Decisions.format(v,unit);
+  const range=['slider','number'].includes(input?.op)?run.limits(source):input;
+  const preset=input?.op==='choice'?run.rowsOf(source).map(r=>r.value).filter(Number.isFinite):[];
   const step=Number.isFinite(input?.step)&&input.step>0?input.step:1;
   const ops=[['≤','At most'],['<','Less than'],['≥','At least'],['>','Greater than'],['=','Equal to'],['≠','Not equal to']];
   const el=document.createElement('div');
@@ -42,8 +44,8 @@ function thresholdEditor(run,id,{scope,write,close}){
   const read=()=>({test:n.logic.test||'≥',limit:n.logic.limit??0});
   function bounds(value){
     const span=Math.max(step*10,Math.abs(value),1);
-    const lo=Number.isFinite(input?.min)?input.min:Math.min(0,value-span);
-    const hi=Number.isFinite(input?.max)?input.max:Math.max(0,value+span);
+    const lo=Number.isFinite(range?.min)?range.min:Math.min(0,value-span,...preset);
+    const hi=Number.isFinite(range?.max)?range.max:Math.max(0,value+span,...preset);
     slider.min=Math.min(lo,value);slider.max=Math.max(hi,value);
     slider.step=step;
     q('.th-ticks span').textContent=fmt(+slider.min);
@@ -51,7 +53,7 @@ function thresholdEditor(run,id,{scope,write,close}){
   }
   let previous;
   function paint(){
-    const {test,limit:value}=read(), v=run.values.get(source), error=source?run.errors.get(id):'Connect a numeric input to evaluate this threshold.';
+    const {test,limit:value}=read(), v=run.number(source), error=source?run.errors.get(id):'Connect a numeric input to evaluate this threshold.';
     op.value=test;
     if(document.activeElement!==limit&&limit.valueAsNumber!==value)limit.value=value;
     if(!slider.min||value<+slider.min||value>+slider.max)bounds(value);

@@ -13,7 +13,7 @@ function rectIn(box, el) { const k = stageScale(box), r = el.getBoundingClientRe
    the box it explains, a rejoin pulls back out, and fast travel FLIES across the map. */
 const EASE = 'cubic-bezier(.65,0,.25,1)';
 function pickTransition(from, to, how, detour, last) {
-  if (how === 'jump') return { kind: 'fly' };
+  if (how === 'jump' || how === 'return') return { kind: 'fly' };
   if (how === 'back') {
     if (last?.kind === 'zoom-in') return { kind: 'zoom-back', anchor: last.anchor };
     if (last?.kind === 'slide') return { kind: 'slide', dir: { x: -last.dir.x, y: -last.dir.y } };

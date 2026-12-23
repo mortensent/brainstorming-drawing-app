@@ -8,8 +8,8 @@ function closeDetails(){panel_.classList.remove('drawer-open');UI.placeBar();she
 Phone.init({panel:panel_,open:openDetails,close:closeDetails,refresh:()=>render(),pinned:()=>store_('floorplan.pin')==='1',pin:on=>{keep_('floorplan.pin',on?'1':'0');if(on)openDetails()}});
 function planDistances(){
  svg.querySelector('#planDistances')?.remove();
- const i=current();if(!i||service(i)||drag?.rotate||['Door','Window','Wall','Walkway'].includes(i.type)||mode!=='move')return;
- const b=extent(i),cy=b.y+b.h/2,cx=b.x+b.w/2,others=room.items.filter(a=>a!==i&&solid(a)&&visible(a)&&a.type!=='Wall').map(a=>extent(a));
+ const i=current();if(!i||service(i)||drag?.rotate||['Door','Window','Walkway'].includes(i.type)||mode!=='move'||isWall(i)&&tilt(i))return;
+ const b=extent(i),cy=b.y+b.h/2,cx=b.x+b.w/2,others=solids().filter(a=>a.id!==i.id&&visible(a)&&(isWall(a)?!tilt(a):!isWall(i))).map(a=>extent(a));
  // To the nearest thing on each side: another item, or the outer wall.
  const across=others.filter(o=>o.y<cy&&o.y+o.h>cy),down=others.filter(o=>o.x<cx&&o.x+o.w>cx);
  const left=Math.max(0,...across.filter(o=>o.x+o.w<=b.x+1).map(o=>o.x+o.w)),right=Math.min(room.w,...across.filter(o=>o.x>=b.x+b.w-1).map(o=>o.x));
@@ -17,16 +17,25 @@ function planDistances(){
  const s=Math.max(room.w/8000,room.h/5500)/zoom,part=(x,y,X,Y)=>{const d=Math.round(Math.hypot(X-x,Y-y));if(d<30)return'';const mx=(x+X)/2,my=(y+Y)/2,w=String(d).length*82*s+90*s;
   return `<path d="M${x} ${y}L${X} ${Y}" stroke="#0d9488" stroke-width="${16*s}" stroke-dasharray="${50*s} ${38*s}" fill="none"/>`+(d>w*1.1||y!==Y&&d>190*s?`<rect x="${mx-w/2}" y="${my-85*s}" width="${w}" height="${170*s}" rx="${40*s}" fill="white"/>${label(mx,my,String(d),125*s,'#0f766e')}`:'')};
  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='planDistances';g.setAttribute('pointer-events','none');
- g.innerHTML=part(left,cy,b.x,cy)+part(b.x+b.w,cy,right,cy)+part(cx,top,cx,b.y)+part(cx,b.y+b.h,cx,bottom);
- const handle=$('rotateHandle');handle?svg.insertBefore(g,handle):svg.append(g);
+ // A wall only needs the clear space on either side of it.
+ const sides=!isWall(i)||b.h>b.w,ends=!isWall(i)||b.w>=b.h;
+ g.innerHTML=(sides?part(left,cy,b.x,cy)+part(b.x+b.w,cy,right,cy):'')+(ends?part(cx,top,cx,b.y)+part(cx,b.y+b.h,cx,bottom):'');
+ const handle=$('rotateHandle')||$('wallHandles');handle?svg.insertBefore(g,handle):svg.append(g);
 }
 function shellBar(){
  const i=current(),btn=(k,l,t='')=>`<button type="button" data-bar="${k}" title="${t||l}">${l}</button>`,sep='<i class="ui-sep"></i>',tail=sep+`<button type="button" data-bar="details" aria-pressed="${detailsOpen()}">Details</button>`;
  const num=(k,l,v)=>`<label class="ui-value"><small>${l}</small><input type="number" data-size="${k}" value="${v}" aria-label="${l==='W'?'Width':'Depth'} in mm"></label>`;
  let html='',rect=null;
+ if(mode==='wall')return wallBar();
  if(mode!=='move')html='';
+ else if(isWall(i)){
+  const l=wallLine(i),field=(k,name,full,v)=>`<label class="ui-value"><small>${name}</small><input type="number" data-size="${k}" value="${Math.round(v)}" aria-label="${full} in mm"></label>`;
+  html=`<span class="ui-name">${esc(i.name)}</span>`+field('length','Length','Length',l.length)+field('thick','Thick','Thickness',l.t)+btn('addDoor','＋ Door')+btn('addWindow','＋ Window')+
+   (wallJoined(i)?`<button type="button" data-bar="detach" aria-pressed="${wallLoose===i.id}" title="Move this wall without the walls it joins">Detach</button>`:'')+btn('lock',i.locked?'Unlock':'Lock')+btn('delete','Remove','Remove with its doors and windows')+tail;
+  rect=()=>svg.querySelector('[data-id="'+i.id+'"]')?.getBoundingClientRect();
+ }
  else if(i){
-  html=`<span class="ui-name">${esc(i.name)}</span>`+(service(i)?'':i.type==='Door'?num('w','W',openingWidth(i)):num('w','W',i.w)+num('h','D',i.h))+(service(i)?'':btn('rotate','⟳ 90°','Rotate (Space)'))+btn('lock',i.locked?'Unlock':'Lock')+(!service(i)&&solid(i)&&i.type!=='Wall'?btn('near','Services','Nearest power, network, air and water'):'')+btn('copy','Duplicate')+btn('delete','Remove')+tail;
+  html=`<span class="ui-name">${esc(i.name)}</span>`+(service(i)?'':isOpening(i)?num('w','W',Math.round(openWidth(i))):num('w','W',i.w)+num('h','D',i.h))+(service(i)?'':lineUnder(i)?i.type==='Door'?btn('rotate','Flip','Open the other way (Space)'):'':btn('rotate','⟳ 90°','Rotate (Space)'))+btn('lock',i.locked?'Unlock':'Lock')+(!service(i)&&solid(i)?btn('near','Services','Nearest power, network, air and water'):'')+btn('copy','Duplicate')+btn('delete','Remove')+tail;
   rect=()=>{ // clear of the rotate handle as well as the item
    const a=svg.querySelector('[data-id="'+i.id+'"]')?.getBoundingClientRect(),h=$('rotateHandle')?.getBoundingClientRect();if(!a||!h)return a;
    const top=Math.min(a.top,h.top),bottom=Math.max(a.bottom,h.bottom);return{left:a.left,right:a.right,width:a.width,top,bottom}};
@@ -38,12 +47,15 @@ function shellBar(){
   rect=()=>{const c=parts(activeRoom)[0],m=svg.getScreenCTM(),x=c.x*m.a+m.e,y=c.y*m.d+m.f;return{left:x,right:x+c.w*m.a,width:c.w*m.a,top:y+70,bottom:y+c.h*m.d}};
  }
  UI.select(String(selected??partition??activeRoom),html,root=>{
-  for(const f of root.querySelectorAll('[data-size]'))f.onchange=()=>{const field=$('properties').querySelector('[data-field="'+f.dataset.size+'"]');if(!field)return;field.value=f.value;field.dispatchEvent(new Event('change',{bubbles:true}));f.value=current()?.[f.dataset.size]??f.value};
+  for(const f of root.querySelectorAll('[data-size]'))f.onchange=()=>{const field=$('properties').querySelector('[data-field="'+f.dataset.size+'"]');if(!field)return;field.value=f.value;field.dispatchEvent(new Event('change',{bubbles:true}));const now=current(),l=isWall(now)&&wallLine(now);f.value=l?Math.round(f.dataset.size==='length'?l.length:l.t):isOpening(now)?Math.round(openWidth(now)):now?.[f.dataset.size]??f.value};
   root.onclick=e=>{const b=e.target.closest('button');if(!b)return;
    if(b.dataset.floorAction)return floorAction(b);
    const k=b.dataset.bar;
    if(k==='details')return detailsOpen()?(keep_('floorplan.pin','0'),closeDetails()):(openDetails(),shellBar());
    if(k==='near'){UI.open(b,$('distances').innerHTML,{width:230,label:'Nearest connections'});return}
+   if(k==='addDoor')return addToWall('Door');
+   if(k==='addWindow')return addToWall('Window');
+   if(k==='detach'){wallLoose=wallLoose===i.id?null:i.id;return shellBar()}
    if(k.startsWith('split'))return setMode(k);
    action(k)};
   if(i?.locked)root.querySelectorAll('[data-size],[data-bar=rotate],[data-bar=delete]').forEach(x=>x.disabled=true);
@@ -55,7 +67,7 @@ function shellRender(issues){
  planDistances();shellBar();
  const pill=$('checkPill');pill.textContent=issues.length?issues.length+(issues.length===1?' conflict':' conflicts'):'✓ No conflicts';pill.classList.toggle('bad',!!issues.length);
  // Hints appear only while placing, measuring or turning something.
- $('status').dataset.quiet=String(mode==='move'&&!drag?.rotate&&!drag?.opening);
+ $('status').dataset.quiet=String(mode==='move'&&!drag?.rotate&&!drag?.opening&&!drag?.note);
  statusText=$('status').textContent;
  $('roomsButton').hidden=!room.cells;
  const i=current();Phone.title(i?i.name:room.cells&&edges[partition]?'Shared wall':room.cells&&activeRoom?room.names[activeRoom]:planName());
@@ -71,10 +83,10 @@ roomBox.addEventListener('click',e=>{if(e.target.closest('[data-zone]')){roomPic
 $('findButton').onclick=e=>UI.finder(e.currentTarget,'Find an item, room or command',q=>[
  ...room.items.filter(i=>i.name.toLowerCase().includes(q)).map(i=>({label:i.name,kind:service(i)?'Service':'Item',fn:()=>{selected=i.id;setMode('move')}})),
  ...(room.cells?zones().filter(z=>room.names[z].toLowerCase().includes(q)).map(z=>({label:room.names[z],kind:'Room',fn:()=>{selectRoom(z);roomPicked=true;shellBar()}})):[]),
- ...[['Insert a part','browse'],['Measure a distance','measureButton'],['Room size','sizeButton'],['Show or hide layers','layersButton'],['Plans, backups and recovery','fileMenu'],['Layout checks','checkPill'],['Undo','undo'],['Reset this plan','reset']].filter(c=>c[0].toLowerCase().includes(q)).map(([label,id])=>({label,kind:'Command',fn:()=>$(id).click()}))]);
+ ...[['Insert a part','browse'],['Draw walls','wallButton'],['Measure a distance','measureButton'],['Room size','sizeButton'],['Show or hide layers','layersButton'],['Plans, backups and recovery','fileMenu'],['Layout checks','checkPill'],['Undo','undo'],['Reset this plan','reset']].filter(c=>c[0].toLowerCase().includes(q)).map(([label,id])=>({label,kind:'Command',fn:()=>$(id).click()}))]);
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('findButton').click()}});
 $('sizeButton').addEventListener('click',()=>{openDetails();setMode('move')});
 addEventListener('resize',()=>UI.placeBar());
 if(Phone.pinned)openDetails();
-backLayers.push(()=>{if(mode!=='move'){setMode('move');return true}},()=>{if(detailsOpen()){keep_('floorplan.pin','0');closeDetails();return true}});
+backLayers.push(()=>{if(wallChain){endChain();render();return true}if(mode!=='move'){setMode('move');return true}},()=>{if(detailsOpen()){keep_('floorplan.pin','0');closeDetails();return true}});
 shellUp=true;

@@ -39,6 +39,27 @@ function route(a, b, others = []) {
   }
   return roundPath(a.shape === 'bar' || b.shape === 'bar' ? pts : clearRoute(pts, a, b, others));
 }
+/* Wires into a Ranges box each end at the row they supply. They turn in lanes of their own, in an
+   order that keeps them from crossing, so each can be followed back to its source. */
+function slotRoutes(dg, run, boxes) {
+  const out = new Map(), sets = new Map();
+  for (const l of dg.links) { const a = boxes.get(l.from), b = boxes.get(l.to), y = a && b ? inputSlotY(run, l.from, l.to, b.h) : null; if (y !== null) { if (!sets.has(b)) sets.set(b, []); sets.get(b).push({ l, a, b, y: b.y + y, sy: a.y + a.h / 2 }); } }
+  for (const [b, list] of sets) {
+    const ahead = list.filter(x => x.a.x + x.a.w <= b.x - 24), behind = list.filter(x => !ahead.includes(x)), turn = ahead.filter(x => Math.abs(x.y - x.sy) >= 2);
+    const down = turn.filter(x => x.y > x.sy).sort((p, q) => p.y - q.y), up = turn.filter(x => x.y < x.sy).sort((p, q) => q.y - p.y), lanes = [...down, ...up];
+    const gap = b.x - Math.max(b.x - 400, ...ahead.map(x => x.a.x + x.a.w)), step = Math.min(22, gap / (lanes.length + 1)), first = b.x - Math.min(Math.max(34, step), gap - step * lanes.length);
+    const O = dg.boxes.filter(o => o !== b && !['group', 'bar', 'term'].includes(o.shape) && !o.ghost);
+    const clear = (x, e) => O.every(o => o === e.a || !(x > o.x - 6 && x < o.x + o.w + 6 && Math.max(e.y, e.sy) > o.y - 6 && Math.min(e.y, e.sy) < o.y + o.h + 6) && !(o.x < x && o.x + o.w > e.a.x + e.a.w && e.sy > o.y - 4 && e.sy < o.y + o.h + 4) && !(o.x + o.w > x && o.x < b.x && e.y > o.y - 4 && e.y < o.y + o.h + 4));
+    for (const e of ahead) {
+      const i = lanes.indexOf(e), from = e.a.x + e.a.w, P = (x, y) => ({ x, y });
+      if (i < 0) { out.set(e.l.id, [P(from, e.sy), P(b.x, e.sy)]); continue; }
+      let x = first - i * step; if (!clear(x, e)) for (let t = b.x - 14; t > from + 12; t -= 11) if (clear(t, e)) { x = t; break; }
+      out.set(e.l.id, [P(from, e.sy), P(x, e.sy), P(x, e.y), P(b.x, e.y)]);
+    }
+    behind.forEach((e, i) => { const x = Math.min(e.a.x, b.x) - 34 - (lanes.length + i) * 18; out.set(e.l.id, [{ x: e.a.x, y: e.sy }, { x, y: e.sy }, { x, y: e.y }, { x: b.x, y: e.y }]); });
+  }
+  return out;
+}
 /* A polyline with rounded corners, the middle of its longest run (for the tag) and its end angle (for the arrow). */
 function roundPath(pts, rad = 18) {
   let d = `M${pts[0].x},${pts[0].y}`;
@@ -138,6 +159,7 @@ function diagramHTML(dg, edit, marks) {
   const hs = dg.boxes.filter(b => !b.ghost && !['group', 'bar', 'term'].includes(b.shape)).map(b => b.h).sort((p, q) => p - q);
   const ts = clamp((hs[hs.length >> 1] || 110) / 110, .3, 1.15), lw = Math.max(2, 5 * ts);
   let svg = `<svg class="dlinks" viewBox="0 0 1600 900">`, pills = '';
+  const logic = dg.logic ? seedRun(Decisions.create(dg.logic)) : null, slots = slotRoutes(dg, logic, bx);
   for (const l of dg.links) {
     const a = bx.get(l.from), b = bx.get(l.to); if (!a || !b) continue;
     /* Linkboard's own route, while both ends still touch their boxes (move a box and the slide routes it afresh) */
@@ -153,8 +175,8 @@ function diagramHTML(dg, edit, marks) {
       if (l.label) pills += `<div class="dpill" data-mid="l:${l.id}" data-pl="${l.id}" style="left:${(A.x+B.x)/2}px;top:${(A.y+B.y)/2}px;--c:${c}">${esc(l.label)}</div>`;
       continue;
     }
-    const own = l.pts?.length >= 2 && boxDist(l.pts[0], a) < 6 && boxDist(l.pts[l.pts.length - 1], b) < 6;
-    const r = own ? roundPath(l.pts.map(q => ({ x: q[0], y: q[1] })), 18 * ts) : route(a, b, dg.boxes), c = PAL[l.color] || PAL.slate, sel = edit && st.edSel === 'l:' + l.id;
+    const own = l.pts?.length >= 2 && boxDist(l.pts[0], a) < 6 && boxDist(l.pts[l.pts.length - 1], b) < 6 && (!slots.has(l.id) || Math.abs(l.pts.at(-1)[1] - slots.get(l.id).at(-1).y) < 6);
+    const r = own ? roundPath(l.pts.map(q => ({ x: q[0], y: q[1] })), 18 * ts) : slots.has(l.id) ? roundPath(slots.get(l.id), 12 * ts) : route(a, b, dg.boxes), c = PAL[l.color] || PAL.slate, sel = edit && st.edSel === 'l:' + l.id;
     const extra = own ? (l.extra || []).map(e => roundPath(e.map(q => ({ x: q[0], y: q[1] })), 18 * ts).d).join('') : '';
     svg += `<g data-lid="${l.id}"${l.ghost ? ' class="ghost"' : ''} style="--c:${c}"><path class="dlink-hit" data-link="${l.id}" d="${r.d}${extra}"/><path class="dl ${l.style || ''}${sel ? ' sel' : ''}" style="stroke-width:${lw.toFixed(1)}px" d="${r.d}${extra}"/>`;
     if (l.arrow !== false && b.shape !== 'bar') { const s = Math.max(8, 16 * ts), a1 = r.ang + 2.6, a2 = r.ang - 2.6; svg += `<path class="darrow" d="M${r.end.x},${r.end.y} L${r.end.x + Math.cos(a1) * s},${r.end.y + Math.sin(a1) * s} L${r.end.x + Math.cos(a2) * s},${r.end.y + Math.sin(a2) * s}Z"/>`; }
@@ -170,19 +192,20 @@ function diagramHTML(dg, edit, marks) {
   }
   /* groups first, the biggest at the back, so a group inside a group sits on top of it */
   const isG = b => b.shape === 'group', tab = ts < .8;
-  const logic=dg.logic?Decisions.create(dg.logic):null;
   const boxes = [...dg.boxes].sort((a, b) => isG(b) - isG(a) || (isG(a) && isG(b) ? b.w * b.h - a.w * a.h : 0)).map(b => { const m = marks?.get(b.id);
     const rule=logic&&blockSummary(logic,b.id);
-    const sum=logic?.nodes.get(b.id)?.logic.op==='add';
+    const own=logic?.nodes.get(b.id)?.logic, sum=own?.op==='add'&&!(own.shared&&b.w>=180);
     const title=sum?` title="${esc(b.label)}"`:'';
+    const op=logic?.nodes.get(b.id)?.logic.op,still=['dice','histogram','plot'].includes(op)&&b.h>90?`<svg class="chance-still" viewBox="0 0 ${+b.w} ${+b.h}"><g transform="translate(${b.w*.07},${b.h*.2})">${chanceStill(logic,b.id,b.w*.86,b.h*(op==='dice'?.6:.7),PAL[b.color]||PAL.slate)}</g></svg>`:op==='ranges'?`<svg class="chance-still ranges-still" viewBox="0 0 ${+b.w} ${+b.h}" role="img" aria-label="${esc(rangesText(logic,b.id))}">${rangesSVG(logic,b.id,+b.w,+b.h,{colour:PAL[b.color]||PAL.slate,ink:'var(--s-ink)'})}</svg>`:'';
     if(sum)b={...b,label:'Σ',sub:''};
+    else if(op==='ranges')b={...b,label:'',sub:''};
     else if(rule)b={...b,sub:rule};
     const pad = [10 * ts, 16 * ts], bw = Math.max(1.5, 3 * ts), target = clamp(30 * ts * 1.3, 11, 30);
-    const f = isG(b) ? clamp(24 * ts * 1.3, 11, 24) : b.shape === 'bar' ? clamp(22 * ts * 1.2, 11, 22) : fitFont(b.label, b.w - 2 * (pad[1] + bw), (b.h - 2 * (pad[0] + bw)) * (b.sub ? .66 : 1), target);
+    const f = isG(b) ? clamp(24 * ts * 1.3, 11, 24) : b.shape === 'bar' ? clamp(22 * ts * 1.2, 11, 22) : fitFont(b.label, b.w - 2 * (pad[1] + bw), (b.h - 2 * (pad[0] + bw)) * (b.sub ? .66 : 1), still ? Math.min(target, 24) : target);
     const sty = ts < .999 ? `;--ts:${ts.toFixed(3)};padding:${pad[0].toFixed(1)}px ${pad[1].toFixed(1)}px;border-width:${bw.toFixed(1)}px;border-radius:${b.shape === 'pill' || b.shape === 'circle' ? '' : (22 * ts).toFixed(1) + 'px'}` : '';
     const native = b.lbShape && !isG(b) && !['rounded','pill','ellipse','note'].includes(b.lbShape);
     const silhouette = native ? `<svg viewBox="0 0 ${+b.w} ${+b.h}" preserveAspectRatio="none">${shapeSVG(b.lbShape,clamp(+b.w,1,5000),clamp(+b.h,1,5000))}</svg>` : '';
-    return `<div class="dbox${native ? ' native-shape' : ''} sh-${b.shape || 'rounded'}${b.ghost ? ' ghost' : ''}${isG(b) && tab ? ' tabbed' : ''}${edit && st.edSel === 'b:' + b.id ? ' sel' : ''}${m ? ' sq-anchor' : ''}" data-mid="b:${b.id}" data-bid="${b.id}"${title} style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;--c:${PAL[b.color] || PAL.slate}${m ? `;--qc:${m.color}` : ''}${sty}">${silhouette}${b.shape === 'term' ? '' : `<div class="dl1"${f !== 30 ? ` style="font-size:${f.toFixed(1)}px"` : ''}>${esc(b.label)}</div>`}${b.sub ? `<div class="ds"${f !== 30 ? ` style="font-size:${Math.max(9, f * .66).toFixed(1)}px"` : ''}>${esc(b.sub)}</div>` : ''}${m ? `<div class="sqb" data-choice="${m.i}" title="Side quest ${m.i + 1}: ${esc(m.label)}">${m.i + 1}</div>` : ''}${edit ? '<div class="dhandle" title="Drag to another box to connect"></div>' : ''}</div>`; }).join('');
+    return `<div class="dbox${native ? ' native-shape' : ''} sh-${b.shape || 'rounded'}${b.ghost ? ' ghost' : ''}${isG(b) && tab ? ' tabbed' : ''}${edit && st.edSel === 'b:' + b.id ? ' sel' : ''}${m ? ' sq-anchor' : ''}${still ? ' has-still' : ''}" data-mid="b:${b.id}" data-bid="${b.id}"${title} style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;--c:${PAL[b.color] || PAL.slate}${m ? `;--qc:${m.color}` : ''}${sty}">${silhouette}${still}${b.shape === 'term' ? '' : `<div class="dl1"${f !== 30 ? ` style="font-size:${f.toFixed(1)}px"` : ''}>${esc(b.label)}</div>`}${b.sub ? `<div class="ds"${f !== 30 ? ` style="font-size:${Math.max(9, f * .66).toFixed(1)}px"` : ''}>${esc(b.sub)}</div>` : ''}${m ? `<div class="sqb" data-choice="${m.i}" title="Side quest ${m.i + 1}: ${esc(m.label)}">${m.i + 1}</div>` : ''}${edit ? '<div class="dhandle" title="Drag to another box to connect"></div>' : ''}</div>`; }).join('');
   if(dg.diagramInk?.length)svg+=`<g class="slide-ink" fill="none" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">${diagramStrokesSVG(dg.diagramInk.filter(validInkStroke))}</g>`;
   const groups = boxes; // groups sorted first so they sit underneath
   /* In the editor the whole diagram has a frame: click empty space inside it (or its tab) to pick
@@ -215,12 +238,13 @@ function slideHTML(s, opt = {}) {
   else if (t === 'quote') h = `<div class="quote stext" data-mid="quote" data-field="quote">${esc(c.quote || 'A quote worth hearing.')}</div><div class="cite stext" data-field="cite">${c.cite ? '— ' + esc(c.cite) : ''}</div>`;
   else if (t === 'compare') h = hd(c) + `<div class="cmp"><div class="col" data-mid="cmpL"><h3 class="stext" data-field="leftTitle">${esc(c.leftTitle || 'Option A')}</h3><ul data-list="left">${listLI(c.left, opt.edit)}</ul></div><div class="col" data-mid="cmpR"><h3 class="stext" data-field="rightTitle">${esc(c.rightTitle || 'Option B')}</h3><ul data-list="right">${listLI(c.right, opt.edit)}</ul></div></div>`;
   else if (t === 'agenda') {
-    const T = (A || reA()).T, keys = T.filter(x => x.key && x.template !== 'title' && x.template !== 'agenda'), pos = opt.at ? (A.tIdx.get(opt.at) ?? -1) : -1;
+    const T = (A || reA()).T, keys = T.filter(x => x.key && !x.hidden && x.template !== 'title' && x.template !== 'agenda'), pos = opt.at ? (A.tIdx.get(opt.at) ?? -1) : -1;
     h = hd(c) + `<div class="agenda" data-mid="body">${keys.map((k, i) => { const ki = A.tIdx.get(k.id); return `<div class="ai${pos > ki ? ' done' : ''}${pos === ki ? ' now' : ''}"><span class="n">${String(i + 1).padStart(2, '0')}</span>${esc(sceneName(k))}</div>`; }).join('') || '<div class="ai">Mark trunk scenes as key points to fill the agenda</div>'}</div>`;
   } else if (t === 'signal' || t === 'proto' || t === 'document') h = hd(c) + `<div class="dv dv-${t}" data-mid="dv" data-sid="${s.id}">${dvStatic(s)}</div>`;
   else if (t === 'wipe') h = hd(c) + wipeHTML(s);
   else if (t === 'firmware') h = hd(c) + firmwareSlideHTML(s);
-  else if (t === 'chart') h = hd(c) + `<div class="chart" data-mid="chart" data-sid="${s.id}">${chartInner(s, opt.present || opt.edit ? CV.get(s.id) : null)}</div>`;
+  else if (t === 'chart') h = hd(c) + `<div class="chart" data-mid="chart" data-sid="${s.id}"${JSON.stringify(c.chart || {}).includes('{', 1) ? ` data-was="${esc(JSON.stringify(fillChart(c.chart)))}"` : ''}>${chartInner(s, opt.present || opt.edit ? CV.get(s.id) : null)}</div>`;
+  else if (t === 'values') h = hd(c) + valuesHTML(s, opt.edit);
   else if (t === 'questions') {
     /* A card's title and subtitle are its stub's own title and subtitle, so editing either here edits that slide. */
     const q = (A || reA()).quest, n = s.detours.length + (s.next ? 1 : 0) + (opt.edit ? 1 : 0), seen = opt.present && PR.on ? new Set([...PR.hist.map(h => h.id), PR.id]) : new Set();
@@ -233,15 +257,17 @@ function slideHTML(s, opt = {}) {
   const pics = front => (c.images || []).filter(im => (im.z === 'back') !== front).map(im => { const tc = im.tint === 'ink' ? 'var(--s-ink)' : im.tint === 'accent' ? 'var(--s-accent)' : '';
     return `<div class="simg${front ? '' : ' back'}${tc ? ' tint' : ''}${opt.edit && st.edSel === 'i:' + im.id ? ' sel' : ''}" data-mid="i:${im.id}" data-iid="${im.id}" style="left:${im.x}px;top:${im.y}px;width:${im.w}px;height:${im.h}px${tc ? `;--tc:${tc};--im:url('${im.src}')` : ''}">${tc ? '' : `<img src="${im.src}" alt="" draggable="false">`}${opt.edit ? '<div class="ihandle" title="Drag to resize"></div>' : ''}</div>`; }).join('');
   h = pics(false) + h + pics(true);
-  const no = opt.num ? `<div class="slno">${esc(opt.num)}</div>` : '';
+  const no = opt.num && !s.hidden ? `<div class="slno">${esc(opt.num)}</div>` : '';
   const tabs = sg && sg.tabs.length && t !== 'questions' ? `<div class="sqtabs">${sg.tabs.map(x => `<div class="sqt" data-choice="${x.i}" style="--qc:${x.color}" title="Side quest ${x.i + 1}"><b>${x.i + 1}</b><span><small>${x.kind}</small>${esc(x.label)}</span></div>`).join('')}</div>` : '';
-  return h + tabs + no;
+  return h + buttonsHTML(s) + tabs + no;
 }
 function makeSlide(s, opt = {}) {
   const el = document.createElement('div');
   el.className = `slide th-${deck.theme} signs-${deck.signposts || 'badges'} dens-${densityOf(s)}${s.template === 'document' ? ' docfull' : ''}${opt.edit ? ' edit' : ''}${opt.edit && st.lbPick && s.c.lb ? ' lbpick' : ''}`; el.dataset.sid = s.id;
   const bs = brandStyle(); if (bs) el.style.cssText = bs;
   el.innerHTML = slideHTML(s, opt) + brandHTML(s, opt);
+  fillTokens(el);
+  if (opt.edit || opt.present && PR.on) mountValues(el, s, !!opt.edit); else el.querySelectorAll('.vals,.vbtns').forEach(x => { x.inert = true; });
   if (opt.present) { addPulloutPins(el,s); if(PR.on)mountDecisionSlide(el,s); }
   if (opt.present && isPuzzle(s) && el.querySelector('.dg')) {
     el.classList.add('pzon'); el.querySelector('.dg .dlinks').insertAdjacentHTML('afterend', `<svg class="pzwires" viewBox="0 0 ${W} ${H}"></svg>`);
@@ -250,5 +276,5 @@ function makeSlide(s, opt = {}) {
   }
   return el;
 }
-function slideNum(s) { const a = A || reA(); if (a.tIdx.has(s.id)) return String(a.tIdx.get(s.id) + 1); const q = a.quest.get(s.id), L = n => String.fromCharCode(97 + n); return q ? `${a.tIdx.get(q.from.id) + 1}${q.many ? L(q.qn) + (q.step ? q.step + 1 : '') : L(q.step)}` : ''; }
+function slideNum(s) { const a = A || reA(); if (s.hidden) return '–'; if (a.tIdx.has(s.id)) return String(trunkNo(s.id)); const q = a.quest.get(s.id), L = n => String.fromCharCode(97 + n); return q ? `${trunkNo(q.from.id)}${q.many ? L(q.qn) + (q.step ? q.step + 1 : '') : L(q.step)}` : ''; }
 

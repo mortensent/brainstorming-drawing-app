@@ -78,7 +78,7 @@ function wallDrawing(){
 function floorConflicts(){
  const issues=[];
  for(const e of edges){
-  for(const a of room.items.filter(i=>solid(i)||i.type==='Walkway')){
+  for(const a of room.items.filter(i=>solid(i)&&!isWall(i)||i.type==='Walkway')){
    if(wallSegments(e).some(([lo,hi])=>intersects(a,e.axis==='x'?
      {x:e.pos-62.5,y:lo,w:125,h:hi-lo}:{x:lo,y:e.pos-62.5,w:hi-lo,h:125})))
     issues.push([a,a,a.name+' crosses the wall between '+room.names[e.a.id]+' and '+room.names[e.b.id]]);
@@ -86,7 +86,7 @@ function floorConflicts(){
   for(const o of openings(e)){
    const warning=trackWarning(o,e);
    if(warning)issues.push([o,o,warning]);
-   for(const a of room.items.filter(solid))if(blocksDoor(o,a))
+   for(const a of solids())if(blocksDoor(o,a))
     issues.push([a,a,a.name+(o.kind==='sliding'?' blocks the sliding panel':o.kind==='garage'?' blocks the garage threshold':' obstructs a doorway')]);
   }
  }
@@ -152,8 +152,15 @@ function shiftWall(e,value){
  const trial=room.cells.map(c=>before.includes(c)?{...c,[dim]:c[dim]+delta}:after.includes(c)?{...c,[axis]:value,[dim]:c[dim]-delta}:c);
  const next=partitions(trial);
  if(room.openings.some(o=>!next.some(w=>belongs(o.axis===axis&&o.pos===e.pos?{...o,pos:value}:o,w))))return false;
+ // Drawn walls that end on this one stretch with it.
+ const ends=new Map(),items=copyItems(),n=axis==='x'?0:1;
+ for(const l of wallsOf(items))for(const k of ['a','b'])if(Math.abs(l[k][n]-e.pos)<1&&edges.some(w=>w.axis===axis&&w.pos===e.pos&&l[k][1-n]>=w.lo&&l[k][1-n]<=w.hi)){
+  const p=[...l[k]];p[n]=value;ends.set(l.id,{...(ends.get(l.id)||{a:l.a,b:l.b}),[k]:p});
+ }
+ if(ends.size&&wallChanges(items,ends).error)return false;
  if(!drag?.moved)remember();
  if(drag)drag.moved=true;
+ if(ends.size)applyWalls(items,ends);
  for(const c of before)c[dim]+=delta;
  for(const c of after){c[axis]=value;c[dim]-=delta}
  for(const o of room.openings)if(o.axis===axis&&o.pos===e.pos)o.pos=value;

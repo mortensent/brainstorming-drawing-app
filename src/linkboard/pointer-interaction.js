@@ -333,6 +333,7 @@ function canvasMenu(e) {
   if(EDIT && nodes>1) items.push({label:'Save subsystem',fn:saveSystem});
   if (nodes) items.push({ label: 'Copy', d: 'Ctrl+C', fn: () => { if (copySel(false)) toast(`Copied ${nodes} box${nodes > 1 ? 'es' : ''}`); } });
   if (nodes && EDIT) items.push({ label: 'Cut', d: 'Ctrl+X', fn: () => copySel(true) }, { label: 'Duplicate', d: 'Ctrl+D', fn: duplicateSel });
+  if (EDIT && nd && byId(nd.dataset.node)?.logic?.op === 'choice') items.push({ label: 'Add linked dropdown', d: 'mirrors this one', fn: () => addLinkedDropdown(nd.dataset.node) });
   if (EDIT) items.push({ label: 'Paste here', d: 'Ctrl+V', fn: () => readClip().then(tx => { if (!pasteText(tx, w)) toast('Nothing to paste: copy some boxes first'); }) });
   if ((EDIT || MODE === 'comment') && one && (nd || ed)) items.push({ label: 'Handwritten review note…', d: 'question, decision or risk', fn: () => writeReviewNote(nd ? 'node' : 'edge', one) });
   if (EDIT && nd) items.push({ label: 'Rename', d: isBreakout(nd.dataset.node) ? 'Enter' : 'double-click', fn: () => inlineRename(nd.dataset.node, true) });

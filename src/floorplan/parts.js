@@ -25,9 +25,9 @@ const catalogue={
   'Air compressor':[1100,500,'Horizontal receiver tank with a motor and pump.']
  },
  Infrastructure:{
-  Wall:[2000,120,'Freestanding partition. Use Split to create a room boundary.'],
-  Window:[1500,120,'Glazed opening centred on the wall line.'],
-  Door:[900,900,'Hinged door with a quarter-circle swing. Place on a shared wall to cut an opening.'],
+  Wall:[2000,120,'Draw from corner to corner. Ends snap to other walls, and doors and windows fit into it.'],
+  Window:[1500,120,'Glazed opening. Snaps into a drawn wall or the outside wall.'],
+  Door:[900,900,'Hinged door with a quarter-circle swing. Place on any wall to cut an opening.'],
   'Double doors':[1800,900,'Two 900 mm leaves hinged at opposite ends. Place on a shared wall or on the plan.'],
   'Sliding door':[1000,180,'Wall-mounted panel. Leave one opening width of clear wall on the slide side.'],
   'Garage door':[2500,2100,'Sectional overhead door. Dashed lines show the track area above the floor.'],

@@ -162,7 +162,7 @@ document.addEventListener('keydown', e => {
       case 'q': case 'Q': toggleQA(); break;
       case 'h': case 'H': togglePause(); break;
       case 'f': case 'F': document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); break;
-      case 'Escape': if ($('.ovl.on')) closeOverlays(); else exitPresent(); break;
+      case 'Escape': if ($('#menu').style.display === 'block') $('#menu').style.display = 'none'; else if ($('.ovl.on')) closeOverlays(); else exitPresent(); break;
       default: if (/^[1-9]$/.test(e.key)) goDetour(+e.key - 1);
     }
     return;
@@ -186,7 +186,7 @@ document.addEventListener('keydown', e => {
 /* Editing shortcuts. They stay out of the way while typing, and while a menu or panel is open. */
 const EDIT_KEYS = [['M', 'Map view'], ['S or Enter', 'Scene view of the selected slide'], ['← →', 'Previous / next slide on its path'], ['↓ ↑', 'Into the first side quest / back to where it left'],
   ['P', 'Present from the selected slide'], ['Shift+P', 'Present from the start'], ['R', 'Rehearse from the selected slide'], ['T', 'Preview the transition into the selected slide'],
-  ['W', 'Audience window: a second window showing what the audience sees, live'], ['K', 'Key point on or off'], ['Ctrl+D', 'Duplicate'], ['Del', 'Delete'], ['Ctrl+Z', 'Undo'], ['+ − 0', 'Zoom in, out, fit'], ['?', 'This list']];
+  ['W', 'Audience window: a second window showing what the audience sees, live'], ['K', 'Key point on or off'], ['Ctrl+D', 'Duplicate'], ['Del', 'Delete'], ['Alt+↑ ↓', 'Move the slide earlier or later'], ['Ctrl+Z', 'Undo'], ['+ − 0', 'Zoom in, out, fit'], ['?', 'This list']];
 function setView(v) { if (st.view === v) return; st.view = v; if (v === 'scene' && !S(st.sel)) st.sel = A.T[0]?.id; render(); if (v === 'map') requestAnimationFrame(fitMap); }
 function selectScene(s) { if (!s) return; st.sel = s.id; st.edSel = null; render(); if (st.view === 'map') revealOnMap(s); }
 /* Keep the selected card on screen when the keyboard moves to it. */
@@ -202,8 +202,8 @@ function editKey(e) {
   const k = e.key, s = S(st.sel);
   if (k === 'm' || k === 'M') { setView('map'); return true; }
   if (k === 's' || k === 'S' || (k === 'Enter' && st.view === 'map' && s)) { setView('scene'); return true; }
-  if (k === 'p' || k === 'P' || k === 'F5') { e.preventDefault(); present(e.shiftKey || !s ? deck.start : s.id); return true; }
-  if (k === 'r' || k === 'R') { rehearse(e.shiftKey || !s ? deck.start : s.id); return true; }
+  if (k === 'p' || k === 'P' || k === 'F5') { e.preventDefault(); present(e.shiftKey || !s ? firstSlide() : s.id); return true; }
+  if (k === 'r' || k === 'R') { rehearse(e.shiftKey || !s ? firstSlide() : s.id); return true; }
   if ((k === 't' || k === 'T') && s) { previewInto(s); return true; }
   if (k === 'w' || k === 'W') { presenterCmd('audience'); return true; }
   if (k === '?') { showEditKeys(); return true; }
@@ -236,6 +236,7 @@ if (bc) bc.onmessage = ev => {
     }
     if (m.t === 'decision') receiveDecisions(m);
     if (m.t === 'live') receiveLive(m);
+    if (m.t === 'values') receiveValues(m);
     if (m.t === 'deck' || m.t === 'state') { deck = m.deck || deck; reA(); if(PR.on)startDecisionSession(); }
     if (m.t === 'state') { if (!PR.on) present(m.id); else { PR.id = m.id; showNow(); } }
     if (m.t === 'tv' && PR.on) {
@@ -254,13 +255,13 @@ if (bc) bc.onmessage = ev => {
     if (m.t === 'show' && PR.on && !PR.busy && S(m.id)) { if (TV.on) closeTravel(); PR.id = m.id; showNow(); }
   } else if (m.t === 'hello' && PR.on) {
     audienceLive = true;
-    bc.postMessage({t:'state',id:PR.id,deck}); sendLive();sendDecisions();
+    bc.postMessage({t:'state',id:PR.shown,deck}); sendValues();sendLive();sendDecisions();
     bc.postMessage({t:'progress',pct:PR.progress});
     bc.postMessage({t:'hl',hl:PR.hl,inter:PR.inter});
   } else if (m.t === 'hello') {
     /* opened while editing: it shows the selected slide, follows edits, and plays previews */
     audienceLive = true; audienceShown = st.sel;
-    bc.postMessage({ t: 'state', id: S(st.sel) ? st.sel : deck.start, deck });
+    bc.postMessage({ t: 'state', id: S(st.sel) ? st.sel : firstSlide(), deck });
     toast('Audience window connected: it follows the selected slide and plays transition previews');
   } else if (m.t === 'bye') audienceLive = false;
 };

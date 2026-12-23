@@ -1077,6 +1077,123 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
   .ls-out p{display:flex;justify-content:space-between;gap:12px;margin:10px 0}.ls-out .ok b{color:light-dark(#047857,#6ee7b7)}.ls-out .no b{color:light-dark(#b45309,#fdba74)}
 }
 .live-stack .dv-chips{flex:none}
+/* Dropdown options */
+.opt-table{margin:4px 0 12px}
+.opt-table p{margin:0 0 8px;color:var(--ink2);font-size:12px;line-height:1.45}
+.opt-row{display:grid;grid-template-columns:34px minmax(0,1.3fr) minmax(0,1fr) 30px;gap:6px;align-items:center;margin-bottom:5px}
+.opt-table.linked .opt-row{grid-template-columns:0 minmax(0,1.3fr) minmax(0,1fr) 0}
+.opt-head{color:var(--muted);font-size:11.5px}
+.opt-row>span{overflow-wrap:anywhere}
+.opt-row input:not([type=radio]){min-width:0;width:100%;border:1px solid var(--line2);background:var(--field);color:var(--ink);border-radius:7px;padding:7px;font:13px var(--font)}
+.opt-row input[type=radio]{margin:0 auto;width:16px;height:16px;accent-color:var(--accent)}
+.opt-row button{border:0;background:none;color:var(--muted);font-size:18px;line-height:1;height:30px;border-radius:7px;cursor:pointer}
+.opt-row button:hover{background:var(--field);color:#dc2626}
+.opt-foot{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.opt-foot button{border:0;border-radius:7px;background:var(--field);color:var(--accent-ink);font:600 12.5px var(--font);padding:8px 10px;cursor:pointer}
+.block-editor>label>input[type=checkbox]{flex:none;width:17px;height:17px}
+@media (max-width:760px){.opt-row{grid-template-columns:40px minmax(0,1.3fr) minmax(0,1fr) 44px}.opt-row input:not([type=radio]){min-height:44px;font-size:16px}.opt-row button{height:44px}.opt-foot button{min-height:44px;flex:1}.opt-row input[type=radio]{width:22px;height:22px}}
+.dv-node.dv-follows output{display:block!important}
+.block-editor .limit-row{flex:0 1 62%;width:62%;min-width:0;display:flex;gap:5px;align-items:center}
+.limit-row>:is(select,input){flex:1 1 0;min-width:0;width:0;border:1px solid var(--line2);background:var(--field);color:var(--ink);border-radius:7px;padding:7px;font:13px var(--font)}
+.limit-row>output{flex:none;max-width:45%;color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){.block-editor .limit-row{width:100%;flex:none}.limit-row>:is(select,input){min-height:44px;font-size:16px}}
+/* Dice, number makers, timers and graphs */
+.dv-node[data-state=waiting]{border-color:#94a3b8}
+.dv-face{gap:4px;justify-content:flex-start!important}
+.dv-face .dv-why b{font-size:15px}
+.face{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;position:relative}
+.face>button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.face-dice>button{flex:1;min-height:0;width:100%;border:0!important;background:none!important;padding:0!important;display:grid;place-items:center;border-radius:12px;cursor:pointer}
+.face-dice>button:hover:not(:disabled) svg{filter:brightness(1.08)}
+.face-dice>button:active:not(:disabled) svg{scale:.95}
+.face-dice svg{width:100%;height:100%;min-height:0;overflow:visible;display:block}
+.face-random,.face-normal{align-items:stretch}
+.face output{font-size:26px;font-weight:700;line-height:32px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.face small{text-align:center;max-width:none!important;font-size:11.5px;color:var(--muted)}
+.face-random>button,.face-normal>button,.face-pulse>button{margin-top:auto;width:100%;border:0!important;background:var(--accent)!important;color:#fff!important;font-weight:650!important;padding:5px 8px!important;border-radius:8px}
+.face-random>button:active,.face-normal>button:active{filter:brightness(.9)}
+.face-pulse{justify-content:center;gap:5px}.face-pulse small{font-size:13px}
+.face-pulse>button[aria-pressed=true]{background:var(--field)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--line2)}
+.beat{position:absolute;right:0;top:-20px;width:11px;height:11px;border-radius:50%;background:#94a3b8}
+.face-pulse.on .beat,.face-pulse.running .beat{background:#10b981;box-shadow:0 0 0 4px #10b98133}
+.face-histogram,.face-plot{align-items:stretch}
+.plot-area{flex:1;min-height:0}.plot-area>p{margin:auto;padding:12px;color:var(--muted);font-size:13px}
+.live-graph{display:block}
+.live-graph text{font:10.5px var(--font);fill:var(--muted);font-variant-numeric:tabular-nums}.live-graph text.none{font-size:13px}
+.live-graph .grid{stroke:var(--line);fill:none}.live-graph .axis{stroke:var(--line2);fill:none}
+.live-graph rect{opacity:.72}.live-graph rect.last{opacity:1}
+.live-graph .curve{fill:none;stroke:light-dark(#db2777,#f472b6);stroke-width:2.2}
+.live-graph .trace{fill:none;stroke-width:1.8;stroke-linejoin:round}
+.plot-key{display:flex;gap:0 12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;height:16px;overflow:hidden;padding-left:6px}
+.plot-key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.ck-curve::before{content:"";display:inline-block;width:14px;height:2.5px;border-radius:2px;background:light-dark(#db2777,#f472b6);vertical-align:3px;margin-right:5px}
+.face>.face-clear{position:absolute;right:-4px;top:-27px;width:28px;height:26px;padding:0!important;border:0!important;background:none!important;color:var(--muted);font-size:16px;cursor:pointer}
+.face>.face-clear:hover{color:var(--ink)}
+.block-editor .face-note{margin:-4px 0 8px;text-align:right;color:var(--muted);font-size:11.5px}
+.block-editor .face-adds{margin:4px 0 12px}
+.live-stack section[data-face]{position:relative}
+.live-stack .ls-dice{flex:none;display:grid;grid-auto-flow:dense;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.live-stack .ls-dice:empty{display:none}
+.live-stack .face-dice svg{height:120px}
+.live-stack .face-dice>button{min-height:120px;color:inherit}
+.live-stack .face output{font-size:34px;line-height:44px}
+.live-stack .face:not(.face-dice)>button:not(.face-clear){min-height:48px;margin-top:8px;border-radius:10px;font:600 16px var(--font)}
+.live-stack .plot-area{height:190px;flex:none}.live-stack .plot-key{height:auto;margin-top:4px}
+.live-stack .face>.face-clear{top:-34px;width:44px;height:40px;font-size:20px;border:0;background:none}
+/* Ranges */
+.dv-node.dv-ranges{padding:0;overflow:hidden}
+.ranges-face svg{display:block;width:100%;height:auto}
+.ranges-face{pointer-events:none}
+.ranges-face .share-clear{position:absolute;right:4px;top:6px;pointer-events:auto;width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--muted);font-size:17px;cursor:pointer}
+.ranges-face .share-clear:hover{color:var(--ink);background:var(--field)}
+.ranges-face .share-clear[hidden]{display:none}
+.live-stack section[data-table]{position:relative}
+.live-stack .ranges-face .share-clear{width:44px;height:44px;font-size:20px;top:2px}
+.dice-total{fill:var(--ink);font-family:var(--font);font-variant-numeric:tabular-nums}
+.dice-total .rule{font-weight:500;opacity:.75}
+.dice-total .sum{font-weight:750}
+.live-stack .ls-dice :is(.several,.alone){grid-column:1/-1}
+.live-stack .several .face-dice svg{height:170px}
+.wire-values{pointer-events:none}
+.wire-values rect{fill:var(--surface);stroke-width:1.5}
+.wire-values text{fill:var(--ink);font-family:var(--font);font-weight:650;font-variant-numeric:tabular-nums}
+.dv-more [aria-pressed=true]{background:var(--ink)!important;color:var(--surface)!important}
+.ranges-face text{font-family:var(--font);font-variant-numeric:tabular-nums}
+.dv-ranges .ranges-face{position:absolute;inset:-4px 0 0}
+.dv-ranges .dv-why{position:absolute;inset:0;border-radius:inherit;background:none!important}
+.live-stack .ranges-face{margin-top:8px;display:block!important}
+.dv-rule{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dv-operator .dv-rule{position:absolute;left:6px;right:6px;bottom:5px;text-align:center;font-size:11px}
+.ranges-edit{margin-bottom:12px}
+.ranges-edit>label{display:flex;align-items:center;gap:6px;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:8px}
+.ranges-edit>label>select,.ranges-edit [data-test]{min-width:0;border:1px solid var(--line2);background:var(--field);color:var(--ink);border-radius:7px;padding:7px;font:13px var(--font)}
+.ranges-edit>label>select{flex:0 1 62%;width:62%}
+.ranges-row{border-top:1px solid var(--line);padding:7px 0}
+.ranges-row>div{display:flex;align-items:center;gap:6px;margin:3px 0}
+.ranges-row [data-test]{flex:0 0 88px}
+.ranges-row .limit-row{flex:1.7 1 0;width:0}
+.ranges-row [data-word]{flex:1 1 0;width:0;min-width:0;border:1px solid var(--line2);background:var(--field);color:var(--ink);border-radius:7px;padding:7px;font:13px var(--font)}
+.ranges-row b{font-size:12px;font-weight:600;color:var(--ink2)}
+.ranges-edit>.ranges-share{margin-top:6px}
+@media (max-width:760px){.ranges-edit>.ranges-share{min-height:44px}.ranges-share input{width:22px;height:22px}}
+.ranges-row i{font-style:normal;color:var(--muted);font-size:12px;flex:0 0 auto}
+.ranges-row [data-drop]{border:0;background:none;color:var(--muted);font-size:18px;width:26px;height:30px;border-radius:7px;cursor:pointer;flex:none}
+.ranges-row [data-drop]:hover{background:var(--field);color:#dc2626}
+@media (min-width:761px){.ranges-row>div{gap:4px}.ranges-row [data-test]{flex-basis:88px}.ranges-row :is(select,input){padding-inline:5px 3px}.ranges-row .limit-row>select{flex-grow:1.5}.ranges-row [data-drop]{width:20px;padding:0}}
+@media (max-width:760px){.ranges-edit>label>select,.ranges-edit [data-test]{min-height:44px;font-size:16px}.ranges-row [data-test]{flex-basis:112px}.ranges-row [data-word]{min-height:44px;font-size:16px}.ranges-row [data-drop]{width:44px;height:44px}}
+/* A new box from inside the Ranges settings */
+.source-form{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px!important;padding:10px;border-radius:10px;background:var(--accent-soft);align-items:end!important}
+.source-form label{display:flex;flex-direction:column;gap:3px;margin:0;color:var(--ink2);font-size:12px;min-width:0}
+.source-form>:is(.wide,.source-kinds,.source-do,small){grid-column:1/-1}
+.source-form :is(input,select){width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:7px;padding:7px;font:13px var(--font)}
+.source-form button{border:1px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 4px;font:600 12px var(--font);cursor:pointer;min-width:0}
+.source-kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.source-kinds b{display:block;font-size:15px;line-height:18px}
+.source-form :is([aria-checked=true],[aria-pressed=true],[data-create]){background:var(--accent);border-color:var(--accent);color:#fff}
+.source-form label:has(.source-dice){grid-column:1/-1}
+.source-dice{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:3px}
+.source-do{display:flex;gap:6px;justify-content:flex-end}.source-do button{padding:8px 14px}
+.source-form small:empty{display:none}.source-form small{color:light-dark(#b45309,#fdba74)!important}
+@media (max-width:760px){.source-form :is(input,select){min-height:44px;font-size:16px}.source-form button{min-height:44px;font-size:14px}.source-do button{flex:1}}
 
 #blocks-present[hidden]{display:none}
 #blocks-present{color:var(--accent-ink);background:var(--accent-soft)}
@@ -1320,7 +1437,7 @@ const UI = (() => {
   function close() {
     if (!pop) return false;
     const p = pop, f = onClose;
-    closedAt = popAt; closedTime = Date.now();
+    closedAt = null;
     pop = popAt = onClose = null; p.remove(); f?.();
     return true;
   }
@@ -1347,7 +1464,10 @@ const UI = (() => {
     pop.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + 'px';
   }
   document.addEventListener('pointerdown', e => {
-    if (pop && !pop.contains(e.target) && !e.target.closest('#menu')) close();
+    if (!pop || pop.contains(e.target) || e.target.closest('#menu')) return;
+    // Only a press on the button itself counts as closing it: choosing something and pressing it again reopens.
+    const at = popAt?.contains?.(e.target) ? popAt : null;
+    close(); closedAt = at; closedTime = Date.now();
   }, true);
   document.addEventListener('keydown', e => { if (pop && e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); } }, true);
   addEventListener('resize', () => { if (!pop?.contains(document.activeElement)) close(); });
@@ -1474,33 +1594,123 @@ const UI = (() => {
   return { open, close, place, select, placeBar, finder, organise, openTab, reveal, get popup() { return pop; } };
 })();
 
+// Random numbers and the samples behind the graph boxes. No drawing here, so tests can run it alone.
+const Chance=(()=>{
+  const tidy=v=>Number(v.toPrecision(12));
+  // One result. A step makes every allowed value equally likely, both ends included.
+  function draw(op,p,random){
+    if(op==='dice')return 1+Math.floor(random()*p.sides);
+    if(op==='random'){
+      if(!(p.step>0))return p.min+random()*(p.max-p.min);
+      return tidy(p.min+Math.floor(random()*(Math.floor((p.max-p.min)/p.step+1e-9)+1))*p.step);
+    }
+    const v=p.mean+p.sd*Math.sqrt(-2*Math.log(1-random()))*Math.cos(2*Math.PI*random());
+    return p.step>0?tidy(Math.round(v/p.step)*p.step):v;
+  }
+  // Several dice in one go. `kept` marks the ones that count when only the best or worst do.
+  function roll({sides,count=1,keep='all',keepN=1},random){
+    const faces=Array.from({length:count},()=>draw('dice',{sides},random)), order=faces.map((_,i)=>i);
+    if(keep==='high'||keep==='low')order.sort((a,b)=>(keep==='high'?faces[b]-faces[a]:faces[a]-faces[b])||a-b).splice(keepN);
+    const kept=faces.map((_,i)=>order.includes(i));
+    return {faces,kept,sum:faces.reduce((t,v,i)=>t+(kept[i]?v:0),0)};
+  }
+  // Bars for values between lo and hi. Values on a step get whole steps per bar, so no bar is favoured.
+  function layout(lo,hi,{step=0,base=0,bars=0}={}){
+    if(!(hi>lo)){const half=step>0?step/2:Math.max(.5,Math.abs(lo)*.05);return {x0:lo-half,w:half*2,n:1}}
+    if(step>0){
+      const i0=Math.floor((lo-base)/step+1e-9),count=Math.ceil((hi-base)/step-1e-9)-i0+1;
+      if(count<=(bars||40))return {x0:base+(i0-.5)*step,w:step,n:count};
+      const want=count/(bars||25);let k=Math.max(2,Math.round(want));
+      for(const c of [count-1,count]){let best=null;for(let d=2;d<=count/8&&d<=want*1.7;d++)if(c%d===0&&d>=want*.6&&(best===null||Math.abs(d-want)<Math.abs(best-want)))best=d;if(best){k=best;break}}
+      const rest=count%k;
+      return {x0:base+i0*step,w:k*step,n:Math.floor(count/k)+(rest>k*.25?1:0)};
+    }
+    const n=bars||25;return {x0:lo,w:(hi-lo)/n,n};
+  }
+  const slot=(l,v)=>Math.min(l.n-1,Math.max(0,Math.floor((v-l.x0)/l.w+1e-9)));
+  const LIMIT=200000;
+  const fresh=()=>({data:[],lo:Infinity,hi:-Infinity,mean:0,sq:0,n:0,lay:null,counts:null,done:0});
+  function add(m,v){
+    if(m.n>=LIMIT)return;
+    m.data.push(v);m.n++;m.lo=Math.min(m.lo,v);m.hi=Math.max(m.hi,v);
+    const d=v-m.mean;m.mean+=d/m.n;m.sq+=d*(v-m.mean);
+  }
+  // Counts are kept between calls and redone only when the bars themselves change.
+  function bars(m,shape,opt){
+    const lo=Math.min(m.lo,shape?.lo??Infinity),hi=Math.max(m.hi,shape?.hi??-Infinity),sd=m.n>1?Math.sqrt(m.sq/(m.n-1)):0;
+    if(!(hi>=lo))return {kind:'bars',x0:0,w:1,counts:[],n:0};
+    const lay=layout(lo,hi,{step:shape?.step||0,base:shape?.base||0,bars:opt.bars}),same=m.lay&&m.lay.x0===lay.x0&&m.lay.w===lay.w&&m.lay.n===lay.n;
+    if(!same){m.lay=lay;m.counts=Array(lay.n).fill(0);m.done=0}
+    while(m.done<m.data.length)m.counts[slot(lay,m.data[m.done++])]++;
+    const known=shape?.sd!==undefined,want=opt.curve??known;
+    const curve=!want?null:known?{mean:shape.mean,sd:shape.sd}:sd>0?{mean:m.mean,sd,fitted:true}:null;
+    return {kind:'bars',x0:lay.x0,w:lay.w,single:shape?.step===lay.w,counts:m.counts.slice(),n:m.n,mean:m.mean,sd,full:m.n>=LIMIT,last:m.n?slot(lay,m.data[m.n-1]):-1,curve:curve?.sd>0?curve:null};
+  }
+  return {draw,roll,layout,slot,fresh,add,bars,LIMIT};
+})();
+
 // A drawing supplies the wiring. Only nodes with an explicit logic type participate.
 // Time is supplied by the caller in monotonic milliseconds, including in tests.
 const Decisions = (() => {
   const groups = {
     Controls: {switch:'Switch',button:'Momentary button',slider:'Slider',number:'Number',choice:'Dropdown',text:'Text',elapsed:'Elapsed time'},
     Gates: {and:'AND',or:'OR',not:'NOT',xor:'XOR',nand:'NAND',nor:'NOR',xnor:'XNOR'},
-    Decisions: {threshold:'Threshold',compare:'Compare',range:'Inside range',outside:'Outside range',match:'Text equals',status:'Conditional text',select:'Choose number',lookup:'Lookup table',truth:'Truth table'},
+    Decisions: {threshold:'Threshold',compare:'Compare',range:'Inside range',outside:'Outside range',match:'Text equals',status:'Conditional text',select:'Choose number',ranges:'Ranges',lookup:'Lookup table',truth:'Truth table'},
     Maths: {add:'Sum',sub:'Subtract',mul:'Multiply',div:'Divide',min:'Minimum',max:'Maximum',avg:'Average',scale:'Scale + offset',percent:'Percentage',clamp:'Clamp',round:'Round'},
     Sequence: {latch:'Latch',onDelay:'On delay',offDelay:'Off delay',count:'Counter',rise:'Rising edge',fall:'Falling edge'},
+    Chance: {dice:'Dice',random:'Random number',normal:'Normal distribution',pulse:'Repeat timer'},
+    Graphs: {histogram:'Bar graph',plot:'Line graph'},
     Outputs: {lamp:'Indicator',display:'Numeric display',gauge:'Gauge',warning:'Warning',label:'Text display'}
   };
   const names = Object.assign({}, ...Object.values(groups));
   const units = ['','s','ms','min','h','days','£','$','€','V','mV','A','mA','W','kW','Wh','kWh','°C','°F','K','rpm','Hz','bar','Pa','kg','mm','m','m/s','%'];
   const controls = Object.keys(groups.Controls);
+  // Boxes that make a new value when clicked, or when a wired On/Off signal turns on.
+  const makers=['dice','random','normal'], graphs=['histogram','plot'];
+  // Settings another box can supply, in the order an undescribed wire fills them.
+  const linkable={slider:['max','min'],number:['max','min'],random:['max','min'],dice:['bonus'],normal:['mean','sd'],pulse:['rate']};
+  // The dice in one box, with older drawings and odd numbers put right.
+  const pool=c=>{const count=Math.min(20,Math.max(1,Math.round(c.count)||1)),keep=count>1&&['high','low'].includes(c.keep)?c.keep:'all';
+    return {sides:Math.round(c.sides),count,keep,keepN:keep==='all'?count:Math.min(count,Math.max(1,Math.round(c.keepN)||1))}};
+  // Rows of a Ranges box: {id,test,limit,to,text}. The first that fits wins, and `other` and `otherText`
+  // cover the rest. A row gives its number, and its text to boxes that take text.
+  const bands=c=>Array.isArray(c.bands)?c.bands:[];
+  const slots=c=>c.op!=='ranges'?linkable[c.op]||[]:['value',...bands(c).map(b=>'limit-'+b.id),...bands(c).map(b=>'to-'+b.id),'to-else'];
+  const waiting='No value yet';
   const bool = 'boolean', num = 'number', str = 'string';
   function type(op) {
     if (['choice','text','status','label'].includes(op)) return str;
-    if (['slider','number','elapsed','count','display','gauge','select','lookup'].includes(op) || Object.hasOwn(groups.Maths,op)) return num;
+    if (['slider','number','elapsed','count','display','gauge','select','lookup','ranges',...makers,...graphs].includes(op) || Object.hasOwn(groups.Maths,op)) return num;
     return bool;
   }
+  // A dropdown gives its text, or its number, or its selection to another dropdown.
+  const gives = (op,kind) => ['maker','tally'].includes(kind)?type(op)!==str||op==='choice':op==='choice'?[str,num,'choice'].includes(kind):op==='ranges'?[str,num].includes(kind):type(op)===kind;
+  // Dropdown rows: {id,text,value}. Older drawings hold plain text, whose id is that text.
+  const rows = c => (Array.isArray(c.options)?c.options:[]).map(o=>typeof o==='string'?{id:o,text:o}:
+    {id:String(o.id),text:String(o.text??''),...(Number.isFinite(o.value)?{value:o.value}:{})});
+  const findRow = (list,v) => list.find(r=>r.id===v)||list.find(r=>r.text===v);
+  const sameText = (a,b) => a.trim().toLowerCase()===b.trim().toLowerCase();
+  // Nearest allowed value: inside the limits and on a step.
+  const fit = (step,{min,max},v) => {
+    const base=Number.isFinite(min)?min:0;
+    v=Math.min(max??Infinity,Math.max(min??-Infinity,v));
+    if(step>0)v=Number((base+Math.round((v-base)/step)*step).toPrecision(14));
+    return Math.min(max??Infinity,v);
+  };
   function spec(op) {
+    if (op==='choice') return [0,1,'choice'];
+    if (makers.includes(op)) return [0,Infinity,'maker'];   // a trigger and its settings, checked when it runs
+    if (Object.hasOwn(linkable,op)) return [0,linkable[op].length,num];
+    if (op==='ranges') return [0,Infinity,num];
+    if (['add','mul'].includes(op)) return [1,Infinity,'tally'];   // On counts as 1 and Off as 0
+    if (op==='plot') return [1,4,num];
+    if (op==='histogram') return [1,1,num];
     if (controls.includes(op)) return [0,0];
     if (['match','label'].includes(op)) return [1,1,str];
     if (op==='threshold') return [1,1,num];
     if (op==='compare') return [1,2,num];
     if (['sub','div','percent'].includes(op)) return [2,2,num];
-    if (['add','mul','min','max','avg'].includes(op)) return [1,Infinity,num];
+    if (['min','max','avg'].includes(op)) return [1,Infinity,num];
     if (['range','outside','scale','clamp','round','lookup','display','gauge'].includes(op)) return [1,1,num];
     if (['latch','count'].includes(op)) return [1,2,bool];
     if (op==='truth') return [1,12,bool];
@@ -1511,11 +1721,11 @@ const Decisions = (() => {
     const nodes=d.nodes.filter(n=>n.logic).map(n=>({id:n.id,name:n.name,logic:n.logic}));
     const ids=new Set(nodes.map(n=>n.id));
     const links=d.edges.filter(e=>ids.has(e.from)&&ids.has(e.to)&&!e.logicOff)
-      .map(e=>({from:e.from,to:e.to}));
+      .map(e=>({from:e.from,to:e.to,...(e.logicRole?{role:e.logicRole}:{})}));
     return {id:d.id,nodes,links,scenarios:d.logicScenarios||[]};
   }
-  const initial = c => c.op==='button'?false:c.op==='switch'?!!c.value:
-    c.op==='choice'?(c.value||c.options?.[0]||''):c.op==='text'?String(c.value??''):Number(c.value??0);
+  const initial = c => c.op==='button'?false:['switch','pulse'].includes(c.op)?!!c.value:
+    c.op==='choice'?((findRow(rows(c),c.value)||rows(c)[0])?.id||''):c.op==='text'?String(c.value??''):Number(c.value??0);
   const format = (v,unit='') => v==null?'—':typeof v==='boolean'?(v?'On':'Off'):
     typeof v==='string'?v:/^[£$€]$/.test(unit)?unit+v.toFixed(2):Number(v.toFixed(5))+(unit?' '+unit:'');
   function calculate(c, args, m, time) {
@@ -1562,13 +1772,13 @@ const Decisions = (() => {
         m.since??=time;
         return time-m.since>=c.seconds*1000?on:!on;
       }
-      case 'lamp':case 'display':case 'gauge':case 'label':case 'warning':return a;
+      case 'histogram':case 'plot':case 'lamp':case 'display':case 'gauge':case 'label':case 'warning':return a;
       default:throw Error('Unknown operation');
     }
   }
-  function create(graph,start=0) {
+  function create(graph,start=0,{random=Math.random}={}) {
     // Keep live property changes separate from saved defaults and deck exports.
-    const nodes=new Map(graph.nodes.map(n=>[n.id,{...n,logic:{...n.logic}}])), inputs=new Map(), memory=new Map();
+    const nodes=new Map(graph.nodes.map(n=>[n.id,{...n,logic:{...n.logic}}])), inputs=new Map(), roles=new Map(), memory=new Map();
     const overrides=new Map();
     function setThreshold(id,patch){
       if(!nodes.has(id))return;
@@ -1579,11 +1789,203 @@ const Decisions = (() => {
       for(const n of graph.nodes)if(overrides.has(n.id))nodes.get(n.id).logic={...n.logic};
       overrides.clear();
     }
-    for(const id of nodes.keys()) inputs.set(id,[]);
-    for(const {from,to} of graph.links) if(nodes.has(from)&&nodes.has(to))inputs.get(to).push(from);
-    const values=new Map(), errors=new Map(), levels=new Map(), history=[], settings=new Map();
+    for(const id of nodes.keys()){inputs.set(id,[]);roles.set(id,[])}
+    for(const {from,to,role} of graph.links) if(nodes.has(from)&&nodes.has(to)){inputs.get(to).push(from);roles.get(to).push(role)}
+    // Which connected box supplies which setting. An On/Off signal into a chance box is its trigger.
+    function wired(id){
+      const op=nodes.get(id)?.logic.op, keys=op?slots(nodes.get(id).logic):[], out=Object.fromEntries(keys.map(k=>[k,null])), rest=[];
+      if(makers.includes(op))out.go=null;
+      if(!keys.length&&!makers.includes(op))return out;
+      inputs.get(id).forEach((k,i)=>{
+        if(op==='ranges'){
+          const uses=(roles.get(id)[i]||'').split(',').filter(Boolean);
+          if(!uses.length)rest.push(k);
+          for(const r of uses)if(keys.includes(r)&&out[r]===null)out[r]=k;
+          return;
+        }
+        const r=roles.get(id)[i], signal=type(nodes.get(k).logic.op)===bool;
+        if(signal){if(out.go===null)out.go=k}
+        else if(keys.includes(r)&&out[r]===null)out[r]=k;else rest.push(k);
+      });
+      for(const k of rest){const free=keys.find(x=>out[x]===null);if(free)out[free]=k}
+      return out;
+    }
+    const setting=(id,key,from=wired(id))=>from[key]==null?nodes.get(id).logic[key]:number(from[key])??nodes.get(id).logic[key];
+    const limitFrom=id=>{const w=['slider','number','random'].includes(nodes.get(id)?.logic.op)?wired(id):{};return {min:w.min??null,max:w.max??null}};
+    function limits(id){const from=limitFrom(id);return {min:setting(id,'min',from),max:setting(id,'max',from)}}
+    // A dropdown wired from another takes its rows and its selection from there. Only the numbers are its own.
+    const bandText=(id,row)=>{
+      const b=bands(nodes.get(id).logic).find(b=>b.id===row), w=wired(id), from=w['limit-'+row];
+      return b?(b.test||'<')+' '+(from==null?format(b.limit,nodes.get(w.value)?.logic.unit):nodes.get(from).name):'otherwise';
+    };
+    // What a box supplies to a Ranges cell, or the number typed there.
+    function supply(from,fixed){
+      if(from==null)return fixed??0;
+      const n=nodes.get(from), err=errors.get(from);
+      if(err===waiting)throw Error(waiting);
+      if(err)throw Error(n.name+' · '+err);
+      const v=number(from);
+      if(typeof v!=='number')throw Error(n.logic.op==='choice'?'“'+values.get(from)+'” has no value in '+n.name:'Needs number from '+n.name);
+      return v;
+    }
+    function pickBand(id){
+      const c=nodes.get(id).logic, w=wired(id), list=bands(c);
+      if(w.value===null)throw Error('Connect a value');
+      const v=supply(w.value), at=list.map(b=>supply(w['limit-'+b.id],b.limit));
+      for(let i=1;i<at.length;i++)if(at[i]<at[i-1]){
+        const say=j=>{const k=w['limit-'+list[j].id];return (k===null?'':nodes.get(k).name+' ')+format(at[j],nodes.get(w.value).logic.unit)};
+        throw Error('Limits out of order · '+say(i-1)+' is above '+say(i));
+      }
+      return list.find((b,i)=>b.test==='≤'?v<=at[i]:v<at[i])?.id??'else';
+    }
+    const band=id=>{try{return nodes.get(id)?.logic.op==='ranges'?pickBand(id):null}catch{return null}};
+    const wordOf=(id,row)=>{const c=nodes.get(id).logic;return String((row==='else'?c.otherText:bands(c).find(b=>b.id===row)?.text)??'').trim()};
+    const word=id=>{const row=band(id);return row===null?'':wordOf(id,row)};
+    // Only the row in use has to have a result. The others may still be waiting for theirs.
+    function ranged(id){
+      const c=nodes.get(id).logic, w=wired(id), used=Object.values(w), unit=k=>nodes.get(k)?.logic.unit;
+      const mixed=(result,own)=>new Set([own,...Object.keys(w).filter(k=>k.startsWith('to-')===result).map(k=>unit(w[k]))].filter(Boolean)).size>1;
+      if(inputs.get(id).some(k=>!used.includes(k)))throw Error('A connection is not used · choose its place in Details');
+      if(mixed(false)||mixed(true,c.unit))throw Error('Different units · convert with Scale first');
+      const row=pickBand(id);
+      return supply(w['to-'+row],row==='else'?c.other:bands(c).find(b=>b.id===row).to);
+    }
+    const follows=id=>nodes.get(id)?.logic.op==='choice'?(inputs.get(id)||[]).find(k=>nodes.get(k)?.logic.op==='choice')??null:null;
+    function rowsOf(id,seen=new Set()){
+      const own=rows(nodes.get(id).logic), from=follows(id);
+      if(from===null||seen.has(id))return own;
+      seen.add(id);
+      const lead=rowsOf(from,seen);
+      return lead.map(({id:key,text})=>{
+        const mine=own.find(r=>sameText(r.text,text))||own.find(r=>r.id===key&&!lead.some(x=>sameText(x.text,r.text)));
+        return {id:key,text,...(mine&&'value' in mine?{value:mine.value}:{})};
+      });
+    }
+    const row=id=>rowsOf(id).find(r=>r.text===values.get(id));
+    const number=id=>nodes.get(id)?.logic.op==='choice'?row(id)?.value:values.get(id);
+    const rowLabel=(id,r)=>{const c=nodes.get(id).logic;return !r?'—':r.text+(r.value===undefined||c.hideValues?'':' · '+format(r.value,c.unit))};
+    // What to print for a box: a dropdown shows its text and its number.
+    const show=id=>{const n=nodes.get(id);if(n.logic.op==='ranges'&&values.get(id)!=null&&word(id))return word(id)+' · '+format(values.get(id),n.logic.unit);return n.logic.op==='choice'&&values.get(id)!=null?rowLabel(id,row(id)):format(values.get(id),n.logic.unit)};
+    const label=(id,v)=>nodes.get(id).logic.op==='choice'?rowLabel(id,findRow(rowsOf(id),v)):format(v,nodes.get(id).logic.unit);
+    // The option a Text equals box looks for. Its id survives a rename.
+    const matched=id=>{const c=nodes.get(id).logic,list=rowsOf(inputs.get(id)[0]);return list.find(r=>r.id===c.matchId)||list.find(r=>r.text===c.match)||(c.matchId?undefined:list.find(r=>r.id===c.match))};
+    const sample=id=>{const n=nodes.get(id);return n.logic.op==='choice'?number(id)??null:values.get(id)};
+    const values=new Map(), errors=new Map(), levels=new Map(), history=[], settings=new Map(), asked=new Set();
+    const timers=graph.nodes.filter(n=>n.logic.op==='pulse').map(n=>n.id);
+    // Each on and each off of a repeat timer is its own step of the whole diagram, at its own time.
+    // So two dice on one timer land together, and every roll reaches the graph however fast they come.
     function tick(now) {
-      const time=Math.max(0,now-start), visiting=new Set();
+      const time=Math.max(0,now-start);
+      for(const id of timers){const m=memory.get(id);if(!settings.get(id)){m.next=null;m.on=false}else m.next??=time}
+      for(let left=4000;;){
+        const next=Math.min(...timers.map(id=>memory.get(id).next??Infinity));
+        if(!(next<=time))break;
+        const slow=!left--;   // far behind, after the page was asleep: carry on from now
+        for(const id of timers){
+          const m=memory.get(id);if(m.next===null||m.next>next+1e-6)continue;
+          const rate=setting(id,'rate');m.on=!m.on;m.next=(slow?time:next)+500/Math.min(1000,rate>0?rate:1);
+        }
+        pass(next,false);
+        if(slow){for(const id of timers){const m=memory.get(id);if(m.next!==null&&m.next<=time)m.next=time+1}break}
+      }
+      pass(time,true);
+    }
+    function make(id,c,from) {
+      const m=memory.get(id), signal=from.go==null?undefined:errors.has(from.go)?undefined:values.get(from.go);
+      const go=asked.has(id)||(signal===true&&m.signal===false);
+      m.signal=signal;
+      const p={step:c.step,...(c.op==='dice'?pool(c):{})};
+      for(const k of linkable[c.op]||[])p[k]=setting(id,k,from);
+      if(c.op==='dice'&&!(p.sides>=2))throw Error('A dice needs at least 2 sides');
+      if(c.op==='random'&&p.min>p.max)throw Error('Minimum '+format(p.min,c.unit)+' is above maximum '+format(p.max,c.unit));
+      if(c.op==='normal'&&p.sd<0)throw Error('The standard deviation is below zero');
+      if(go){if(c.op==='dice')m.rolled=Chance.roll(p,random);else m.value=Chance.draw(c.op,p,random);m.made=(m.made||0)+1}
+      // What is added follows its source, so the dice on show and the number added always make the total.
+      if(m.rolled)m.value=m.rolled.sum+(p.bonus??0);
+      if(m.value===undefined)throw Error(waiting);
+      return [m.value,go];
+    }
+    // What is known about a signal before any samples: its ends, its step and its true mean and spread.
+    function shape(id,depth=0) {
+      const n=nodes.get(id), c=n?.logic, src=inputs.get(id);
+      if(!c||depth>12)return null;
+      if(c.op==='dice'){const p=pool(c),add=setting(id,'bonus')??0;return {lo:p.keepN+add,hi:p.keepN*p.sides+add,step:1,base:add}}
+      if(c.op==='random'){const l=limits(id);return {lo:l.min,hi:l.max,step:c.step||0,base:l.min}}
+      if(c.op==='normal'){const mean=setting(id,'mean'),sd=setting(id,'sd');return {lo:mean-4*sd,hi:mean+4*sd,step:c.step||0,base:0,mean,sd}}
+      if(!['add','sub','avg','round','scale','display','gauge',...graphs].includes(c.op))return null;
+      const all=src.map(k=>shape(k,depth+1));
+      if(!all.length||all.some(s=>!s))return null;
+      const [a,b]=all;
+      if(c.op==='display'||c.op==='gauge'||graphs.includes(c.op))return a;
+      if(c.op==='round')return {lo:Math.round(a.lo),hi:Math.round(a.hi),step:1,base:0};
+      if(c.op==='scale'){const e=[a.lo*c.factor+c.offset,a.hi*c.factor+c.offset];return {lo:Math.min(...e),hi:Math.max(...e),step:a.step*Math.abs(c.factor),base:a.base*c.factor+c.offset,...(a.sd===undefined?{}:{mean:a.mean*c.factor+c.offset,sd:a.sd*Math.abs(c.factor)})}}
+      const k=c.op==='avg'?1/all.length:1, sum=key=>all.reduce((x,s)=>x+s[key],0)*k;
+      const least=Math.min(...all.map(s=>s.step)), whole=least>0&&all.every(s=>Math.abs(s.step/least-Math.round(s.step/least))<1e-6);
+      const out={step:whole?least*k:0,base:c.op==='sub'?a.base-b.base:sum('base')};
+      if(all.every(s=>s.sd!==undefined)&&new Set(src).size===src.length&&src.every(x=>nodes.get(x).logic.op==='normal')){
+        const mean=c.op==='sub'?a.mean-b.mean:sum('mean'), sd=Math.sqrt(all.reduce((x,s)=>x+s.sd*s.sd,0))*k;
+        return {...out,mean,sd,lo:mean-4*sd,hi:mean+4*sd};
+      }
+      return c.op==='sub'?{...out,lo:a.lo-b.hi,hi:a.hi-b.lo}:{...out,lo:sum('lo'),hi:sum('hi')};
+    }
+    const chancy=(id,seen=new Set())=>!seen.has(id)&&!!seen.add(id)&&(makers.includes(nodes.get(id).logic.op)||inputs.get(id).some(k=>chancy(k,seen)));
+    // A graph takes a sample when something new reaches it, even if the number is the same as before.
+    function collect(id,fresh,time,final) {
+      const m=memory.get(id), src=inputs.get(id), c=nodes.get(id).logic;
+      if(errors.has(id))return;
+      if(c.op==='histogram'){
+        const key=JSON.stringify(shape(src[0]));
+        if(!m.data||m.key!==key){Object.assign(m,Chance.fresh());m.key=key}   // different odds: start the graph again
+        if(fresh.has(src[0]))Chance.add(m,values.get(src[0]));
+        return;
+      }
+      m.each??=chancy(id);m.points??=src.map(()=>[]);
+      if(!(src.some(k=>fresh.has(k))||(!m.each&&final&&!(time-m.at<100))))return;
+      m.at=time;m.count=(m.count||0)+1;
+      src.forEach((k,i)=>{const list=m.points[i];list.push([m.each?m.count:time/1000,values.get(k)]);if(list.length>(m.each?200:600))list.shift()});
+    }
+    // The makers whose new values change this one directly.
+    const rollers=(id,seen=new Set(),out=new Set())=>{if(!seen.has(id)){seen.add(id);if(makers.includes(nodes.get(id).logic.op))out.add(id);else for(const k of inputs.get(id))rollers(k,seen,out)}return out};
+    // Everything set by hand that changes how likely each row is. Triggers and clocks do not.
+    function odds(id){
+      const w=wired(id), seen=new Set(), out=[];
+      const visit=k=>{
+        if(k==null||seen.has(k))return;seen.add(k);
+        const {op,test,limit}=nodes.get(k).logic;
+        if(makers.includes(op)){const from=wired(k);for(const s of linkable[op])visit(from[s]);return}
+        if(['button','pulse','elapsed'].includes(op))return;
+        if(['threshold','compare'].includes(op))out.push(k,test,limit);
+        if(controls.includes(op))out.push(k,values.get(k));
+        inputs.get(k).forEach(visit);
+      };
+      for(const [key,k] of Object.entries(w))if(!key.startsWith('to-'))visit(k);
+      return JSON.stringify(out);
+    }
+    const byChance=id=>{const v=nodes.get(id)?.logic.op==='ranges'?wired(id).value:null;return v!=null&&rollers(v).size>0}, counts=id=>byChance(id)&&!nodes.get(id).logic.hideShare;
+    // One count per new value, kept for as long as the odds stay the same.
+    function tally(id,fresh){
+      if(!counts(id))return;
+      const m=memory.get(id), key=odds(id);
+      if(m.odds!==key){m.odds=key;m.tally=null}
+      const from=wired(id).value, row=[...rollers(from)].some(k=>fresh.has(k))&&!errors.has(from)?band(id):null;
+      if(row!==null){m.tally??={n:0,rows:{}};m.tally.n++;m.tally.rows[row]=(m.tally.rows[row]||0)+1}
+    }
+    // How often each row came up: {n, rows, dice}, or null when nothing here is left to chance.
+    const share=id=>remote?remote.shares.get(id)||null:counts(id)?{n:0,rows:{},...memory.get(id).tally,dice:[...rollers(wired(id).value)].every(k=>nodes.get(k).logic.op==='dice')}:null;
+    const faces=id=>remote?remote.faces.get(id)||null:memory.get(id)?.rolled||null;
+    let remote=null;   // an audience window is sent what to show
+    const made=id=>remote?remote.made.get(id)||0:memory.get(id)?.made||0;
+    function chart(id) {
+      if(remote)return remote.charts.get(id)||null;
+      const n=nodes.get(id), c=n?.logic, m=memory.get(id), src=inputs.get(id);
+      if(!graphs.includes(c?.op))return null;
+      if(c.op==='histogram')return {...Chance.bars(m.data?m:Chance.fresh(),src.length?shape(src[0]):null,{bars:c.bars,curve:c.curve}),unit:nodes.get(src[0])?.logic.unit||''};
+      return {kind:'line',each:m.each??chancy(id),unit:nodes.get(src[0])?.logic.unit||'',series:src.map((k,i)=>({name:nodes.get(k).name,points:(m.points?.[i]||[]).slice()}))};
+    }
+    function clear(id){const m=memory.get(id);if(!m)return;Object.assign(m,Chance.fresh());delete m.points;delete m.count;delete m.at;delete m.tally}
+    const shared=()=>({probes:api.probes,faces:new Map([...nodes.keys()].filter(faces).map(id=>[id,faces(id)])),shares:new Map([...nodes.keys()].map(id=>[id,share(id)]).filter(([,s])=>s)),made:new Map([...nodes].filter(([,n])=>makers.includes(n.logic.op)).map(([id])=>[id,made(id)])),on:new Map(timers.map(id=>[id,settings.get(id)])),charts:new Map([...nodes].filter(([,n])=>graphs.includes(n.logic.op)).map(([id])=>[id,chart(id)]))});
+    function pass(time,final) {
+      const visiting=new Set(), fresh=new Set();
       values.clear();errors.clear();levels.clear();
       function read(id) {
         if(values.has(id))return values.get(id);
@@ -1594,10 +1996,21 @@ const Decisions = (() => {
         try {
           const [min,max,expected]=spec(c.op);
           if(sources.length<min||sources.length>max)throw Error('Expected '+min+(max===Infinity?' or more':max!==min?'–'+max:'')+' inputs');
-          const args=sources.map(k=>{
-            const v=read(k);
+          if(c.op==='ranges')sources.forEach(read);
+          const args=c.op==='ranges'?[]:sources.map(k=>{
+            const v=read(k), signal=expected==='maker'&&type(nodes.get(k).logic.op)===bool;
+            if(errors.get(k)===waiting){if(signal)return undefined;throw Error(waiting)}
             if(errors.has(k))throw Error(nodes.get(k).name+' · '+errors.get(k));
-            if(typeof v!==expected)throw Error('Needs '+expected+' from '+nodes.get(k).name);
+            if(signal)return v;
+            if(nodes.get(k).logic.op==='choice'){
+              if(expected===str||expected==='choice')return v;
+              if(expected!=='choice'){const x=number(k);if(x===undefined)throw Error('“'+v+'” has no value in '+nodes.get(k).name);return x}
+            }
+            if(expected===str&&nodes.get(k).logic.op==='ranges'){if(word(k)||c.op==='match')return word(k);const row=band(k);throw Error('No word for “'+(row===null?'?':bandText(k,row))+'” in '+nodes.get(k).name)}
+            if(expected==='choice')throw Error('A dropdown can only follow another dropdown');
+            if(expected==='tally'&&typeof v===bool)return Number(v);
+            const want=['maker','tally'].includes(expected)?num:expected;
+            if(typeof v!==want)throw Error('Needs '+want+' from '+nodes.get(k).name);
             return v;
           });
           levels.set(id,Math.max(0,...sources.map(k=>levels.get(k)+1)));
@@ -1605,22 +2018,47 @@ const Decisions = (() => {
             const units=new Set(sources.map(k=>nodes.get(k).logic.unit).filter(Boolean));
             if(units.size>1)throw Error('Different units · convert with Scale first');
           }
-          value=controls.includes(c.op)&&c.op!=='elapsed'?settings.get(id):calculate(c,args,memory.get(id),time);
+          if(c.op==='choice')value=args.length?args[0]:findRow(rowsOf(id),settings.get(id))?.text??'';
+          else if(makers.includes(c.op)){
+            const from=wired(id), used=sources.filter(k=>type(nodes.get(k).logic.op)===bool), units=new Set([c.unit,...sources.map(k=>nodes.get(k).logic.unit)].filter(Boolean));
+            if(used.length>1)throw Error('One trigger only · combine them with OR');
+            if(sources.length-used.length>(linkable[c.op]?.length||0))throw Error('Too many inputs');
+            if(units.size>1)throw Error('Different units · convert with Scale first');
+            const [v,go]=make(id,c,from);value=v;if(go)fresh.add(id);
+          }
+          else if(c.op==='ranges')value=ranged(id);
+          else if(c.op==='pulse'){value=!!memory.get(id).on}
+          else if(args.length&&['slider','number'].includes(c.op)){
+            const units=new Set([c.unit,...sources.map(k=>nodes.get(k).logic.unit)].filter(Boolean)), {min,max}=limits(id);
+            if(units.size>1)throw Error('Different units · convert with Scale first');
+            if(min>max)throw Error('Minimum '+format(min,c.unit)+' is above maximum '+format(max,c.unit));
+            // The chosen setting is kept, so it returns when the limits allow it again.
+            value=Math.min(max,Math.max(min,settings.get(id)));
+          }
+          else if(c.op==='match'&&nodes.get(sources[0]).logic.op==='choice')value=matched(id)?.id===row(sources[0])?.id&&!!matched(id);
+          // A Ranges row is remembered by its place, so it can be renamed.
+          else if(c.op==='match'&&c.matchId&&nodes.get(sources[0]).logic.op==='ranges'&&wordOf(sources[0],c.matchId))value=args[0]===wordOf(sources[0],c.matchId);
+          else value=controls.includes(c.op)&&c.op!=='elapsed'?settings.get(id):calculate(c,args,memory.get(id),time);
           if(typeof value!==type(c.op)||(typeof value==='number'&&!Number.isFinite(value)))throw Error('Invalid value');
         } catch(e){errors.set(id,e.message.slice(0,200));value=undefined}
         visiting.delete(id);values.set(id,value);
+        if(controls.includes(c.op)&&c.op!=='elapsed'){const m=memory.get(id);if('was' in m&&m.was!==value)fresh.add(id);m.was=value}
+        else if(!makers.includes(c.op)&&sources.some(k=>fresh.has(k)))fresh.add(id);
         return value;
       }
       for(const id of nodes.keys())read(id);
+      asked.clear();
+      for(const [id,n] of nodes)if(graphs.includes(n.logic.op))collect(id,fresh,time,final);else if(n.logic.op==='ranges')tally(id,fresh);
+      if(!final)return;
       const last=history.at(-1);
-      if(!last||time-last.time>=100||[...values].some(([k,v])=>nodes.get(k).logic.op!=='elapsed'&&v!==last.data.get(k))){
-        history.push({time,data:new Map(values)});
+      if(!last||time-last.time>=100||[...values.keys()].some(k=>nodes.get(k).logic.op!=='elapsed'&&sample(k)!==last.data.get(k))){
+        history.push({time,data:new Map([...values.keys()].map(k=>[k,sample(k)]))});
         if(history.length>300)history.shift();
       }
     }
     // A scenario is sparse: inputs and thresholds it leaves out keep the drawing defaults.
     function reset(now,defaults={},thresholds={}) {
-      start=now;history.length=0;settings.clear();clearThresholds();
+      start=now;history.length=0;settings.clear();asked.clear();clearThresholds();
       for(const [id,patch] of Object.entries(thresholds||{})){
         const c=nodes.get(id)?.logic, next={};
         if(!c||!['threshold','compare'].includes(c.op))continue;
@@ -1631,19 +2069,22 @@ const Decisions = (() => {
       for(const [id,n] of nodes){
         memory.set(id,{});
         const c=n.logic;
-        if(controls.includes(c.op)&&c.op!=='elapsed'){
+        if(controls.includes(c.op)&&c.op!=='elapsed'||c.op==='pulse'){
           const v=initial(c), supplied=defaults&&Object.hasOwn(defaults,id)?defaults[id]:v;
           let value=c.op!=='button'&&typeof supplied===typeof v?supplied:v;
-          if(c.op==='choice'&&!c.options?.includes(value))value=v;
+          if(c.op==='choice')value=findRow(rows(c),value)?.id??v;
           if(c.op==='slider'||c.op==='number'){
-            if(value<c.min||value>c.max||!Number.isFinite(value))value=v;
+            const linked=inputs.get(id).length>0;   // connected limits are applied as it runs
+            if(!Number.isFinite(value)||!linked&&(value<c.min||value>c.max))value=v;
             const steps=(value-c.min)/c.step;
-            if(Math.abs(steps-Math.round(steps))>1e-7)value=v;
+            if(!linked&&Math.abs(steps-Math.round(steps))>1e-7)value=v;
           }
           settings.set(id,value);
         }
       }
-      tick(now);
+      // Everything settles once with timers off, so their first pulse is seen as a change.
+      for(const id of timers)memory.get(id).next=settings.get(id)?0:null;
+      pass(0,true);
     }
     function explain(id,seen=new Set()) {
       if(!nodes.has(id))return 'Missing decision';
@@ -1654,13 +2095,17 @@ const Decisions = (() => {
       let suffix='';
       if(c.op==='threshold'||c.op==='compare')suffix=' '+(c.test||'≥')+' '+(sources.length===2?nodes.get(sources[1]).name:format(c.limit,unit));
       if(['range','outside'].includes(c.op))suffix=' '+names[c.op]+' '+format(c.min,unit)+' – '+format(c.max,unit);
+      if(['slider','number'].includes(c.op)&&sources.length){const l=limits(id);suffix=' ('+format(l.min,c.unit)+' – '+format(l.max,c.unit)+')'}
+      if(c.op==='ranges'&&band(id))suffix=' ('+bandText(id,band(id))+')';
       if(Object.hasOwn(groups.Gates,c.op))suffix=' ('+names[c.op]+')';
-      return [n.name+suffix+' · '+(errors.get(id)||format(values.get(id),c.unit)),...inputs.get(id).map(k=>explain(k,seen))].filter(Boolean).join('\n');
+      return [n.name+suffix+' · '+(errors.get(id)||show(id)),...inputs.get(id).map(k=>explain(k,seen))].filter(Boolean).join('\n');
     }
     reset(start);
-    return {graph,nodes,inputs,settings,values,errors,levels,history,tick,reset,explain,overrides,setThreshold,clearThresholds};
+    const api={probes:false,faces,share,byChance,word,wordOf,fire:id=>{if(makers.includes(nodes.get(id)?.logic.op))asked.add(id)},made,chart,clear,band,bandText,wired,setting,shared,receive:m=>{remote=m;api.probes=!!m.probes;for(const [id,v] of m.on)settings.set(id,v)},
+      limits,limitFrom,rowsOf,row,number,follows,show,label,matched,graph,nodes,inputs,settings,values,errors,levels,history,tick,reset,explain,overrides,setThreshold,clearThresholds};
+    return api;
   }
-  return {groups,names,units,controls,type,spec,model,initial,format,create};
+  return {pool,bands,makers,graphs,linkable,waiting,groups,names,units,controls,fit,gives,rows,findRow,sameText,type,spec,model,initial,format,create};
 })();
 
 // A fixed, one-input comparison from an older drawing has the same properties.
@@ -1677,12 +2122,14 @@ function thresholdSummary(run,id){
   const label=thresholdLabel(run,id);
   if(!label)return '';
   const source=run.inputs.get(id)[0],input=run.nodes.get(source);
-  const prefix=input?.logic.op==='add'&&!run.errors.has(source)?Decisions.format(run.values.get(source),input.logic.unit)+' ':'Threshold ';
+  const prefix=input?.logic.op==='add'&&!run.errors.has(source)?run.show(source)+' ':'Threshold ';
   return prefix+label+(run.errors.has(id)?'':run.values.get(id)?' · Pass':' · Fail');
 }
 function thresholdEditor(run,id,{scope,write,close}){
   const n=run.nodes.get(id), source=run.inputs.get(id)[0], input=run.nodes.get(source)?.logic;
   const unit=input?.unit||'', fmt=v=>Decisions.format(v,unit);
+  const range=['slider','number'].includes(input?.op)?run.limits(source):input;
+  const preset=input?.op==='choice'?run.rowsOf(source).map(r=>r.value).filter(Number.isFinite):[];
   const step=Number.isFinite(input?.step)&&input.step>0?input.step:1;
   const ops=[['≤','At most'],['<','Less than'],['≥','At least'],['>','Greater than'],['=','Equal to'],['≠','Not equal to']];
   const el=document.createElement('div');
@@ -1707,8 +2154,8 @@ function thresholdEditor(run,id,{scope,write,close}){
   const read=()=>({test:n.logic.test||'≥',limit:n.logic.limit??0});
   function bounds(value){
     const span=Math.max(step*10,Math.abs(value),1);
-    const lo=Number.isFinite(input?.min)?input.min:Math.min(0,value-span);
-    const hi=Number.isFinite(input?.max)?input.max:Math.max(0,value+span);
+    const lo=Number.isFinite(range?.min)?range.min:Math.min(0,value-span,...preset);
+    const hi=Number.isFinite(range?.max)?range.max:Math.max(0,value+span,...preset);
     slider.min=Math.min(lo,value);slider.max=Math.max(hi,value);
     slider.step=step;
     q('.th-ticks span').textContent=fmt(+slider.min);
@@ -1716,7 +2163,7 @@ function thresholdEditor(run,id,{scope,write,close}){
   }
   let previous;
   function paint(){
-    const {test,limit:value}=read(), v=run.values.get(source), error=source?run.errors.get(id):'Connect a numeric input to evaluate this threshold.';
+    const {test,limit:value}=read(), v=run.number(source), error=source?run.errors.get(id):'Connect a numeric input to evaluate this threshold.';
     op.value=test;
     if(document.activeElement!==limit&&limit.valueAsNumber!==value)limit.value=value;
     if(!slider.min||value<+slider.min||value>+slider.max)bounds(value);
@@ -1763,19 +2210,507 @@ function thresholdEditor(run,id,{scope,write,close}){
   return {el,paint};
 }
 
+// How dice, number makers, timers and graphs look: live, on a phone, and as a still in the editors.
+const Dice=(()=>{
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sub=(a,b)=>a.map((v,i)=>v-b[i]),scale=(a,k)=>a.map(v=>v*k);
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>scale(a,1/Math.hypot(...a));
+  const mean=l=>scale(l.reduce((a,b)=>a.map((v,i)=>v+b[i])),1/l.length);
+  const PHI=(1+Math.sqrt(5))/2,turns=l=>l.flatMap(([a,b,c])=>[[a,b,c],[c,a,b],[b,c,a]]),both=[1,-1];
+  const cube=both.flatMap(x=>both.flatMap(y=>both.map(z=>[x,y,z])));
+  const CORNERS={
+    4:()=>[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]],6:()=>cube,
+    8:()=>turns(both.map(v=>[v,0,0])),
+    10:()=>[[0,0,1.2],[0,0,-1.2],...Array.from({length:10},(_,i)=>[Math.cos(i*Math.PI/5),Math.sin(i*Math.PI/5),(i%2?-1:1)*1.2*(1-Math.cos(Math.PI/5))/(1+Math.cos(Math.PI/5))])],
+    12:()=>[...cube,...turns(both.flatMap(a=>both.map(b=>[0,a/PHI,b*PHI])))],
+    20:()=>turns(both.flatMap(a=>both.map(b=>[0,a,b*PHI])))
+  };
+  const built={};
+  // Faces are found from the corners: every plane with all other corners on one side.
+  function solid(sides){
+    if(built[sides]||!CORNERS[sides])return built[sides]||null;
+    let P=CORNERS[sides]();const size=Math.max(...P.map(p=>Math.hypot(...p)));P=P.map(p=>scale(p,1/size));
+    const faces=[];
+    for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++)for(let k=j+1;k<P.length;k++){
+      let n=cross(sub(P[j],P[i]),sub(P[k],P[i]));if(Math.hypot(...n)<1e-6)continue;
+      n=unit(n);if(dot(n,P[i])<0)n=scale(n,-1);
+      const d=dot(n,P[i]);if(P.some(p=>dot(n,p)>d+1e-6)||faces.some(f=>dot(f.n,n)>1-1e-6))continue;
+      const on=P.filter(p=>dot(n,p)>d-1e-6),c=mean(on);
+      const far=on.reduce((a,b)=>Math.hypot(...sub(b,c))>Math.hypot(...sub(a,c))+1e-6?b:a);
+      let up=unit(sub(far,c));const right0=cross(up,n);
+      on.sort((a,b)=>Math.atan2(dot(sub(a,c),up),dot(sub(a,c),right0))-Math.atan2(dot(sub(b,c),up),dot(sub(b,c),right0)));
+      if(sides===6)up=unit(sub(mean([on[0],on[1]]),c));
+      const inner=Math.min(...on.map((a,q)=>{const e=unit(sub(on[(q+1)%on.length],a)),v=sub(c,a);return Math.hypot(...sub(v,scale(e,dot(v,e))))}));
+      faces.push({n,c,up,right:cross(up,n),on,inner});
+    }
+    return built[sides]=faces;
+  }
+  const spin=(axis,a)=>{const [x,y,z]=unit(axis),c=Math.cos(a),s=Math.sin(a),t=1-c;return [[t*x*x+c,t*x*y-s*z,t*x*z+s*y],[t*x*y+s*z,t*y*y+c,t*y*z-s*x],[t*x*z-s*y,t*y*z+s*x,t*z*z+c]]};
+  const by=(M,v)=>M.map(r=>dot(r,v)),times=(A,B)=>A.map(r=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j]));
+  const TILT={4:[.12,-.18],6:[.42,-.5],8:[.1,-.12],10:[.05,-.1],12:[.1,-.14],20:[.06,-.08]};
+  const PIPS={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};
+  const r2=v=>Math.round(v*100)/100;
+  // One frame, in a -50…50 square. `turn` is what is left of the tumble; none when it has landed.
+  function draw(sides,value,turn=null,colour='#6366f1'){
+    const faces=solid(sides),fill=`style="fill:${colour}"`;
+    if(!faces){
+      const w=turn?Math.abs(Math.cos(turn.angle)):1,label=String(value??'?');
+      return `<g transform="scale(${r2(Math.max(.06,w))},1)"><circle r="44" ${fill}/><circle r="37" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2"/><text y="1" text-anchor="middle" dominant-baseline="central" fill="#fff" font-size="${label.length>3?22:label.length>2?28:36}" font-weight="700">${esc(label)}</text></g>`;
+    }
+    const at=faces[((value||sides)-1)%faces.length],[tx,ty]=TILT[sides];
+    let M=times(times(spin([1,0,0],tx),spin([0,1,0],ty)),[at.right,at.up,at.n]);
+    if(turn)M=times(spin(turn.axis,turn.angle),M);
+    const R=sides===4?56:sides===6?52:48;let out='';
+    const mid=sides===4?by(M,at.c):[0,0,0];
+    faces.forEach((f,i)=>{
+      const n=by(M,f.n);if(n[2]<=.02)return;
+      const p=v=>{const q=by(M,v);return [r2((q[0]-mid[0])*R),r2(-(q[1]-mid[1])*R)]};
+      const pts=f.on.map(p).join(' '),light=Math.max(0,Math.min(1,.35*n[0]*-1+.5*n[1]+.72*n[2]));
+      out+=`<polygon points="${pts}" ${fill}/><polygon points="${pts}" fill="${light>.7?'#fff':'#000'}" fill-opacity="${r2(light>.7?(light-.7)*.5:(.7-light)*.62)}" stroke="#fff" stroke-opacity=".55" stroke-width="1.1" stroke-linejoin="round"/>`;
+      const c=p(f.c),a=by(M,f.right),b=by(M,f.up),k=f.inner*R,m=[a[0],-a[1],-b[0],b[1]].map(r2).join(' ');
+      if(sides===6)out+=`<g transform="matrix(${m} ${c})" fill="#fff">${PIPS[i+1].map(([x,y])=>`<circle cx="${r2(x*k*.52)}" cy="${r2(y*k*.52)}" r="${r2(k*.17)}"/>`).join('')}</g>`;
+      else out+=`<text transform="matrix(${m} ${c})" text-anchor="middle" dominant-baseline="central" fill="#fff" font-weight="700" font-size="${r2(k*(sides>9?1.15:1.35))}">${i+1}${sides>8&&(i===5||i===8)?'.':''}</text>`;
+    });
+    return out;
+  }
+  return {solid,draw};
+})();
+const CALM=matchMedia('(prefers-reduced-motion:reduce)');
+// Axis marks at round numbers.
+function axisTicks(lo,hi,want){
+  if(!(hi>lo))return [lo];
+  const raw=(hi-lo)/want,p=10**Math.floor(Math.log10(raw)),step=[1,2,2.5,5,10].map(k=>k*p).find(s=>s>=raw*.999),out=[];
+  for(let v=Math.ceil(lo/step-1e-9)*step;v<=hi+step*1e-6;v+=step)out.push(Number(v.toPrecision(10)));
+  return out;
+}
+const CHART_LINES=['#6366f1','#0ea5a4','#e59a26','#db2777'];
+const shortNumber=v=>Math.abs(v)>=1e5?Number((v/1000).toFixed(0))+'k':String(Number(v.toPrecision(6)));
+// A graph as SVG, w by h. Used live, in the stack on phones, and for stills.
+function chartSVG(c,w,h,colour='#6366f1'){
+  const L=34,B=20,T=8,R=8,W=w-L-R,H=h-T-B,f=v=>Math.round(v*10)/10,X0=L,Y0=T+H;
+  const frame=body=>`<svg class="live-graph" viewBox="0 0 ${w} ${h}" width="100%" height="100%" role="img">${body}</svg>`;
+  const yAxis=(lo,hi,whole)=>axisTicks(lo,hi,Math.max(2,Math.round(H/38))).filter(v=>!whole||Number.isInteger(v)).map(v=>{const y=f(Y0-(v-lo)/(hi-lo||1)*H);return `<path d="M${X0} ${y}H${X0+W}" class="grid"/><text x="${X0-5}" y="${y}" text-anchor="end" dominant-baseline="central">${shortNumber(v)}</text>`}).join('');
+  const line=`<path d="M${X0} ${Y0}H${X0+W}" class="axis"/>`,empty=`<text x="${X0+W/2}" y="${T+H/2}" text-anchor="middle" class="none">`;
+  if(!c)return frame(line);
+  if(c.kind==='bars'){
+    const n=c.counts.length,lo=c.x0,hi=c.x0+c.w*(n||1),x=v=>X0+(v-lo)/(hi-lo||1)*W;
+    const pdf=v=>c.n*c.w*Math.exp(-((v-c.curve.mean)**2)/(2*c.curve.sd**2))/(c.curve.sd*Math.sqrt(2*Math.PI));
+    const top=Math.max(4,...c.counts,c.curve?pdf(c.curve.mean):0)*1.06,bar=W/(n||1),gap=bar>7?Math.min(3,bar*.14):0;
+    const bars=c.counts.map((k,i)=>{const y=k/top*H;return k?`<rect x="${f(X0+i*bar+gap/2)}" y="${f(Y0-y)}" width="${f(Math.max(.6,bar-gap))}" height="${f(y)}" rx="${gap?1.5:0}" style="fill:${colour}" ${i===c.last?'class="last"':''}/>`:''}).join('');
+    const marks=(c.single&&n<=W/22?c.counts.map((_,i)=>c.x0+c.w*(i+.5)):axisTicks(lo,hi,Math.max(2,Math.round(W/60)))).map(v=>`<text x="${f(x(v))}" y="${Y0+13}" text-anchor="middle">${shortNumber(v)}</text>`).join('');
+    const curve=c.curve&&c.n?`<path class="curve" d="${Array.from({length:81},(_,i)=>{const v=lo+(hi-lo)*i/80;return (i?'L':'M')+f(x(v))+' '+f(Y0-pdf(v)/top*H)}).join('')}"/>`:'';
+    return frame(yAxis(0,top,true)+bars+line+curve+(n?marks:'')+(c.n?'':empty+'No samples yet</text>'));
+  }
+  const all=c.series.flatMap(s=>s.points),xs=all.map(p=>p[0]),ys=all.map(p=>p[1]).filter(Number.isFinite);
+  if(!ys.length)return frame(line+empty+'No samples yet</text>');
+  let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);if(x1===x0)x1=x0+1;
+  const pad=(y1-y0)*.06||Math.max(.5,Math.abs(y0)*.05);y0-=pad;y1+=pad;
+  const px=v=>f(X0+(v-x0)/(x1-x0)*W),py=v=>f(Y0-(v-y0)/(y1-y0)*H),several=c.series.length>1;
+  const lines=c.series.map((s,i)=>{const col=several?CHART_LINES[i]:colour,p=s.points.filter(q=>Number.isFinite(q[1]));if(!p.length)return '';
+    return `<path class="trace" style="stroke:${col}" d="${p.map((q,j)=>(j?'L':'M')+px(q[0])+' '+py(q[1])).join('')}"/><circle cx="${px(p.at(-1)[0])}" cy="${py(p.at(-1)[1])}" r="3" style="fill:${col}"/>`}).join('');
+  return frame(yAxis(y0,y1)+line+axisTicks(x0,x1,Math.max(2,Math.round(W/70))).filter(v=>!c.each||Number.isInteger(v)).map(v=>`<text x="${px(v)}" y="${Y0+13}" text-anchor="middle">${shortNumber(v)}${c.each?'':' s'}</text>`).join('')+lines);
+}
+const chartKey=c=>!c?'':c.kind==='bars'?`<span>${c.n.toLocaleString('en-GB')} sample${c.n===1?'':'s'}${c.full?' · full':''}</span>${c.n>1?`<span>Mean ${Decisions.format(Number(c.mean.toPrecision(4)),c.unit)}</span><span>SD ${Decisions.format(Number(c.sd.toPrecision(3)),c.unit)}</span>`:''}${c.curve&&c.n?`<span class="ck-curve">${c.curve.fitted?'Fitted':'True'} bell curve</span>`:''}`
+  :c.series.length>1?c.series.map((s,i)=>`<span><i style="background:${CHART_LINES[i]}"></i>${esc(s.name)}</span>`).join(''):`<span>${c.each?'Each new value':'Over time'}</span>`;
+// "4D6 keep highest 3 + Strength"
+function diceText(run,id){
+  const c=run.nodes.get(id).logic,{sides,count,keep,keepN}=Decisions.pool(c),from=run.wired(id).bonus,add=c.bonus||0;
+  return (count>1?count:'')+'D'+sides+(keep==='all'?'':' keep '+(keep==='high'?'highest':'lowest')+(keepN>1?' '+keepN:''))+
+    (from!=null?' + '+run.nodes.get(from).name:add?(add<0?' − ':' + ')+Decisions.format(Math.abs(add)):'');
+}
+const plainDice=(run,id)=>{const c=run.nodes.get(id).logic;return Decisions.pool(c).count===1&&!c.bonus&&run.wired(id).bonus==null};
+// All the dice of a box in w by h, as large as they fit. Those left out of the total are faint.
+function diceGrid(run,id,w,h,colour,turns){
+  const {sides,count,keep,keepN}=Decisions.pool(run.nodes.get(id).logic),got=run.faces?.(id),faces=got?.faces||Array(count).fill(sides),kept=got?.kept||faces.map((_,i)=>keep==='all'||i<keepN);
+  let cols=1,cell=0;for(let k=1;k<=faces.length;k++){const s=Math.min(w/k,h/Math.ceil(faces.length/k));if(s>cell+.01){cell=s;cols=k}}
+  const rows=Math.ceil(faces.length/cols);
+  return faces.map((v,i)=>{const r=Math.floor(i/cols),inRow=r===rows-1?faces.length-r*cols:cols;
+    return `<g class="die${kept[i]?'':' out'}" ${kept[i]?'':'opacity=".28"'} transform="translate(${(w/2+(i%cols-(inRow-1)/2)*cell).toFixed(1)} ${(h/2+(r-(rows-1)/2)*cell).toFixed(1)}) scale(${(cell/112).toFixed(3)})">${Dice.draw(sides,v,turns?.[i]||null,colour)}</g>`}).join('');
+}
+// Settings in a few words, shown on the box in the editors.
+function chanceSummary(run,id){
+  const c=run.nodes.get(id).logic,v=k=>run.setting(id,k),f=x=>Decisions.format(x,c.unit);
+  if(c.op==='dice')return diceText(run,id);
+  if(c.op==='random')return `${f(v('min'))} – ${f(v('max'))}${c.step>0?' in '+Decisions.format(c.step)+' steps':''}`;
+  if(c.op==='normal')return `Mean ${f(v('mean'))} · SD ${f(v('sd'))}`;
+  if(c.op==='pulse'){const r=v('rate');return r>=1?Decisions.format(r)+' per second':'Every '+Decisions.format(Number((1/r).toPrecision(4)))+' s'}
+  return '';
+}
+const hasFace=op=>['dice','random','normal','pulse','histogram','plot'].includes(op);
+// The live part of a box: press it, watch it. The host adds the name and the frame.
+function liveFace(run,id,{change,readonly=false,colour,size}={}){
+  const D=Decisions,c=run.nodes.get(id).logic,op=c.op,name=run.nodes.get(id).name,el=document.createElement('div');
+  el.className='face face-'+op;let made=run.made(id),drawn='',frame=0,lastRoll=0;
+  const fire=()=>{if(!readonly){run.fire(id);change?.()}};
+  if(op==='dice')el.innerHTML=`<button type="button" aria-label="Roll ${esc(name)}"><svg viewBox="-54 -54 108 108"></svg></button>`;
+  else if(op==='pulse')el.innerHTML=`<i class="beat"></i><small></small><button type="button"></button>`;
+  else if(D.graphs.includes(op))el.innerHTML='<div class="plot-area"></div><div class="plot-key"></div><button type="button" class="face-clear" title="Clear the graph" aria-label="Clear the graph">↺</button>';
+  else el.innerHTML='<output></output><small></small><button type="button">Generate</button>';
+  const button=el.querySelector('button'),svg=el.querySelector('svg');
+  if(readonly)button.disabled=true;
+  button.onclick=()=>{if(readonly)return;if(op==='pulse'){run.settings.set(id,!run.settings.get(id));change?.()}else if(D.graphs.includes(op)){run.clear(id);drawn='';change?.()}else fire()};
+  // One dice fills the box. Several, or one with something added, also show what they are and their total.
+  const single=op==='dice'&&plainDice(run,id),[fw,fh]=op==='dice'&&!single?[size?.[0]||180,(size?.[1]||90)+8]:[];
+  if(fw)svg.setAttribute('viewBox',`0 0 ${fw} ${fh}`);
+  const frameOf=(v,turns)=>{
+    if(single)return Dice.draw(Math.round(c.sides),v,turns?.[0]||null,colour);
+    const err=run.errors.get(id),bad=err&&err!==D.waiting,rule=bad?err:diceText(run,id),total=v===undefined||turns||bad?'':' = '+D.format(v),fs=Math.min(fh*.2,20,fw/(textWidth(rule+total)||1)*.98),foot=Math.max(fs*1.25,fh*.16);
+    return diceGrid(run,id,fw,fh-foot,colour,turns)+`<text class="dice-total" x="${fw/2}" y="${(fh-foot/2).toFixed(1)}" text-anchor="middle" dominant-baseline="central" style="font-size:${fs.toFixed(1)}px"><tspan class="rule">${esc(rule)}</tspan>${total?`<tspan class="sum">${esc(total)}</tspan>`:''}</text>`;
+  };
+  const still=v=>{cancelAnimationFrame(frame);svg.style.transform='';svg.innerHTML=frameOf(v)};
+  function tumble(v){
+    cancelAnimationFrame(frame);
+    const now=performance.now(),gap=now-lastRoll;lastRoll=now;
+    // Rolls arriving faster than a throw takes are shortened, then simply shown.
+    const time=Math.min(900,gap*.85);if(CALM.matches||time<220||!el.isConnected){still(v);return}
+    const throws=Array.from({length:D.pool(c).count},()=>({axis:[Math.random()-.5,Math.random()-.5,(Math.random()-.5)*.6].map(x=>x||.1),turns:(2.2+Math.random()*1.2)*Math.PI*2*Math.max(.35,time/900)}));
+    const step=t=>{
+      const p=Math.min(1,(t-now)/time),e=1-(1-Math.max(0,p))**3;
+      svg.innerHTML=frameOf(v,p<1?throws.map(t=>({axis:t.axis,angle:(1-e)*t.turns})):null);
+      svg.style.transform=p<1?`translateY(${-Math.abs(Math.sin(p*Math.PI*2.5))*(1-p)*16}%)`:'';
+      if(p<1&&el.isConnected)frame=requestAnimationFrame(step);
+    };
+    frame=requestAnimationFrame(step);
+  }
+  function paint(){
+    const v=run.values.get(id),n=run.made(id),err=run.errors.get(id),wait=err===D.waiting;
+    if(op==='dice'){
+      const f=run.faces(id),key=JSON.stringify([v,single?0:[f,diceText(run,id),err]]);
+      if(n!==made&&v!==undefined)tumble(v);else if(key!==drawn)still(v);
+      if(n!==made||key!==drawn)button.title=err&&!wait?err:v===undefined?'Click to roll':'Rolled '+(single?v:f.faces.map((x,i)=>f.kept[i]?x:'('+x+')').join(', ')+' · total '+D.format(v))+'. Click to roll again';
+      drawn=key;
+    }else if(op==='pulse'){
+      const on=run.settings.get(id),text=on?'Stop':'Start';if(button.textContent!==text)button.textContent=text;
+      button.setAttribute('aria-pressed',String(!!on));el.classList.toggle('on',!!v);el.classList.toggle('running',!!on&&run.setting(id,'rate')>4);
+      const s=err||chanceSummary(run,id),small=el.querySelector('small');if(small.textContent!==s)small.textContent=s;
+    }else if(D.graphs.includes(op)){
+      const g=err&&!wait?null:run.chart(id),key=JSON.stringify(g)+(err||'');
+      if(key!==drawn){drawn=key;const [w,h]=size||[340,170];el.querySelector('.plot-area').innerHTML=err&&!wait?`<p>${esc(err)}</p>`:chartSVG(g,w,h,colour);el.querySelector('.plot-key').innerHTML=chartKey(g)}
+    }else{
+      const out=el.querySelector('output'),s=err&&!wait?err:v===undefined?'—':D.format(v,c.unit);if(out.textContent!==s)out.textContent=s;
+      const small=el.querySelector('small'),t=chanceSummary(run,id);if(small.textContent!==t)small.textContent=t;
+      if(n!==made){const now=performance.now(),slow=now-lastRoll>400;lastRoll=now;if(slow&&!CALM.matches)out.animate?.([{opacity:.25,transform:'scale(.94)'},{opacity:1,transform:'none'}],{duration:180})}
+    }
+    made=n;
+  }
+  return {el,paint,dispose:()=>cancelAnimationFrame(frame)};
+}
+// Stills for the editors, w by h. The bell or trace is only a hint of what the box will show.
+function chanceStill(run,id,w,h,colour){
+  const c=run.nodes.get(id).logic;
+  if(c.op==='dice'&&!plainDice(run,id)&&Decisions.pool(c).count>1)return diceGrid(run,id,w,h,colour);
+  if(c.op==='dice')return `<svg x="0" y="0" width="${w}" height="${h}" viewBox="-54 -54 108 108">${Dice.draw(Math.round(c.sides),Math.round(c.sides),null,colour)}</svg>`;
+  if(c.op==='histogram'){const s=run.inputs.get(id).length?run.chart(id):null,even=s&&!s.curve&&c.curve===undefined&&run.made(run.inputs.get(id)[0])!==undefined&&['dice','random'].includes(run.nodes.get(run.inputs.get(id)[0]).logic.op);
+    const n=15,bar=w/n;return `<g style="fill:${colour};opacity:.45">${Array.from({length:n},(_,i)=>{const k=even?.62+((i*7)%5)*.05:Math.exp(-(((i-7)/3.1)**2)/2)*.92+.03;return `<rect x="${(i*bar+bar*.1).toFixed(1)}" y="${(h-k*h).toFixed(1)}" width="${(bar*.8).toFixed(1)}" height="${(k*h).toFixed(1)}" rx="1.5"/>`}).join('')}</g>`}
+  if(c.op==='plot')return `<path fill="none" style="stroke:${colour};opacity:.6" stroke-width="2.5" stroke-linejoin="round" d="M0 ${h*.62} ${[.4,.7,.5,.85,.3,.45,.2,.5,.35,.6].map((v,i)=>`L${((i+1)*w/10).toFixed(1)} ${(v*h).toFixed(1)}`).join(' ')}"/>`;
+  return '';
+}
+
+// The Ranges box: a table read from the top, where the first row that fits gives the result.
+// One drawing serves the editors, the live view and exports. Each input lands on the row it
+// supplies and that cell names its source, so a still picture is enough to read the logic.
+const RANGE_ROW={title:1.2,value:1.15,foot:.2};
+const rangeUnits=(c,title=true)=>(title?RANGE_ROW.title:.1)+RANGE_ROW.value+Decisions.bands(c).length+1+RANGE_ROW.foot;
+// Height of a slot from the top of the box. A result comes in just under its row's limit.
+function rangeSlotY(c,key,h,title=true){
+  const u=h/rangeUnits(c,title), top=title?RANGE_ROW.title:.1;
+  if(key==='value')return (top+RANGE_ROW.value/2)*u;
+  const list=Decisions.bands(c), i=key==='to-else'?list.length:list.findIndex(b=>key.endsWith('-'+b.id));
+  return (top+RANGE_ROW.value+i+(key.startsWith('to-')?.84:.5))*u;
+}
+// Where a wire should meet a box, or null when any side will do.
+function inputSlotY(run,from,to,h){
+  const c=run?.nodes.get(to)?.logic;
+  if(c?.op!=='ranges')return null;
+  const w=run.wired(to), key=Object.keys(w).find(k=>w[k]===from);
+  return key?rangeSlotY(c,key,h):null;
+}
+// The slot under a point, both given as fractions of the box. The first wire is always the value.
+function rangeSlotAt(run,id,fx,fy){
+  const c=run.nodes.get(id).logic, list=Decisions.bands(c), row=Math.floor(fy*rangeUnits(c)-RANGE_ROW.title-RANGE_ROW.value);
+  if(run.wired(id).value===null||row<0)return 'value';
+  return row>=list.length?'to-else':(fx<.5?'limit-':'to-')+list[row].id;
+}
+// A box used in several cells has one wire, which carries all their names.
+function groupWires(map){
+  const ids=[], roles=[];
+  for(const [key,from] of Object.entries(map)){
+    if(from==null)continue;
+    const i=ids.indexOf(from);
+    if(i<0){ids.push(from);roles.push(key)}else roles[i]+=','+key;
+  }
+  return {ids,roles};
+}
+function dropOnRange(graph,from,to,fx,fy){
+  const run=Decisions.create(graph), a=run.nodes.get(from), b=run.nodes.get(to);
+  if(b?.logic.op!=='ranges'||!a||!Decisions.gives(a.logic.op,'number'))return null;
+  const key=rangeSlotAt(run,to,fx,fy), row=key==='to-else'?'otherwise':run.bandText(to,key.replace(/^(limit|to)-/,''));
+  return {...groupWires({...run.wired(to),[key]:from}),note:a.name+(key==='value'?' is the value to check':key.startsWith('limit')?' sets the limit':' is the result for “'+row+'”')};
+}
+// A box keeps its row height when ranges are added, and widens for its second dice.
+function growBox(box,before,after){
+  if(before?.op==='dice'&&after?.op==='dice'){
+    const [a,b]=[before,after].map(c=>Decisions.pool(c).count>1), w=Math.round(b?box.w*1.6:box.w/1.6);
+    if(a!==b&&(b?box.w<box.h*1.2:box.w>box.h*1.2)){box.x=Math.round(box.x+(box.w-w)/2);box.w=w}
+  }
+  if(before?.op==='ranges'&&after?.op==='ranges')box.h=Math.round(box.h*rangeUnits(after)/rangeUnits(before));
+}
+// Real widths at 100 px, so names are only shortened when they truly do not fit.
+const textWidth=(()=>{let pen;const seen=new Map();return t=>{
+  if(!seen.has(t)){
+    if(!pen){pen=document.createElement('canvas').getContext('2d');pen.font='700 100px '+(getComputedStyle(document.documentElement).getPropertyValue('--font')||'sans-serif')}
+    if(seen.size>500)seen.clear();
+    seen.set(t,pen.measureText(t).width/100);
+  }
+  return seen.get(t);
+}})();
+function rangesSVG(run,id,w,h,{colour='#818cf8',ink='var(--ink)',title=true,live=false}={}){
+  const D=Decisions, n=run.nodes.get(id), c=n.logic, from=run.wired(id), list=D.bands(c), active=run.band(id);
+  const u=h/rangeUnits(c,title);
+  let fs=Math.min(u*.52,w/13);
+  const pad=Math.max(fs*.8,w*.045), top=(title?RANGE_ROW.title:.1)*u;
+  const unit=run.nodes.get(from.value)?.logic.unit||'', err=run.errors.get(id), bad=err&&err!==D.waiting;
+  const wide=(t,k=1)=>textWidth(String(t))*fs*k, f=v=>v.toFixed(1);
+  const cut=(t,room)=>{if(wide(t)<=room*1.01)return t;const a=[...t];while(a.length>1&&wide(a.join('')+'…')>room)a.pop();return a.join('').trimEnd()+'…'};
+  const cell=(key,fixed,unit)=>{
+    const k=from[key];
+    if(k==null)return {text:D.format(fixed,unit)};
+    const now=run.errors.has(k)?undefined:run.number(k);
+    return {name:run.nodes.get(k).name,now:now===undefined?'':D.format(now,run.nodes.get(k).logic.unit)};
+  };
+  const share=live?run.share(id):null, seen=share?.n?share:null;
+  const pct=row=>{const v=100*(seen.rows[row]||0)/seen.n;return v>0&&v<1?'<1%':Math.round(v)+'%'}, column=()=>seen?wide('100%',.85)+fs*.7:0;
+  const total=seen?seen.n.toLocaleString('en-GB')+' '+(seen.dice?'roll':'sample')+(seen.n===1?'':'s'):'';
+  const size=(x,now=true)=>x.word?wide(x.word)+fs*.45+size({...x,word:'',...(x.name?{}:{text:'· '+x.text})},now):x.name?wide(x.name)+fs*.8+(now&&x.now?wide(x.now,.85)+fs*.4:0):wide(x.text);
+  // A named source is a filled tag, a typed number is plain.
+  const put=(x,at,y,room,now,bold)=>{
+    const text=(t,x0,size,extra)=>`<text x="${f(x0)}" y="${f(y)}" dominant-baseline="central" style="font-size:${f(size)}px;fill:${ink};${extra}">${esc(t)}</text>`;
+    if(x.word){
+      const {word,...rest}=x, plain=x.name?rest:{text:'· '+x.text}, label=cut(word,Math.max(room-size(plain,now)-fs*.45,Math.min(room*.4,wide(word)))), next=at+wide(label)+fs*.45;
+      return text(label,at,fs,`font-weight:${bold?750:600}`)+`<g opacity=".72">${put(plain,next,y,at+room-next,now,false)}</g>`;
+    }
+    if(!x.name)return text(cut(x.text,room),at,fs,`font-weight:${bold?750:600}`);
+    const spare=now&&x.now?wide(x.now,.85)+fs*.4:0, label=cut(x.name,room-spare-fs*.8), tag=wide(label)+fs*.8;
+    return `<rect x="${f(at)}" y="${f(y-fs*.72)}" width="${f(tag)}" height="${f(fs*1.44)}" rx="${f(fs*.36)}" style="fill:${colour};opacity:.24"/>`+
+      `<text x="${f(at+tag/2)}" y="${f(y)}" dominant-baseline="central" text-anchor="middle" style="font-size:${f(fs)}px;font-weight:${bold?750:600};fill:${ink}"><title>${esc(x.name)}</title>${esc(label)}</text>`+
+      (spare?text(x.now,at+tag+fs*.4,fs*.85,'opacity:.7;font-weight:500'):'');
+  };
+  const rows=[...list.map(b=>({id:b.id,test:b.test||'<',limit:cell('limit-'+b.id,b.limit,unit),to:{word:run.wordOf(id,b.id),...cell('to-'+b.id,b.to,c.unit)}})),{id:'else',to:{word:run.wordOf(id,'else'),...cell('to-else',c.other,c.unit)}}];
+  const need=now=>[Math.max(...rows.map(r=>r.limit?fs*1.15+size(r.limit,now):wide('otherwise'))),Math.max(...rows.map(r=>size(r.to,now)))];
+  // Short of room: smaller type first, then leave out the current values, and only then shorten names.
+  let now=true,[left,right]=need(true);
+  const full=fs, over=()=>left+right+fs*2.2+column()-(w-2*pad), shrink=()=>{const k=(w-2*pad)/(left+right+fs*2.2+column());fs=Math.max(full*.6,fs*Math.min(1,k));[left,right]=need(now)};
+  if(over()>0){if(over()>w*.15){now=false;[left,right]=need(false)}shrink();if(over()>1&&now){now=false;fs=full;[left,right]=need(false);shrink()}}
+  const sym=fs*1.15, arrow=fs*2.2, room=w-2*pad-arrow-column();
+  if(left+right>room){const k=room/(left+right);left*=k;right*=k}
+  const x1=pad+left+(room-left-right)/2, x2=x1+arrow;
+  let s=title?`<text x="${f(pad)}" y="${f(top*.56)}" dominant-baseline="central" style="font-size:${f(Math.min(full*1.08,u*.6))}px;font-weight:700;fill:${ink}">${esc(cut(n.name,(w-2*pad-(live?u:0))*fs/Math.min(full*1.08,u*.6)))}</text>`:'';
+  const vy=top+RANGE_ROW.value*u/2, word=(t,x,y,extra='')=>`<text x="${f(x)}" y="${f(y)}" dominant-baseline="central" style="font-size:${f(fs*.85)}px;fill:${ink};opacity:.7;font-weight:500;${extra}">${esc(t)}</text>`;
+  if(bad)s+=`<text x="${f(pad)}" y="${f(vy)}" dominant-baseline="central" style="font-size:${f(Math.min(fs*.9,(w-2*pad)/([...err].length+2)/.55))}px;font-weight:650;fill:#e08a1e"><title>${esc(err)}</title>⚠ ${esc(err)}</text>`;
+  else{const at=pad+wide('Value',.85)+fs*.6;const note=wide(total,.78);s+=word('Value',pad,vy)+put(cell('value',0,''),at,vy,w-pad-at-(note?note+fs*.5:0),true,false)+(note?word(total,w-pad-note,vy,`font-size:${f(fs*.78)}px`):'')}
+  rows.forEach((r,i)=>{
+    const y0=top+(RANGE_ROW.value+i)*u, y=y0+u/2, on=r.id===active;
+    if(on)s+=`<rect x="${f(pad*.4)}" y="${f(y0+u*.04)}" width="${f(w-pad*.8)}" height="${f(u*.92)}" rx="${f(u*.2)}" style="fill:${colour};opacity:.3"/>`;
+    else if(i===0||rows[i-1].id!==active)s+=`<path d="M${f(pad*.6)} ${f(y0)}H${f(w-pad*.6)}" style="stroke:${ink};opacity:.15" fill="none"/>`;
+    // Carries a result from the edge to its cell, under the condition.
+    if(r.to.name&&title)s+=`<path d="M0 ${f(y0+u*.84)}H${f(x2+fs*.4)}" fill="none" style="stroke:${colour};opacity:.75" stroke-width="${f(Math.max(1,fs*.09))}"/>`;
+    s+=r.limit?`<text x="${f(pad)}" y="${f(y)}" dominant-baseline="central" style="font-size:${f(fs*1.05)}px;font-weight:650;fill:${ink}">${esc(r.test)}</text>`+put(r.limit,pad+sym,y,left-sym,now,false):word('otherwise',pad,y,`font-size:${f(fs)}px;opacity:.85`);
+    s+=`<path d="M${f(x1+fs*.45)} ${f(y)}H${f(x2-fs*.5)}m${f(-fs*.32)} ${f(-fs*.28)}l${f(fs*.32)} ${f(fs*.28)}l${f(-fs*.32)} ${f(fs*.28)}" fill="none" stroke-linecap="round" stroke-linejoin="round" style="stroke:${ink};opacity:${on?.9:.5}" stroke-width="${f(fs*.11)}"/>`+put(r.to,x2,y,right,now,true)+(seen?word(pct(r.id),w-pad,y,'text-anchor:end;font-weight:650;opacity:.85'):'');
+  });
+  return `<g style="font-family:var(--font)">${s}</g>`;
+}
+// In words, for screen readers and tooltips.
+const rangesText=(run,id)=>{const c=run.nodes.get(id).logic,w=run.wired(id),of=(k,v,u)=>w[k]==null?Decisions.format(v,u):run.nodes.get(w[k]).name;
+  const say=(row,v)=>{const t=run.wordOf(id,row);return t?t+' ('+v+')':v};
+  return run.nodes.get(id).name+': '+(w.value==null?'no value':run.nodes.get(w.value).name)+'. '+Decisions.bands(c).map(b=>run.bandText(id,b.id)+' gives '+say(b.id,of('to-'+b.id,b.to,c.unit))).join(', ')+', otherwise '+say('else',of('to-else',c.other,c.unit))};
+// The live table. It is drawn again only when something in it changes.
+function rangesFace(run,id,{w,h,colour,title=true,change,readonly=false}){
+  const el=document.createElement('div'), pic=document.createElement('div'), again=document.createElement('button');let was='';
+  el.className='ranges-face';el.append(pic,again);
+  again.type='button';again.className='share-clear';again.textContent='↺';again.title='Count again from zero';again.setAttribute('aria-label','Count again from zero');
+  again.onclick=()=>{if(readonly)return;run.clear(id);change?.()};
+  const paint=()=>{again.hidden=readonly||!run.share(id)?.n;const html=rangesSVG(run,id,w,h,{colour,title,live:true});if(html===was)return;was=html;pic.innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(rangesText(run,id))}">${html}</svg>`};
+  return {el,paint,dispose(){}};
+}
+// What an operator does with its named inputs, where order matters.
+function inputRule(run,id){
+  const n=run?.nodes.get(id), c=n?.logic, src=run?.inputs.get(id)||[], cut=t=>[...t].length>18?[...t].slice(0,17).join('')+'…':t;
+  const name=i=>src[i]?cut(run.nodes.get(src[i]).name):'?';
+  if(c?.op==='compare'&&src.length===2)return name(0)+' '+(c.test||'≥')+' '+name(1);
+  if(['sub','div'].includes(c?.op))return name(0)+(c.op==='sub'?' − ':' ÷ ')+name(1);
+  if(c?.op==='percent')return name(0)+' as % of '+name(1);
+  if(c?.op==='select')return 'On → '+Decisions.format(c.yes,c.unit)+', Off → '+Decisions.format(c.no,c.unit);
+  return '';
+}
+// Places for a new box that supplies another: beside it. For a Ranges box, level with its row and in
+// row order with the other sources so their wires do not cross. `boxes` maps ids to rectangles.
+function sourceSpots(run,id,key,boxes,size,gap){
+  const to=boxes.get(id), c=run.nodes.get(id).logic, table=c.op==='ranges', want=table?rangeSlotY(c,key,to.h):to.h/2;
+  let top=-Infinity, bottom=Infinity, x=to.x-size.w-gap;
+  for(const from of new Set(table?Object.values(run.wired(id)):run.inputs.get(id))){
+    const b=boxes.get(from), y=from&&(table?inputSlotY(run,from,id,to.h):want);
+    if(!b||b.x+b.w>to.x-30)continue;
+    if(b.x+size.w<=to.x-40)x=Math.min(x,b.x);
+    if(y<want)top=Math.max(top,b.y+b.h);else if(y>want)bottom=Math.min(bottom,b.y);
+  }
+  const mid=to.y+want-size.h/2, spots=[];
+  for(let i=-60;i<=60;i++)spots.push([x,Math.round(mid+i*15)]);
+  const cost=([,y])=>Math.abs(y-mid)+(y<top||y+size.h>bottom?2000:0)+(!table&&y<mid?1:0);
+  // With no room in that column, under or over the box it supplies.
+  return [...spots.sort((a,b)=>cost(a)-cost(b)),[to.x,to.y+to.h+40],[to.x,to.y-size.h-40]];
+}
+// ＋ New box…: a kind, a name and its starting values, opened under the row that asked for it.
+const NEW_SOURCES={slider:['min','max','step','value'],number:['min','max','step','value'],dice:['sides','count','bonus'],random:['min','max','step'],normal:['mean','sd','step'],
+  switch:['on'],button:[],pulse:['rate'],text:['text'],choice:[]};
+// What can supply each kind of input.
+const SOURCE_KINDS={number:['slider','number','dice','random','normal'],tally:['slider','number','dice','random','normal','switch'],boolean:['switch','button','pulse'],string:['text','choice']};
+function newSourceForm({kinds,name,names,unit='',start,create,close}){
+  const D=Decisions, labels={min:'Minimum',max:'Maximum',step:'Steps of',value:'Starts at',sides:'Sides',count:'Number of dice',bonus:'Then add',mean:'Mean',sd:'Standard deviation',rate:'Times per second',on:'Starts',text:'Starts with'};
+  const el=document.createElement('div'), kept={}, unique=t=>names.includes(t)?numberedName(t,names):t;
+  let op=kinds[0], title=name?unique(name):'', chosen=unit;
+  const short={random:'Random',normal:'Normal',button:'Button',pulse:'Timer'}, hasUnit=()=>D.type(op)==='number'&&op!=='dice';
+  el.className='source-form';el.setAttribute('role','group');el.setAttribute('aria-label','New box');
+  // The limits widen to take in the number the new box replaces.
+  const defaults=()=>{const p={...blockConfig(op)};
+    if(op==='dice')Object.assign(p,{count:1,bonus:0});
+    if(op==='switch')p.on=false;
+    if(op==='text')p.text=p.value;
+    if(['slider','number'].includes(op)&&Number.isFinite(start)){p.value=start;while(p.max<start)p.max*=10;if(start<0)p.min=start*2;if(!Number.isInteger(start))p.step=Number((10**-Math.min(6,(String(start).split('.')[1]||'').length||1)).toFixed(6))}
+    return p};
+  const input=(k,v)=>k==='on'?`<select data-new="on"><option value="">Off</option><option value="1" ${v?'selected':''}>On</option></select>`:k==='text'?`<input data-new="text" maxlength="90" value="${esc(v)}">`:`<input data-new="${k}" type="number" step="any" value="${esc(v)}">`;
+  const paint=()=>{
+    const p=kept[op]??=defaults();
+    el.innerHTML=`<div class="source-kinds" role="radiogroup" aria-label="Kind of box">${kinds.map(k=>`<button type="button" role="radio" data-kind="${k}" aria-checked="${k===op}"><b>${esc(BLOCK_ICONS[k])}</b>${esc(short[k]||D.names[k])}</button>`).join('')}</div>
+      <label class="wide">Name<input data-new="name" maxlength="90" value="${esc(title)}" placeholder="${esc(blockName(op,names))}"></label>
+      ${NEW_SOURCES[op].map(k=>`<label>${labels[k]}${input(k,p[k])}</label>`).join('')}
+      ${hasUnit()?`<label>Unit<select data-new="unit">${D.units.map(u=>`<option value="${esc(u)}" ${u===chosen?'selected':''}>${esc(u||'Unitless')}</option>`).join('')}</select></label>`:''}
+      <small role="alert"></small><div class="source-do"><button type="button" data-cancel>Cancel</button><button type="button" data-create>Create</button></div>`;
+    if(op==='dice')el.querySelector('[data-new=sides]').insertAdjacentHTML('afterend',`<span class="source-dice">${[4,6,8,10,12,20].map(v=>`<button type="button" data-sides="${v}" aria-pressed="${v===p.sides}">D${v}</button>`).join('')}</span>`);
+  };
+  const field=k=>el.querySelector(`[data-new="${k}"]`);
+  const keep=()=>{title=field('name').value;if(field('unit'))chosen=field('unit').value;for(const k of NEW_SOURCES[op])kept[op][k]=k==='on'?!!field(k).value:k==='text'?field(k).value:field(k).valueAsNumber};
+  const go=()=>{
+    keep();
+    const {on,text,...p}=kept[op], say=(t,k)=>{el.querySelector('[role=alert]').textContent=t;field(k).focus()}, whole=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
+    const empty=NEW_SOURCES[op].find(k=>!['on','text'].includes(k)&&!Number.isFinite(p[k]));
+    if(empty)return say('Enter a number for '+labels[empty].toLowerCase()+'.',empty);
+    if(op==='dice'&&!whole(p.sides,2,1000))return say('Use a whole number of sides from 2 to 1000.','sides');
+    if(op==='dice'&&!whole(p.count,1,20))return say('Use 1 to 20 dice.','count');
+    if(op==='pulse'&&!(p.rate>0&&p.rate<=1000))return say('Use a rate above 0, up to 1000 per second.','rate');
+    if('min' in p&&p.min>=p.max)return say('The maximum must be above the minimum.','max');
+    if(op==='normal'&&p.sd<0)return say('The standard deviation cannot be below zero.','sd');
+    if('step' in p&&(p.step<0||p.step===0&&'value' in p))return say('Steps must be above zero.','step');
+    if(['slider','number'].includes(op)){
+      if(p.value<p.min||p.value>p.max)return say('The start must be between the minimum and maximum.','value');
+      p.value=D.fit(p.step,p,p.value);
+    }
+    if(op==='switch')p.value=on;
+    if(op==='text')p.value=text;
+    if(op==='dice'){if(p.count===1)delete p.count;if(!p.bonus)delete p.bonus}
+    create({op,...p,...(hasUnit()&&chosen?{unit:chosen}:{})},unique(title.trim()||blockName(op,names)));
+  };
+  el.onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.kind){keep();op=b.dataset.kind;paint();el.querySelector(`[data-kind=${op}]`).focus()}
+    else if(b.dataset.sides){field('sides').value=b.dataset.sides;for(const x of el.querySelectorAll('[data-sides]'))x.setAttribute('aria-pressed',String(x===b))}
+    else if(b.hasAttribute('data-cancel'))close();else go();
+  };
+  el.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();go()}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}};
+  paint();return el;
+}
+function rangesEditor({graph,run,id,c,configure,rewire,create,alert}){
+  const D=Decisions, w=run.wired(id), el=document.createElement('div');
+  const boxes=graph.nodes.filter(a=>a.id!==id&&D.gives(a.logic.op,'number'));
+  const fresh=create?'<option value="+">＋ New box…</option>':'';
+  const slot=(key,fixed,label,unit)=>{
+    const from=w[key], now=from==null?undefined:run.number(from);
+    return `<span class="limit-row">${create||boxes.length||from!=null?`<select data-slot="${key}" aria-label="${label} comes from"><option value="">Fixed</option>${boxes.map(a=>`<option value="${esc(a.id)}" ${a.id===from?'selected':''}>${esc(a.name)}</option>`).join('')}${fresh}</select>`:''}${from==null?`<input data-fixed="${key}" type="number" step="any" aria-label="${label}" value="${esc(fixed??0)}">`:`<output>${now===undefined?'—':esc(D.format(now,unit))}</output>`}</span>`;
+  };
+  const list=D.bands(c), unit=run.nodes.get(w.value)?.logic.unit||'';
+  const gives=(row,text,to,label)=>`<div><i>gives</i><input data-word="${esc(row)}" maxlength="40" placeholder="Word" title="Optional. Shown as the result, and given to boxes that take text" aria-label="Word for ${label}" value="${esc(text??'')}">${slot('to-'+row,to,label==='otherwise'?'Result otherwise':'Result '+label.slice(6),c.unit)}</div>`;
+  el.className='ranges-edit';
+  el.innerHTML=`<label>Value to check<select data-slot="value" aria-label="Value to check"><option value="">Choose a number…</option>${boxes.map(a=>`<option value="${esc(a.id)}" ${a.id===w.value?'selected':''}>${esc(a.name)}</option>`).join('')}${fresh}</select></label>
+    ${list.map((b,i)=>`<div class="ranges-row" data-band="${esc(b.id)}"><div><select data-test aria-label="Limit ${i+1} is"><option value="<" ${b.test!=='≤'?'selected':''}>&lt; Below</option><option value="≤" ${b.test==='≤'?'selected':''}>≤ Up to</option></select>${slot('limit-'+b.id,b.limit,'Limit '+(i+1),unit)}${list.length>1?`<button type="button" data-drop aria-label="Remove range ${i+1}" title="Remove">×</button>`:''}</div>
+      ${gives(b.id,b.text,b.to,'range '+(i+1))}</div>`).join('')}
+    <div class="ranges-row"><div><b>Otherwise</b></div>${gives('else',c.otherText,c.other,'otherwise')}</div>
+    ${run.byChance(id)?`<label class="ranges-share">Show how often each comes up<input type="checkbox" data-share ${c.hideShare?'':'checked'}></label>`:''}
+    <div class="opt-foot"><button type="button" data-add-band>＋ Add range</button></div>`;
+  const send=(map,logic)=>{const {ids,roles}=groupWires(map);rewire(ids,roles,logic)};
+  for(const f of el.querySelectorAll('[data-slot]'))f.onchange=()=>{
+    const key=f.dataset.slot;
+    if(f.value!=='+'){send({...w,[key]:f.value||null});return}
+    f.value=w[key]??'';el.querySelector('.source-form')?.remove();
+    const row=key.replace(/^(limit|to)-/,''), i=list.findIndex(b=>b.id===row), kind=key==='value'?'value':key.startsWith('limit-')?'limit':'to';
+    const typed=kind==='value'?undefined:kind==='limit'?list[i].limit:row==='else'?c.other:list[i].to;
+    const form=newSourceForm({kinds:SOURCE_KINDS.number,name:kind==='value'?'':kind==='limit'?(list.length>1?'Limit '+(i+1):'Limit'):row==='else'?'Other result':'Result '+(i+1),names:graph.nodes.map(n=>n.name),
+      unit:kind==='to'?c.unit||'':unit||graph.nodes.find(n=>Object.entries(w).some(([k,v])=>v===n.id&&k.startsWith('limit-')))?.logic.unit||'',
+      start:w[key]==null?typed:run.number(w[key]),close:()=>{form.remove();f.focus()},
+      create:(logic,name)=>create({logic,name,key,wires:from=>groupWires({...w,[key]:from})})});
+    (f.closest('.ranges-row>div')||f.closest('label')).after(form);
+    form.querySelector('[data-new=name]').focus({preventScroll:true});form.scrollIntoView({block:'nearest'});
+  };
+  for(const f of el.querySelectorAll('[data-fixed]')){
+    f.onchange=()=>{
+      if(!Number.isFinite(f.valueAsNumber)){alert().textContent='Enter a number.';return}
+      const key=f.dataset.fixed, v=f.valueAsNumber;
+      const next=key==='to-else'?{...c,other:v}:{...c,bands:D.bands(c).map(b=>key==='limit-'+b.id?{...b,limit:v}:key==='to-'+b.id?{...b,to:v}:b)};
+      // Keep the next field mounted when a click or Tab commits this one.
+      configure(next,false,true);Object.assign(c,next);run.tick(0);
+      alert().textContent=run.errors.get(id)||blockSummary(run,id);
+    };
+    f.onkeydown=e=>{if(e.key==='Enter')f.blur()};
+  }
+  for(const f of el.querySelectorAll('[data-word]')){
+    f.onchange=()=>{
+      const key=f.dataset.word, text=f.value.trim()||undefined;
+      const next=key==='else'?{...c,otherText:text}:{...c,bands:D.bands(c).map(b=>b.id===key?{...b,text}:b)};
+      f.value=text||'';configure(next,false,true);Object.assign(c,next);run.tick(0);
+      alert().textContent=run.errors.get(id)||blockSummary(run,id);
+    };
+    f.onkeydown=e=>{if(e.key==='Enter')f.blur()};
+  }
+  if(el.querySelector('[data-share]'))el.querySelector('[data-share]').onchange=e=>{const next={...c};if(e.target.checked)delete next.hideShare;else next.hideShare=true;configure(next,true)};
+  for(const row of el.querySelectorAll('[data-band]')){
+    const key=row.dataset.band;
+    row.querySelector('[data-test]').onchange=e=>configure({...c,bands:D.bands(c).map(b=>b.id===key?{...b,test:e.target.value}:b)},true);
+    const drop=row.querySelector('[data-drop]');
+    if(drop)drop.onclick=()=>send({...w,['limit-'+key]:null,['to-'+key]:null},{...c,bands:D.bands(c).filter(b=>b.id!==key)});
+  }
+  el.querySelector('[data-add-band]').onclick=()=>{
+    const all=D.bands(c), at=b=>w['limit-'+b.id]==null?b.limit:run.number(w['limit-'+b.id])??b.limit, last=all.at(-1), gap=all.length>1?at(last)-at(all.at(-2)):0;
+    const b={id:rowId(),test:last.test||'<',limit:Number((at(last)+(gap>0?gap:10)).toPrecision(12)),to:c.other};
+    configure({...c,bands:[...all,b]},true);
+    requestAnimationFrame(()=>{const f=document.querySelector(`.ranges-edit [data-fixed="limit-${b.id}"]`);f?.focus();f?.select()});
+  };
+  return el;
+}
+
 const scenarioChips=(list,current)=>list.length?`<button data-chip="" aria-pressed="${current<0}">Start values</button>`+list.map((s,i)=>`<button data-chip="${i}" aria-pressed="${i===current}">${esc(s.name)}</button>`).join(''):'';
+const rowOptions=(run,id,pick)=>run.rowsOf(id).map(r=>`<option value="${esc(r.id)}" ${r.id===pick?'selected':''}>${esc(run.label(id,r.id))}</option>`).join('');
+// Limits set by other boxes move while presenting. Set them before the value.
+function paintLimits(run,id,field){
+  const {min,max}=run.limits(id);
+  if(field.min!==String(min))field.min=min;
+  if(field.max!==String(max))field.max=max;
+}
+const limitText=(run,id)=>{
+  const from=run.limitFrom(id),unit=run.nodes.get(id).logic.unit;if(from.min===null&&from.max===null)return '';
+  const {min,max}=run.limits(id);return Decisions.format(min,unit)+' – '+Decisions.format(max,unit);
+};
 // On an upright phone a diagram is too small to operate. The same run is shown
 // as a stack: each input with the limits it feeds, then the results.
 const UPRIGHT=matchMedia('(max-width:640px) and (orientation:portrait)');
-function liveStack(run,{change}){
+function liveStack(run,{change,tint=()=>undefined}){
   const D=Decisions,el=document.createElement('div');el.className='live-stack';
   const nodes=[...run.nodes.values()],feeds=id=>run.graph.links.filter(l=>l.from===id).map(l=>run.nodes.get(l.to)).filter(Boolean);
-  const inputs=nodes.filter(n=>D.controls.includes(n.logic.op)&&n.logic.op!=='elapsed'),results=nodes.filter(n=>['status','warning','lamp','display','gauge','label'].includes(n.logic.op)||(D.type(n.logic.op)==='boolean'&&!D.controls.includes(n.logic.op)&&!feeds(n.id).length));
-  el.innerHTML='<div class="dv-chips"></div>'+inputs.map(n=>{const c=n.logic,id=esc(n.id),name=esc(n.name);
-    const field=c.op==='slider'||c.op==='number'?`<input type="range" min="${+c.min}" max="${+c.max}" step="${+c.step||'any'}" aria-label="${name}">`:c.op==='choice'?`<select aria-label="${name}">${(c.options||[]).map(o=>`<option>${esc(o)}</option>`).join('')}</select>`:c.op==='text'?`<input type="text" aria-label="${name}">`:c.op==='button'?`<button type="button">Hold</button>`:`<button type="button" role="switch" aria-label="${name}"></button>`;
-    return `<section data-in="${id}" class="k-${c.op}"><div><span>${name}</span><b></b><i></i></div>${field}</section>`}).join('')+(results.length?`<div class="ls-out">${results.map(n=>`<p data-out="${esc(n.id)}"><span>${esc(n.name)}</span><b></b></p>`).join('')}</div>`:'');
+  const tables=nodes.filter(n=>n.logic.op==='ranges'),inputs=nodes.filter(n=>D.controls.includes(n.logic.op)&&n.logic.op!=='elapsed'&&run.follows(n.id)===null),faces=nodes.filter(n=>hasFace(n.logic.op)),results=nodes.filter(n=>!hasFace(n.logic.op)&&(run.follows(n.id)!==null||['status','warning','lamp','display','gauge','label'].includes(n.logic.op)||(D.type(n.logic.op)==='boolean'&&!D.controls.includes(n.logic.op)&&!feeds(n.id).length)));
+  const face=n=>`<section data-face="${esc(n.id)}" ${n.logic.op==='dice'&&!plainDice(run,n.id)?'class="several"':n.logic.op==='dice'&&faces.filter(f=>f.logic.op==='dice'&&plainDice(run,f.id)).length===1?'class="alone"':''}><div><span>${esc(n.name)}</span></div></section>`;
+  el.innerHTML='<div class="dv-chips"></div>'+faces.filter(n=>!D.graphs.includes(n.logic.op)&&n.logic.op!=='dice').map(face).join('')+`<div class="ls-dice">${faces.filter(n=>n.logic.op==='dice').map(face).join('')}</div>`+faces.filter(n=>D.graphs.includes(n.logic.op)).map(face).join('')+inputs.map(n=>{const c=n.logic,id=esc(n.id),name=esc(n.name);
+    const field=c.op==='slider'||c.op==='number'?`<input type="range" min="${+c.min}" max="${+c.max}" step="${+c.step||'any'}" aria-label="${name}">`:c.op==='choice'?`<select aria-label="${name}">${rowOptions(run,n.id)}</select>`:c.op==='text'?`<input type="text" aria-label="${name}">`:c.op==='button'?`<button type="button">Hold</button>`:`<button type="button" role="switch" aria-label="${name}"></button>`;
+    return `<section data-in="${id}" class="k-${c.op}"><div><span>${name}</span><b></b><i></i></div>${field}</section>`}).join('')+tables.map(n=>`<section data-table="${esc(n.id)}"><div><span>${esc(n.name)}</span></div></section>`).join('')+(results.length?`<div class="ls-out">${results.map(n=>`<p data-out="${esc(n.id)}"><span>${esc(n.name)}</span><b></b></p>`).join('')}</div>`:'');
+  const live=[...el.querySelectorAll('[data-face]')].map(s=>{const f=liveFace(run,s.dataset.face,{change,size:[330,190],colour:tint(s.dataset.face)});s.append(f.el);return f});
+  for(const s of el.querySelectorAll('[data-table]')){const id=s.dataset.table,f=rangesFace(run,id,{w:330,h:Math.round(30*rangeUnits(run.nodes.get(id).logic,false)),colour:tint(id),title:false,change});s.append(f.el);live.push(f)}
   let list='';
-  const put=(id,v)=>{run.settings.set(id,v);change()};
+  const put=(id,v)=>{if(run.locked?.has(id))return;run.settings.set(id,v);change()};
   el.querySelector('.dv-chips').onclick=e=>{const b=e.target.closest('[data-chip]');if(b){loadScenario(run,b.dataset.chip===''?null:run.graph.scenarios[+b.dataset.chip]);change();paint()}};
   for(const s of el.querySelectorAll('[data-in]')){
     const id=s.dataset.in,op=run.nodes.get(id).logic.op,f=s.querySelector('input,select,button');
@@ -1787,15 +2722,67 @@ function liveStack(run,{change}){
   function paint(){
     const sc=run.graph.scenarios||[],cur=sc.findIndex(s=>s.id&&s.id===run.scenario),html=scenarioChips(sc,cur);
     if(html!==list){list=html;el.querySelector('.dv-chips').innerHTML=html}
+    for(const f of live)f.paint();
     for(const s of el.querySelectorAll('[data-in]')){
       const id=s.dataset.in,c=run.nodes.get(id).logic,v=run.values.get(id),f=s.querySelector('input,select,button');
-      s.querySelector('b').textContent=c.op==='switch'?'':D.format(v,c.unit);
-      s.querySelector('i').innerHTML=feeds(id).filter(n=>n.logic.op==='threshold'||['range','outside','compare'].includes(n.logic.op)).map(n=>`<em class="${run.values.get(n.id)?'':'no'}">${esc(thresholdLabel(run,n.id)||n.logic.min+' – '+n.logic.max+(c.unit?' '+c.unit:''))}</em>`).join('');
-      if(c.op==='switch')f.setAttribute('aria-checked',String(!!v));else if(c.op!=='button'&&document.activeElement!==f||f.type==='range')f.value=v??'';
+      if(f)f.disabled=!!run.locked?.has(id);
+      s.querySelector('b').textContent=c.op==='switch'||c.op==='choice'?'':D.format(v,c.unit);
+      if(['slider','number'].includes(c.op))paintLimits(run,id,f);
+      const lim=c.op==='slider'||c.op==='number'?limitText(run,id):'';
+      s.querySelector('i').innerHTML=(lim?`<em>${esc(lim)}</em>`:'')+feeds(id).filter(n=>n.logic.op==='threshold'||['range','outside'].includes(n.logic.op)||n.logic.op==='compare'&&run.inputs.get(n.id).length===1).map(n=>`<em class="${run.values.get(n.id)?'':'no'}">${esc(thresholdLabel(run,n.id)||n.logic.op==='compare'&&(n.logic.test||'≥')+' '+D.format(n.logic.limit??0,c.unit)||n.logic.min+' – '+n.logic.max+(c.unit?' '+c.unit:''))}</em>`).join('');
+      if(c.op==='switch')f.setAttribute('aria-checked',String(!!v));else if(c.op!=='button'&&document.activeElement!==f||f.type==='range')f.value=c.op==='choice'?run.row(id)?.id??'':v??'';
     }
-    for(const p of el.querySelectorAll('[data-out]')){const n=run.nodes.get(p.dataset.out),v=run.values.get(n.id);p.className=v===false?'no':v===true?'ok':'';p.querySelector('b').textContent=run.errors.has(n.id)?'Check inputs':n.logic.op==='warning'&&v?n.logic.message:D.format(v,n.logic.unit)}
+    for(const p of el.querySelectorAll('[data-out]')){const n=run.nodes.get(p.dataset.out),v=run.values.get(n.id);const wait=run.errors.get(n.id)===D.waiting;p.className=v===false?'no':v===true?'ok':'';p.querySelector('b').textContent=wait?'—':run.errors.has(n.id)?'Check inputs':n.logic.op==='warning'&&v?n.logic.message:run.show(n.id)}
   }
   paint();return {el,paint};
+}
+// Small labels that say what each wire carries. Each sits on the clearest stretch of its wire, and
+// one is enough where wires from the same box run close together.
+function wireProbes(run,wires,boxes,surface,size,edge){
+  const D=Decisions, pad=size*.45, high=size*1.5, room=new Map(), spots=new Map();
+  let layer=null,seen='';
+  const text=({from,to})=>{
+    const n=run.nodes.get(from),{op,unit}=n.logic,v=run.values.get(from);
+    if(op==='pulse'||run.errors.has(from)||v==null)return '';
+    const words=['string','choice'].includes(D.spec(run.nodes.get(to).logic.op)[2]);
+    if(words&&(op==='ranges'||op==='choice'))return op==='ranges'?run.word(from):String(v);
+    const x=op==='choice'?run.number(from):v;
+    return x===undefined?'':typeof x==='number'?D.format(Number(x.toPrecision(6)),unit):D.format(x);
+  };
+  function place(texts){
+    const lines=wires.map(({paths})=>{const p=paths[0],n=p?.getTotalLength?.()||0,out=[];for(let t=0;t<=n;t+=5){const {x,y}=p.getPointAtLength(t);out.push([x,y])}return out});
+    const blocks=boxes.filter(b=>b.w>0&&b.h>0).map(b=>[b.x-3,b.y-3,b.x+b.w+3,b.y+b.h+3]), placed=[];
+    for(const t of surface.querySelectorAll('[data-edge] text')){const b=t.getBBox();if(b.width)blocks.push([b.x,b.y,b.x+b.width,b.y+b.height])}
+    for(const p of surface.querySelectorAll('.dpill')){const x=parseFloat(p.style.left),y=parseFloat(p.style.top);blocks.push([x-p.offsetWidth/2,y-p.offsetHeight/2,x+p.offsetWidth/2,y+p.offsetHeight/2])}
+    spots.clear();
+    wires.forEach(({link},i)=>{
+      const w=room.get(link.id),line=lines[i];if(!w||line.length<2)return;
+      let best=null,least=Infinity;
+      line.forEach(([x,y],k)=>{
+        const r=[x-w/2,y-high/2,x+w/2,y+high/2],hits=b=>b[0]<r[2]&&b[2]>r[0]&&b[1]<r[3]&&b[3]>r[1];
+        const cost=(r[0]<edge[0]||r[1]<edge[1]||r[2]>edge[2]||r[3]>edge[3]?3000:0)+blocks.filter(hits).length*4000+placed.filter(p=>hits(p.r)).length*4000+lines.filter((l,j)=>j!==i&&wires[j].link.from!==link.from&&l.some(([a,b])=>a>r[0]&&a<r[2]&&b>r[1]&&b<r[3])).length*600+Math.abs(k/(line.length-1)-.5)*60;
+        if(cost<least){least=cost;best={x,y,r,cost}}
+      });
+      if(least>=4000||placed.some(p=>p.from===link.from&&p.text===texts[i]&&Math.hypot(p.x-best.x,p.y-best.y)<size*16))return;
+      placed.push({...best,from:link.from,text:texts[i]});spots.set(link.id,best);
+    });
+  }
+  function paint(){
+    if(!run.probes){layer?.remove();layer=null;seen='';return}
+    const texts=wires.map(w=>text(w.link));
+    let moved=!layer;
+    wires.forEach(({link},i)=>{const w=texts[i]?textWidth(texts[i])*size+pad*2:0;if(w>(room.get(link.id)||0)){room.set(link.id,w+size*.6);moved=true}});
+    const root=wires[0]?.group.closest('svg');if(!root)return;
+    if(moved)place(texts);
+    if(!layer){layer=document.createElementNS('http://www.w3.org/2000/svg','g');layer.setAttribute('class','wire-values');root.append(layer)}
+    const html=wires.map(({link,group,paths},i)=>{
+      const at=spots.get(link.id);if(!at||!texts[i]||group.style.visibility==='hidden')return '';
+      const w=textWidth(texts[i])*size+pad*2;
+      return `<g transform="translate(${at.x.toFixed(1)} ${at.y.toFixed(1)})" ${group.style.opacity?'opacity=".5"':''}><rect x="${(-w/2).toFixed(1)}" y="${-high/2}" width="${w.toFixed(1)}" height="${high}" rx="${high*.3}" style="stroke:${paths[0].style.stroke}"/><text text-anchor="middle" dominant-baseline="central" style="font-size:${size}px">${esc(texts[i])}</text></g>`;
+    }).join('');
+    if(html!==seen){seen=html;layer.innerHTML=html}
+  }
+  return {paint};
 }
 // The live view never mutates the drawing. The caller owns the clock and session.
 function decisionView(host, run, {change, save, readonly=false,drawing}={}) {
@@ -1808,6 +2795,7 @@ function decisionView(host, run, {change, save, readonly=false,drawing}={}) {
     <select aria-label="Load scenario" data-scenario></select>
     ${save?'<button data-save title="Save the current inputs and thresholds as a new scenario">Save as new</button><button data-update hidden>Update</button>':''}
     <button data-trace>Signal history</button>
+    <button data-probes aria-pressed="false" title="Show what each connection carries">Values on wires</button>
     <button data-fit>Fit</button><button data-zoom="-1" aria-label="Zoom out">−</button><button data-zoom="1" aria-label="Zoom in">+</button></div>
     </div><div class="dv-workspace"><div class="dv-scroll"><div class="dv-map"></div></div></div>
     <div class="dv-detail" hidden></div><div class="dv-history" hidden></div>`;
@@ -1890,7 +2878,7 @@ function decisionView(host, run, {change, save, readonly=false,drawing}={}) {
     if(e.target.value==='')reset();
     else reset(scenarios()[+e.target.value]);
   };
-  const snapshot=()=>({values:Object.fromEntries(run.settings),
+  const snapshot=()=>({values:Object.fromEntries([...run.settings].filter(([id])=>run.follows(id)===null)),
     ...(run.overrides.size?{thresholds:Object.fromEntries([...run.overrides].map(([id])=>[id,{test:run.nodes.get(id).logic.test||'≥',limit:run.nodes.get(id).logic.limit??0}]))}:{})});
   if(save){
     q('[data-save]').onclick=()=>{
@@ -1910,8 +2898,26 @@ function decisionView(host, run, {change, save, readonly=false,drawing}={}) {
     const box=positions.get(n.id);
     if(!box)continue; // A partial view can still use signals from hidden boxes.
     const c=n.logic, op=c.op, {x,y,w,h}=box;
+    if(hasFace(op)&&w>0&&h>0){
+      const base=op==='dice'?[130,150]:D.graphs.includes(op)?[360,230]:op==='pulse'?[190,110]:[190,120], k=Math.min(w/base[0],h/base[1]);
+      const el=document.createElement('div'), f=liveFace(run,n.id,{change:()=>change?.(),readonly,colour:box.tint,size:[w/k-20,h/k-62]});
+      el.className='dv-node dv-face';el.dataset.op=op;el.dataset.blockId=n.id;
+      el.style.cssText=`left:${x-bounds.x+20}px;top:${y-bounds.y+20}px;width:${w/k}px;height:${h/k}px;transform:scale(${k});transform-origin:0 0`;
+      el.innerHTML=`<button class="dv-why" title="Explain result"><b>${esc(n.name)}</b></button>`;el.append(f.el);
+      el.querySelector('.dv-why').onclick=()=>{closeProperties();selected=selected===n.id?null:n.id;paint();fit()};
+      map.append(el);cards.set(n.id,{el,face:f});continue;
+    }
+    if(op==='ranges'&&w>0&&h>0){
+      const el=document.createElement('div'), f=rangesFace(run,n.id,{w,h,colour:box.tint,change,readonly});
+      el.className='dv-node dv-ranges';el.dataset.op=op;el.dataset.blockId=n.id;
+      el.style.cssText=`left:${x-bounds.x+20}px;top:${y-bounds.y+20}px;width:${w}px;height:${h}px`;
+      el.append(f.el);f.el.insertAdjacentHTML('beforebegin',`<button class="dv-why" title="Explain result" aria-label="Explain ${esc(n.name)}"></button>`);
+      el.querySelector('.dv-why').onclick=()=>{closeProperties();selected=selected===n.id?null:n.id;paint();fit()};
+      map.append(el);cards.set(n.id,{el,face:f});continue;
+    }
     const gate=Object.hasOwn(D.groups.Gates,op);
-    const symbol=({add:'Σ',sub:'−',mul:'×',div:'÷'})[op];
+    // A result other slides use says what it is.
+    const symbol=c.shared&&w>=180?undefined:({add:'Σ',sub:'−',mul:'×',div:'÷'})[op];
     if(!(w>0&&h>0))continue;
     const scale=symbol?Math.min(w,h)/64:Math.min(w/196,h/(gate?76:94));
     const el=document.createElement('div');
@@ -1924,21 +2930,23 @@ function decisionView(host, run, {change, save, readonly=false,drawing}={}) {
     if(op==='button')control='<button class="dv-push">Hold</button>';
     if(op==='slider'||op==='number')control=`<input type="${op==='slider'?'range':'number'}" min="${+c.min}" max="${+c.max}" step="${+c.step}">`;
     if(op==='text')control='<input type="text">';
-    if(op==='choice')control='<select>'+(Array.isArray(c.options)?c.options:[]).map(v=>'<option>'+esc(v)+'</option>').join('')+'</select>';
+    if(op==='choice')control='<select>'+rowOptions(run,n.id)+'</select>';
     if(op==='gauge')control=`<meter min="${+c.min}" max="${+c.max}"></meter>`;
     let detail=D.names[op]||'Unknown';
-    if(op==='compare')detail=(c.test||'≥')+' '+(run.inputs.get(n.id).length===2?'B':D.format(c.limit,unit));
+    const does=inputRule(run,n.id);
+    if(op==='compare'&&!does)detail=(c.test||'≥')+' '+D.format(c.limit,unit);
     if(['range','outside','clamp'].includes(op))detail=(op==='outside'?'Outside ':'')+c.min+' – '+c.max+(unit?' '+unit:'');
     if(['onDelay','offDelay'].includes(op))detail+=' '+c.seconds+' s';
-    if(detail===n.name||D.controls.includes(op)||op==='status')detail=op==='number'?c.unit||'':'';
-    el.innerHTML=`<button class="dv-why" title="Explain result"><b>${label}</b><small>${esc(detail)}</small></button>
+    if(op==='scale')detail='× '+c.factor+(c.offset?(c.offset<0?' − ':' + ')+Math.abs(c.offset):'');
+    if(does||detail===n.name||D.controls.includes(op)||op==='status')detail=op==='number'?c.unit||'':'';
+    el.innerHTML=`<button class="dv-why" title="Explain result"><b>${label}</b><small>${esc(detail)}</small></button>${does?`<div class="dv-rule" title="${esc(does)}">${esc(does)}</div>`:''}
       <output></output><div class="dv-control">${control}</div>`;
     const threshold=isThreshold(c,run.inputs.get(n.id).length);
     if(symbol){
       el.classList.add('dv-operator');
       if(op==='add')el.classList.add('dv-sum');
       const result=op!=='add'&&!run.graph.links.some(l=>l.from===n.id);
-      el.innerHTML=`<button class="dv-why" aria-label="${label}" title="${label}">${symbol}</button>${result?'<output></output>':''}`;
+      el.innerHTML=`<button class="dv-why" aria-label="${label}" title="${label}">${symbol}</button>${result?'<output></output>':''}${does?`<div class="dv-rule">${esc(does)}</div>`:''}`;
     }
     if(gate){
       el.classList.add('dv-gate');
@@ -1951,6 +2959,7 @@ function decisionView(host, run, {change, save, readonly=false,drawing}={}) {
       if(!readonly)el.onclick=()=>properties(n,el);
     }
     if(op==='lamp')el.classList.add('dv-lamp');
+    if(run.follows(n.id)!==null){el.classList.add('dv-follows');el.querySelector('.dv-control').innerHTML='';el.querySelector('.dv-why small').textContent='Follows '+run.nodes.get(run.follows(n.id)).name}
     map.append(el);
     const field=el.querySelector('.dv-control > *');
     if(!threshold)el.querySelector('.dv-why').onclick=()=>{closeProperties();selected=selected===n.id?null:n.id;paint();fit()};
@@ -1969,7 +2978,7 @@ function decisionView(host, run, {change, save, readonly=false,drawing}={}) {
             if(field.validity.valid&&Number.isFinite(field.valueAsNumber))put(n.id,field.valueAsNumber);
           }else put(n.id,field.value);
         };
-        field.onblur=()=>field.value=run.settings.get(n.id);
+        field.onblur=()=>field.value=op==='choice'?run.row(n.id)?.id??'':run.values.get(n.id)??run.settings.get(n.id);
       }
     }
     cards.set(n.id,{el,field,out:el.querySelector('output')});
@@ -1981,7 +2990,10 @@ function decisionView(host, run, {change, save, readonly=false,drawing}={}) {
     if(!run.inputs.get(link.to)?.includes(link.from))continue;
     wires.push({link,group,paths:group.querySelectorAll('.line,.dl')});
   }
-  const history=q('.dv-history'), numeric=nodes.filter(n=>D.type(n.logic.op)!=='string');
+  const probes=wireProbes(run,wires,boxes,surface,drawingIsSvg?12:17,[bounds.x-16,bounds.y-16,bounds.x+bounds.w+16,bounds.y+bounds.h+16]);
+  q('[data-probes]').hidden=!wires.length;
+  q('[data-probes]').onclick=()=>{run.probes=!run.probes;q('[data-dv-more]').click();update();paint()};
+  const history=q('.dv-history'), numeric=nodes.filter(n=>n.logic.op==='choice'?!n.logic.hideValues&&run.rowsOf(n.id).some(r=>r.value!==undefined):D.type(n.logic.op)!=='string');
   history.innerHTML=`<div><select aria-label="History signal">${opts(numeric.map(n=>n.name))}</select>
     <select aria-label="Compare signal"><option value="">Compare with…</option>${opts(numeric.map(n=>n.name))}</select>
     <small></small></div><div class="dv-plots"></div>`;
@@ -2012,43 +3024,59 @@ function decisionView(host, run, {change, save, readonly=false,drawing}={}) {
     }).join('');
   }
   function paint(){
-    for(const [id,{el,field,out}] of cards){
+    for(const [id,{el,field,out,face}] of cards){
       const c=run.nodes.get(id).logic, v=run.values.get(id), err=run.errors.get(id);
       el.hidden=!!c.visible && run.values.get(c.visible)!==true;
-      el.dataset.state=err?'error':typeof v==='boolean'?String(v):'value';
+      const wait=err===D.waiting;
+      el.dataset.state=wait?'waiting':err?'error':face?'value':typeof v==='boolean'?String(v):'value';
+      if(face){face.paint();continue}
       if(!out)continue;
       const threshold=el.classList.contains('dv-threshold');
       if(threshold){
         const source=run.inputs.get(id)[0],input=run.nodes.get(source);
-        const rule=thresholdLabel(run,id), caption=input?input.name+' · '+D.format(run.values.get(source),input.logic.unit):'Connect a number';
+        const rule=thresholdLabel(run,id), caption=input?input.name+' · '+run.show(source):'Connect a number';
         const b=el.querySelector('.dv-verdict b'), sub=el.querySelector('.dv-source');
         if(b.textContent!==rule)b.title=b.textContent=rule;
         if(sub.textContent!==caption)sub.textContent=caption;
       }
-      const text=err||(threshold?(v?'Pass':'Fail'):(c.op==='warning'&&v)?'⚠ '+c.message:D.format(v,c.unit));
+      const text=wait?'—':err||(threshold?(v?'Pass':'Fail'):(c.op==='warning'&&v)?'⚠ '+c.message:run.show(id));
       if(out.textContent!==text)out.title=out.textContent=text;
       el.classList.toggle('dv-warn',c.op==='warning'&&!!v);
       if(!field)continue;
+      if(run.locked)field.disabled=readonly||run.locked.has(id);
+      if(c.op==='slider'||c.op==='number'){
+        paintLimits(run,id,field);
+        const small=el.querySelector('.dv-why small'), text=limitText(run,id)||(c.op==='number'?c.unit||'':'');
+        if(small.textContent!==text)small.textContent=text;
+      }
       if(c.op==='switch'){
         if(field.getAttribute('aria-checked')!==String(!!v)){
           field.textContent=v?'On':'Off';field.setAttribute('aria-checked',String(!!v));
         }
       }
       else if(c.op==='button')field.setAttribute('aria-pressed',String(!!v));
-      else if(document.activeElement!==field||c.op==='slider')field.value=v??'';
+      else if(document.activeElement!==field||c.op==='slider')field.value=c.op==='choice'?run.row(id)?.id??'':v??'';
     }
     for(const {link,group,paths} of wires){
       const v=run.values.get(link.from);
       group.style.visibility=cards.get(link.from).el.hidden||cards.get(link.to).el.hidden?'hidden':'';
-      const color=run.errors.has(link.to)||v==null?'#e59a26':v===false?'#f87171':v===true?'#10b981':'#818cf8';
+      // A timer can switch many times a second, so its wires keep one colour while it runs.
+      const timer=run.nodes.get(link.from).logic.op==='pulse', idle=run.errors.get(link.from)===D.waiting||timer&&!run.settings.get(link.from);
+      const color=idle?'#94a3b8':timer?'#10b981':run.errors.has(link.to)&&run.errors.get(link.to)!==D.waiting||v==null?'#e59a26':v===false?'#f87171':v===true?'#10b981':'#818cf8';
+      // A result that is not the one in use steps back.
+      const row=run.band(link.to), uses=row===null?[]:Object.entries(run.wired(link.to)).filter(([,k])=>k===link.from).map(([key])=>key);
+      group.style.opacity=uses.length&&uses.every(k=>k.startsWith('to-')&&k!=='to-'+row)?.35:'';
       for(const path of paths)path.style.stroke=color;
       if(group.hasAttribute('data-lid'))group.style.setProperty('--c',color);
     }
+    q('[data-probes]').setAttribute('aria-pressed',String(run.probes));
+    probes.paint();
     editor?.paint();
     const detail=q('.dv-detail');
     detail.hidden=selected===null;
     if(selected!==null)detail.textContent=run.explain(selected);
-    q('.dv-health').textContent=run.errors.size?run.errors.size+' invalid · check connections':'';
+    const faults=[...run.errors.values()].filter(e=>e!==D.waiting).length;
+    q('.dv-health').textContent=faults?faults+' invalid · check connections':'';
     menu();
     if(!history.hidden)trace();
   }
@@ -2060,7 +3088,7 @@ function decisionView(host, run, {change, save, readonly=false,drawing}={}) {
     });
   }
   paint();fit();
-  return {paint,dispose:()=>observer.disconnect()};
+  return {paint,dispose:()=>{observer.disconnect();for(const c of cards.values())c.face?.dispose()}};
 }
 
 // Ordinary Linkboard edges supply inputs in connection order. Logic-only edges
@@ -2069,7 +3097,7 @@ function logicWire(from,to){
   return {id:uid('e'),from,to,logicWire:true,arrow:'end',style:'solid',waypoints:[],taps:[]};
 }
 function logicBox(name,logic,x,y){
-  const color=Decisions.controls.includes(logic.op)?'blue':Decisions.type(logic.op)==='boolean'?'green':'violet';
+  const color=Decisions.controls.includes(logic.op)||logic.op==='pulse'?'blue':Decisions.type(logic.op)==='boolean'?'green':'violet';
   return {id:uid('n'),name,logic,x,y,w:190,h:74,color,shape:'rounded',ports:[],props:[]};
 }
 function exampleDecisionDrawing(x=0){
@@ -2104,26 +3132,34 @@ function blockName(op,names){
   for(let i=2;used.has(label);i++)label=base+' '+i;
   return label;
 }
+// A linked copy starts with the same options and no numbers.
+const linkedChoice=c=>({op:'choice',options:Decisions.rows(c).map(({id,text})=>({id,text}))});
+const numberedName=(name,names)=>{const base=name.replace(/ \d+$/,''),used=new Set(names);let i=2;while(used.has(base+' '+i))i++;return base+' '+i};
+const rowId=()=>'o'+Math.random().toString(36).slice(2,9);
 function blockConfig(op){
   const props={
     switch:{value:false},slider:{min:0,max:100,step:1,value:50},number:{min:0,max:100,step:1,value:0},
-    choice:{options:['Low','High']},text:{value:'Standard'},elapsed:{unit:'s'},
+    choice:{options:['Low','High'].map(text=>({id:rowId(),text}))},text:{value:'Standard'},elapsed:{unit:'s'},
     threshold:{test:'≤',limit:50,band:0},compare:{test:'≥',limit:0,band:0},
     range:{min:0,max:100},outside:{min:0,max:100},clamp:{min:0,max:100},gauge:{min:0,max:100},
-    scale:{factor:1,offset:0},status:{yes:'Ready',no:'Blocked'},select:{yes:1,no:0},
+    scale:{factor:1,offset:0},status:{yes:'Ready',no:'Blocked'},select:{yes:1,no:0},ranges:{bands:[{id:rowId(),test:'<',limit:50,to:0}],other:1},
     match:{match:'Standard'},warning:{message:'Review required'},percent:{unit:'%'},
+    dice:{sides:6},random:{min:0,max:100,step:1},normal:{mean:50,sd:10,step:.1},pulse:{rate:5,value:false},histogram:{},plot:{},
     onDelay:{seconds:1},offDelay:{seconds:1},truth:{rows:[['0',false],['1',true]]},lookup:{rows:[['0',0],['1',100]]}
   };
   return {op,...props[op]};
 }
-// Keep wire anchors centred when switching to or from a compact operator.
+// Boxes with a size of their own: in a drawing, then on a slide.
+const BOX_SIZES={add:[48,48,80,80],dice:[130,150,190,220],random:[190,120,270,170],normal:[190,120,270,170],pulse:[190,110,250,145],histogram:[360,230,580,350],plot:[360,230,580,350],ranges:[240,122,370,215]};
+// Keep wire anchors centred when switching to or from one of those.
 function sizeSum(box,previous,next,slide=false){
-  if((previous==='add')===(next==='add'))return;
-  if(next==='add'){
-    box.beforeSum={w:box.w,h:box.h};
-    const side=slide?80:48;
-    box.x+=(box.w-side)/2;box.y+=(box.h-side)/2;
-    box.w=box.h=side;
+  const size=op=>(BOX_SIZES[op]||[]).slice(slide?2:0,slide?4:2);
+  if(String(size(previous))===String(size(next)))return;
+  if(BOX_SIZES[next]){
+    if(!BOX_SIZES[previous])box.beforeSum={w:box.w,h:box.h};
+    const [w,h]=size(next);
+    box.x+=(box.w-w)/2;box.y+=(box.h-h)/2;
+    box.w=w;box.h=h;
   }else{
     const {w,h}=box.beforeSum||(slide?{w:250,h:112}:{w:190,h:74});
     box.x+=(box.w-w)/2;box.y+=(box.h-h)/2;
@@ -2135,13 +3171,91 @@ function blockSummary(run,id){
   const n=run?.nodes.get(id);
   if(!n||n.logic.op==='add')return '';
   const rule=thresholdSummary(run,id);
-  if(rule)return rule;
+  if(rule)return run.errors.get(id)===Decisions.waiting?rule+' · '+Decisions.waiting:rule;
+  if(hasFace(n.logic.op)&&(!run.errors.has(id)||run.errors.get(id)===Decisions.waiting))return chanceSummary(run,id);
+  // Until there is a value, say what the box does.
+  if(run.errors.get(id)===Decisions.waiting)return n.logic.op==='ranges'?Decisions.waiting:inputRule(run,id)||(Decisions.names[n.logic.op]===n.name?Decisions.waiting:Decisions.names[n.logic.op]);
+  if(n.logic.op==='ranges')return run.errors.has(id)?'Check inputs':run.bandText(id,run.band(id))+' → '+run.show(id);
+  const does=inputRule(run,id);
+  if(does)return does+(run.errors.has(id)?' · Check inputs':({sub:' = ',div:' = ',select:' · now '}[n.logic.op]||' · ')+run.show(id));
   const title=Decisions.names[n.logic.op];
-  const result=run.errors.has(id)?'Check inputs':Decisions.format(run.values.get(id),n.logic.unit);
+  const result=run.errors.has(id)?'Check inputs':run.show(id);
   return (title===n.name?'':title+' · ')+result;
 }
-function blockInspector({graph,id,scope,configure,rewire,rename,name}){
-  const D=Decisions,run=D.create(graph),n=run.nodes.get(id),c=n?.logic,op=c?.op;
+// A dropdown's options: text, number, default, remove. A follower only sets its numbers.
+function optionTable(run,id){
+  const list=run.rowsOf(id),c=run.nodes.get(id).logic,from=run.follows(id),pick=Decisions.initial(c);
+  const cell=(k,r,v,extra)=>`<input data-opt="${k}" value="${esc(v)}" ${extra} aria-label="${k==='text'?'Text':'Value'}${k==='value'?' for '+esc(r.text):''}">`;
+  return `<div class="opt-table${from===null?'':' linked'}">
+    ${from===null?'':`<p>Options and selection come from <b>${esc(run.nodes.get(from).name)}</b>. Set this box’s own values here.</p>`}
+    <div class="opt-row opt-head"><span>${from===null?'Start':''}</span><span>Text</span><span>Value${c.unit?' ('+esc(c.unit)+')':''}</span><span></span></div>
+    ${list.map(r=>`<div class="opt-row" data-row="${esc(r.id)}">${from===null?`<input type="radio" name="opt-${esc(id)}" data-opt="default" ${r.id===pick?'checked':''} aria-label="Start with ${esc(r.text)}">`:'<i></i>'}
+      ${from===null?cell('text',r,r.text,'maxlength="90"'):`<span>${esc(r.text)}</span>`}${cell('value',r,r.value??'','type="number" step="any" placeholder="None"')}
+      ${from===null&&list.length>1?`<button type="button" data-opt="remove" aria-label="Remove ${esc(r.text)}" title="Remove">×</button>`:'<i></i>'}</div>`).join('')}
+    <div class="opt-foot">${from===null?'<button type="button" data-opt-add>＋ Add option</button>':''}<button type="button" data-opt-link title="Adds a dropdown that mirrors this selection and has its own values">＋ Linked dropdown</button></div></div>`;
+}
+// Where an option is relied on, for the warning before it goes.
+function optionUses(graph,run,id,r){
+  const family=new Set([id]);
+  for(let size=0;size!==family.size;){size=family.size;for(const n of graph.nodes)if(family.has(run.follows(n.id)))family.add(n.id)}
+  return [...(graph.scenarios||[]).filter(s=>{const v=s.values?.[id];return v!==undefined&&Decisions.findRow(run.rowsOf(id),v)?.id===r.id}).map(s=>'scenario “'+s.name+'”'),
+    ...graph.nodes.filter(n=>n.logic.op==='match'&&family.has(run.inputs.get(n.id)[0])&&run.matched(n.id)?.id===r.id).map(n=>'“'+n.name+'”')];
+}
+function bindOptions(el,{graph,run,id,c,configure,linkCopy,alert}){
+  let list=run.rowsOf(id);
+  const table=el.querySelector('.opt-table');
+  const focusRow=(key,cell)=>requestAnimationFrame(()=>{const f=document.querySelector(`.opt-table [data-row="${CSS.escape(key)}"] [data-opt=${cell}]`);f?.focus();f?.select?.()});
+  const add=()=>{let i=list.length+1;while(list.some(r=>Decisions.sameText(r.text,'Option '+i)))i++;const r={id:rowId(),text:'Option '+i};configure({...c,options:[...list,r]},true);focusRow(r.id,'text')};
+  table.querySelector('[data-opt-add]')?.addEventListener('click',add);
+  const link=table.querySelector('[data-opt-link]');
+  if(linkCopy)link.onclick=()=>linkCopy(run.follows(id)??id);else link.remove();
+  el.querySelector('[data-show-values]').onchange=e=>{const next={...c};if(e.target.checked)delete next.hideValues;else next.hideValues=true;configure(next,true)};
+  for(const line of table.querySelectorAll('[data-row]')){
+    const key=line.dataset.row, at=()=>list.find(r=>r.id===key);
+    const write=patch=>{
+      list=list.map(r=>{if(r.id!==key)return r;const n={...r,...patch};if(n.value===undefined)delete n.value;return n});
+      // Keep the next cell mounted when a click or Tab commits this one.
+      configure({...c,options:list},false,true);c.options=list;run.nodes.get(id).logic.options=list;run.tick(0);
+      alert.textContent=run.errors.get(id)||blockSummary(run,id);
+    };
+    for(const f of line.querySelectorAll('input:not([type=radio])')){
+      f.onchange=()=>{
+        if(f.dataset.opt==='value'){
+          if(f.validity.badInput){alert.textContent='Enter a number, or leave it blank.';return}
+          write({value:f.value===''?undefined:f.valueAsNumber});return;
+        }
+        const text=f.value.trim();
+        if(!text||list.some(r=>r.id!==key&&Decisions.sameText(r.text,text))){
+          alert.textContent=text?'“'+text+'” is already an option.':'An option needs text.';f.value=at().text;return;
+        }
+        f.value=text;write({text});
+      };
+      f.onkeydown=e=>{
+        if(e.key!=='Enter')return;
+        e.preventDefault();const next=line.nextElementSibling?.querySelector?.(`[data-opt=${f.dataset.opt}]`);
+        f.blur();if(next){next.focus();next.select()}else if(run.follows(id)===null)add();
+      };
+    }
+    const radio=line.querySelector('[data-opt=default]');
+    if(radio)radio.onchange=()=>configure({...c,options:list,value:key},true);
+    const remove=line.querySelector('[data-opt=remove]');
+    if(remove)remove.onclick=()=>{
+      const uses=optionUses(graph,run,id,at());
+      if(uses.length&&!confirm('“'+at().text+'” is used by '+uses.join(', ')+'. Remove it anyway?'))return;
+      const next={...c,options:list.filter(r=>r.id!==key)};
+      if(Decisions.initial(c)===key)delete next.value;
+      configure(next,true);
+    };
+  }
+}
+function blockInspector({graph,id,scope,configure,rewire,rename,name,linkCopy,companion,source}){
+  const D=Decisions,run=D.create(graph),n=run.nodes.get(id),c=n?.logic,op=c?.op,fresh=source?'<option value="+">＋ New box…</option>':'';
+  // ＋ New box… opens its form under the row that asked for it.
+  const addNew=(f,back,set)=>{
+    f.value=back??'';el.querySelector('.source-form')?.remove();
+    const form=newSourceForm({names:graph.nodes.map(a=>a.name),...set,close:()=>{form.remove();f.focus()},create:(logic,name)=>source({logic,name,wires:set.wires})});
+    f.closest('label').after(form);form.querySelector('[data-new=name]').focus({preventScroll:true});form.scrollIntoView({block:'nearest'});
+  };
   const sources=run.inputs.get(id)||[], fixed=isThreshold(c,sources.length);
   const el=document.createElement('div');
   el.className='block-editor';
@@ -2153,22 +3267,25 @@ function blockInspector({graph,id,scope,configure,rewire,rename,name}){
   if(!c)return el;
   const [min,max,kind]=D.spec(op);
   let html=`<label>Name<input data-block-name value="${esc(name)}" maxlength="90"></label>`;
-  if(max){
+  if(max&&op!=='ranges'&&!D.makers.includes(op)&&!Object.hasOwn(D.linkable,op)){
     const count=Math.max(sources.length,min);
-    const choices=graph.nodes.filter(a=>a.id!==id&&D.type(a.logic.op)===kind);
+    const choices=graph.nodes.filter(a=>a.id!==id&&D.gives(a.logic.op,kind));
     const inputRow=i=>{
-      const v=sources[i], label=['latch','count'].includes(op)&&i===1?'Reset':max===1?'Input':'Input '+(i+1);
-      return `<label>${label}<select aria-label="${label}" data-source="${i}">${option('','Choose '+kind+' input…',v)}
+      const v=sources[i], label=op==='choice'?'Follows':['latch','count'].includes(op)&&i===1?'Reset':max===1?'Input':'Input '+(i+1);
+      return `<label>${label}<select aria-label="${label}" data-source="${i}">${option('',op==='choice'?'Nothing':'Choose '+(kind==='tally'?'number or On/Off':kind)+' input…',v)}
         ${v&&!choices.some(a=>a.id===v)?option(v,'Incompatible · '+run.nodes.get(v)?.name,v):''}
-        ${choices.map(a=>option(a.id,a.name,v)).join('')}</select></label>`;
+        ${choices.map(a=>option(a.id,a.name,v)).join('')}${SOURCE_KINDS[kind]?fresh:''}</select></label>`;
     };
     for(let i=0;i<count;i++)html+=inputRow(i);
-    if(count<max)html+=inputRow(count);
+    if(count<max&&(op!=='choice'||(!count&&choices.length)))html+=inputRow(count);
   }
   el.insertAdjacentHTML('beforeend',html);
   q('[data-block-name]').onchange=e=>{const value=e.target.value.trim();if(value)rename(value);else e.target.value=name};
   el.querySelectorAll('[data-source]').forEach(s=>s.onchange=()=>{
-    const next=[...sources];next[+s.dataset.source]=s.value;rewire(next.filter(Boolean));
+    const i=+s.dataset.source, wires=from=>{const next=[...sources];next[i]=from;return {ids:next.filter(Boolean)}};
+    if(s.value!=='+'){rewire(wires(s.value).ids);return}
+    addNew(s,sources[i],{kinds:SOURCE_KINDS[kind],unit:sources.map(k=>run.nodes.get(k).logic.unit).find(Boolean)||(D.type(op)==='number'&&!['scale','count','percent'].includes(op)?c.unit:'')||'',
+      start:sources[i]===undefined?undefined:run.number(sources[i]),wires});
   });
   if(fixed){
     const editor=thresholdEditor(run,id,{scope,write:(patch,first)=>{
@@ -2177,16 +3294,52 @@ function blockInspector({graph,id,scope,configure,rewire,rename,name}){
     }});
     el.append(editor.el);
   }
+  if(op==='ranges')el.append(rangesEditor({graph,run,id,c,configure,rewire,create:source,alert:()=>q('[role=alert]')}));
   const field=(key,label,type='number')=>`<label>${label}<input data-prop="${key}" type="${type}" step="any" value="${esc(c[key]??0)}"></label>`;
   const select=(key,label,values)=>`<label>${label}<select data-prop="${key}">${values.map(v=>option(v,v||'Unitless',c[key])).join('')}</select></label>`;
   let more='';
   if(op==='switch')more+=`<label>Default<select data-prop="value">${option('off','Off',c.value?'on':'off')+option('on','On',c.value?'on':'off')}</select></label>`;
   if(['number','slider'].includes(op))more+=field('value','Value')+field('step','Increment');
-  if(['slider','number','range','outside','clamp','gauge'].includes(op))more+=field('min','Minimum')+field('max','Maximum');
-  if(D.type(op)==='number')more+=select('unit','Unit',op==='elapsed'?['s','ms','min','h','days']:D.units);
-  if(op==='choice')more+=`<label>Options · first is default<input data-prop="options" value="${esc(c.options?.join(', '))}"></label>`;
+  const lim=['slider','number'].includes(op)?run.limitFrom(id):null;
+  const wired=D.linkable[op]||D.makers.includes(op)?run.wired(id):null, maker=D.makers.includes(op);
+  // A limit is a fixed number, or comes from another box.
+  const limitRow=(key,label)=>{
+    const from=wired[key], others=Object.entries(wired).filter(([k])=>k!==key).map(([,v])=>v);
+    const boxes=graph.nodes.filter(a=>a.id!==id&&(a.id===from||!others.includes(a.id)&&D.gives(a.logic.op,'number')));
+    if(!boxes.length&&!source)return field(key,label);
+    const now=from===null?undefined:run.number(from);
+    return `<label>${label}<span class="limit-row"><select data-limit-from="${key}" aria-label="${label} comes from">${option('','Fixed',from??'')}${boxes.map(a=>option(a.id,a.name,from)).join('')}${fresh}</select>${from===null?`<input data-prop="${key}" type="number" step="any" aria-label="${label}" value="${esc(c[key]??0)}">`:`<output>${now===undefined?'—':esc(D.format(now,c.unit))}</output>`}</span></label>`;
+  };
+  if(lim||op==='random')more+=limitRow('min','Minimum')+limitRow('max','Maximum');
+  if(op==='dice'){
+    const usual=[4,6,8,10,12,20],{count}=D.pool(c);
+    more+=`<label>Number of dice<input data-prop="count" type="number" min="1" max="20" step="1" value="${count}"></label>`;
+    more+=`<label>Sides<span class="limit-row"><select data-sides aria-label="Kind of dice">${usual.map(s=>option(s,'D'+s,c.sides)).join('')}${option('','Other',usual.includes(c.sides)?0:'')}</select><input data-prop="sides" type="number" min="2" step="1" aria-label="Number of sides" value="${+c.sides}"></span></label>`;
+    if(count>1)more+=`<label>Which count<span class="limit-row"><select data-keep aria-label="Which dice count">${option('all','All of them',c.keep||'all')}${option('high','The highest',c.keep)}${option('low','The lowest',c.keep)}</select>${D.pool(c).keep==='all'?'':`<input data-prop="keepN" type="number" min="1" max="${count}" step="1" aria-label="How many dice count" value="${D.pool(c).keepN}">`}</span></label>`;
+    more+=limitRow('bonus','Then add');
+  }
+  if(op==='normal')more+=limitRow('mean','Mean')+limitRow('sd','Standard deviation');
+  if(op==='random'||op==='normal')more+=field('step','Round to steps of')+'<p class="face-note">0 leaves the number unrounded.</p>';
+  if(op==='pulse')more+=limitRow('rate','Times per second')+`<label>Starts<select data-prop="value">${option('off','Stopped',c.value?'on':'off')+option('on','Running',c.value?'on':'off')}</select></label>`;
+  if(maker){
+    const signals=graph.nodes.filter(a=>a.id!==id&&D.type(a.logic.op)==='boolean');
+    if(signals.length||source)more+=`<label>Also triggered by<select data-limit-from="go" aria-label="Also triggered by">${option('','Nothing, only a click',wired.go??'')}${signals.map(a=>option(a.id,a.name,wired.go)).join('')}${fresh}</select></label>`;
+  }
+  if(op==='histogram')more+=`<label>Bars<input data-prop="bars" type="number" min="2" max="100" step="1" value="${c.bars??''}" placeholder="Automatic"></label><label>Bell curve<select data-curve>${option('','For normal distributions',c.curve===undefined?'':'x')+option('on','Always',c.curve===true?'on':'')+option('off','Never',c.curve===false?'off':'')}</select></label>`;
+  if(['range','outside','clamp','gauge'].includes(op))more+=field('min','Minimum')+field('max','Maximum');
+  if(op==='choice')more+=optionTable(run,id)+`<label>Show values to the audience<input type="checkbox" data-show-values ${c.hideValues?'':'checked'}></label>`;
+  if(D.type(op)==='number'&&op!=='dice'&&!D.graphs.includes(op)||op==='choice')more+=select('unit','Unit',op==='elapsed'?['s','ms','min','h','days']:D.units);
   if(op==='text')more+=field('value','Default','text');
-  if(op==='match')more+=field('match','Match text','text');
+  if(op==='match'){
+    // Fed by a dropdown, choose one of its options. The choice survives a rename.
+    if(run.nodes.get(sources[0])?.logic.op==='choice'){
+      const hit=run.matched(id);
+      more+=`<label>Match option<select data-match>${hit?'':`<option value="">${esc(c.match?'“'+c.match+'” is not an option':'Choose…')}</option>`}${run.rowsOf(sources[0]).map(r=>option(r.id,r.text,hit?.id)).join('')}</select></label>`;
+    }else if(run.nodes.get(sources[0])?.logic.op==='ranges'){
+      const src=sources[0],words=[...D.bands(run.nodes.get(src).logic).map(b=>b.id),'else'].map(k=>[k,run.wordOf(src,k)]).filter(([,t],i,a)=>t&&a.findIndex(x=>x[1]===t)===i),hit=c.matchId&&run.wordOf(src,c.matchId)||c.match;
+      more+=`<label>Match word<select data-match-word>${words.some(([,t])=>t===hit)?'':`<option value="">${esc(words.length?'Choose…':'Give the ranges words first')}</option>`}${words.map(([k,t])=>`<option value="${esc(k)}" ${t===hit?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
+    }else more+=field('match','Match text','text');
+  }
   if(op==='warning')more+=field('message','Warning','text');
   if(op==='compare'&&!fixed)more+=select('test','Comparison',['≥','>','≤','<','=','≠']);
   if(fixed||op==='compare')more+=field('band','Hysteresis');
@@ -2194,19 +3347,39 @@ function blockInspector({graph,id,scope,configure,rewire,rename,name}){
   if(['onDelay','offDelay'].includes(op))more+=field('seconds','Delay in seconds');
   if(op==='scale')more+=field('factor','Multiply by')+field('offset','Then add');
   if(['truth','lookup'].includes(op))more+=`<label>Table · one input=result per line<textarea data-prop="rows">${esc(c.rows?.map(([k,v])=>k+'='+Number(v)).join('\n'))}</textarea></label>`;
+  if(companion){
+    const adds=[...(maker&&!wired.go?[['pulse','＋ Repeat timer','Adds a timer that triggers this box']]:[]),...(D.type(op)==='number'&&!D.graphs.includes(op)?[['histogram','＋ Bar graph','Counts how often each value comes up'],['plot','＋ Line graph','Shows the values in order']]:[])];
+    if(adds.length)more+=`<div class="opt-foot face-adds">${adds.map(([k,l,t])=>`<button type="button" data-companion="${k}" title="${t}">${l}</button>`).join('')}</div>`;
+  }
   more+=`<label>Show only when<select data-prop="visible"><option value="">Always visible</option>${graph.nodes.filter(a=>a.id!==id&&D.type(a.logic.op)==='boolean').map(a=>option(a.id,a.name,c.visible)).join('')}</select></label>`;
   el.insertAdjacentHTML('beforeend',more+'<small role="alert"></small>');
   const alert=q('[role=alert]');
+  if(op==='choice')bindOptions(el,{graph,run,id,c,configure,linkCopy,alert});
+  for(const s of el.querySelectorAll('[data-limit-from]'))s.onchange=()=>{
+    const key=s.dataset.limitFrom, wires=from=>{const next={...wired,[key]:from||null}, roles=[...(lim?['min','max']:Object.keys(next))].filter(k=>next[k]!==null);return {ids:roles.map(k=>next[k]),roles}};
+    if(s.value!=='+'){const {ids,roles}=wires(s.value);rewire(ids,roles);return}
+    addNew(s,wired[key],key==='go'?{kinds:['button','switch','pulse'],wires}:{kinds:SOURCE_KINDS.number,unit:c.unit||'',start:wired[key]===null?c[key]??0:run.number(wired[key]),
+      name:{min:'Minimum',max:'Maximum',mean:'Mean',sd:'Standard deviation',rate:'Times per second',bonus:'Bonus'}[key],wires});
+  };
+  if(q('[data-sides]'))q('[data-sides]').onchange=e=>{if(e.target.value)configure({...c,sides:+e.target.value},true);else{const f=q('[data-prop=sides]');f.focus();f.select()}};
+  if(q('[data-keep]'))q('[data-keep]').onchange=e=>configure({...c,keep:e.target.value,keepN:c.keepN||1},true);
+  if(q('[data-curve]'))q('[data-curve]').onchange=e=>{const next={...c};delete next.curve;if(e.target.value)next.curve=e.target.value==='on';configure(next,true)};
+  el.querySelectorAll('[data-companion]').forEach(b=>b.onclick=()=>companion(b.dataset.companion,b.dataset.companion==='pulse'));
+  if(q('[data-match]'))q('[data-match]').onchange=e=>{const r=run.rowsOf(sources[0]).find(r=>r.id===e.target.value);if(r)configure({...c,match:r.text,matchId:r.id},true)};
+  if(q('[data-match-word]'))q('[data-match-word]').onchange=e=>{if(e.target.value)configure({...c,match:run.wordOf(sources[0],e.target.value),matchId:e.target.value},true)};
   if(!fixed)alert.textContent=run.errors.get(id)||blockSummary(run,id);
   for(const f of el.querySelectorAll('[data-prop]'))f.onchange=()=>{
     const key=f.dataset.prop;
     let value=f.type==='number'?f.valueAsNumber:f.value;
-    if(f.type==='number'&&!Number.isFinite(value)){alert.textContent='Enter a number.';return}
-    if(key==='value'&&op==='switch')value=value==='on';
-    if(key==='options'){
-      value=value.split(',').map(v=>v.trim()).filter(Boolean);
-      if(!value.length){alert.textContent='Add an option.';return}
-    }
+    if(key==='bars'&&f.value==='')value=undefined;
+    else if(f.type==='number'&&!Number.isFinite(value)){alert.textContent='Enter a number.';return}
+    if(key==='sides'&&!(Number.isInteger(value)&&value>=2&&value<=1000)){alert.textContent='Use a whole number of sides from 2 to 1000.';return}
+    if(key==='count'&&!(Number.isInteger(value)&&value>=1&&value<=20)){alert.textContent='Use 1 to 20 dice.';return}
+    if(key==='keepN'&&!(Number.isInteger(value)&&value>=1&&value<=D.pool(c).count)){alert.textContent='Use 1 to '+D.pool(c).count+'.';return}
+    if(key==='bars'&&value!==undefined&&!(Number.isInteger(value)&&value>=2&&value<=100)){alert.textContent='Use 2 to 100 bars, or leave it blank.';return}
+    if(key==='rate'&&!(value>0&&value<=1000)){alert.textContent='Use a rate above 0, up to 1000 per second.';return}
+    if(key==='sd'&&value<0){alert.textContent='The standard deviation cannot be below zero.';return}
+    if(key==='value'&&['switch','pulse'].includes(op))value=value==='on';
     if(key==='rows'){
       const rows=[];
       for(const line of value.trim().split('\n')){
@@ -2218,26 +3391,31 @@ function blockInspector({graph,id,scope,configure,rewire,rename,name}){
       }
       value=rows;
     }
-    const next={...c,[key]:value};
-    if(next.min>=next.max||next.step<=0||next.band<0||next.seconds<0){alert.textContent='Check the limits and increment.';return}
-    if(next.step){
-      if(key==='value'&&(next.value<next.min||next.value>next.max)){alert.textContent='Value outside limits.';return}
-      const steps=(Math.min(next.max,Math.max(next.min,next.value))-next.min)/next.step;
-      const count=Math.min(Math.round(steps),Math.floor((next.max-next.min)/next.step+1e-8));
-      next.value=Number((next.min+count*next.step).toPrecision(14));
+    const next={...c,[key]:value};if(key==='match')delete next.matchId;
+    const live=lim?{min:lim.min===null?next.min:run.limits(id).min,max:lim.max===null?next.max:run.limits(id).max}:next;
+    const limited=wired&&((wired.min??null)!==null||(wired.max??null)!==null);
+    if(!limited&&next.min>=next.max||(maker?next.step<0:next.step<=0)||next.band<0||next.seconds<0){alert.textContent='Check the limits and increment.';return}
+    if(next.step&&!maker){
+      if(key==='value'&&(next.value<live.min||next.value>live.max)){alert.textContent='Value outside limits.';return}
+      if(lim&&(lim.min??lim.max)!==null){if(key==='value')next.value=D.fit(next.step,live,next.value)}
+      else{
+        const steps=(Math.min(next.max,Math.max(next.min,next.value))-next.min)/next.step;
+        const count=Math.min(Math.round(steps),Math.floor((next.max-next.min)/next.step+1e-8));
+        next.value=Number((next.min+count*next.step).toPrecision(14));
+      }
     }
-    if(fixed||f.tagName==='SELECT'){configure(next,true);return}
+    if(fixed||key==='count'||f.tagName==='SELECT'){configure(next,true);return}
     // Keep the next field mounted when a click or Tab commits this edit.
     configure(next,false,true);
     Object.assign(c,next);
-    if(next.step)q('[data-prop=value]').value=next.value;
+    if(next.step&&!maker)q('[data-prop=value]').value=next.value;
     run.tick(0);
     alert.textContent=run.errors.get(id)||blockSummary(run,id);
   };
   return el;
 }
-const BLOCK_ICONS={switch:'◉',button:'●',slider:'↔',number:'#',choice:'▾',text:'T',elapsed:'◷',and:'∧',or:'∨',not:'¬',xor:'⊕',nand:'⊼',nor:'⊽',xnor:'⊙',threshold:'≤',compare:'≷',range:'↕',outside:'⇕',match:'=',status:'“ ”',select:'⑂',lookup:'▤',truth:'▦',add:'Σ',sub:'−',mul:'×',div:'÷',min:'↓',max:'↑',avg:'x̄',scale:'⤢',percent:'%',clamp:'][',round:'≈',latch:'⊓',onDelay:'⧖',offDelay:'⧗',count:'№',rise:'↗',fall:'↘',lamp:'☀',display:'8.8',gauge:'◔',warning:'⚠',label:'Aa'};
-const COMMON_BLOCKS=['slider','switch','number','threshold','add','mul','and','or'];
+const BLOCK_ICONS={switch:'◉',button:'●',slider:'↔',number:'#',choice:'▾',text:'T',elapsed:'◷',and:'∧',or:'∨',not:'¬',xor:'⊕',nand:'⊼',nor:'⊽',xnor:'⊙',threshold:'≤',compare:'≷',range:'↕',outside:'⇕',match:'=',status:'“ ”',select:'⑂',lookup:'▤',ranges:'☰',dice:'⚄',random:'?',normal:'∩',pulse:'⟳',histogram:'▥',plot:'∿',truth:'▦',add:'Σ',sub:'−',mul:'×',div:'÷',min:'↓',max:'↑',avg:'x̄',scale:'⤢',percent:'%',clamp:'][',round:'≈',latch:'⊓',onDelay:'⧖',offDelay:'⧗',count:'№',rise:'↗',fall:'↘',lamp:'☀',display:'8.8',gauge:'◔',warning:'⚠',label:'Aa'};
+const COMMON_BLOCKS=['slider','switch','number','threshold','ranges','add','mul','and','or','dice','histogram'];
 // Common blocks first. A search or "All logic" shows the rest under headings.
 function blockGrid(query='',current='',all=false,drag=false){
   const card=op=>`<button type="button" data-block="${op}" ${drag?'draggable="true"':''} class="${op===current?'on':''}"><b>${esc(BLOCK_ICONS[op]||'□')}</b>${esc(Decisions.names[op])}</button>`;
@@ -2272,22 +3450,28 @@ function quickValue(graph,id){
   const fixed=isThreshold(c,run.inputs.get(id).length);
   const step=(d,label)=>`<button type="button" class="ui-step" data-step="${d}" aria-label="${label}">${d<0?'−':'＋'}</button>`;
   const result=()=>{
+    if(run.errors.get(id)===Decisions.waiting)return '';
     if(run.errors.has(id))return `<span class="no" title="${esc(run.errors.get(id))}">Check input</span>`;
     return fixed?(run.values.get(id)?'<span class="ok">Pass</span>':'<span class="no">Fail</span>'):'';
   };
   let html='';
   if(fixed)html=`<select data-q="test" aria-label="Comparison">${['≤','<','≥','>','=','≠'].map(t=>`<option ${t===(c.test||'≥')?'selected':''}>${esc(t)}</option>`).join('')}</select>${step(-1,'Lower the limit')}<input data-q="limit" type="number" step="any" aria-label="Limit" value="${+c.limit||0}">${step(1,'Raise the limit')}${unit?'<small>'+esc(unit)+'</small>':''}<span data-result>${result()}</span>`;
-  else if(op==='slider'||op==='number')html=`${step(-1,'Decrease')}<input data-q="value" type="number" step="any" aria-label="Value" value="${+c.value||0}">${step(1,'Increase')}${c.unit?'<small>'+esc(c.unit)+'</small>':''}`;
+  else if(op==='slider'||op==='number')html=`${step(-1,'Decrease')}<input data-q="value" type="number" step="any" aria-label="Value" value="${run.values.get(id)??(+c.value||0)}">${step(1,'Increase')}${c.unit?'<small>'+esc(c.unit)+'</small>':''}`;
   else if(op==='switch')html=`<button type="button" data-q="toggle" aria-pressed="${!!c.value}">${c.value?'On':'Off'}</button>`;
   else if(op==='text')html=`<input data-q="value" type="text" aria-label="Value" value="${esc(c.value??'')}">`;
+  else if(op==='choice'&&!run.errors.has(id))html=run.follows(id)===null?`<select data-q="value" aria-label="Selected option">${rowOptions(run,id,run.row(id)?.id)}</select>`:`<small>Follows ${esc(run.nodes.get(run.follows(id)).name)}</small>`;
+  else if(op==='dice')html=`<input data-q="count" type="number" min="1" max="20" step="1" aria-label="Number of dice" value="${Decisions.pool(c).count}"><small>×</small><select data-q="sides" aria-label="Kind of dice">${[...new Set([4,6,8,10,12,20,+c.sides])].map(s=>`<option value="${s}" ${s===+c.sides?'selected':''}>D${s}</option>`).join('')}</select>`;
+  else if(op==='normal'&&run.wired(id).mean===null&&run.wired(id).sd===null)html=`<small>Mean</small><input data-q="mean" type="number" step="any" aria-label="Mean" value="${+c.mean}"><small>SD</small><input data-q="sd" type="number" min="0" step="any" aria-label="Standard deviation" value="${+c.sd}">`;
+  else if(op==='random'&&run.wired(id).min===null&&run.wired(id).max===null)html=`<input data-q="min" type="number" step="any" aria-label="Minimum" value="${+c.min}"><small>to</small><input data-q="max" type="number" step="any" aria-label="Maximum" value="${+c.max}">`;
+  else if(op==='pulse'&&run.wired(id).rate===null)html=`<input data-q="rate" type="number" min="0.01" max="1000" step="any" aria-label="Times per second" value="${+c.rate}"><small>per second</small>`;
+  else if(hasFace(op)&&(!run.errors.has(id)||run.errors.get(id)===Decisions.waiting))html='';
+  else if(run.errors.get(id)===Decisions.waiting)html=`<small>${Decisions.waiting}</small>`;
   else if(run.errors.has(id))html=`<span data-result>${result()}</span>`;
   return {html:html&&`<span class="ui-value">${html}</span>`,bind(root,write){
     const inc=fixed?(run.nodes.get(run.inputs.get(id)[0])?.logic.step||1):c.step||1;
     const set=patch=>{
       if('value' in patch&&typeof patch.value==='number'){
-        let v=Math.min(c.max??Infinity,Math.max(c.min??-Infinity,patch.value));
-        if(c.step>0)v=Number((c.min+Math.round((v-c.min)/c.step)*c.step).toPrecision(14));
-        patch.value=Math.min(c.max??Infinity,v);
+        patch.value=Decisions.fit(c.step,run.limits(id),patch.value);
       }
       Object.assign(c,patch);write({...c});run.reset(0);
       const out=root.querySelector('[data-result]');if(out)out.innerHTML=result();
@@ -2295,14 +3479,15 @@ function quickValue(graph,id){
     for(const f of root.querySelectorAll('[data-q]'))f[f.tagName==='BUTTON'?'onclick':'onchange']=()=>{
       const k=f.dataset.q;
       if(k==='toggle'){set({value:!c.value});return}
-      const v=f.type==='number'?f.valueAsNumber:f.value;
-      if(f.type==='number'&&!Number.isFinite(v)){f.value=c[k]??0;return}
+      const v=k==='sides'?+f.value:f.type==='number'?f.valueAsNumber:f.value;
+      const bad=k==='sd'&&v<0||k==='count'&&!(Number.isInteger(v)&&v>=1&&v<=20)||k==='rate'&&!(v>0&&v<=1000)||k==='min'&&v>=c.max||k==='max'&&v<=c.min;
+      if(bad||f.type==='number'&&!Number.isFinite(v)){f.value=k==='count'?Decisions.pool(c).count:c[k]??0;return}
       set({[k]:v});if(f.type==='number')f.value=c[k];
     };
     for(const f of root.querySelectorAll('input[data-q]'))f.onkeydown=e=>{if(e.key==='Enter')f.blur()};
     for(const b of root.querySelectorAll('[data-step]'))b.onclick=()=>{
       const k=fixed?'limit':'value',f=root.querySelector(`[data-q="${k}"]`);
-      set({[k]:Number(((+c[k]||0)+b.dataset.step*inc).toPrecision(14))});f.value=c[k];
+      set({[k]:Number(((+(k==='value'?run.values.get(id)??c[k]:c[k])||0)+b.dataset.step*inc).toPrecision(14))});f.value=c[k];
     };
   }};
 }
@@ -2318,14 +3503,14 @@ function loadScenario(run,s){
 // The inspector is rebuilt after every edit. Remember the open scenario per model.
 const scenarioPick=new Map();
 function scenarioFields(graph){
-  const count=id=>graph.links.filter(l=>l.to===id).length;
+  const count=id=>graph.links.filter(l=>l.to===id).length, run=Decisions.create(graph);
   return {
-    inputs:graph.nodes.filter(n=>Decisions.controls.includes(n.logic.op)&&!['elapsed','button'].includes(n.logic.op)),
+    inputs:graph.nodes.filter(n=>(Decisions.controls.includes(n.logic.op)||n.logic.op==='pulse')&&!['elapsed','button'].includes(n.logic.op)&&run.follows(n.id)===null),
     limits:graph.nodes.filter(n=>isThreshold(n.logic,count(n.id)))
   };
 }
 function scenarioEditor({graph,write,defaultId=null,setDefault,defaultLabel='Load when presenting'}){
-  const D=Decisions, list=graph.scenarios||[], {inputs,limits}=scenarioFields(graph);
+  const D=Decisions, run=D.create(graph), list=graph.scenarios||[], {inputs,limits}=scenarioFields(graph);
   for(const s of list)s.id??=scenarioUid();
   const unitOf=n=>n.logic.unit||'';
   const sourceUnit=n=>unitOf(graph.nodes.find(a=>a.id===graph.links.find(l=>l.to===n.id)?.from)||{logic:{}});
@@ -2335,17 +3520,17 @@ function scenarioEditor({graph,write,defaultId=null,setDefault,defaultLabel='Loa
   el.className='scenario-editor';
   const current=list.find(s=>s.id===pick);
   const option=(v,label,selected)=>`<option value="${esc(v)}" ${selected?'selected':''}>${esc(label)}</option>`;
-  const fallback=n=>D.format(D.initial(n.logic),unitOf(n));
+  const fallback=n=>run.label(n.id,D.initial(n.logic));
   function inputField(n){
     const c=n.logic, v=current.values?.[n.id], set=v!==undefined, id=esc(n.id);
     let field;
-    if(c.op==='switch')field=`<select data-val="${id}">${option('','Default · '+fallback(n),!set)}${option('off','Off',set&&!v)}${option('on','On',set&&v)}</select>`;
-    else if(c.op==='choice')field=`<select data-val="${id}">${option('','Default · '+fallback(n),!set)}${(c.options||[]).map(o=>option(o,o,set&&v===o)).join('')}</select>`;
+    if(['switch','pulse'].includes(c.op))field=`<select data-val="${id}">${option('','Default · '+fallback(n),!set)}${option('off','Off',set&&!v)}${option('on','On',set&&v)}</select>`;
+    else if(c.op==='choice')field=`<select data-val="${id}">${option('','Default · '+fallback(n),!set)}${rowOptions(run,n.id,set?D.findRow(run.rowsOf(n.id),v)?.id:null)}</select>`;
     else if(c.op==='text')field=`<input type="text" data-val="${id}" value="${set?esc(v):''}" placeholder="Default · ${esc(fallback(n))}">`;
     else field=`<span class="th-step"><button type="button" data-nudge="-1" aria-label="Decrease ${esc(n.name)}">−</button>
-      <input type="number" inputmode="decimal" data-val="${id}" min="${+c.min}" max="${+c.max}" step="${+c.step||'any'}" value="${set?+v:''}" placeholder="${esc(fallback(n))}">
+      <input type="number" inputmode="decimal" data-val="${id}" ${run.limitFrom(n.id).min===null?`min="${+c.min}"`:''} ${run.limitFrom(n.id).max===null?`max="${+c.max}"`:''} step="${run.inputs.get(n.id).length?'any':+c.step||'any'}" value="${set?+v:''}" placeholder="${esc(fallback(n))}">
       <button type="button" data-nudge="1" aria-label="Increase ${esc(n.name)}">+</button></span>`;
-    return `<div class="sc-field${set?' set':''}"><span>${esc(n.name)}${unitOf(n)&&!['switch','choice','text'].includes(c.op)?' <small>'+esc(unitOf(n))+'</small>':''}</span>
+    return `<div class="sc-field${set?' set':''}"><span>${esc(n.name)}${unitOf(n)&&!['switch','pulse','choice','text'].includes(c.op)?' <small>'+esc(unitOf(n))+'</small>':''}</span>
       ${field}${set?`<button type="button" class="sc-clear" data-clear="${id}" title="Use the drawing default" aria-label="Use the default for ${esc(n.name)}">↺</button>`:''}</div>`;
   }
   function limitField(n){
@@ -2363,7 +3548,7 @@ function scenarioEditor({graph,write,defaultId=null,setDefault,defaultLabel='Loa
         return `<td class="${set?'set':''}">${esc((t.test??n.logic.test??'≥')+' '+D.format(t.limit??n.logic.limit??0,sourceUnit(n)))}</td>`;
       }
       const v=s?.values?.[n.id], set=v!==undefined;
-      return `<td class="${set?'set':''}">${esc(D.format(set?v:D.initial(n.logic),unitOf(n)))}</td>`;
+      return `<td class="${set?'set':''}">${esc(run.label(n.id,set?v:D.initial(n.logic)))}</td>`;
     };
     const row=(n,kind)=>`<tr><th>${esc(n.name)}</th>${cell(n,null,kind)}${list.map(s=>cell(n,s,kind)).join('')}</tr>`;
     return `<details class="sc-compare"><summary>Compare all scenarios</summary><div class="sc-table"><table>
@@ -2428,15 +3613,14 @@ function scenarioEditor({graph,write,defaultId=null,setDefault,defaultLabel='Loa
   };
   function value(n,field){
     const c=n.logic;
-    if(c.op==='switch')return field.value===''?undefined:field.value==='on';
+    if(['switch','pulse'].includes(c.op))return field.value===''?undefined:field.value==='on';
     if(c.op==='choice'||c.op==='text')return field.value===''?undefined:field.value;
     if(field.value==='')return undefined;
     let v=field.valueAsNumber;
     if(!Number.isFinite(v)){alert.textContent='Enter a number for '+n.name+'.';return null}
-    v=Math.min(c.max,Math.max(c.min,v));
-    const step=c.step>0?c.step:0;
-    if(step)v=Number((c.min+Math.round((v-c.min)/step)*step).toPrecision(14));
-    return Math.min(c.max,v);
+    // A limit that comes from another box is applied when the scenario runs.
+    const from=run.limitFrom(n.id);
+    return D.fit(c.step,{min:from.min===null?c.min:undefined,max:from.max===null?c.max:undefined},v);
   }
   for(const field of el.querySelectorAll('[data-val]')){
     const n=inputs.find(a=>a.id===field.dataset.val);
@@ -3088,6 +4272,9 @@ function notifyHost() {
 function loadDoc(d, { fit = true } = {}) {
   doc = normalize(JSON.parse(JSON.stringify(d)));
   routeCache = new Map(Object.entries(doc.layoutCache || {})); delete doc.layoutCache; lastZones = null;
+  /* Wires between logic boxes used to lose their arrow when drawn with the pen. Direction matters
+     there, so put it back once; taking an arrow off later is respected. */
+  if (!doc.logicArrows) { for (const e of doc.edges) if (e.arrow === 'none' && !e.logicOff && !e.tag && byId(e.from)?.logic && byId(e.to)?.logic) e.arrow = 'end'; doc.logicArrows = true; }
   stopEventTimer();
   view.hidePower = false; view.budget = null; view.trace = null; view.netHi = null; view.exploded = null; view.eventPlay = null; view.sel.clear(); view.focusTag = null; view.pendingFrom = null;
   undoStack.length = 0; redoStack.length = 0; lastKey = null;
@@ -3838,6 +5025,11 @@ function nodeSVG(n, focusNodes,logic) {
     s += `<g class="cbtn-g" data-collapse="${n.id}" transform="translate(${w - 30},8)"><rect class="cbtn" width="22" height="22" rx="7"/><path class="cbtn-i" d="${col ? 'M7,11H15M11,7V15' : 'M7,11H15'}"/></g>`;
   } else if (n.logic?.op==='add') {
     s+=`<title>${esc(n.name)}</title><text class="lbl" style="font-size:${Math.min(26,w*.6,h*.6)}px" x="${w/2}" y="${h/2}" dominant-baseline="central" text-anchor="middle">Σ</text>`;
+  } else if (logic && n.logic?.op==='ranges') {
+    s+=`<title>${esc(rangesText(logic,n.id))}</title>${rangesSVG(logic,n.id,w,h,{colour:`var(--c-${n.color},#6366f1)`})}`;
+  } else if (logic && ['dice','histogram','plot'].includes(n.logic?.op)) {
+    const top=26,low=h-24,tint=`var(--c-${n.color},#6366f1)`,cut=t=>t.length>w/7?t.slice(0,Math.floor(w/7)-1)+'…':t,note=blockSummary(logic,n.id);
+    s+=`<text class="lbl" x="${w/2}" y="19" text-anchor="middle">${esc(cut(n.name))}</text><g transform="translate(14,${top})">${chanceStill(logic,n.id,w-28,Math.max(8,(note?low:h-12)-top),tint)}</g>${note?`<text class="lbl" style="font-size:${Math.min(12,(w-14)/(textWidth(note)||1)).toFixed(1)}px" x="${w/2}" y="${h-9}" text-anchor="middle">${esc(note)}</text>`:''}`;
   } else if (n.shape === 'breakout') {
     s += `<text class="lbl bo-lbl" x="${w / 2}" y="-9" text-anchor="middle">${esc(n.name)}</text>`;
   } else if (n.facts?.length && h >= 44) {
@@ -4152,12 +5344,26 @@ function portPoint(n, b, side, along) {
   return { x: rh(p.x), y: rh(p.y) };
 }
 
-const stubOf = en => { const d = DIRV[SIDE_DIR[en.side]]; return { x: rh(en.port.x + d.x * STUB), y: rh(en.port.y + d.y * STUB) }; };
+/* How far a wire can go straight out before it meets a box. A gap narrower than the usual lead-out
+   gets a shorter one: a lead-out that ended inside a neighbour would let the route run through it. */
+let roomBoxes = [];
+function roomAt(en, pt = en.port) {
+  const d = DIRV[SIDE_DIR[en.side]], own = new Set([en.nid, ...ancestors(byId(en.nid)).map(a => a.id), ...descendants(en.nid).map(a => a.id)]);
+  let room = Infinity;
+  for (const { id, b } of roomBoxes) {
+    if (own.has(id)) continue;
+    if (d.x ? pt.y <= b.y - 2 || pt.y >= b.y + b.h + 2 : pt.x <= b.x - 2 || pt.x >= b.x + b.w + 2) continue;
+    const gap = d.x > 0 ? b.x - pt.x : d.x < 0 ? pt.x - b.x - b.w : d.y > 0 ? b.y - pt.y : pt.y - b.y - b.h;
+    if (gap >= 0) room = Math.min(room, gap);
+  }
+  return room;
+}
+const stubOf = en => { const d = DIRV[SIDE_DIR[en.side]]; const l = Math.min(en.stub || STUB, Math.max(3, roomAt(en) / 2)); return { x: rh(en.port.x + d.x * l), y: rh(en.port.y + d.y * l) }; };
 /* Ends that share a side of a box get their own slots, ordered by where they are heading so they
    do not cross on the way out; a fanned-out bundle reserves the width of all its lines. */
 function assignPorts(items) {
   const slots = new Map();
-  for (const it of items) for (const en of it.ends) { const k = en.nid + '|' + en.side; if (!slots.has(k)) slots.set(k, []); slots.get(k).push({ it, en }); }
+  for (const it of items) for (const en of it.ends) { if (en.slot != null) { en.along = en.slot; continue; } const k = en.nid + '|' + en.side; if (!slots.has(k)) slots.set(k, []); slots.get(k).push({ it, en }); }
   for (const list of slots.values()) {
     const { side, box: b } = list[0].en, horiz = side === 'top' || side === 'bottom';
     list.sort((p, q) => (horiz ? p.en.aim.x - q.en.aim.x : p.en.aim.y - q.en.aim.y) || (p.it.id < q.it.id ? -1 : p.it.id > q.it.id ? 1 : 0));
@@ -4165,6 +5371,9 @@ function assignPorts(items) {
     const total = ws.reduce((a, c) => a + c, 0) + gap * (list.length - 1);
     const sc = total > len * .8 ? len * .8 / total : 1;
     let acc = -total * sc / 2;
+    /* A lone wire into a Ranges row leaves level with it when it can, so it runs straight. */
+    const far = list.length === 1 && side === 'right' && list[0].it.kind === 'edge' && !list[0].it.wps.length ? list[0].it.ends.find(o => o !== list[0].en) : null;
+    if (far?.slot != null && far.box.x > b.x + b.w) { const off = far.box.y + far.box.h / 2 + far.slot - b.y - b.h / 2; if (Math.abs(off) < len * .3) { list[0].en.along = off; continue; } }
     list.forEach((x, i) => { x.en.along = acc + ws[i] * sc / 2; acc += (ws[i] + gap) * sc; });
   }
 }
@@ -4186,7 +5395,7 @@ const fallbackRoute = (s, d, t) => (d === 1 || d === 3)
 
 /* A* over a sparse grid: lines at every obstacle margin, zone edge and lane beside an existing
    connection, plus midpoints of wide gaps. ctx = { obs: boxes, keeps, chans, used: segments }. */
-function astar(s, dirS, t, dirT, ctx, myHw = 0) {
+function astar(s, dirS, t, dirT, ctx, myHw = 0, margin = MARGIN) {
   s = { x: rh(s.x), y: rh(s.y) }; t = { x: rh(t.x), y: rh(t.y) };
   if (dist(s, t) < .5) return [s, t];
   const x0 = Math.min(s.x, t.x), x1 = Math.max(s.x, t.x), y0 = Math.min(s.y, t.y), y1 = Math.max(s.y, t.y), W = 240;
@@ -4194,7 +5403,7 @@ function astar(s, dirS, t, dirT, ctx, myHw = 0) {
   const inside = (p, r) => p.x > r.x0 && p.x < r.x1 && p.y > r.y0 && p.y < r.y1;
   const rel = [];
   for (const b of ctx.obs) {
-    let r = { x0: b.x - MARGIN, y0: b.y - MARGIN, x1: b.x + b.w + MARGIN, y1: b.y + b.h + MARGIN };
+    let r = { x0: b.x - margin, y0: b.y - margin, x1: b.x + b.w + margin, y1: b.y + b.h + margin };
     if (!near(r)) continue;
     if (inside(s, r) || inside(t, r)) { r = { x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + b.h }; if (inside(s, r) || inside(t, r)) continue; }
     rel.push(r);
@@ -4281,7 +5490,8 @@ function astar(s, dirS, t, dirT, ctx, myHw = 0) {
       if (ng < g[nk]) { g[nk] = ng; prev[nk] = key; heap.push(nk, ng + hf(ni, nj)); }
     }
   }
-  if (bestKey < 0) return fallbackRoute(s, dirS, t);
+  /* Packed boxes leave no way through at the usual distance: go closer to them before giving up. */
+  if (bestKey < 0) return margin > 2 ? astar(s, dirS, t, dirT, ctx, myHw, margin > 6 ? 6 : 2) : fallbackRoute(s, dirS, t);
   const path = [];
   for (let k = bestKey; k >= 0; k = prev[k]) { const c = k >> 2; path.push({ x: xs[c % nx], y: ys[(c / nx) | 0] }); }
   return path.reverse();
@@ -4505,12 +5715,14 @@ function buildRoutes() {
   if (full) routeCache.clear();
   const items = routeItems(), vis = doc.nodes.filter(n => !isHidden(n)), vb = new Map(vis.map(n => [n.id, box(n)]));
   const isDragging = dragging();
+  roomBoxes = vis.map(n => ({ id: n.id, b: vb.get(n.id) }));
   /* Zones that appeared, moved or went since the last pass: routes near them are asked again. */
   const zs = new Map((doc.zones || []).map(z => [z.id, { sig: `${z.kind}:${z.x},${z.y},${z.w},${z.h}`, r: { x: z.x, y: z.y, w: z.w, h: z.h } }]));
   const changedZ = [];
   if (lastZones) { for (const [id, z] of zs) if (lastZones.get(id)?.sig !== z.sig) { changedZ.push(z.r); if (lastZones.get(id)) changedZ.push(lastZones.get(id).r); } for (const [id, z] of lastZones) if (!zs.has(id)) changedZ.push(z.r); }
   lastZones = zs;
 
+  const ranged = doc.nodes.some(n => n.logic?.op === 'ranges') ? Decisions.create(Decisions.model(doc)) : null;
   for (const it of items) {
     it.style = it.e ? routeOf(it.e) : (doc.routing || 'ortho');
     it.width = itemWidth(it);
@@ -4537,14 +5749,29 @@ function buildRoutes() {
       const dx = boxes[0][0] - c.boxes[0][0], dy = boxes[0][1] - c.boxes[0][1];
       if (boxes.every((b, k) => Math.abs(b[0] - c.boxes[k][0] - dx) < .01 && Math.abs(b[1] - c.boxes[k][1] - dy) < .01 && b[2] === c.boxes[k][2] && b[3] === c.boxes[k][3])) shift = { dx, dy };
     }
-    const keepSides = c && shift && c.bsig === it.bsig && c.sides?.length === it.ends.length;
+    /* Sides are kept while the old route is still clear. One that runs through a box is chosen again. */
+    const keepSides = c && shift && (it.style !== 'ortho' || !c.result?.paths || !blockedBy(shift.dx || shift.dy ? shiftRes(c.result, shift.dx, shift.dy) : c.result, it, vis, vb)) && c.bsig === it.bsig && c.sides?.length === it.ends.length;
     it.cached = c; it.shift = keepSides ? shift : null; it.boxes = boxes;
     it.ends.forEach((en, k) => {
+      /* A wire into a Ranges box meets the row it supplies. */
+      const y = ranged && it.kind === 'edge' && en.idx === 1 && !en.remapped && !(it.hand && it.hand.sb !== 'left') ? inputSlotY(ranged, it.e.from, it.e.to, en.box.h) : null;
+      en.slot = y === null ? null : y - en.box.h / 2;
+      if (y !== null) { en.pinned = true; en.side = 'left'; return; }
       const pin = it.hand ? (k === 0 ? it.hand.sa : it.hand.sb) : (!en.remapped && en.side0);
       en.pinned = !!pin;
       en.side = pin || (keepSides ? c.sides[k] : autoSide(en.box, en.aimBox, en.n));
     });
     it.trial = it.kind === 'edge' && it.style === 'ortho' && !it.hand && !isDragging && !it.wps.length && it.ends.some(en => !en.pinned) && !(keepSides && !c.provisional);
+  }
+  /* Wires into one Ranges box each turn at their own distance from it, so none seem to join. */
+  if (ranged) {
+    const sets = new Map();
+    for (const it of items) for (const en of it.ends) { en.stub = 0; if (en.slot != null) { if (!sets.has(en.nid)) sets.set(en.nid, []); sets.get(en.nid).push({ en, y: en.box.y + en.box.h / 2 + en.slot, sy: en.aim.y, gap: en.box.x - en.aimBox.x - en.aimBox.w }); } }
+    for (const list of sets.values()) {
+      const down = list.filter(x => x.y > x.sy + 1).sort((p, q) => p.y - q.y), up = list.filter(x => x.y < x.sy - 1).sort((p, q) => q.y - p.y), turn = [...down, ...up];
+      const gap = Math.min(...list.map(x => x.gap > 0 ? x.gap : Infinity)), step = clamp((gap - 2 * STUB) / turn.length, 4, LANE + 2);
+      turn.forEach((x, i) => { x.en.stub = STUB + 6 + i * step; });
+    }
   }
   /* Exits are chosen by trying them: each loose end tries its first and second choice of side. */
   for (const it of items) if (it.trial) {
@@ -4556,6 +5783,8 @@ function buildRoutes() {
       a.port = portPoint(a.n, a.box, sa, 0); b.port = portPoint(b.n, b.box, sb, 0);
       const p = astar(stubOf(a), SIDE_DIR[sa], stubOf(b), (SIDE_DIR[sb] + 2) % 4, ctx, 0);
       let cost = 0; for (let i = 0; i < p.length - 1; i++) { cost += dist(p[i], p[i + 1]); if (i > 0 && dirOf(p[i - 1], p[i]) !== dirOf(p[i], p[i + 1])) cost += BEND; }
+      /* A gap too narrow for a proper lead-out is a poor place to join, unless the far end is what faces it. */
+      for (const [en, o] of [[a, b], [b, a]]) if (en.slot == null) { const room = roomAt(en); if (room < STUB * 2 && Math.abs(room - (en.side === 'right' ? o.box.x - en.port.x : en.side === 'left' ? en.port.x - o.box.x - o.box.w : en.side === 'bottom' ? o.box.y - en.port.y : en.port.y - o.box.y - o.box.h)) > .6) cost += BEND * 3; }
       if (!best || cost < best.cost - .5) best = { cost, sa, sb };
     }
     A.side = best.sa; B.side = best.sb;
@@ -4622,7 +5851,7 @@ function buildRoutes() {
 /* Rule 16 of the module router: cables are routed one after another, so the first knows nothing of
    those that follow. Once the drawing exists the worst crossers are asked again with everything
    else in place, and keep the new route only if it crosses less. */
-const sigOf = it => JSON.stringify([it.width, it.ends.map(en => [en.port.x, en.port.y, en.side]), it.wps, it.e?.hub || null]);
+const sigOf = it => JSON.stringify([it.width, it.ends.map(en => [en.port.x, en.port.y, en.side, ...(en.stub ? [en.stub] : [])]), it.wps, it.e?.hub || null]);
 function repairPass(cands, items, vis, vb) {
   const ortho = items.filter(it => it.style === 'ortho' && it.result);
   const segs = new Map(ortho.map(it => [it, resultSegs(it.result, it.width / 2, it.id)]));
@@ -8538,7 +9767,7 @@ function setDrawingLogic(id,logic,full,first=full){
   const n=byId(id);if(!n)return;
   if(first)logicEditKey=uid('logic');
   mutate(()=>{
-    sizeSum(n,n.logic?.op,logic?.op);
+    sizeSum(n,n.logic?.op,logic?.op);growBox(n,n.logic,logic);
     if(logic){
       const generic=n.logic?n.name===Decisions.names[n.logic.op]:n.name==='New box';
       if(logic.op!==n.logic?.op&&generic)n.name=blockName(logic.op,doc.nodes.map(b=>b.name));
@@ -8555,20 +9784,54 @@ function drawingBlock(id){
   const editor=blockInspector({
     graph:Decisions.model(doc),id,name:n.name,scope:'Saved to drawing',
     rename:name=>mutate(()=>{n.name=name},null,{fromInspector:true}),
-    configure:(logic,full,first)=>setDrawingLogic(id,logic,full,first),
-    rewire:ids=>mutate(()=>{
-      const old=doc.edges.filter(e=>e.to===id&&byId(e.from)?.logic);
-      const pending=[...old], ordered=ids.map(from=>{
-        const index=pending.findIndex(e=>e.from===from);
-        const link=index<0?logicWire(from,id):pending.splice(index,1)[0];
-        delete link.logicOff;return link;
-      });
-      for(const e of pending)e.logicOff=true;
-      doc.edges=doc.edges.filter(e=>!old.includes(e)).concat(pending.filter(e=>!e.logicWire),ordered);
-    })
+    configure:(logic,full,first)=>setDrawingLogic(id,logic,full,first),linkCopy:addLinkedDropdown,companion:(op,into)=>addCompanion(id,op,into),
+    rewire:(ids,roles,logic)=>rewireDrawing(id,ids,roles,logic),source:box=>addSource(id,box)
   });
   if(n.logic)insp.querySelector('[data-f="n.name"]')?.closest('label')?.remove();
   insp.prepend(editor);
+}
+// Replace what feeds a box, keeping the wires that stay. Its settings can change in the same step.
+function rewireDrawing(id,ids,roles,logic,first){
+  mutate(()=>{
+      first?.();
+      if(logic){growBox(byId(id),byId(id).logic,logic);byId(id).logic=logic}
+      const old=doc.edges.filter(e=>e.to===id&&byId(e.from)?.logic);
+      const pending=[...old], ordered=ids.map((from,i)=>{
+        const index=pending.findIndex(e=>e.from===from);
+        const link=index<0?logicWire(from,id):pending.splice(index,1)[0];
+        delete link.logicOff;if(roles)link.logicRole=roles[i];else delete link.logicRole;return link;
+      });
+      for(const e of pending)e.logicOff=true;
+      doc.edges=doc.edges.filter(e=>!old.includes(e)).concat(pending.filter(e=>!e.logicWire),ordered);
+  });
+}
+// A new box that supplies another, placed beside it and connected.
+function addSource(id,{logic,name,key,wires}){
+  const to=byId(id);if(!EDIT||!to)return;
+  const n=logicBox(name,logic,0,0);sizeSum(n,null,logic.op);growBox(n,{op:logic.op},logic);n.parent=to.parent??n.parent;
+  const spots=sourceSpots(Decisions.create(Decisions.model(doc)),id,key,new Map(doc.nodes.map(b=>[b.id,box(b)])),n,100);
+  const free=([x,y])=>!doc.nodes.some(b=>b.id!==to.parent&&b.x<x+n.w+10&&b.x+b.w+10>x&&b.y<y+n.h+10&&b.y+b.h+10>y);
+  [n.x,n.y]=(spots.find(free)||spots[0]).map(v=>snap(v));
+  const {ids,roles}=wires(n.id);
+  rewireDrawing(id,ids,roles,null,()=>doc.nodes.push(n));showBox(n);toast('Added “'+n.name+'”');
+}
+// A second dropdown that mirrors the first and carries its own values.
+function addLinkedDropdown(id){
+  const src=byId(id);if(!EDIT||src?.logic?.op!=='choice')return;
+  const n=logicBox(blockName('choice',[]),linkedChoice(src.logic),src.x+src.w+90,src.y);
+  n.name=numberedName(src.name,doc.nodes.map(b=>b.name));n.w=src.w;n.h=src.h;n.color=src.color;n.parent=src.parent??n.parent;
+  while(doc.nodes.some(b=>b.id!==src.parent&&b.x<n.x+n.w+10&&b.x+b.w+10>n.x&&b.y<n.y+n.h+10&&b.y+b.h+10>n.y))n.y=snap(n.y+n.h+30);
+  mutate(()=>{doc.nodes.push(n);doc.edges.push(logicWire(id,n.id));view.sel=new Set([n.id])});
+  toast('Linked. Give it a name, a unit and its own values.');
+}
+// A timer or graph beside the box it belongs with, already connected.
+function addCompanion(id,op,into){
+  const src=byId(id);if(!EDIT||!src?.logic)return;
+  const n=logicBox(blockName(op,doc.nodes.map(b=>b.name)),blockConfig(op),0,0);sizeSum(n,null,op);
+  n.x=snap(into?src.x-n.w-90:src.x+src.w+90);n.y=snap(src.y+(src.h-n.h)/2);n.parent=src.parent??n.parent;
+  while(doc.nodes.some(b=>b.id!==src.parent&&b.x<n.x+n.w+10&&b.x+b.w+10>n.x&&b.y<n.y+n.h+10&&b.y+b.h+10>n.y))n.y=snap(n.y+30);
+  mutate(()=>{doc.nodes.push(n);doc.edges.push(into?logicWire(n.id,id):logicWire(id,n.id));view.sel=new Set([n.id])});
+  showBox(n);
 }
 function placeDrawingBlock(op,pt){
   if(!EDIT||!Object.hasOwn(Decisions.names,op))return;
@@ -8578,8 +9841,11 @@ function placeDrawingBlock(op,pt){
   n.x=at.x;n.y=at.y;
   setTool('select');
   mutate(()=>{doc.nodes.push(n);view.sel=new Set([n.id])});
+  if(!pt)showBox(n);
+}
+function showBox(n){
   const m=insets(),r=stageRect();
-  if(!pt&&(n.y+n.h>(r.height-m.b-view.ty)/view.k||n.x+n.w>(r.width-m.r-view.tx)/view.k||n.x*view.k+view.tx<m.l||n.y*view.k+view.ty<m.t))fitView();
+  if((n.y+n.h>(r.height-m.b-view.ty)/view.k||n.x+n.w>(r.width-m.r-view.tx)/view.k||n.x*view.k+view.tx<m.l||n.y*view.k+view.ty<m.t))fitView();
 }
 function liveDrawing(run){
   // Snapshot the rendered routes, annotations and ink in drawing coordinates.
@@ -8593,7 +9859,7 @@ function liveDrawing(run){
   for(const el of shapes.querySelectorAll('.node[data-node]')){
     const id=el.dataset.node;
     if(!run.nodes.has(id))continue;
-    boxes.push({id,...box(byId(id))});
+    boxes.push({id,...box(byId(id)),tint:`var(--c-${byId(id).color},#6366f1)`});
     el.remove();
   }
   const {x,y,width:w,height:h}=vp.getBBox();
@@ -8619,7 +9885,7 @@ $('#blocks-present').onclick=()=>{
     });
     run.graph.scenarios=structuredClone(doc.logicScenarios);
   }:null});
-  const upright=()=>{stack?.el.remove();stack=null;if(UPRIGHT.matches&&run.nodes.size){stack=liveStack(run,{change});stage.append(stack.el)}};
+  const upright=()=>{stack?.el.remove();stack=null;if(UPRIGHT.matches&&run.nodes.size){stack=liveStack(run,{change,tint:id=>`var(--c-${byId(id)?.color},#6366f1)`});stage.append(stack.el)}};
   upright();UPRIGHT.addEventListener('change',upright);
   const timer=setInterval(change,100);
   function leave(){
@@ -8799,7 +10065,7 @@ function openInsert(tab = 'shapes') {
   if (!Phone.on) $(tab === 'shapes' ? '#ins-search' : tab === 'tags' ? '#tag-search' : '#sig-new-name').focus({ preventScroll: true });
 }
 $('#ins-search').addEventListener('input', e => { partSearch = e.target.value; renderInsert(); renderParts(); });
-$('#left').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); appEl.classList.remove('show-left'); } });
+$('#left').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); appEl.classList.remove('show-left'); if (view.armSig) { view.armSig = null; renderPalette(); renderTop(); } } });
 document.addEventListener('pointerdown', e => { if (appEl.classList.contains('show-left') && !e.target.closest('#left,#sel-bar,[data-cmd=insert],dialog,#menu,.ui-pop')) appEl.classList.remove('show-left'); }, true);
 /* An empty spot near the middle of what is on screen. */
 function freeSpot(w, h) {
@@ -8906,6 +10172,10 @@ function makeBus(ns) {
    and none at all still draws the connection for the checks to explain. */
 function createEdge(from, to, at, fromPort = null, toPort = null) {
   if (from === to) return;
+  if (byId(to)?.logic?.op === 'ranges' && at) {
+    const r = layer.querySelector(`.node[data-node="${CSS.escape(to)}"] .body`)?.getBoundingClientRect(), row = r && dropOnRange(Decisions.model(doc), from, to, (at.x - r.x) / r.width, (at.y - r.y) / r.height);
+    if (row) { view.sel = new Set([to]); rewireDrawing(to, row.ids, row.roles); toast(row.note); return; }
+  }
   const a = byId(from), b = byId(to);
   if (fromPort || toPort) {
     const pa = a.ports?.find(p => p.id === fromPort) || null;
@@ -9348,6 +10618,7 @@ function canvasMenu(e) {
   if(EDIT && nodes>1) items.push({label:'Save subsystem',fn:saveSystem});
   if (nodes) items.push({ label: 'Copy', d: 'Ctrl+C', fn: () => { if (copySel(false)) toast(`Copied ${nodes} box${nodes > 1 ? 'es' : ''}`); } });
   if (nodes && EDIT) items.push({ label: 'Cut', d: 'Ctrl+X', fn: () => copySel(true) }, { label: 'Duplicate', d: 'Ctrl+D', fn: duplicateSel });
+  if (EDIT && nd && byId(nd.dataset.node)?.logic?.op === 'choice') items.push({ label: 'Add linked dropdown', d: 'mirrors this one', fn: () => addLinkedDropdown(nd.dataset.node) });
   if (EDIT) items.push({ label: 'Paste here', d: 'Ctrl+V', fn: () => readClip().then(tx => { if (!pasteText(tx, w)) toast('Nothing to paste: copy some boxes first'); }) });
   if ((EDIT || MODE === 'comment') && one && (nd || ed)) items.push({ label: 'Handwritten review note…', d: 'question, decision or risk', fn: () => writeReviewNote(nd ? 'node' : 'edge', one) });
   if (EDIT && nd) items.push({ label: 'Rename', d: isBreakout(nd.dataset.node) ? 'Enter' : 'double-click', fn: () => inlineRename(nd.dataset.node, true) });
@@ -9543,7 +10814,7 @@ function wireFromLine(l, e) {
   }
   if (!to) { toast('End the line on or next to another box'); render(); return true; }
   const [a, b] = l.start && !l.end ? [to, from] : [from, to];
-  penEdgeArrow = { arrow: l.start && l.end ? 'both' : l.start || l.end ? 'end' : 'none', until: Date.now() + 20000 };
+  penEdgeArrow = { arrow: l.start && l.end ? 'both' : l.start || l.end || (byId(a.id)?.logic && byId(b.id)?.logic) ? 'end' : 'none', until: Date.now() + 20000 };
   createEdge(a.id, b.id, { x: e.clientX, y: e.clientY });
   return true;
 }

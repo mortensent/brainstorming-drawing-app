@@ -20,7 +20,7 @@ function mountTravel() {
   TV.el?.remove();
   const path = [...PR.hist.map(h => h.id), PR.id], walked = new Set(path), L = bgLook(), el = document.createElement('div');
   el.className = 'travel' + (L.dark || L.style === 'off' ? ' bgdark' : '') + (AUDIENCE ? ' follow' : ''); el.style.background = L.style === 'off' ? '#05070c' : L.outer; roadVars(el, L.style === 'off' ? {} : L);
-  el.innerHTML = `<div class="tvworld">${backdropHTML()}${mapEdgesSVG({ path, present: true })}<svg class="medges tvline" width="1" height="1"><path pathLength="100"/></svg>${deck.scenes.map(s => cardHTML(s, { walked, here: PR.id, present: true })).join('')}</div>
+  el.innerHTML = `<div class="tvworld">${backdropHTML()}${mapEdgesSVG({ path, present: true })}<svg class="medges tvline" width="1" height="1"><path pathLength="100"/></svg>${deck.scenes.filter(s => !s.hidden).map(s => cardHTML(s, { walked, here: PR.id, present: true })).join('')}</div>
     <div class="tvhead"><b>${esc(deck.title)}</b><span>Point or use the arrow keys · Enter or click to fly there · Esc to go back in · / to search</span></div><div class="tvinfo"></div>`;
   pbox.appendChild(el); TV.el = el; TV.world = el.querySelector('.tvworld'); TV.lastK = 0;
 }
@@ -45,8 +45,8 @@ function tvTarget(id, send = true) {
     let nx = dy / len, ny = -dx / len; if (ny > 0 || (!ny && nx < 0)) { nx = -nx; ny = -ny; }
     p.setAttribute('d', `M${a.x},${a.y} Q${(a.x + b.x) / 2 + nx * bend},${(a.y + b.y) / 2 + ny * bend} ${b.x},${b.y}`);
   }
-  const a = A || reA(), q = a.quest.get(s.id), nx2 = S(s.next), here = id === PR.id;
-  const kind = a.tIdx.has(s.id) ? `Trunk · scene ${a.tIdx.get(s.id) + 1} of ${a.T.length}` : q ? `Side quest · ${esc(q.name)} · step ${q.step + 1} of ${q.steps.length}` : 'Not reachable from the start';
+  const a = A || reA(), q = a.quest.get(s.id), nx2 = visibleNext(s.next), here = id === PR.id;
+  const kind = a.tIdx.has(s.id) ? `Trunk · scene ${trunkNo(s.id)} of ${trunkLen()}` : q ? `Side quest · ${esc(q.name)} · step ${q.step + 1} of ${q.steps.length}` : 'Not reachable from the start';
   const paths = [nx2 ? `<div><i style="--qc:${a.quest.get(nx2.id)?.color || '#6366f1'}">→</i>${esc(sceneName(nx2))}</div>` : '<div><i style="--qc:#475569">■</i>End of the talk</div>',
     ...s.detours.map((d, i) => S(d.to) ? `<div><i style="--qc:${a.quest.get(d.to)?.color || '#818cf8'}">${i + 1}</i>${esc(d.label || sceneName(S(d.to)))}</div>` : '')].join('');
   const sl = makeSlide(s, { at: s.id, present: true }); sl.style.transform = `scale(${336 / W})`;
@@ -77,12 +77,12 @@ function closeTravel() { TV.el?.remove(); TV.el = TV.world = null; TV.on = TV.bu
 /* Dive: the camera falls into the card until it fills the screen, and the card becomes the slide. */
 async function diveTo(id, remote) {
   if (!TV.on || TV.busy || !routeAllowed(id,"jump")) return; const to = S(id); if (!to) return;
-  if (!AUDIENCE && !remote) bc?.postMessage({ t: 'tv', op: 'dive', id });
+  if (!AUDIENCE && !remote) bc?.postMessage({ t: 'tv', op: 'dive', id: to.hidden ? PR.shown : id });
   TV.busy = true; tvTarget(id, false); TV.el.classList.add('diving'); TV.el.classList.remove('follow');
   try {
     await tvAnim(focusCam(to), id === PR.id ? 750 : 1000);
     if (id !== PR.id) {
-      PR.hist.push({ id: PR.id, tr: { kind: 'fly' } }); logVisit(); PR.id = id; rehearseHud();
+      PR.hist.push({ id: PR.id, tr: { kind: 'fly' } }); logVisit(); trackHidden(S(PR.id), to, 'jump'); if (!AUDIENCE && !to.hidden) { if (S(PR.id).hidden) bc?.postMessage({ t: 'go', to: id, tr: { kind: 'fade' }, from: PR.shown }); PR.shown = id; } PR.id = id; arriveValues(to, 'jump'); rehearseHud();
       const cur = pbox.querySelector(':scope > .slide'), nx = makeSlide(to, { num: slideNum(to), at: to.id, present: true });
       cur ? cur.replaceWith(nx) : pbox.prepend(nx); hud();
     }
@@ -98,13 +98,13 @@ function tvReveal(s) {
 function tvMove(dx, dy) {
   const a = S(TV.target) || S(PR.id), ax = a.x + CW / 2, ay = a.y + CH / 2; let best = null, bs = Infinity;
   for (const s of deck.scenes) {
-    if (s === a) continue; const vx = s.x + CW / 2 - ax, vy = s.y + CH / 2 - ay, along = vx * dx + vy * dy, perp = Math.abs(vx * dy - vy * dx);
+    if (s === a || s.hidden) continue; const vx = s.x + CW / 2 - ax, vy = s.y + CH / 2 - ay, along = vx * dx + vy * dy, perp = Math.abs(vx * dy - vy * dx);
     if (along <= 10 || perp > along * 2.5) continue; const sc = along + perp * 2; if (sc < bs) { bs = sc; best = s; }
   }
   if (best) { tvTarget(best.id); tvReveal(best); }
 }
 function tvCycle(dir) {
-  const ks = A.T.filter(s => s.key), list = ks.length ? ks : A.T; if (!list.length) return;
+  const shown = A.T.filter(s => !s.hidden), ks = shown.filter(s => s.key), list = ks.length ? ks : shown; if (!list.length) return;
   const i = list.findIndex(s => s.id === TV.target), n = list[i < 0 ? (dir > 0 ? 0 : list.length - 1) : (i + dir + list.length) % list.length];
   tvTarget(n.id); tvReveal(n);
 }
@@ -142,7 +142,7 @@ function tvKey(e) {
   else if (k === 'Enter' || k === ' ') diveTo(TV.target);
   else if (k === 'Escape' || k === 'Backspace' || /^[gGmM]$/.test(k)) diveTo(PR.id);
   else if (k === 'Tab') tvCycle(e.shiftKey ? -1 : 1);
-  else if (k === 'Home') { const s = S(deck.start); if (s) { tvTarget(s.id); tvReveal(s); } }
+  else if (k === 'Home') { const s = S(firstSlide()); if (s) { tvTarget(s.id); tvReveal(s); } }
   else if (k === '/') openPalette();
   else if (k === '+' || k === '=') tvZoom(1.25); else if (k === '-' || k === '_') tvZoom(.8); else if (k === '0') { TV.cam = overviewCam(S(PR.id)); applyTv(); }
   else if (k === 'f' || k === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); return; }

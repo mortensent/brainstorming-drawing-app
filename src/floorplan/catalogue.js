@@ -35,6 +35,7 @@ $('parts').onclick=e=>{
   category='All';$('query').value='';renderCatalogue();$('query').focus();return;
  }
  const card=e.target.closest('[data-part]');if(!card)return;
+ if(card.dataset.part==='Wall'){$('catalogue').close();return startWalls()}
  chosenPart=card.dataset.part;placementAngle=0;
  $('repeat').textContent='＋ '+partName(chosenPart);
  $('repeat').classList.add('ready');

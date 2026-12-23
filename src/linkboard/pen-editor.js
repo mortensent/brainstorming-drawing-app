@@ -182,7 +182,7 @@ function wireFromLine(l, e) {
   }
   if (!to) { toast('End the line on or next to another box'); render(); return true; }
   const [a, b] = l.start && !l.end ? [to, from] : [from, to];
-  penEdgeArrow = { arrow: l.start && l.end ? 'both' : l.start || l.end ? 'end' : 'none', until: Date.now() + 20000 };
+  penEdgeArrow = { arrow: l.start && l.end ? 'both' : l.start || l.end || (byId(a.id)?.logic && byId(b.id)?.logic) ? 'end' : 'none', until: Date.now() + 20000 };
   createEdge(a.id, b.id, { x: e.clientX, y: e.clientY });
   return true;
 }

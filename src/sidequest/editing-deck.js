@@ -41,13 +41,20 @@ function renderOutline() {
   if (st.view === 'map') { $('#outline').innerHTML = ''; return; }
   const T = A.T, B = budgetS(), tt = trunkTime(); let h = T.length ? `<div class="oltime" title="The main path${B ? ', against the time for the talk' : ''}">⏱ Main path <b>${fmtM(tt)}</b>${B ? ` of ${fmtM(B)}${tt > B ? ' <b class="over">over</b>' : ''}` : ''}</div>` : '';
   const tm = s => { const x = secs(s); return `<span class="tm${x.src === 'guess' ? ' g' : ''}" title="${x.src === 'plan' ? 'Set by hand' : x.src === 'take' ? 'From rehearsals' : 'A guess: rehearse to measure it'}">${fmtM(x.v)}</span>`; };
-  T.forEach((s, i) => {
-    h += `<div class="oli${st.sel === s.id ? ' sel' : ''}" data-go="${s.id}">${stripThumb(s)}<span class="num">${i + 1}</span><span class="t">${esc(sceneName(s))}</span>${s.key ? '<span class="star">★</span>' : ''}${tm(s)}</div>`;
-    for (const d of s.detours) { const q = A.quest.get(d.to); if (!q) continue;
-      q.steps.forEach((x, j) => { if (A.quest.get(x.id).from !== s) return; h += `<div class="oli q${st.sel === x.id ? ' sel' : ''}" data-go="${x.id}" style="--qc:${q.color}">${stripThumb(x)}<span class="t">${j === 0 ? '<b>' + esc(q.name) + '</b> · ' : ''}${esc(sceneName(x))}</span>${j === 0 ? `<span class="tm qc" title="${esc(kindName(q))}: what taking it adds to the talk">${fmtM(questCost(q).add, true)}</span>` : ''}${j === q.steps.length - 1 ? `<span class="rj">↩ ${q.rejoin ? A.tIdx.get(q.rejoin.id) + 1 : '?'}</span>` : ''}</div>`; }); }
-  });
+  const tools = VIEWER ? '' : ROW_TOOLS;
+  const mainRow = (s, i) => `<div class="oli${st.sel === s.id ? ' sel' : ''}${s.hidden ? ' hid' : ''}" data-go="${s.id}">${stripThumb(s)}${tools}<span class="num">${slideNum(s)}</span><span class="t">${esc(sceneName(s))}</span>${s.key ? '<span class="star">★</span>' : ''}${tm(s)}</div>`;
+  const questRow = (q, x, j) => `<div class="oli q${st.sel === x.id ? ' sel' : ''}${x.hidden ? ' hid' : ''}" data-go="${x.id}" style="--qc:${q.color}">${stripThumb(x)}${tools}<span class="t">${j === 0 ? '<b>' + esc(q.name) + '</b> · ' : ''}${esc(sceneName(x))}</span>${j === 0 ? `<span class="tm qc" title="${esc(kindName(q))}: what taking it adds to the talk">${fmtM(questCost(q).add, true)}</span>` : ''}${j === q.steps.length - 1 ? `<span class="rj">↩ ${q.rejoin ? trunkNo(q.rejoin.id) : 'end'}</span>` : ''}</div>`;
+  const questRows = (s, list) => list.map(q => q.steps.map((x, j) => A.quest.get(x.id).from === s ? questRow(q, x, j) : '').join('')).join('');
+  const forks = stripForks();
+  for (let i = 0, end = 0, open = null; i < T.length; i++) {
+    const s = T[i], fork = open ? null : forks.get(i), quests = questsFrom(s);
+    h += mainRow(s, i) + questRows(s, quests.filter(q => !fork?.paths.includes(q)));
+    if (fork) { open = fork; end = i + fork.n; h += `<div class="fork" style="--fm:${fork.share}%"><div class="fmain">`; }
+    else if (open && i === end) { h += (open.short === 'main' ? forkNote(open) : '') + '</div><div class="falt">' + questRows(open.from, open.paths) + (open.short === 'alt' ? forkNote(open) : '') + '</div></div>'; open = null; }
+  }
   const stray = deck.scenes.filter(s => !A.tIdx.has(s.id) && !A.quest.has(s.id));
-  if (stray.length) h += `<div class="hint" style="padding:8px 10px 0">Not reachable yet</div>` + stray.map(s => `<div class="oli q${st.sel === s.id ? ' sel' : ''}" data-go="${s.id}" style="--qc:var(--faint)"><span class="t">${esc(sceneName(s))}</span></div>`).join('');
+  for (const [head, list] of [['Hidden slides', stray.filter(s => s.hidden)], ['Not reachable yet', stray.filter(s => !s.hidden)]])
+    if (list.length) h += `<div class="hint" style="padding:8px 10px 0">${head}</div>` + list.map(s => `<div class="oli q${st.sel === s.id ? ' sel' : ''}${s.hidden ? ' hid' : ''}" data-go="${s.id}" style="--qc:var(--faint)">${stripThumb(s)}<span class="t">${esc(sceneName(s))}</span></div>`).join('');
   const host = $('#outline'), was = host.dataset.sel; host.innerHTML = h; host.dataset.sel = st.sel || '';
   if (was !== host.dataset.sel) host.querySelector('.sel')?.scrollIntoView({ block: 'nearest' });
 }
@@ -57,8 +64,8 @@ const tplMini = t => `<div class="mini">${(TEMPLATES.find(x => x[0] === t)?.[2] 
 function sceneSettings(s) {
   const q = A.quest.get(s.id), issues = A.issues.get(s.id) || [], others = deck.scenes.filter(x => x.id !== s.id);
   const anchors = s.c.diagram.boxes.filter(b => !['bar', 'term'].includes(b.shape));
-  return `<div class="sec"><h4>${A.tIdx.has(s.id) ? `Trunk scene ${A.tIdx.get(s.id) + 1}` : q ? `<span><span class="sw" style="background:${q.color}"></span> ${kindName(q)} · ${esc(q.name)}</span>` : 'Unreachable scene'}<small>${slideNum(s)}</small></h4>
-    ${q ? `<div class="${q.rejoin || q.kind === 'stub' && !q.from.next ? 'ok' : 'warn'}">${q.rejoin ? `${q.kind === 'alt' ? 'Detail path' : 'Stub'} from <b>${esc(sceneName(q.from))}</b>, step ${q.step + 1} of ${q.steps.length}. ${q.kind === 'alt' ? `It replaces <b>${q.skipped.map(x => esc(slideNum(x) + ' ' + sceneName(x))).join(', ')}</b> and rejoins` : 'It comes back'} at <b>${A.tIdx.get(q.rejoin.id) + 1} · ${esc(sceneName(q.rejoin))}</b>.` : q.kind === 'stub' && !q.from.next ? `Stub from <b>${esc(sceneName(q.from))}</b>, step ${q.step + 1} of ${q.steps.length}: extra slides after the last scene, so the talk ends after it.` : 'This side quest does not come back to the trunk yet: set the last scene’s Continue to a trunk scene.'}</div>` : ''}
+  return `<div class="sec"><h4>${A.tIdx.has(s.id) ? `Trunk scene ${s.hidden ? '· hidden' : trunkNo(s.id)}` : q ? `<span><span class="sw" style="background:${q.color}"></span> ${kindName(q)} · ${esc(q.name)}</span>` : s.hidden ? 'Trunk scene · hidden' : 'Unreachable scene'}<small>${slideNum(s)}</small></h4>
+    ${q?.route ? `<div class="ok">Shown when <b>${esc(q.name)}</b> is chosen${q.nested ? '' : ` on <b>${esc(sceneName(q.from))}</b>`}. ${q.rejoin ? `It carries on to <b>${trunkNo(q.rejoin.id)} · ${esc(sceneName(q.rejoin))}</b>.` : 'The talk ends there.'}</div>` : q ? `<div class="${q.rejoin || q.kind === 'stub' && !q.from.next || q.kind === 'alt' && q.skipped.length ? 'ok' : 'warn'}">${q.rejoin ? `${q.kind === 'alt' ? 'Detail path' : 'Stub'} from <b>${esc(sceneName(q.from))}</b>, step ${q.step + 1} of ${q.steps.length}. ${q.kind === 'alt' ? `It replaces <b>${q.skipped.map(x => esc(slideNum(x) + ' ' + sceneName(x))).join(', ')}</b> and rejoins` : 'It comes back'} at <b>${trunkNo(q.rejoin.id)} · ${esc(sceneName(q.rejoin))}</b>.` : q.kind === 'stub' && !q.from.next ? `Stub from <b>${esc(sceneName(q.from))}</b>, step ${q.step + 1} of ${q.steps.length}: extra slides after the last scene, so the talk ends after it.` : q.kind === 'alt' && q.skipped.length ? `Detail path from <b>${esc(sceneName(q.from))}</b>, step ${q.step + 1} of ${q.steps.length}. It replaces the rest of the talk and ends there.` : 'This side quest does not come back to the trunk yet: set the last scene’s Continue to a trunk scene.'}</div>` : ''}
     ${issues.map(m => `<div class="warn">⚠ ${esc(m)}</div>`).join('')}
     <label class="fld"><span>Title</span><input data-f="title" value="${esc(s.c.title)}"></label>
     <div class="fld"><span>Template</span><div class="tpls">${TEMPLATES.map(([k, l]) => `<button class="tpl${s.template === k ? ' on' : ''}" data-act="tpl" data-v="${k}">${tplMini(k)}${l}</button>`).join('')}</div></div>
@@ -81,7 +88,7 @@ function sceneSettings(s) {
 function detourRow(s, d, i, anchors, others) {
   const qi = A.quest.get(d.to), bi = A.tIdx.get(s.id), T = A.T;
   const kind = qi && bi !== undefined ? `<select data-f="dkind" data-i="${i}" class="full" title="What kind of side quest"><option value="stub"${qi.kind !== 'alt' ? ' selected' : ''}>Stub · extra slides, then back to the next slide</option><option value="alt"${qi.kind === 'alt' ? ' selected' : ''}${T.length > bi + 2 ? '' : ' disabled'}>Detail path · instead of the next slides</option></select>` : '';
-  const rej = qi?.kind === 'alt' && bi !== undefined ? `<select data-f="drejoin" data-i="${i}" class="full" title="Where it rejoins the main path">${T.slice(bi + 2).map(t => `<option value="${t.id}"${qi.rejoin?.id === t.id ? ' selected' : ''}>Rejoins at ${A.tIdx.get(t.id) + 1} · ${esc(sceneName(t))} (skips ${T.slice(bi + 1, A.tIdx.get(t.id)).map(x => A.tIdx.get(x.id) + 1).join(', ')})</option>`).join('')}</select>` : '';
+  const rej = qi?.kind === 'alt' && bi !== undefined ? `<select data-f="drejoin" data-i="${i}" class="full" title="Where it rejoins the main path">${T.slice(bi + 2).map(t => `<option value="${t.id}"${qi.rejoin?.id === t.id ? ' selected' : ''}>Rejoins at ${trunkNo(t.id)} · ${esc(sceneName(t))} (skips ${T.slice(bi + 1, A.tIdx.get(t.id)).map(x => slideNum(x)).join(', ')})</option>`).join('')}</select>` : '';
   const own = hubOwn(s, d), tt = S(d.to);
   return `<div class="dt"><span class="n" style="background:${qi?.color || '#94a3b8'}">${i + 1}</span><input data-f="dname" data-i="${i}" value="${esc(own ? d.label || tt.c.title : d.label)}" placeholder="${own ? 'Title of its first slide' : 'Label'}" title="${own ? 'This is the title of the side quest’s first slide' : 'Label shown for this path'}"><button class="x" data-act="ddel" data-i="${i}" title="Remove detour">✕</button>${own ? `<input class="full" data-f="dsub" data-i="${i}" value="${esc(tt.c.sub || '')}" placeholder="Subtitle (shown on its slide and its card)">` : ''}<select data-f="dto" data-i="${i}" title="Goes to">${opts(d.to, others, '— choose —')}</select>${kind}${rej}<select data-f="danchor" data-i="${i}" title="Where it starts on this slide" class="full"><option value="">Starts from the whole slide (a tab at the edge)</option>${anchors.map(b => `<option value="${b.id}"${d.anchor === b.id ? ' selected' : ''}>Starts from the box “${esc(b.label)}” (zooms into it)</option>`).join('')}</select><div class="dmv"><button class="btn sm" data-act="prev-detour" data-i="${i}" title="Preview taking it">▶ Preview</button><span style="flex:1"></span><button class="btn sm" data-act="dmup" data-i="${i}" title="Move up (earlier number)"${i ? '' : ' disabled'}>↑</button><button class="btn sm" data-act="ddown" data-i="${i}" title="Move down (later number)"${i < s.detours.length - 1 ? '' : ' disabled'}>↓</button><button class="btn sm" data-act="dopen" data-i="${i}" title="Open its first slide">Open</button></div></div>`;
 }
@@ -116,7 +123,7 @@ function renderInspector() {
   } else h = editorInspector(s);
   $('#insp').innerHTML = h + (s ? decisionInspector(s) : '');
   if(s&&st.view==='scene'&&st.edSel?.startsWith('b:'))slideBlock(s,st.edSel.slice(2));
-  else if(s)slideScenarios(s);
+  else if(s){slideScenarios(s);slideRoute(s);slideValues(s)}
   arrangeSlideDetails(s);
   renderBar();
 }
@@ -213,7 +220,7 @@ function editorInspector(s) {
   if (t === 'stat') h += f('stat', 'Big number') + f('statLabel', 'Label');
   if (t === 'quote') h += f('quote', 'Quote', true) + f('cite', 'Who said it');
   if (t === 'compare') h += f('leftTitle', 'Left heading') + f('left', 'Left points', true) + f('rightTitle', 'Right heading') + f('right', 'Right points', true);
-  if (t === 'chart') { const ch = c.chart || {}, D = chartData(ch);
+  if (t === 'chart') { const ch = c.chart || {}, D = chartData(fillChart(ch));
     h += `<div class="fld"><span>Kind of chart</span>${segH('ch-type', ch.type || 'line', [['line', 'Line'], ['area', 'Area'], ['bar', 'Bars'], ['scatter', 'Points']])}</div>
     <label class="fld"><span>Data · paste from a spreadsheet</span><textarea data-ch="data" spellcheck="false" style="min-height:170px;font:12.5px/1.45 var(--mono);white-space:pre;overflow-x:auto">${esc(ch.data || '')}</textarea></label>
     <p class="hint" style="margin-top:4px">First column along the bottom (numbers, dates or names); one column per series; the first row names them. ${D ? `Reading ${D.xs.length} rows, ${D.series.length} series, ${D.xkind === 'num' ? 'numbers' : D.xkind === 'date' ? 'dates' : 'names'} along the bottom.` : 'Nothing readable yet.'}</p>

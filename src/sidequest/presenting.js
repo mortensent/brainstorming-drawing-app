@@ -11,14 +11,14 @@ function present(startId, opt = {}) {
   PR.inter = deck.interactive === 'on'; PR.hl = PR.pin = null; hidePeek(); $('#menu').style.display = 'none';
   UI.close(); UI.select(''); $('#app').style.visibility = 'hidden';   // nothing behind the slide needs drawing
   presentEl.classList.add('on'); presentEl.classList.toggle('panel', PR.panel); presentEl.classList.toggle('inter', PR.inter);
-  startDecisionSession(); startMeeting(); layoutPlayer(); showNow(); rehearseHud();
-  bc?.postMessage({ t: 'state', id: PR.id, deck });
+  PR.back = null; PR.shown = visibleNext(startId)?.id || firstSlide(); if (!AUDIENCE) loadValues(); startDecisionSession(); arriveValues(S(startId)); startMeeting(); layoutPlayer(); showNow(); rehearseHud();
+  bc?.postMessage({ t: 'state', id: AUDIENCE ? PR.id : PR.shown, deck }); stepDecisions(); if (!AUDIENCE) sendValues();
   if (!AUDIENCE && document.documentElement.requestFullscreen && !VIEWER) document.documentElement.requestFullscreen().catch(() => {});
 }
 function exitPresent() {
   if (AUDIENCE) return;
-  const run = PR.run; if (run) { logVisit(); PR.run = null; PR.pauseAt = 0; }
-  stopDecisionSession(); resetLive(); PR.on = false; closeTravel(); presentEl.classList.remove('on', 'panel', 'black', 'rehearsing', 'paused'); closeOverlays(); rehearseHud();
+  const run = PR.run; if (run) { logVisit(); PR.run = null; PR.pauseAt = 0; if (VAL.set.size) run.values = [...VAL.set]; }
+  stopDecisionSession(); resetLive(); PR.on = false; closeTravel(); bc?.postMessage({ t: 'values', set: [], calc: [] }); presentEl.classList.remove('on', 'panel', 'black', 'rehearsing', 'paused'); closeOverlays(); rehearseHud();
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   $('#app').style.visibility = '';
   st.sel = PR.id; render();
@@ -59,7 +59,7 @@ async function go(toId, how, detour, focus) {
   const tr = pickTransition(from, to, how, detour, last);
   if (TV.on) closeTravel();
   resetLive(); PR.busy = true; closeOverlays(); PR.hl = PR.pin = null; applyHL();
-  if (!AUDIENCE) bc?.postMessage({ t: 'go', to: toId, tr, from: from.id, focus });
+  if (!AUDIENCE) { trackHidden(from, to, how); if (!to.hidden) { bc?.postMessage({ t: 'go', to: toId, tr: from.hidden ? { kind: 'fade' } : tr, from: PR.shown || from.id, focus }); PR.shown = toId; } arriveValues(to, how); }
   CV.delete(to.id); DVV.delete(to.id);
   if(focus) DVV.set(to.id,{...focus});
   const cur = pbox.querySelector(':scope > .slide'), nxt = makeSlide(to, { num: slideNum(to), at: to.id, present: true });
@@ -77,7 +77,7 @@ const goNext = () => {
     const items = pbox?.querySelectorAll(':scope > .slide .pts li, :scope > .slide .cards > div, :scope > .slide .cols > div') || [];
     if (PR.buildStep < items.length - 1) { PR.buildStep++; applyBuildState(); return; }
   }
-  if (s.next) go(s.next, 'next'); else toast('End of the presentation');
+  const next = nextScene(s); if (next) go(next.id, s.hidden && PR.back === next.id ? 'return' : 'next'); else toast('End of the presentation');
 };
 const goDetour = i => { const d = S(PR.id).detours[i]; if (d && S(d.to)) go(d.to, 'detour', d); };
 const goBack = () => {
@@ -86,7 +86,7 @@ const goBack = () => {
   const h = PR.hist[PR.hist.length - 1]; if (h) go(h.id, 'back');
 };
 function openRadialKeys() {
-  const keys = deck.scenes.filter(x => x.key);
+  const keys = deck.scenes.filter(x => x.key && !x.hidden);
   if (!keys.length) { toast('No key-point scenes marked in this deck'); return; }
   const o = $('#pchoose');
   const R = 170;
@@ -110,17 +110,17 @@ function hud() {
 }
 function thumb(s, w = 112) { const el = makeSlide(s, { at: s.id }); el.style.transform = `scale(${w / W})`; return el.outerHTML; }
 function renderPanel() {
-  const s = S(PR.id), q = A.quest.get(s.id), next = S(s.next), p = pace();
+  const s = S(PR.id), q = A.quest.get(s.id), next = nextScene(s), p = pace();
   $('#ppanel').innerHTML = `<div class="ps" id="ptime"><h5>Elapsed <span>${slideNum(s)} · ${esc(sceneName(s))} · ${fmtM(slideT(s))}</span></h5><div class="timer">${fmtM(p.el)}</div><div class="pfin">${finishLine(p)}</div></div>
     <div class="ps"><h5>Paths from here</h5>
-      ${next ? `<button class="pgo" data-pgo="next" style="--qc:${A.quest.get(next.id)?.color || '#818cf8'}"><div class="pth">${thumb(next)}</div><div><span class="pk">→</span><b>${esc(sceneName(next))}</b><small>${q && A.tIdx.has(next.id) ? 'Rejoin the trunk' : 'Continue'}</small></div></button>` : '<p style="color:#8d96a7;margin:0">End of the talk.</p>'}
+      ${next ? `<button class="pgo" data-pgo="next" data-to="${next.id}" style="--qc:${A.quest.get(next.id)?.color || '#818cf8'}"><div class="pth">${thumb(next)}</div><div><span class="pk">→</span><b>${esc(sceneName(next))}</b><small>${q && A.tIdx.has(next.id) ? 'Rejoin the trunk' : 'Continue'}</small></div></button>` : '<p style="color:#8d96a7;margin:0">End of the talk.</p>'}
       ${s.detours.map((d, i) => { const t = S(d.to), qi = A.quest.get(d.to); return t ? `<button class="pgo" data-pgo="${i}" style="--qc:${qi?.color || '#818cf8'}"><div class="pth">${thumb(t)}</div><div><span class="pk">${i + 1}</span><b>${esc(d.label || sceneName(t))}</b><small>${qi ? esc(kindName(qi) + ' · ' + questNote(qi)) : 'Detour'}</small>${costNote(qi, p)}</div></button>` : ''; }).join('')}</div>
-    <div class="ps"><h5>Notes</h5><div class="notes">${esc(s.c.notes || '—')}</div></div>
+    <div class="ps"><h5>Notes</h5><div class="notes">${esc(fillText(s.c.notes) || '—')}</div></div>
     <div class="ps"><h5>Map <span>click to fly</span></h5><div class="minimap" id="minimap"></div></div>
     <div class="ps"><div class="pbtns"><button data-pcmd="map">Pull back to map (G)</button><button data-pcmd="search">Search (/)</button><button data-pcmd="black">Black (B)</button><button data-pcmd="audience">Audience window</button><button data-pcmd="exit">Exit (Esc)</button></div></div>`;
   const mm = $('#minimap'), r = mm.getBoundingClientRect(), xs = deck.scenes.map(x => x.x), ys = deck.scenes.map(x => x.y);
   const x0 = Math.min(...xs), y0 = Math.min(...ys), k = Math.min((r.width - 16) / (Math.max(...xs) + CW - x0), (r.height - 16) / (Math.max(...ys) + CH - y0));
   const walked = new Set(PR.hist.map(h => h.id));
-  mm.innerHTML = `<svg width="${r.width}" height="${r.height}">${deck.scenes.flatMap(a => [a.next, ...a.detours.map(d => d.to)].filter(Boolean).map(b => S(b)).filter(Boolean).map(b => `<line x1="${8 + (a.x - x0 + CW / 2) * k}" y1="${8 + (a.y - y0 + CH / 2) * k}" x2="${8 + (b.x - x0 + CW / 2) * k}" y2="${8 + (b.y - y0 + CH / 2) * k}" stroke="${A.quest.get(b.id)?.color || '#6366f1'}" stroke-width="2" opacity=".6"/>`)).join('')}
+  mm.innerHTML = `<svg width="${r.width}" height="${r.height}">${deck.scenes.flatMap(a => [a.next, ...pathsOut(a).map(d => d.to)].filter(Boolean).map(b => S(b)).filter(Boolean).map(b => `<line x1="${8 + (a.x - x0 + CW / 2) * k}" y1="${8 + (a.y - y0 + CH / 2) * k}" x2="${8 + (b.x - x0 + CW / 2) * k}" y2="${8 + (b.y - y0 + CH / 2) * k}" stroke="${A.quest.get(b.id)?.color || '#6366f1'}" stroke-width="2" opacity=".6"/>`)).join('')}
     ${deck.scenes.map(a => `<rect data-pjump="${a.id}" x="${8 + (a.x - x0) * k}" y="${8 + (a.y - y0) * k}" width="${CW * k}" height="${CH * k}" rx="3" fill="${a.id === PR.id ? '#fbbf24' : walked.has(a.id) ? '#10b981' : A.quest.get(a.id)?.color || '#6366f1'}" opacity="${a.id === PR.id || walked.has(a.id) ? 1 : .55}" style="cursor:pointer"><title>${esc(sceneName(a))}</title></rect>`).join('')}</svg>`;
 }

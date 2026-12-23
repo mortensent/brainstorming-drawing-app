@@ -60,7 +60,7 @@ function pasteText(text) {
   return true;
 }
 function pasteScenes(list, after) {
-  mutate(() => { let at = after; for (const x of list) { const n = normalize({ scenes: [clone(x)] }).scenes[0]; n.id = uid('s'); n.detours = []; n.key = false; insertAfter(at, n); at = n; } });
+  mutate(() => { let at = after; for (const x of list) { const n = normalize({ scenes: [clone(x)] }).scenes[0]; n.id = uid('s'); n.detours = []; delete n.route; n.key = false; insertAfter(at, n); at = n; } });
   toast(list.length > 1 ? `Pasted ${list.length} scenes` : 'Pasted the scene after “' + sceneName(after) + '”');
 }
 function pasteAsScene(dg, after, title) {
@@ -91,7 +91,7 @@ function pasteBoxes(c, s, placed) {
         if(n.logic.visible)n.logic.visible=idm.get(n.logic.visible)||n.logic.visible;
         if(!graph.nodes.some(a=>a.id===n.id))graph.nodes.push(n);
       }
-      for(const l of c.logic.links)if(idm.has(l.from)&&idm.has(l.to))graph.links.push({from:idm.get(l.from),to:idm.get(l.to)});
+      for(const l of c.logic.links)if(idm.has(l.from)&&idm.has(l.to))graph.links.push({...l,from:idm.get(l.from),to:idm.get(l.to)});
       syncBlockModel(s,true);
     }
     st.edSel = first ? 'b:' + first.id : null;

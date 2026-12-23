@@ -20,6 +20,9 @@ svg.onpointerdown=e=>{
  svg.focus({preventScroll:true});
  const [x,y]=point(e),X=clamp(snap(x),0,room.w),Y=clamp(snap(y),0,room.h);
  if(e.target.closest('#rotateHandle'))return beginRotation(e,x,y);
+ if(mode==='wall')return wallDown(e,[x,y]);
+ const wallEnd=e.target.closest('[data-wall-end]');
+ if(wallEnd&&mode==='move')return beginWallDrag(e,[x,y],wallEnd.dataset.wallEnd);
  if(mode.startsWith('split')){
   if(atRoom(x,y)!==activeRoom)return floorMessage('Click inside the highlighted room.');
   return mode==='splitX'?splitSpace('x',X):splitSpace('y',Y);
@@ -35,6 +38,18 @@ svg.onpointerdown=e=>{
  if(mode==='place'){
   if(wallHit&&doorPart(chosenPart))return placeOpening(+wallHit.dataset.wall,X,Y);
   const a=item(chosenPart,X,Y);
+  if(isOpening(a)){
+   const host=nearestLine([x,y],reach(e,20),openWidth(a));
+   if(host){
+    const fitted=placeIn({...a,fresh:true},host,[x,y]);
+    if(!fitted)return floorMessage('No clear '+openWidth(a)+' mm section on that wall.');
+    fitted.name=partName(chosenPart);
+    remember();room.items.push(fitted);selected=fitted.id;hidden.delete('Layout');setMode('move');save();
+    // Keep holding to slide it into place.
+    drag={id:e.pointerId,part:true,moved:true,original:{...fitted},x,y,left:fitted.x,top:fitted.y,px:x,py:y};
+    svg.setPointerCapture(e.pointerId);return;
+   }
+  }
   a.name=partName(chosenPart);a.angle=placementAngle;
   if(placementAngle%180)[a.w,a.h]=[a.h,a.w];
   a.x-=a.w/2;a.y-=a.h/2;
@@ -59,14 +74,18 @@ svg.onpointerdown=e=>{
  const hit=e.target.closest('[data-id]');
  selected=hit?+hit.dataset.id:null;
  const i=current();
- if(i&&!i.locked)drag={id:e.pointerId,part:true,x,y,left:i.x,top:i.y,px:x,py:y};
+ if(i?.id!==wallLoose)wallLoose=null;
+ if(isWall(i)&&!i.locked)beginWallDrag(e,[x,y]);
+ else if(i&&!i.locked)drag={id:e.pointerId,part:true,original:{...i},x,y,left:i.x,top:i.y,px:x,py:y};
  else if(!i&&zoom>1)drag={id:e.pointerId,pan:true,x,y};
  if(drag)svg.setPointerCapture(e.pointerId);
  setMode('move');
 };
 svg.onpointermove=e=>{
+ if(mode==='wall'&&(!drag||e.pointerId===drag.id))return wallMove(e,point(e));
  if(!drag||e.pointerId!==drag.id)return;
  const [x,y]=point(e);
+ if(drag.wallEdit)return dragWall(e,[x,y]);
  if(drag.rotate)return dragRotation(x,y);
  if(drag.opening)return dragDoor(x,y);
  if(drag.wall){
@@ -79,10 +98,16 @@ svg.onpointermove=e=>{
  }
  const i=current();if(!i)return;
  drag.px=x;drag.py=y;
+ if(isOpening(i)){
+  if(dragOpening(e,[x,y]))return;
+  const {w,h,angle}=drag.original;Object.assign(i,{w,h,angle});
+ }
  const bounds=extent(i),dx=tilt(i)?bounds.x-i.x:0,dy=tilt(i)?bounds.y-i.y:0;
  const X=snap(drag.left+dx+x-drag.x)-dx,Y=snap(drag.top+dy+y-drag.y)-dy;
  if(i.x===X&&i.y===Y)return;
  if(!drag.moved){remember();drag.moved=true}
  i.x=X;i.y=Y;confine(i);render();
 };
+svg.onpointerup=e=>{if(drag?.drawing&&drag.id===e.pointerId){wallUp();drag=null;render()}};
+svg.onpointerleave=()=>{if(mode==='wall'&&!drag&&!wallChain&&wallTip){wallTip=null;paintWallTool()}};
 svg.onlostpointercapture=e=>{if(drag?.id===e.pointerId){drag=null;commit()}};

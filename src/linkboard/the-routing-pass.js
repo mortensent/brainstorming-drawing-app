@@ -45,12 +45,14 @@ function buildRoutes() {
   if (full) routeCache.clear();
   const items = routeItems(), vis = doc.nodes.filter(n => !isHidden(n)), vb = new Map(vis.map(n => [n.id, box(n)]));
   const isDragging = dragging();
+  roomBoxes = vis.map(n => ({ id: n.id, b: vb.get(n.id) }));
   /* Zones that appeared, moved or went since the last pass: routes near them are asked again. */
   const zs = new Map((doc.zones || []).map(z => [z.id, { sig: `${z.kind}:${z.x},${z.y},${z.w},${z.h}`, r: { x: z.x, y: z.y, w: z.w, h: z.h } }]));
   const changedZ = [];
   if (lastZones) { for (const [id, z] of zs) if (lastZones.get(id)?.sig !== z.sig) { changedZ.push(z.r); if (lastZones.get(id)) changedZ.push(lastZones.get(id).r); } for (const [id, z] of lastZones) if (!zs.has(id)) changedZ.push(z.r); }
   lastZones = zs;
 
+  const ranged = doc.nodes.some(n => n.logic?.op === 'ranges') ? Decisions.create(Decisions.model(doc)) : null;
   for (const it of items) {
     it.style = it.e ? routeOf(it.e) : (doc.routing || 'ortho');
     it.width = itemWidth(it);
@@ -77,14 +79,29 @@ function buildRoutes() {
       const dx = boxes[0][0] - c.boxes[0][0], dy = boxes[0][1] - c.boxes[0][1];
       if (boxes.every((b, k) => Math.abs(b[0] - c.boxes[k][0] - dx) < .01 && Math.abs(b[1] - c.boxes[k][1] - dy) < .01 && b[2] === c.boxes[k][2] && b[3] === c.boxes[k][3])) shift = { dx, dy };
     }
-    const keepSides = c && shift && c.bsig === it.bsig && c.sides?.length === it.ends.length;
+    /* Sides are kept while the old route is still clear. One that runs through a box is chosen again. */
+    const keepSides = c && shift && (it.style !== 'ortho' || !c.result?.paths || !blockedBy(shift.dx || shift.dy ? shiftRes(c.result, shift.dx, shift.dy) : c.result, it, vis, vb)) && c.bsig === it.bsig && c.sides?.length === it.ends.length;
     it.cached = c; it.shift = keepSides ? shift : null; it.boxes = boxes;
     it.ends.forEach((en, k) => {
+      /* A wire into a Ranges box meets the row it supplies. */
+      const y = ranged && it.kind === 'edge' && en.idx === 1 && !en.remapped && !(it.hand && it.hand.sb !== 'left') ? inputSlotY(ranged, it.e.from, it.e.to, en.box.h) : null;
+      en.slot = y === null ? null : y - en.box.h / 2;
+      if (y !== null) { en.pinned = true; en.side = 'left'; return; }
       const pin = it.hand ? (k === 0 ? it.hand.sa : it.hand.sb) : (!en.remapped && en.side0);
       en.pinned = !!pin;
       en.side = pin || (keepSides ? c.sides[k] : autoSide(en.box, en.aimBox, en.n));
     });
     it.trial = it.kind === 'edge' && it.style === 'ortho' && !it.hand && !isDragging && !it.wps.length && it.ends.some(en => !en.pinned) && !(keepSides && !c.provisional);
+  }
+  /* Wires into one Ranges box each turn at their own distance from it, so none seem to join. */
+  if (ranged) {
+    const sets = new Map();
+    for (const it of items) for (const en of it.ends) { en.stub = 0; if (en.slot != null) { if (!sets.has(en.nid)) sets.set(en.nid, []); sets.get(en.nid).push({ en, y: en.box.y + en.box.h / 2 + en.slot, sy: en.aim.y, gap: en.box.x - en.aimBox.x - en.aimBox.w }); } }
+    for (const list of sets.values()) {
+      const down = list.filter(x => x.y > x.sy + 1).sort((p, q) => p.y - q.y), up = list.filter(x => x.y < x.sy - 1).sort((p, q) => q.y - p.y), turn = [...down, ...up];
+      const gap = Math.min(...list.map(x => x.gap > 0 ? x.gap : Infinity)), step = clamp((gap - 2 * STUB) / turn.length, 4, LANE + 2);
+      turn.forEach((x, i) => { x.en.stub = STUB + 6 + i * step; });
+    }
   }
   /* Exits are chosen by trying them: each loose end tries its first and second choice of side. */
   for (const it of items) if (it.trial) {
@@ -96,6 +113,8 @@ function buildRoutes() {
       a.port = portPoint(a.n, a.box, sa, 0); b.port = portPoint(b.n, b.box, sb, 0);
       const p = astar(stubOf(a), SIDE_DIR[sa], stubOf(b), (SIDE_DIR[sb] + 2) % 4, ctx, 0);
       let cost = 0; for (let i = 0; i < p.length - 1; i++) { cost += dist(p[i], p[i + 1]); if (i > 0 && dirOf(p[i - 1], p[i]) !== dirOf(p[i], p[i + 1])) cost += BEND; }
+      /* A gap too narrow for a proper lead-out is a poor place to join, unless the far end is what faces it. */
+      for (const [en, o] of [[a, b], [b, a]]) if (en.slot == null) { const room = roomAt(en); if (room < STUB * 2 && Math.abs(room - (en.side === 'right' ? o.box.x - en.port.x : en.side === 'left' ? en.port.x - o.box.x - o.box.w : en.side === 'bottom' ? o.box.y - en.port.y : en.port.y - o.box.y - o.box.h)) > .6) cost += BEND * 3; }
       if (!best || cost < best.cost - .5) best = { cost, sa, sb };
     }
     A.side = best.sa; B.side = best.sb;
@@ -162,7 +181,7 @@ function buildRoutes() {
 /* Rule 16 of the module router: cables are routed one after another, so the first knows nothing of
    those that follow. Once the drawing exists the worst crossers are asked again with everything
    else in place, and keep the new route only if it crosses less. */
-const sigOf = it => JSON.stringify([it.width, it.ends.map(en => [en.port.x, en.port.y, en.side]), it.wps, it.e?.hub || null]);
+const sigOf = it => JSON.stringify([it.width, it.ends.map(en => [en.port.x, en.port.y, en.side, ...(en.stub ? [en.stub] : [])]), it.wps, it.e?.hub || null]);
 function repairPass(cands, items, vis, vb) {
   const ortho = items.filter(it => it.style === 'ortho' && it.result);
   const segs = new Map(ortho.map(it => [it, resultSegs(it.result, it.width / 2, it.id)]));

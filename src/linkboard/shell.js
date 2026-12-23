@@ -141,7 +141,7 @@ function openInsert(tab = 'shapes') {
   if (!Phone.on) $(tab === 'shapes' ? '#ins-search' : tab === 'tags' ? '#tag-search' : '#sig-new-name').focus({ preventScroll: true });
 }
 $('#ins-search').addEventListener('input', e => { partSearch = e.target.value; renderInsert(); renderParts(); });
-$('#left').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); appEl.classList.remove('show-left'); } });
+$('#left').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); appEl.classList.remove('show-left'); if (view.armSig) { view.armSig = null; renderPalette(); renderTop(); } } });
 document.addEventListener('pointerdown', e => { if (appEl.classList.contains('show-left') && !e.target.closest('#left,#sel-bar,[data-cmd=insert],dialog,#menu,.ui-pop')) appEl.classList.remove('show-left'); }, true);
 /* An empty spot near the middle of what is on screen. */
 function freeSpot(w, h) {

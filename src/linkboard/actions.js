@@ -56,6 +56,10 @@ function makeBus(ns) {
    and none at all still draws the connection for the checks to explain. */
 function createEdge(from, to, at, fromPort = null, toPort = null) {
   if (from === to) return;
+  if (byId(to)?.logic?.op === 'ranges' && at) {
+    const r = layer.querySelector(`.node[data-node="${CSS.escape(to)}"] .body`)?.getBoundingClientRect(), row = r && dropOnRange(Decisions.model(doc), from, to, (at.x - r.x) / r.width, (at.y - r.y) / r.height);
+    if (row) { view.sel = new Set([to]); rewireDrawing(to, row.ids, row.roles); toast(row.note); return; }
+  }
   const a = byId(from), b = byId(to);
   if (fromPort || toPort) {
     const pa = a.ports?.find(p => p.id === fromPort) || null;

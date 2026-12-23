@@ -1,14 +1,16 @@
-function handoutHTML(run, opt = {}) {
+/* The figures on a handout are the ones the talk ended with. */
+const handoutHTML = (run, opt) => withValues(run.values, () => handoutPage(run, opt));
+function handoutPage(run, opt = {}) {
   reA(); const k = 560 / W;
   const visits = run.visits.filter(v => S(v.id)), order = [], firstAt = new Map(), spent = runTotals(run);
   visits.forEach(v => { if (!firstAt.has(v.id)) { firstAt.set(v.id, order.length); order.push(v.id); } });
   const seen = new Set(order), total = run.visits.reduce((t, v) => t + v.ms, 0) / 1000;
   const fig = (s, extra = '') => { const sl = makeSlide(s, { num: slideNum(s), at: s.id }); sl.style.transform = `scale(${k})`; sl.style.transformOrigin = '0 0';
-    const q = A.quest.get(s.id), n = opt.notes === false ? '' : (s.c.notes || '').trim();
+    const q = A.quest.get(s.id), n = opt.notes === false ? '' : fillText(s.c.notes || '').trim();
     return `<figure class="hf"><div class="hs">${sl.outerHTML}</div><figcaption><div class="hk">${esc(slideNum(s))}${q ? ` · <span style="color:${q.color}">${esc(kindName(q))}: ${esc(q.name)}</span>` : ''}${extra}</div><h3>${esc(sceneName(s))}</h3>${n ? `<div class="hn">${esc(n)}</div>` : ''}</figcaption></figure>`; };
   /* the map: every scene where it sits, the route drawn through the ones that were shown */
   const xs = deck.scenes.map(s => s.x), ys = deck.scenes.map(s => s.y), x0 = Math.min(...xs) - 40, y0 = Math.min(...ys) - 40, x1 = Math.max(...xs) + CW + 40, y1 = Math.max(...ys) + CH + 40;
-  const c = s => [s.x + CW / 2, s.y + CH / 2], edges = deck.scenes.flatMap(a => [a.next, ...a.detours.map(d => d.to)].filter(Boolean).map(S).filter(Boolean).map(b => `<line x1="${c(a)[0]}" y1="${c(a)[1]}" x2="${c(b)[0]}" y2="${c(b)[1]}" stroke="#cbd5e1" stroke-width="5"/>`)).join('');
+  const c = s => [s.x + CW / 2, s.y + CH / 2], edges = deck.scenes.flatMap(a => [a.next, ...pathsOut(a).map(d => d.to)].filter(Boolean).map(S).filter(Boolean).map(b => `<line x1="${c(a)[0]}" y1="${c(a)[1]}" x2="${c(b)[0]}" y2="${c(b)[1]}" stroke="#cbd5e1" stroke-width="5"/>`)).join('');
   const pts = visits.map(v => c(S(v.id)).join(',')).join(' ');
   const cards = deck.scenes.map(s => { const on = seen.has(s.id), q = A.quest.get(s.id), col = q?.color || '#6366f1';
     return `<g><rect x="${s.x}" y="${s.y}" width="${CW}" height="${CH}" rx="16" fill="${on ? col : '#fff'}" fill-opacity="${on ? .14 : 1}" stroke="${on ? col : '#cbd5e1'}" stroke-width="${on ? 5 : 3}" ${on ? '' : 'stroke-dasharray="10 8"'}/><text x="${s.x + 16}" y="${s.y + 34}" font-size="26" font-weight="700" fill="${on ? '#0f172a' : '#94a3b8'}">${esc(slideNum(s))}</text><text x="${s.x + 16}" y="${s.y + CH - 20}" font-size="24" font-weight="${on ? 600 : 400}" fill="${on ? '#334155' : '#94a3b8'}">${esc((n => n.length > 17 ? n.slice(0, 16) + '…' : n)(sceneName(s)))}</text>${on && !run.whole ? `<circle cx="${s.x + CW - 26}" cy="${s.y + 26}" r="17" fill="#0f172a"/><text x="${s.x + CW - 26}" y="${s.y + 33}" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">${firstAt.get(s.id) + 1}</text>` : ''}</g>`; }).join('');
@@ -17,7 +19,7 @@ function handoutHTML(run, opt = {}) {
   const talk = order.map((id, i) => { const s = S(id), back = visits.filter(v => v.id === id).length - 1, t = spent.get(id);
     return fig(s, `${!run.whole && t ? ` · ${fmtM(t / 1000)}` : ''}${back > 0 ? ` · came back ${back === 1 ? 'once' : back + ' times'}` : ''}`); }).join('');
   const untaken = questsOnce().filter(q => !q.steps.some(x => seen.has(x.id)));
-  const skipped = A.T.filter(s => !seen.has(s.id));
+  const skipped = A.T.filter(s => !seen.has(s.id) && !s.hidden);
   const when = new Date(run.at).toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' });
   const css = document.querySelector('style').textContent;
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(deck.title)} · handout</title><style>${css}

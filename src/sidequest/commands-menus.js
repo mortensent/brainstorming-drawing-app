@@ -27,8 +27,8 @@ function command(cmd, el, ev) {
     case 'edit-scene': if (s) { st.view = 'scene'; render(); } break;
     case 'present-here': if (s) present(s.id); break;
     case 'audience-window': presenterCmd('audience'); break;
-    case 'present-start': present(ev?.shiftKey && s ? s.id : deck.start); break;
-    case 'rehearse': rehearse(ev?.shiftKey && s ? s.id : deck.start); break;
+    case 'present-start': present(ev?.shiftKey && s ? s.id : firstSlide()); break;
+    case 'rehearse': rehearse(ev?.shiftKey && s ? s.id : firstSlide()); break;
     case 'layout': mutate(autoLayout); fitMap(); break;
     case 'mz-in': zoomStep(1.25); break;
     case 'mz-out': zoomStep(1 / 1.25); break;

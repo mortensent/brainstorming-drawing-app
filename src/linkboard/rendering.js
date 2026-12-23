@@ -76,6 +76,11 @@ function nodeSVG(n, focusNodes,logic) {
     s += `<g class="cbtn-g" data-collapse="${n.id}" transform="translate(${w - 30},8)"><rect class="cbtn" width="22" height="22" rx="7"/><path class="cbtn-i" d="${col ? 'M7,11H15M11,7V15' : 'M7,11H15'}"/></g>`;
   } else if (n.logic?.op==='add') {
     s+=`<title>${esc(n.name)}</title><text class="lbl" style="font-size:${Math.min(26,w*.6,h*.6)}px" x="${w/2}" y="${h/2}" dominant-baseline="central" text-anchor="middle">Σ</text>`;
+  } else if (logic && n.logic?.op==='ranges') {
+    s+=`<title>${esc(rangesText(logic,n.id))}</title>${rangesSVG(logic,n.id,w,h,{colour:`var(--c-${n.color},#6366f1)`})}`;
+  } else if (logic && ['dice','histogram','plot'].includes(n.logic?.op)) {
+    const top=26,low=h-24,tint=`var(--c-${n.color},#6366f1)`,cut=t=>t.length>w/7?t.slice(0,Math.floor(w/7)-1)+'…':t,note=blockSummary(logic,n.id);
+    s+=`<text class="lbl" x="${w/2}" y="19" text-anchor="middle">${esc(cut(n.name))}</text><g transform="translate(14,${top})">${chanceStill(logic,n.id,w-28,Math.max(8,(note?low:h-12)-top),tint)}</g>${note?`<text class="lbl" style="font-size:${Math.min(12,(w-14)/(textWidth(note)||1)).toFixed(1)}px" x="${w/2}" y="${h-9}" text-anchor="middle">${esc(note)}</text>`:''}`;
   } else if (n.shape === 'breakout') {
     s += `<text class="lbl bo-lbl" x="${w / 2}" y="-9" text-anchor="middle">${esc(n.name)}</text>`;
   } else if (n.facts?.length && h >= 44) {

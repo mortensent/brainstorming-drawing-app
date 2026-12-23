@@ -3,7 +3,7 @@ const THUMBS = new Map();
 function thumbHTML(s, num, at) {
   /* the agenda and the questions hub depend on the rest of the deck, so they are always rebuilt */
   const a = A || reA(), live = s.template === 'agenda' || s.template === 'questions';
-  const key = live ? null : [deck.theme, deck.signposts, num, at || '', s.template, JSON.stringify(s.c), s.detours.map(d => d.to + d.anchor + d.label + (a.quest.get(d.to)?.color || '') + (a.quest.get(d.to)?.kind || '')).join()].join('\u0001');
+  const key = live ? null : [deck.theme, deck.signposts, num, at || '', s.template, JSON.stringify(s.c), JSON.stringify(s.buttons || ''), valueStamp(), s.detours.map(d => d.to + d.anchor + d.label + (a.quest.get(d.to)?.color || '') + (a.quest.get(d.to)?.kind || '')).join()].join('\u0001');
   const ck = s.id + '|' + num + '|' + (at || ''); if (key && THUMBS.get(ck)?.key === key) return THUMBS.get(ck).html;
   const el = makeSlide(s, { num, at }); el.style.transform = `scale(${CW / W})`; const html = el.outerHTML;
   if (key) { THUMBS.set(ck, { key, html }); if (THUMBS.size > 400) THUMBS.delete(THUMBS.keys().next().value); }
@@ -16,7 +16,7 @@ function foldBadge(s, opt) {
 }
 function cardHTML(s, opt = {}) {
   const a = A || reA(), q = a.quest.get(s.id), inT = a.tIdx.has(s.id);
-  const cls = ['mcard', inT ? 'trunk' : 'quest', st.sel === s.id && !opt.fly && !opt.present ? 'sel' : '', opt.walked?.has(s.id) ? 'walked' : '', opt.here === s.id ? 'here' : ''].join(' ');
+  const cls = ['mcard', inT ? 'trunk' : 'quest', st.sel === s.id && !opt.fly && !opt.present ? 'sel' : '', opt.walked?.has(s.id) ? 'walked' : '', opt.here === s.id ? 'here' : '', s.hidden ? 'hid' : ''].join(' ');
   const miniHTML = thumbHTML(s, opt.fly ? slideNum(s) : '', opt.at);
   const adds = !opt.fly && !opt.present && !VIEWER ? `<button class="cadd nx" data-cadd="next" data-tip="${inT ? 'Next scene' : 'Next in this side quest'}" title="${inT ? 'Add the next scene on the main path' : 'Add the next scene in this side quest'}">+</button>${inT ? '<button class="cadd sq" data-cadd="quest" data-tip="Side quest" title="Add a side quest from this scene (right-click for a detail path)">+</button>' : ''}` : '';
   return `<div class="${cls}" data-card="${s.id}" style="left:${s.x}px;top:${s.y}px;${q ? `--qc:${q.color}` : ''}">${adds}${s.key ? '<div class="star">★</div>' : ''}${q && q.step === 0 && !opt.fly ? `<div class="qtag">${esc(q.name)} · ${fmtM(questCost(q).add, true)}</div>` : ''}<div class="thumb">${miniHTML}</div>${foldBadge(s, opt)}${opt.fly ? '' : `<div class="ml"><span class="num">${slideNum(s)}</span><span class="t">${esc(sceneName(s))}</span>${(a.issues.get(s.id) || []).length ? '<span title="Needs attention" style="color:#f59e0b">⚠</span>' : ''}${opt.present ? '' : (x => `<span class="tm${x.src === 'guess' ? ' g' : ''}">${fmtM(x.v)}</span>`)(secs(s))}</div>`}</div>`;
@@ -36,15 +36,17 @@ function mapEdgesSVG(opt = {}) {
   const a = A || reA(); let s = '', labels = '';
   const walkedPairs = new Set(); if (opt.path) for (let i = 0; i < opt.path.length - 1; i++) walkedPairs.add(opt.path[i] + '>' + opt.path[i + 1]);
   for (const sc of deck.scenes) {
-    const edges = [];
-    if (sc.next && S(sc.next)) edges.push({ to: S(sc.next), kind: a.tIdx.has(sc.id) && a.tIdx.has(sc.next) ? 'trunk' : 'quest', rj: a.quest.has(sc.id) && a.tIdx.has(sc.next) });
-    sc.detours.forEach((d, i) => { if (S(d.to)) edges.push({ to: S(d.to), kind: 'quest', label: d.label, i }); });
+    const edges = [], nx = opt.present ? visibleNext(sc.next) : S(sc.next);
+    if (opt.present && sc.hidden) continue;
+    if (nx) edges.push({ to: nx, kind: a.tIdx.has(sc.id) && a.tIdx.has(sc.next) ? 'trunk' : 'quest', rj: a.quest.has(sc.id) && a.tIdx.has(sc.next), label: routeBranches(sc).find(b => b.to === sc.next)?.label, route: true });
+    sc.detours.forEach((d, i) => { if (S(d.to) && !(opt.present && S(d.to).hidden)) edges.push({ to: S(d.to), kind: 'quest', label: d.label, i }); });
+    for (const d of pathsOut(sc)) if (d.route && !(opt.present && S(d.to).hidden)) edges.push({ to: S(d.to), kind: 'quest', label: d.label, route: true });
     for (const e of edges) {
       if (opt.fold && (folded(sc.id) || folded(e.to.id))) continue;
       const qi = a.quest.get(e.to.id) || a.quest.get(sc.id), c = curve(sc, e.to), qc = qi?.color || '#94a3b8';
       if (e.kind === 'trunk') s += `<path class="me under" d="${c.d}"/>`;
       s += `<path class="me ${e.kind}${e.kind === 'quest' && qi?.kind === 'alt' ? ' alt' : ''}${walkedPairs.has(sc.id + '>' + e.to.id) ? ' walked' : ''}" style="--qc:${qc}" d="${c.d}"/>`;
-      if (!opt.fly && e.label) labels += `<div class="mlabel"${opt.present ? '' : ` data-dl="${sc.id}|${e.i}" title="Double-click to rename"`} style="left:${c.mx}px;top:${c.my}px;--qc:${qc}">${esc(e.label)}</div>`;
+      if (!opt.fly && e.label) labels += `<div class="mlabel"${opt.present || e.route ? '' : ` data-dl="${sc.id}|${e.i}" title="Double-click to rename"`} style="left:${c.mx}px;top:${c.my}px;--qc:${qc}">${esc(e.label)}</div>`;
       if (!opt.fly && e.rj) labels += `<div class="mlabel rj" style="left:${c.mx}px;top:${c.my}px">rejoins</div>`;
     }
   }
@@ -108,7 +110,7 @@ function folded(id) {
   const q = A?.quest.get(id); if (!q) return false;
   return !st.unfold?.has(q.from.id) || folded(q.from.id);
 }
-function questsFrom(s) { return s.detours.map(d => A.quest.get(d.to)).filter(q => q && q.from === s); }
+function questsFrom(s) { return [...pathsOut(s).map(d => A.quest.get(d.to)).filter(q => q && q.from === s), ...nestedQuests(s)]; }
 /* Tidy: the trunk reads along one row and back along the next, like a road. Side quests sit under
    the slide they leave, in lanes that never overlap. */
 function autoLayout() {
@@ -119,8 +121,8 @@ function autoLayout() {
   for (let r = 0; r * cols < T.length; r++) {
     const row = T.slice(r * cols, (r + 1) * cols), lanes = [];
     row.forEach((s, i) => { s.x = col(r * cols + i) * GAP; s.y = y; });
-    for (const b of row) for (const d of b.detours) {
-      const info = A.quest.get(d.to); if (!info || placed.has(d.to)) continue;
+    for (const b of row) for (const info of [...pathsOut(b).map(d => A.quest.get(d.to)), ...nestedQuests(b)]) {
+      if (!info || placed.has(info.steps[0]?.id)) continue;
       const steps = info.steps.filter(x => !placed.has(x.id)); if (!steps.length) continue;
       const len = steps.length * 290 - 290, left = b.x + 20 + len > width + 60, x0 = left ? b.x - 20 - len : b.x + 20, x1 = x0 + len + CW;
       let n = 0; while (lanes[n]?.some(([a, c]) => a < x1 + 30 && c > x0 - 30)) n++;

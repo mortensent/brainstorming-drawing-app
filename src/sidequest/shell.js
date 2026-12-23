@@ -55,9 +55,9 @@ function renderBar() {
     const b = st.edSel.startsWith('b:') && dg.boxes.find(x => x.id === id), l = st.edSel.startsWith('l:') && dg.links.find(x => x.id === id), im = st.edSel.startsWith('i:') && imgById(s, id);
     if (b) {
       const op = dg.logic?.nodes.find(n => n.id === b.id)?.logic.op, plain = ['bar', 'group', 'term'].includes(b.shape);
-      if (op && Phone.on) quick = slideQuick(s, b.id);
+      if (op && (Phone.on || hasFace(op))) quick = slideQuick(s, b.id);
       html = `<span class="ui-name">${esc(b.label || 'Box')}</span>` + (plain ? '' : uiBtn('type', `${op ? esc(BLOCK_ICONS[op]) + ' ' : ''}${esc(op ? Decisions.names[op] : (SLIDE_SHAPES.find(x => x[0] === (b.shape || 'rounded')) || ['', 'Box'])[1])} ▾`, 'Box type')) + (quick?.html || '')
-        + dot(b.color) + (b.shape === 'group' ? '' : uiBtn('connect', 'Connect', 'Then tap the other box')) + (plain ? '' : uiBtn('boxquest', 'Side quest', 'Explain this box in a side quest')) + tail;
+        + dot(b.color) + (b.shape === 'group' ? '' : uiBtn('connect', 'Connect', 'Then tap the other box')) + (op && routeOutcomes(dg.logic, b.id) ? uiBtn('route', 'Next slide' + (routedBy(s, b.id) ? ' ✓' : ''), 'Let this box choose the next slide', `aria-pressed="${routedBy(s, b.id)}"`) : '') + (plain ? '' : uiBtn('boxquest', 'Side quest', 'Explain this box in a side quest')) + tail;
     } else if (l) html = `<span class="ui-name">Connection</span><span class="ui-value"><input type="text" data-link-label aria-label="Label" placeholder="Label" value="${esc(l.label || '')}"></span>` + dot(l.color) + uiBtn('dash', l.style === 'dashed' ? 'Dashed' : 'Solid', 'Switch between solid and dashed') + uiBtn('flip', '⇄', 'Reverse') + tail;
     else if (im) html = `<span class="ui-name">Picture</span>` + uiBtn('cut', 'Remove background') + uiBtn('swapimg', 'Replace') + uiBtn('fillimg', 'Fill width') + tail;
     else if (st.edSel === 'dg') html = `<span class="ui-name">Diagram</span>` + uiBtn('dgfit', 'Fit to slide') + uiBtn('dgsmall', '−', 'Smaller') + uiBtn('dgbig', '＋', 'Larger') + uiBtn('lb', 'Edit in Linkboard') + tail;
@@ -88,6 +88,7 @@ function slideBarAction(k, at) {
       pickShape: v => { if (dg.logic?.nodes.some(n => n.id === b.id)) configureSlideBlock(s, b.id, null, true); mutate(() => { slideOf().c.diagram.boxes.find(x => x.id === b.id).shape = v; }); }, pickBlock: op => configureSlideBlock(s, b.id, blockConfig(op), true) }); break;
     case 'colour': slideColour(at, (b || l).color, c => { const d = slideOf().c.diagram, x = b ? d.boxes.find(y => y.id === b.id) : d.links.find(y => y.id === l.id); x.color = c; }); break;
     case 'connect': st.edConnect = b.id; toast('Now tap the box to connect to'); break;
+    case 'route': openRouteEditor(at, s, b.id); break;
     case 'boxquest': questFromBox(s, b); break;
     case 'dash': mutate(() => { l.style = l.style === 'dashed' ? '' : 'dashed'; }); break;
     case 'flip': mutate(() => { [l.from, l.to] = [l.to, l.from]; }); break;
@@ -105,32 +106,33 @@ function questFromBox(s, b) { st.edSel = 'b:' + b.id; runInspector('quest-from-b
 /* ---- values changed on the slide. With a scenario chosen below the slide, edits go to that
    scenario; otherwise they set the drawing's own values. */
 const activeScenario = g => (g?.scenarios || []).find(x => x.id && x.id === st.scenario?.[g.id]) || null;
-function shownRun(g) { const run = Decisions.create(g), sc = activeScenario(g); if (sc) loadScenario(run, sc); return run; }
+function shownRun(g) { const run = Decisions.create(g), sc = activeScenario(g); if (sc) loadScenario(run, sc); return seedRun(run); }
 function writeLive(s, id, patch, first) {
   const g = s.c.diagram.logic, sc = activeScenario(g), n = g.nodes.find(x => x.id === id); if (!n) return;
   if (first) { undoStack.push(JSON.stringify(deck)); if (undoStack.length > 120) undoStack.shift(); }
   if (sc) {
     if ('value' in patch) sc.values = { ...sc.values, [id]: patch.value }; else sc.thresholds = { ...sc.thresholds, [id]: { ...sc.thresholds?.[id], ...patch } };
     setDeckScenarios(g.id, g.scenarios);
-  } else { n.logic = { ...n.logic, ...patch }; n.logicOverride = n.logic; delete n.thresholdOverride; syncBlockModel(s); }
+  } else { n.logic = { ...n.logic, ...patch }; n.logicOverride = n.logic; delete n.thresholdOverride; boxToValue(n); syncBlockModel(s); }
   changed(true); paintValues(s);
 }
-const cleanValue = (c, v) => { v = Math.min(c.max ?? Infinity, Math.max(c.min ?? -Infinity, v)); if (c.step > 0) v = Number((c.min + Math.round((v - c.min) / c.step) * c.step).toPrecision(14)); return Math.min(c.max ?? Infinity, v); };
+const cleanValue = (c, v, lim) => Decisions.fit(c.step, lim, v);
 function mountLiveFields() {
   const s = slideOf(), g = s?.c.diagram?.logic; if (!g || VIEWER || st.lbPick || isPuzzle(s) || !['diagram', 'diagram-notes'].includes(s.template)) return;
   const run = shownRun(g);
   for (const n of g.nodes) {
     const el = $(`#edbox [data-bid="${CSS.escape(n.id)}"]`), c = n.logic; if (!el || el.offsetHeight < 60) continue;
     const fixed = isThreshold(c, run.inputs.get(n.id).length), unit = run.nodes.get(run.inputs.get(n.id)[0])?.logic.unit || '';
-    if (!fixed && !['slider', 'number', 'switch'].includes(c.op)) continue;
+    if (!fixed && !['slider', 'number', 'switch'].includes(c.op) && !(c.op === 'choice' && run.follows(n.id) === null && !run.errors.has(n.id))) continue;
     el.classList.add('has-live'); el.querySelector('.ds')?.remove();
     const f = document.createElement('div'); f.className = 'ie'; f.dataset.live = n.id;
     f.innerHTML = fixed ? `<span class="ie-t"></span><input type="number" step="any" data-k="limit" aria-label="${esc(n.name)} limit"><small>${esc(unit)}</small><b></b>`
+      : c.op === 'choice' ? `<select data-k="pick" aria-label="${esc(n.name)}">${rowOptions(run, n.id)}</select>`
       : c.op === 'slider' ? `<output></output><input type="range" data-k="value" min="${+c.min}" max="${+c.max}" step="${+c.step || 'any'}" aria-label="${esc(n.name)}">`
       : c.op === 'number' ? `<input type="number" data-k="value" min="${+c.min}" max="${+c.max}" step="any" aria-label="${esc(n.name)}"><small>${esc(c.unit || '')}</small>`
       : `<output></output><button type="button" role="switch" data-k="toggle" aria-label="${esc(n.name)}"></button>`;
     for (const ev of ['pointerdown', 'click', 'dblclick', 'keydown']) f.addEventListener(ev, e => {
-      if (!e.target.matches('input,button')) return;
+      if (!e.target.matches('input,button,select')) return;
       e.stopPropagation();
       if (ev === 'pointerdown' && st.edSel !== 'b:' + n.id) { st.edSel = 'b:' + n.id; $$('#edbox .dbox.sel').forEach(x => x.classList.remove('sel')); el.classList.add('sel'); renderInspector(); }
       if (ev === 'keydown' && e.key === 'Enter') e.target.blur();
@@ -139,15 +141,17 @@ function mountLiveFields() {
     const input = f.querySelector('[data-k]'); let open = false;
     const done = () => { open = false; changed(true); renderOutline(); };
     if (input.dataset.k === 'toggle') input.onclick = () => { writeLive(s, n.id, { value: !shownRun(g).values.get(n.id) }, true); done(); };
+    else if (input.dataset.k === 'pick') input.onchange = () => { writeLive(s, n.id, { value: input.value }, true); done(); };
     else {
       input.oninput = () => { if (input.type !== 'range' || !Number.isFinite(input.valueAsNumber)) return; writeLive(s, n.id, { value: input.valueAsNumber }, !open); open = true; };
-      input.onchange = () => { const v = input.valueAsNumber; if (!Number.isFinite(v)) { paintValues(s, true); return; } if (input.type !== 'range') writeLive(s, n.id, input.dataset.k === 'limit' ? { limit: v } : { value: cleanValue(c, v) }, true); done(); };
+      input.onchange = () => { const v = input.valueAsNumber; if (!Number.isFinite(v)) { paintValues(s, true); return; } if (input.type !== 'range') writeLive(s, n.id, input.dataset.k === 'limit' ? { limit: v } : { value: cleanValue(c, v, shownRun(g).limits(n.id)) }, true); done(); };
     }
     el.append(f);
   }
   paintValues(s, true);
 }
 function paintValues(s, all) {
+  paintTokens($('#edbox'));
   const g = s.c.diagram.logic; if (!g) return;
   const run = shownRun(g);
   for (const n of g.nodes) {
@@ -157,8 +161,10 @@ function paintValues(s, all) {
     if (input?.dataset.k === 'limit') { 
       /* A calculated input is not shown on its own box, so the total appears here. */
       const from = run.nodes.get(run.inputs.get(n.id)[0]), calc = from && Object.hasOwn(Decisions.groups.Maths, from.logic.op) && !run.errors.has(from.id);
-      f.querySelector('.ie-t').textContent = (calc ? Decisions.format(run.values.get(from.id), from.logic.unit) + ' ' : '') + (c.test || '≥'); const r = f.querySelector('b'), bad = run.errors.has(n.id); r.textContent = bad ? 'No input' : v ? 'Pass' : 'Fail'; r.className = bad || !v ? 'no' : ''; }
+      f.querySelector('.ie-t').textContent = (calc ? Decisions.format(run.values.get(from.id), from.logic.unit) + ' ' : '') + (c.test || '≥'); const r = f.querySelector('b'), bad = run.errors.has(n.id); r.textContent = run.errors.get(n.id) === Decisions.waiting ? 'After a roll' : bad ? 'No input' : v ? 'Pass' : 'Fail'; r.className = bad || !v ? 'no' : ''; }
+    if (input?.dataset.k === 'value') paintLimits(run, n.id, input);
     if (input && (all || document.activeElement !== input)) { input.value = input.dataset.k === 'limit' ? c.limit ?? 0 : v; if (input.type === 'number') input.style.width = Math.max(3, input.value.length + 1.6) + 'ch'; }
+    const pick = f.querySelector('select'); if (pick) pick.value = run.row(n.id)?.id ?? '';
     if (out) out.textContent = c.op === 'switch' ? (v ? 'On' : 'Off') : Decisions.format(v, c.unit);
     f.querySelector('[role=switch]')?.setAttribute('aria-checked', String(!!v));
   }
@@ -167,7 +173,7 @@ function slideQuick(s, id) {
   const g = structuredClone(s.c.diagram.logic), sc = activeScenario(g);
   if (sc) { const n = g.nodes.find(x => x.id === id); if (sc.values?.[id] !== undefined) n.logic.value = sc.values[id]; Object.assign(n.logic, sc.thresholds?.[id]); }
   const q = quickValue(g, id);
-  return q && { html: q.html, bind: root => q.bind(root, l => { writeLive(s, id, 'limit' in l && isThreshold(l, 1) ? { limit: l.limit, test: l.test } : { value: l.value }, true); paintValues(s, true); }) };
+  return q && { html: q.html, bind: root => q.bind(root, l => { if (hasFace(l.op)) { configureSlideBlock(s, id, l, true); return; } writeLive(s, id, 'limit' in l && isThreshold(l, 1) ? { limit: l.limit, test: l.test } : { value: l.value }, true); paintValues(s, true); }) };
 }
 
 /* ---- around the slide: layout, theme and scenarios */
@@ -175,7 +181,7 @@ function placeAroundSlide() {
   const tools = $('#slidetools'), chips = $('#scenechips'), on = st.view === 'scene' && !VIEWER;
   tools.hidden = !on; if (!on) { chips.hidden = true; return; }
   const s = slideOf(), r = $('#edhost').getBoundingClientRect(), g = s?.c.diagram?.logic; if (!s) return;
-  tools.innerHTML = `<button class="tb" data-cmd="menu-layout" aria-haspopup="dialog">▦ ${esc(TEMPLATES.find(x => x[0] === s.template)?.[1] || 'Layout')} ▾</button><button class="tb" data-cmd="theme-menu" aria-haspopup="dialog">◐ Theme</button><button class="tb" data-cmd="menu-slide" aria-haspopup="menu" aria-label="More for this slide">⋯</button>`;
+  tools.innerHTML = `<button class="tb" data-cmd="menu-layout" aria-haspopup="dialog">▦ ${esc(TEMPLATES.find(x => x[0] === s.template)?.[1] || 'Layout')} ▾</button><button class="tb" data-cmd="theme-menu" aria-haspopup="dialog">◐ Theme</button>${Phone.on ? '' : '<button class="tb" data-cmd="values" aria-haspopup="dialog">{ } Values</button>'}<button class="tb" data-cmd="menu-slide" aria-haspopup="menu" aria-label="More for this slide">⋯</button>`;
   tools.style.left = Math.max(8, r.left) + 'px'; tools.style.top = Math.max(64, r.top - 48) + 'px';
   const list = g?.nodes.length ? g.scenarios || [] : null; chips.hidden = !list; if (!list) return;
   const cur = activeScenario(g); for (const x of list) x.id ??= scenarioUid();
@@ -223,7 +229,7 @@ function notesPop(at) {
   const p = UI.open(at, `<textarea class="ui-search" data-focus rows="5" placeholder="Only you see these, in the presenter view" aria-label="Speaker notes">${esc(s.c.notes || '')}</textarea>`, { width: 440, label: 'Speaker notes' }); if (!p) return;
   const t = p.querySelector('textarea'); let first = true; t.oninput = () => { if (first) undoStack.push(JSON.stringify(deck)); first = false; s.c.notes = t.value; changed(true); };
 }
-const SLIDE_COMMANDS = [['Insert on this slide', 'insert', 'Slide'], ['Change the layout', 'menu-layout', 'Slide'], ['Theme, spacing and company look', 'theme-menu', 'Slide'], ['Speaker notes', 'notes', 'Slide'], ['Transition and timing of this slide', 'slide-path', 'Slide'], ['Edit this diagram in Linkboard', 'ed-lb', 'Slide'], ['Preview the transition', 'ed-preview', 'Slide'],
+const SLIDE_COMMANDS = [['Insert on this slide', 'insert', 'Slide'], ['Change the layout', 'menu-layout', 'Slide'], ['Theme, spacing and company look', 'theme-menu', 'Slide'], ['Speaker notes', 'notes', 'Slide'], ['Values shared by every slide', 'values', 'Slide'], ['Hide or show this slide', 'hide-slide', 'Slide'], ['Transition and timing of this slide', 'slide-path', 'Slide'], ['Edit this diagram in Linkboard', 'ed-lb', 'Slide'], ['Preview the transition', 'ed-preview', 'Slide'],
   ['Add a slide', 'add-after', 'Map'], ['Add a side quest', 'add-quest', 'Map'], ['Tidy the map', 'layout', 'Map'], ['See the whole map', 'overview', 'Map'], ['Map backdrop', 'deck-map', 'Presentation'],
   ['Open or create a presentation', 'library', 'Presentation'], ['Presentation settings', 'deck-settings', 'Presentation'], ['Timing and rehearsal', 'deck-timing', 'Presentation'], ['Rehearse', 'rehearse', 'Present'], ['Audience window', 'audience-window', 'Present'], ['Share or export', 'export-menu', 'Share'], ['Light or dark app', 'app-theme', 'Presentation'], ['Keyboard shortcuts', 'keys', 'Presentation'], ['Undo', 'undo', '']];
 function shellCommand(cmd, el) {
@@ -236,13 +242,15 @@ function shellCommand(cmd, el) {
     case 'insert': if (s) slideInsert(el); return true;
     case 'connect': st.edConnect = '?'; toast('Tap the first box, then the second'); return true;
     case 'notes': notesPop(el); return true;
+    case 'values': openValues(el); return true;
+    case 'hide-slide': if (s) toggleHidden(s); return true;
     case 'menu-layout': layoutPicker(el); return true;
     case 'theme-menu': themePicker(el); return true;
-    case 'menu-slide': openMenu(el, [{ label: 'Transition and timing', fn: () => { st.edSel = null; openSlideProperties('Path'); } }, { label: 'Side quests and paths', fn: () => { st.edSel = null; openSlideProperties('Path'); } }, { label: 'Preview the transition', fn: () => previewInto(s) }, { label: 'Edit in Linkboard', fn: () => editInLinkboard(s) }, { sep: true }, { label: 'Duplicate slide', fn: () => dupScene(s) }, { label: 'Delete slide', fn: () => deleteScene(s.id) }, { sep: true }, { label: 'All slide details', fn: () => { st.edSel = null; render(); openSlideProperties(); } }]); return true;
+    case 'menu-slide': openMenu(el, [{ label: 'Transition and timing', fn: () => { st.edSel = null; openSlideProperties('Path'); } }, { label: 'Side quests and paths', fn: () => { st.edSel = null; openSlideProperties('Path'); } }, { label: 'Preview the transition', fn: () => previewInto(s) }, { label: 'Edit in Linkboard', fn: () => editInLinkboard(s) }, { sep: true }, ...(Phone.on ? [{ label: 'Values', d: 'shared by every slide', fn: () => openValues(el) }] : []), { label: 'Buttons and values here', fn: () => { st.edSel = null; openSlideProperties('Live'); } }, hideItem(s), { sep: true }, { label: 'Duplicate slide', fn: () => dupScene(s) }, { label: 'Delete slide', fn: () => deleteScene(s.id) }, { sep: true }, { label: 'All slide details', fn: () => { st.edSel = null; render(); openSlideProperties(); } }]); return true;
     case 'slide-path': st.edSel = null; openSlideProperties('Path'); return true;
     case 'menu-file': openMenu(el, [{ label: 'Open or create…', fn: openLibrary }, { label: 'Presentation settings', fn: () => command('deck-settings') }, { label: 'Timing and rehearsal', fn: () => command('deck-timing') }, { label: 'Map backdrop', fn: () => command('deck-map') }, { sep: true }, { label: 'Attachments and storage', fn: showAssets }, { label: 'Recovery copies', fn: () => recoverCopies('deck', loadDeck) }, { label: 'Light or dark app', fn: () => command('app-theme') }]); return true;
     case 'deck-settings': case 'deck-timing': case 'deck-map': st.view = 'map'; st.sel = null; render(); requestAnimationFrame(fitMap); openSlideProperties({ 'deck-settings': 'Presentation', 'deck-timing': 'Timing', 'deck-map': 'Map' }[cmd]); return true;
-    case 'menu-present': openMenu(el, [{ label: 'From this slide', d: 'P', fn: () => present((s || S(deck.start)).id) }, { label: 'From the start', d: 'Shift+P', fn: () => present(deck.start) }, { label: 'Rehearse with a timer', d: 'R', fn: () => rehearse(deck.start) }, { label: 'Audience window', d: 'W', fn: () => presenterCmd('audience') }]); return true;
+    case 'menu-present': openMenu(el, [{ label: 'From this slide', d: 'P', fn: () => present(s?.id || firstSlide()) }, { label: 'From the start', d: 'Shift+P', fn: () => present(firstSlide()) }, { label: 'Rehearse with a timer', d: 'R', fn: () => rehearse(firstSlide()) }, { label: 'Audience window', d: 'W', fn: () => presenterCmd('audience') }]); return true;
     case 'strip': ls.set('sidequest.strip', stripOn() ? '0' : '1'); syncShell(); renderEditor(); return true;
     case 'overview': fitMap(true); return true;
     case 'keys': document.dispatchEvent(new KeyboardEvent('keydown', { key: '?', bubbles: true })); return true;
@@ -252,7 +260,7 @@ function shellCommand(cmd, el) {
 const stripOn = () => ls.get('sidequest.strip') !== '0';
 function syncShell() {
   const scene = st.view === 'scene', strip = scene && stripOn() && innerWidth > 760;
-  $('#app').classList.toggle('strip-on', strip); $('#app').classList.toggle('on-map', !scene);
+  $('#app').classList.toggle('strip-on', strip); $('#app').classList.toggle('on-map', !scene); sizeStrip();
   if (Phone.pinned && !VIEWER) $('#right').classList.add('drawer-open');
 }
 function centreOn(s) { const r = mapEl.getBoundingClientRect(), k = Math.max(st.mt.k, .7); st.mt = { k, x: r.width / 2 - (s.x + CW / 2) * k, y: r.height / 2 - (s.y + CH / 2) * k }; applyMapT(); renderBar(); }

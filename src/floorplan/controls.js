@@ -4,12 +4,16 @@ $('layers').onchange=e=>{
  if(current()&&!visible(current()))selected=null;render();
 };
 $('roomList').onclick=e=>{const b=e.target.closest('[data-zone]');if(b)selectRoom(+b.dataset.zone)};
-for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>setMode(b.dataset.mode);
+for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>b.dataset.mode==='wall'?startWalls():setMode(b.dataset.mode);
 $('reset').onclick=resetPlan;
 $('undo').onclick=()=>{
+ if(mode==='wall'&&undoWall())return;
  if(!historyStack.length)return;
+ const drawing=mode==='wall',points=wallChain?.points.slice(0,-1);
  room=JSON.parse(historyStack.pop());partition=null;activeRoom=room.cells?.[0]?.id;if(!current())selected=null;
- fit();setMode('move');save();
+ if(zoom===1)fit();setMode(drawing?'wall':'move');
+ if(drawing){wallLast=wallTip=null;wallChain=points?.length?{points}:null;render()}
+ save();
 };
 $('fit').onclick=fit;
 function zoomBy(f){
@@ -24,7 +28,7 @@ function turnDraggedPart(i){
  if(!next)return floorMessage('That rotation does not fit within the floor.');
  if(!drag.moved){remember();drag.moved=true}
  Object.assign(i,next);
- Object.assign(drag,{x:px,y:py,left:i.x,top:i.y});
+ Object.assign(drag,{x:px,y:py,left:i.x,top:i.y,original:{...i}});
  render();
 }
 document.addEventListener('keydown',e=>{
@@ -46,12 +50,26 @@ document.addEventListener('keydown',e=>{
   }
   return;
  }
+ if(mode==='wall'){
+  if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();if(wallChain){endChain();render()}else setMode('move');return}
+  const field=wallChain&&/^\d$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&document.querySelector('#sel-bar [data-wall-length]');
+  if(field){field.value='';field.focus();return}
+ }
  if(e.key==='Escape')setMode('move');
+ if(e.key.toLowerCase()==='w'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)return startWalls();
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$('undo').click()}
  if(e.key==='Delete')action('delete');
  if(e.key.toLowerCase()==='r'&&!e.ctrlKey&&!e.metaKey)action('rotate');
  const delta={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key],i=current();
  if(delta&&i&&!i.locked){
-  e.preventDefault();remember();i.x+=delta[0]*+$('snap').value;i.y+=delta[1]*+$('snap').value;confine(i);commit();
+  e.preventDefault();
+  const by=delta.map(n=>n*$('snap').value),host=lineUnder(i);
+  if(isWall(i))return nudgeWall(i,by);
+  if(host){
+   const next=placeIn(i,host,add2(openCentre(i),by));
+   if(next&&(next.x!==i.x||next.y!==i.y)){remember();Object.assign(i,next);commit()}
+   return;
+  }
+  remember();i.x+=delta[0]*+$('snap').value;i.y+=delta[1]*+$('snap').value;confine(i);commit();
  }
 });

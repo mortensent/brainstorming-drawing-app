@@ -31,6 +31,58 @@ To try a complete example in Linkboard, choose **＋ Insert → Decision example
 - Use **Switch** for a maintained state and **Momentary button** for a pulse. A latch takes set then optional reset. A counter counts rising edges on its first input. Reset takes priority. For a truth table, enter one row per combination, for example `01=1`. Lookup tables use exact numeric matches. Missing rows, circular wiring and incompatible types produce errors.
 - **Present** places live controls on the original drawing. Ordinary shapes, labels, ink and routed connections stay in view. Arithmetic operators use symbols. Select one to inspect its calculation. Full drawings imported into Side quest include diagram ink. Filtered imports exclude freehand ink because it is not tied to individual boxes. **Save as new** stores the current inputs and any live threshold changes as a scenario. **Update** overwrites the loaded scenario. Loading a scenario starts a fresh run. On a slide, the live view takes its colours from the deck theme. **Signal history** compares two signals on the same time axis with individual scales. The latest 300 samples are kept in memory. The browser samples roughly every 100 ms and on input changes. This is a presentation simulator with no real-time guarantees.
 
+### Dropdowns
+
+A dropdown's options are a table in **Details**: text, an optional number, and which one to start with. **＋ Add option** adds a row and **×** removes one, with a warning if a scenario or Text equals box uses it. Connected boxes take what they need: sums, thresholds and gauges get the number (with the dropdown's **Unit**), while **Text equals** and **Text display** get the text. An option without a number is an error only for a box that needs one. Untick **Show values to the audience** to show only the text; a connected sum can still reveal the figure.
+
+Connect one dropdown to another and the second follows the first. It takes its options and selection from there, cannot be changed on its own, and keeps its own numbers and unit. So one *High / Medium / Low* can set an hourly cost and a time estimate together. **＋ Linked dropdown** (in **Details**, or right-click) makes the second box and its connection in one step. Two dropdowns you already have can be connected instead: options are matched by name. Remove the connection and the second box has its own list again.
+
+### Limits from other boxes
+
+A slider's or number's **Minimum** and **Maximum** are each a fixed number, or come from another box: choose it beside the field in **Details**, and the connection is drawn for you. A connection you draw yourself sets the maximum, or the minimum if there is already a maximum. So a dropdown can raise the lowest allowed value, and a budget can cap a slider. When a limit moves past the slider, the slider is held at the limit, and goes back to your setting when it can. To share a budget between sliders, cap the first with the budget and each later one with what is left (**Subtract**).
+
+### Ranges
+
+A **Ranges** box turns a number into a result, depending on which range it falls in. It is a table read from the top, and the first row that fits wins: **Below** (<) leaves the limit out, **Up to** (≤) includes it, and **otherwise** covers the rest.
+
+- Every limit and every result is a typed number or comes from another box. Choose the box in **Details**, or drag a connection onto the row: the left half sets the limit and the right half sets the result. The first connection is the value to check.
+- A row can give a **word** as well as a number. Boxes that take text, such as Text display, get the word (“Hit”); boxes that take numbers get the number (1).
+- When the value comes from dice or another random box, each row shows how often it has come up. The count starts again when the odds change, for example when a slider moves a limit, and **↺** clears it. Turn it off with **Show how often each comes up**.
+- Each connection ends at the row it supplies, and the row names its source, so the logic can be read from a screenshot. A box used in several rows has one connection.
+- While presenting, the row in use is highlighted and connections to unused results fade. Limits must rise from top to bottom. If a slider moves one past the next, the box says which.
+- In Side quest the rows can also choose the next slide. They are listed by their words.
+
+**Sum** and **Multiply** count an On/Off signal as 1 or 0. Compare, Choose number, Subtract, Divide and Percentage boxes name their inputs, for example “Income − Costs”.
+
+![A Ranges box whose limits and results come from other boxes](docs/screens/ranges.png)
+
+### New box for any input
+
+**＋ New box…** is at the end of every list of sources in **Details**: a slider's maximum, a normal distribution's mean, an input of a Sum, what triggers a dice, or a row of a Ranges box. Pick the kind, name it and set its starting values. It is placed beside the box and connected in one step, and one undo removes it. Number inputs offer a slider, number, dice, random number or normal distribution; On/Off inputs offer a switch, button or timer; text inputs offer text or a dropdown.
+
+### Values on wires
+
+While presenting, open **⋯** beside the diagram and press **Values on wires** to label each connection with what it carries, like a LabVIEW probe. It is off to begin with. The audience window follows.
+
+![An attack roll with a value on each wire](docs/screens/attack.png)
+
+### Dice, random numbers and graphs
+
+Open the [chance example](app/sidequest/index.html?demo=chance&slide=1) and press **Present**.
+
+- **Dice** has any number of sides. Click it to roll. D4, D6, D8, D10, D12 and D20 are drawn and tumble as their usual solids; other sizes are a spinning disc. One box can hold up to 20 dice and add a fixed number or another box's value: “3D6 + 2” shows each dice and the total. **Which count** keeps only the highest or lowest, so 2D20 keeping the highest is a roll with advantage, and the dice left out are faint.
+- **Random number** gives any value between a minimum and maximum, rounded to steps, so 0 to 100 in steps of 0.25 can give 47.75. Every step is equally likely, both ends included. A step of 0 leaves it unrounded.
+- **Normal distribution** gives a number weighted by a **Mean** and **Standard deviation**.
+- **Repeat timer** turns on a set number of times per second, up to 1000. Connect it to one or more of the boxes above to trigger them. Any other On/Off box can trigger them too, once each time it turns on. Boxes on the same timer go together, so the sum of two dice is one sample per pair.
+- **Bar graph** counts how often each value comes up. Fed by a normal distribution it also draws the true bell curve; **Bell curve → Always** fits one to any other data. It starts again when the odds behind it change, and **↺** clears it. It holds 200,000 samples.
+- **Line graph** draws up to four signals: the last 200 new values, or the last minute for signals that do not involve chance.
+
+The mean, standard deviation, minimum, maximum, timer rate and the number added to dice can each come from another box, such as a slider. **＋ Repeat timer**, **＋ Bar graph** and **＋ Line graph** in **Details** add the box and its connection in one step. Before the first roll, boxes that depend on it show a dash. Results are not saved: each presentation starts fresh.
+
+![A bell curve forming from single samples of a normal distribution](docs/screens/bell-curve.png)
+
+![Two dice, their sum, and how often each total comes up](docs/screens/dice.png)
+
 ### Scenarios
 
 In Side quest, scenarios are buttons under the slide. Choose one and change values on the slide to edit it; **Drawing values** edits the defaults. **＋ Scenario** keeps the current values under a new name and **Edit…** opens the full list. In Linkboard, open **Tools → Scenarios**. Use **+ New**, **Duplicate**, **Delete** and the name field. Each scenario lists the inputs and thresholds. A blank field keeps the drawing default, and **↺** clears an override. **Compare all scenarios** shows every value side by side, with overrides in bold. **Load when presenting** (Linkboard) or **Load when this slide opens** (Side quest) picks the scenario a run starts with. Side quest loads a slide's scenario on arrival. Returning keeps any changes made since. Scenarios edited in a deck stay with the deck when its Linkboard drawing refreshes.
@@ -51,11 +103,60 @@ Open the [project approval example](app/sidequest/index.html?demo=decisions&slid
 
 On a scene, choose **Use a drawing…** to import a saved Linkboard model. In **Live decisions**, choose a Boolean result and required state for Continue or a side quest. **Recommend** highlights a route. **Restrict** blocks that route until the condition passes or the presenter selects **Override**. **Automatic** follows a transition from unmet to met while presenting. If several qualify together, Continue takes priority, followed by side quests in order. Backtracking remains available.
 
+### Arranging slides
+
+The list beside the slide editor adds, deletes and reorders slides. **＋ Slide** stays at the bottom of the list and adds one after the selected slide. Drag a slide to move it, or use the ⠿ grip with a finger or pen; **Alt+↑/↓** and **Move up / Move down** in the right-click menu do the same. ✕ deletes a slide, asking what to do with any side quests that leave from it.
+
+Side quests travel with the slide they leave from and come back to whatever slide follows it. A detail path is tied to the slides it replaces: moving its start takes those slides along, and it rejoins after the last of them, so its end can never come before its start. A slide dropped among them is replaced too. If they are all moved elsewhere, the detail path becomes an ordinary side quest. Slides inside a side quest can be reordered within it.
+
+Drag the edge between the list and the slide to resize the list; double-click it for the usual width. A wider list indents side quests further, and once there is room each detail path sits beside the slides it replaces. All other slides fill the width.
+
+![A wide slide list with a detail path beside the slide it replaces](docs/screens/wide-slide-list.png)
+
+![Dragging a slide up the list, with its side quest coming along](docs/screens/arrange-slides.png)
+
+### Choosing the next slide
+
+A box on a slide can decide which slide comes next. Select a dropdown on the slide and choose **Next slide** in the bar beside it, then pick a slide for each option. **＋ New slide** makes one, and **＋ A new slide for each** makes the rest, each leading back to the main path. **Anything else** is the slide's normal Continue, used for options without a slide of their own. While presenting, the **Next** button names the slide the current choice leads to, and the clicker, keyboard and audience window follow it.
+
+Yes/no boxes work the same way with **On** and **Off**, as do Conditional text and a Text display fed by a dropdown. In **Details → Live**, **Next slide chosen by** also offers boxes from other drawings in the deck, so an answer given early can steer a later slide. The map draws each path with its option's name. This sits alongside Recommend, Restrict and Automatic: a restricted Continue still holds until its condition is met.
+
+![A dropdown choosing the next slide, with a slide picked for each option](docs/screens/choose-next-slide.png)
+
 Slides referencing the same drawing share inputs and running timers. Choose **Original diagram** on a slide to show the static drawing while keeping the run. The separate audience window receives the current values. Presentation HTML includes a copy of the logic and saved scenarios. Each new presentation starts with the drawing defaults.
+
+### Values shared by every slide
+
+A value is something the whole presentation shares: a name, a number, a choice or a yes/no. **{ } Values** above the slide (in **⋯** on a phone) lists them, each with a default.
+
+- **Show it** in any text, chart data or speaker notes by typing its name in curly brackets, such as `{Price}`. Typing `{` offers the names. Renaming a value updates every slide.
+- **Set it** on a slide with the **Values table** layout (one choice on its own becomes large answer buttons), with a button, or as a slide opens. Buttons and opening values are under **Live** in Details. A button can also open another slide.
+- **Link a diagram** in a box's Details. A slider, number, switch, dropdown or text box has **Shared value**, and moves with it both ways. Any other box has **Save result as**, so other slides can use what it works out.
+- **Choose the next slide** with it, under **Next slide chosen by** in Details.
+
+While presenting, a value holds until something changes it. The defaults are not touched. **Reset to defaults** can be a button on any slide (press twice) and is always in the presenter's **⋯** menu. Both can be undone. Stopping and starting again, or reloading, keeps the values; closing the tab clears them. A handout uses the values from the talk.
+
+**Hide this slide**, in the slide's **⋯** or right-click menu, leaves it out of the talk, the numbering, the timing and handouts. Open it from the presenter's **⋯** menu, search or a button; Next then returns to where you were, and the audience window keeps showing the previous slide. Hidden is not private: an exported file still contains the slide.
+
+Two examples to open: *A quote that updates as you talk* and *A quiz that adapts to the answers*.
+
+![A client's requirements with the price worked out below](docs/screens/shared-values.png)
+
+![The hidden slide that works out the price](docs/screens/shared-values-workings.png)
 
 ## Floorplan
 
 Open [Floorplan](app/floorplan/index.html) from the app switcher. Choose **Whole floor** to explore a furnished example or use **File → Create plan** to name a copy, a blank floor or a single room. Split a floor into rooms and merge adjacent areas to make L-shaped rooms. Browse the catalogue to place furniture, equipment, doors and utility connections. Press **Space** to rotate a part or drag its rotation handle for finer angles.
+
+### Walls
+
+Choose **Wall** in the dock (or press **W**). Drag to draw one wall, or click from corner to corner to draw a run. Walls straighten to 45° steps, and their ends snap to other walls, to the outside wall and into line with other corners. Type a length while drawing and press **Enter** to place it exactly. Reaching another wall, pressing **Esc** or clicking the last point again finishes the run. On a floor with rooms, a wall drawn right across a room divides it into two.
+
+Select a wall to see its length and the clear space on each side. Drag it sideways to move it: corners stay joined and neighbouring walls stretch. Drag a round handle to stretch or turn it. **Detach** moves one wall without the walls it meets. Length and thickness can be typed in the bar beside it.
+
+Doors and windows snap into drawn walls and the outside wall, slide along them, and move with them. **＋ Door** and **＋ Window** beside a selected wall add one in the longest clear stretch. Removing a wall removes its doors and windows.
+
+![A wall selected in Floorplan, showing its length, the space on each side and its end handles](docs/screens/floorplan-walls.png)
 
 Plans save in the current browser on this device. Existing prototype layouts are available under their original names. Use **File → Download backup** to transfer a plan and **File → Open backup** to import a separate copy. **File → Recovery copies** also opens a separate copy.
 
@@ -76,11 +177,23 @@ npx playwright install chromium
 node tests/regression.cjs
 node tests/mobile.cjs
 node tests/floorplan.cjs
+node tests/walls.cjs
 node tests/decisions.cjs
 node tests/scenarios.cjs
 node tests/back.cjs
 node tests/interface.cjs
 node tests/backdrops.cjs
+node tests/dropdown.cjs
+node tests/choose-slide.cjs
+node tests/values.cjs
+node tests/arrange-slides.cjs
+node tests/chance-engine.cjs
+node tests/chance.cjs
+node tests/ranges-engine.cjs
+node tests/ranges.cjs
+node tests/attack-engine.cjs
+node tests/attack.cjs
+node tests/routing.cjs
 ```
 
 Set `CHROME_PATH` to use an existing Chromium installation. GitHub Actions runs the build check and browser tests on pushes and pull requests.

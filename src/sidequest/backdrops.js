@@ -155,7 +155,7 @@ function bgScene(b, rnd) {
   const run = (s, t) => { const c = curve(s, t).c, out = []; for (let i = 0; i <= 18; i++) { const u = i / 18, v = 1 - u; out.push([v * v * v * c[0].x + 3 * v * v * u * c[1].x + 3 * v * u * u * c[2].x + u * u * u * c[3].x, v * v * v * c[0].y + 3 * v * v * u * c[1].y + 3 * v * u * u * c[2].y + u * u * u * c[3].y]); } return out; };
   const legs = [], road = [];
   a.T.forEach((s, i) => { const n = a.T[i + 1]; if (n) { const p = run(s, n); legs.push(p); road.push([s.x + CW / 2, s.y + CH / 2], ...p); } else road.push([s.x + CW / 2, s.y + CH / 2]); });
-  const branches = deck.scenes.flatMap(s => [...(a.quest.has(s.id) && s.next ? [s.next] : []), ...s.detours.map(d => d.to)].map(S).filter(Boolean).map(t => ({ p: run(s, t), q: a.quest.get(t.id) || a.quest.get(s.id) })));
+  const branches = deck.scenes.flatMap(s => [...(a.quest.has(s.id) && s.next ? [s.next] : []), ...pathsOut(s).map(d => d.to)].map(S).filter(Boolean).map(t => ({ p: run(s, t), q: a.quest.get(t.id) || a.quest.get(s.id) })));
   const regions = questRegions(), blocks = [...cards.map(c => ({ x0: c.x, y0: c.y, x1: c.x + CW, y1: c.y + CH + 34 })), ...regions];
   const near = (x, y, m = 24) => blocks.some(r => x > r.x0 - m && x < r.x1 + m && y > r.y0 - m && y < r.y1 + m);
   /* distance to the nearest card, and to the road */
@@ -200,7 +200,7 @@ function regionsSVG(L, fold) {
 }
 let bgCache = { key: '', html: '', fx: null, region: '' };
 let bgDue = false;
-function backdropKey() { const style = bgStyle(), a = A || reA(); return [style, deck.theme, deck.id, style === 'oldmap' || !deck.id ? deck.title : '', deck.mapimg?.length || 0, deck.scenes.map(s => `${s.x},${s.y},${s.next},${s.detours.map(d => d.to + d.kind).join('+')}`).join(';'), [...a.quest.values()].map(q => q.name + q.color).join()].join('|'); }
+function backdropKey() { const style = bgStyle(), a = A || reA(); return [style, deck.theme, deck.id, style === 'oldmap' || !deck.id ? deck.title : '', deck.mapimg?.length || 0, deck.scenes.map(s => `${s.x},${s.y},${s.next},${pathsOut(s).map(d => d.to + d.kind).join('+')}`).join(';'), [...a.quest.values()].map(q => q.name + q.color).join()].join('|'); }
 const backdropStale = () => bgCache.key !== backdropKey();
 /* Share of the usual pixels to draw. A slow device settles on fewer. */
 let bgFine = 1;

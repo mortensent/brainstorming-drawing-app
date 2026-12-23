@@ -28,7 +28,7 @@
     <button class="tb primary" data-cmd="present-start" title="Present from the start (Shift+P). Shift-click to start from the selected slide">▶ Present</button>
     <button class="tb primary present-more" data-cmd="menu-present" aria-haspopup="menu" aria-label="More ways to present">▾</button>
   </div>
-  <aside id="left" class="float panel" aria-label="Slides"><div id="outline"></div><button class="tb strip-add" data-cmd="add-after">＋ Slide</button></aside>
+  <aside id="left" class="float panel" aria-label="Slides"><div id="outline"></div><button class="tb strip-add" data-cmd="add-after" title="Add a slide after the selected one">＋ Slide</button><div id="stripsize" role="separator" aria-orientation="vertical" aria-label="Width of the slide list" tabindex="0" title="Drag to resize. Double-click for the usual width"></div></aside>
   <aside id="right" class="float panel"><div id="insp"></div></aside>
 
   <div id="slidetools" class="float" hidden></div>
@@ -71,8 +71,11 @@
 /* @inline shared/platform.js */
 /* @inline shared/diagram-strokes.js */
 /* @inline shared/ui.js */
+/* @inline shared/chance.js */
 /* @inline shared/decision-engine.js */
 /* @inline shared/threshold.js */
+/* @inline shared/chance-view.js */
+/* @inline shared/ranges.js */
 /* @inline shared/decision-view.js */
 /* @inline shared/decision-example.js */
 /* @inline shared/blocks.js */
@@ -109,6 +112,10 @@
 /* @inline sidequest/timing-rehearsals.js */
 /* @inline sidequest/handout.js */
 /* @inline sidequest/decisions.js */
+/* @inline sidequest/choose-slide.js */
+/* @inline sidequest/values.js */
+/* @inline sidequest/arrange-slides.js */
+/* @inline sidequest/strip-width.js */
 /* @inline sidequest/shell.js */
 /* @inline sidequest/presenting.js */
 /* @inline sidequest/fast-travel.js */

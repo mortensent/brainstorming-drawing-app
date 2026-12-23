@@ -3,7 +3,7 @@
 function clearWidth(aisle){
  const horizontal=aisle.w>=aisle.h,half=Math.max(aisle.w,aisle.h)/2,side=Math.min(aisle.w,aisle.h)/2;
  const stops=new Set([-half,half]);
- const blocks=room.items.filter(i=>solid(i)&&intersects(i,aisle)).map(i=>{
+ const blocks=solids().filter(i=>intersects(i,aisle)).map(i=>{
   const poly=corners(i).map(p=>{
    const [x,y]=localPoint(aisle,p);
    return horizontal?[x,y]:[y,x];
@@ -37,12 +37,14 @@ function clearWidth(aisle){
  return Math.round(narrowest);
 }
 function checks(){
- const result=[], blocks=room.items.filter(solid);
- for(const a of room.items){
-  const warning=trackWarning(a);
+ const result=[], blocks=solids();
+ const found=(b,a)=>result.some(([x,y])=>x.id===b.id&&y.id===a.id&&x.id!==y.id);
+ for(const a of room.items.flatMap(wallPieces)){
+  const warning=trackWarning(a),host=a.type==='Door'?wallUnder(a)?.id:null;
   if(warning)result.push([a,a,warning]);
   for(const b of blocks){
-   if(a===b||solid(a)&&a.id>b.id||a.type==='Window')continue;
+   // Walls join each other freely, and a door belongs in its own wall.
+   if(a.id===b.id||b.id===host||isWall(a)&&isWall(b)||found(b,a)||solid(a)&&a.id>b.id||a.type==='Window')continue;
    if(service(a)){
     if(distance(a,b)<1&&b.type!=='Wall')result.push([b,a,b.name+' covers '+a.name]);
    }else if(a.type==='Door'?blocksDoor(a,b):intersects(a,b)){

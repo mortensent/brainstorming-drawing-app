@@ -9,16 +9,17 @@ if (!AUDIENCE) {
     <button id="resumeMeeting" hidden>Resume</button><button id="moreMeeting" aria-haspopup="menu" aria-label="More presenting tools">⋯</button></div>
     <div id="padTools" class="meetRow" hidden><button data-mode="pen">Pen</button><button data-mode="arrow">Arrow</button><button data-mode="box">Box</button><button data-mode="text">Text</button>
     <button id="padBG">Show slide</button><button id="padUndo">Undo</button><button id="padClear">Clear</button><button id="padSave">Save to notes</button><button data-tool="pad">Done</button></div>`;
-  $('#moreMeeting').onclick = e => { e.stopPropagation(); const n = meetingNotes().filter(x => !x.done && x.kind !== 'Note').length;
+  $('#moreMeeting').onclick = e => { e.stopPropagation(); const spare = deck.scenes.filter(x => x.hidden && x.id !== PR.id).slice(0, 5); const n = meetingNotes().filter(x => !x.done && x.kind !== 'Note').length;
     openMenu(e.currentTarget, [{ label: 'Presenter view', d: 'P', fn: () => presenterCmd('panel') }, { label: 'Map', d: 'G', fn: () => presenterCmd('map') }, { label: 'Audience window', fn: () => presenterCmd('audience') }, { sep: true },
       ...(Phone.on ? [{ label: 'Ink', fn: () => selectLive('ink') }, { label: 'Capture a question', fn: () => captureMeeting() }, ...($('#routeBar .route-override') ? [{ label: $('#routeBar .route-override').textContent, fn: () => $('#routeBar .route-override').click() }] : [])] : []),
       { label: 'Spotlight', d: 'S', fn: () => selectLive('spot') }, { label: 'Scratchpad', d: 'W', fn: () => selectLive('pad') }, { label: 'Black screen', d: 'B', fn: () => presenterCmd('black') }, { sep: true },
+      ...spare.map(x => ({ label: 'Open “' + sceneName(x) + '”', d: 'hidden', fn: () => jump(x.id) })), ...(deck.values?.length ? [{ label: 'Reset values to defaults…', fn: () => toastAct('Reset every value and diagram to its default?', 'Reset', resetValues) }] : []), ...(spare.length || deck.values?.length ? [{ sep: true }] : []),
       { label: 'Questions and notes', d: n ? n + ' open' : '', fn: () => reviewMeeting() }, { label: 'End presentation', d: 'Esc', fn: exitPresent }]); };
   $('#prevMeeting').onclick = e => { e.stopPropagation(); goBack(); };
   $('#askMeeting').onclick = () => captureMeeting();
   $('#resumeMeeting').onclick = () => {
     if (PR.busy) return;
-    const id = PR.resume; PR.resume = null; $('#resumeMeeting').hidden = true; jump(id);
+    const id = PR.resume; PR.resume = null; $('#resumeMeeting').hidden = true; if (id !== PR.id) go(id, 'return');
   };
   meetingBar.addEventListener('click', e => e.target.closest('button')?.blur());
 }
@@ -35,10 +36,10 @@ function startMeeting() {
 function updateMeeting() {
   PR.bounds = routeBounds();
   updateProgress();
-  const s = S(PR.id), next = S(s.next), main = A.tIdx.has(s.id), more = $('#moreMeeting');
+  const s = S(PR.id), main = A.tIdx.has(s.id), more = $('#moreMeeting');
   more.dataset.open = meetingNotes().filter(x => !x.done && x.kind !== 'Note').length || '';
-  $('#slideCount').textContent = main ? `${A.tIdx.get(s.id) + 1} of ${A.T.length}` : slideNum(s);
-  const go = $('#meetingBar .go'); go.textContent = next ? 'Next: ' + sceneName(next) + ' ›' : 'End of talk'; go.disabled = !next;
+  $('#slideCount').textContent = s.hidden ? 'Hidden' : main ? `${trunkNo(s.id)} of ${trunkLen()}` : slideNum(s);
+  paintNext();
   $('#prevMeeting').disabled = !PR.hist.length && !PR.buildStep;
 }
 function updateProgress() {

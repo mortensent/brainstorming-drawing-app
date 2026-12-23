@@ -30,7 +30,7 @@ function boot() {
   }
   deck = normalize(d); syncStubs(); reA();
   if (AUDIENCE) document.body.classList.add('aud');
-  if (AUDIENCE) { dvObserver.observe($('#player'), { childList: true, subtree: true }); document.title = deck.title + ' · audience'; $('#app').style.display = 'none'; present(deck.start); bc?.postMessage({ t: 'hello' }); return; }
+  if (AUDIENCE) { dvObserver.observe($('#player'), { childList: true, subtree: true }); document.title = deck.title + ' · audience'; $('#app').style.display = 'none'; present(firstSlide()); bc?.postMessage({ t: 'hello' }); return; }
   if (VIEWER) $('#app').classList.add('viewer');
   dvObserver.observe($('#edhost'), { childList: true, subtree: true }); dvObserver.observe($('#player'), { childList: true, subtree: true });
   const want = QS.get('scene') || (demo && A.T[Number(QS.get('slide')) - 1]?.id); if (want && S(want)) { st.sel = want; st.view = 'scene'; }

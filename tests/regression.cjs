@@ -23,6 +23,7 @@ async function main() {
       const body = html.replace(/\}\)\(\);\s*<\/script>\s*<\/body>/, 'window.testHooks={' + hooks + '};})();</script></body>');
       return route.fulfill({contentType:'text/html',body});
     });
+    await ctx.route(/^https:\/\/fonts\./, route => route.abort()); // a slow font server must not hold up a page
     const lb = await ctx.newPage();
     await lb.goto(origin);
     const saved = await lb.evaluate(async () => {
@@ -1050,6 +1051,7 @@ async function main() {
       await p.press('#sig-new-name', 'Enter');
       assert.equal(await p.evaluate(() => Linkboard.doc.signals.map(s => s.name).join()), 'IMU_INT');
       await p.keyboard.press('Escape'); // unpick (adding picked it, ready to click boxes)
+      assert.equal(await p.evaluate(() => testHooks.view.armSig || null), null, 'Esc unpicks the signal as it closes the panel');
       await cmd(p,'types');await p.click('[data-ltab="signals"]');
       const imu = await p.locator('[data-node="imu"] .shape').boundingBox(), st3 = await p.locator('#canvas').boundingBox();
       await drag(p, '#sig-list [data-sigdef]', imu.x + imu.width / 2, imu.y + 20);

@@ -246,9 +246,96 @@ function decisionDemo(){
   demo.scenes[2].decision={...rule};
   demo.mapmoves='off';autoLayoutDeck(demo);return demo;
 }
+/* Dice, a bell curve that forms while you watch, and a plain random number. */
+const logicDrawing=(title,list,wires)=>{
+    const boxes=[],nodes=[],id={};
+    for(const [k,name,op,x,y,extra={},w=0,h=0,color=''] of list){
+      const n=logicBox(name,{...blockConfig(op),...extra},0,0),box={id:n.id,label:name,color:color||n.color,shape:'rounded',w:250,h:112,x,y};
+      sizeSum(box,null,op,true);Object.assign(box,{x,y,...(w?{w,h}:{})});id[k]=n.id;boxes.push(box);nodes.push({id:n.id,name,logic:n.logic});
+    }
+    const links=wires.map(([a,b,role])=>({from:id[a],to:id[b],...(role?{role}:{})}));
+    return {boxes,links:links.map(l=>({...logicWire(l.from,l.to),color:'slate',arrow:true,label:'',...(l.role?{logicRole:l.role}:{})})),logic:{id:uid('model'),title,nodes,links,scenarios:[]}};
+  };
+/* Values shared by the whole talk: a price worked out as the room answers. */
+function quoteDemo(){
+  const V=(name,kind,value,more={})=>({id:'v-'+name.toLowerCase().replace(/ /g,'-'),name,kind,value,...more}),opt=(...list)=>list.map((text,i)=>({id:'o'+i,text}));
+  const plans=opt('Basic','Standard','Full');
+  const values=[V('Client','text','Northgate Storage'),V('Sites','number',4,{min:1,max:20,step:1}),V('Sensors per site','number',12,{min:2,max:40,step:1}),V('Support plan','choice','Standard',{options:plans}),V('Fast delivery','yesno',false),V('Budget','number',10000,{min:2000,max:60000,step:500,unit:'£'}),
+    V('Price','number',0),V('Equipment cost','number',0),V('Support cost','number',0),V('Delivery cost','number',0),V('All sensors','number',0),V('Within budget','yesno',false)];
+  const to=n=>({shared:'v-'+n.toLowerCase().replace(/ /g,'-')});
+  const works=logicDrawing('Price workings',[
+    ['n','Sensors per site','slider',70,225,{min:2,max:40,step:1,value:12,...to('Sensors per site')},260,112],['s','Sites','slider',70,385,{min:1,max:20,step:1,value:4,...to('Sites')},260,112],['p','Support plan','choice',70,545,{options:plans.map((o,i)=>({...o,value:[0,540,1320][i]})),value:'o1',...to('Support plan')},260,112],['f','Fast delivery','switch',70,705,{value:false,...to('Fast delivery')},260,112],
+    ['q','All sensors','mul',450,235,{...to('All sensors')},200,96],['fee','Fast delivery fee','number',450,755,{min:0,max:5000,step:50,value:1500,unit:'£'},230,100],
+    ['e','Equipment','scale',780,225,{factor:85,offset:0,unit:'£',...to('Equipment cost')},280,112],['su','Support for a year','mul',780,430,{unit:'£',...to('Support cost')},280,112],['d','Delivery','mul',780,640,{unit:'£',...to('Delivery cost')},280,112],
+    ['t','Price','add',1130,425,{unit:'£',...to('Price')},180,120],['b','Budget','slider',1270,700,{min:2000,max:60000,step:500,value:10000,unit:'£',...to('Budget')},260,112],['w','Within budget','compare',1370,430,{test:'≤',...to('Within budget')},160,112]],
+    [['n','q'],['s','q'],['q','e'],['s','su'],['p','su'],['f','d'],['fee','d'],['e','t'],['su','t'],['d','t'],['t','w'],['b','w']]);
+  const demo=build('A quote that updates as you talk','midnight',[
+    {k:'title',t:'title',key:true,next:'ask',c:{kicker:'Proposal',title:'Monitoring for {Client}',sub:'{Sites} sites, {Sensors per site} sensors at each',notes:'The client, the number of sites and everything else come from the next slide. Change them there and every slide follows.'}},
+    {k:'ask',t:'values',key:true,next:'price',c:{kicker:'Your requirements',title:'What do you need?',values:['Client','Sites','Sensors per site','Support plan','Fast delivery','Budget','Price'].map(n=>to(n).shared),notes:'Fill this in with the client. The price at the bottom is worked out as you go. Anything you change stays changed until it is changed again or reset.'}},
+    {k:'price',t:'stat',key:true,next:'split',c:{kicker:'First year',title:'Your price',stat:'{Price}',statLabel:'for {All sensors} sensors across {Sites} sites',sub:'Includes {Support plan} support for a year.',notes:'Next goes to the breakdown when the price is within {Budget}, and to ways of bringing it down when it is not. The workings are on a hidden slide; Next brings you back here.'}},
+    {k:'split',t:'chart',next:'sum',c:{kicker:'First year',title:'Where the {Price} goes',chart:{type:'bar',data:'Part,Cost\nEquipment,{Equipment cost}\nSupport,{Support cost}\nDelivery,{Delivery cost}',x:'',y:'Cost',unit:'',zero:true}}},
+    {k:'sum',t:'compare',key:true,c:{kicker:'In short',title:'Next steps for {Client}',leftTitle:'What you get',left:'{All sensors} sensors, fitted and set up\n{Sites} sites on one screen\n{Support plan} support',rightTitle:'What it costs',right:'{Price} for the first year\nYour budget: {Budget}\nFast delivery: {Fast delivery}',notes:'Finished? Reset to defaults clears this client’s answers before the next call.'}},
+    {k:'over',t:'bullets',next:'split',c:{kicker:'{Price} against a budget of {Budget}',title:'Ways to bring the price down',body:'Basic support answers within two working days\nStandard delivery takes three weeks\nEight sensors cover most sites',notes:'Each button changes one value. Watch the price at the top.'}},
+    {k:'works',t:'diagram',c:{kicker:'Hidden slide',title:'How the price is worked out',diagram:works}},
+  ]);
+  const at=t=>demo.scenes.find(s=>s.c.title===t),price=at('Your price'),over=at('Ways to bring the price down'),hid=at('How the price is worked out'),sum=at('Next steps for {Client}');
+  demo.values=values;hid.hidden=true;hid.next=price.next;
+  price.route={graph:'values',node:to('Within budget').shared,to:{off:over.id}};
+  price.buttons=[{do:'go',go:hid.id,label:'Show the workings'},{do:'go',go:at('What do you need?').id,label:'Change something'}];
+  over.buttons=[{do:'set',value:to('Support plan').shared,to:'Basic',label:'Basic support'},{do:'set',value:to('Fast delivery').shared,to:false,label:'Standard delivery'},{do:'set',value:to('Sensors per site').shared,to:8,label:'Eight sensors a site'}];
+  sum.buttons=[{do:'reset'}];
+  demo.mapmoves='off';autoLayoutDeck(demo);return demo;
+}
+/* The same feature for something unrelated: answers choose how the talk ends. */
+function quizDemo(){
+  const rows=(...list)=>list.map((text,i)=>({id:'a'+i,text})),Q=[['Question 1','Which ocean is the largest?',rows('Atlantic','Indian','Pacific'),2],['Question 2','How deep is the deepest point, roughly?',rows('4 km','11 km','25 km'),1],['Question 3','Which of these is a mammal?',rows('Whale shark','Dolphin','Tuna'),1]];
+  const id=i=>'v-q'+i;
+  const values=[...Q.map(([name,,all],i)=>({id:id(i),name,kind:'choice',value:all[0].text,options:all})),{id:'v-score',name:'Score',kind:'number',value:0},{id:'v-level',name:'Level',kind:'text',value:''}];
+  const marks=logicDrawing('Marking',[...Q.map(([name,,all,right],i)=>['q'+i,name,'choice',90,235+i*200,{options:all.map((o,k)=>({...o,value:+(k===right)})),value:all[0].id,shared:id(i)},320,130]),['s','Score','add',560,455,{shared:'v-score'}],['l','Level','ranges',820,330,{bands:[{id:'low',test:'≤',limit:1,to:0,text:'Beginner'},{id:'mid',test:'≤',limit:2,to:1,text:'Nearly there'}],other:2,otherText:'Expert',shared:'v-level'},480,320]],[['q0','s'],['q1','s'],['q2','s'],['s','l','value']]);
+  const demo=build('A quiz that adapts to the answers','ocean',[
+    {k:'title',t:'title',key:true,next:'q0',c:{kicker:'Three questions',title:'How well do you know the sea?',sub:'The last slide depends on your answers'}},
+    ...Q.map(([name,ask],i)=>({k:'q'+i,t:'values',key:true,next:i<2?'q'+(i+1):'mid',c:{kicker:name+' of 3',title:ask,values:[id(i)]}})),
+    {k:'mid',t:'stat',next:'end',c:{kicker:'{Level}',title:'Nearly there',stat:'{Score} of 3',statLabel:'One more read of the basics and you have it',sub:'The Pacific is the largest ocean, the deepest point is about 11 km down, and dolphins are mammals.'}},
+    {k:'end',t:'section',key:true,c:{kicker:'✓',title:'Thanks for playing',sub:'{Score} right out of 3'}},
+    {k:'low',t:'bullets',next:'end',c:{kicker:'{Level} · {Score} of 3',title:'Start with the basics',body:'The Pacific is larger than all the land on Earth together\nThe deepest point is about 11 km down\nDolphins breathe air, so they are mammals'}},
+    {k:'top',t:'quote',next:'end',c:{quote:'{Score} out of 3. You could be giving this talk.',cite:'{Level}'}},
+    {k:'marks',t:'diagram',c:{kicker:'Hidden slide',title:'How the answers are marked',diagram:marks}},
+  ]);
+  const at=k=>demo.scenes[['title','q0','q1','q2','mid','end','low','top','marks'].indexOf(k)];
+  demo.values=values;at('marks').hidden=true;at('marks').next=at('end').id;
+  at('q2').route={graph:'values',node:'v-level',to:{low:at('low').id,mid:at('mid').id,else:at('top').id}};
+  at('end').buttons=[{do:'reset',label:'Start again',go:at('title').id}];
+  demo.mapmoves='off';autoLayoutDeck(demo);return demo;
+}
+function chanceDemo(){
+  const draw=logicDrawing;
+  const demo=build('Chance: dice and bell curves','midnight',[
+    {k:'dice',t:'diagram',key:true,next:'bell',c:{title:'Why seven comes up most',kicker:'Click a dice, or start the timer',
+      diagram:draw('Two dice',[['t','Roll them','pulse',70,440,{rate:4}],['a','Red dice','dice',420,240,{},190,220,'red'],['b','Blue dice','dice',420,570,{},190,220,'blue'],['s','Total','add',720,475],['g','How often each total comes up','histogram',890,320,{curve:false},640,390]],[['t','a'],['t','b'],['a','s'],['b','s'],['s','g']]),
+      notes:'Click each dice once to show a single result. Then press Start and let the graph fill. Change the timer to 50 per second in Details to get there faster.'}},
+    {k:'bell',t:'diagram',key:true,next:'any',c:{title:'From noise to a bell curve',kicker:'Start the timer, then move the mean or the spread',
+      diagram:draw('Bell curve',[['m','Mean','slider',70,225,{min:20,max:80,step:1,value:50},270,125],['d','Standard deviation','slider',70,395,{min:2,max:20,step:1,value:10},270,125],['t','Sample','pulse',70,590,{rate:50},270,155],['n','One sample','normal',440,395,{mean:50,sd:10,step:.1},300,190],['g','All samples','histogram',840,270,{},690,450]],[['m','n','mean'],['d','n','sd'],['t','n'],['n','g']]),
+      notes:'Early on the bars are ragged. By a few thousand samples they sit on the curve. Moving a slider starts the graph again.'}},
+    {k:'any',t:'diagram',next:'crit',c:{title:'Any number in a range',kicker:'0 to 100 in steps of 0.25',
+      diagram:draw('Random number',[['t','Every half second','pulse',70,590,{rate:2},270,155],['r','Random number','random',70,300,{min:0,max:100,step:.25},300,190],['g','The last 200','plot',480,230,{},1050,560]],[['t','r'],['r','g']])}},
+    {k:'crit',t:'diagram',next:'band',c:{title:'A high roll doubles the score',kicker:'Roll both dice. 19 or more counts double',
+      diagram:draw('High roll',[['a','D20','dice',90,240,{sides:20},210,240,'violet'],['b','Score','dice',90,560,{},210,240,'red'],['r','Multiplier','ranges',430,270,{bands:[{id:'low',test:'<',limit:19,to:1}],other:2},400,230],['m','Doubled or not','mul',980,480],['g','Total','display',1270,480]],[['a','r','value'],['r','m'],['b','m'],['m','g']]),
+      notes:'The Ranges box reads from the top. Below 19 gives 1, anything else gives 2, and the score is multiplied by that.'}},
+    {k:'band',t:'diagram',next:'attack',c:{title:'Which range is it in?',kicker:'Move either slider',
+      diagram:draw('Ranges',[['v','Reading','slider',90,290,{min:0,max:100,step:1,value:45},300,130],['s','Low limit','slider',90,540,{min:0,max:70,step:1,value:30},300,130],['r','Range','ranges',560,310,{bands:[{id:'low',test:'<',limit:30,to:0},{id:'mid',test:'≤',limit:70,to:1}],other:2},460,330],['g','Result','display',1190,420]],[['v','r','value'],['s','r','limit-low'],['r','g']]),
+      notes:'Each wire ends at the row it supplies, and the row says where its limit comes from.'}},
+    {k:'attack',t:'diagram',key:true,c:{title:'Does the attack hit?',kicker:'Press Roll, then move the armour class',
+      diagram:draw('Attack roll',[['b','Roll','button',60,250,{},210,110],['a','D20','dice',60,560,{sides:20},210,230,'violet'],['c','AC','slider',370,240,{min:5,max:25,step:1,value:12},270,125],['r','Attack','ranges',500,455,{bands:[{id:'miss',test:'<',limit:12,to:0,text:'Miss'},{id:'hit',test:'≤',limit:19,to:1,text:'Hit'}],other:2,otherText:'Critical'},460,300],['w','Outcome','label',1040,680,{},300,120],['d','Damage dice','dice',995,225,{sides:6,count:3,bonus:2},300,190,'red'],['m','Damage × outcome','mul',1040,470,{},210,120],['g','Damage','display',1310,470,{},220,120]],[['b','a'],['b','d'],['a','r','value'],['c','r','limit-miss'],['r','w'],['r','m'],['d','m'],['m','g']]),
+      notes:'Below the armour class misses, 20 is critical, anything between hits. The percentages settle as you keep rolling, and start again when the armour class moves. ⋯ then Values on wires shows what each connection carries.'}}
+  ]);
+  demo.mapmoves='off';autoLayoutDeck(demo);return demo;
+}
 const DEMOS = [
   { key: 'intro', make: introDeck, blurb: 'An introduction to Linkboard and Side quest, presented in Side quest: every feature area, a live CAN FD decode and firmware map, and the roadmap with mock-ups as side quests.', tags: ['Introduction', 'Data viewers', 'Roadmap'] },
   { key: 'decisions', make: decisionDemo, blurb: 'Change cost, delivery time and supply voltage. See which route is recommended and why.', tags: ['Live logic', 'Decisions', 'Scenarios'] },
+  { key: 'quote', make: quoteDemo, blurb: 'Fill in a client’s needs once and every slide follows: the title, the price, the chart, and which slide comes next. With a reset button and a hidden slide for the workings.', tags: ['Shared values', 'Hidden slide', 'Live text'] },
+  { key: 'quiz', make: quizDemo, blurb: 'Three questions with answers to tap. The score is worked out on a hidden slide and picks how the talk ends.', tags: ['Shared values', 'Quiz', 'Chosen slide'] },
+  { key: 'chance', make: chanceDemo, blurb: 'Roll two dice, watch a bell curve form from single samples, and trace a random number. Timers, dice and graphs you can start and change.', tags: ['Live logic', 'Dice', 'Graphs'] },
   { key: 'review', make: sampleDeck, blurb: 'An engineering design review. Diagrams that morph from slide to slide, a detail path that replaces the power slide, stubs with a live chart.', tags: ['Diagrams', 'Detail path', 'Chart'] },
   { key: 'lecture', make: lectureDeck, blurb: 'A teaching talk with a beginner route and an expert detail path through arbitration, plus stubs for the questions people always ask.', tags: ['Teaching', 'Detail path', 'Chart'] },
   { key: 'qbr', make: qbrDeck, blurb: 'A quarterly review that leads with numbers: interactive charts on the main path, breakdowns as stubs, and the full plan as a detail path.', tags: ['Charts', 'Stubs', 'Business'] },
@@ -262,7 +349,7 @@ function demoDeck(key) {
   d.id = 'demo-' + m.key; d.demo = m.key; d.seed = 'demo-' + m.key; return d;
 }
 function blankDeck() { const d = build('Untitled presentation', 'midnight', [{ k: 'a', t: 'title', key: true, c: { title: 'Untitled presentation', sub: 'Subtitle' } }]); if (companyTemplate()?.forNew !== false) applyCompanyTemplate(d); return d; }
-function autoLayoutDeck(d) { const keep = deck; deck = d; A = null; autoLayout(); deck = keep; A = null; }
+function autoLayoutDeck(d) { const keep = deck; deck = d; A = null; autoLayout(); deck = keep; A = null; VAL.index = null; }
 function normalize(d) {
   migrate(d, 'deck');
   d.scenes = (d.scenes || []).map(s => ({ ...blankScene(s.template), ...s, c: { ...blankScene().c, ...(s.c || {}), diagram: { boxes: [], links: [], ...(s.c?.diagram || {}) } }, detours: s.detours || [] }));

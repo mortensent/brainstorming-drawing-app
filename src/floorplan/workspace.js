@@ -2,7 +2,7 @@ let room,selected,mode='move',historyStack=[],drag=null,measure=[],zoom=1,center
 const current=()=>room.items.find(i=>i.id===selected);
 function remember(){historyStack.push(JSON.stringify(room));if(historyStack.length>80)historyStack.shift()}
 function refreshHandle(){
- if($('rotateHandle'))draw(checks().concat(room.cells?floorConflicts():[]));
+ if($('rotateHandle')||$('wallHandles')||$('wallTool'))draw(checks().concat(room.cells?floorConflicts():[]));
  if(typeof shellReady==='function'&&shellReady()){planDistances();UI.placeBar()}
 }
 new ResizeObserver(refreshHandle).observe(svg);
@@ -22,9 +22,10 @@ function view(){
 }
 function setMode(m){
  if(m!=='moveDoor')movingDoor=null;
+ if(m==='wall')selected=partition=null;else{endChain();wallLast=null}
  mode=m;measure=[];if(m==='room')selected=activeRoom=partition=null;
  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));
- svg.classList.toggle('placing',['measure','place','splitX','splitY','moveDoor'].includes(m));render();
+ svg.classList.toggle('placing',['measure','place','wall','splitX','splitY','moveDoor'].includes(m));render();
 }
 function point(e){
  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());

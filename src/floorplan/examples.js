@@ -40,8 +40,8 @@ function sample(key){
  }else{
   put('Table',4350,900);put('Bed',450,350);put('Sofa',4700,4500);
   put('Cabinet',250,2300,1650,550,'Wardrobe');put('Cabinet',7250,300,650,2200,'Kitchen');
-  put('Wall',3200,0,120,3000);put('Wall',0,3000,2100,120);put('Wall',3000,3000,320,120);
-  put('Door',2100,2100);put('Door',3400,4600);put('Window',750,0);put('Window',4950,0);
+  put('Wall',3200,0,120,3060);put('Wall',0,3000,3260,120);
+  put('Door',2100,2160);put('Door',3400,4600);put('Window',750,0);put('Window',4950,0);
   put('Walkway',850,3400,6600,1000,'Hall');
   put('Water',8000,1150);put('Network',5200,5500);put('240 V',6150,5500);put('240 V',0,1100);
  }

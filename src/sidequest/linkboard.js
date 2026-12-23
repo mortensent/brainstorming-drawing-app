@@ -113,6 +113,7 @@ function diagramToLb(s) {
   if(dg.logic){
     const logic=new Map(dg.logic.nodes.map(n=>[n.id,n.logic]));
     for(const n of nodes)if(logic.has(n.id))n.logic=logic.get(n.id);
+    for(const e of edges){const l=dg.logic.links.find(l=>l.from===e.from&&l.to===e.to);if(l?.role)e.logicRole=l.role;else delete e.logicRole}
     for(const e of edges)if(logic.has(e.from)&&logic.has(e.to)&&!dg.logic.links.some(l=>l.from===e.from&&l.to===e.to))e.logicOff=true;
   }
   return { id: uid('d'), ...(dg.diagramInk?{diagramInk:clone(dg.diagramInk)}:{}), ...(dg.logic?{logicScenarios:dg.logic.scenarios}:{}), title: s.c.title || 'Slide drawing', desc: `Drawn for “${deck.title}”, slide ${slideNum(s)}`, nodes, edges, tags: [...tags.values()], fromSlide: true, updated: Date.now() };
@@ -131,6 +132,7 @@ function editInLinkboard(s) {
     const old=s.c.diagram.logic?.id;
     if(old)for(const scene of deck.scenes){
       if(scene.c.diagram?.logic?.id===old){scene.c.diagram.logic.id=id;scene.c.lb=id}
+      if(scene.route?.graph===old)scene.route.graph=id;
       for(const o of [scene,...scene.detours])if(o.decision?.graph===old)o.decision.graph=id;
     }
     s.c.lb = id; if (!['diagram', 'diagram-notes'].includes(s.template)) s.template = 'diagram'; }); }

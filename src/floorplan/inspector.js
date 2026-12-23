@@ -8,10 +8,19 @@ function inspect(){
   panel.innerHTML=`<h3>${room.cells?'Floor':'Room'} · mm</h3><h2>${esc(planName())}</h2><div class="fields">${field('w','Width',room.w,2500)}${field('h','Depth',room.h,2500)}</div><p>${(room.w*room.h/1e6).toFixed(1)} m² · Select an item to edit its position.</p>`;
   return;
  }
+ if(isWall(i)){
+  const l=wallLine(i),inside=inWall(i);
+  panel.innerHTML=`<h3>Wall · mm</h3><div class="fields"><label class="wide">Label<input data-field="name" value="${esc(i.name)}" maxlength="40"></label>
+  ${field('length','Length',Math.round(l.length),100)}${field('thick','Thickness',Math.round(l.t),20)}<label class="wide">Angle (°)<input type="number" data-field="angle" step="0.1" value="${wallAngle(l)}"></label></div>
+  <p>Drag the wall sideways to move it, or an end to stretch or turn it. Joined walls follow.</p>
+  ${inside.length?'<h3>In this wall</h3>'+inside.map(d=>`<button class="point" data-issue="${d.id}">${esc(d.name)} · ${Math.round(openWidth(d))} mm</button>`).join(''):''}`;
+  if(i.locked)panel.querySelectorAll('input').forEach(b=>b.disabled=true);
+  return;
+ }
  const bounds=tilt(i)?extent(i):i;
  panel.innerHTML=`<h3>${i.type==='Door'?doorTypes[doorStyle(i)]:i.type} · mm</h3><div class="fields"><label class="wide">Label<input data-field="name" value="${esc(i.name)}" maxlength="40"></label>
  ${field('x',service(i)?'X':'Left',Math.round(bounds.x))}${field('y',service(i)?'Y':'Top',Math.round(bounds.y))}
- ${service(i)?field('height','Above floor',i.height):i.type==='Door'?field('w','Opening width',openingWidth(i),100):field('w','Width',i.w,100)+field('h','Depth',i.h,100)}</div>
+ ${service(i)?field('height','Above floor',i.height):isOpening(i)?field('w','Opening width',Math.round(openWidth(i)),100):field('w','Width',i.w,100)+field('h','Depth',i.h,100)}</div>
  ${service(i)?'':`<div class="fields"><label class="wide">Angle (°)<input type="number" data-field="angle" step="0.1" value="${i.angle}"></label></div>`}
  <p>Measured from the top-left corner.${service(i)||i.locked?'':' Space turns 90°. Drag the circular handle to rotate freely.'}</p>
  ${i.type==='Door'?doorButtons(i):''}
@@ -29,6 +38,9 @@ function render(){
  draw(issues);inspect();
  $('status').textContent=mode==='place'?'Click to place '+partName(chosenPart)+' · Esc cancels':mode==='measure'?measure.length===2?'Distance: '+Math.round(Math.hypot(measure[1][0]-measure[0][0],measure[1][1]-measure[0][1]))+' mm · Click to measure again':measure.length?'Pick the end point':'Pick a starting point':i?i.name+(i.locked?' · Locked in place':' · Drag to move or edit dimensions'):'Select an object or adjust the room dimensions';
  if(i&&!service(i)&&!i.locked&&mode==='move')$('status').textContent=i.name+' · '+i.angle+'°'+(drag?.rotate?(i.angle%45===0?' · Snapped':' · Rotating'):' · Space turns 90° · Drag the handle to rotate');
+ if(i&&mode==='move'&&lineUnder(i))$('status').textContent=i.name+' · Drag along the wall, or onto another';
+ if(isWall(i)&&mode==='move')$('status').textContent=drag?.note||i.name+' · '+Math.round(wallLine(i).length)+' mm';
+ if(mode==='wall')$('status').textContent=wallHint();
  if(room.cells&&mode==='move'&&!i)$('status').textContent=edges[partition]?'Drag the wall to resize rooms or drag a doorway along it':activeRoom?room.names[activeRoom]+' · '+area(activeRoom).toFixed(2)+' m² · Select a wall or split this room':'Select a room or a shared wall';
  if(mode==='place'&&!services[chosenPart])$('status').textContent='Place '+partName(chosenPart)+' · '+placementAngle+'° · Space turns 90° · Esc cancels';
  if(mode==='moveDoor')$('status').textContent='Click a shared wall for the doorway · Esc cancels';
@@ -52,7 +64,10 @@ function action(k){
  const i=current();if(!i||i.locked&&!['copy','lock'].includes(k))return;
  if(k==='rotate')return rotateSelection(i.angle+90);
  remember();
- if(k==='delete'){room.items=room.items.filter(a=>a!==i);selected=null}
+ if(k==='delete'){
+  const gone=isWall(i)?[i,...inWall(i)]:[i];
+  room.items=room.items.filter(a=>!gone.includes(a));selected=null;
+ }
  if(k==='copy'){
   const a={...i,id:++serial,x:i.x+250,y:i.y+250,locked:false};
   confine(a);room.items.push(a);selected=a.id;
@@ -71,17 +86,28 @@ $('properties').onchange=e=>{
  if(!k)return;
  if(k==='angle'){
   if(!Number.isFinite(input.valueAsNumber))return inspect();
+  if(isWall(i))return setWallAngle(i,input.valueAsNumber);
   rotateSelection(input.valueAsNumber);inspect();return;
  }
  let value=k==='name'?input.value.trim():Math.round(input.valueAsNumber);
  if(k==='name'?!value:!Number.isFinite(value)||value<Number(input.min)||value>50000){inspect();return}
+ if(k==='length')return setWallLength(i,value);
+ if(k==='thick')return setWallThickness(i,value);
  if(i){
-  const next=i.type==='Door'&&k==='w'?resizeDoor(i,value):{...i,[k]:value};
+  const next=isOpening(i)&&k==='w'?resizeOpening(i,value):{...i,[k]:value};
+  if(k==='w'&&wallUnder(i)&&!wallUnder(next))return floorMessage('That is too wide for its wall.');
   if(tilt(i)&&(k==='x'||k==='y'))next[k]+=i[k]-extent(i)[k];
   if(!confine(next))return floorMessage('Those dimensions do not fit within the floor.');
   remember();Object.assign(i,next);commit();return;
  }
+ const {moved,error}=i?{moved:new Map()}:edgeChanges(k,value);
+ if(error)return floorMessage(error);
  if(room.items.some(a=>{
+  if(isWall(a)){
+   const l=wallLine({...a,...moved.get(a.id)}),n=k==='w'?0:1;
+   return Math.max(l.a[n],l.b[n])>value+1e-7;
+  }
+  if(moved.has(a.id))return false;
   const axis=k==='w'?'x':'y';
   if(room.cells&&service(a)&&a[axis]===room[k])return false;
   const b=extent(a);
@@ -97,6 +123,7 @@ $('properties').onchange=e=>{
   for(const a of room.items)if(service(a)&&a[axis]===room[k])a[axis]=value;
  }else remember();
  target[k]=value;
+ for(const [id,next] of moved)Object.assign(room.items.find(a=>a.id===id),next);
  fit();
  commit();
 };

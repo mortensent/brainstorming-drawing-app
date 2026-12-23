@@ -99,10 +99,13 @@ function draw(issues){
  for(const y of [0,h])content+=line(-565,y,-245,y);
  content+=label(w/2,-605,metres(w),170,'var(--ink2)')+label(-625,h/2,metres(h),170,'var(--ink2)',-90);
  if(room.cells)content+=roomDrawing()+wallDrawing();
- const rank=i=>service(i)?4:i.type==='Walkway'?0:i.type==='Door'?2:i.type==='Wall'?1:3;
- for(const i of room.items.filter(visible).sort((a,b)=>rank(a)-rank(b)))content+=shape(i,bad.has(i.id));
+ const rank=i=>service(i)?4:i.type==='Walkway'?0:i.type==='Door'?2:3;
+ const seen=room.items.filter(i=>visible(i)&&!isWall(i)).sort((a,b)=>rank(a)-rank(b));
+ content+=seen.filter(i=>!rank(i)).map(i=>shape(i,bad.has(i.id))).join('')+wallLayer(bad)+seen.filter(rank).map(i=>shape(i,bad.has(i.id))).join('');
  const chosen=current();
- if(mode==='move'&&chosen&&!chosen.locked&&!service(chosen)&&visible(chosen))content+=rotationHandle(chosen);
+ if(mode==='move'&&chosen&&!chosen.locked&&!service(chosen)&&visible(chosen)&&!isWall(chosen)&&!lineUnder(chosen))content+=rotationHandle(chosen);
+ if(mode==='move'&&isWall(chosen)&&visible(chosen))content+=wallHandles(chosen);
+ if(mode==='wall')content+='<g id="wallTool" pointer-events="none">'+wallToolArt()+'</g>';
  if(measure.length){
   for(const [x,y] of measure)content+=`<circle cx="${x}" cy="${y}" r="55" fill="#cc4b23"/>`;
   if(measure.length===2){

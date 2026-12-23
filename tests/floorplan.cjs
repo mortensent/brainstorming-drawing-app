@@ -1,15 +1,15 @@
 const {pin}=require('./shell.cjs');
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
-const path = require('node:path');
-const {pathToFileURL} = require('node:url');
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH});
  try {
   const p=await browser.newPage({viewport:{width:1360,height:840}});await pin(p);
+  // Chromium can serve stale localStorage after reloading a file:// page, so use a web address.
+  await p.context().route('https://app.test/**',r=>new URL(r.request().url()).pathname==='/floorplan/'?r.fulfill({contentType:'text/html',path:'app/floorplan/index.html'}):r.abort());
   const errors=[];
   p.on('pageerror',e=>errors.push(e.message));
-  await p.goto(pathToFileURL(path.resolve('app/floorplan/index.html')).href);
+  await p.goto('https://app.test/floorplan/');
   assert.match(await p.innerText('#report'),/No conflicts/);
   const move=async(x,y)=>{
    const pt=await p.evaluate(([x,y])=>{

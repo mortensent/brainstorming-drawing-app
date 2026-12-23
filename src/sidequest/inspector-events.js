@@ -111,7 +111,7 @@ insp.addEventListener('click', function inspectorClick(e) {
     case 'lb-unlink': unlinkLinkboard(s); break;
     case 'lb-pick': importMenu(b); break;
     case 'theme': mutate(() => { deck.theme = v; }); break;
-    case 'rehearse': rehearse(st.view === 'map' && s ? s.id : deck.start); break;
+    case 'rehearse': rehearse(st.view === 'map' && s ? s.id : firstSlide()); break;
     case 'takes-clear': mutate(() => { deck.scenes.forEach(x => { delete x.takes; delete x.returnTakes; }); }); toast('Rehearsal times forgotten'); break;
     case 'takes-clear1': mutate(() => { delete s.takes; delete s.returnTakes; }); break;
     case 'handout': { const r = lastRun(); if (r) openHandout(r); break; }

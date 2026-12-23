@@ -11,7 +11,7 @@ const {chromium}=require('playwright');
       const file='app'+(u.pathname.endsWith('/')?u.pathname+'index.html':u.pathname);return fs.existsSync(file)?r.fulfill({path:file}):r.abort()});return c};
   // Nothing may sit off-screen or overlap, at any size.
   const layout=async(p,sels)=>{
-    const boxes=await p.evaluate(sels=>sels.map(s=>{const e=document.querySelector(s),r=e?.getBoundingClientRect();return r&&r.width?{s,x:r.x,y:r.y,r:r.right,b:r.bottom,clip:!/edhost|scenechips|pstage/.test(s)&&e.scrollWidth>e.clientWidth+2}:null}).filter(Boolean),sels),{width,height}=p.viewportSize();
+    const boxes=await p.evaluate(sels=>sels.map(s=>{const e=document.querySelector(s),r=e?.getBoundingClientRect();return r&&r.width?{s,x:r.x,y:r.y,r:r.right,b:r.bottom,clip:!/edhost|scenechips|pstage/.test(s)&&(c=>c.scrollWidth>c.clientWidth+2)(s==='#left'&&document.querySelector('#outline')||e)}/* the list's drag handle hangs outside #left */:null}).filter(Boolean),sels),{width,height}=p.viewportSize();
     for(const b of boxes){assert.ok(b.x>=0&&b.r<=width+1&&b.y>=0&&b.b<=height+1,JSON.stringify(b));assert.ok(!b.clip,'clipped '+b.s)}
     for(const a of boxes)for(const b of boxes)if(a!==b)assert.ok(a.r<=b.x+1||b.r<=a.x+1||a.b<=b.y+1||b.b<=a.y+1,a.s+' overlaps '+b.s+' at '+width);
   };

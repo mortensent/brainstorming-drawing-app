@@ -312,6 +312,8 @@ main{display:block;position:fixed;inset:0;padding:0;min-height:0;height:auto}
  #drawing{top:158px;height:calc(100dvh - 300px)}
  #zoombar{display:none}#dock{left:8px;right:8px;transform:none;justify-content:space-between}#dock button{min-height:42px}
  #checkPill{top:118px;right:8px}#layers .layer{min-height:44px;font-size:16px}main:has(#right.drawer-open) #checkPill{right:8px}
+ main:has(#wallButton.active) #status{bottom:auto;top:164px}
+ #dock #repeat.ready{flex:0 1 auto;min-width:0;max-width:110px}#dock:has(#repeat.ready) :is(.ui-sep,#reset){display:none}#dock:has(#repeat.ready) button:not(#repeat){flex:none;padding-inline:8px}
  #sel-bar .ui-value{flex:1 0 40%!important}
 }
 
@@ -335,6 +337,7 @@ main{display:block;position:fixed;inset:0;padding:0;min-height:0;height:auto}
 <div id="status" role="status" data-quiet="true"></div>
 <div id="dock" class="float">
  <button class="tb active" data-mode="move">Select</button>
+ <button class="tb" id="wallButton" data-mode="wall" title="Draw walls (W)">Wall</button>
  <button class="tb primary" id="browse" aria-haspopup="dialog">＋ Insert</button>
  <button class="tb" id="repeat" title="Place another"></button>
  <button class="tb" id="measureButton" data-mode="measure">Measure</button>
@@ -608,9 +611,9 @@ const catalogue={
   'Air compressor':[1100,500,'Horizontal receiver tank with a motor and pump.']
  },
  Infrastructure:{
-  Wall:[2000,120,'Freestanding partition. Use Split to create a room boundary.'],
-  Window:[1500,120,'Glazed opening centred on the wall line.'],
-  Door:[900,900,'Hinged door with a quarter-circle swing. Place on a shared wall to cut an opening.'],
+  Wall:[2000,120,'Draw from corner to corner. Ends snap to other walls, and doors and windows fit into it.'],
+  Window:[1500,120,'Glazed opening. Snaps into a drawn wall or the outside wall.'],
+  Door:[900,900,'Hinged door with a quarter-circle swing. Place on any wall to cut an opening.'],
   'Double doors':[1800,900,'Two 900 mm leaves hinged at opposite ends. Place on a shared wall or on the plan.'],
   'Sliding door':[1000,180,'Wall-mounted panel. Leave one opening width of clear wall on the slide side.'],
   'Garage door':[2500,2100,'Sectional overhead door. Dashed lines show the track area above the floor.'],
@@ -726,7 +729,7 @@ function wallDrawing(){
 function floorConflicts(){
  const issues=[];
  for(const e of edges){
-  for(const a of room.items.filter(i=>solid(i)||i.type==='Walkway')){
+  for(const a of room.items.filter(i=>solid(i)&&!isWall(i)||i.type==='Walkway')){
    if(wallSegments(e).some(([lo,hi])=>intersects(a,e.axis==='x'?
      {x:e.pos-62.5,y:lo,w:125,h:hi-lo}:{x:lo,y:e.pos-62.5,w:hi-lo,h:125})))
     issues.push([a,a,a.name+' crosses the wall between '+room.names[e.a.id]+' and '+room.names[e.b.id]]);
@@ -734,7 +737,7 @@ function floorConflicts(){
   for(const o of openings(e)){
    const warning=trackWarning(o,e);
    if(warning)issues.push([o,o,warning]);
-   for(const a of room.items.filter(solid))if(blocksDoor(o,a))
+   for(const a of solids())if(blocksDoor(o,a))
     issues.push([a,a,a.name+(o.kind==='sliding'?' blocks the sliding panel':o.kind==='garage'?' blocks the garage threshold':' obstructs a doorway')]);
   }
  }
@@ -800,8 +803,15 @@ function shiftWall(e,value){
  const trial=room.cells.map(c=>before.includes(c)?{...c,[dim]:c[dim]+delta}:after.includes(c)?{...c,[axis]:value,[dim]:c[dim]-delta}:c);
  const next=partitions(trial);
  if(room.openings.some(o=>!next.some(w=>belongs(o.axis===axis&&o.pos===e.pos?{...o,pos:value}:o,w))))return false;
+ // Drawn walls that end on this one stretch with it.
+ const ends=new Map(),items=copyItems(),n=axis==='x'?0:1;
+ for(const l of wallsOf(items))for(const k of ['a','b'])if(Math.abs(l[k][n]-e.pos)<1&&edges.some(w=>w.axis===axis&&w.pos===e.pos&&l[k][1-n]>=w.lo&&l[k][1-n]<=w.hi)){
+  const p=[...l[k]];p[n]=value;ends.set(l.id,{...(ends.get(l.id)||{a:l.a,b:l.b}),[k]:p});
+ }
+ if(ends.size&&wallChanges(items,ends).error)return false;
  if(!drag?.moved)remember();
  if(drag)drag.moved=true;
+ if(ends.size)applyWalls(items,ends);
  for(const c of before)c[dim]+=delta;
  for(const c of after){c[axis]=value;c[dim]-=delta}
  for(const o of room.openings)if(o.axis===axis&&o.pos===e.pos)o.pos=value;
@@ -900,8 +910,8 @@ function sample(key){
  }else{
   put('Table',4350,900);put('Bed',450,350);put('Sofa',4700,4500);
   put('Cabinet',250,2300,1650,550,'Wardrobe');put('Cabinet',7250,300,650,2200,'Kitchen');
-  put('Wall',3200,0,120,3000);put('Wall',0,3000,2100,120);put('Wall',3000,3000,320,120);
-  put('Door',2100,2100);put('Door',3400,4600);put('Window',750,0);put('Window',4950,0);
+  put('Wall',3200,0,120,3060);put('Wall',0,3000,3260,120);
+  put('Door',2100,2160);put('Door',3400,4600);put('Window',750,0);put('Window',4950,0);
   put('Walkway',850,3400,6600,1000,'Hall');
   put('Water',8000,1150);put('Network',5200,5500);put('240 V',6150,5500);put('240 V',0,1100);
  }
@@ -915,7 +925,7 @@ const UI = (() => {
   function close() {
     if (!pop) return false;
     const p = pop, f = onClose;
-    closedAt = popAt; closedTime = Date.now();
+    closedAt = null;
     pop = popAt = onClose = null; p.remove(); f?.();
     return true;
   }
@@ -942,7 +952,10 @@ const UI = (() => {
     pop.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + 'px';
   }
   document.addEventListener('pointerdown', e => {
-    if (pop && !pop.contains(e.target) && !e.target.closest('#menu')) close();
+    if (!pop || pop.contains(e.target) || e.target.closest('#menu')) return;
+    // Only a press on the button itself counts as closing it: choosing something and pressing it again reopens.
+    const at = popAt?.contains?.(e.target) ? popAt : null;
+    close(); closedAt = at; closedTime = Date.now();
   }, true);
   document.addEventListener('keydown', e => { if (pop && e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); } }, true);
   addEventListener('resize', () => { if (!pop?.contains(document.activeElement)) close(); });
@@ -1106,7 +1119,7 @@ let room,selected,mode='move',historyStack=[],drag=null,measure=[],zoom=1,center
 const current=()=>room.items.find(i=>i.id===selected);
 function remember(){historyStack.push(JSON.stringify(room));if(historyStack.length>80)historyStack.shift()}
 function refreshHandle(){
- if($('rotateHandle'))draw(checks().concat(room.cells?floorConflicts():[]));
+ if($('rotateHandle')||$('wallHandles')||$('wallTool'))draw(checks().concat(room.cells?floorConflicts():[]));
  if(typeof shellReady==='function'&&shellReady()){planDistances();UI.placeBar()}
 }
 new ResizeObserver(refreshHandle).observe(svg);
@@ -1126,9 +1139,10 @@ function view(){
 }
 function setMode(m){
  if(m!=='moveDoor')movingDoor=null;
+ if(m==='wall')selected=partition=null;else{endChain();wallLast=null}
  mode=m;measure=[];if(m==='room')selected=activeRoom=partition=null;
  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));
- svg.classList.toggle('placing',['measure','place','splitX','splitY','moveDoor'].includes(m));render();
+ svg.classList.toggle('placing',['measure','place','wall','splitX','splitY','moveDoor'].includes(m));render();
 }
 function point(e){
  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
@@ -1184,6 +1198,10 @@ function rotated(i,angle,centre=pivot(i)){
 function rotateSelection(angle){
  const i=current();
  if(!i||i.locked||service(i))return;
+ if(lineUnder(i)){
+  if(i.type==='Door'){remember();i.reverseSwing=!i.reverseSwing;commit()}
+  return;
+ }
  const next=rotated(i,angle);
  if(!next)return floorMessage('That rotation does not fit within the floor.');
  if(next.angle===i.angle)return;
@@ -1215,6 +1233,13 @@ function intersects(a,b){
  return true;
 }
 function confine(i){
+ if(isWall(i)){
+  // A wall may run right up to, or along, the outside wall.
+  const {a,b}=wallLine(i),shift=(k,max)=>{const lo=Math.min(a[k],b[k]),hi=Math.max(a[k],b[k]);return hi-lo>max+1e-7?null:lo<0?-lo:hi>max?max-hi:0};
+  const dx=shift(0,room.w),dy=shift(1,room.h);
+  if(dx===null||dy===null)return false;
+  i.x+=dx;i.y+=dy;return true;
+ }
  const {w,h}=extent(i);
  if(w>room.w+1e-7||h>room.h+1e-7)return false;
  const [cx,cy]=pivot(i),windowLine=i.type==='Window'&&!tilt(i);
@@ -1326,6 +1351,8 @@ function trackWarning(d,wall){
   if(!wallSegments(wall).some(([a,b])=>from>=a&&from+d.width<=b))
    return 'Sliding door needs a clear wall beside the opening. Try reversing the slide.';
  }
+ const beside=slideWarning(d);
+ if(beside)return beside;
  const b=extent(travel);
  if(b.x<-.01||b.y<-.01||endOf(b,'x')>room.w+.01||endOf(b,'y')>room.h+.01)
   return d.kind==='garage'?'Garage tracks extend outside the floor.':'Sliding panel travels outside the floor.';
@@ -1350,6 +1377,7 @@ function changeDoor(door,style,travel=door.travel){
   const next=resizeDoor(door,openingWidth(door),spec),bounds=extent(next);
   if(bounds.x<-.000001||bounds.y<-.000001||endOf(bounds,'x')>room.w+.000001||endOf(bounds,'y')>room.h+.000001)
    return floorMessage('The new door needs more space. Move the opening or reduce its dimensions.');
+  if(wallUnder(door)&&!wallUnder(next))return floorMessage('That door is too wide for its wall.');
   if(door.name===doorTypes[doorStyle(door)])next.name=doorTypes[style];
   remember();Object.assign(door,next);
  }
@@ -1427,12 +1455,516 @@ function placeOpening(index,x,y,source=null){
  partition=index;selected=activeRoom=null;setMode('move');save();
 }
 
+// A wall is a line with a thickness. It is stored as the same rectangle as any
+// other part, so older plans open unchanged, but drawn and edited by its ends.
+let wallThickness=types.Wall[1],wallChain=null,wallTip=null,wallLast=null,wallLoose=null;
+const isWall=i=>i?.type==='Wall';
+const isOpening=i=>i?.type==='Door'||i?.type==='Window';
+const add2=(p,q,k=1)=>[p[0]+q[0]*k,p[1]+q[1]*k];
+const sub2=(p,q)=>[p[0]-q[0],p[1]-q[1]];
+const dot2=(p,q)=>p[0]*q[0]+p[1]*q[1];
+const cross2=(p,q)=>p[0]*q[1]-p[1]*q[0];
+const gap2=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+const mmPerPixel=()=>1/svg.getScreenCTM().a;
+const reach=(e,px=12,limit=300)=>Math.min(limit,mmPerPixel()*(e?.pointerType==='touch'||e?.pointerType==='pen'?px*1.6:px));
+function segment(a,b,t,extra={}){
+ const length=gap2(a,b);
+ return {a,b,t,length,u:length?[(b[0]-a[0])/length,(b[1]-a[1])/length]:[1,0],...extra};
+}
+function wallLine(i){
+ const flat=i.w>=i.h,length=Math.max(i.w,i.h),r=tilt(i)+(flat?0:90);
+ const u=r===0?[1,0]:r===90?[0,1]:rotateXY(1,0,r),c=pivot(i);
+ return {a:add2(c,u,-length/2),b:add2(c,u,length/2),t:Math.min(i.w,i.h),length,u,id:i.id};
+}
+// The rectangle for a wall between two points.
+function wallShape(a,b,t){
+ const angle=(degrees(Math.atan2(b[1]-a[1],b[0]-a[0]))+360)%180,length=gap2(a,b),turn=Math.round(angle/90)%2;
+ const w=turn?t:length,h=turn?length:t;
+ return {x:(a[0]+b[0])/2-w/2,y:(a[1]+b[1])/2-h/2,w,h,angle};
+}
+const wallsOf=items=>items.filter(isWall).map(wallLine);
+const roomEdges=()=>[
+ segment([0,0],[room.w,0],125,{edge:true,n:[0,1]}),segment([0,room.h],[room.w,room.h],125,{edge:true,n:[0,-1]}),
+ segment([0,0],[0,room.h],125,{edge:true,n:[1,0]}),segment([room.w,0],[room.w,room.h],125,{edge:true,n:[-1,0]})];
+const partitionLines=()=>edges.map(e=>e.axis==='x'?segment([e.pos,e.lo],[e.pos,e.hi],125):segment([e.lo,e.pos],[e.hi,e.pos],125));
+const along=(l,p)=>dot2(sub2(p,l.a),l.u);
+const offLine=(l,p)=>cross2(l.u,sub2(p,l.a));
+const parallel=(u,v)=>Math.abs(cross2(u,v))<.005;
+function lineDistance(l,p){return gap2(p,add2(l.a,l.u,clamp(along(l,p),0,l.length)))}
+function crossing(p,u,q,v){
+ const d=cross2(u,v);
+ return Math.abs(d)<.005?null:add2(p,u,cross2(sub2(q,p),v)/d);
+}
+// An end rests on a line when it lands inside that line's thickness.
+const restsOn=(l,p)=>Math.abs(offLine(l,p))<=l.t/2+1&&along(l,p)>=-l.t/2-1&&along(l,p)<=l.length+l.t/2+1;
+const inRoom=([x,y])=>x>=-.01&&y>=-.01&&x<=room.w+.01&&y<=room.h+.01;
+
+// ---- doors and windows in a wall
+const openWidth=d=>d.type==='Window'?Math.max(d.w,d.h):openingWidth(d);
+const openNormal=d=>rotateXY(0,-1,d.angle);
+const openCentre=d=>d.type==='Window'?pivot(d):add2(pivot(d),openNormal(d),-doorDepth(d)/2);
+const openAlong=d=>d.type==='Window'?rotateXY(1,0,tilt(d)+(d.w>=d.h?0:90)):rotateXY(1,0,d.angle);
+function sitsIn(l,d){
+ const c=openCentre(d),s=along(l,c),half=openWidth(d)/2;
+ return Math.abs(offLine(l,c))<=l.t/2+1&&parallel(l.u,openAlong(d))&&s-half>=-1&&s+half<=l.length+1;
+}
+const wallUnder=(d,items=room.items)=>isOpening(d)?items.find(i=>isWall(i)&&sitsIn(wallLine(i),d)):undefined;
+const inWall=(wall,items=room.items)=>items.filter(d=>isOpening(d)&&wallUnder(d,items)===wall);
+const lineUnder=d=>{const w=wallUnder(d);return w?wallLine(w):isOpening(d)?roomEdges().find(l=>sitsIn(l,d)):undefined};
+function openingAt(d,c,n){
+ const width=openWidth(d);
+ if(d.type==='Window'){
+  const s=wallShape(add2(c,[n[1],-n[0]],-width/2),add2(c,[n[1],-n[0]],width/2),Math.min(d.w,d.h));
+  const next={...d,w:s.w,h:s.h,angle:s.angle};centreOn(next,c);return next;
+ }
+ const depth=doorDepth(d),angle=(degrees(Math.atan2(n[0],-n[1]))+360)%360,turn=Math.round(angle/90)%2;
+ const next={...d,angle,w:turn?depth:width,h:turn?width:depth};
+ centreOn(next,add2(c,n,depth/2));return next;
+}
+// Keep an opening clear of whatever meets the wall at each end.
+function endInset(l,p){
+ if(l.edge)return 0;
+ const met=[...roomEdges(),...partitionLines(),...wallsOf(room.items).filter(o=>o.id!==l.id)].filter(o=>!parallel(o.u,l.u)&&restsOn(o,p));
+ return Math.max(0,...met.map(o=>o.t/2));
+}
+function freeSpans(l,skip){
+ const taken=room.items.filter(d=>d!==skip&&d.id!==skip?.id&&isOpening(d)&&sitsIn(l,d)).map(d=>{const s=along(l,openCentre(d)),h=openWidth(d)/2;return [s-h,s+h]});
+ if(!l.edge)for(const o of wallsOf(room.items))if(o.id!==l.id&&!parallel(o.u,l.u))for(const p of [o.a,o.b])
+  if(restsOn(l,p)){const s=along(l,p);if(s>o.t&&s<l.length-o.t)taken.push([s-o.t/2,s+o.t/2])}
+ let from=endInset(l,l.a);const spans=[];
+ for(const [lo,hi] of taken.sort((a,b)=>a[0]-b[0])){if(lo>from)spans.push([from,lo]);from=Math.max(from,hi)}
+ const end=l.length-endInset(l,l.b);
+ if(end>from)spans.push([from,end]);
+ return spans;
+}
+function placeIn(d,l,p){
+ const width=openWidth(d),axis=Math.abs(l.u[0])===1?0:Math.abs(l.u[1])===1?1:-1;
+ let start=along(l,p)-width/2;
+ start=axis<0?snap(start):(snap(l.a[axis]+l.u[axis]*start)-l.a[axis])*l.u[axis];
+ const spans=freeSpans(l,d).filter(([a,b])=>b-a>=width-.01);
+ if(!spans.length)return null;
+ const fits=spans.map(([a,b])=>clamp(start,a,b-width)).sort((a,b)=>Math.abs(a-start)-Math.abs(b-start))[0];
+ let n=l.n;
+ if(!n){
+  n=[-l.u[1],l.u[0]];const facing=dot2(n,openNormal(d));
+  if(d.type==='Door'&&(d.id&&Math.abs(facing)>.3&&!d.fresh?facing<0:offLine(l,p)<0))n=[-n[0],-n[1]];
+ }
+ const next=openingAt(d,add2(l.a,l.u,fits+width/2),n);
+ delete next.fresh;return next;
+}
+function nearestLine(p,tol,width){
+ return [...wallsOf(room.items.filter(visible)),...roomEdges()].filter(l=>l.length>=width).map(l=>[lineDistance(l,p),l]).filter(([d,l])=>d<=Math.max(tol,l.t/2)).sort((a,b)=>a[0]-b[0])[0]?.[1];
+}
+function addToWall(type){
+ const wall=current();if(!isWall(wall))return;
+ const l=wallLine(wall),d=item(type,0,0),width=openWidth(d);
+ const span=freeSpans(l).sort((a,b)=>b[1]-b[0]-a[1]+a[0])[0];
+ if(!span||span[1]-span[0]<width)return floorMessage('This wall needs '+width+' mm of clear length for that.');
+ remember();
+ room.items.push(openingAt(d,add2(l.a,l.u,(span[0]+span[1])/2),[-l.u[1],l.u[0]]));
+ selected=d.id;commit();
+}
+// What is left of a wall once its doorways are cut out.
+function wallPieces(i){
+ if(!isWall(i))return [i];
+ const l=wallLine(i),doors=inWall(i).filter(d=>d.type==='Door');
+ if(!doors.length)return [i];
+ let from=0;const spans=[];
+ for(const [lo,hi] of doors.map(d=>{const s=along(l,openCentre(d)),h=openingWidth(d)/2;return [s-h,s+h]}).sort((a,b)=>a[0]-b[0])){spans.push([from,lo-1]);from=hi+1}
+ spans.push([from,l.length]);
+ return spans.filter(([a,b])=>b-a>2).map(([a,b])=>({...i,...wallShape(add2(l.a,l.u,a),add2(l.a,l.u,b),l.t),piece:true}));
+}
+// A piece can be shorter than the wall is thick, so its direction is not read back.
+const solids=()=>room.items.filter(solid).flatMap(wallPieces);
+function slideWarning(d){
+ const wall=d.kind==='sliding'&&!d.axis&&wallUnder(d);if(!wall)return '';
+ const l=wallLine(wall),{hx,hy,ax,ay,width}=doorFrame(d),far=[hx+ax*width*1.5,hy+ay*width*1.5],s=along(l,far);
+ return freeSpans(l,d).some(([a,b])=>s-width/2>=a-1&&s+width/2<=b+1)?'':'Sliding door needs a clear wall beside the opening. Try reversing the slide.';
+}
+
+// ---- moving walls. Everything is worked out from where the walls were when the
+// drag began: `ends` maps wall id to its new {a,b}.
+function meeting(lines,p,except){
+ return lines.filter(l=>l.id!==except).flatMap(l=>['a','b'].filter(k=>gap2(l[k],p)<=1).map(k=>({l,k})));
+}
+function heldBy(lines,l,k){
+ const p=l[k];
+ if(meeting(lines,p,l.id).length)return true;
+ return [...roomEdges(),...partitionLines(),...lines.filter(o=>o.id!==l.id)].some(o=>!parallel(o.u,l.u)&&restsOn(o,p));
+}
+const wallHeld=i=>{const lines=wallsOf(room.items),l=lines.find(o=>o.id===i.id);return i.id!==wallLoose&&(heldBy(lines,l,'a')||heldBy(lines,l,'b'))};
+const wallJoined=i=>{const lines=wallsOf(room.items),l=lines.find(o=>o.id===i.id);return heldBy(lines,l,'a')||heldBy(lines,l,'b')||lines.some(o=>o.id!==i.id&&(restsOn(l,o.a)||restsOn(l,o.b)))};
+// Walls that end against a wall which moved stretch or shorten to stay on it.
+function follow(lines,ends){
+ for(const [id,next] of [...ends]){
+  const was=lines.find(l=>l.id===id),now=segment(next.a,next.b,was.t);
+  for(const l of lines){
+   if(ends.has(l.id)||l.id===id)continue;
+   for(const k of ['a','b']){
+    if(!restsOn(was,l[k])||parallel(l.u,was.u))continue;
+    const p=crossing(l[k],l.u,now.a,now.u);
+    if(p)ends.set(l.id,{...(ends.get(l.id)||{a:l.a,b:l.b}),[k]:p});
+   }
+  }
+ }
+ return ends;
+}
+function endMoved(lines,id,k,p){
+ const l=lines.find(o=>o.id===id),ends=new Map([[id,{a:l.a,b:l.b,[k]:p}]]);
+ if(id===wallLoose)return ends;
+ for(const m of meeting(lines,l[k],id))ends.set(m.l.id,{a:m.l.a,b:m.l.b,[m.k]:p});
+ return follow(lines,ends);
+}
+function wallShifted(lines,id,d){
+ const l=lines.find(o=>o.id===id),shift=p=>add2(p,d);
+ if(id===wallLoose)return new Map([[id,{a:shift(l.a),b:shift(l.b)}]]);
+ // Lengths of wall in one straight run move as one.
+ const run=new Set([l]);
+ for(const o of run)for(const k of ['a','b'])for(const m of meeting(lines,o[k],o.id))if(parallel(m.l.u,l.u))run.add(m.l);
+ const ends=new Map(),put=(o,k,p)=>ends.set(o.id,{...(ends.get(o.id)||{a:o.a,b:o.b}),[k]:p});
+ const hosts=[...roomEdges(),...partitionLines(),...lines.filter(o=>!run.has(o))];
+ for(const o of run)for(const k of ['a','b']){
+  const p=o[k],others=meeting(lines,p,o.id).filter(m=>!run.has(m.l)),guide=others[0]?.l||hosts.find(h=>!parallel(h.u,l.u)&&restsOn(h,p));
+  let to=guide?crossing(shift(p),l.u,guide.a,guide.u):shift(p);
+  if(!to)to=shift(p);
+  if(guide&&!others.length){
+   // Older plans butt walls together: carry the overlapping end along as a corner.
+   const rest=lines.filter(o=>!run.has(o)),end=guide.id&&['a','b'].find(m=>gap2(guide[m],p)<=guide.t+l.t&&!heldBy(rest,guide,m));
+   if(end)put(guide,end,add2(guide[end],sub2(to,p)));
+   else if(!restsOn(guide,to))return null;
+  }
+  put(o,k,to);for(const m of others)put(m.l,m.k,to);
+ }
+ return follow(lines,ends);
+}
+// Turn new ends into item changes, carrying doors and windows along. Null if it cannot be done.
+function wallChanges(items,ends){
+ const out=[];
+ for(const [id,{a,b}] of ends){
+  const i=items.find(o=>o.id===id),was=wallLine(i);
+  if(gap2(a,was.a)<1e-6&&gap2(b,was.b)<1e-6)continue;
+  const now=segment(a,b,was.t);
+  if(i.locked)return {error:i.name+' is locked.'};
+  if(!inRoom(a)||!inRoom(b))return {error:'Walls stay inside the room.'};
+  if(now.length<=was.t||now.length<100)return {error:'That would leave a wall too short.'};
+  const held=gap2(a,was.a)<1e-6||Math.abs(now.length-was.length)<1e-6?'a':gap2(b,was.b)<1e-6?'b':'';
+  // Only a wall swung by one end may turn round.
+  if(!held&&dot2(now.u,was.u)<=0)return {error:'That would turn a wall inside out.'};
+  out.push([id,wallShape(a,b,was.t)]);
+  const spans=[];
+  for(const d of inWall(i,items)){
+   const half=openWidth(d)/2,c=openCentre(d),s0=held==='a'?along(was,c):held==='b'?now.length-was.length+along(was,c):along(now,c);
+   if(now.length<2*half)return {error:'The wall is too short for its '+d.name.toLowerCase()+'.'};
+   const s=clamp(s0,half,now.length-half),side=dot2(openNormal(d),[-was.u[1],was.u[0]])<0?-1:1;
+   if(spans.some(([lo,hi])=>s-half<hi-.01&&s+half>lo+.01))return {error:'The wall is too short for its openings.'};
+   spans.push([s-half,s+half]);
+   const {x,y,w,h,angle}=openingAt(d,add2(now.a,now.u,s),[-now.u[1]*side,now.u[0]*side]);
+   out.push([d.id,{x,y,w,h,angle}]);
+  }
+ }
+ return {out};
+}
+function applyWalls(items,ends){
+ const {out,error}=ends?wallChanges(items,ends):{error:'Walls stay joined to what they meet. Choose Detach to pull this one free.'};
+ if(error){$('status').textContent=error;return false}
+ // Anything touched earlier in this drag returns to where it started first.
+ for(const was of items)if(isWall(was)||isOpening(was)){const i=room.items.find(o=>o.id===was.id);if(i)Object.assign(i,{x:was.x,y:was.y,w:was.w,h:was.h,angle:was.angle})}
+ for(const [id,next] of out)Object.assign(room.items.find(o=>o.id===id),next);
+ return true;
+}
+const copyItems=()=>room.items.map(i=>({...i}));
+
+// ---- snapping
+const snapPoints=lines=>lines.flatMap(l=>[l.a,l.b]);
+function snapWallPoint(p,{from=null,skip=[],event=null}={}){
+ const inside=([x,y])=>[clamp(x,0,room.w),clamp(y,0,room.h)];
+ p=inside(p);
+ if(event?.altKey)return {p:p.map(Math.round),guides:[]};
+ const tol=reach(event),fine=tol/2,step=+$('snap').value;
+ const lines=[...wallsOf(room.items.filter(visible)).filter(l=>!skip.includes(l.id)),...roomEdges(),...partitionLines()],points=snapPoints(lines).concat(wallChain?.points||[]);
+ const usable=q=>!from||gap2(q,from)>wallThickness;
+ const near=points.filter(usable).map(q=>[gap2(p,q),q]).filter(([d])=>d<=tol).sort((a,b)=>a[0]-b[0])[0];
+ if(near)return {p:near[1],kind:'end',guides:[]};
+ const align=(value,axis)=>points.map(q=>[Math.abs(q[axis]-value),q]).filter(([d])=>d<=fine).sort((a,b)=>a[0]-b[0])[0]?.[1];
+ const touching=q=>lines.filter(l=>usable(q)&&lineDistance(l,q)<=tol).sort((a,b)=>lineDistance(a,q)-lineDistance(b,q))[0];
+ if(from){
+  const v=sub2(p,from),angle=degrees(Math.atan2(v[1],v[0])),eighth=Math.round(angle/45);
+  if(event?.shiftKey||Math.abs(angle-eighth*45)<=7){
+   const [ux,uy]=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]][(eighth+8)%8],k=ux&&uy?Math.SQRT1_2:1,u=[ux*k,uy*k],s=dot2(v,u);
+   const meet=lines.map(l=>[l,crossing(from,u,l.a,l.u)]).filter(([l,q])=>q&&usable(q)&&lineDistance(l,q)<=1&&Math.abs(dot2(sub2(q,from),u)-s)<=tol).sort((a,b)=>gap2(a[1],p)-gap2(b[1],p))[0];
+   if(meet)return {p:inside(meet[1]),kind:'wall',guides:[]};
+   const q=add2(from,u,s);
+   for(const axis of [0,1])if(u[axis]){
+    const other=align(q[axis],axis);
+    if(other&&usable(other)){const to=add2(from,u,(other[axis]-from[axis])/u[axis]);if(inRoom(to)&&gap2(to,from)>wallThickness)return {p:to,kind:'align',guides:[[other,to]]}}
+   }
+   const n=Math.round(s*k/step)*step,to=add2(from,[ux,uy],n);
+   return {p:inRoom(to)?to:from.map((c,axis)=>c+[ux,uy][axis]*Math.min(...[0,1].filter(a=>[ux,uy][a]).map(a=>[ux,uy][a]>0?[room.w,room.h][a]-from[a]:from[a]))),guides:[]};
+  }
+ }
+ const l=touching(p);
+ if(l){
+  const axis=Math.abs(l.u[0])===1?0:Math.abs(l.u[1])===1?1:-1;
+  if(axis<0)return {p:add2(l.a,l.u,clamp(snap(along(l,p)),0,l.length)),kind:'wall',guides:[]};
+  const other=align(p[axis],axis),q=[...l.a];q[axis]=clamp(other?other[axis]:snap(p[axis]),Math.min(l.a[axis],l.b[axis]),Math.max(l.a[axis],l.b[axis]));
+  return {p:q,kind:'wall',guides:other?[[other,q]]:[]};
+ }
+ const ox=align(p[0],0),oy=align(p[1],1),q=inside([ox?ox[0]:snap(p[0]),oy?oy[1]:snap(p[1])]);
+ return {p:q,kind:ox||oy?'align':'',guides:[ox,oy].filter(Boolean).map(o=>[o,q])};
+}
+
+// ---- drawing walls
+function endChain(){wallChain=null;wallTip=null}
+function startWalls(){endChain();wallLast=null;setMode('wall');svg.focus({preventScroll:true})}
+function addWall(a,b){
+ const length=gap2(a,b);
+ if(length<=wallThickness||length<100)return false;
+ // Across a whole room of a multi-room floor, a wall makes two rooms.
+ if(room.cells){
+  const axis=a[0]===b[0]?'x':a[1]===b[1]?'y':'',id=axis&&atRoom((a[0]+b[0])/2,(a[1]+b[1])/2),cell=id&&parts(id)[0],n=axis==='x'?0:1;
+  if(cell&&parts(id).length===1&&Math.min(a[1-n],b[1-n])===cell[across(axis)]&&Math.max(a[1-n],b[1-n])===endOf(cell,across(axis))){
+   const before=zones().length;activeRoom=id;splitSpace(axis,a[n]);
+   if(zones().length>before){wallLast=null;setMode('wall');floorMessage('Room divided. Select the wall to move it or add a doorway.');return true}
+  }
+ }
+ const lines=wallsOf(room.items),u=segment(a,b,0).u;
+ const met=meeting(lines,a),prior=met.length===1&&met[0];
+ remember();
+ if(prior&&prior.l.t===wallThickness&&Math.abs(cross2(prior.l.u,u))<1e-6&&dot2(prior.l.u,u)*(prior.k==='b'?1:-1)>0&&!room.items.find(i=>i.id===prior.l.id).locked){
+  // Carrying straight on makes one longer wall.
+  const i=room.items.find(o=>o.id===prior.l.id);
+  Object.assign(i,wallShape(prior.k==='b'?prior.l.a:prior.l.b,b,wallThickness));wallLast={id:i.id,to:b};
+ }else{
+  const i={...item('Wall',0,0),...wallShape(a,b,wallThickness)};
+  room.items.push(i);wallLast={id:i.id,to:b};
+ }
+ hidden.delete('Layout');save();return true;
+}
+function wallTo(hit){
+ const from=wallChain.points.at(-1);
+ if(gap2(from,hit.p)<=Math.max(wallThickness,reach(null,8))){endChain();render();return}
+ const closed=hit.kind==='end'||hit.kind==='wall';
+ if(!addWall(from,hit.p))return floorMessage('A wall must be longer than it is thick.');
+ if(closed)endChain();else{wallChain.points.push(hit.p);wallTip={...hit,guides:[]}}
+ render();
+}
+function wallDown(e,p){
+ const from=wallChain?.points.at(-1);
+ if(!from)wallTip=snapWallPoint(p,{event:e});
+ else wallTip=snapWallPoint(p,{from,event:e});
+ drag={id:e.pointerId,drawing:true,sx:e.clientX,sy:e.clientY,from:from||wallTip.p,fresh:!from};
+ svg.setPointerCapture(e.pointerId);paintWallTool();
+}
+function wallMove(e,p){
+ if(drag&&!drag.drawing)return;
+ if(drag&&!drag.pulled&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>6)drag.pulled=true;
+ const from=drag?(drag.fresh&&!drag.pulled?null:drag.from):wallChain?.points.at(-1);
+ if(drag?.fresh&&!drag.pulled)return;
+ wallTip=snapWallPoint(p,{from,event:e});paintWallTool();
+}
+function wallUp(){
+ const {fresh,pulled,from}=drag,tip=wallTip;
+ if(!fresh)return wallTo(tip);
+ if(!pulled){wallChain={points:[from]};wallTip=null;render();return}
+ if(!addWall(from,tip.p))floorMessage('Drag further, or click each corner in turn.');
+ wallTip=null;render();
+}
+function wallLength(value){
+ if(!Number.isFinite(value)||value<=0)return;
+ if(wallChain){
+  const from=wallChain.points.at(-1),way=wallTip&&gap2(wallTip.p,from)>1?segment(from,wallTip.p,0).u:wallChain.points.length>1?segment(wallChain.points.at(-2),from,0).u:[1,0];
+  const to=add2(from,way,value).map(n=>Math.round(n*1000)/1000);
+  if(!inRoom(to))return floorMessage('That length runs outside the room.');
+  return wallTo({p:to,guides:[]});
+ }
+ const i=wallLast&&room.items.find(o=>o.id===wallLast.id);
+ if(i){setWallLength(i,value,wallLast.to);const l=wallLine(i);wallLast.to=gap2(l.a,wallLast.to)<gap2(l.b,wallLast.to)?l.a:l.b}
+}
+// Change length by moving one end: the free one if the other is joined.
+function setWallLength(i,value,end=null){
+ const lines=wallsOf(room.items),l=lines.find(o=>o.id===i.id);
+ const k=end?(gap2(l.a,end)<gap2(l.b,end)?'a':'b'):heldBy(lines,l,'b')&&!heldBy(lines,l,'a')?'a':'b',other=k==='a'?'b':'a';
+ const to=add2(l[other],l.u,k==='b'?value:-value),items=copyItems();
+ remember();
+ if(!applyWalls(items,endMoved(lines,i.id,k,to))){historyStack.pop();const m=$('status').textContent;return floorMessage(m)}
+ commit();
+}
+// Shown anticlockwise from horizontal. Turns about the joined end.
+const wallAngle=l=>Math.round((360-degrees(Math.atan2(l.u[1],l.u[0])))%180*10)/10;
+function setWallAngle(i,value){
+ const lines=wallsOf(room.items),l=lines.find(o=>o.id===i.id),k=heldBy(lines,l,'b')&&!heldBy(lines,l,'a')?'a':'b',other=k==='a'?'b':'a';
+ const by=((wallAngle(l)-value)%180+270)%180-90,items=copyItems();
+ const to=add2(l[other],rotateXY(...sub2(l[k],l[other]),by));
+ if(Math.abs(by)<.05)return;
+ remember();
+ if(!applyWalls(items,endMoved(lines,i.id,k,to))){historyStack.pop();const m=$('status').textContent;return floorMessage(m)}
+ commit();
+}
+function resizeOpening(i,value){
+ if(i.type==='Door')return resizeDoor(i,value);
+ const [u,v]=openAlong(i);
+ return openingAt({...i,[i.w>=i.h?'w':'h']:value},pivot(i),[-v,u]);
+}
+function setWallThickness(i,value){
+ const l=wallLine(i);
+ if(!(value>=20&&value<l.length&&value<=1000))return floorMessage('Thickness must be between 20 mm and the length of the wall.');
+ remember();Object.assign(i,wallShape(l.a,l.b,value));commit();
+}
+
+// ---- moving with the pointer or the arrow keys
+function beginWallDrag(e,p,k=null){
+ const i=current();
+ drag={id:e.pointerId,wallEdit:k||'body',items:copyItems(),lines:wallsOf(room.items),from:p,guides:[]};
+ svg.setPointerCapture(e.pointerId);
+}
+function dragWall(e,p){
+ const i=current(),{lines,items,wallEdit:k,from}=drag,l=lines.find(o=>o.id===i.id);
+ let ends,guides=[];
+ if(k!=='body'){
+  const moved=i.id===wallLoose?[]:meeting(lines,l[k],i.id).map(m=>m.l.id);
+  const hit=snapWallPoint(add2(l[k],sub2(p,from)),{from:l[k==='a'?'b':'a'],skip:[i.id,...moved],event:e});
+  guides=hit.guides;ends=endMoved(lines,i.id,k,hit.p);drag.spot=hit.kind?hit.p:null;
+ }else{
+  const move=sub2(p,from),held=i.id!==wallLoose&&(heldBy(lines,l,'a')||heldBy(lines,l,'b')),n=[-l.u[1],l.u[0]];
+  const axis=Math.abs(n[0])===1?0:Math.abs(n[1])===1?1:-1;
+  if(held&&axis<0)ends=wallShifted(lines,i.id,[n[0]*snap(dot2(move,n)),n[1]*snap(dot2(move,n))]);
+  else if(held){
+   const at=l.a[axis]+move[axis],points=snapPoints(lines.filter(o=>o.id!==i.id&&!parallel(o.u,l.u)?false:o.id!==i.id)).filter(q=>gap2(q,l.a)>1&&gap2(q,l.b)>1);
+   const near=e?.altKey?null:points.map(q=>[Math.abs(q[axis]-at),q]).filter(([d])=>d<=reach(e)/2).sort((a,b)=>a[0]-b[0])[0]?.[1];
+   const d=[0,0];d[axis]=clamp(near?near[axis]:snap(at),0,axis?room.h:room.w)-l.a[axis];
+   if(near){const q=add2(l.a,d);guides=[[near,q]]}
+   ends=wallShifted(lines,i.id,d);
+  }else{
+   // A free wall catches on whatever either end comes near.
+   const hits=['a','b'].map(end=>{const q=add2(l[end],move);return [snapWallPoint(q,{skip:[i.id],event:e}),l[end],q]});
+   const [hit,was]=hits.filter(h=>h[0].kind).sort((a,b)=>gap2(a[0].p,a[2])-gap2(b[0].p,b[2]))[0]||hits[0];
+   let d=sub2(hit.p,was);
+   for(const a of [0,1])d[a]=clamp(d[a],-Math.min(l.a[a],l.b[a]),(a?room.h:room.w)-Math.max(l.a[a],l.b[a]));
+   guides=hit.guides;ends=wallShifted(lines,i.id,d);
+  }
+ }
+ if(!drag.moved){
+  if(gap2(p,from)<mmPerPixel()*3)return;
+  remember();drag.moved=true;
+ }
+ drag.guides=guides;
+ if(applyWalls(items,ends)){drag.note='';render()}else{drag.note=$('status').textContent;render();$('status').textContent=drag.note}
+}
+function nudgeWall(i,delta){
+ const lines=wallsOf(room.items),l=lines.find(o=>o.id===i.id),n=[-l.u[1],l.u[0]],held=wallHeld(i);
+ const d=held?[n[0]*dot2(delta,n),n[1]*dot2(delta,n)]:delta;
+ if(Math.hypot(...d)<1e-6)return;
+ const items=copyItems();remember();
+ if(!applyWalls(items,wallShifted(lines,i.id,d))){historyStack.pop();return}
+ commit();
+}
+// Doors and windows slide along the wall under the pointer and hop between walls.
+function dragOpening(e,p){
+ const i=current(),was=drag.original,c=add2(openCentre(was),[p[0]-drag.x,p[1]-drag.y]);
+ const l=nearestLine(c,reach(e,20),openWidth(was));
+ if(!l)return false;
+ const next=placeIn({...was,angle:i.angle,w:i.w,h:i.h,x:i.x,y:i.y},l,c);
+ if(!next)return true;
+ if(next.x===i.x&&next.y===i.y&&next.angle===i.angle)return true;
+ if(!drag.moved){remember();drag.moved=true}
+ Object.assign(i,next);render();return true;
+}
+function wallCursor(l){
+ const a=Math.abs(degrees(Math.atan2(l.u[1],l.u[0])))%180;
+ return a<23||a>157?'ns-resize':a>67&&a<113?'ew-resize':l.u[0]*l.u[1]>0?'nesw-resize':'nwse-resize';
+}
+
+// ---- drawing
+function wallLayer(bad){
+ const walls=room.items.filter(i=>isWall(i)&&visible(i)),lines=walls.map(wallLine),wide=mmPerPixel()*26;let out='';
+ // Fill the notch where two walls meet at a corner.
+ for(let i=0;i<lines.length;i++)for(let j=i+1;j<lines.length;j++)for(const k of ['a','b'])for(const m of ['a','b'])if(gap2(lines[i][k],lines[j][m])<=1){
+  const p=lines[i][k],q=add2(p,lines[i].u,k==='a'?2:-2),r=add2(p,lines[j].u,m==='a'?2:-2);
+  out+=`<path d="M${q}L${p}L${r}" fill="none" stroke="#334d61" stroke-width="${Math.min(lines[i].t,lines[j].t)}" stroke-linejoin="miter" stroke-miterlimit="6"/>`;
+ }
+ walls.forEach((i,n)=>{
+  const l=lines[n],colour=selected===i.id?'#078a7b':bad.has(i.id)?'#ce542f':'#334d61';
+  const doors=inWall(i).filter(d=>d.type==='Door').map(d=>{const s=along(l,openCentre(d)),h=openingWidth(d)/2;return [s-h,s+h]}).sort((a,b)=>a[0]-b[0]);
+  let from=0,body='';
+  for(const [lo,hi] of [...doors,[l.length,l.length]]){
+   if(lo>from)body+=line(...add2(l.a,l.u,from),...add2(l.a,l.u,lo),colour,l.t);
+   from=Math.max(from,hi);
+  }
+  out+=`<g data-id="${i.id}" data-free-wall style="cursor:${i.locked?'default':wallCursor(l)}"><title>${esc(i.name)}${i.locked?' · Locked':''}</title>${line(...l.a,...l.b,'transparent',Math.max(l.t,wide))}${body}</g>`;
+ });
+ return out;
+}
+function lengthTag(a,b,t,extra=''){
+ const s=mmPerPixel(),l=segment(a,b,t);let n=[-l.u[1],l.u[0]];if(n[1]>0||n[1]===0&&n[0]>0)n=[-n[0],-n[1]];
+ const text=Math.round(l.length)+' mm'+extra,c=add2(add2(a,l.u,l.length/2),n,-(t/2+17*s)),w=(text.length*7.4+14)*s;
+ let angle=degrees(Math.atan2(l.u[1],l.u[0]));if(angle>90)angle-=180;if(angle<=-90)angle+=180;
+ if(l.length<w)angle=0;
+ return `<g transform="translate(${c}) rotate(${angle})" pointer-events="none"><rect x="${-w/2}" y="${-11*s}" width="${w}" height="${22*s}" rx="${7*s}" fill="white" stroke="#0d9488" stroke-width="${s}"/>${label(0,0,text,12.5*s,'#0f766e')}</g>`;
+}
+function guideLines(guides){
+ const s=mmPerPixel();
+ return guides.map(([a,b])=>`<path d="M${a}L${b}" stroke="#d946ef" stroke-width="${1.5*s}" stroke-dasharray="${6*s} ${4*s}" pointer-events="none"/><circle cx="${a[0]}" cy="${a[1]}" r="${3.5*s}" fill="#d946ef" pointer-events="none"/>`).join('');
+}
+function wallHandles(i){
+ const l=wallLine(i),s=mmPerPixel();
+ return '<g id="wallHandles">'+guideLines(drag?.guides||[])+lengthTag(l.a,l.b,l.t)+(i.locked?'':['a','b'].map(k=>`<g data-wall-end="${k}" transform="translate(${l[k]}) scale(${s})" style="cursor:move"><title>Drag to stretch or turn this wall</title><circle r="20" fill="transparent"/><circle r="9" fill="white" stroke="#087e74" stroke-width="3"/></g>`).join(''))+'</g>';
+}
+function wallToolArt(){
+ const s=mmPerPixel(),from=drag?.drawing?(drag.fresh&&!drag.pulled?null:drag.from):wallChain?.points.at(-1),tip=wallTip;let out='';
+ if(tip)out+=guideLines(tip.guides);
+ if(from&&tip&&gap2(from,tip.p)>1){
+  const l=segment(from,tip.p,wallThickness),angle=Math.round(Math.abs(degrees(Math.atan2(l.u[1],l.u[0])))*10)/10;
+  out+=`<path d="M${from}L${tip.p}" stroke="#078a7b" stroke-opacity=".65" stroke-width="${wallThickness}"/>`+lengthTag(from,tip.p,wallThickness,angle%90?' · '+Math.round((angle>90?180-angle:angle)*10)/10+'°':'');
+ }
+ for(const [p,on] of [[from,false],[tip?.p,true]])if(p)out+=`<circle cx="${p[0]}" cy="${p[1]}" r="${(on&&tip.kind&&tip.kind!=='align'?9:5)*s}" fill="${on&&tip.kind&&tip.kind!=='align'?'white':'#078a7b'}" stroke="#078a7b" stroke-width="${3*s}"/>`;
+ return out;
+}
+function paintWallTool(){
+ const g=$('wallTool');if(g)g.innerHTML=wallToolArt();
+ const from=drag?.drawing?drag.from:wallChain?.points.at(-1),field=document.querySelector('#sel-bar [data-wall-length]');
+ if(field&&wallChain)field.placeholder=from&&wallTip?Math.round(gap2(from,wallTip.p)):'';
+}
+function wallHint(){
+ const click=matchMedia('(pointer:coarse)').matches?'tap':'click',Click=click==='tap'?'Tap':'Click';
+ return wallChain?`${Click} the next corner, or type a length · ${Click} the last point again to finish`:`Drag to draw a wall, or ${click} each corner in turn`;
+}
+function wallBar(){
+ const last=!wallChain&&wallLast&&room.items.find(i=>i.id===wallLast.id);
+ const html='<span class="ui-name">Walls</span>'+`<label class="ui-value"><small>Thick</small><input type="number" min="20" max="1000" data-wall-thick value="${wallThickness}" aria-label="Wall thickness in mm"></label>`+
+  (wallChain||last?`<label class="ui-value"><small>Length</small><input type="number" min="1" data-wall-length value="${last?Math.round(wallLine(last).length):''}" aria-label="Wall length in mm"></label>`:'')+
+  `<i class="ui-sep"></i><button type="button" data-wall-done>${wallChain?'Finish wall':'Done'}</button>`;
+ UI.select('walls',html,root=>{
+  root.querySelector('[data-wall-thick]').onchange=e=>{const v=Math.round(e.target.valueAsNumber);if(v>=20&&v<=1000)wallThickness=v;else e.target.value=wallThickness;paintWallTool()};
+  const field=root.querySelector('[data-wall-length]');
+  const use=()=>{const v=field.valueAsNumber;if(!Number.isFinite(v))return;if(wallChain)field.value='';field.blur();wallLength(v);svg.focus({preventScroll:true})};
+  if(field)if(wallChain)field.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();use()}};else field.onchange=use;
+  root.onclick=e=>{if(!e.target.closest('[data-wall-done]'))return;if(wallChain){endChain();render()}else setMode('move')};
+ },()=>({left:0,right:innerWidth,width:innerWidth,top:50,bottom:54}));
+}
+function undoWall(){
+ // Step back one corner at a time while a run of walls is being drawn.
+ const points=wallChain?.points;
+ if(points?.length===1){endChain();render();return true}
+ return false;
+}
+// The outer walls take whatever is fixed to them when the room changes size.
+function edgeChanges(k,value){
+ const axis=k==='w'?0:1,items=copyItems(),lines=wallsOf(room.items),at=room[k],ends=new Map(),moved=new Map();
+ for(const l of lines)for(const e of ['a','b'])if(Math.abs(l[e][axis]-at)<1){const p=[...(ends.get(l.id)||l)[e]];p[axis]=value;ends.set(l.id,{...(ends.get(l.id)||{a:l.a,b:l.b}),[e]:p})}
+ const edge=roomEdges()[axis?1:3];
+ for(const d of room.items)if(isOpening(d)&&!wallUnder(d)&&sitsIn(edge,d))moved.set(d.id,{[axis?'y':'x']:d[axis?'y':'x']+value-at});
+ const old=room[k];room[k]=Math.max(old,value);const {out,error}=wallChanges(items,ends);room[k]=old;
+ if(error)return {error};
+ for(const [id,next] of out)moved.set(id,next);
+ return {moved};
+}
+
 // Cross-sections change slope at projected corners. Work in aisle coordinates
 // so that a diagonal aisle measures clearance perpendicular to its centre line.
 function clearWidth(aisle){
  const horizontal=aisle.w>=aisle.h,half=Math.max(aisle.w,aisle.h)/2,side=Math.min(aisle.w,aisle.h)/2;
  const stops=new Set([-half,half]);
- const blocks=room.items.filter(i=>solid(i)&&intersects(i,aisle)).map(i=>{
+ const blocks=solids().filter(i=>intersects(i,aisle)).map(i=>{
   const poly=corners(i).map(p=>{
    const [x,y]=localPoint(aisle,p);
    return horizontal?[x,y]:[y,x];
@@ -1466,12 +1998,14 @@ function clearWidth(aisle){
  return Math.round(narrowest);
 }
 function checks(){
- const result=[], blocks=room.items.filter(solid);
- for(const a of room.items){
-  const warning=trackWarning(a);
+ const result=[], blocks=solids();
+ const found=(b,a)=>result.some(([x,y])=>x.id===b.id&&y.id===a.id&&x.id!==y.id);
+ for(const a of room.items.flatMap(wallPieces)){
+  const warning=trackWarning(a),host=a.type==='Door'?wallUnder(a)?.id:null;
   if(warning)result.push([a,a,warning]);
   for(const b of blocks){
-   if(a===b||solid(a)&&a.id>b.id||a.type==='Window')continue;
+   // Walls join each other freely, and a door belongs in its own wall.
+   if(a.id===b.id||b.id===host||isWall(a)&&isWall(b)||found(b,a)||solid(a)&&a.id>b.id||a.type==='Window')continue;
    if(service(a)){
     if(distance(a,b)<1&&b.type!=='Wall')result.push([b,a,b.name+' covers '+a.name]);
    }else if(a.type==='Door'?blocksDoor(a,b):intersects(a,b)){
@@ -1584,10 +2118,13 @@ function draw(issues){
  for(const y of [0,h])content+=line(-565,y,-245,y);
  content+=label(w/2,-605,metres(w),170,'var(--ink2)')+label(-625,h/2,metres(h),170,'var(--ink2)',-90);
  if(room.cells)content+=roomDrawing()+wallDrawing();
- const rank=i=>service(i)?4:i.type==='Walkway'?0:i.type==='Door'?2:i.type==='Wall'?1:3;
- for(const i of room.items.filter(visible).sort((a,b)=>rank(a)-rank(b)))content+=shape(i,bad.has(i.id));
+ const rank=i=>service(i)?4:i.type==='Walkway'?0:i.type==='Door'?2:3;
+ const seen=room.items.filter(i=>visible(i)&&!isWall(i)).sort((a,b)=>rank(a)-rank(b));
+ content+=seen.filter(i=>!rank(i)).map(i=>shape(i,bad.has(i.id))).join('')+wallLayer(bad)+seen.filter(rank).map(i=>shape(i,bad.has(i.id))).join('');
  const chosen=current();
- if(mode==='move'&&chosen&&!chosen.locked&&!service(chosen)&&visible(chosen))content+=rotationHandle(chosen);
+ if(mode==='move'&&chosen&&!chosen.locked&&!service(chosen)&&visible(chosen)&&!isWall(chosen)&&!lineUnder(chosen))content+=rotationHandle(chosen);
+ if(mode==='move'&&isWall(chosen)&&visible(chosen))content+=wallHandles(chosen);
+ if(mode==='wall')content+='<g id="wallTool" pointer-events="none">'+wallToolArt()+'</g>';
  if(measure.length){
   for(const [x,y] of measure)content+=`<circle cx="${x}" cy="${y}" r="55" fill="#cc4b23"/>`;
   if(measure.length===2){
@@ -1609,10 +2146,19 @@ function inspect(){
   panel.innerHTML=`<h3>${room.cells?'Floor':'Room'} · mm</h3><h2>${esc(planName())}</h2><div class="fields">${field('w','Width',room.w,2500)}${field('h','Depth',room.h,2500)}</div><p>${(room.w*room.h/1e6).toFixed(1)} m² · Select an item to edit its position.</p>`;
   return;
  }
+ if(isWall(i)){
+  const l=wallLine(i),inside=inWall(i);
+  panel.innerHTML=`<h3>Wall · mm</h3><div class="fields"><label class="wide">Label<input data-field="name" value="${esc(i.name)}" maxlength="40"></label>
+  ${field('length','Length',Math.round(l.length),100)}${field('thick','Thickness',Math.round(l.t),20)}<label class="wide">Angle (°)<input type="number" data-field="angle" step="0.1" value="${wallAngle(l)}"></label></div>
+  <p>Drag the wall sideways to move it, or an end to stretch or turn it. Joined walls follow.</p>
+  ${inside.length?'<h3>In this wall</h3>'+inside.map(d=>`<button class="point" data-issue="${d.id}">${esc(d.name)} · ${Math.round(openWidth(d))} mm</button>`).join(''):''}`;
+  if(i.locked)panel.querySelectorAll('input').forEach(b=>b.disabled=true);
+  return;
+ }
  const bounds=tilt(i)?extent(i):i;
  panel.innerHTML=`<h3>${i.type==='Door'?doorTypes[doorStyle(i)]:i.type} · mm</h3><div class="fields"><label class="wide">Label<input data-field="name" value="${esc(i.name)}" maxlength="40"></label>
  ${field('x',service(i)?'X':'Left',Math.round(bounds.x))}${field('y',service(i)?'Y':'Top',Math.round(bounds.y))}
- ${service(i)?field('height','Above floor',i.height):i.type==='Door'?field('w','Opening width',openingWidth(i),100):field('w','Width',i.w,100)+field('h','Depth',i.h,100)}</div>
+ ${service(i)?field('height','Above floor',i.height):isOpening(i)?field('w','Opening width',Math.round(openWidth(i)),100):field('w','Width',i.w,100)+field('h','Depth',i.h,100)}</div>
  ${service(i)?'':`<div class="fields"><label class="wide">Angle (°)<input type="number" data-field="angle" step="0.1" value="${i.angle}"></label></div>`}
  <p>Measured from the top-left corner.${service(i)||i.locked?'':' Space turns 90°. Drag the circular handle to rotate freely.'}</p>
  ${i.type==='Door'?doorButtons(i):''}
@@ -1630,6 +2176,9 @@ function render(){
  draw(issues);inspect();
  $('status').textContent=mode==='place'?'Click to place '+partName(chosenPart)+' · Esc cancels':mode==='measure'?measure.length===2?'Distance: '+Math.round(Math.hypot(measure[1][0]-measure[0][0],measure[1][1]-measure[0][1]))+' mm · Click to measure again':measure.length?'Pick the end point':'Pick a starting point':i?i.name+(i.locked?' · Locked in place':' · Drag to move or edit dimensions'):'Select an object or adjust the room dimensions';
  if(i&&!service(i)&&!i.locked&&mode==='move')$('status').textContent=i.name+' · '+i.angle+'°'+(drag?.rotate?(i.angle%45===0?' · Snapped':' · Rotating'):' · Space turns 90° · Drag the handle to rotate');
+ if(i&&mode==='move'&&lineUnder(i))$('status').textContent=i.name+' · Drag along the wall, or onto another';
+ if(isWall(i)&&mode==='move')$('status').textContent=drag?.note||i.name+' · '+Math.round(wallLine(i).length)+' mm';
+ if(mode==='wall')$('status').textContent=wallHint();
  if(room.cells&&mode==='move'&&!i)$('status').textContent=edges[partition]?'Drag the wall to resize rooms or drag a doorway along it':activeRoom?room.names[activeRoom]+' · '+area(activeRoom).toFixed(2)+' m² · Select a wall or split this room':'Select a room or a shared wall';
  if(mode==='place'&&!services[chosenPart])$('status').textContent='Place '+partName(chosenPart)+' · '+placementAngle+'° · Space turns 90° · Esc cancels';
  if(mode==='moveDoor')$('status').textContent='Click a shared wall for the doorway · Esc cancels';
@@ -1653,7 +2202,10 @@ function action(k){
  const i=current();if(!i||i.locked&&!['copy','lock'].includes(k))return;
  if(k==='rotate')return rotateSelection(i.angle+90);
  remember();
- if(k==='delete'){room.items=room.items.filter(a=>a!==i);selected=null}
+ if(k==='delete'){
+  const gone=isWall(i)?[i,...inWall(i)]:[i];
+  room.items=room.items.filter(a=>!gone.includes(a));selected=null;
+ }
  if(k==='copy'){
   const a={...i,id:++serial,x:i.x+250,y:i.y+250,locked:false};
   confine(a);room.items.push(a);selected=a.id;
@@ -1672,17 +2224,28 @@ $('properties').onchange=e=>{
  if(!k)return;
  if(k==='angle'){
   if(!Number.isFinite(input.valueAsNumber))return inspect();
+  if(isWall(i))return setWallAngle(i,input.valueAsNumber);
   rotateSelection(input.valueAsNumber);inspect();return;
  }
  let value=k==='name'?input.value.trim():Math.round(input.valueAsNumber);
  if(k==='name'?!value:!Number.isFinite(value)||value<Number(input.min)||value>50000){inspect();return}
+ if(k==='length')return setWallLength(i,value);
+ if(k==='thick')return setWallThickness(i,value);
  if(i){
-  const next=i.type==='Door'&&k==='w'?resizeDoor(i,value):{...i,[k]:value};
+  const next=isOpening(i)&&k==='w'?resizeOpening(i,value):{...i,[k]:value};
+  if(k==='w'&&wallUnder(i)&&!wallUnder(next))return floorMessage('That is too wide for its wall.');
   if(tilt(i)&&(k==='x'||k==='y'))next[k]+=i[k]-extent(i)[k];
   if(!confine(next))return floorMessage('Those dimensions do not fit within the floor.');
   remember();Object.assign(i,next);commit();return;
  }
+ const {moved,error}=i?{moved:new Map()}:edgeChanges(k,value);
+ if(error)return floorMessage(error);
  if(room.items.some(a=>{
+  if(isWall(a)){
+   const l=wallLine({...a,...moved.get(a.id)}),n=k==='w'?0:1;
+   return Math.max(l.a[n],l.b[n])>value+1e-7;
+  }
+  if(moved.has(a.id))return false;
   const axis=k==='w'?'x':'y';
   if(room.cells&&service(a)&&a[axis]===room[k])return false;
   const b=extent(a);
@@ -1698,6 +2261,7 @@ $('properties').onchange=e=>{
   for(const a of room.items)if(service(a)&&a[axis]===room[k])a[axis]=value;
  }else remember();
  target[k]=value;
+ for(const [id,next] of moved)Object.assign(room.items.find(a=>a.id===id),next);
  fit();
  commit();
 };
@@ -1741,6 +2305,9 @@ svg.onpointerdown=e=>{
  svg.focus({preventScroll:true});
  const [x,y]=point(e),X=clamp(snap(x),0,room.w),Y=clamp(snap(y),0,room.h);
  if(e.target.closest('#rotateHandle'))return beginRotation(e,x,y);
+ if(mode==='wall')return wallDown(e,[x,y]);
+ const wallEnd=e.target.closest('[data-wall-end]');
+ if(wallEnd&&mode==='move')return beginWallDrag(e,[x,y],wallEnd.dataset.wallEnd);
  if(mode.startsWith('split')){
   if(atRoom(x,y)!==activeRoom)return floorMessage('Click inside the highlighted room.');
   return mode==='splitX'?splitSpace('x',X):splitSpace('y',Y);
@@ -1756,6 +2323,18 @@ svg.onpointerdown=e=>{
  if(mode==='place'){
   if(wallHit&&doorPart(chosenPart))return placeOpening(+wallHit.dataset.wall,X,Y);
   const a=item(chosenPart,X,Y);
+  if(isOpening(a)){
+   const host=nearestLine([x,y],reach(e,20),openWidth(a));
+   if(host){
+    const fitted=placeIn({...a,fresh:true},host,[x,y]);
+    if(!fitted)return floorMessage('No clear '+openWidth(a)+' mm section on that wall.');
+    fitted.name=partName(chosenPart);
+    remember();room.items.push(fitted);selected=fitted.id;hidden.delete('Layout');setMode('move');save();
+    // Keep holding to slide it into place.
+    drag={id:e.pointerId,part:true,moved:true,original:{...fitted},x,y,left:fitted.x,top:fitted.y,px:x,py:y};
+    svg.setPointerCapture(e.pointerId);return;
+   }
+  }
   a.name=partName(chosenPart);a.angle=placementAngle;
   if(placementAngle%180)[a.w,a.h]=[a.h,a.w];
   a.x-=a.w/2;a.y-=a.h/2;
@@ -1780,14 +2359,18 @@ svg.onpointerdown=e=>{
  const hit=e.target.closest('[data-id]');
  selected=hit?+hit.dataset.id:null;
  const i=current();
- if(i&&!i.locked)drag={id:e.pointerId,part:true,x,y,left:i.x,top:i.y,px:x,py:y};
+ if(i?.id!==wallLoose)wallLoose=null;
+ if(isWall(i)&&!i.locked)beginWallDrag(e,[x,y]);
+ else if(i&&!i.locked)drag={id:e.pointerId,part:true,original:{...i},x,y,left:i.x,top:i.y,px:x,py:y};
  else if(!i&&zoom>1)drag={id:e.pointerId,pan:true,x,y};
  if(drag)svg.setPointerCapture(e.pointerId);
  setMode('move');
 };
 svg.onpointermove=e=>{
+ if(mode==='wall'&&(!drag||e.pointerId===drag.id))return wallMove(e,point(e));
  if(!drag||e.pointerId!==drag.id)return;
  const [x,y]=point(e);
+ if(drag.wallEdit)return dragWall(e,[x,y]);
  if(drag.rotate)return dragRotation(x,y);
  if(drag.opening)return dragDoor(x,y);
  if(drag.wall){
@@ -1800,12 +2383,18 @@ svg.onpointermove=e=>{
  }
  const i=current();if(!i)return;
  drag.px=x;drag.py=y;
+ if(isOpening(i)){
+  if(dragOpening(e,[x,y]))return;
+  const {w,h,angle}=drag.original;Object.assign(i,{w,h,angle});
+ }
  const bounds=extent(i),dx=tilt(i)?bounds.x-i.x:0,dy=tilt(i)?bounds.y-i.y:0;
  const X=snap(drag.left+dx+x-drag.x)-dx,Y=snap(drag.top+dy+y-drag.y)-dy;
  if(i.x===X&&i.y===Y)return;
  if(!drag.moved){remember();drag.moved=true}
  i.x=X;i.y=Y;confine(i);render();
 };
+svg.onpointerup=e=>{if(drag?.drawing&&drag.id===e.pointerId){wallUp();drag=null;render()}};
+svg.onpointerleave=()=>{if(mode==='wall'&&!drag&&!wallChain&&wallTip){wallTip=null;paintWallTool()}};
 svg.onlostpointercapture=e=>{if(drag?.id===e.pointerId){drag=null;commit()}};
 
 function partPreview(type,w,h){
@@ -1845,6 +2434,7 @@ $('parts').onclick=e=>{
   category='All';$('query').value='';renderCatalogue();$('query').focus();return;
  }
  const card=e.target.closest('[data-part]');if(!card)return;
+ if(card.dataset.part==='Wall'){$('catalogue').close();return startWalls()}
  chosenPart=card.dataset.part;placementAngle=0;
  $('repeat').textContent='＋ '+partName(chosenPart);
  $('repeat').classList.add('ready');
@@ -1861,12 +2451,16 @@ $('layers').onchange=e=>{
  if(current()&&!visible(current()))selected=null;render();
 };
 $('roomList').onclick=e=>{const b=e.target.closest('[data-zone]');if(b)selectRoom(+b.dataset.zone)};
-for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>setMode(b.dataset.mode);
+for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>b.dataset.mode==='wall'?startWalls():setMode(b.dataset.mode);
 $('reset').onclick=resetPlan;
 $('undo').onclick=()=>{
+ if(mode==='wall'&&undoWall())return;
  if(!historyStack.length)return;
+ const drawing=mode==='wall',points=wallChain?.points.slice(0,-1);
  room=JSON.parse(historyStack.pop());partition=null;activeRoom=room.cells?.[0]?.id;if(!current())selected=null;
- fit();setMode('move');save();
+ if(zoom===1)fit();setMode(drawing?'wall':'move');
+ if(drawing){wallLast=wallTip=null;wallChain=points?.length?{points}:null;render()}
+ save();
 };
 $('fit').onclick=fit;
 function zoomBy(f){
@@ -1881,7 +2475,7 @@ function turnDraggedPart(i){
  if(!next)return floorMessage('That rotation does not fit within the floor.');
  if(!drag.moved){remember();drag.moved=true}
  Object.assign(i,next);
- Object.assign(drag,{x:px,y:py,left:i.x,top:i.y});
+ Object.assign(drag,{x:px,y:py,left:i.x,top:i.y,original:{...i}});
  render();
 }
 document.addEventListener('keydown',e=>{
@@ -1903,13 +2497,27 @@ document.addEventListener('keydown',e=>{
   }
   return;
  }
+ if(mode==='wall'){
+  if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();if(wallChain){endChain();render()}else setMode('move');return}
+  const field=wallChain&&/^\d$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&document.querySelector('#sel-bar [data-wall-length]');
+  if(field){field.value='';field.focus();return}
+ }
  if(e.key==='Escape')setMode('move');
+ if(e.key.toLowerCase()==='w'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)return startWalls();
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$('undo').click()}
  if(e.key==='Delete')action('delete');
  if(e.key.toLowerCase()==='r'&&!e.ctrlKey&&!e.metaKey)action('rotate');
  const delta={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key],i=current();
  if(delta&&i&&!i.locked){
-  e.preventDefault();remember();i.x+=delta[0]*+$('snap').value;i.y+=delta[1]*+$('snap').value;confine(i);commit();
+  e.preventDefault();
+  const by=delta.map(n=>n*$('snap').value),host=lineUnder(i);
+  if(isWall(i))return nudgeWall(i,by);
+  if(host){
+   const next=placeIn(i,host,add2(openCentre(i),by));
+   if(next&&(next.x!==i.x||next.y!==i.y)){remember();Object.assign(i,next);commit()}
+   return;
+  }
+  remember();i.x+=delta[0]*+$('snap').value;i.y+=delta[1]*+$('snap').value;confine(i);commit();
  }
 });
 
@@ -2142,8 +2750,8 @@ function closeDetails(){panel_.classList.remove('drawer-open');UI.placeBar();she
 Phone.init({panel:panel_,open:openDetails,close:closeDetails,refresh:()=>render(),pinned:()=>store_('floorplan.pin')==='1',pin:on=>{keep_('floorplan.pin',on?'1':'0');if(on)openDetails()}});
 function planDistances(){
  svg.querySelector('#planDistances')?.remove();
- const i=current();if(!i||service(i)||drag?.rotate||['Door','Window','Wall','Walkway'].includes(i.type)||mode!=='move')return;
- const b=extent(i),cy=b.y+b.h/2,cx=b.x+b.w/2,others=room.items.filter(a=>a!==i&&solid(a)&&visible(a)&&a.type!=='Wall').map(a=>extent(a));
+ const i=current();if(!i||service(i)||drag?.rotate||['Door','Window','Walkway'].includes(i.type)||mode!=='move'||isWall(i)&&tilt(i))return;
+ const b=extent(i),cy=b.y+b.h/2,cx=b.x+b.w/2,others=solids().filter(a=>a.id!==i.id&&visible(a)&&(isWall(a)?!tilt(a):!isWall(i))).map(a=>extent(a));
  // To the nearest thing on each side: another item, or the outer wall.
  const across=others.filter(o=>o.y<cy&&o.y+o.h>cy),down=others.filter(o=>o.x<cx&&o.x+o.w>cx);
  const left=Math.max(0,...across.filter(o=>o.x+o.w<=b.x+1).map(o=>o.x+o.w)),right=Math.min(room.w,...across.filter(o=>o.x>=b.x+b.w-1).map(o=>o.x));
@@ -2151,16 +2759,25 @@ function planDistances(){
  const s=Math.max(room.w/8000,room.h/5500)/zoom,part=(x,y,X,Y)=>{const d=Math.round(Math.hypot(X-x,Y-y));if(d<30)return'';const mx=(x+X)/2,my=(y+Y)/2,w=String(d).length*82*s+90*s;
   return `<path d="M${x} ${y}L${X} ${Y}" stroke="#0d9488" stroke-width="${16*s}" stroke-dasharray="${50*s} ${38*s}" fill="none"/>`+(d>w*1.1||y!==Y&&d>190*s?`<rect x="${mx-w/2}" y="${my-85*s}" width="${w}" height="${170*s}" rx="${40*s}" fill="white"/>${label(mx,my,String(d),125*s,'#0f766e')}`:'')};
  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='planDistances';g.setAttribute('pointer-events','none');
- g.innerHTML=part(left,cy,b.x,cy)+part(b.x+b.w,cy,right,cy)+part(cx,top,cx,b.y)+part(cx,b.y+b.h,cx,bottom);
- const handle=$('rotateHandle');handle?svg.insertBefore(g,handle):svg.append(g);
+ // A wall only needs the clear space on either side of it.
+ const sides=!isWall(i)||b.h>b.w,ends=!isWall(i)||b.w>=b.h;
+ g.innerHTML=(sides?part(left,cy,b.x,cy)+part(b.x+b.w,cy,right,cy):'')+(ends?part(cx,top,cx,b.y)+part(cx,b.y+b.h,cx,bottom):'');
+ const handle=$('rotateHandle')||$('wallHandles');handle?svg.insertBefore(g,handle):svg.append(g);
 }
 function shellBar(){
  const i=current(),btn=(k,l,t='')=>`<button type="button" data-bar="${k}" title="${t||l}">${l}</button>`,sep='<i class="ui-sep"></i>',tail=sep+`<button type="button" data-bar="details" aria-pressed="${detailsOpen()}">Details</button>`;
  const num=(k,l,v)=>`<label class="ui-value"><small>${l}</small><input type="number" data-size="${k}" value="${v}" aria-label="${l==='W'?'Width':'Depth'} in mm"></label>`;
  let html='',rect=null;
+ if(mode==='wall')return wallBar();
  if(mode!=='move')html='';
+ else if(isWall(i)){
+  const l=wallLine(i),field=(k,name,full,v)=>`<label class="ui-value"><small>${name}</small><input type="number" data-size="${k}" value="${Math.round(v)}" aria-label="${full} in mm"></label>`;
+  html=`<span class="ui-name">${esc(i.name)}</span>`+field('length','Length','Length',l.length)+field('thick','Thick','Thickness',l.t)+btn('addDoor','＋ Door')+btn('addWindow','＋ Window')+
+   (wallJoined(i)?`<button type="button" data-bar="detach" aria-pressed="${wallLoose===i.id}" title="Move this wall without the walls it joins">Detach</button>`:'')+btn('lock',i.locked?'Unlock':'Lock')+btn('delete','Remove','Remove with its doors and windows')+tail;
+  rect=()=>svg.querySelector('[data-id="'+i.id+'"]')?.getBoundingClientRect();
+ }
  else if(i){
-  html=`<span class="ui-name">${esc(i.name)}</span>`+(service(i)?'':i.type==='Door'?num('w','W',openingWidth(i)):num('w','W',i.w)+num('h','D',i.h))+(service(i)?'':btn('rotate','⟳ 90°','Rotate (Space)'))+btn('lock',i.locked?'Unlock':'Lock')+(!service(i)&&solid(i)&&i.type!=='Wall'?btn('near','Services','Nearest power, network, air and water'):'')+btn('copy','Duplicate')+btn('delete','Remove')+tail;
+  html=`<span class="ui-name">${esc(i.name)}</span>`+(service(i)?'':isOpening(i)?num('w','W',Math.round(openWidth(i))):num('w','W',i.w)+num('h','D',i.h))+(service(i)?'':lineUnder(i)?i.type==='Door'?btn('rotate','Flip','Open the other way (Space)'):'':btn('rotate','⟳ 90°','Rotate (Space)'))+btn('lock',i.locked?'Unlock':'Lock')+(!service(i)&&solid(i)?btn('near','Services','Nearest power, network, air and water'):'')+btn('copy','Duplicate')+btn('delete','Remove')+tail;
   rect=()=>{ // clear of the rotate handle as well as the item
    const a=svg.querySelector('[data-id="'+i.id+'"]')?.getBoundingClientRect(),h=$('rotateHandle')?.getBoundingClientRect();if(!a||!h)return a;
    const top=Math.min(a.top,h.top),bottom=Math.max(a.bottom,h.bottom);return{left:a.left,right:a.right,width:a.width,top,bottom}};
@@ -2172,12 +2789,15 @@ function shellBar(){
   rect=()=>{const c=parts(activeRoom)[0],m=svg.getScreenCTM(),x=c.x*m.a+m.e,y=c.y*m.d+m.f;return{left:x,right:x+c.w*m.a,width:c.w*m.a,top:y+70,bottom:y+c.h*m.d}};
  }
  UI.select(String(selected??partition??activeRoom),html,root=>{
-  for(const f of root.querySelectorAll('[data-size]'))f.onchange=()=>{const field=$('properties').querySelector('[data-field="'+f.dataset.size+'"]');if(!field)return;field.value=f.value;field.dispatchEvent(new Event('change',{bubbles:true}));f.value=current()?.[f.dataset.size]??f.value};
+  for(const f of root.querySelectorAll('[data-size]'))f.onchange=()=>{const field=$('properties').querySelector('[data-field="'+f.dataset.size+'"]');if(!field)return;field.value=f.value;field.dispatchEvent(new Event('change',{bubbles:true}));const now=current(),l=isWall(now)&&wallLine(now);f.value=l?Math.round(f.dataset.size==='length'?l.length:l.t):isOpening(now)?Math.round(openWidth(now)):now?.[f.dataset.size]??f.value};
   root.onclick=e=>{const b=e.target.closest('button');if(!b)return;
    if(b.dataset.floorAction)return floorAction(b);
    const k=b.dataset.bar;
    if(k==='details')return detailsOpen()?(keep_('floorplan.pin','0'),closeDetails()):(openDetails(),shellBar());
    if(k==='near'){UI.open(b,$('distances').innerHTML,{width:230,label:'Nearest connections'});return}
+   if(k==='addDoor')return addToWall('Door');
+   if(k==='addWindow')return addToWall('Window');
+   if(k==='detach'){wallLoose=wallLoose===i.id?null:i.id;return shellBar()}
    if(k.startsWith('split'))return setMode(k);
    action(k)};
   if(i?.locked)root.querySelectorAll('[data-size],[data-bar=rotate],[data-bar=delete]').forEach(x=>x.disabled=true);
@@ -2189,7 +2809,7 @@ function shellRender(issues){
  planDistances();shellBar();
  const pill=$('checkPill');pill.textContent=issues.length?issues.length+(issues.length===1?' conflict':' conflicts'):'✓ No conflicts';pill.classList.toggle('bad',!!issues.length);
  // Hints appear only while placing, measuring or turning something.
- $('status').dataset.quiet=String(mode==='move'&&!drag?.rotate&&!drag?.opening);
+ $('status').dataset.quiet=String(mode==='move'&&!drag?.rotate&&!drag?.opening&&!drag?.note);
  statusText=$('status').textContent;
  $('roomsButton').hidden=!room.cells;
  const i=current();Phone.title(i?i.name:room.cells&&edges[partition]?'Shared wall':room.cells&&activeRoom?room.names[activeRoom]:planName());
@@ -2205,12 +2825,12 @@ roomBox.addEventListener('click',e=>{if(e.target.closest('[data-zone]')){roomPic
 $('findButton').onclick=e=>UI.finder(e.currentTarget,'Find an item, room or command',q=>[
  ...room.items.filter(i=>i.name.toLowerCase().includes(q)).map(i=>({label:i.name,kind:service(i)?'Service':'Item',fn:()=>{selected=i.id;setMode('move')}})),
  ...(room.cells?zones().filter(z=>room.names[z].toLowerCase().includes(q)).map(z=>({label:room.names[z],kind:'Room',fn:()=>{selectRoom(z);roomPicked=true;shellBar()}})):[]),
- ...[['Insert a part','browse'],['Measure a distance','measureButton'],['Room size','sizeButton'],['Show or hide layers','layersButton'],['Plans, backups and recovery','fileMenu'],['Layout checks','checkPill'],['Undo','undo'],['Reset this plan','reset']].filter(c=>c[0].toLowerCase().includes(q)).map(([label,id])=>({label,kind:'Command',fn:()=>$(id).click()}))]);
+ ...[['Insert a part','browse'],['Draw walls','wallButton'],['Measure a distance','measureButton'],['Room size','sizeButton'],['Show or hide layers','layersButton'],['Plans, backups and recovery','fileMenu'],['Layout checks','checkPill'],['Undo','undo'],['Reset this plan','reset']].filter(c=>c[0].toLowerCase().includes(q)).map(([label,id])=>({label,kind:'Command',fn:()=>$(id).click()}))]);
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('findButton').click()}});
 $('sizeButton').addEventListener('click',()=>{openDetails();setMode('move')});
 addEventListener('resize',()=>UI.placeBar());
 if(Phone.pinned)openDetails();
-backLayers.push(()=>{if(mode!=='move'){setMode('move');return true}},()=>{if(detailsOpen()){keep_('floorplan.pin','0');closeDetails();return true}});
+backLayers.push(()=>{if(wallChain){endChain();render();return true}if(mode!=='move'){setMode('move');return true}},()=>{if(detailsOpen()){keep_('floorplan.pin','0');closeDetails();return true}});
 shellUp=true;
 
 const appsMenu = () => document.getElementById('appsw'), appsLogo = () => document.querySelector('#titlebar .logo');

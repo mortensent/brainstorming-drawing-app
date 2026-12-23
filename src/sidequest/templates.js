@@ -12,7 +12,7 @@ const REVIEW_TEMPLATES = [
     make: () => {
       const d = build('Preliminary Design Review', 'midnight', [
         { k: 't', t: 'title', key: true, next: 'ctx', c: { kicker: 'Preliminary Design Review', title: 'System Architecture & Tradeoffs', sub: 'Scope · interfaces · budgets · key risks' } },
-        { k: 'ctx', t: 'diagram', key: true, next: 'trade', c: { kicker: 'Architecture', title: 'System block diagram', notes: 'Link your Linkboard diagram in the side panel.' } },
+        { k: 'ctx', t: 'diagram', key: true, next: 'trade', c: { kicker: 'Architecture', title: 'System block diagram', notes: 'Link your Linkboard diagram in Details.' } },
         { k: 'trade', t: 'bullets', key: true, next: 'bud', c: { kicker: 'Design decisions', title: 'Key architectural tradeoffs', body: 'Selected topology and rationale\nAlternative designs evaluated\nInterface & connector standards\nKey assumptions & constraints' } },
         { k: 'bud', t: 'bullets', key: true, next: 'hub', c: { kicker: 'Engineering budgets', title: 'Power, mass & cost margins', body: 'Peak vs typical power demand\nBattery endurance / supply headroom\nMass and BOM target vs estimate\nCritical margins to watch' } },
         { k: 'hub', t: 'questions', key: true, next: 'sign', det: [['risks', 'Top technical risks & mitigations'], ['tests', 'Early validation & prototype plan']], c: { kicker: 'Discussion', title: 'Open PDR questions' } },

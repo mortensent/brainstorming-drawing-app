@@ -60,6 +60,7 @@ function startDecisionSession(){
   stopDecisionSession();
   const now=performance.now();
   for(const [id,g] of decisionGraphs())decisionSession.runs.set(id,Decisions.create(g,now));
+  if(!AUDIENCE)stepValues(now);
   if(!AUDIENCE&&decisionSession.runs.size)decisionSession.timer=setInterval(stepDecisions,100);
 }
 function mountDecisionSlide(el,s){
@@ -69,7 +70,7 @@ function mountDecisionSlide(el,s){
   host.style.cssText=`position:absolute;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;z-index:4`;
   const surface=el.querySelector('.dg'),dg=s.c.diagram;
   surface.replaceWith(host);
-  const drawing={surface,boxes:dg.boxes.filter(b=>!b.ghost),bounds:dgBounds(dg),links:dg.links};
+  const drawing={surface,boxes:dg.boxes.filter(b=>!b.ghost).map(b=>({...b,tint:PAL[b.color]||PAL.slate})),bounds:dgBounds(dg),links:dg.links};
   const save=AUDIENCE||VIEWER?null:(item,index)=>{
     const list=clone(run.graph.scenarios||[]);
     if(index<0)list.push(item);else list[index]=item;
@@ -82,10 +83,11 @@ function mountDecisionSlide(el,s){
 let phoneStack=null;
 function mountLiveStack(){
   phoneStack?.el.remove();phoneStack=null;
-  const s=S(PR.id),run=UPRIGHT.matches&&!AUDIENCE&&s.c.decisionView!=='drawing'&&!isPuzzle(s)&&decisionSession.runs.get(s.c.diagram?.logic?.id);
-  const was=presentEl.classList.contains('stacked');presentEl.classList.toggle('stacked',!!run);
-  if(run){phoneStack=liveStack(run,{change:stepDecisions});presentEl.append(phoneStack.el);phoneStack.el.classList.add('th-'+deck.theme)}
-  if(was!==!!run)requestAnimationFrame(()=>{if(PR.on&&!PR.busy){const old=presentEl.dataset.fit;if(old!==PR.id){presentEl.dataset.fit=PR.id;layoutPlayer();showNow()}}});
+  const s=S(PR.id),own=UPRIGHT.matches&&!AUDIENCE?valueStack(s):null,run=UPRIGHT.matches&&!AUDIENCE&&s.c.decisionView!=='drawing'&&!isPuzzle(s)&&decisionSession.runs.get(s.c.diagram?.logic?.id);
+  const was=presentEl.classList.contains('stacked');presentEl.classList.toggle('stacked',!!(run||own));
+  if(run){phoneStack=liveStack(run,{change:stepDecisions,tint:id=>PAL[s.c.diagram.boxes.find(b=>b.id===id)?.color]});presentEl.append(phoneStack.el);if(own)phoneStack.el.prepend(...own.el.childNodes)}else if(own){phoneStack=own;presentEl.append(own.el)}
+  phoneStack?.el.classList.add('th-'+deck.theme);
+  if(was!==!!(run||own))requestAnimationFrame(()=>{if(PR.on&&!PR.busy){const old=presentEl.dataset.fit;if(old!==PR.id){presentEl.dataset.fit=PR.id;layoutPlayer();showNow()}}});
 }
 function paintDecisionSlides(){
   phoneStack?.paint();
@@ -96,14 +98,15 @@ function paintDecisionSlides(){
 }
 function sendDecisions(){
   if(!bc||!audienceLive||AUDIENCE)return;
-  const run=decisionSession.runs.get(S(PR.id)?.c.diagram?.logic?.id);
-  if(run)bc.postMessage({t:'decision',id:run.graph.id,values:run.values,errors:run.errors,thresholds:run.overrides});
+  const run=decisionSession.runs.get(S(PR.shown||PR.id)?.c.diagram?.logic?.id);
+  if(run)bc.postMessage({t:'decision',id:run.graph.id,values:run.values,errors:run.errors,thresholds:run.overrides,chance:run.shared()});
 }
 function receiveDecisions(m){
   const run=decisionSession.runs.get(m.id);
   if(!run)return;
   run.clearThresholds();
   for(const [id,patch] of m.thresholds||[])run.setThreshold(id,patch);
+  if(m.chance)run.receive(m.chance);
   run.values.clear();run.errors.clear();
   for(const [id,v] of m.values)run.values.set(id,v);
   for(const [id,v] of m.errors)run.errors.set(id,v);
@@ -111,16 +114,15 @@ function receiveDecisions(m){
 }
 function stepDecisions(){
   if(!PR.on||AUDIENCE)return;
-  const now=performance.now();
-  for(const run of decisionSession.runs.values())run.tick(now);
-  paintDecisionSlides();sendDecisions();updateDecisionRoutes();
+  stepValues(performance.now());
+  paintDecisionSlides();paintSharedValues();sendDecisions();updateDecisionRoutes();paintNext();
 }
 // Why, in one line per condition: what it needs and whether it is met.
 function whyHtml({graph,node}){
   const run=decisionSession.runs.get(graph),n=run?.nodes.get(node);if(!n)return '<p>Drawing unavailable</p>';
   const from=run.inputs.get(node),ids=Object.hasOwn(Decisions.groups.Gates,n.logic.op)&&from.length?from:[node];
   const line=id=>{const a=run.nodes.get(id),on=run.values.get(id)===true,src=run.inputs.get(id)[0],s=run.nodes.get(src),rule=thresholdLabel(run,id);
-    const text=run.errors.get(id)||(s?Decisions.format(run.values.get(src),s.logic.unit)+' '+(rule||(['range','outside'].includes(a.logic.op)?(a.logic.op==='range'?'inside ':'outside ')+a.logic.min+' – '+a.logic.max:'')):on?'On':'Off');
+    const text=run.errors.get(id)||(s?run.show(src)+' '+(rule||(['range','outside'].includes(a.logic.op)?(a.logic.op==='range'?'inside ':'outside ')+a.logic.min+' – '+a.logic.max:'')):on?'On':'Off');
     return `<p class="${on?'yes':'no'}"><b>${on?'✓':'✕'}</b> ${esc(a.name)} <span>${esc(text)}</span></p>`};
   return `<h6>${esc(n.name)}: ${run.values.get(node)?'yes':'no'}</h6>`+ids.map(line).join('');
 }
@@ -130,7 +132,7 @@ function routeResult(rule){
 }
 function routeAllowed(id,how){
   if(AUDIENCE||how==='back'||decisionSession.override)return true;
-  const route=decisionTargets(S(PR.id)).find(r=>r.to===id);
+  const route=decisionTargets(S(PR.id)).find(r=>how==='next'?r.key==='next':r.to===id);
   const rule=route?.owner.decision;
   if(rule?.mode!=='restrict'||routeResult(rule).met)return true;
   toast('Condition not met. Use Override to continue manually.');
@@ -142,7 +144,7 @@ function applySlideScenario(){
   if(!run||!id||run.scenario===id)return;
   const item=(run.graph.scenarios||[]).find(x=>x.id===id);
   if(!item)return;
-  loadScenario(run,item);
+  holdShared(run,item.values);loadScenario(run,item);
   if(PR.on)stepDecisions();
 }
 function setDeckScenarios(graphId,list){
@@ -195,8 +197,8 @@ function updateDecisionRoutes(){
   const bar=$('#routeBar');if(!bar)return;
   const reasons=[], prev=decisionSession.previous;
   let auto=null;
-  for(const {key,to,owner} of decisionTargets(S(PR.id))){
-    const rule=owner.decision;if(!rule)continue;
+  for(const {key,to:fixed,owner} of decisionTargets(S(PR.id))){
+    const to=key==='next'?nextScene(owner)?.id:fixed, rule=owner.decision;if(!rule)continue;
     const {met,why}=routeResult(rule), label=sceneName(S(to));
     const button=bar.querySelector('[data-rule="'+key+'"]');if(!button)continue;
     const locked=!decisionSession.override&&rule.mode==='restrict'&&!met;
@@ -251,6 +253,7 @@ function syncBlockModel(s,structural=false){
     if(siblings.length){
       const old=graph.id;
       graph.id=uid('model');
+      if(s.route?.graph===old)s.route.graph=graph.id;
       for(const owner of [s,...s.detours])if(owner.decision?.graph===old)owner.decision.graph=graph.id;
     }
     if(s.c.lb||siblings.length){
@@ -265,7 +268,8 @@ function syncBlockModel(s,structural=false){
       other.logic=clone(graph);
       for(const box of other.boxes){
         const node=graph.nodes.find(n=>n.id===box.id);
-        if(node)sizeSum(box,previous.nodes.find(n=>n.id===box.id)?.logic.op,node.logic.op,true);
+        const before=previous.nodes.find(n=>n.id===box.id)?.logic;
+        if(node){sizeSum(box,before?.op,node.logic.op,true);growBox(box,before,node.logic)}
         if(node?.nameOverride)box.label=node.name;
       }
     }
@@ -280,7 +284,8 @@ function configureSlideBlock(s,id,logic,full,first){
   const dg=s.c.diagram,box=dg.boxes.find(b=>b.id===id);if(!box)return;
   const apply=()=>{
         const g=slideModel(s),node=g.nodes.find(n=>n.id===id);
-        sizeSum(box,node?.logic.op,logic?.op,true);
+        sizeSum(box,node?.logic.op,logic?.op,true);growBox(box,node?.logic,logic);
+        if(logic?.op==='ranges')box.y=Math.max(150,Math.min(box.y,880-box.h));
         if(!logic){
           g.nodes=g.nodes.filter(n=>n.id!==id);
           g.links=g.links.filter(l=>l.from!==id&&l.to!==id);
@@ -288,13 +293,14 @@ function configureSlideBlock(s,id,logic,full,first){
         }else if(node){
           if(node.logic.op!==logic.op&&node.name===Decisions.names[node.logic.op])
             box.label=node.name=node.nameOverride=blockName(logic.op,dg.boxes.map(b=>b.label));
-          node.logic=logic;node.logicOverride=logic;
+          if(node.logic.shared&&!logic.shared&&node.logic.op===logic.op)logic={...logic,shared:node.logic.shared};
+          node.logic=logic;node.logicOverride=logic;boxToValue(node);
           delete node.thresholdOverride;
         }else{
           if(box.label==='New box')box.label=blockName(logic.op,dg.boxes.map(b=>b.label));
           g.nodes.push({id,name:box.label,logic});
           for(const l of dg.links)if((l.to===id||l.from===id)&&g.nodes.some(n=>n.id===l.to)&&g.nodes.some(n=>n.id===l.from))
-            g.links.push({from:l.from,to:l.to});
+            g.links.push({from:l.from,to:l.to,...(l.logicRole?{role:l.logicRole}:{})});
         }
         syncBlockModel(s,!node||!logic);
       };
@@ -310,22 +316,74 @@ function slideBlock(s,id){
   const editor=blockInspector({
     graph,id,name:box.label,scope:'Saved in this deck',
     rename:name=>mutate(()=>renameSlideBlock(s,box,name)),
-    configure:(logic,full,first)=>configureSlideBlock(s,id,logic,full,first),
-    rewire:ids=>mutate(()=>{
-      graph.links=graph.links.filter(l=>l.to!==id);
-      graph.links.push(...ids.map(from=>({from,to:id})));
-      const incoming=l=>l.to===id&&graph.nodes.some(n=>n.id===l.from);
-      const pending=dg.links.filter(incoming);
-      const links=ids.map(from=>{
-        const index=pending.findIndex(l=>l.from===from);
-        return index<0?{...logicWire(from,id),color:'slate',arrow:true,label:''}:pending.splice(index,1)[0];
-      });
-      dg.links=dg.links.filter(l=>!incoming(l)).concat(links);
-      syncBlockModel(s,true);
-    })
+    configure:(logic,full,first)=>configureSlideBlock(s,id,logic,full,first),linkCopy:from=>addLinkedSlideDropdown(s,from),companion:(op,into)=>addSlideCompanion(s,id,op,into),
+    rewire:(ids,roles,logic)=>rewireSlide(s,id,ids,roles,logic),source:box=>addSlideSource(s,id,box)
   });
   if(editor.querySelector('[data-block-name]'))$('#insp').querySelector('[data-b="label"]')?.closest('label')?.remove();
   $('#insp').prepend(editor);
+  const link=linkRow(s,id);if(link)editor.append(link);
+}
+// Replace what feeds a box, keeping the wires that stay. Its settings can change in the same step.
+function rewireSlide(s,id,ids,roles,logic,first){
+  const dg=s.c.diagram,graph=dg.logic;
+  mutate(()=>{
+      first?.();
+      const node=graph.nodes.find(n=>n.id===id),box=dg.boxes.find(b=>b.id===id);
+      if(logic){growBox(box,node.logic,logic);node.logic=logic;node.logicOverride=logic}
+      graph.links=graph.links.filter(l=>l.to!==id);
+      graph.links.push(...ids.map((from,i)=>({from,to:id,...(roles?{role:roles[i]}:{})})));
+      const incoming=l=>l.to===id&&graph.nodes.some(n=>n.id===l.from);
+      const pending=dg.links.filter(incoming);
+      const links=ids.map((from,i)=>{
+        const index=pending.findIndex(l=>l.from===from);
+        const link=index<0?{...logicWire(from,id),color:'slate',arrow:true,label:''}:pending.splice(index,1)[0];
+        if(roles)link.logicRole=roles[i];else delete link.logicRole;return link;
+      });
+      dg.links=dg.links.filter(l=>!incoming(l)).concat(links);
+      syncBlockModel(s,true);
+  });
+}
+// A new box that supplies another, placed beside it and connected.
+function addSlideSource(s,id,{logic,name,key,wires}){
+  const dg=s.c.diagram;if(VIEWER||AUDIENCE||!dg.boxes.some(b=>b.id===id))return;
+  const n=logicBox(name,logic,0,0),box={id:n.id,label:name,color:n.color,shape:'rounded',w:250,h:112,x:0,y:0};
+  sizeSum(box,null,logic.op,true);growBox(box,{op:logic.op},logic);
+  fitSlideBox(s,box,sourceSpots(Decisions.create(dg.logic),id,key,new Map(dg.boxes.map(b=>[b.id,b])),box,90));
+  const {ids,roles}=wires(n.id);
+  rewireSlide(s,id,ids,roles,null,()=>{dg.boxes.push(box);dg.logic.nodes.push({id:n.id,name,logic})});toast('Added “'+name+'”');
+}
+// The first free place: the preferred ones, then anywhere on the slide, then the middle.
+function fitSlideBox(s,box,spots=[]){
+  const r=dgRegion(s.template),all=[...spots];
+  for(let y=r.y+10;y+box.h<=r.y+r.h;y+=40)for(let x=r.x+10;x+box.w<=r.x+r.w;x+=40)all.push([x,y]);
+  const free=([x,y])=>x>=r.x&&y>=r.y&&x+box.w<=r.x+r.w&&y+box.h<=r.y+r.h&&!s.c.diagram.boxes.some(b=>b.shape!=='group'&&b.x<x+box.w+8&&b.x+b.w+8>x&&b.y<y+box.h+8&&b.y+b.h+8>y);
+  [box.x,box.y]=all.find(free)||[r.x+(r.w-box.w)/2,r.y+(r.h-box.h)/2];
+}
+// A timer or graph beside the box it belongs with, already connected.
+function addSlideCompanion(s,id,op,into){
+  const dg=s.c.diagram,src=dg.boxes.find(b=>b.id===id);if(!src||VIEWER||AUDIENCE)return;
+  mutate(()=>{
+    const n=logicBox(blockName(op,dg.boxes.map(b=>b.label)),blockConfig(op),0,0),box={id:n.id,label:n.name,color:n.color,shape:'rounded',w:250,h:112,x:0,y:0};
+    sizeSum(box,null,op,true);
+    const mid=src.y+(src.h-box.h)/2,x=src.x+(src.w-box.w)/2,left=[src.x-box.w-80,mid],right=[src.x+src.w+80,mid],below=[[x,src.y+src.h+50],[x,src.y-box.h-50]];
+    fitSlideBox(s,box,into?[left,...below,right]:[right,...below,left]);
+    const [from,to]=into?[box.id,id]:[id,box.id];
+    dg.boxes.push(box);dg.links.push({...logicWire(from,to),color:'slate',arrow:true,label:''});
+    dg.logic.nodes.push({id:box.id,name:box.label,logic:n.logic});dg.logic.links.push({from,to});
+    syncBlockModel(s,true);st.edSel='b:'+box.id;
+  });
+}
+function addLinkedSlideDropdown(s,id){
+  const dg=s.c.diagram,src=dg.boxes.find(b=>b.id===id),logic=dg.logic?.nodes.find(n=>n.id===id)?.logic;
+  if(!src||logic?.op!=='choice'||VIEWER||AUDIENCE)return;
+  mutate(()=>{
+    const box={...clone(src),id:uid('n'),label:numberedName(src.label,dg.boxes.map(b=>b.label))};
+    delete box.sub;
+    fitSlideBox(s,box,[[src.x+src.w+80,src.y],[src.x,src.y+src.h+40],[src.x+src.w+80,src.y+src.h+40],[src.x-src.w-80,src.y],[src.x,src.y-src.h-40]]);
+    dg.boxes.push(box);dg.links.push({...logicWire(id,box.id),color:'slate',arrow:true,label:''});
+    dg.logic.nodes.push({id:box.id,name:box.label,logic:linkedChoice(logic)});dg.logic.links.push({from:id,to:box.id});
+    syncBlockModel(s,true);st.edSel='b:'+box.id;
+  });
 }
 function addSlideBlock(op){
   const s=S(st.sel);
@@ -337,7 +395,9 @@ function addSlideBlock(op){
     const box={id:n.id,label:n.name,color:n.color,shape:'rounded',w:250,h:112,x:r.x,y:r.y};
     sizeSum(box,null,op,true);
     const cols=Math.floor(r.w/280),rows=Math.floor(r.h/135);
-    for(let i=0;i<cols*rows;i++){
+    // Room for a timer on its left and a graph on its right.
+    if(box.w>250||box.h>112)fitSlideBox(s,box,[[r.x+r.w*.42-box.w/2-(box.w<300?120:0),r.y+(r.h-box.h)/2]]);
+    else for(let i=0;i<cols*rows;i++){
       box.x=r.x+10+(i%cols)*280;box.y=r.y+10+Math.floor(i/cols)*135;
       if(!dg.boxes.some(b=>b.shape!=='group'&&b.x<box.x+box.w&&b.x+b.w>box.x&&b.y<box.y+box.h&&b.y+b.h>box.y))break;
       if(i===cols*rows-1){box.x=r.x+(r.w-box.w)/2;box.y=r.y+(r.h-box.h)/2}

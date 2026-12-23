@@ -5,7 +5,7 @@ const UI = (() => {
   function close() {
     if (!pop) return false;
     const p = pop, f = onClose;
-    closedAt = popAt; closedTime = Date.now();
+    closedAt = null;
     pop = popAt = onClose = null; p.remove(); f?.();
     return true;
   }
@@ -32,7 +32,10 @@ const UI = (() => {
     pop.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + 'px';
   }
   document.addEventListener('pointerdown', e => {
-    if (pop && !pop.contains(e.target) && !e.target.closest('#menu')) close();
+    if (!pop || pop.contains(e.target) || e.target.closest('#menu')) return;
+    // Only a press on the button itself counts as closing it: choosing something and pressing it again reopens.
+    const at = popAt?.contains?.(e.target) ? popAt : null;
+    close(); closedAt = at; closedTime = Date.now();
   }, true);
   document.addEventListener('keydown', e => { if (pop && e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); } }, true);
   addEventListener('resize', () => { if (!pop?.contains(document.activeElement)) close(); });

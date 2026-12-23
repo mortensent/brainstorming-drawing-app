@@ -34,5 +34,7 @@ main{display:block;position:fixed;inset:0;padding:0;min-height:0;height:auto}
  #drawing{top:158px;height:calc(100dvh - 300px)}
  #zoombar{display:none}#dock{left:8px;right:8px;transform:none;justify-content:space-between}#dock button{min-height:42px}
  #checkPill{top:118px;right:8px}#layers .layer{min-height:44px;font-size:16px}main:has(#right.drawer-open) #checkPill{right:8px}
+ main:has(#wallButton.active) #status{bottom:auto;top:164px}
+ #dock #repeat.ready{flex:0 1 auto;min-width:0;max-width:110px}#dock:has(#repeat.ready) :is(.ui-sep,#reset){display:none}#dock:has(#repeat.ready) button:not(#repeat){flex:none;padding-inline:8px}
  #sel-bar .ui-value{flex:1 0 40%!important}
 }

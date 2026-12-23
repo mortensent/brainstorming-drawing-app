@@ -4,7 +4,7 @@ function logicWire(from,to){
   return {id:uid('e'),from,to,logicWire:true,arrow:'end',style:'solid',waypoints:[],taps:[]};
 }
 function logicBox(name,logic,x,y){
-  const color=Decisions.controls.includes(logic.op)?'blue':Decisions.type(logic.op)==='boolean'?'green':'violet';
+  const color=Decisions.controls.includes(logic.op)||logic.op==='pulse'?'blue':Decisions.type(logic.op)==='boolean'?'green':'violet';
   return {id:uid('n'),name,logic,x,y,w:190,h:74,color,shape:'rounded',ports:[],props:[]};
 }
 function exampleDecisionDrawing(x=0){

@@ -11,7 +11,7 @@ function setDrawingLogic(id,logic,full,first=full){
   const n=byId(id);if(!n)return;
   if(first)logicEditKey=uid('logic');
   mutate(()=>{
-    sizeSum(n,n.logic?.op,logic?.op);
+    sizeSum(n,n.logic?.op,logic?.op);growBox(n,n.logic,logic);
     if(logic){
       const generic=n.logic?n.name===Decisions.names[n.logic.op]:n.name==='New box';
       if(logic.op!==n.logic?.op&&generic)n.name=blockName(logic.op,doc.nodes.map(b=>b.name));
@@ -28,20 +28,54 @@ function drawingBlock(id){
   const editor=blockInspector({
     graph:Decisions.model(doc),id,name:n.name,scope:'Saved to drawing',
     rename:name=>mutate(()=>{n.name=name},null,{fromInspector:true}),
-    configure:(logic,full,first)=>setDrawingLogic(id,logic,full,first),
-    rewire:ids=>mutate(()=>{
-      const old=doc.edges.filter(e=>e.to===id&&byId(e.from)?.logic);
-      const pending=[...old], ordered=ids.map(from=>{
-        const index=pending.findIndex(e=>e.from===from);
-        const link=index<0?logicWire(from,id):pending.splice(index,1)[0];
-        delete link.logicOff;return link;
-      });
-      for(const e of pending)e.logicOff=true;
-      doc.edges=doc.edges.filter(e=>!old.includes(e)).concat(pending.filter(e=>!e.logicWire),ordered);
-    })
+    configure:(logic,full,first)=>setDrawingLogic(id,logic,full,first),linkCopy:addLinkedDropdown,companion:(op,into)=>addCompanion(id,op,into),
+    rewire:(ids,roles,logic)=>rewireDrawing(id,ids,roles,logic),source:box=>addSource(id,box)
   });
   if(n.logic)insp.querySelector('[data-f="n.name"]')?.closest('label')?.remove();
   insp.prepend(editor);
+}
+// Replace what feeds a box, keeping the wires that stay. Its settings can change in the same step.
+function rewireDrawing(id,ids,roles,logic,first){
+  mutate(()=>{
+      first?.();
+      if(logic){growBox(byId(id),byId(id).logic,logic);byId(id).logic=logic}
+      const old=doc.edges.filter(e=>e.to===id&&byId(e.from)?.logic);
+      const pending=[...old], ordered=ids.map((from,i)=>{
+        const index=pending.findIndex(e=>e.from===from);
+        const link=index<0?logicWire(from,id):pending.splice(index,1)[0];
+        delete link.logicOff;if(roles)link.logicRole=roles[i];else delete link.logicRole;return link;
+      });
+      for(const e of pending)e.logicOff=true;
+      doc.edges=doc.edges.filter(e=>!old.includes(e)).concat(pending.filter(e=>!e.logicWire),ordered);
+  });
+}
+// A new box that supplies another, placed beside it and connected.
+function addSource(id,{logic,name,key,wires}){
+  const to=byId(id);if(!EDIT||!to)return;
+  const n=logicBox(name,logic,0,0);sizeSum(n,null,logic.op);growBox(n,{op:logic.op},logic);n.parent=to.parent??n.parent;
+  const spots=sourceSpots(Decisions.create(Decisions.model(doc)),id,key,new Map(doc.nodes.map(b=>[b.id,box(b)])),n,100);
+  const free=([x,y])=>!doc.nodes.some(b=>b.id!==to.parent&&b.x<x+n.w+10&&b.x+b.w+10>x&&b.y<y+n.h+10&&b.y+b.h+10>y);
+  [n.x,n.y]=(spots.find(free)||spots[0]).map(v=>snap(v));
+  const {ids,roles}=wires(n.id);
+  rewireDrawing(id,ids,roles,null,()=>doc.nodes.push(n));showBox(n);toast('Added “'+n.name+'”');
+}
+// A second dropdown that mirrors the first and carries its own values.
+function addLinkedDropdown(id){
+  const src=byId(id);if(!EDIT||src?.logic?.op!=='choice')return;
+  const n=logicBox(blockName('choice',[]),linkedChoice(src.logic),src.x+src.w+90,src.y);
+  n.name=numberedName(src.name,doc.nodes.map(b=>b.name));n.w=src.w;n.h=src.h;n.color=src.color;n.parent=src.parent??n.parent;
+  while(doc.nodes.some(b=>b.id!==src.parent&&b.x<n.x+n.w+10&&b.x+b.w+10>n.x&&b.y<n.y+n.h+10&&b.y+b.h+10>n.y))n.y=snap(n.y+n.h+30);
+  mutate(()=>{doc.nodes.push(n);doc.edges.push(logicWire(id,n.id));view.sel=new Set([n.id])});
+  toast('Linked. Give it a name, a unit and its own values.');
+}
+// A timer or graph beside the box it belongs with, already connected.
+function addCompanion(id,op,into){
+  const src=byId(id);if(!EDIT||!src?.logic)return;
+  const n=logicBox(blockName(op,doc.nodes.map(b=>b.name)),blockConfig(op),0,0);sizeSum(n,null,op);
+  n.x=snap(into?src.x-n.w-90:src.x+src.w+90);n.y=snap(src.y+(src.h-n.h)/2);n.parent=src.parent??n.parent;
+  while(doc.nodes.some(b=>b.id!==src.parent&&b.x<n.x+n.w+10&&b.x+b.w+10>n.x&&b.y<n.y+n.h+10&&b.y+b.h+10>n.y))n.y=snap(n.y+30);
+  mutate(()=>{doc.nodes.push(n);doc.edges.push(into?logicWire(n.id,id):logicWire(id,n.id));view.sel=new Set([n.id])});
+  showBox(n);
 }
 function placeDrawingBlock(op,pt){
   if(!EDIT||!Object.hasOwn(Decisions.names,op))return;
@@ -51,8 +85,11 @@ function placeDrawingBlock(op,pt){
   n.x=at.x;n.y=at.y;
   setTool('select');
   mutate(()=>{doc.nodes.push(n);view.sel=new Set([n.id])});
+  if(!pt)showBox(n);
+}
+function showBox(n){
   const m=insets(),r=stageRect();
-  if(!pt&&(n.y+n.h>(r.height-m.b-view.ty)/view.k||n.x+n.w>(r.width-m.r-view.tx)/view.k||n.x*view.k+view.tx<m.l||n.y*view.k+view.ty<m.t))fitView();
+  if((n.y+n.h>(r.height-m.b-view.ty)/view.k||n.x+n.w>(r.width-m.r-view.tx)/view.k||n.x*view.k+view.tx<m.l||n.y*view.k+view.ty<m.t))fitView();
 }
 function liveDrawing(run){
   // Snapshot the rendered routes, annotations and ink in drawing coordinates.
@@ -66,7 +103,7 @@ function liveDrawing(run){
   for(const el of shapes.querySelectorAll('.node[data-node]')){
     const id=el.dataset.node;
     if(!run.nodes.has(id))continue;
-    boxes.push({id,...box(byId(id))});
+    boxes.push({id,...box(byId(id)),tint:`var(--c-${byId(id).color},#6366f1)`});
     el.remove();
   }
   const {x,y,width:w,height:h}=vp.getBBox();
@@ -92,7 +129,7 @@ $('#blocks-present').onclick=()=>{
     });
     run.graph.scenarios=structuredClone(doc.logicScenarios);
   }:null});
-  const upright=()=>{stack?.el.remove();stack=null;if(UPRIGHT.matches&&run.nodes.size){stack=liveStack(run,{change});stage.append(stack.el)}};
+  const upright=()=>{stack?.el.remove();stack=null;if(UPRIGHT.matches&&run.nodes.size){stack=liveStack(run,{change,tint:id=>`var(--c-${byId(id)?.color},#6366f1)`});stage.append(stack.el)}};
   upright();UPRIGHT.addEventListener('change',upright);
   const timer=setInterval(change,100);
   function leave(){

@@ -21,11 +21,23 @@ jobs:
       - run: node tests/pen-mode.cjs
       - run: node tests/sidequest-meeting.cjs
       - run: node tests/floorplan.cjs
+      - run: node tests/walls.cjs
       - run: node tests/decisions.cjs
       - run: node tests/scenarios.cjs
       - run: node tests/back.cjs
       - run: node tests/interface.cjs
       - run: node tests/backdrops.cjs
+      - run: node tests/dropdown.cjs
+      - run: node tests/choose-slide.cjs
+      - run: node tests/values.cjs
+      - run: node tests/arrange-slides.cjs
+      - run: node tests/chance-engine.cjs
+      - run: node tests/chance.cjs
+      - run: node tests/ranges-engine.cjs
+      - run: node tests/ranges.cjs
+      - run: node tests/attack-engine.cjs
+      - run: node tests/attack.cjs
+      - run: node tests/routing.cjs
   android:
     runs-on: ubuntu-24.04
     steps:
@@ -37,7 +49,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
+      - run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0"'
       - run: npm ci
       - run: npm run android:apk
       - name: Verify bundled editors

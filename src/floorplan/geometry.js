@@ -42,6 +42,10 @@ function rotated(i,angle,centre=pivot(i)){
 function rotateSelection(angle){
  const i=current();
  if(!i||i.locked||service(i))return;
+ if(lineUnder(i)){
+  if(i.type==='Door'){remember();i.reverseSwing=!i.reverseSwing;commit()}
+  return;
+ }
  const next=rotated(i,angle);
  if(!next)return floorMessage('That rotation does not fit within the floor.');
  if(next.angle===i.angle)return;
@@ -73,6 +77,13 @@ function intersects(a,b){
  return true;
 }
 function confine(i){
+ if(isWall(i)){
+  // A wall may run right up to, or along, the outside wall.
+  const {a,b}=wallLine(i),shift=(k,max)=>{const lo=Math.min(a[k],b[k]),hi=Math.max(a[k],b[k]);return hi-lo>max+1e-7?null:lo<0?-lo:hi>max?max-hi:0};
+  const dx=shift(0,room.w),dy=shift(1,room.h);
+  if(dx===null||dy===null)return false;
+  i.x+=dx;i.y+=dy;return true;
+ }
  const {w,h}=extent(i);
  if(w>room.w+1e-7||h>room.h+1e-7)return false;
  const [cx,cy]=pivot(i),windowLine=i.type==='Window'&&!tilt(i);
