@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Partlist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* @inline shared/editor-theme.css */
+/* @inline shared/app-switcher.css */
+/* @inline shared/ui.css */
+/* @inline shared/phone.css */
+/* @inline partlist/style.css */
+</style></head>
+<body>
+<div id="app">
+<header id="bar">
+ <div id="titlebar"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h9M8 10h9M8 15h4M4 5v10a5 5 0 0 0 4 0"/><path d="M17.5 13.5l3.5 2v4l-3.5 2-3.5-2v-4z"/></svg></div>
+ <input id="title" aria-label="Name of this list" spellcheck="false" autocomplete="off"><button type="button" id="file" aria-label="List" title="List" aria-haspopup="menu"><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></button></div>
+ <span id="saved" role="status"></span>
+ <button type="button" id="back" hidden><svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg><span></span></button>
+ <div id="views" class="views" role="tablist" aria-label="View"><button type="button" role="tab" data-view="list">Assembly</button><button type="button" role="tab" data-view="buy">To buy</button><button type="button" role="tab" data-view="revs">Revisions</button></div>
+ <i></i>
+ <button type="button" id="undo" class="icon" aria-label="Undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 16 16"><path d="M5 4L2 7l3 3"/><path d="M2.5 7H10a3.5 3.5 0 0 1 0 7H7"/></svg></button>
+ <button type="button" id="redo" class="icon" aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><svg viewBox="0 0 16 16"><path d="M11 4l3 3-3 3"/><path d="M13.5 7H6a3.5 3.5 0 0 0 0 7h3"/></svg></button>
+ <button type="button" id="find" class="wide ui-find" title="Find a part, list or command (Ctrl+K)"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3 3"/></svg><kbd>Ctrl K</kbd></button>
+ <button type="button" id="all" class="wide">All lists</button>
+ <button type="button" id="share" class="wide" aria-haspopup="menu">Share ▾</button>
+ <button type="button" id="add" class="primary" aria-haspopup="menu"><span class="long">Add to presentation</span><span class="short">Add</span> ▾</button>
+ <button type="button" id="more" class="narrow icon" aria-label="More" aria-haspopup="menu">⋯</button>
+</header>
+<main id="work">
+ <section id="main"><div id="sum"></div><div id="view" tabindex="-1"></div></section>
+ <div id="split" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the side"></div>
+ <aside id="side"><div id="model"></div><div id="panel"></div></aside>
+</main>
+<nav id="tabs" class="narrow" aria-label="Part of the page"><button type="button" data-tab="main">List</button><button type="button" data-tab="model">3D</button><button type="button" data-tab="panel">Review</button></nav>
+<section id="gallery" hidden aria-label="All lists">
+ <div class="g-top"><h1>All lists</h1><input type="search" id="gal-find" class="ui-search" placeholder="Search lists and parts" aria-label="Search lists and parts" autocomplete="off"><button type="button" id="gal-open">Open a file…</button><button type="button" id="gal-new" class="primary">＋ New list</button><button type="button" id="gal-close" class="icon" aria-label="Close">✕</button></div>
+ <div id="gal-body"></div>
+</section>
+</div>
+<div id="menu" role="menu"></div><div id="toast" role="status"></div><input id="float-input" class="float-input" autocomplete="off">
+<script id="step-assets" type="application/json"></script>
+<script>(() => {
+'use strict';
+/* @inline shared/app-kit.js */
+/* @inline shared/platform.js */
+/* @inline shared/storage.js */
+/* @inline shared/ui.js */
+/* @inline shared/files.js */
+/* @inline shared/plot-data.js */
+/* @inline shared/bom-core.js */
+/* @inline shared/step-make.js */
+/* @inline shared/bom-example.js */
+/* @inline partlist/store.js */
+/* @inline sidequest/step-resources.js */
+/* @inline partlist/model.js */
+/* @inline partlist/table.js */
+/* @inline partlist/panel.js */
+/* @inline partlist/views.js */
+/* @inline partlist/shell.js */
+/* @inline shared/app-switcher.js */
+installAppSwitcher('partlist', '../', () => saveNow());
+})();</script></body></html>

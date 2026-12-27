@@ -11,8 +11,8 @@
 <style>
 :root{
   --canvas:#f3f4f6;--dot:#d3d7de;--panel:rgba(255,255,255,.88);--surface:#ffffff;--field:#f2f3f6;--field-h:#e9ebf0;
-  --line:rgba(15,23,42,.08);--line2:rgba(15,23,42,.13);--ink:#0f172a;--ink2:#334155;--muted:#64748b;--faint:#94a3b8;
-  --accent:#6366f1;--accent-soft:rgba(99,102,241,.12);--accent-ink:#4f46e5;--hover:rgba(15,23,42,.05);
+  --line:rgba(15,23,42,.08);--line2:rgba(15,23,42,.13);--ink:#0f172a;--ink2:#334155;--muted:#56647a;--faint:#6b7688;
+  --accent:#6366f1;--accent-soft:rgba(99,102,241,.12);--accent-ink:#4f46e5;--accent-fill:#4f46e5;--hover:rgba(15,23,42,.05);
   --shadow:0 0 0 1px rgba(15,23,42,.05),0 2px 4px rgba(15,23,42,.04),0 12px 32px -8px rgba(15,23,42,.16);
   --node-shadow:drop-shadow(0 1px 1px rgba(15,23,42,.06)) drop-shadow(0 3px 8px rgba(15,23,42,.07));
   --font:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -21,15 +21,15 @@
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --canvas:#0b0d11;--dot:#232831;--panel:rgba(21,24,30,.88);--surface:#171b22;--field:#20252d;--field-h:#272d36;
-  --line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--ink:#e9ecf2;--ink2:#c5cbd6;--muted:#8d96a7;--faint:#5c6575;
-  --accent:#818cf8;--accent-soft:rgba(129,140,248,.16);--accent-ink:#a5b4fc;--hover:rgba(255,255,255,.06);
+  --line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--ink:#e9ecf2;--ink2:#c5cbd6;--muted:#a3acbc;--faint:#8a94a6;
+  --accent:#818cf8;--accent-soft:rgba(129,140,248,.16);--accent-ink:#a5b4fc;--accent-fill:#5b52ea;--hover:rgba(255,255,255,.06);
   --shadow:0 0 0 1px rgba(255,255,255,.05),0 12px 32px -8px rgba(0,0,0,.65);
   --node-shadow:drop-shadow(0 1px 2px rgba(0,0,0,.45)) drop-shadow(0 4px 12px rgba(0,0,0,.3));
   --st-doing:#60a5fa;--st-done:#34d399;--st-blocked:#f87171;color-scheme:dark;}}
 :root[data-theme="dark"]{
   --canvas:#0b0d11;--dot:#232831;--panel:rgba(21,24,30,.88);--surface:#171b22;--field:#20252d;--field-h:#272d36;
-  --line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--ink:#e9ecf2;--ink2:#c5cbd6;--muted:#8d96a7;--faint:#5c6575;
-  --accent:#818cf8;--accent-soft:rgba(129,140,248,.16);--accent-ink:#a5b4fc;--hover:rgba(255,255,255,.06);
+  --line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--ink:#e9ecf2;--ink2:#c5cbd6;--muted:#a3acbc;--faint:#8a94a6;
+  --accent:#818cf8;--accent-soft:rgba(129,140,248,.16);--accent-ink:#a5b4fc;--accent-fill:#5b52ea;--hover:rgba(255,255,255,.06);
   --shadow:0 0 0 1px rgba(255,255,255,.05),0 12px 32px -8px rgba(0,0,0,.65);
   --node-shadow:drop-shadow(0 1px 2px rgba(0,0,0,.45)) drop-shadow(0 4px 12px rgba(0,0,0,.3));
   --st-doing:#60a5fa;--st-done:#34d399;--st-blocked:#f87171;color-scheme:dark;}
@@ -77,7 +77,7 @@ button{cursor:pointer}
 .logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#34d399,#059669);display:grid;place-items:center;flex:none;margin:0 6px 0 4px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
 .logo svg{width:17px;height:17px}
 #doc-title{border:1px solid transparent;background:transparent;border-radius:8px;padding:5px 8px;font-weight:600;font-size:14px;width:220px;min-width:60px;letter-spacing:-.01em}
-#doc-title:hover{background:var(--hover)}#doc-title:focus{outline:none;background:var(--field);border-color:var(--accent)}
+#doc-title{text-overflow:ellipsis}#doc-title:hover{background:var(--hover)}#doc-title:focus{outline:none;background:var(--field);border-color:var(--accent)}
 #doc-title-ro{font-weight:600;font-size:14px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
 .view-badge{font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent-ink);white-space:nowrap}
 #save-state{font-size:11.5px;color:var(--faint);white-space:nowrap;padding:0 4px}
@@ -139,6 +139,27 @@ button{cursor:pointer}
 #sel-bar .ui-value .ok{color:light-dark(#047857,#6ee7b7);font-weight:650}#sel-bar .ui-value .no{color:light-dark(#b45309,#fdba74);font-weight:650}
 .dragging-canvas #sel-bar{visibility:hidden!important}
 
+.ui-pop,#menu{animation:pop-in .12s ease-out}
+#app.show-right #right,#right.drawer-open{animation:card-in .18s ease-out}
+@keyframes pop-in{from{opacity:0;transform:translateY(-3px) scale(.98)}}
+@keyframes card-in{from{opacity:0;transform:translateX(14px)}}
+@media (prefers-reduced-motion:reduce){.ui-pop,#menu,#app.show-right #right,#right.drawer-open{animation:none}}
+
+/* Box type: likely shapes and common logic in two rows. */
+.type-strip{display:grid;gap:4px}
+.type-strip>div{display:flex;gap:2px}
+.type-strip>div+div{border-top:1px solid var(--line);padding-top:4px}
+.type-strip>div button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:70px;height:54px;padding:0 2px;border:1px solid transparent;border-radius:9px;background:none;color:var(--ink2);font:500 12px/1.15 var(--font);cursor:pointer}
+.type-strip>div button:hover{background:var(--accent-soft);color:var(--accent-ink)}
+.type-strip>div button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+.type-strip svg{width:34px;height:23px;overflow:visible}
+.type-strip b{font-size:17px;line-height:23px;color:var(--accent-ink)}
+.type-strip span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.type-all{justify-self:end;border:0;border-radius:8px;background:none;color:var(--accent-ink);font:600 12.5px var(--font);padding:5px 9px;cursor:pointer}
+.type-all i{font-style:normal}
+.type-all:hover{background:var(--accent-soft)}
+@media (max-width:640px){.type-strip>div{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.type-strip>div button{width:auto;height:64px;background:var(--field)}.type-strip>div button:nth-child(n+9){display:none}.type-all{justify-self:stretch;min-height:44px;font-size:15px}}
+
 /* Details card. Closed until asked for, or pinned. */
 .sheet-bar{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:2px;padding:9px 8px 5px 16px;background:var(--surface)}
 .sheet-bar b{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -164,13 +185,14 @@ button{cursor:pointer}
 .ui-count:empty{display:none}.ui-count.err{background:#dc2626;color:white}
 
 #dock .tb.on{background:var(--accent-soft);color:var(--accent-ink);box-shadow:none}
-.tb.primary,#blocks-present.primary{background:var(--accent)!important;color:white!important}
+.tb.primary,#blocks-present.primary{background:var(--accent-fill)!important;color:white!important}
 .tb.primary:hover{filter:brightness(1.08)}
 #actions{width:max-content}
 @media (min-width:761px){#actions{left:auto}}
 .ins-grid5 .ui-grid,#left .ui-grid{grid-template-columns:repeat(5,1fr)}
 @media (max-width:640px){#left .ui-grid{grid-template-columns:repeat(4,1fr)}}
-@media (max-width:760px){#actions{width:auto}}
+@media (min-width:641px) and (max-width:760px){#actions{width:auto}}
+.phone-only{display:none!important}
 @media (max-width:1000px){#actions .hide-sm{display:none}}
 @media (min-width:761px){#titlebar{max-width:min(470px,calc(100vw - 400px))}}
 .ui-pane>.sec{padding:0 0 12px;margin-bottom:12px}
@@ -185,6 +207,17 @@ aside.panel{background:var(--surface);z-index:22}
 .ins-head{display:flex;gap:6px;position:sticky;top:-10px;background:var(--surface);padding:10px 0;margin-top:-10px;z-index:2}
 .insert-types .ins-head,#app:not(.insert-types) #left .ltabs{display:none}
 #left .ltabs{margin:0 0 6px}#left .sec{padding:8px 0;border:0}
+/* A low shelf: shapes and logic on the left, parts on the right, so most of the drawing stays in view. */
+@media (min-width:861px){
+  #app:not(.insert-types) #left{width:780px;max-height:min(372px,calc(100dvh - 166px))}
+  #app:not(.insert-types) #left .lpane[data-pane=shapes]:not(:has(.ped)){display:grid;grid-template-columns:minmax(0,1fr) 224px;column-gap:20px;align-items:start}
+  #app:not(.insert-types) #left .lpane:not(:has(.ped))>*{grid-column:1}
+  #app:not(.insert-types) #left .lpane:not(:has(.ped))>.ins-h5{grid-column:2;grid-row:1}
+  #app:not(.insert-types) #left .lpane:not(:has(.ped))>#part-list{grid-column:2;grid-row:1/9;margin-top:30px}
+  #app:not(.insert-types) #left .lpane:not(:has(.ped))>.btns{grid-column:2;grid-row:9}
+  #app:not(.insert-types) #left .ui-grid{grid-template-columns:repeat(7,1fr);gap:4px}
+  #app:not(.insert-types) #left .ui-grid button{min-height:56px;padding:5px 2px;font-size:11.5px}
+}
 #left .lpane:has(.ped) :is(#ins-shapes,#ins-blocks,#ins-more,.ins-h5){display:none}
 #zoombar{right:12px;bottom:16px;display:flex;align-items:center;padding:5px;border-radius:14px}
 #zoombar .tb{min-width:36px;height:34px}
@@ -228,14 +261,14 @@ details.cat>summary .n{margin-left:auto;font-weight:500;color:var(--faint);font-
 .tag-item .ln{margin-left:auto;flex:none;margin-top:4px}
 
 /* canvas overlays */
-#legend{position:absolute;left:12px;bottom:16px;z-index:9;background:var(--panel);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:12px;box-shadow:var(--shadow);font-size:12px;max-width:min(280px,70vw);max-height:40%;overflow:auto}
+#legend{position:absolute;left:12px;bottom:16px;z-index:9;background:var(--panel);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:12px;box-shadow:var(--shadow);font-size:12px;max-width:min(280px,70vw);max-height:calc(100dvh - 180px);overflow:auto}
 #legend .lh{display:flex;align-items:center;gap:6px;padding:8px 12px;font-weight:600;cursor:pointer;user-select:none}
 #legend .lh span{margin-left:auto;color:var(--faint);font-weight:500}
 #legend .li{display:flex;align-items:center;gap:8px;padding:5px 12px;cursor:pointer;border-top:1px solid var(--line)}
 #legend .li:hover{background:var(--hover)}
 #legend .li.on{background:var(--accent-soft)}
 #legend .li .ct{margin-left:auto;color:var(--faint);font-variant-numeric:tabular-nums}
-#legend .ls{width:18px;height:0;border-top:2.5px solid;border-radius:2px}
+#legend .ls{width:20px;height:0;border-top:2.5px solid}
 #legend.closed .li{display:none}
 #hint{position:absolute;left:50%;bottom:80px;transform:translateX(-50%);background:var(--ink);color:var(--surface);border-radius:99px;padding:6px 14px;font-size:12px;font-weight:500;opacity:.88;pointer-events:none;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;z-index:5}
 .mode-view #hint{bottom:16px}
@@ -247,6 +280,12 @@ details.cat>summary .n{margin-left:auto;font-weight:500;color:var(--faint);font-
 .tt-hint{color:var(--faint);font-size:11px;margin-top:6px}
 .tt-note{margin-top:5px;white-space:pre-wrap}
 .sw{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.tt-ports{display:grid;grid-template-columns:repeat(3,auto);gap:2px 12px;align-items:baseline;white-space:nowrap}
+.tt-ports b{font:600 11.5px var(--mono)}
+.tt-ports span{color:var(--ink2)}
+.tt-ports i{font-style:normal;color:var(--muted);font-size:11.5px}
+#tooltip.late{animation:tip-late .14s .28s backwards}
+@keyframes tip-late{from{opacity:0}}
 table.sigs{border-collapse:collapse;width:100%;margin-top:4px}
 table.sigs td{padding:3px 8px 3px 0;vertical-align:top;border-top:1px solid var(--line)}
 table.sigs td:first-child{font-family:var(--mono);font-weight:600;white-space:nowrap;font-size:11.5px}
@@ -260,14 +299,18 @@ table.sigs .dirg{color:var(--muted);font-weight:500}
 .node .shape{stroke-width:1.5}
 .node .body{filter:var(--node-shadow)}
 .node.container .body{filter:none}
+.node.container:not(.folded) .shape{fill:transparent}
 .node .pins{stroke-width:1.5;fill:none}
 .node .lbl{fill:var(--ink);font:600 13px var(--font);letter-spacing:-.01em;pointer-events:none}
-.node .ctitle{font:600 11.5px var(--font);letter-spacing:.01em;pointer-events:none}
-.node .tab{stroke-width:1}
+.node .ctitle{font:600 13px var(--font);letter-spacing:.005em;pointer-events:none;paint-order:stroke;stroke:var(--canvas);stroke-width:4px;stroke-linejoin:round}
+.node .lbl.far{font-weight:500;letter-spacing:0}
+.node .tab,.node.container .tab{fill:var(--canvas);stroke:none}
 .node .sub,.node .badge{fill:var(--muted);font:500 11px var(--font);pointer-events:none}
 .handle{fill:var(--surface);stroke:var(--accent);stroke-width:1.5;opacity:0;cursor:crosshair;transition:opacity .12s}
 .mode-edit .node:hover>.handle,.mode-edit .node.sel>.handle,.tool-connect .node>.handle{opacity:1}
-.handle:hover{fill:var(--accent)}
+.handle:hover,.handle.near{fill:var(--accent);opacity:1}
+.mode-edit .node:hover>.handle,.mode-edit .node.sel>.handle{r:calc(5.5px / var(--k,1));stroke-width:calc(1.6px / var(--k,1))}
+.mode-edit .node>.handle.near{r:calc(8px / var(--k,1))}
 /* Resize grips are solid, unlike the hollow connection handles on the sides. */
 .rz{fill:var(--accent);stroke:var(--surface);cursor:nwse-resize;r:calc(5.5px / var(--k,1));stroke-width:calc(1.5px / var(--k,1))}
 .rz-hit{fill:transparent;stroke:none;cursor:nwse-resize;r:calc(18px / var(--k,1))}
@@ -277,7 +320,15 @@ table.sigs .dirg{color:var(--muted);font-weight:500}
 .cbtn{fill:var(--surface);stroke:var(--line2);cursor:pointer}
 .cbtn-g:hover .cbtn{stroke:var(--accent)}
 .cbtn-i{stroke:var(--muted);stroke-width:1.6;stroke-linecap:round;pointer-events:none}
-.dropbox{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2;stroke-dasharray:6 4;pointer-events:none}
+.dropbox{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2.5;pointer-events:none}
+.temp.wiring{stroke-dasharray:none;stroke-width:2.25;pointer-events:none}
+.ghost{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;stroke-dasharray:5 4;pointer-events:none}
+.ghost-t{fill:var(--accent-ink);font:600 13px var(--font);pointer-events:none}
+.undo-flash{fill:none!important;stroke:#f59e0b!important;stroke-width:7!important;stroke-linejoin:round;pointer-events:none;animation:undo-flash 1.1s ease-out forwards}
+@keyframes undo-flash{0%{opacity:0}18%{opacity:.75}100%{opacity:0}}
+/* From far away only names matter: boxes and containers keep them, wires wait. */
+#layer.far :is(.pill:not(.sel),.slash,.elabel,.node .pins,.cbtn-g,.tab){opacity:0;pointer-events:none}
+#layer.far .ctitle{font-size:calc(8.5px / var(--k,1))}
 .pending .shape{stroke-width:2.5;stroke-dasharray:6 4}
 .edge{cursor:pointer}
 .edge .hit{stroke:transparent;stroke-width:16;fill:none;stroke-linecap:butt;stroke-linejoin:round}
@@ -286,14 +337,28 @@ table.sigs .dirg{color:var(--muted);font-weight:500}
 .edge .line{fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .edge .line.dashed{stroke-dasharray:8 6;stroke-linecap:butt}
 .edge .line.dotted{stroke-dasharray:.1 6}
-.edge.dim,.node.dim,.pill.dim{opacity:.12}
-.edge.faint,.pill.faint{opacity:.22}
+.edge.dim,.node.dim,.pill.dim,.slash.dim{opacity:.12}
+.edge.faint,.pill.faint,.slash.faint{opacity:.22}
+.node.faint{opacity:.3}
+.settling .faint{animation:settle .18s ease-out}
+@keyframes settle{from{opacity:.85}}
 .pill{cursor:pointer}
 .pill .pbg{stroke-width:1}
 .pill:hover .pbg{stroke-width:1.75}
 .pill.sel .pbg{stroke:var(--accent);stroke-width:2}
 .pill text{font:600 11px var(--font);pointer-events:none}
 .pill .cnt-t{fill:#fff;font:700 9.5px var(--font)}
+.pill.wire text{font-size:11.5px;font-weight:600;paint-order:stroke;stroke:var(--canvas);stroke-width:4px;stroke-linejoin:round}
+.pill.wire .elabel{font:500 10.5px var(--font)}
+.pill.wire .flag text{stroke:none}
+.pill.wire .pbg{fill:transparent;stroke:none}
+.pill.wire:hover .pbg{fill:var(--accent-soft)}
+.pill.wire.sel .pbg{fill:var(--surface);stroke:var(--accent);stroke-width:1.5}
+.pill.wire.sel text{stroke:none}
+.pill .lead{stroke-width:1.2;stroke-dasharray:2.5 2.5;fill:none}
+.slash{pointer-events:none}
+.slash path{stroke-width:1.6;stroke-linecap:round;fill:none}
+.slash text{font:700 10px var(--font);paint-order:stroke;stroke:var(--canvas);stroke-width:3.5px;stroke-linejoin:round}
 .elabel{fill:var(--muted);font:500 10.5px var(--font);paint-order:stroke;stroke:var(--canvas);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
 .siglbl{font:600 10px var(--mono);fill:var(--ink2);paint-order:stroke;stroke:var(--canvas);stroke-width:4px;stroke-linejoin:round;cursor:pointer}
 .siglbl:hover{fill:var(--accent-ink);text-decoration:underline}
@@ -360,7 +425,7 @@ table.sigs .dirg{color:var(--muted);font-weight:500}
 .seg svg{width:28px;height:12px}
 .btn{border:0;background:var(--field);border-radius:9px;padding:7px 11px;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
 .btn:hover{background:var(--field-h)}
-.btn.primary{background:var(--accent);color:#fff}
+.btn.primary{background:var(--accent-fill);color:#fff}
 .btn.danger:hover{color:var(--st-blocked)}
 .btn.sm{padding:4px 9px;font-size:12px;border-radius:8px}
 .linkbtn{border:0;background:none;color:var(--accent-ink);padding:0;font-weight:600;font-size:12px}
@@ -479,8 +544,17 @@ dialog.wide{width:min(1180px,96vw)}
 .tips li{margin:4px 0}
 kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--field);box-shadow:inset 0 -1px 0 var(--line2)}
 
+#start-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;width:min(540px,calc(100vw - 24px));padding:24px 26px 26px;border-radius:18px;background:var(--surface);box-shadow:var(--shadow)}
+#start-card h2{margin:0 0 2px;font-size:20px;letter-spacing:-.01em}
+#start-card p{margin:0 0 16px;color:var(--muted);font-size:14px}
+#start-card div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#start-card button{display:flex;gap:12px;align-items:center;border:0;border-radius:11px;padding:13px 14px;background:var(--field);color:var(--ink2);text-align:left;font:600 14px/1.3 var(--font)}
+#start-card button:hover{background:var(--accent-soft);color:var(--accent-ink)}
+#start-card svg{width:24px;height:24px;flex:none;color:var(--accent-ink)}
+#start-card small{display:block;margin-top:1px;font-weight:400;font-size:12.5px;color:var(--muted)}
+#app.show-left #start-card{display:none}
 /* menus, dialog, toast */
-#menu{position:fixed;z-index:60;background:var(--panel);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:12px;box-shadow:var(--shadow);padding:5px;min-width:230px;display:none;max-height:70vh;overflow:auto}
+#menu{position:fixed;z-index:60;background:var(--panel);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:12px;box-shadow:var(--shadow);padding:5px;min-width:230px;width:max-content;max-width:calc(100vw - 16px);display:none;max-height:70vh;overflow:auto}
 #menu .mi{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;text-align:left;padding:7px 10px;border-radius:8px;font-size:13px}
 #menu .mi:hover{background:var(--hover)}
 #menu .mi .d{color:var(--faint);font-size:11.5px;margin-left:auto;padding-left:12px;white-space:nowrap}
@@ -503,7 +577,7 @@ table.sum td.n,table.sum th.n{text-align:right}
 .bar i{display:block;height:100%}
 #toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(16px);background:var(--ink);color:var(--surface);padding:9px 14px;border-radius:10px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:.2s;z-index:80;display:flex;gap:12px;align-items:center;max-width:90vw;box-shadow:var(--shadow)}
 #toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
-#toast button{border:0;background:transparent;color:var(--accent);font-weight:650;padding:0}
+#toast button{border:0;background:transparent;color:light-dark(#c7d2fe,#4338ca);font-weight:650;padding:0}
 
 @media (max-width:760px){
   #titlebar{right:12px;max-width:none}
@@ -1201,6 +1275,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 #drawing-presentation header{display:flex;justify-content:space-between;align-items:center;padding:0 8px}
 /* Phone layout shared by Linkboard and Side quest. See shared/phone.js. */
 @media (max-width:640px){
+  /* One bar along the top: the name on the left, what is used most on the right, the rest behind ⋯. */
+  .wide-only{display:none!important}.phone-only{display:inline-flex!important}
   #right.panel{position:fixed;display:block!important;top:auto!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;max-width:none!important;
     height:auto;max-height:min(62dvh,560px);border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom);z-index:40;overflow-y:auto;overscroll-behavior:contain;
     transform:translateY(105%);visibility:hidden;transition:transform .22s ease,visibility 0s .22s;box-shadow:0 -10px 40px rgba(15,23,42,.25)}
@@ -1222,19 +1298,25 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
   #right .sc-field.sc-th{grid-template-columns:minmax(0,1fr) 36px}
   #right .scenario-editor .th-step button{min-width:44px;min-height:40px}
   #right .scenario-editor .sc-chip{min-height:40px}
-  #sel-bar:not([hidden]){left:8px;right:8px;bottom:var(--selbar-bottom,76px);top:auto;flex-wrap:wrap;gap:4px;padding:8px;border-radius:18px;z-index:35}
-  #sel-bar .ui-name{display:block;flex:1 0 100%;padding:2px 8px 0;font-weight:650;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #sel-bar button{flex:1 1 auto;justify-content:center;min-height:44px;background:var(--field);font-size:14.5px}
+  /* The bar takes the dock's place while something is selected: one row, two when there is a value to set. */
+  #sel-bar:not([hidden]){left:8px;right:8px;bottom:var(--selbar-bottom,10px);top:auto;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:4px;padding:8px;border-radius:18px;z-index:35}
+  #sel-bar:has(.ui-value){flex-wrap:wrap;overflow:visible}
+  body:has(#sel-bar:not([hidden])) :is(#dock,#legend){visibility:hidden}
+  /* Drawing with the pen keeps its tools and Undo in reach, so there the bar sits above the dock. */
+  body:has(#dock .on[data-cmd=menu-pen]){--selbar-bottom:76px}
+  body:has(#dock .on[data-cmd=menu-pen]) #dock{visibility:visible!important}
+  #sel-bar button{flex:1 0 auto;justify-content:center;min-height:44px;background:var(--field);font-size:14.5px}
   #sel-bar .ui-sep,#sel-bar .ui-wide{display:none}
   #sel-bar .ui-value{order:-1;flex:1 0 100%;flex-wrap:wrap;justify-content:center;font-size:16px;padding:4px 0}
-  #sel-bar .ui-name{order:-2}
   #sel-bar .ui-value :is(input[type=number],input[type=text],select){min-height:44px;font-size:17px;width:auto;flex:1;min-width:0;text-align:center}
   #sel-bar .ui-value .ui-step{flex:none;width:54px;font-size:20px}
   #sel-bar .ui-value select{flex:none!important;width:62px!important}
   #sel-bar .ui-value [data-result]:not(:empty){flex:none;padding:0 6px}
   #sel-bar .ui-value input[type=number]{min-width:60px!important;width:60px!important}
   #sel-bar [data-bar=note],#sel-bar [data-bar=star]{display:none}
-  #sel-bar [data-bar=more],#sel-bar [data-bar=colour]{flex:0 0 46px}
+  #sel-bar button{padding:0 8px}
+  #sel-bar [data-bar=more],#sel-bar [data-bar=colour]{flex:0 0 42px}
+  #sel-bar [data-bar=more]{position:sticky;right:0;box-shadow:-8px 0 8px -4px var(--surface)}
   .ui-pop{left:0!important;right:0;top:auto!important;bottom:0;width:auto!important;max-width:none;max-height:min(66dvh,600px);border-radius:20px 20px 0 0;padding:18px 14px calc(14px + env(safe-area-inset-bottom));z-index:75}
   .ui-pop::before{content:"";position:absolute;top:7px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--line2)}
   .ui-pop.ui-finder{top:8px!important;bottom:auto;left:8px!important;right:8px;border-radius:16px}
@@ -1245,6 +1327,14 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 
 @media (max-width:640px){
   #left{left:0!important;right:0;bottom:0;transform:none;width:auto;max-width:none;max-height:min(74dvh,640px);border-radius:20px 20px 0 0}
+  #titlebar{left:8px;right:152px;top:10px}
+  #doc-title{min-width:0}
+  #actions{top:10px;left:auto;right:8px;height:48px;width:138px;overflow:visible;padding:0 5px}
+  #more-cnt{position:absolute;right:3px;top:3px}
+  #app:not(.tool-connect) .handle{display:none}
+  .rz{r:calc(4.5px / var(--k,1))}
+  #start-card{padding:20px 18px 18px;width:calc(100vw - 20px)}#start-card div{grid-template-columns:1fr}
+  :is(#explode-bar,#net-bar,#drill-bar,#jump-box){top:66px}
   #zoombar{display:none}
   #dock{left:8px;right:8px;transform:none;justify-content:space-between;bottom:10px}
   #dock .tb{height:44px;min-width:44px}
@@ -1273,7 +1363,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     <div id="event-bar" class="float" hidden></div>
     <div id="rail-controls" class="float" hidden></div>
     <div id="minimap" class="float" hidden title="Minimap — click or drag to pan (M)"></div>
-    <div id="jump-box" class="float" hidden><input id="jump-in" placeholder="Jump to box, net, signal, tag, review… (Esc)" autocomplete="off" aria-label="Jump to item"><div id="jump-list"></div></div>
+    <div id="jump-box" class="float" hidden><input id="jump-in" placeholder="Jump to box, net, signal, connection type, review… (Esc)" autocomplete="off" aria-label="Jump to item"><div id="jump-list"></div></div>
     <div id="hint"></div>
     <div id="legend"></div>
   </main>
@@ -1290,11 +1380,12 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 
   <div id="actions" class="float">
     <button class="tb ui-find" data-cmd="jump" title="Find a box, signal or command (Ctrl+K)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3 3"/></svg><span class="hide-sm">Find or do anything</span><kbd class="hide-sm">Ctrl K</kbd></button>
-    <button class="tb" data-cmd="menu-view" aria-haspopup="menu">View</button>
-    <button class="tb" data-cmd="menu-tools" id="checks-btn" aria-haspopup="menu">Tools<span class="ui-count" id="checks-cnt"></span></button>
-    <button class="tb view-only" data-cmd="download-json" title="Download diagram data (JSON)">Download</button>
-    <button class="tb edit-only" data-cmd="menu-share" aria-haspopup="menu">Share</button>
+    <button class="tb wide-only" data-cmd="menu-view" aria-haspopup="menu">View</button>
+    <button class="tb wide-only" data-cmd="menu-tools" id="checks-btn" aria-haspopup="menu">Tools<span class="ui-count" id="checks-cnt"></span></button>
+    <button class="tb view-only wide-only" data-cmd="download-json" title="Download diagram data (JSON)">Download</button>
+    <button class="tb edit-only wide-only" data-cmd="menu-share" aria-haspopup="menu">Share</button>
     <button class="tb primary" id="blocks-present" title="Show the drawing full screen, with live boxes working">▶<span class="hide-sm"> Present</span></button>
+    <button class="tb phone-only" data-cmd="menu-more" aria-haspopup="menu" aria-label="View, tools and share">⋯<span class="ui-count" id="more-cnt"></span></button>
   </div>
 
   <div id="dock" class="float edit-only">
@@ -1457,11 +1548,22 @@ const UI = (() => {
   }
   function place() {
     if (!pop) return;
+    // What it was opened from has been drawn again since: stay put, and only keep inside the window.
+    if (popAt?.isConnected === false && pop.style.left) {
+      const b = pop.getBoundingClientRect(); pop.style.left = Math.max(8, Math.min(b.left, innerWidth - b.width - 8)) + 'px'; pop.style.top = Math.max(8, Math.min(b.top, innerHeight - b.height - 8)) + 'px'; return;
+    }
     const r = popAt?.getBoundingClientRect ? popAt.getBoundingClientRect() : { left: popAt?.x || 0, top: popAt?.y || 0, bottom: popAt?.y || 0, width: 0 };
     const h = pop.offsetHeight, w = pop.offsetWidth, below = innerHeight - r.bottom - 16, above = r.top - 16;
     const y = below >= h || below >= above ? r.bottom + 8 : r.top - h - 8;
     pop.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
     pop.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + 'px';
+  }
+  // Puts the popover on the side of `bar` that is away from `box`.
+  function beside(bar, box) {
+    if (!pop) return;
+    const h = pop.offsetHeight, over = bar.top - h - 8, under = bar.bottom + 8, up = box ? (box.top + box.bottom) / 2 > bar.top : false;
+    const y = up ? (over >= 8 ? over : under) : under + h <= innerHeight - 8 ? under : over;
+    pop.style.left = Math.max(8, Math.min(bar.left, innerWidth - pop.offsetWidth - 8)) + 'px'; pop.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + 'px';
   }
   document.addEventListener('pointerdown', e => {
     if (!pop || pop.contains(e.target) || e.target.closest('#menu')) return;
@@ -1473,35 +1575,72 @@ const UI = (() => {
   addEventListener('resize', () => { if (!pop?.contains(document.activeElement)) close(); });
 
   // ---- the bar beside the selection
-  let bar = null, barKey = '', barRect = null;
-  function select(key, html, bind, rect) {
+  // `rect` gives where the selection is on screen. `around` lists what the bar should keep off:
+  // `hard` is the selection's own parts and any text, `soft` is everything else.
+  let bar = null, barKey = '', barRect = null, barAround = null, spot = null, settleT = 0;
+  function select(key, html, bind, rect, around) {
     if (!bar) {
       bar = document.createElement('div'); bar.id = 'sel-bar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Selection');
       for (const ev of ['pointerdown', 'dblclick', 'contextmenu', 'wheel']) bar.addEventListener(ev, e => e.stopPropagation());
       bar.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') e.target.blur(); });
       document.body.append(bar);
     }
-    if (!html) { bar.hidden = true; barKey = ''; barRect = null; return; }
-    bar.hidden = false; barRect = rect;
+    if (!html) { bar.hidden = true; barKey = ''; barRect = barAround = spot = null; return; }
+    const shown = !bar.hidden && barKey.startsWith(key + '<');
+    bar.hidden = false; barRect = rect; barAround = around;
     if (barKey !== key + html) {
       // Keep a field mounted while someone is typing in it.
-      if (barKey.startsWith(key + '<') && bar.contains(document.activeElement) && document.activeElement.matches('input')) { placeBar(); return; }
+      if (shown && bar.contains(document.activeElement) && document.activeElement.matches('input')) { placeBar(); return; }
       barKey = key + html; bar.innerHTML = html; bind?.(bar);
     }
+    if (!shown) { spot = null; bar.style.transition = ''; }
     placeBar();
+    if (!shown && !stillMotion.matches && bar.style.visibility !== 'hidden') bar.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, easing: 'ease-out' });
   }
+  const stillMotion = matchMedia('(prefers-reduced-motion:reduce)');
+  function room() {
+    const card = document.querySelector('#app.show-right #right,#right.drawer-open'), strip = document.querySelector('.strip-on #left')?.getBoundingClientRect();
+    return { left: strip?.width ? strip.right + 10 : 8, right: innerWidth - 8 - (card ? card.offsetWidth + 16 : 0), top: 68, foot: innerHeight - 78 };
+  }
+  // While the view moves, the bar moves with the selection. It looks for the best place once things are still.
   function placeBar() {
     if (!bar || bar.hidden) return;
-    if (matchMedia('(max-width:640px)').matches) { bar.style.left = bar.style.top = ''; return; }
+    if (matchMedia('(max-width:640px)').matches) { bar.style.left = bar.style.top = bar.style.visibility = ''; spot = null; return; }
     const r = barRect?.();
-    if (!r || r.bottom < 40 || r.top > innerHeight - 40) { bar.style.visibility = 'hidden'; return; }
+    if (!r || r.bottom < 40 || r.top > innerHeight - 40) { bar.style.visibility = 'hidden'; spot = null; return; }
     bar.style.visibility = '';
-    const w = bar.offsetWidth, h = bar.offsetHeight, top = 68, foot = innerHeight - 78;
-    const card = document.querySelector('#app.show-right #right,#right.drawer-open'), right = innerWidth - 8 - (card ? card.offsetWidth + 16 : 0);
-    let y = r.top - h - 14;
-    if (y < top) y = r.bottom + 14 + h > foot ? top : r.bottom + 14;
-    bar.style.left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, right - w)) + 'px';
-    bar.style.top = Math.max(top, Math.min(y, foot - h)) + 'px';
+    const w = bar.offsetWidth, h = bar.offsetHeight, lim = room(), now = { x0: r.left, x1: r.right, y0: r.top, y1: r.bottom, w, h, ...lim };
+    if (!spot) { settle(r, now); return; }
+    if (Object.keys(now).every(k => Math.abs(now[k] - spot.at[k]) < 1)) return;
+    clearTimeout(settleT);
+    // It keeps to the edge it is on, so it stays clear of a box that is being resized.
+    const was = spot.at, on = (pos, size, a, b) => pos + size / 2 < was[a] ? now[a] - was[a] : pos + size / 2 > was[b] ? now[b] - was[b] : (now[a] + now[b] - was[a] - was[b]) / 2;
+    put(spot.x + on(spot.x, was.w, 'x0', 'x1'), spot.y + on(spot.y, was.h, 'y0', 'y1'), now);
+    settleT = setTimeout(() => { bar.style.transition = stillMotion.matches ? '' : 'left .14s ease-out,top .14s ease-out'; spot = null; placeBar(); setTimeout(() => { if (bar) bar.style.transition = ''; }, 180); }, 160);
+  }
+  function put(x, y, at) {
+    x = Math.max(at.left, Math.min(x, at.right - at.w)); y = Math.max(at.top, Math.min(y, at.foot - at.h));
+    spot = { x, y, at }; bar.style.left = x + 'px'; bar.style.top = y + 'px';
+  }
+  // The nearest place that covers nothing that matters, scored by what it overlaps and how far it is.
+  function settle(r, at) {
+    const { w, h, left: L, right: R, top: T, foot: F } = at, near = barAround?.() || {}, own = near.rect || r;
+    const cx = (own.left + own.right) / 2, cy = (own.top + own.bottom) / 2;
+    const seen = o => o.right > L && o.left < R && o.bottom > T && o.top < F, hard = [own, ...(near.hard || [])].filter(seen), soft = (near.soft || []).filter(seen);
+    const lap = (o, l, t, p) => Math.max(0, Math.min(o.right + p, l + w) - Math.max(o.left - p, l)) * Math.max(0, Math.min(o.bottom + p, t + h) - Math.max(o.top - p, t));
+    const xs = new Set(), ys = new Set([own.top - h - 14, own.bottom + 14].map(y => Math.max(T, Math.min(y, F - h))));
+    for (let i = -14; i <= 14; i++) xs.add(Math.max(L, Math.min(cx - w / 2 + i * 24, R - w)));
+    for (let y = T; y <= F - h; y += 8) ys.add(y);
+    let best = null;
+    for (const l of xs) for (const t of ys) {
+      const dx = Math.max(0, own.left - l - w, l - own.right), dy = Math.max(0, own.top - t - h, t - own.bottom);
+      let s = Math.hypot(dx, dy) * 2.6 + Math.abs(l + w / 2 - cx) * .45 + (t > cy ? 16 : 0);
+      if (best && s >= best.s) continue;
+      for (const o of hard) s += lap(o, l, t, o === own ? 10 : 4);
+      for (const o of soft) s += lap(o, l, t, 2) * .09;
+      if (!best || s < best.s) best = { s, l, t };
+    }
+    put(best ? best.l : cx - w / 2, best ? best.t : own.top - h - 14, at);
   }
 
   // ---- find anything
@@ -1591,7 +1730,7 @@ const UI = (() => {
     for (const h of [el.closest('.fld'), el.closest('.row')]) if (h) h.hidden = false;
   }
   const openTab = (kind, name) => { activeTab[kind] = name; };
-  return { open, close, place, select, placeBar, finder, organise, openTab, reveal, get popup() { return pop; } };
+  return { open, close, place, beside, select, placeBar, finder, organise, openTab, reveal, get popup() { return pop; } };
 })();
 
 // Random numbers and the samples behind the graph boxes. No drawing here, so tests can run it alone.
@@ -1663,7 +1802,7 @@ const Decisions = (() => {
     Outputs: {lamp:'Indicator',display:'Numeric display',gauge:'Gauge',warning:'Warning',label:'Text display'}
   };
   const names = Object.assign({}, ...Object.values(groups));
-  const units = ['','s','ms','min','h','days','£','$','€','V','mV','A','mA','W','kW','Wh','kWh','°C','°F','K','rpm','Hz','bar','Pa','kg','mm','m','m/s','%'];
+  const units = ['','s','ms','min','h','days','£','$','€','V','mV','A','mA','mAh','W','kW','Wh','kWh','°C','°F','K','rpm','Hz','bar','Pa','kg','mm','m','m/s','%'];
   const controls = Object.keys(groups.Controls);
   // Boxes that make a new value when clicked, or when a wired On/Off signal turns on.
   const makers=['dice','random','normal'], graphs=['histogram','plot'];
@@ -1726,8 +1865,10 @@ const Decisions = (() => {
   }
   const initial = c => c.op==='button'?false:['switch','pulse'].includes(c.op)?!!c.value:
     c.op==='choice'?((findRow(rows(c),c.value)||rows(c)[0])?.id||''):c.op==='text'?String(c.value??''):Number(c.value??0);
+  // Whole amounts have no pennies, and long ones are grouped: £10,000 but £9.50.
+  const money = (v,unit) => {const n=Math.round(Math.abs(v)*100)/100;return (v<0&&n?'-':'')+unit+n.toLocaleString('en-GB',{minimumFractionDigits:Number.isInteger(n)?0:2})};
   const format = (v,unit='') => v==null?'—':typeof v==='boolean'?(v?'On':'Off'):
-    typeof v==='string'?v:/^[£$€]$/.test(unit)?unit+v.toFixed(2):Number(v.toFixed(5))+(unit?' '+unit:'');
+    typeof v==='string'?v:/^[£$€]$/.test(unit)?money(v,unit):Number(v.toFixed(5))+(unit?' '+unit:'');
   function calculate(c, args, m, time) {
     const [a,b]=args, op=c.op, lo=c.min??0, hi=c.max??100;
     const rising=a===true && m.last===false, falling=a===false && m.last===true;
@@ -2923,7 +3064,7 @@ function decisionView(host, run, {change, save, readonly=false,drawing}={}) {
     const el=document.createElement('div');
     el.className='dv-node';el.dataset.op=op;
     el.style.cssText=`left:${x-bounds.x+20}px;top:${y-bounds.y+20}px;width:${w/scale}px;height:${h/scale}px;transform:scale(${scale});transform-origin:0 0`;
-    el.dataset.blockId=n.id;
+    el.dataset.blockId=n.id;if(box.tint)el.style.setProperty('--c',box.tint);
     const label=esc(n.name), unit=run.nodes.get(run.inputs.get(n.id)[0])?.logic.unit;
     let control='';
     if(op==='switch')control='<button role="switch"></button>';
@@ -3426,22 +3567,51 @@ function blockGrid(query='',current='',all=false,drag=false){
   }).join('');
 }
 // Box type is one choice, whether the box is a shape or a live block.
-function boxTypePicker(at,{shapes,current,pickShape,pickBlock}){
-  const el=document.createElement('div');let all=false;
+function boxTypePicker(at,{shapes,current,recent,remember,pickShape,pickBlock}){
+  const el=document.createElement('div');
   el.innerHTML='<input class="ui-search" placeholder="Search box types" aria-label="Search box types" autocomplete="off"><div></div>';
   const input=el.firstElementChild,list=el.lastElementChild;
   const paint=()=>{
     const q=input.value.trim().toLowerCase(),hits=shapes.filter(s=>!q||(s.label+' shape box').toLowerCase().includes(q));
-    list.innerHTML=(hits.length?`<h5>Shapes</h5><div class="ui-grid">${hits.map(s=>`<button type="button" data-pick-shape="${esc(s.id)}" class="${s.id===current.shape&&!current.op?'on':''}">${s.icon}${esc(s.label)}</button>`).join('')}</div>`:'')+blockGrid(q,current.op,all)||'<p class="ui-none">Nothing matches.</p>';
+    list.innerHTML=(hits.length?`<h5>Shapes</h5><div class="ui-grid">${hits.map(s=>`<button type="button" data-pick-shape="${esc(s.id)}" class="${s.id===current.shape&&!current.op?'on':''}">${s.icon}${esc(s.label)}</button>`).join('')}</div>`:'')+blockGrid(q,current.op,true)||'<p class="ui-none">Nothing matches.</p>';
   };
   input.oninput=paint;paint();
   el.onclick=e=>{
     const b=e.target.closest('button');if(!b)return;
-    if(b.hasAttribute('data-all-blocks')){all=true;paint();return}
     UI.close();
-    if(b.dataset.pickShape)pickShape(b.dataset.pickShape);else if(b.dataset.block)pickBlock(b.dataset.block);
+    const id=b.dataset.pickShape||b.dataset.block;if(id)remember?.([id,...(recent||'').split(',').filter(x=>x&&x!==id)].slice(0,8).join());
+    if(b.dataset.pickShape)pickShape(id);else if(id)pickBlock(id);
   };
   return UI.open(at,el,{width:372,label:'Box type'});
+}
+// The quick way to change a box: likely shapes and common logic in two rows beside the bar.
+// Pointing at a shape shows it on the box. "All types" opens the full list with its search.
+const LIKELY_SHAPES=['rect','rounded','chip','connector','cylinder','diamond','box','pill','ellipse','note'],LIKELY_LOGIC=['slider','switch','number','threshold','ranges','and','or','add'];
+function boxTypeStrip(at,opts){
+  const {shapes,current,recent,preview,remember,pickShape,pickBlock}=opts,used=(recent||'').split(',').filter(Boolean);
+  const row=(first,list,known)=>[...new Set([first,...list].filter(x=>x&&known(x)))].slice(0,7);
+  const shown=row(current.op?'':current.shape,[...used,...LIKELY_SHAPES,...shapes.map(s=>s.id)],id=>shapes.some(s=>s.id===id)),logic=row(current.op,[...used,...LIKELY_LOGIC],op=>Object.hasOwn(Decisions.names,op));
+  const el=document.createElement('div');el.className='type-strip';
+  // The order stays put; only what is in the row depends on recent choices.
+  const order=(list,all)=>list.sort((a,b)=>(all.indexOf(a)+1||99)-(all.indexOf(b)+1||99));
+  el.innerHTML=`<div role="group" aria-label="Shapes">${order(shown,LIKELY_SHAPES).map(id=>shapes.find(s=>s.id===id)).map(s=>`<button type="button" data-pick-shape="${esc(s.id)}" class="${s.id===current.shape&&!current.op?'on':''}">${s.icon}<span>${esc(s.label)}</span></button>`).join('')}</div>
+    <div role="group" aria-label="Logic">${order(logic,LIKELY_LOGIC).map(op=>`<button type="button" data-block="${op}" class="${op===current.op?'on':''}"><b>${esc(BLOCK_ICONS[op]||'□')}</b><span>${esc(Decisions.names[op])}</span></button>`).join('')}</div>
+    <button type="button" class="type-all" data-all-types>All types <i>›</i></button>`;
+  let showing=null;const show=s=>{if(preview&&s!==showing)preview(showing=s)};
+  el.onpointerover=e=>{if(e.pointerType!=='touch')show(e.target.closest('[data-pick-shape]')?.dataset.pickShape||null)};
+  el.onpointerleave=()=>show(null);
+  el.onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    UI.close();
+    if(b.hasAttribute('data-all-types')){boxTypePicker(at,opts);return}
+    const id=b.dataset.pickShape||b.dataset.block;remember?.([id,...used.filter(x=>x!==id)].slice(0,8).join());
+    if(b.dataset.pickShape)pickShape(id);else pickBlock(id);
+  };
+  const p=UI.open(at,el,{cls:'type-pop',label:'Box type',onclose:()=>show(null)});
+  // Keep off the box: go on the far side of the bar.
+  const bar=document.querySelector('#sel-bar:not([hidden])');
+  if(p&&bar&&bar.contains(at)&&!matchMedia('(max-width:640px)').matches)UI.beside(bar.getBoundingClientRect(),opts.box?.());
+  return p;
 }
 // The one value people change most, edited beside or inside the box.
 function quickValue(graph,id){
@@ -3719,10 +3889,14 @@ function migrate(d, kind) {
     for (const s of items) {
       if (s.c == null) s.c = {};
       if (typeof s.c !== 'object' || Array.isArray(s.c) || (s.detours && !Array.isArray(s.detours)))
-        throw Error('Invalid scene data');
+        throw Error('Invalid slide data');
       for (const a of [s.c.doc,s.c.signal,s.c.proto]) if (a?.fileId && (typeof a.fileId !== 'string' || a.fileId.startsWith('recovery:')))
         throw Error('Invalid attachment ID');
+      if (s.c.plots != null && (!Array.isArray(s.c.plots) || s.c.plots.some(p => !p || typeof p.id !== 'string' || !Array.isArray(p.roles))))
+        throw Error('Invalid plot');
     }
+    if (d.data != null && (typeof d.data !== 'object' || Array.isArray(d.data) || Object.values(d.data).some(a => !a || !Array.isArray(a.sheets) || a.fileId && (typeof a.fileId !== 'string' || a.fileId.startsWith('recovery:')))))
+      throw Error('Invalid plot data');
   }
   if (kind === 'drawing') {
     for (const n of items) {
@@ -3847,7 +4021,9 @@ async function attachmentInventory(current, memory = new Map()) {
   const row = storageDialog('Attachments and storage');
   const refs = new Map();
   function scan(d,label) {
-    for (const s of d?.scenes || []) for (const a of [s.c.doc,s.c.signal,s.c.proto]) if (a?.fileId) {
+    for (const s of d?.scenes || []) for (const a of [s.c.doc,s.c.signal,s.c.proto]) add(a);
+    for (const a of Object.values(d?.data || {})) add(a);
+    function add(a) { if (!a?.fileId) return;
       const r = refs.get(a.fileId) || { name:a.name, uses:new Set() };
       r.uses.add(label); refs.set(a.fileId,r);
     }
@@ -3856,15 +4032,17 @@ async function attachmentInventory(current, memory = new Map()) {
   try {
     for (const x of JSON.parse(localStorage.getItem('sidequest.library') || '[]'))
       scan(JSON.parse(localStorage.getItem('sidequest.deck.' + x.id) || 'null'),x.title);
+    for (const x of JSON.parse(localStorage.getItem('plotline.index') || '[]'))
+      scan(JSON.parse(localStorage.getItem('plotline.doc.' + x.id) || 'null'),x.title);
     const keys = await vaultOp('getAllKeys');
-    for (const k of keys) if (String(k).startsWith(recoveryPrefix('deck')))
+    for (const k of keys) if (['deck','plotline'].some(t => String(k).startsWith(recoveryPrefix(t))))
       for (const r of await vaultOp('get',k) || []) scan(JSON.parse(r.copy),'Recovery');
     const ids = new Set([...refs.keys(),...keys.filter(k => !String(k).startsWith('recovery:'))]);
     let total = 0;
     for (const id of ids) {
       const ref = refs.get(id), b = memory.get(id) || await vaultOp('get',id);
       total += b?.size || 0;
-      const label = (ref?.name || id) + ' · ' + (b ? fmtSize(b.size) : 'Missing') + ' · ' + (ref ? [...ref.uses].join(', ') : 'Unused in saved decks');
+      const label = (ref?.name || id) + ' · ' + (b ? fmtSize(b.size) : 'Missing') + ' · ' + (ref ? [...ref.uses].join(', ') : 'Unused in saved work');
       row(label, b && 'Download', () => download(ref?.name || id,b,b.type));
     }
     row(ids.size + ' attachments · ' + fmtSize(total) + ' total');
@@ -4162,10 +4340,15 @@ function normalize(d) {
   return d;
 }
 
+/* A new type keeps its usual colour unless another type on the drawing already has it. */
+function freeColour(usual) {
+  const used = new Set(doc.tags.map(t => t.color));
+  return used.has(usual) ? ['teal', 'pink', 'lime', 'sky', 'violet', 'amber', 'blue', 'green', 'orange', 'indigo', 'red'].find(c => !used.has(c)) || usual : usual;
+}
 function ensureTagFromTemplate(tplId) {
   const ex = doc.tags.find(t => t.src === tplId); if (ex) return ex.id;
   const t = TPL.get(tplId); if (!t) return null;
-  const tag = { id: uid('t'), src: tplId, name: t.name, cat: t.cat, color: t.color, style: t.style, arrow: t.arrow, signals: t.signals.map(s => ({ ...s })), note: '' };
+  const tag = { id: uid('t'), src: tplId, name: t.name, cat: t.cat, color: freeColour(t.color), style: t.style, arrow: t.arrow, signals: t.signals.map(s => ({ ...s })), note: '' };
   doc.tags.push(tag); return tag.id;
 }
 /* A DC supply at a voltage the user chooses (24, 36, 48 V…). One tag per voltage; the voltage
@@ -4175,7 +4358,7 @@ const dcTagName = v => `${v}V DC`;
 function ensureDcTag(v) {
   v = cleanVolts(v); if (!v) return ensureTagFromTemplate('pwr-dc');
   const ex = doc.tags.find(t => t.src === 'pwr-dc' && cleanVolts(t.volts) === v); if (ex) return ex.id;
-  const tag = { id: uid('t'), src: 'pwr-dc', volts: v, name: dcTagName(v), cat: 'Power', color: 'red', style: 'solid', arrow: 'end',
+  const tag = { id: uid('t'), src: 'pwr-dc', volts: v, name: dcTagName(v), cat: 'Power', color: freeColour('red'), style: 'solid', arrow: 'end',
     signals: [{ name: `+${v}V`, detail: `+${v} V supply`, dir: 'power' }, { name: 'GND', detail: 'Ground return', dir: 'gnd' }], note: '' };
   doc.tags.push(tag); return tag.id;
 }
@@ -4217,7 +4400,7 @@ function fitToContents(n) {
 
 
 /* ------------------------------------------------------------------ history & persistence */
-function pushUndo() { undoStack.push(JSON.stringify(doc)); if (undoStack.length > 200) undoStack.shift(); redoStack.length = 0; }
+function pushUndo() { if ($('#toast').matches('.show.offers-undo')) $('#toast').classList.remove('show'); undoStack.push(JSON.stringify(doc)); if (undoStack.length > 200) undoStack.shift(); redoStack.length = 0; }
 function mutate(fn, key, opts = {}) {
   const now = Date.now();
   if (!(key && key === lastKey && now - lastTime < 1500)) pushUndo();
@@ -4232,8 +4415,9 @@ function changed(opts = {}) {
   if (typeof collabBroadcastDoc === 'function') collabBroadcastDoc();
   scheduleSave(); notifyHost();
 }
-function undo() { if (!undoStack.length) return; redoStack.push(JSON.stringify(doc)); doc = JSON.parse(undoStack.pop()); lastKey = null; pruneSel(); render(); scheduleSave(); }
-function redo() { if (!redoStack.length) return; undoStack.push(JSON.stringify(doc)); doc = JSON.parse(redoStack.pop()); lastKey = null; pruneSel(); render(); scheduleSave(); }
+function stepBack(from, to, word) { if (!from.length) return; const was = docItems(); to.push(JSON.stringify(doc)); doc = JSON.parse(from.pop()); lastKey = null; pruneSel(); render(); scheduleSave(); showChanges(was, word); }
+function undo() { stepBack(undoStack, redoStack, 'Undone'); }
+function redo() { stepBack(redoStack, undoStack, 'Redone'); }
 function pruneSel() { for (const id of [...view.sel]) if (!byId(id) && !edgeById(id) && !tagById(id) && !zoneById(id)) view.sel.delete(id); }
 const zoneById = id => (doc.zones || []).find(z => z.id === id);
 const normRect = (a, b) => ({ x: snap(Math.min(a.x, b.x)), y: snap(Math.min(a.y, b.y)), w: snap(Math.abs(a.x - b.x)), h: snap(Math.abs(a.y - b.y)) });
@@ -4277,7 +4461,7 @@ function loadDoc(d, { fit = true } = {}) {
   if (!doc.logicArrows) { for (const e of doc.edges) if (e.arrow === 'none' && !e.logicOff && !e.tag && byId(e.from)?.logic && byId(e.to)?.logic) e.arrow = 'end'; doc.logicArrows = true; }
   stopEventTimer();
   view.hidePower = false; view.budget = null; view.trace = null; view.netHi = null; view.exploded = null; view.eventPlay = null; view.sel.clear(); view.focusTag = null; view.pendingFrom = null;
-  undoStack.length = 0; redoStack.length = 0; lastKey = null;
+  undoStack.length = 0; redoStack.length = 0; lastKey = null; roomMade = null; document.querySelector('#toast.offers-undo')?.classList.remove('show');
   render(); if (fit) requestAnimationFrame(fitView);
   if (EDIT) ls.set('linkboard.current', doc.id);
 }
@@ -4950,10 +5134,22 @@ const textFactor = { diamond: .55, ellipse: .75, gear: .6, hexagon: .72, triangl
 /* ------------------------------------------------------------------ rendering */
 function render() { renderCanvas(); renderLegend(); renderPalette(); renderInspector(); renderTop(); renderBreakoutPop(); selectionBar(); if (Phone.pinned) showPanel('right'); }
 
+/* Far out, names are drawn at a size that can still be read. `farK` is the zoom they were drawn for. */
+let farK = 0, reachKey = '', exporting = false, typePreview = null;
+const farNow = () => !exporting && view.k < .72 ? view.k : 0;
+function distantName(n, h, iw, x, dy) {
+  const wrapAt = size => { const out = ['']; for (const word of n.name.split(' ')) { const last = out.at(-1), t = last ? last + ' ' + word : word; if (last && textWidth(t) * size > iw) out.push(word); else out[out.length - 1] = t; } return out; };
+  let size = Math.min(30, 10.5 / farK), lines;
+  for (;; size *= .94) { lines = wrapAt(size); if (size < 9 || lines.length * size * 1.12 <= h - 4 && Math.max(...lines.map(textWidth)) * size <= iw) break; }
+  const y = dy + h / 2 - (lines.length - 1) * size * .56 + size * .35;
+  return lines.map((l, i) => `<text class="lbl far" style="font-size:${r1(size)}px" x="${r1(x)}" y="${r1(y + i * size * 1.12)}" text-anchor="middle">${esc(l)}</text>`).join('');
+}
 function applyTransform() {
   const t = `translate(${r1(view.tx)},${r1(view.ty)}) scale(${view.k})`;
   vp.setAttribute('transform', t);
   vp.style.setProperty('--k', view.k);
+  layer.classList.toggle('far', view.k < .55);
+  const k = farNow(); if (!k !== !farK || k && Math.abs(k / farK - 1) > .08) scheduleCanvas();
   $('#grid').setAttribute('patternTransform', t);
   $('#zoom-lbl').textContent = Math.round(view.k * 100) + '%';
   if (view.boPop) placeBreakoutPop();
@@ -4968,6 +5164,7 @@ function renderCanvas() {
   renderExplodeBar();
   if (typeof renderDrillBar === 'function') renderDrillBar();
   renderEventBar();
+  farK = farNow();
   applyTransform();
   const moving = drag && drag.type === 'node' && drag.moved ? drag.moveSet : null;
   view.traced = currentTrace();
@@ -4982,13 +5179,14 @@ function renderCanvas() {
   const nodes = doc.nodes.filter(n => !isHidden(n) && !(typeof isFilteredHidden === 'function' && isFilteredHidden(n)))
     .map((n, i) => [n, (moving && moving.has(n.id) ? 1000 : 0) + depth(n), i])
     .sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(x => x[0]);
+  const reach = selectionReach(), settling = reachKey !== (reachKey = reach?.key || '');
   let h = '';
   runChecks();
   if (EDIT) for (const z of doc.zones) h += zoneSVG(z);
   h += explodeBackdropSVG();
   const logic=doc.nodes.some(n=>n.logic)?Decisions.create(Decisions.model(doc)):null;
-  for (const n of nodes) h += nodeSVG(n, focusNodes,logic);
-  h += edgesSVG(buildRoutes(), focusEdges);
+  for (const n of nodes) h += nodeSVG(n, focusNodes,logic,reach);
+  h += edgesSVG(buildRoutes(), focusEdges, reach);
   h += annotationsOverlaySVG();
   h += eventOverlaySVG();
   if (dropTarget) { const n = byId(dropTarget); if (n) { const b = box(n); h += `<rect class="dropbox" x="${b.x - 3}" y="${b.y - 3}" width="${b.w + 6}" height="${b.h + 6}" rx="8"/>`; } }
@@ -4996,23 +5194,25 @@ function renderCanvas() {
   if (drag?.type === 'zone-new' && drag.moved && drag.cur) { const r = normRect(drag.w, drag.cur); h += `<rect class="zdraft z-${view.zoneKind}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8"/>`; }
   if (drag?.guides?.length) h += guidesSVG(drag.guides);
   layer.innerHTML = h;
+  layer.classList.toggle('settling', settling);
   renderDiagramInk();
   ensureMarkers();
 }
 
-function nodeSVG(n, focusNodes,logic) {
+function nodeSVG(n, focusNodes,logic,reach) {
+  if (typePreview?.id === n.id) n = { ...n, shape: typePreview.shape, logic: null };
   const b = box(n), { w, h } = b, cont = isContainer(n), explodedHull = view.exploded?.rootId === n.id;
   const col = n.collapsed && cont && !explodedHull && !isExplodedMember(n.id);
   const sel = view.sel.has(n.id);
   const bExt = typeof isBoundaryExternal === 'function' && isBoundaryExternal(n);
-  const cls = `node f-${n.color}${cont ? ' container' : ''}${explodedHull ? ' exploded-hull' : ''}${bExt ? ' boundary-ext' : ''}${sel ? ' sel' : ''}${view.pendingFrom === n.id ? ' pending' : ''}${focusNodes && !focusNodes.has(n.id) ? ' dim' : ''}`;
+  const cls = `node f-${n.color}${cont ? ' container' : ''}${col ? ' folded' : ''}${explodedHull ? ' exploded-hull' : ''}${bExt ? ' boundary-ext' : ''}${sel ? ' sel' : ''}${view.pendingFrom === n.id ? ' pending' : ''}${focusNodes && !focusNodes.has(n.id) ? ' dim' : reach && !reach.nodes.has(n.id) ? ' faint' : ''}`;
   let s = `<g class="${cls}" data-node="${n.id}" transform="translate(${r1(b.x)},${r1(b.y)})"><g class="body">${shapeSVG(n.shape, w, h)}</g>`;
   const hasPM = n.owner || n.hours || n.status || n.due;
   const totalH = cont ? hours(n) : 0;
   if (cont) {
-    const maxC = Math.max(4, Math.floor((w - 70) / 6.9));
+    const maxC = Math.max(4, Math.floor((w - 70) / 7.3));
     const nm = n.name.length > maxC ? n.name.slice(0, maxC - 1) + '…' : n.name;
-    s += `<rect class="tab" x="12" y="-12" width="${r1(nm.length * 6.9 + 24)}" height="24" rx="12"/><text class="ctitle" x="24" y="4.2">${esc(nm)}</text>`;
+    s += `<rect class="tab" x="12" y="-12" width="${r1(textWidth(nm) * 13.2 + 14)}" height="24" rx="6"/><text class="ctitle" x="19" y="4.6">${esc(nm)}</text>`;
     if (col) {
       const pg = progressOf(n);
       s += `<text class="sub" x="${w / 2}" y="${h / 2 + 9}" text-anchor="middle">${descendants(n.id).length} inside${totalH ? ' · Σ ' + fmtH(totalH) : ''}${pg.total ? ' · ' + pct(pg) + '%' : ''}</text>`;
@@ -5032,7 +5232,7 @@ function nodeSVG(n, focusNodes,logic) {
     s+=`<text class="lbl" x="${w/2}" y="19" text-anchor="middle">${esc(cut(n.name))}</text><g transform="translate(14,${top})">${chanceStill(logic,n.id,w-28,Math.max(8,(note?low:h-12)-top),tint)}</g>${note?`<text class="lbl" style="font-size:${Math.min(12,(w-14)/(textWidth(note)||1)).toFixed(1)}px" x="${w/2}" y="${h-9}" text-anchor="middle">${esc(note)}</text>`:''}`;
   } else if (n.shape === 'breakout') {
     s += `<text class="lbl bo-lbl" x="${w / 2}" y="-9" text-anchor="middle">${esc(n.name)}</text>`;
-  } else if (n.facts?.length && h >= 44) {
+  } else if (n.facts?.length && h >= 44 && !(farK && farK < .55)) {
     /* A box made from a release: its name, then what was worked out from the parts folded into it. */
     const mx = Math.max(6, Math.floor((w - 18) / 6.3)), cut = t => t.length > mx ? t.slice(0, mx - 1) + '…' : t;
     const shown = n.facts.slice(0, Math.max(0, Math.floor((h - 30) / 15)));
@@ -5043,12 +5243,13 @@ function nodeSVG(n, focusNodes,logic) {
   } else {
     const f = textFactor[n.shape] || .9, iw = w * f - 8;
     const extra = n.shape === 'person' ? 6 : 0;
-    const rule=logic&&blockSummary(logic,n.id);
+    const rule=logic&&n.logic&&blockSummary(logic,n.id);
     const lines = wrap(n.name, iw - extra * 2, Math.max(1, Math.floor((h * (n.shape === 'diamond' ? .6 : 1) - (hasPM ? 18 : 6)) / 16)-(rule?1:0)));
     if(rule)lines.push(rule);
     const cy = h / 2 - (lines.length - 1) * 8 + 4.5 - (hasPM ? 7 : 0) + (n.shape === 'triangle' ? h * .18 : 0);
-    lines.forEach((l, i) => { s += `<text class="lbl" ${rule&&i===lines.length-1?`style="font-size:${Math.min(12,iw/(l.length*.6))}px"`:''} x="${w / 2 + extra}" y="${r1(cy + i * 16)}" text-anchor="middle">${esc(l)}</text>`; });
-    if (hasPM) s += `<text class="badge" x="${w / 2}" y="${r1(cy + (lines.length - 1) * 16 + 16)}" text-anchor="middle">${badgeText(n)}</text>`;
+    if (farK && !rule) { const [top, tall] = n.shape === 'diamond' ? [h * .15, h * .7] : n.shape === 'triangle' ? [h * .32, h * .68] : [0, hasPM ? h - 18 : h]; s += distantName(n, tall, iw - extra * 2, w / 2 + extra, top); }
+    else lines.forEach((l, i) => { s += `<text class="lbl" ${rule&&i===lines.length-1?`style="font-size:${Math.min(12,iw/(l.length*.6))}px"`:''} x="${w / 2 + extra}" y="${r1(cy + i * 16)}" text-anchor="middle">${esc(l)}</text>`; });
+    if (hasPM) s += `<text class="badge" x="${w / 2}" y="${r1(farK && !rule ? h - 8 : cy + (lines.length - 1) * 16 + 16)}" text-anchor="middle">${badgeText(n)}</text>`;
     if (doc.showPorts && n.ports?.length && h >= 44) s += edgePortsSVG(n, w, h);
   }
   const fl = worst(lastChecks.byNode.get(n.id));
@@ -6178,6 +6379,56 @@ function createBusLine(p0, p1) {
 }
 
 
+/* ------------------------------------------------------------------ names on wires
+   A wire's name sits on it, like a net name on a schematic. A slash through the line with a number
+   says how many signals it carries. */
+const wireNameW = name => textWidth(name) * 11.5 + 10;
+/* Finds a clear place for a name: on its own wire where it fits, otherwise a little way off with a dotted lead. */
+function placeWireName(field, px, py, w, res, owner, detail) {
+  const cands = [], runs = [], dw = detail ? textWidth(detail) * 10.5 + 4 : 0;
+  for (const p of res.paths) for (let i = 0; i < p.pts.length - 1; i++) { const a = p.pts[i], b = p.pts[i + 1], L = dist(a, b); if (L > 14) runs.push({ a, b, L, u: unit(a, b) }); }
+  runs.sort((a, b) => b.L - a.L);
+  const rect = (x, y) => ({ x: x - w / 2 - 1, y: y - 7.5, w: w + 2, h: 15 });
+  /* The detail (a bus speed, say) goes across the wire from the name, or under it beside an upright wire. */
+  const spot = (on, x, y, side) => {
+    const c = { x, y, on, r: rect(x, y) }; c.rs = [c.r];
+    if (detail) {
+      c.detail = on.H ? { x: on.x - x, y: on.y + (side > 0 ? -14 : 15) - y } : { x: 0, y: 15 };
+      c.rs.push({ x: x + c.detail.x - dw / 2, y: y + c.detail.y - 6, w: dw, h: 13 });
+    }
+    cands.push(c);
+  };
+  /* Between close parallel wires both go underneath, with the count beside its slash. */
+  const under = on => { const c = { x: on.x, y: on.y + 13, on: { ...on, stacked: true }, detail: { x: 0, y: 13 } }; c.r = rect(c.x, c.y); c.rs = [c.r, { x: on.x - dw / 2, y: on.y + 19, w: dw, h: 12 }]; cands.push(c); };
+  const at = (r, f) => ({ x: r.a.x + r.u.x * r.L * f, y: r.a.y + r.u.y * r.L * f, H: Math.abs(r.u.x) > .5, L: r.L });
+  for (const r of runs) for (const f of [.5, .35, .65, .2, .8]) {
+    const on = at(r, f);
+    if (on.H) { if (r.L > w * .6) { spot(on, on.x, on.y - 12, -1); spot(on, on.x, on.y + 13, 1); if (detail) under(on); } }
+    else if (r.L > 35) { spot(on, on.x + w / 2 + 6, on.y, 1); spot(on, on.x - w / 2 - 6, on.y, -1); }
+  }
+  for (const r of runs) for (const f of [.5, .25, .75]) for (const k of [18, 26, 36, 48, 60]) {
+    const on = at(r, f);
+    for (const s of [-1, 1]) spot(on, on.H ? on.x : on.x + s * (w / 2 + k - 10), on.H ? on.y + s * k : on.y, s);
+  }
+  if (!cands.length) spot({ x: px, y: py, H: true, L: 0 }, px, py, -1);
+  return field.pick(cands, owner);
+}
+function wireNameSVG(attrs, cls, at, name, color, count, detail, sel, flag) {
+  const W = wireNameW(name), on = at.on || at, dx = on.x - at.x, dy = on.y - at.y;
+  let s = `<g class="pill wire${sel ? ' sel' : ''}${cls}" ${attrs} transform="translate(${r1(at.x)},${r1(at.y)})">`;
+  if (Math.abs(dx) > W / 2 + 12 || Math.abs(dy) > 17) s += `<path class="lead s-${color}" d="M${r1(Math.abs(dx) > W / 2 ? Math.sign(dx) * W / 2 : 0)},${r1(Math.abs(dy) > 8 ? Math.sign(dy) * 8 : 0)}L${r1(dx)},${r1(dy)}"/>`;
+  s += `<rect class="pbg" x="${r1(-W / 2)}" y="-9" width="${r1(W)}" height="18" rx="5"/><text class="pt-${color}" x="0" y="4" text-anchor="middle">${esc(name)}</text>`;
+  if (detail) { const q = at.detail || { x: 0, y: 15 }; s += `<text class="elabel" x="${r1(q.x)}" y="${r1(q.y + 4)}" text-anchor="middle">${esc(detail)}</text>`; }
+  if (flag) s += `<g class="flag ${flag}" transform="translate(${r1(W / 2 + 4)},-9)"><circle r="6.5"/><text y="3.3" text-anchor="middle">!</text></g>`;
+  s += '</g>';
+  if (count) {
+    const H = on.H, left = dx < 0, shift = H && detail ? Math.max(0, Math.min(on.L / 2 - 20, textWidth(detail) * 5.25 + 12)) : 0;
+    const [x, y, anchor] = on.stacked ? [6, 14, 'start'] : H ? [0, dy > 0 ? 17 : -10, 'middle'] : [left ? -8 : 8, -5, left ? 'end' : 'start'];
+    s += `<g class="slash${cls}" transform="translate(${r1(on.x + shift)},${r1(on.y)})"><path class="s-${color}" d="M-4,6.5L4,-6.5"/><text class="pt-${color}" x="${x}" y="${y}" text-anchor="${anchor}">${count}</text></g>`;
+  }
+  return s;
+}
+
 /* ------------------------------------------------------------------ path drawing */
 function polyPath(p, r, hops) {
   if (!p || p.length < 2) return '';
@@ -6381,23 +6632,21 @@ function wpHandles(it) {
   it.wps.forEach((p, i) => { s += `<circle class="wp" data-wp="${e.id}:${i}" cx="${p.x}" cy="${p.y}" r="6"><title>Drag to move · double-click to remove</title></circle>`; });
   return s;
 }
-function edgesSVG(items, focusEdges) {
+function edgesSVG(items, focusEdges, reach) {
   aggMap = new Map();
   let lines = '', pills = '', extra = '';
   const field = labelField(items);
   /* side: how far a fanned-out bundle's pill sits beside its lanes. */
-  const placePill = (px, py, pw, lp, res, owner, side = 0) => {
+  const placePill = (px, py, pw, lp, res, owner, side) => {
     const rect = (x, y) => ({ x: x - pw / 2 - 4, y: y - 13, w: pw + 8, h: 26 });
     const cands = [{ x: px, y: py }, ...alongRoute(res, pw + 8).flatMap(c => side ? [{ x: c.x - c.n.x * side, y: c.y - c.n.y * side }, { x: c.x + c.n.x * side, y: c.y + c.n.y * side }] : [{ x: c.x, y: c.y }]),
       ...[[lp.n, 26], [lp.n, -26], [lp.u, 36], [lp.u, -36], [lp.n, 52], [lp.n, -52]].map(([v, k]) => ({ x: px + v.x * k, y: py + v.y * k }))];
     return field.pick(cands.map(c => ({ ...c, r: rect(c.x, c.y) })), owner);
   };
-  const one = view.sel.size === 1 ? [...view.sel][0] : null, selNode = one && byId(one) ? one : null;
-  const touches = it => it.ends.some(en => en.nid === selNode);
-  const anyTouch = !view.traced && selNode && items.some(touches);
+  const touches = it => (it.edges || [it.e]).some(e => reach.edges.has(e.id));
   for (const it of items) {
     const res = it.result; if (!res || !res.paths.length) continue;
-    const faint = anyTouch && !touches(it) ? ' faint' : '', rad = it.style === 'ortho' ? CORNER : 0;
+    const faint = reach && !touches(it) ? ' faint' : '', rad = it.style === 'ortho' ? CORNER : 0;
     const main = res.paths[0], lp = it.kind === 'busline' ? busLabelPoint(it) : labelPoint(main);
     if (it.kind === 'agg') {
       aggMap.set(it.id, it);
@@ -6438,9 +6687,9 @@ function edgesSVG(items, focusEdges) {
       const side = exp ? (N - 1) / 2 * SP + 20 : 0;
       if (exp) { px -= lp.n.x * side; py -= lp.n.y * side; }
       if (res.dots.some(j => Math.hypot(j.x - px, j.y - py) < 40)) { const sh = name.length * 3.2 + 40; px += lp.u.x * sh; py += lp.u.y * sh; }
-      const pw = name.length * 6.4 + 28 + (N > 1 && !exp ? 20 : 0);
-      const best = placePill(px, py, pw, lp, res, it.id, side);
-      pills += pillSVG(`${trunk?'data-agg':'data-pill'}="${e.id}"`, dim + faint, best.x, best.y, name, tag ? col : 'slate', N > 1 && !exp ? N : 0, tag ? e.label : '', sel, Math.abs(lp.u.y) > Math.abs(lp.u.x), worst(lastChecks.byEdge.get(e.id)));
+      const attrs = `${trunk?'data-agg':'data-pill'}="${e.id}"`, flag = worst(lastChecks.byEdge.get(e.id)), color = tag ? col : 'slate', detail = tag ? e.label : '';
+      if (exp) { const best = placePill(px, py, name.length * 6.4 + 28, lp, res, it.id, side); pills += pillSVG(attrs, dim + faint, best.x, best.y, name, color, 0, detail, sel, Math.abs(lp.u.y) > Math.abs(lp.u.x), flag); }
+      else pills += wireNameSVG(attrs, dim + faint, placeWireName(field, px, py, wireNameW(name), res, it.id, detail), name, color, N > 1 ? N : 0, detail, sel, flag);
     } else { const fl = worst(lastChecks.byEdge.get(e.id)); if (fl) pills += `<g class="flag ${fl}" transform="translate(${r1(lp.x)},${r1(lp.y)})"><circle r="7.5"/><text y="3.6" text-anchor="middle">!</text></g>`; }
     if (exp) tail += signalLabels(it, list, lp, lane, field);
     lines += tail + endLabels(it, field) + '</g>';
@@ -6465,20 +6714,22 @@ function zoneSVG(z) {
 
 function renderLegend() {
   const el = $('#legend'), counts = new Map();
-  for (const e of doc.edges) if (e.tag && visibleConnection(e)) counts.set(e.tag, (counts.get(e.tag) || 0) + 1);
+  const drawn = new Map();
+  for (const e of doc.edges) if (e.tag && visibleConnection(e)) { counts.set(e.tag, (counts.get(e.tag) || 0) + 1); const d = drawn.get(e.tag) || {}; d[e.style] = (d[e.style] || 0) + 1; drawn.set(e.tag, d); }
   if (!counts.size) { el.style.display = 'none'; return; }
   el.style.display = '';
   el.className = view.legendOpen ? '' : 'closed';
-  let h = `<div class="lh" data-cmd="legend-toggle">Legend <span>${view.focusTag ? 'click again to clear' : counts.size + ' tags'} ${view.legendOpen ? '▾' : '▸'}</span></div>`;
+  let h = `<div class="lh" data-cmd="legend-toggle">Legend <span>${view.focusTag ? 'click again to clear' : countOf(counts.size, 'type')} ${view.legendOpen ? '▾' : '▸'}</span></div>`;
   for (const [id, c] of [...counts].sort((a, b) => b[1] - a[1])) {
     const t = tagById(id); if (!t) continue;
-    const dash = t.style === 'dashed' ? 'dashed' : t.style === 'dotted' ? 'dotted' : 'solid';
-    h += `<div class="li${view.focusTag === id ? ' on' : ''}" data-focus="${id}"><span class="ls" style="border-top-style:${dash};border-color:var(--c-${t.color})"></span>${esc(t.name)}<span class="ct">${c}</span></div>`;
+    const dash = Object.entries(drawn.get(id)).sort((a, b) => b[1] - a[1])[0][0];
+    h += `<div class="li${view.focusTag === id ? ' on' : ''}" data-focus="${id}"><span class="ls" style="border-top-style:${dash};border-color:var(--c-${t.color})"></span>${esc(t.name)}${c > 1 ? `<span class="ct">${c}</span>` : ''}</div>`;
   }
   el.innerHTML = h;
 }
 
 function renderTop() {
+  renderStart();
   if (EDIT) { const ti = $('#doc-title'); if (document.activeElement !== ti) ti.value = doc.title; }
   $('#doc-title-ro').textContent = doc.title;
   document.title = doc.title + ' · Linkboard';
@@ -6487,10 +6738,10 @@ function renderTop() {
   document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === view.tool));
   $('[data-cmd="undo"]').disabled = !undoStack.length;
   $('[data-cmd="redo"]').disabled = !redoStack.length;
-  const cc = $('#checks-cnt'), cb = $('#checks-btn'); cc.textContent = lastChecks.errors + lastChecks.warnings || '';
+  const cc = $('#checks-cnt'), cb = $('#checks-btn'), mc = $('#more-cnt'); cc.textContent = mc.textContent = lastChecks.errors + lastChecks.warnings || ''; mc.classList.toggle('err', lastChecks.errors > 0);
   cc.classList.toggle('err', lastChecks.errors > 0); cb.title = lastChecks.errors + lastChecks.warnings ? `${lastChecks.errors + lastChecks.warnings} things to check` : 'Tools';
   const hint = $('#hint');
-  if (!EDIT) hint.textContent = 'Hover or tap a connection tag to see its signals · drag to pan · pinch or scroll to zoom';
+  if (!EDIT) hint.textContent = 'Hover or tap the name on a connection to see its signals · drag to pan · pinch or scroll to zoom';
   else if (view.tool === 'box' && view.newPart) hint.textContent = `Click to place “${partById(view.newPart)?.name || 'part'}”, and again for another · Esc to stop`;
   else if (view.tool === 'box') hint.textContent = `Click to place a ${SHAPES.find(s => s[0] === view.newShape)?.[1].split(' /')[0].toLowerCase()}, and again for another — inside a box to nest it · Esc to stop`;
   else if (view.armSig && sigById(view.armSig)) hint.textContent = `Click boxes to give them ${sigById(view.armSig).name} · Esc to stop`;
@@ -6514,7 +6765,7 @@ function renderPalette() {
   renderSignalPane();
   const at = $('#active-tag');
   at.className = 'active-tag' + (view.activeTag ? ' set' : '');
-  at.innerHTML = view.activeTag ? `New connections: <b>${esc(activeTagName())}</b><button data-cmd="clear-active" title="Clear">✕</button>` : 'Pick a tag to use for new connections, or to apply to the selected connection.';
+  at.innerHTML = view.activeTag ? `New connections: <b>${esc(activeTagName())}</b><button data-cmd="clear-active" title="Clear">✕</button>` : 'Pick a type to use for new connections, or to apply to the selected connection.';
   const q = view.search.trim().toLowerCase();
   const match = t => !q || t.name.toLowerCase().includes(q) || (t.cat || '').toLowerCase().includes(q) || t.signals.some(s => s.name.toLowerCase().includes(q));
   const item = (t, kind) => {
@@ -6524,7 +6775,7 @@ function renderPalette() {
   };
   let h = '';
   const mine = doc.tags.filter(match);
-  if (mine.length || !q) h += `<details class="cat" open data-cat="__doc"><summary>In this diagram <span class="n">${doc.tags.length}</span></summary><div class="tag-list">${mine.map(t => item(t, 'tag')).join('') || '<p class="hint-sm" style="padding:0 6px">Tags you use appear here.</p>'}</div></details>`;
+  if (mine.length || !q) h += `<details class="cat" open data-cat="__doc"><summary>In this diagram <span class="n">${doc.tags.length}</span></summary><div class="tag-list">${mine.map(t => item(t, 'tag')).join('') || '<p class="hint-sm" style="padding:0 6px">Types you use appear here.</p>'}</div></details>`;
   for (const g of PALETTE) {
     const its = g.items.map(i => TPL.get(i[0])).filter(match);
     if (!its.length) continue;
@@ -8212,7 +8463,7 @@ svg.addEventListener('drop', e => {
   else if (p.kind === 'signal') { if (at.node) assignSignal(at.node, p.id); else toast('Drop a signal on a box'); }
   else {
     const eid = at.edgeEl?.dataset.edge || at.edgeEl?.dataset.pill;
-    if (!eid || !edgeById(eid)) { toast('Drop a tag on a connection to apply it'); return; }
+    if (!eid || !edgeById(eid)) { toast('Drop a connection type on a connection to apply it'); return; }
     view.sel = new Set([eid]); pickTag({ kind: p.kind, id: p.id }, anchor);
   }
 });
@@ -8398,7 +8649,7 @@ function railAnalysis(i,profile='Base') {
         if(!wires.has(e.id)) wires.set(e.id,{a,loads:[]});
         wires.get(e.id).loads.push(r);
         const tag=tagOf(e), fixed={'pwr-5v':5,'pwr-12v':12,'pwr-3v3':3.3}[tag.src] ?? quantity('voltage',tag.volts,i);
-        if(fixed>0 && a.v!==fixed) r.issues.push('Tag voltage mismatch');
+        if(fixed>0 && a.v!==fixed) r.issues.push('Connection voltage mismatch');
       }
     }
   }
@@ -8475,7 +8726,7 @@ function railAssignments(host,i,profile) {
   const total=supplies.reduce((sum,r)=>sum+r.watts,0);
   const incomplete=[...analysis.rows.values()].some(r=>r.issues.length);
   const overloads=[...analysis.rows.values()].filter(r=>r.over).map(r=>r.n.name);
-  host.innerHTML=`<p class="hint-sm">Connect DC power tags from supply to load, including taps. Set each output voltage here. Enter device current or power in the budget grid. Efficiency excludes any separate idle current. A dash means unknown.</p>
+  host.innerHTML=`<p class="hint-sm">Draw DC power connections from supply to load, including taps. Set each output voltage here. Enter device current or power in the budget grid. Efficiency excludes any separate idle current. A dash means unknown.</p>
     <p role="status"><b>${!supplies.length?'Assign a supply to start':incomplete?'Incomplete network · check flagged rows':railFmt(total,'W')+' total supply output'}</b>${overloads.length?' · Over capacity: '+esc(overloads.join(', ')):''}</p>
     <div class="budget-grid"><table><thead><tr><th>Component</th><th>Role</th><th>Output V</th><th>Max or load mA</th><th>Eff. %</th><th>Idle mA</th><th>Input</th><th>Demand · utilisation · loss</th></tr></thead>
     <tbody>${nodes.map((n,j)=>{
@@ -8996,8 +9247,8 @@ function budgetTotals(k,i,profile='Base') {
     const over=!mixed && known && Number.isFinite(limit) && value>limit+1e-12*Math.max(value,limit);
     const fmt=v=>+v.toPrecision(6)+' '+unitSpec(k)[1];
     const label=(mixed && !group?'Separate inputs':mixed?'Check rails':known?fmt(value):'—')+(Number.isFinite(limit)?' / '+fmt(limit):'')+
-      (over?' · OVER':'')+(known<count?' · '+(count-known)+' missing':'');
-    const t={value,count,known,rails,label,status:over?'over':mixed || known<count?'partial':'ok'};
+      (over?' · OVER':'')+(known && known<count?' · '+(count-known)+' missing':'');
+    const t={value,count,known,rails,label,status:over?'over':mixed || known && known<count?'partial':'ok'};
     totals.set(id,t); return t;
   }
   visit(null); return totals;
@@ -9399,7 +9650,7 @@ function inspDoc() {
   return `<div class="sec"><h3><span class="kind">Diagram</span></h3>
     <label class="fld"><span>Title</span><input data-f="d.title" value="${esc(doc.title)}"></label>
     <label class="fld"><span>Description</span><textarea data-f="d.desc" placeholder="What is this diagram for?">${esc(doc.desc)}</textarea></label>
-    <div class="stat"><div><b>${doc.nodes.length}</b>boxes</div><div><b>${doc.edges.length}</b>connections</div><div><b>${doc.tags.length}</b>tags</div></div></div>
+    <div class="stat"><div><b>${doc.nodes.length}</b>boxes</div><div><b>${doc.edges.length}</b>connections</div><div><b>${doc.tags.length}</b>types</div></div></div>
     <div class="sec"><h4>Connections</h4>
     <div class="fld" style="margin-top:0"><span>Default route</span>${seg('doc-route', doc.routing, ROUTE_OPTS.map(([k, ic]) => [k, ic + ({ ortho: 'Elbow', curved: 'Curved', straight: 'Straight' }[k])]))}</div>
     <label class="chk"><input type="checkbox" data-f="d.hops"${doc.hops ? ' checked' : ''}> Line jumps where connections cross</label>
@@ -9412,21 +9663,21 @@ function inspDoc() {
     <div class="sec"><h4>Plan</h4>
     <div class="row"><label class="fld" style="margin:0"><span>Project start</span><input type="date" data-f="d.pm" data-k="start" value="${esc(doc.pm.start || '')}"></label><label class="fld" style="margin:0"><span>Hours / day</span><input type="number" min="1" max="24" data-f="d.pm" data-k="hoursPerDay" value="${doc.pm.hoursPerDay}"></label><label class="fld" style="margin:0"><span>Hours / week</span><input type="number" min="1" max="80" data-f="d.pm" data-k="capacity" value="${doc.pm.capacity}"></label></div>
     <p class="hint-sm">Open <b>Summary</b> for the timeline and each person's weekly workload.</p></div>
-    <div class="sec"><h4>Tags in this diagram <button class="btn sm" data-act="tag-new">+ New</button></h4>
-    ${doc.tags.length ? `<div class="list">${doc.tags.map(t => `<div class="it" data-act="sel" data-id="${t.id}"><span class="sw" style="background:var(--c-${t.color})"></span>${esc(t.name)}<span class="m">${t.signals.length} sig · ${used.get(t.id) || 0} use</span></div>`).join('')}</div>` : '<p class="hint-sm">Choose a tag from the palette, then connect boxes.</p>'}</div>
+    <div class="sec"><h4>Connection types in this diagram <button class="btn sm" data-act="tag-new">+ New</button></h4>
+    ${doc.tags.length ? `<div class="list">${doc.tags.map(t => `<div class="it" data-act="sel" data-id="${t.id}"><span class="sw" style="background:var(--c-${t.color})"></span>${esc(t.name)}<span class="m">${t.signals.length} sig · ${used.get(t.id) || 0} use</span></div>`).join('')}</div>` : '<p class="hint-sm">Choose a connection type in Insert, then connect boxes.</p>'}</div>
     <div class="sec"><h4>How to</h4><ul class="tips">
       <li>Double-click the canvas (or <kbd>B</kbd>) to add a box; double-click a box to rename.</li>
       <li>Drag from a blue dot on a box's edge to another box to connect them — or release on an existing line to branch it into a bus.</li>
       <li>Select a connection and drag its grips to move a run; drag a junction dot to place a split.</li>
       <li>Drag a box fully inside another to nest it; use <b>−</b> on a container to collapse it.</li>
-      <li>Click a connection's tag to reveal the individual signals.</li>
+      <li>Click the name on a connection to reveal the individual signals.</li>
       <li>Shift-click to multi-select, <kbd>Ctrl</kbd>+<kbd>D</kbd> duplicates, <kbd>F</kbd> fits the view.</li>
     </ul></div>`;
 }
 function roDoc() {
   return `<div class="sec"><h3>${esc(doc.title)}</h3>${doc.desc ? `<p style="white-space:pre-wrap;margin:8px 0 0">${esc(doc.desc)}</p>` : ''}
-  <div class="stat"><div><b>${doc.nodes.length}</b>boxes</div><div><b>${doc.edges.length}</b>connections</div><div><b>${doc.tags.length}</b>tags</div></div>
-  <p class="hint-sm">Tap a box or connection for details. Click a tag on a connection to show its signals; use <b>Signals</b> in the toolbar to show all of them.</p></div>`;
+  <div class="stat"><div><b>${doc.nodes.length}</b>boxes</div><div><b>${doc.edges.length}</b>connections</div><div><b>${doc.tags.length}</b>types</div></div>
+  <p class="hint-sm">Tap a box or connection for details. Click the name on a connection to show its signals; use <b>Signals</b> in the toolbar to show all of them.</p></div>`;
 }
 function connList(n) {
   const es = doc.edges.filter(e => endNodes(e).includes(n.id));
@@ -9529,7 +9780,7 @@ function inspBusLine(e) {
     <p class="hint-sm">${ends.length ? `${ends.length} box${ends.length === 1 ? '' : 'es'} hang off this line.` : 'No boxes on this line yet.'}</p>
     <div class="fld"><span>Add a box</span><div class="btns" style="margin-top:0"><button class="btn sm primary" data-act="bus-add" data-v="-1">＋ ${H ? 'Above' : 'Left'}</button><button class="btn sm primary" data-act="bus-add" data-v="1">＋ ${H ? 'Below' : 'Right'}</button></div></div>
     <p class="hint-sm">Or click a ＋ beside the selected line, or drag from any box's edge dot onto the line. New boxes use the last shape and colour you picked.</p>
-    <label class="fld"><span>Tag (signal bundle)</span><select data-f="e.tag"><option value="">— No tag —</option>${doc.tags.map(x => `<option value="${x.id}"${e.tag === x.id ? ' selected' : ''}>${esc(x.name)}${x.cat ? ' · ' + esc(x.cat) : ''}</option>`).join('')}</select></label>
+    <label class="fld"><span>Connection type</span><select data-f="e.tag"><option value="">— None —</option>${doc.tags.map(x => `<option value="${x.id}"${e.tag === x.id ? ' selected' : ''}>${esc(x.name)}${x.cat ? ' · ' + esc(x.cat) : ''}</option>`).join('')}</select></label>
     ${interfaceInspectorHTML('edge', e)}
     ${annotationInspectorHTML('edge', e.id)}
     <label class="fld"><span>Label</span><input data-f="e.label" value="${esc(e.label || '')}" placeholder="e.g. 500 kbit/s, 24 V"></label>
@@ -9558,7 +9809,7 @@ function inspEdge(e) {
     ${problemsHTML(problemsFor(e.id))}
     ${bus ? `<div class="ends">${ends.map(n => `<b data-act="sel" data-id="${n.id}">${esc(n.name)}</b>`).join(' ')}</div>`
       : `<div class="ends"><b data-act="sel" data-id="${ends[0].id}">${esc(ends[0].name)}</b> ${e.arrow === 'both' ? '↔' : e.arrow === 'end' ? '→' : '—'} <b data-act="sel" data-id="${ends[1].id}">${esc(ends[1].name)}</b><button class="btn sm" data-act="swap" title="Reverse direction">⇄</button></div>`}
-    <label class="fld"><span>Tag (signal bundle)</span><select data-f="e.tag"><option value="">— No tag —</option>${doc.tags.map(x => `<option value="${x.id}"${e.tag === x.id ? ' selected' : ''}>${esc(x.name)}${x.cat ? ' · ' + esc(x.cat) : ''}</option>`).join('')}</select></label>
+    <label class="fld"><span>Connection type</span><select data-f="e.tag"><option value="">— None —</option>${doc.tags.map(x => `<option value="${x.id}"${e.tag === x.id ? ' selected' : ''}>${esc(x.name)}${x.cat ? ' · ' + esc(x.cat) : ''}</option>`).join('')}</select></label>
     ${interfaceInspectorHTML('edge', e)}
     ${annotationInspectorHTML('edge', e.id)}
     <p class="hint-sm">Tip: with this connection selected, choose Connection type beside it.</p>
@@ -9591,7 +9842,7 @@ function tagEditor(t, uses) {
   const inherited = t.extends ? effectiveSignals(tagById(t.extends)) : [];
   const pr = t.proto || {}, effPr = effectiveProto(t);
   const isMech = (t.cat || TPL.get(t.src)?.cat) === 'Mechanical';
-  return `<h4><span>Tag · ${esc(t.name)}</span><small style="text-transform:none;letter-spacing:0;font-weight:500">${uses} connection${uses === 1 ? '' : 's'}</small></h4>
+  return `<h4><span>Connection type · ${esc(t.name)}</span><small style="text-transform:none;letter-spacing:0;font-weight:500">${uses} connection${uses === 1 ? '' : 's'}</small></h4>
     <div class="row"><label class="fld" style="margin:0"><span>Name</span><input data-f="t.name" data-tag="${t.id}" value="${esc(t.name)}"></label><label class="fld" style="margin:0"><span>Category</span><input data-f="t.cat" data-tag="${t.id}" value="${esc(t.cat || '')}"></label></div>
     ${parents.length ? `<label class="fld"><span>Extends <small style="font-weight:500">inherits signals &amp; protocol</small></span><select data-f="t.extends" data-tag="${t.id}"><option value="">— None —</option>${parents.map(x => `<option value="${x.id}"${t.extends === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>` : ''}
     ${isPowerType(typeKeyOfTag(t)) ? `<label class="fld"><span>Voltage <small style="font-weight:500">${t.src === 'pwr-dc' ? 'the rail every load is checked against' : 'overrides the default for this rail'}</small></span><input data-f="t.volts" data-tag="${t.id}" value="${esc(t.volts || '')}" placeholder="${esc(DEFAULT_VOLTS[t.src] || 'e.g. 24 or 20-28')} V"></label>`
@@ -9602,14 +9853,14 @@ function tagEditor(t, uses) {
     ${inherited.length ? `<div class="hint-sm" style="margin:2px 0 6px">Inherited from <b>${esc(tagById(t.extends)?.name || '')}</b>: ${inherited.map(s => esc(s.name)).join(', ')}</div>` : ''}
     ${t.signals.map((s, i) => `<div class="sigrow"><input data-f="t.sig" data-tag="${t.id}" data-i="${i}" data-part="name" value="${esc(s.name)}" placeholder="Name"><input data-f="t.sig" data-tag="${t.id}" data-i="${i}" data-part="detail" value="${esc(s.detail)}" placeholder="Detail">${conductive(t) ? `<select data-f="t.sig" data-tag="${t.id}" data-i="${i}" data-part="dir" title="Direction, seen from the first end">${SIG_DIRS.map(([v, l]) => `<option value="${v}"${sigDir(t, s) === v ? ' selected' : ''}>${DIR_GLYPH[v] || (v ? l : '–')}</option>`).join('')}</select>` : ''}<button class="x" data-act="sig-del" data-tag="${t.id}" data-i="${i}" title="Remove">✕</button></div>`).join('')}
     <div class="row" style="margin-top:6px"><input class="inp" id="sig-bulk" placeholder="Add: SCL, SDA, INT…"><button class="btn sm x" style="width:auto" data-act="sig-add" data-tag="${t.id}">Add</button></div>
-    <label class="fld"><span>Tag notes</span><textarea data-f="t.note" data-tag="${t.id}" placeholder="Voltage levels, pull-ups, standards…">${esc(t.note || '')}</textarea></label>
+    <label class="fld"><span>Notes on this type</span><textarea data-f="t.note" data-tag="${t.id}" placeholder="Voltage levels, pull-ups, standards…">${esc(t.note || '')}</textarea></label>
     <div class="btns">${uses > 1 && view.sel.size === 1 && edgeById([...view.sel][0]) ? `<button class="btn sm" data-act="tag-detach" data-tag="${t.id}" title="Edit signals for this connection only">Make unique copy</button>` : ''}
-    <button class="btn sm" data-act="tag-default" data-tag="${t.id}" title="Use this connection's line and arrow style as the tag default, and apply it to every connection with this tag">Apply line style to all</button></div>`;
+    <button class="btn sm" data-act="tag-default" data-tag="${t.id}" title="Use this connection's line and arrow style as the default for this type, and apply it to every connection of this type">Apply line style to all</button></div>`;
 }
 function inspTagOnly(t) {
   const uses = doc.edges.filter(x => x.tag === t.id).length;
-  return `<div class="sec"><h3><span class="kind">Tag</span></h3><p class="hint-sm">Edits apply to every connection using this tag.</p></div><div class="sec">${tagEditor(t, uses)}
-    <div class="btns"><button class="btn sm" data-act="focus-tag" data-tag="${t.id}">Highlight on canvas</button><button class="btn sm danger" data-act="tag-del" data-tag="${t.id}">Delete tag</button></div></div>`;
+  return `<div class="sec"><h3><span class="kind">Connection type</span></h3><p class="hint-sm">Edits apply to every connection of this type.</p></div><div class="sec">${tagEditor(t, uses)}
+    <div class="btns"><button class="btn sm" data-act="focus-tag" data-tag="${t.id}">Highlight on canvas</button><button class="btn sm danger" data-act="tag-del" data-tag="${t.id}">Delete this type</button></div></div>`;
 }
 function roEdge(e) {
   const t = tagOf(e), ends = endNodes(e).map(byId), bus = ends.length !== 2 || routeOf(e) === 'bus';
@@ -9619,7 +9870,7 @@ function roEdge(e) {
     ${t?.cat ? `<p class="hint-sm">${esc(t.cat)}</p>` : ''}
     ${t && e.label ? `<p style="margin:6px 0 0">${esc(e.label)}</p>` : ''}
     ${t && t.signals.length ? `<div class="ro-sec"><div class="k">Signals (${t.signals.length})</div>${sigTable(t)}</div><div class="btns"><button class="btn sm" data-act="toggle-expand">${e.expanded ? 'Hide' : 'Show'} signals on canvas</button></div>` : ''}
-    ${t?.note ? `<div class="ro-sec"><div class="k">Tag notes</div><div style="white-space:pre-wrap">${esc(t.note)}</div></div>` : ''}
+    ${t?.note ? `<div class="ro-sec"><div class="k">Notes on this type</div><div style="white-space:pre-wrap">${esc(t.note)}</div></div>` : ''}
     ${e.note ? `<div class="ro-sec"><div class="k">Notes</div><div style="white-space:pre-wrap">${esc(e.note)}</div></div>` : ''}</div>`;
 }
 function inspMulti(ids) {
@@ -9629,8 +9880,8 @@ function inspMulti(ids) {
     ${EDIT && ns ? boxRailHTML(ids.map(byId).filter(Boolean)) : ''}
     ${EDIT && ns >= 2 ? `<div class="fld"><span>Align and arrange</span>${alignButtons()}</div><p class="hint-sm">Distribute needs three or more. Row and Column line the boxes up 50 px apart in their current order.</p>` : ''}
     ${EDIT && ns ? `<div class="fld"><span>Colour for boxes</span>${swatches('color', null)}</div>` : ''}
-    ${EDIT && es ? `<p class="hint-sm">Click a tag in the palette to apply it to all selected connections.</p><div class="btns" style="margin:4px 0 8px"><button class="btn sm" data-act="tidy-sel">Tidy selected routes</button></div><div class="fld"><span>Route</span>${seg('route', null, [['', 'Default'], ...ROUTE_OPTS])}</div><div class="fld"><span>Line</span>${seg('style', null, [['solid', lineIcon('solid', 'none')], ['dashed', lineIcon('dashed', 'none')], ['dotted', lineIcon('dotted', 'none')]])}</div><div class="fld"><span>Arrows</span>${seg('arrow', null, [['none', lineIcon('solid', 'none')], ['end', lineIcon('solid', 'end')], ['both', lineIcon('solid', 'both')]])}</div>` : ''}
-    ${EDIT && ns >= 2 ? `<div class="btns"><button class="btn sm primary" data-act="mk-bus">Put ${ns} boxes on a bus line</button></div><p class="hint-sm">Uses the active tag. Choose Elbow or Curved on the bus afterwards for a tree or Y instead.</p>` : ''}
+    ${EDIT && es ? `<p class="hint-sm">Click a connection type in Insert to apply it to all selected connections.</p><div class="btns" style="margin:4px 0 8px"><button class="btn sm" data-act="tidy-sel">Tidy selected routes</button></div><div class="fld"><span>Route</span>${seg('route', null, [['', 'Default'], ...ROUTE_OPTS])}</div><div class="fld"><span>Line</span>${seg('style', null, [['solid', lineIcon('solid', 'none')], ['dashed', lineIcon('dashed', 'none')], ['dotted', lineIcon('dotted', 'none')]])}</div><div class="fld"><span>Arrows</span>${seg('arrow', null, [['none', lineIcon('solid', 'none')], ['end', lineIcon('solid', 'end')], ['both', lineIcon('solid', 'both')]])}</div>` : ''}
+    ${EDIT && ns >= 2 ? `<div class="btns"><button class="btn sm primary" data-act="mk-bus">Put ${ns} boxes on a bus line</button></div><p class="hint-sm">Uses the connection type picked for new connections. Choose Elbow or Curved on the bus afterwards for a tree or Y instead.</p>` : ''}
     ${EDIT ? `<div class="btns">${ns ? '<button class="btn sm" data-act="dup">Duplicate</button>' : ''}<button class="btn sm danger" data-act="del">Delete</button></div>` : ''}</div>`;
 }
 
@@ -9743,7 +9994,7 @@ const inspectorClick = e => {
 insp.addEventListener('click', inspectorClick);
 function newTag() {
   mutate(() => {
-    const t = { id: uid('t'), src: null, name: 'New tag', cat: 'Custom', color: 'pink', style: 'solid', arrow: 'both', signals: [{ name: 'SIG1', detail: '' }], note: '' };
+    const t = { id: uid('t'), src: null, name: 'New type', cat: 'Custom', color: freeColour('pink'), style: 'solid', arrow: 'both', signals: [{ name: 'SIG1', detail: '' }], note: '' };
     doc.tags.push(t);
     const es = [...view.sel].map(edgeById).filter(Boolean);
     if (es.length) es.forEach(e => applyTag(e, t.id)); else view.sel = new Set([t.id]);
@@ -9922,6 +10173,128 @@ backLayers.push(
   ()=>{if(appEl.classList.contains('show-left')||appEl.classList.contains('show-right')){ls.set('linkboard.pin','0');appEl.classList.remove('show-left','show-right');UI.placeBar();return true}}
 );
 
+/* ------------------------------------------------------------------ guidance
+   Small answers to what a person just did: what a selection touches, room for Details, what a
+   delete took with it, what an undo brought back, and how to begin on an empty drawing. */
+
+/* ---- everything a selection is not connected to steps back */
+function selectionReach() {
+  if (exporting || view.traced || view.sel.size !== 1 || drag?.moved || view.tool !== 'select') return null;
+  const id = [...view.sel][0], e = edgeById(id); if (!e && !byId(id)) return null;
+  const own = new Set(e ? [] : [id, ...descendants(id).map(d => d.id)]), edges = e ? [e] : doc.edges.filter(x => endNodes(x).some(n => own.has(n)));
+  if (!edges.length) return null;
+  const nodes = new Set([...own, ...edges.flatMap(endNodes)]);
+  for (const n of [...nodes]) { const b = byId(n); if (b) { nodes.add(visibleId(n)); ancestors(b).forEach(a => nodes.add(a.id)); } }
+  return { key: id, nodes, edges: new Set(edges.map(x => x.id)) };
+}
+
+/* ---- what the bar beside the selection should keep off */
+const screenRect = el => el?.getBoundingClientRect();
+function wireSpots(id, into) {
+  for (const p of layer.querySelectorAll(`.edge[data-edge="${CSS.escape(id)}"] .line`)) {
+    const m = p.getScreenCTM(), n = p.getTotalLength(), step = Math.max(14 / m.a, n / 80);
+    for (let i = 0; i <= n; i += step) { const q = p.getPointAtLength(i), x = q.x * m.a + m.e, y = q.y * m.d + m.f; into.push({ left: x - 7, right: x + 7, top: y - 7, bottom: y + 7 }); }
+  }
+}
+function selectionAround() {
+  const ids = [...view.sel], hard = [], soft = [], e = ids.length === 1 && edgeById(ids[0]), own = [];
+  const body = id => screenRect(layer.querySelector(`[data-node="${CSS.escape(id)}"] .body`));
+  if (e) { wireSpots(e.id, own); hard.push(...own); for (const n of endNodes(e)) { const r = body(visibleId(n)); if (r) hard.push(r); } }
+  else for (const x of doc.edges.filter(x => endNodes(x).some(n => ids.includes(n))).slice(0, 24)) { wireSpots(x.id, soft); const l = screenRect(layer.querySelector(`[data-pill="${CSS.escape(x.id)}"]`)); if (l) hard.push(l); }
+  for (const g of layer.querySelectorAll('.node:not(.container)')) if (!ids.includes(g.dataset.node)) soft.push(screenRect(g.querySelector('.body')));
+  layer.querySelectorAll('[data-pill],.node .tab').forEach(p => soft.push(screenRect(p)));
+  for (const id of ids) { const r = screenRect(layer.querySelector(`[data-node="${CSS.escape(id)}"] .selbox`)); if (r) own.push(r); }
+  if (!own.length) return { hard, soft };
+  return { hard, soft, rect: { left: Math.min(...own.map(r => r.left)), top: Math.min(...own.map(r => r.top)), right: Math.max(...own.map(r => r.right)), bottom: Math.max(...own.map(r => r.bottom)) } };
+}
+
+/* ---- moving the view */
+const calmMotion = matchMedia('(prefers-reduced-motion:reduce)');
+let glideId = 0;
+function glideTo(to, ms = 240) {
+  const from = { tx: view.tx, ty: view.ty, k: view.k }, t0 = performance.now(), run = ++glideId;
+  const step = t => {
+    if (run !== glideId || drag || pinch) return;
+    const p = calmMotion.matches ? 1 : Math.min(1, Math.max(0, (t - t0) / ms)), q = 1 - (1 - p) ** 3;
+    for (const k in from) view[k] = from[k] + (to[k] - from[k]) * q;
+    applyTransform(); if (p < 1) requestAnimationFrame(step);
+  };
+  step(t0 + (calmMotion.matches ? ms : 1));
+}
+const viewNow = () => ({ tx: view.tx, ty: view.ty, k: view.k });
+/* Details opens on the right. A drawing that was all in view is refitted beside it; one that is
+   zoomed in only slides until the selected box is clear. Closing Details puts the view back,
+   unless it has been moved since. */
+let roomMade = null;
+function makeRoom() {
+  if (!doc || Phone.on || roomMade) return;
+  const edge = $('#right').offsetLeft, r = stageRect(), from = viewNow(), all = doc.nodes.filter(n => !isHidden(n)).map(box);
+  if (!all.length) return;
+  const x0 = Math.min(...all.map(b => b.x)) * view.k + view.tx, x1 = Math.max(...all.map(b => b.x + b.w)) * view.k + view.tx, y0 = Math.min(...all.map(b => b.y)) * view.k + view.ty, y1 = Math.max(...all.map(b => b.y + b.h)) * view.k + view.ty;
+  if (r.left + x1 <= edge - 12) return;
+  let to;
+  if (x0 >= -4 && y0 >= 0 && x1 <= r.width + 4 && y1 <= r.height) { fitView(); to = viewNow(); Object.assign(view, from); applyTransform(); if (to.k > from.k) to = null; }
+  if (!to) {
+    const g = [...view.sel].map(id => screenRect(layer.querySelector(`[data-node="${CSS.escape(id)}"],.edge[data-edge="${CSS.escape(id)}"]`))).filter(Boolean)[0], dx = g ? edge - 24 - g.right : 0;
+    if (dx >= 0) return;
+    to = { ...from, tx: from.tx + Math.max(dx, Math.min(0, r.left + 16 - g.left)) };
+  }
+  roomMade = { from, to }; glideTo(to);
+}
+function giveRoomBack() {
+  const was = roomMade; roomMade = null;
+  if (was && Math.abs(view.k - was.to.k) < .001 && Math.hypot(view.tx - was.to.tx, view.ty - was.to.ty) < 2) glideTo(was.from);
+}
+/* A box renamed near the edge comes into view, so the page never has to scroll to its field. */
+function bringIntoView(b) {
+  if (Phone.on) return;
+  const r = stageRect(), m = insets(), x = view.tx + b.x * view.k, y = view.ty + b.y * view.k, w = b.w * view.k, h = b.h * view.k;
+  if (w > r.width - m.l - m.r || h > r.height - m.t - m.b) return;
+  const dx = Math.max(m.l + 4 - x, 0) || Math.min(r.width - m.r - 4 - x - w, 0), dy = Math.max(m.t - y, 0) || Math.min(r.height - m.b - 10 - y - h, 0);
+  if (dx || dy) { view.tx += dx; view.ty += dy; applyTransform(); }
+}
+
+/* ---- say what went and show what came back */
+const countOf = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+function describeDelete(nodes, before, word) {
+  const gone = nodes.filter(n => !byId(n.id)), roots = gone.filter(n => !gone.some(g => g.id === n.parent)), wires = before.edges - doc.edges.length, areas = before.zones - doc.zones.length, types = before.tags - doc.tags.length, parts = [];
+  if (roots.length === 1) parts.push(`“${roots[0].name}”`); else if (roots.length) parts.push(countOf(roots.length, 'box', 'boxes'));
+  if (gone.length > roots.length) parts.push(`${gone.length - roots.length} inside`);
+  if (wires) parts.push(countOf(wires, 'connection'));
+  if (areas) parts.push(countOf(areas, 'routing area'));
+  if (types) parts.push(countOf(types, 'connection type'));
+  return parts.length ? word + ' ' + (parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts.at(-1) : parts[0]) : '';
+}
+const docItems = () => new Map([...doc.nodes, ...doc.edges].map(x => [x.id, JSON.stringify(x)]));
+/* Flashes what an undo or redo changed. A message appears when something came, went or is off screen. */
+function showChanges(was, word) {
+  const now = [...doc.nodes, ...doc.edges], hit = now.filter(x => was.get(x.id) !== JSON.stringify(x)), gone = [...was.keys()].filter(id => !now.some(x => x.id === id)), back = hit.filter(x => !was.has(x.id));
+  let away = 0;
+  for (const x of hit) {
+    const g = layer.querySelector(`[data-node="${CSS.escape(x.id)}"],.edge[data-edge="${CSS.escape(x.id)}"]`), shape = g?.querySelector('.shape,.line'); if (!shape) continue;
+    const r = g.getBoundingClientRect(); if (r.right < 0 || r.bottom < 0 || r.left > innerWidth || r.top > innerHeight) away++;
+    const f = shape.cloneNode(true); f.setAttribute('class', 'undo-flash'); for (const a of ['style', 'marker-start', 'marker-end']) f.removeAttribute(a);
+    g.append(f); f.addEventListener('animationend', () => f.remove());
+  }
+  const name = list => { const n = list.filter(x => byId(x.id)); return n.length === 1 ? `“${n[0].name}”` : n.length ? countOf(n.length, 'box', 'boxes') : countOf(list.length, 'connection'); };
+  if (back.length) toast(`${word}: ${name(back)} ${back.filter(x => byId(x.id)).length > 1 ? 'are' : 'is'} back`);
+  else if (gone.length) toast(`${word}: ${countOf(gone.length, 'item')} removed`);
+  else if (away) toast(`${word}: ${name(hit)} changed, off screen`);
+}
+
+/* ---- an empty drawing says how to begin */
+const START = [['insert', '<rect x="2.5" y="4" width="11" height="8" rx="2"/><path d="M8 6.2v3.6M6.2 8h3.6"/>', 'Add a box', 'Shapes, parts, inputs and logic'], ['menu-import', '<path d="M8 2.5v7M5 6.8 8 9.8l3-3M2.5 13h11"/>', 'Import a design', 'Altium release, KiCad or Mermaid'],
+  ['menu-examples', '<rect x="2.5" y="2.5" width="5" height="4" rx="1"/><rect x="8.5" y="9.5" width="5" height="4" rx="1"/><path d="M5 6.5v5h3.5"/>', 'Start from an example', 'Dice, battery life, boards and plans'], ['draw-ink', '<path d="m3 13 1-4 7-7 3 3-7 7z"/>', 'Sketch it by hand', 'Turn pen strokes into boxes']];
+function renderStart() {
+  let el = $('#start-card'); const on = EDIT && !doc.nodes.length && !doc.edges.length && !doc.diagramInk?.length && view.tool === 'select';
+  if (!on) { el?.remove(); return; }
+  if (el) return;
+  el = document.createElement('section'); el.id = 'start-card'; el.setAttribute('aria-label', 'Start a drawing');
+  el.innerHTML = `<h2>Start a drawing</h2><p>${matchMedia('(pointer:coarse)').matches ? 'Or double-tap' : 'Or double-click'} anywhere to add a box.</p><div>${START.map(([cmd, icon, label, more]) => `<button type="button" data-start="${cmd}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${icon}</svg><span>${label}<small>${more}</small></span></button>`).join('')}</div>`;
+  el.onclick = e => { const b = e.target.closest('[data-start]'); if (b) { e.stopPropagation(); command(b.dataset.start, b); } };
+  $('#stage').append(el);
+}
+
 /* ------------------------------------------------------------------ the shell
    The drawing fills the window. Actions sit beside the selection, everything that can be added is
    behind Insert, and Details opens on request. Rarely used tools live in short menus and Find. */
@@ -9929,8 +10302,8 @@ backLayers.push(
 const shapeName = l => l.split(' /')[0].replace('Parallelogram', 'Slanted');
 /* ---- Details */
 const NODE_TABS = [['Basics', /^(Name|Inside|Icon|Shape|Colour|Properties|Alternative designs|Box|Part library)/], ['Electrical', /^(Trace signal|Power rail|Device|Input|Supply|Load|Ports|Interface definition|Engineering values|Group limits|Connections)/], ['Work', /^(Project|Owner|Hours|Status|Due|Start|Planned|Risk)/], ['Notes', /^(Notes|Review notes|Evidence)/]];
-const EDGE_TABS = [['Basics', /^(Connection|Bus|Tag \(|Label|Arrows|Line$|Add a box)/], ['Route', /^(Route|Leaves from|Arrives at|Direction|Left end|Right end|Top end|Bottom end|Branches|On this line)/], ['Signals', /^(Trace signal|Tag ·|Signals|Pin mapping|Port at|Start label|End label|Show signals|Interface definition|Name|Category|Extends|Speed|Voltage|Gear|Colour|Tag notes)/], ['Notes', /^(Notes|Review notes|Physical|Evidence)/]];
-const DOC_TABS = [['Drawing', /^(Diagram|Title|Description)/], ['Scenarios', /^$/], ['Routes', /^(Connections|Default route|Line jumps|Routing settings|Show port names)/], ['Plan', /^(Plan|Project start)/], ['Tags', /^Tags in/]];
+const EDGE_TABS = [['Basics', /^(Connection(?! type ·)|Bus|Label|Arrows|Line$|Add a box)/], ['Route', /^(Route|Leaves from|Arrives at|Direction|Left end|Right end|Top end|Bottom end|Branches|On this line)/], ['Signals', /^(Trace signal|Connection type ·|Signals|Pin mapping|Port at|Start label|End label|Show signals|Interface definition|Name|Category|Extends|Speed|Voltage|Gear|Colour|Notes on this type)/], ['Notes', /^(Notes|Review notes|Physical|Evidence)/]];
+const DOC_TABS = [['Drawing', /^(Diagram|Title|Description)/], ['Scenarios', /^$/], ['Routes', /^(Connections|Default route|Line jumps|Routing settings|Show port names)/], ['Plan', /^(Plan|Project start)/], ['Connection types', /^Connection types in/]];
 let tracing = false;
 function arrangeDetails(ids) {
   /* Starting a trace opens it. Its steps and pins are in Details. */
@@ -9945,34 +10318,41 @@ function arrangeDetails(ids) {
     if (n?.logic) insp.querySelectorAll('.block-editor').forEach(b => b.dataset.uiTab = 'Basics');
     if (n && !n.logic) insp.querySelectorAll('.block-editor').forEach(b => b.remove());
     if (n) insp.querySelector('.mini-shapes')?.closest('.fld').remove(), [...insp.querySelectorAll('.fld>.swatches')].forEach(s => { if (s.querySelector('[data-act=color]')) s.closest('.fld').remove(); });
-    UI.organise(insp, { kind: n ? 'node' : e ? 'edge' : id, id, tabs: n ? NODE_TABS : e ? EDGE_TABS : id === 'doc' ? DOC_TABS : [['Details', /./]], always: /^(Name|Title|Tag \(|Label|Description)/ });
+    UI.organise(insp, { kind: n ? 'node' : e ? 'edge' : id, id, tabs: n ? NODE_TABS : e ? EDGE_TABS : id === 'doc' ? DOC_TABS : [['Details', /./]], always: /^(Name|Title|Connection type$|Label|Description)/ });
   }
   Phone.title(n ? n.name : e ? tagOf(e)?.name || e.label || 'Connection' : tagById(id)?.name || (ids.length > 1 ? ids.length + ' selected' : ids.length ? 'Details' : doc.title));
 }
 const detailsOpen = () => appEl.classList.contains('show-right');
-function showPanel(side) { appEl.classList.add('show-' + side); if (side === 'right') appEl.classList.remove('show-left'); UI.placeBar(); }
-function hidePanelsSm() { appEl.classList.remove('show-left'); if (!Phone.pinned) appEl.classList.remove('show-right'); UI.placeBar(); }
+function showPanel(side) {
+  const opening = side === 'right' && !detailsOpen();
+  appEl.classList.add('show-' + side); if (side === 'right') appEl.classList.remove('show-left');
+  if (opening) makeRoom();
+  UI.placeBar();
+}
+function hideDetails() { if (!detailsOpen()) return; appEl.classList.remove('show-right'); giveRoomBack(); UI.placeBar(); }
+function hidePanelsSm() { appEl.classList.remove('show-left'); if (!Phone.pinned) hideDetails(); UI.placeBar(); }
 function openProperties(tab) {
   UI.close();
   if (typeof tab === 'string') { UI.openTab(view.sel.size ? byId([...view.sel][0]) ? 'node' : 'edge' : 'doc', tab); renderInspector(); }
   showPanel('right'); insp.parentElement.scrollTop = 0;
   const id = [...view.sel][0], el = id && layer.querySelector('[data-node="' + CSS.escape(id) + '"]');
-  if (!el) return;
-  requestAnimationFrame(() => {   // keep the box clear of the card or sheet
-    const r = el.getBoundingClientRect(), p = $('#right').getBoundingClientRect(); let dx = 0, dy = 0;
-    if (Phone.on) { const bottom = innerHeight - $('#right').offsetHeight - 12; if (r.bottom > bottom) dy = bottom - r.bottom; if (r.top + dy < 130) dy = 130 - r.top; }
-    else if (r.right > p.left - 12) dx = p.left - 12 - r.right;
-    if (dx || dy) { view.tx += dx; view.ty += dy; applyTransform(); }
+  if (!el || !Phone.on) return;
+  requestAnimationFrame(() => {   // keep the box above the sheet
+    const r = el.getBoundingClientRect(), bottom = innerHeight - $('#right').offsetHeight - 12, top = $('#titlebar').getBoundingClientRect().bottom + 14; let dy = 0;
+    if (r.bottom > bottom) dy = bottom - r.bottom; if (r.top + dy < top) dy = top - r.top;
+    if (dy) { view.ty += dy; applyTransform(); }
   });
 }
-Phone.init({ panel: $('#right'), open: openProperties, close: () => { appEl.classList.remove('show-right'); UI.placeBar(); }, refresh: () => render(),
+Phone.init({ panel: $('#right'), open: openProperties, close: hideDetails, refresh: () => render(),
   pinned: () => ls.get('linkboard.pin') === '1', pin: on => { ls.set('linkboard.pin', on ? '1' : '0'); if (on) showPanel('right'); } });
 if (Phone.pinned) showPanel('right');
 
 /* ---- the bar beside the selection */
 const typeShapes = () => SHAPES.map(([id, label]) => ({ id, label: shapeName(label), icon: `<svg viewBox="-5 -4 42 30" class="f-${view.newColor}"><g class="node">${shapeSVG(id, 32, 22)}</g></svg>` }));
 function pickBoxType(at, n) {
-  boxTypePicker(at, { shapes: typeShapes(), current: { shape: n.shape, op: n.logic?.op },
+  const preview = shape => { typePreview = shape && { id: n.id, shape }; renderCanvas(); };
+  boxTypeStrip(at, { shapes: typeShapes(), current: { shape: n.shape, op: n.logic?.op }, recent: ls.get('linkboard.types'), preview,
+    box: selectionRect, remember: list => ls.set('linkboard.types', list),
     pickShape: s => { if (n.logic) setDrawingLogic(n.id, null, true); mutate(() => { n.shape = s; }); },
     pickBlock: op => setDrawingLogic(n.id, blockConfig(op), true) });
 }
@@ -10012,7 +10392,7 @@ function selectionBar() {
   UI.select(ids.join(), html, root => {
     quick?.bind(root, logic => setDrawingLogic(n.id, logic, false));
     root.onclick = ev => { const b = ev.target.closest('[data-bar]'); if (b) barAction(b.dataset.bar, b, { ids, n, e, z, ns }); };
-  }, selectionRect);
+  }, selectionRect, selectionAround);
 }
 function selectionRect() {
   const rs = [...view.sel].map(id => layer.querySelector(`[data-node="${CSS.escape(id)}"]`) || layer.querySelector(`[data-pill="${CSS.escape(id)}"]`) || layer.querySelector(`[data-edge="${CSS.escape(id)}"] .line`) || layer.querySelector(`[data-zone="${CSS.escape(id)}"]`)).filter(Boolean).map(x => x.getBoundingClientRect());
@@ -10039,7 +10419,7 @@ function barAction(k, b, { ids, n, e, z, ns }) {
     case 'zone': mutate(() => { z.kind = z.kind === 'channel' ? 'keepout' : 'channel'; }); break;
     case 'dup': duplicateSel(); break;
     case 'delete': deleteSel(); break;
-    case 'details': if (detailsOpen()) { if (Phone.pinned) ls.set('linkboard.pin', '0'); appEl.classList.remove('show-right'); render(); } else { openProperties(); selectionBar(); } break;
+    case 'details': if (detailsOpen()) { if (Phone.pinned) ls.set('linkboard.pin', '0'); hideDetails(); render(); } else { openProperties(); selectionBar(); } break;
     case 'more': { const r = b.getBoundingClientRect(), t = layer.querySelector(`[data-node="${CSS.escape(ids[0])}"],[data-edge="${CSS.escape(ids[0])}"]`); canvasMenu({ target: t || svg, clientX: r.left, clientY: r.bottom + 6 }); break; }
   }
 }
@@ -10048,12 +10428,13 @@ function barAction(k, b, { ids, n, e, z, ns }) {
 let insertAll = false;
 function renderInsert() {
   const q = $('#ins-search').value.trim().toLowerCase();
-  const card = ([s, l]) => `<button class="shape-btn" draggable="true" data-shape="${s}" title="${esc(l)}: click to add, or drag onto the drawing">${shapeIcon(s)}${esc(shapeName(l))}</button>`;
+  const card = ([s, l]) => `<button class="shape-btn" draggable="true" data-shape="${s}" title="${esc(l)}: click to add, or drag onto the drawing">${shapeIcon(s, 32, s === 'pill' ? 13 : 22)}${esc(shapeName(l))}</button>`;
   const shapes = SHAPES.filter(([s, l]) => !q || (l + ' shape box').toLowerCase().includes(q));
-  $('#ins-shapes').innerHTML = shapes.length ? `<h5 class="ins-h5">Shapes</h5><div class="ui-grid" id="shape-grid">${(q || insertAll ? shapes : shapes.slice(0, 9)).map(card).join('')}${q || insertAll ? '' : '<button data-more-shapes><b>…</b>All shapes</button>'}</div>` : '';
+  const extra = [['busline', '⟂', 'Bus line', 'bus line network trunk'], ['example', '▶', 'Example', 'decision example logic scenario'], ['system', '▣', 'Save selection as a part', 'save subsystem part library']].filter(([k, , l, w]) => q ? (l + w).toLowerCase().includes(q) : k !== 'system' || view.sel.size)
+    .map(([k, i, l]) => `<button data-insert="${k}"${k === 'example' ? ' data-example' : ''}><b>${i}</b>${l}</button>`).join('');
+  $('#ins-shapes').innerHTML = shapes.length ? `<h5 class="ins-h5">Shapes</h5><div class="ui-grid" id="shape-grid">${(q || insertAll ? shapes : shapes.slice(0, 9)).map(card).join('')}${q || insertAll ? '' : '<button data-more-shapes><b>…</b>All shapes</button>'}${q ? '' : extra}</div>` : '';
   $('#ins-blocks').innerHTML = blockGrid(q, '', false, true);
-  const more = [['busline', '⟂', 'Bus line', 'bus line network trunk'], ['example', '▶', 'Decision example', 'decision example logic scenario'], ['system', '▣', 'Save selection as a part', 'save subsystem part library']].filter(([k, , l, w]) => q ? (l + w).toLowerCase().includes(q) : k !== 'system' || view.sel.size);
-  $('#ins-more').innerHTML = more.length ? `<div class="ui-grid" style="margin-top:6px">${more.map(([k, i, l]) => `<button data-insert="${k}"${k === 'example' ? ' data-example' : ''}><b>${i}</b>${l}</button>`).join('')}</div>` : '';
+  $('#ins-more').innerHTML = q && extra ? `<div class="ui-grid" style="margin-top:6px">${extra}</div>` : '';
 }
 function openInsert(tab = 'shapes') {
   UI.close(); closeMenu();
@@ -10099,7 +10480,7 @@ $('#left').addEventListener('click', e => {
 const COMMANDS = [
   ['Insert a shape, part or logic box', 'insert'], ['Edit the drawing title, routes and plan', 'drawing', 'Details'], ['Scenarios', 'scenarios', 'Details'],
   ['Checks', 'checks', 'Tools'], ['Review notes', 'annotations', 'Tools'], ['Engineering budgets', 'budget', 'Tools'], ['Plan, hours and timeline', 'summary', 'Tools'], ['Event walkthrough', 'events', 'Tools'], ['Interface library', 'iface-mgr', 'Tools'], ['Save selection as a part', 'system-save', 'Tools'],
-  ['Show or hide power connections', 'power-visibility', 'View'], ['Show individual signals', 'detail', 'View'], ['Connection types and tags', 'types', 'View'], ['Signals', 'signals', 'View'], ['Minimap', 'minimap', 'View'], ['Filter layers', 'menu-filter', 'View'], ['Fit to screen', 'fit', 'View'], ['Light or dark theme', 'theme', 'View'],
+  ['Show or hide power connections', 'power-visibility', 'View'], ['Show individual signals', 'detail', 'View'], ['Connection types', 'types', 'View'], ['Signals', 'signals', 'View'], ['Minimap', 'minimap', 'View'], ['Filter layers', 'menu-filter', 'View'], ['Fit to screen', 'fit', 'View'], ['Light or dark theme', 'theme', 'View'],
   ['Tidy routes and arrange automatically', 'menu-route', 'Tools'], ['New drawing', 'menu-new', 'File'], ['Open a saved drawing', 'menu-drafts', 'File'], ['Compare revisions', 'revisions', 'File'], ['Recovery copies', 'recover', 'File'], ['Import from Altium, KiCad or Mermaid', 'menu-import', 'File'],
   ['Share a link', 'share-link', 'Share'], ['Export image or PDF', 'export', 'Share'], ['Export BOM or netlist', 'menu-data', 'Share'], ['Turn into slides', 'slides', 'Share'],
   ['Draw over the diagram', 'draw-ink', 'Pen'], ['Pen editing', 'pen-mode', 'Pen'], ['Notes page', 'ink-notes', 'Pen'], ['Undo', 'undo'], ['Redo', 'redo'],
@@ -10115,8 +10496,9 @@ function findAnything() {
 }
 
 /* ------------------------------------------------------------------ actions */
-function deleteSel() {
+function deleteSel(word) {
   if (!view.sel.size || !EDIT) return;
+  const going = [...view.sel].flatMap(id => byId(id) ? [byId(id), ...descendants(id)] : []), before = { edges: doc.edges.length, zones: doc.zones.length, tags: doc.tags.length };
   mutate(() => {
     const kill = new Set();
     for (const id of view.sel) { if (byId(id)) { kill.add(id); descendants(id).forEach(d => kill.add(d.id)); } }
@@ -10132,6 +10514,8 @@ function deleteSel() {
     for (const id of view.sel) if (tagById(id)) { doc.tags = doc.tags.filter(t => t.id !== id); doc.edges.forEach(e => { if (e.tag === id) e.tag = null; }); }
     view.sel.clear();
   });
+  const said = describeDelete([...new Set(going)], before, typeof word === 'string' ? word : 'Deleted');
+  if (said) { toast(said, { label: 'Undo', fn: undo }); $('#toast').classList.add('offers-undo'); }
 }
 function duplicateSel() {
   const roots = [...view.sel].map(byId).filter(Boolean).filter(n => !ancestors(n).some(a => view.sel.has(a.id)));
@@ -10194,14 +10578,24 @@ function createEdge(from, to, at, fromPort = null, toPort = null) {
 }
 const dcVoltsOfChoice = c => { const src = c.pa.dir === 'out' ? c.pa : c.pb.dir === 'out' ? c.pb : null; return (src || c.pa).volts || c.pb.volts || ''; };
 function makeEdge(from, to, useActive, choice, explicitFromPort = null, explicitToPort = null) {
-  mutate(() => {
-    const e = { id: uid('e'), from, to, tag: null, style: 'solid', arrow: takePenEdgeArrow() || 'end', label: '', note: '', fromPort: explicitFromPort || choice?.pa?.id || null, toPort: explicitToPort || choice?.pb?.id || null };
-    applyTag(e, choice ? (choice.k === 'pwr-dc' ? ensureDcTag(dcVoltsOfChoice(choice)) : tagIdForType(choice.k)) : resolveActiveTag());
-    if (explicitFromPort) e.fromPort = explicitFromPort;
-    if (explicitToPort) e.toPort = explicitToPort;
-    doc.edges.push(e);
-    view.sel = new Set([e.id]);
-  });
+  mutate(() => { view.sel = new Set([addEdge(from, to, choice, explicitFromPort, explicitToPort).id]); });
+}
+function addEdge(from, to, choice, explicitFromPort, explicitToPort) {
+  const e = { id: uid('e'), from, to, tag: null, style: 'solid', arrow: takePenEdgeArrow() || 'end', label: '', note: '', fromPort: explicitFromPort || choice?.pa?.id || null, toPort: explicitToPort || choice?.pb?.id || null };
+  applyTag(e, choice ? (choice.k === 'pwr-dc' ? ensureDcTag(dcVoltsOfChoice(choice)) : tagIdForType(choice.k)) : resolveActiveTag());
+  if (explicitFromPort) e.fromPort = explicitFromPort;
+  if (explicitToPort) e.toPort = explicitToPort;
+  doc.edges.push(e);
+  return e;
+}
+/* A wire let go over empty space makes the box it was meant for, as one step to undo. */
+function connectToNew(from, fromPort, w) {
+  const a = byId(from), A = box(a), c = ctr(A), across = Math.abs(w.x - c.x) >= Math.abs(w.y - c.y);
+  if (Math.hypot(w.x - c.x, w.y - c.y) < Math.max(A.w, A.h) * .7) { renderCanvas(); return; }
+  const n = plainBox({ x: w.x + (across ? (w.x > c.x ? 75 : -75) : 0), y: w.y + (across ? 0 : w.y > c.y ? 30 : -30) }, view.newShape === 'rect' ? 'rect' : 'rounded');
+  mutate(() => { doc.nodes.push(n); if (n.parent) growToFit(n); addEdge(from, n.id, null, fromPort, null); view.sel = new Set([n.id]); });
+  view.tool = 'select'; view.pendingFrom = null; render();
+  inlineRename(n.id, true);
 }
 function containerAt(pt, exclude = new Set()) {
   let best = null;
@@ -10233,23 +10627,28 @@ function placeBox(pt, shape = view.newShape, { part: partId = view.newPart, keep
     mutate(() => { doc.nodes.push(n); if (n.parent) growToFit(n); view.sel = new Set([n.id]); });
     after(); render(); if (!keep) toast('Breakout placed: connect a bundle to one side and its parts to the other.'); return;
   }
-  const big = ['ellipse', 'diamond', 'gear', 'hexagon', 'triangle'].includes(shape);
-  const n = { id: uid('n'), name: 'New box', shape, color: view.newColor, x: 0, y: 0, w: shape === 'gear' ? 110 : big ? 150 : 150, h: shape === 'gear' ? 110 : big ? 90 : 60, parent: parent && !parent.collapsed ? parent.id : null, props: [], notes: '' };
-  n.x = snap(pt.x - n.w / 2); n.y = snap(pt.y - n.h / 2);
+  const n = plainBox(pt, shape, parent);
   mutate(() => { doc.nodes.push(n); if (n.parent) growToFit(n); view.sel = new Set([n.id]); });
   after(); render();
   inlineRename(n.id, true);
 }
+function plainBox(pt, shape, parent = containerAt(pt)) {
+  const big = ['ellipse', 'diamond', 'gear', 'hexagon', 'triangle'].includes(shape);
+  const n = { id: uid('n'), name: 'New box', shape, color: view.newColor, x: 0, y: 0, w: shape === 'gear' ? 110 : big ? 150 : 150, h: shape === 'gear' ? 110 : big ? 90 : 60, parent: parent && !parent.collapsed ? parent.id : null, props: [], notes: '' };
+  n.x = snap(pt.x - n.w / 2); n.y = snap(pt.y - n.h / 2);
+  return n;
+}
 function inlineRename(id, selectAll) {
   const n = byId(id); if (!n || !EDIT) return;
   const b = box(n), inp = $('#rename'), cont = isContainer(n);
+  bringIntoView(b);
   const w = Math.max(120, (cont ? Math.min(b.w, 260) : b.w) * view.k);
   inp.style.width = w + 'px';
   inp.style.left = (view.tx + (cont ? b.x + 8 : b.x + b.w / 2) * view.k - (cont ? 0 : w / 2)) + 'px';
   inp.style.top = (view.ty + (cont ? b.y : b.y + b.h / 2) * view.k - 15) + 'px';
   inp.style.textAlign = cont ? 'left' : 'center';
   inp.value = n.name; inp.style.display = 'block'; inp.dataset.id = id;
-  inp.focus(); if (selectAll) inp.select();
+  inp.focus({ preventScroll: true }); if (selectAll) inp.select();
 }
 $('#rename').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); if (e.key === 'Escape') { e.target.dataset.id = ''; e.target.blur(); } e.stopPropagation(); });
 $('#rename').addEventListener('blur', e => {
@@ -10261,15 +10660,16 @@ $('#rename').addEventListener('blur', e => {
 function stageRect() { return svg.getBoundingClientRect(); }
 function toWorld(cx, cy) { const r = stageRect(); return { x: (cx - r.left - view.tx) / view.k, y: (cy - r.top - view.ty) / view.k }; }
 function zoomAt(sx, sy, f) {
+  glideId++;
   const k2 = Math.min(4, Math.max(.12, view.k * f)); const r = k2 / view.k;
   view.tx = sx - (sx - view.tx) * r; view.ty = sy - (sy - view.ty) * r; view.k = k2; applyTransform();
 }
 function zoomCenter(f) { const r = stageRect(); zoomAt(r.width / 2, r.height / 2, f); }
 function insets() {
-  const mob = innerWidth <= 760;
-  return { l: 16, r: innerWidth > 640 && appEl.classList.contains('show-right') ? 332 : 16, t: mob ? 124 : 76, b: EDIT ? 80 : 24 };
+  return { l: 16, r: innerWidth > 640 && appEl.classList.contains('show-right') ? 332 : 16, t: innerWidth <= 640 ? 76 : innerWidth <= 760 ? 124 : 76, b: EDIT ? 80 : 24 };
 }
 function fitView() {
+  glideId++;
   const ns = doc.nodes.filter(n => !isHidden(n)); const r = stageRect(), m = insets();
   const aw = Math.max(120, r.width - m.l - m.r), ah = Math.max(120, r.height - m.t - m.b);
   const bs = ns.map(box).concat(diagramInkBoxes());
@@ -10326,7 +10726,7 @@ svg.addEventListener('pointerdown', e => {
   }
   if (EDIT) {
     const pp = t.closest('[data-port-node]'); if (pp && EDIT) { drag = { type: 'connect', from: pp.dataset.portNode, fromPort: pp.dataset.portId, ...st }; return; }
-    const hd = t.closest('[data-handle]'); if (hd) { drag = { type: 'connect', from: hd.dataset.handle, ...st }; return; }
+    const hd = t.closest('[data-handle]') || nearHandle(e); if (hd) { drag = { type: 'connect', from: hd.dataset.handle, ...st }; return; }
     const rz = t.closest('[data-resize]'); if (rz) { const [rid, corner = 'se'] = rz.dataset.resize.split(':'), n = byId(rid); if (n) { drag = { type: 'resize', id: n.id, corner, x0: n.x, y0: n.y, w0: n.w, h0: n.h, ...st }; return; } }
   }
   const ed = t.closest('[data-edge]'); if (ed) { drag = { type: 'tap-edge', id: ed.dataset.edge, ...st }; return; }
@@ -10346,7 +10746,7 @@ svg.addEventListener('pointermove', e => {
   if (e.pointerType === 'pen') penSeen = Date.now();
   // A rejected palm can still send moves, up and cancel on the SVG.
   if (!pointers.has(e.pointerId)) {
-    if (!drag && !pinch && e.pointerType !== 'touch') updateHover(e);
+    if (!drag && !pinch && e.pointerType !== 'touch') { updateHover(e); const at = nearHandle(e); layer.querySelectorAll('.handle.near').forEach(h => { if (h !== at) h.classList.remove('near'); }); at?.classList.add('near'); }
     return;
   }
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.pointerType });
@@ -10436,13 +10836,12 @@ svg.addEventListener('pointermove', e => {
     case 'connect': {
       if (first) { const src = byId(drag.from), k = view.activeTag ? (view.activeTag.kind === 'tpl' ? view.activeTag.id : typeKeyOfTag(tagById(view.activeTag.id))) : null;
         drag.cands = new Map(); for (const n of doc.nodes) { if (isHidden(n)) continue; const m = mayConnect(src, n, k); if (m !== null) drag.cands.set(n.id, m); } }
-      const a = ctr(box(byId(drag.from)));
-      const hitEl = document.elementFromPoint(e.clientX, e.clientY), over = hitEl?.closest('[data-node]');
-      const tid = over && over.dataset.node !== drag.from ? over.dataset.node : null;
-      $('#hint').textContent = tid ? 'Release to connect' : hitEl?.closest('[data-edge],[data-pill],[data-junction]') ? 'Release to branch this connection into a bus' : 'Release on a box to connect, or on a line to branch it';
+      const hitEl = document.elementFromPoint(e.clientX, e.clientY), over = boxUnder(drag.from, hitEl, e);
+      const tid = over && !wiresFromInside(drag.from, over) ? over : null, online = hitEl?.closest('[data-edge],[data-pill],[data-junction]');
+      $('#hint').textContent = tid ? 'Release to connect' : online ? 'Release to branch this connection into a bus' : 'Release on a box or a line, or in a clear spot to make a new box';
       dropTarget = tid;
       scheduleCanvas();
-      overlay.innerHTML = `<path class="temp" d="M${a.x},${a.y} L${w.x},${w.y}"/>`;
+      overlay.innerHTML = draftWire(byId(drag.from), tid && byId(tid), w, !online);
       break;
     }
   }
@@ -10507,10 +10906,11 @@ function endPointer(e) {
         else { view.pendingFrom = d.tapNode; view.sel = new Set([d.tapNode]); render(); }
         return;
       }
-      const hitEl = document.elementFromPoint(e.clientX, e.clientY), overPort = hitEl?.closest('[data-port-node]'), over = overPort ? byId(overPort.dataset.portNode) && { dataset: { node: overPort.dataset.portNode } } : hitEl?.closest('[data-node]');
-      if (over && over.dataset.node !== d.from) { createEdge(d.from, over.dataset.node, { x: e.clientX, y: e.clientY }, d.fromPort || null, overPort?.dataset.portId || null); break; }
-      const onLine = !over && hitEl?.closest('[data-edge],[data-pill],[data-junction]');
-      if (onLine) addTap(onLine.dataset.edge || onLine.dataset.pill || onLine.dataset.junction, d.from); else renderCanvas();
+      const hitEl = document.elementFromPoint(e.clientX, e.clientY), overPort = hitEl?.closest('[data-port-node]'), over = overPort?.dataset.portNode || boxUnder(d.from, hitEl, e);
+      if (over && !wiresFromInside(d.from, over)) { createEdge(d.from, over, { x: e.clientX, y: e.clientY }, d.fromPort || null, overPort?.dataset.portId || null); break; }
+      const onLine = hitEl?.closest('[data-edge],[data-pill],[data-junction]');
+      if (onLine) addTap(onLine.dataset.edge || onLine.dataset.pill || onLine.dataset.junction, d.from);
+      else if (d.moved && over !== d.from && svg.contains(hitEl)) connectToNew(d.from, d.fromPort || null, toWorld(e.clientX, e.clientY)); else renderCanvas();
       break;
     }
     case 'wp':
@@ -10563,6 +10963,32 @@ function endPointer(e) {
     case 'tap-collapse': { const n = byId(d.id); if (EDIT) mutate(() => { n.collapsed = !n.collapsed; }); else { n.collapsed = !n.collapsed; render(); } break; }
   }
 }
+/* Dropping on the box a wire starts from, or on a container around it, is dropping in clear space. */
+const wiresFromInside = (from, over) => over === from || ancestors(byId(from)).some(a => a.id === over);
+/* The box a wire is over, or the one it stops just short of. */
+function boxUnder(from, el, e) {
+  const hit = el?.closest('[data-node]')?.dataset.node;
+  if (hit && !wiresFromInside(from, hit) || el?.closest('[data-edge],[data-pill],[data-junction]')) return hit;
+  for (const g of layer.querySelectorAll('.node:not(.container)')) { const r = g.querySelector('.body').getBoundingClientRect(); if (!wiresFromInside(from, g.dataset.node) && e.clientX > r.left - 14 && e.clientX < r.right + 14 && e.clientY > r.top - 14 && e.clientY < r.bottom + 14) return g.dataset.node; }
+  return hit;
+}
+/* The connection dot within reach of the mouse or pen. Inside the box the reach is shorter, so the box can still be dragged. */
+function nearHandle(e) {
+  if (!EDIT || penOn() || view.tool !== 'select' || e.pointerType === 'touch' || e.target.closest('[data-resize],[data-collapse],[data-seg],[data-wp],[data-wpadd],[data-pill]')) return null;
+  const inside = e.target.closest('[data-node]'), reach = inside && !inside.matches('.container') ? 9 : 16; let best = null;
+  for (const h of layer.querySelectorAll('.node>.handle')) { const r = h.getBoundingClientRect(), d = Math.hypot(r.x + r.width / 2 - e.clientX, r.y + r.height / 2 - e.clientY); if (d < reach && (!best || d < best.d)) best = { h, d }; }
+  return best?.h || null;
+}
+/* The wire being drawn takes the shape it will have, with a ghost of the box a drop here would make. */
+function draftWire(a, b, w, ghost) {
+  const A = box(a), c = ctr(A), t = b ? ctr(box(b)) : w, H = Math.abs(t.x - c.x) >= Math.abs(t.y - c.y), right = t.x > c.x, down = t.y > c.y;
+  const s = H ? { x: right ? A.x + A.w : A.x, y: c.y } : { x: c.x, y: down ? A.y + A.h : A.y }; let e = { ...t };
+  if (b) { const B = box(b); e = H ? { x: right ? B.x : B.x + B.w, y: t.y } : { x: t.x, y: down ? B.y : B.y + B.h }; }
+  const m = H ? (s.x + e.x) / 2 : (s.y + e.y) / 2, pts = (H ? [s, { x: m, y: s.y }, { x: m, y: e.y }, e] : [s, { x: s.x, y: m }, { x: e.x, y: m }, e]).filter((p, i, all) => !i || dist(p, all[i - 1]) > .5);
+  const x = H ? (right ? e.x : e.x - 150) : e.x - 75, y = H ? e.y - 30 : down ? e.y : e.y - 60, room = Math.hypot(w.x - c.x, w.y - c.y) >= Math.max(A.w, A.h) * .7;
+  return (pts.length > 1 ? `<path class="temp wiring" d="${polyPath(pts, 8)}" marker-end="url(#ah-indigo)"/>` : '')
+    + (ghost && !b && room ? `<rect class="ghost" x="${r1(x)}" y="${r1(y)}" width="150" height="60" rx="8"/><text class="ghost-t" x="${r1(x + 75)}" y="${r1(y + 34)}" text-anchor="middle">New box</text>` : '');
+}
 function toggleExpand(id) {
   const e = edgeById(id); if (!e || !sigs(e).length) { render(); return; }
   if (view.explodeAll) {
@@ -10582,7 +11008,7 @@ function eraseAt(e) {
   if (!EDIT) return;
   const t = e.target, nd = t.closest('[data-node]'), ed = t.closest('[data-edge],[data-pill]');
   const id = nd?.dataset.node || ed?.dataset.edge || ed?.dataset.pill; if (!id) return;
-  view.sel = new Set([id]); deleteSel(); toast('Erased · Ctrl+Z to undo');
+  view.sel = new Set([id]); deleteSel('Erased');
 }
 /* Right-click, the pen's barrel button or a long press. */
 function canvasMenu(e) {
@@ -10626,9 +11052,17 @@ function canvasMenu(e) {
   if (!id && doc.edges.some(x => conductive(tagOf(x)))) items.push({ label: 'Nets', d: '›', fn: () => setTimeout(() => allNetsMenu(anchor), 0) });
   if (!id) items.push(...releaseCanvasItems());
   if (EDIT && any) items.push({ sep: true }, { label: 'Delete', d: 'Del', fn: deleteSel });
-  if (items.length) openMenu({ x: e.clientX, y: e.clientY }, items);
+  if (items.length) openMenu(anchor, EDIT && nd && one && byId(one) ? boxMenu(items, byId(one), anchor) : items);
 }
-
+/* A box's menu: the changes made most often, then the clipboard, with everything electrical one step in. */
+function boxMenu(items, n, at) {
+  const take = (...names) => names.flatMap(l => { const i = items.findIndex(x => x.label === l); return i < 0 ? [] : items.splice(i, 1); }), later = f => () => setTimeout(f, 0);
+  const paste = take('Paste here').map(x => ({ ...x, label: 'Paste' })), note = take('Handwritten review note…').map(x => ({ label: x.label, fn: x.fn }));
+  const top = [...take('Rename'), { label: 'Change type', d: '›', fn: later(() => pickBoxType(at, n)) }, { label: 'Colour', d: '›', fn: later(() => colourPop(at, n.color, c => { view.newColor = c; mutate(() => { n.color = c; }); })) }, ...take('Details'), ...(penOn() ? note.splice(0) : [])];   // with the pen in hand, writing a note comes first
+  const own = take('Container', 'Wiring…', 'Parts folded in…', 'Add linked dropdown'), clip = [...take('Copy', 'Cut'), ...paste, ...take('Duplicate')], gone = take('Delete');
+  const rest = [...items.filter(x => !x.sep), ...note];
+  return [...top, { sep: true }, ...(own.length ? [...own, { sep: true }] : []), ...clip, { sep: true }, ...(rest.length > 1 ? [{ label: 'Signals, power and notes', d: '›', fn: later(() => openMenu(at, rest)) }] : rest), { sep: true }, ...gone];
+}
 
 /* ------------------------------------------------------------------ pen mode
    With a pen, fingers pan and zoom and the pen edits. A pen tap selects and the pen drags only
@@ -12130,7 +12564,7 @@ function copySel(cut, viaEvent) {
   const c = clipOfSel(); if (!c) return null;
   const text = JSON.stringify(c); clipMem = text; ls.set('linkboard.clip', text);
   if (!viaEvent) { if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).catch(() => {}); else { forcedCopy = text; try { document.execCommand('copy'); } catch (_) {} forcedCopy = null; } }
-  if (cut && EDIT) deleteSel();
+  if (cut && EDIT) deleteSel('Cut');
   return text;
 }
 async function readClip() {
@@ -12270,11 +12704,17 @@ function updateHover(e) {
     const [k, id] = [key[0], key.slice(2)];
     const html = k === 's' ? tipSignal(id) : k === 'e' ? tipEdge(edgeById(id)) : k === 'a' ? tipAgg(aggMap.get(id)) : tipNode(byId(id));
     if (!html) { hideTip(); return; }
-    tip.innerHTML = html; tip.style.display = 'block';
+    const shown = tip.style.display === 'block'; tip.innerHTML = html; tip.style.display = 'block';
+    tip.classList.toggle('late', !shown);
   }
   const tw = tip.offsetWidth, th = tip.offsetHeight;
   let x = e.clientX + 16, y = e.clientY + 16;
-  if (x + tw > innerWidth - 8) x = e.clientX - tw - 12;
+  /* A box's card stands beside the box, so it never covers what it describes. */
+  if (el.dataset.node && !isContainer(byId(el.dataset.node))) {
+    const r = el.getBoundingClientRect(); x = r.right + 14; y = Math.min(r.top, innerHeight - th - 90);
+    if (x + tw > innerWidth - 8) x = r.left - tw - 14;
+    if (x < 8) { x = Math.max(8, Math.min(r.left, innerWidth - tw - 8)); y = r.bottom + 14; }
+  } else if (x + tw > innerWidth - 8) x = e.clientX - tw - 12;
   if (y + th > innerHeight - 8) y = e.clientY - th - 12;
   tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px';
 }
@@ -12286,7 +12726,7 @@ function tipEdge(e) {
     <div class="tt-r">${endsText(e)}</div>${t && e.label ? `<div>${esc(e.label)}</div>` : ''}
     ${t ? sigTable(t, e) : ''}${t?.note ? `<div class="tt-note">${esc(t.note)}</div>` : ''}${e.note ? `<div class="tt-note">${esc(e.note)}</div>` : ''}
     ${(lastChecks.byEdge.get(e.id) || []).length ? problemsHTML(lastChecks.byEdge.get(e.id)) : ''}
-    ${t && t.signals.length ? `<div class="tt-hint">Click the tag to ${isExploded(e) ? 'hide' : 'show'} signals · right-click for signals, nets and breakouts</div>` : ''}`;
+    ${t && t.signals.length ? `<div class="tt-hint">Click the name to ${isExploded(e) ? 'hide' : 'show'} signals · right-click for signals, nets and breakouts</div>` : ''}`;
 }
 function tipSignal(id) {
   const [eid, sid] = id.split('|'), e = edgeById(eid), t = tagOf(e), s = e && sigs(e).find(x => x.id === sid); if (!s) return '';
@@ -12313,7 +12753,7 @@ function tipNode(n) {
   if (cont && hours(n)) kv.push(['Total', fmtH(hours(n))]);
   if (n.status) kv.push(['Status', STATUSES.find(s => s[0] === n.status)?.[1]]); if (n.due) kv.push(['Due', esc(n.due)]);
   for (const [k, v] of n.props || []) if (k || v) kv.push([esc(k), esc(v)]);
-  if (n.ports?.length) kv.push(['Ports', n.ports.map(p => `${esc(p.name)} <span class="muted">${esc(typeName(p.type))}${p.dir && p.dir !== 'bidir' ? ' ' + p.dir : ''}${isPowerType(p.type) && voltsOf(p) ? ' ' + fmtV(voltsOf(p)) : ''}${p.addr ? ' @' + esc(p.addr) : ''}</span>`).join('<br>')]);
+  if (n.ports?.length) kv.push(['Ports', `<span class="tt-ports">${n.ports.map(p => `<b>${esc(p.name)}</b><span>${esc(typeName(p.type))}</span><i>${[p.dir !== 'bidir' && p.dir, isPowerType(p.type) && voltsOf(p) && fmtV(voltsOf(p)), p.addr && '@' + esc(p.addr)].filter(Boolean).join(' ')}</i>`).join('')}</span>`]);
   const np = (lastChecks.byNode.get(n.id) || []).concat(...doc.edges.filter(e => endNodes(e).includes(n.id)).map(e => (lastChecks.byEdge.get(e.id) || []).filter(p => p.node === n.id)));
   if (!kv.length && !n.notes && !cont && !np.length) return '';
   return `<div class="tt-h"><span class="sw" style="background:var(--c-${n.color})"></span><b>${esc(n.name)}</b>${cont ? `<span class="muted">${descendants(n.id).length} inside</span>` : ''}</div>
@@ -12402,7 +12842,7 @@ function command(cmd, el) {
       { label: 'Individual signals', cmd: 'detail', cur: view.explodeAll, d: view.explodeAll ? 'shown' : 'bundled' },
       { label: 'Minimap', cmd: 'minimap', cur: view.minimap, d: 'M' },
       { label: 'Filter layers', cmd: 'menu-filter', cur: !!view.filter, d: '›' },
-      ...(EDIT ? [{ label: 'Connection types', cmd: 'types', d: 'tags and signals' }] : []),
+      ...(EDIT ? [{ label: 'Connection types', cmd: 'types', d: 'and signals' }] : []),
       { sep: true }, { label: 'Theme', cmd: 'theme', d: ls.get('linkboard.theme') || 'auto' }]); break;
     case 'menu-filter': {
       const selCont = [...view.sel].map(byId).find(n => n && isContainer(n)), setFlt = f => { view.filter = f; render(); };
@@ -12412,6 +12852,7 @@ function command(cmd, el) {
     case 'menu-tools': { const c = lastChecks.errors + lastChecks.warnings, q = (doc.annotations || []).filter(a => a.status !== 'resolved').length;
       openMenu(el, [{ label: 'Checks', cmd: 'checks', d: c ? c + ' to look at' : 'all clear' }, { label: 'Review notes', cmd: 'annotations', d: q ? q + ' open' : '' }, { label: 'Engineering budgets', cmd: 'budget', d: 'power, cost, mass' }, { label: 'Plan and hours', cmd: 'summary' }, { label: 'Event walkthrough', cmd: 'events' },
         ...(EDIT ? [{ sep: true }, ...(doc.nodes.some(n => n.logic) ? [{ label: 'Scenarios', cmd: 'scenarios', d: String(doc.logicScenarios?.length || '') }] : []), { label: 'Tidy and arrange', cmd: 'menu-route', d: '›' }] : [])]); break; }
+    case 'menu-more': { const c = lastChecks.errors + lastChecks.warnings; openMenu(el, [...(EDIT ? [{ label: 'Undo', cmd: 'undo' }, { label: 'Redo', cmd: 'redo' }, { sep: true }] : []), { label: 'View', cmd: 'menu-view', d: '›' }, { label: 'Tools', cmd: 'menu-tools', d: (c ? c + ' to look at ' : '') + '›' }, EDIT ? { label: 'Share', cmd: 'menu-share', d: '›' } : { label: 'Download', cmd: 'download-json' }]); break; }
     case 'menu-pen': openMenu(el, [{ label: 'Edit with the pen', cmd: 'pen-mode', cur: penOn(), d: penOn() ? 'on' : 'gestures' }, { label: 'Draw on the diagram', cmd: 'draw-ink' }, { label: 'Notes page', cmd: 'ink-notes' }]); break;
     case 'menu-file': openMenu(el, [{ label: 'New drawing', cmd: 'menu-new', d: '›' }, { label: 'Open', cmd: 'menu-drafts', d: '›' }, { label: 'Import', cmd: 'menu-import', d: 'Altium, KiCad… ›' }, { sep: true }, { label: 'Drawing settings', cmd: 'drawing' }, { label: 'Compare revisions', cmd: 'revisions' }, { label: 'Recovery copies', cmd: 'recover' }]); break;
     case 'menu-import': openMenu(el, [{ label: 'Altium release', d: 'netlist and BOM, or .zip', fn: () => openReleaseImport() }, { label: 'KiCad or Mermaid', d: '.net or flowchart', fn: openImportDialog }, { label: 'Linkboard file', d: '.json or exported .html', fn: () => $('#file-in').click() }]); break;
@@ -12468,7 +12909,9 @@ function command(cmd, el) {
       { label: 'Duplicate this drawing', fn: () => newDoc({ ...JSON.parse(JSON.stringify(doc)), id: uid('d'), title: doc.title + ' (copy)' }) },
     ]); break;
     case 'menu-examples': openMenu(el, [
-      { h: 'Examples' },
+      { h: 'Interactive' },
+      ...Object.values(LIVE_EXAMPLES).map(([label, d, make]) => ({ label, d, fn: async () => { if (await newDoc(make())) sayPresent(); } })),
+      { h: 'Drawings and plans' },
       { label: 'PCB / electronics example', d: 'power, I2C, SPI, CAN', fn: () => newDoc(examplePCB()) },
       { label: 'Trace a signal', d: 'I²C through two connectors', fn: () => newDoc(exampleTrace()) },
       { label: 'Follow the event', d: 'button → MCU → CAN → motor', fn: async () => { if (await newDoc(exampleEvents())) startEvent(doc.events[0].id, false); } },
@@ -12542,7 +12985,7 @@ function exportHTML(mode) {
 function downloadJSON() { download(fileBase() + '.json', JSON.stringify(doc, null, 2), 'application/json'); }
 function exportSVG() {
   const cs = getComputedStyle(document.documentElement);
-  const clone = svg.cloneNode(true);
+  const clone = asExport(() => svg.cloneNode(true));
   clone.querySelectorAll('.handle,.rz,.rz-hit,.selbox,.selc,.cbtn-g,.hit,.wp,.wpadd,.segh,.jhit,.zone').forEach(x => x.remove());
   const bs = doc.nodes.filter(n => !isHidden(n)).map(box).concat(diagramInkBoxes());
   if (!bs.length) { toast('Nothing visible to export.'); return; }
@@ -12554,7 +12997,7 @@ function exportSVG() {
   const vars = [...COLORS.map(c => '--c-' + c), '--canvas', '--surface', '--ink', '--ink2', '--muted', '--faint', '--panel', '--line', '--accent', '--st-todo', '--st-doing', '--st-done', '--st-blocked', '--font', '--mono'];
   const rootVars = vars.map(v => `${v}:${cs.getPropertyValue(v)}`).join(';');
   const css = [...document.styleSheets].flatMap(s => { try { return [...s.cssRules].map(r => r.cssText); } catch (_) { return []; } })
-    .filter(t => /^(\.node|\.edge|\.pill|\.elabel|\.siglbl|\.endlbl|\.f-|\.s-|\.t-|\.p[fst]-|\.st-|\.agg|\.container|\.icon)/.test(t)).join('\n');
+    .filter(t => /^(\.node|\.edge|\.pill|\.slash|\.elabel|\.siglbl|\.endlbl|\.f-|\.s-|\.t-|\.p[fst]-|\.st-|\.agg|\.container|\.icon)/.test(t)).join('\n');
   clone.insertAdjacentHTML('afterbegin', `<style>svg{${rootVars};background:var(--canvas)}${css}</style>`);
   download(fileBase() + '.svg', new XMLSerializer().serializeToString(clone), 'image/svg+xml');
 }
@@ -12612,8 +13055,8 @@ function openSummary() {
 /* ------------------------------------------------------------------ misc ui */
 let toastT;
 function toast(msg, action) {
-  const t = $('#toast'); t.innerHTML = esc(msg) + (action ? ` <button>${esc(action.label)}</button>` : '');
-  if (action) t.querySelector('button').onclick = () => { action.fn(); t.classList.remove('show'); };
+  const t = $('#toast'); t.classList.remove('offers-undo'); t.innerHTML = esc(msg) + (action ? ` <button>${esc(action.label)}</button>` : '');
+  if (action) t.querySelector('button').onclick = () => { t.classList.remove('show'); action.fn(); };
   t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), action ? 8000 : 2600);
 }
 function cycleTheme() {
@@ -13225,7 +13668,7 @@ function collectJumpItems(q) {
     if (!s || sig.name.toLowerCase().includes(s)) out.push({ kind: 'Signal', label: sig.name, sub: `${boxesWith(sig.id).length} boxes`, id: sig.id, act: 'sig' });
   }
   for (const t of doc.tags) {
-    if (!s || `${t.name} ${t.cat || ''}`.toLowerCase().includes(s)) out.push({ kind: 'Tag', label: t.name, sub: t.cat || '', id: t.id, act: 'tag' });
+    if (!s || `${t.name} ${t.cat || ''}`.toLowerCase().includes(s)) out.push({ kind: 'Connection type', label: t.name, sub: t.cat || '', id: t.id, act: 'tag' });
   }
   for (const a of doc.annotations || []) {
     if (!s || `${a.text} ${a.kind}`.toLowerCase().includes(s)) out.push({ kind: 'Review', label: a.text, sub: `${a.kind} · ${a.status}`, id: a.targetId, act: a.targetType === 'edge' ? 'edge' : 'node' });
@@ -13602,7 +14045,7 @@ function buildTraceabilityMatrix() {
 
 function traceabilityHTML() {
   const rows = buildTraceabilityMatrix();
-  if (!rows.length) return '<p class="hint-sm" style="margin-top:0">Connect Document/Requirement boxes with <b>Delivers</b> and <b>Verifies</b> tags to populate the traceability matrix.</p>';
+  if (!rows.length) return '<p class="hint-sm" style="margin-top:0">Connect Document/Requirement boxes with <b>Delivers</b> and <b>Verifies</b> connections to populate the traceability matrix.</p>';
   return `<table class="sum"><tr><th>Requirement / Item</th><th>Design Block</th><th>Verification</th><th>Coverage</th></tr>
     ${rows.map(r => `<tr><td><button class="linkbtn" data-swim-focus="${r.reqId}">${esc(r.req)}</button></td>
       <td>${r.blocks.length ? esc(r.blocks.join(', ')) : '<span style="color:var(--muted)">—</span>'}</td>
@@ -14107,7 +14550,7 @@ function runChecks() {
     if (!tk && !ps.length && ends.length >= 2 && ends.every(x => x.n.ports?.length)) {
       const ch = connectChoices(ends[0].n, ends[1].n);
       if (!ch.length) add('error', `${ends[0].n.name} and ${ends[1].n.name} have no ports that can join: ${ends[0].n.ports.map(q => typeName(q.type)).join(', ')} against ${ends[1].n.ports.map(q => typeName(q.type)).join(', ')}.`, { edge: e.id }, 'nofit');
-      else add('warning', `Not attached to ports. It could be ${ch.map(c => typeName(c.k)).join(' or ')}: pick a tag or the ports.`, { edge: e.id }, 'unported');
+      else add('warning', `Not attached to ports. It could be ${ch.map(c => typeName(c.k)).join(' or ')}: pick a connection type or the ports.`, { edge: e.id }, 'unported');
     }
     if (!tk) for (let i = 1; i < ps.length; i++) { const c = compatible(ps[0].p.type, ps[i].p.type); if (c.sev) add(c.sev, `${ps[0].n.name} · ${ps[0].p.name} to ${ps[i].n.name} · ${ps[i].p.name}: ${c.msg}.`, { edge: e.id }, `pair:${ps[i].n.id}`); }
     const pw = ps.filter(x => isPowerType(x.p.type));
@@ -14180,10 +14623,11 @@ function problemsHTML(list) {
 const problemsFor = (edgeId, nodeId) => lastChecks.all.filter(p => (edgeId && p.edge === edgeId) || (nodeId && p.node === nodeId));
 function openChecks() {
   runChecks();
+  if (!lastChecks.all.length) { toast(`✓ ${countOf(doc.edges.length, 'connection')} checked. No problems found.`); return; }
   const live = lastChecks.all.filter(p => !p.accepted), acc = lastChecks.all.filter(p => p.accepted);
   const row = p => `<div class="prob ${p.sev}${p.accepted ? ' acc' : ''}"><span class="pi">${p.sev === 'error' ? '✕' : '!'}</span><span class="pm">${esc(p.msg)}</span><button class="linkbtn" data-dlg-act="show" data-id="${p.edge || p.node}">Show</button>${EDIT && p.sev !== 'error' ? `<button class="linkbtn" data-dlg-act="accept" data-key="${esc(p.key)}" data-host="${p.edge || p.node}">${p.accepted ? 'Undo' : 'Accept'}</button>` : ''}</div>`;
   $('#dlg-title').textContent = 'Checks';
-  $('#dlg-body').innerHTML = `<p class="hint-sm" style="margin-top:0">Ports are the hidden tags on boxes. A connection is checked against the ports at its ends: types must share a family, power must fit the voltage a load accepts, point-to-point ports take one connection, and addresses on a bus must differ. Boxes without ports are never at fault.</p>
+  $('#dlg-body').innerHTML = `<p class="hint-sm" style="margin-top:0">Ports are the connection types a box takes. A connection is checked against the ports at its ends: types must share a family, power must fit the voltage a load accepts, point-to-point ports take one connection, and addresses on a bus must differ. Boxes without ports are never at fault.</p>
     ${live.length ? `<div class="probs big">${live.sort((a, b) => (a.sev === 'error' ? 0 : 1) - (b.sev === 'error' ? 0 : 1)).map(row).join('')}</div>` : '<p style="margin:14px 0 0;font-weight:600;color:var(--st-done)">✓ No problems found.</p>'}
     ${acc.length ? `<details style="margin-top:14px"><summary class="hint-sm" style="cursor:pointer">Accepted (${acc.length})</summary><div class="probs big">${acc.map(row).join('')}</div></details>` : ''}`;
   $('#dlg').className = ''; $('#dlg').showModal();
@@ -14215,7 +14659,7 @@ function typeOptions(cur) {
 function portsSection(n) {
   const ports = n.ports || [], uses = portUses();
   const part = n.part && partById(n.part);
-  return `<div class="sub-h">Ports <small>hidden tags · used by Checks</small></div>
+  return `<div class="sub-h">Ports <small>what may connect here · used by Checks</small></div>
     ${ports.map((p, i) => { const pw = isPowerType(p.type), ad = ADDRESSED.has(p.type), u = uses.get(n.id + ':' + p.id) || 0, max = portMax(p);
       return `<div class="portrow"><span class="pdot" style="background:var(--c-${typeColor(p.type)})"></span>
         <input data-f="n.port" data-i="${i}" data-part="name" value="${esc(p.name)}" placeholder="Port name">
@@ -15919,13 +16363,16 @@ function workloadHTML() {
 /* ================================================================== export: PNG, PDF, SVG, print */
 const EXPORT_VARS = () => [...COLORS.map(c => '--c-' + c), '--canvas', '--surface', '--ink', '--ink2', '--muted', '--faint', '--panel', '--line', '--line2', '--accent', '--accent-ink', '--field',
   '--st-todo', '--st-doing', '--st-done', '--st-blocked', '--node-shadow'];
+/* Draws without a selection and at normal name sizes while `take` copies the result. */
+function asExport(take) {
+  const sel = view.sel; view.sel = new Set(); exporting = true; renderCanvas();
+  try { return take(); } finally { view.sel = sel; exporting = false; renderCanvas(); }
+}
 function buildExport(o) {
   /* Draw the canvas without selection or editing aids, read the theme the export asks for, and
      wrap the drawing with a title block and a legend. */
-  const savedSel = view.sel; view.sel = new Set(); renderCanvas();
-  const holder = document.createElementNS('http://www.w3.org/2000/svg', 'g'); holder.innerHTML = layer.innerHTML;
+  const savedSel = view.sel, holder = document.createElementNS('http://www.w3.org/2000/svg', 'g'); holder.innerHTML = asExport(() => layer.innerHTML);
   if (o.area !== 'selection' || !savedSel.size) holder.append($('#diagram-ink').cloneNode(true));
-  view.sel = savedSel; renderCanvas();
   holder.querySelectorAll('.handle,.rz,.rz-hit,.selbox,.selc,.cbtn-g,.hit,.wp,.wpadd,.segh,.jhit,.zone,.busplus,.busend,.zdraft,.temp,.dropbox,.guide,.guide-t' + (o.flags ? '' : ',.flag')).forEach(x => x.remove());
   const root = document.documentElement, prev = root.dataset.theme;
   if (o.theme !== 'current') root.dataset.theme = o.theme;
@@ -15948,7 +16395,7 @@ function buildExport(o) {
   const perRow = Math.max(1, Math.floor(B.w / 170)), legH = o.legend && used.length ? 34 + Math.ceil(used.length / perRow) * 22 : 0;
   const W = Math.max(B.w, 360), H = B.h + head + legH;
   const css = [...document.styleSheets].flatMap(s => { try { return [...s.cssRules].map(r => r.cssText); } catch (_) { return []; } })
-    .filter(t => /^(\.node|\.edge|\.pill|\.elabel|\.siglbl|\.endlbl|\.f-|\.s-|\.t-|\.p[fst]-|\.st-|\.agg|\.container|\.icon|\.jdot|\.teedot|\.cap|\.flag|\.portline|\.pbar)/.test(t)).join('\n');
+    .filter(t => /^(\.node|\.edge|\.pill|\.slash|\.elabel|\.siglbl|\.endlbl|\.f-|\.s-|\.t-|\.p[fst]-|\.st-|\.agg|\.container|\.icon|\.jdot|\.teedot|\.cap|\.flag|\.portline|\.pbar)/.test(t)).join('\n');
   const font = '"Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif', mono = '"JetBrains Mono",Menlo,Consolas,monospace';
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${r1(W)} ${r1(H)}" width="${r1(W)}" height="${r1(H)}">`;
   s += `<style>svg{${vars};--font:${font};--mono:${mono};font-family:${font}}${css}
@@ -15999,13 +16446,13 @@ function openExport() {
   $('#dlg-title').textContent = 'Export';
   $('#dlg-body').innerHTML = `<div class="xgrid"><div>
     <div class="fld" style="margin-top:0"><span>Format</span><div class="seg">${opt('format', 'png', 'PNG')}${opt('format', 'pdf', 'PDF')}${opt('format', 'svg', 'SVG')}${opt('format', 'html', 'Interactive')}</div></div>
-    ${o.format === 'html' ? `<p class="hint-sm">A single HTML file anyone can open: pan, zoom, hover for details and click tags for signals. It can't be edited.</p>` : `
+    ${o.format === 'html' ? `<p class="hint-sm">A single HTML file anyone can open: pan, zoom, hover for details and click the names on lines for signals. It can't be edited.</p>` : `
     <div class="fld"><span>Area</span><div class="seg">${opt('area', 'all', 'Whole diagram')}${hasSel ? opt('area', 'selection', 'Selection') : ''}${opt('area', 'view', 'Visible area')}</div></div>
     <div class="fld"><span>Colours</span><div class="seg">${opt('theme', 'light', 'Light')}${opt('theme', 'dark', 'Dark')}${opt('theme', 'current', 'As shown')}</div></div>
     ${o.format === 'png' ? `<div class="fld"><span>Resolution</span><div class="seg">${opt('scale', 1, '1×')}${opt('scale', 2, '2×')}${opt('scale', 3, '3×')}${opt('scale', 4, '4×')}</div></div>` : ''}
     ${o.format === 'pdf' ? `<div class="fld"><span>Page</span><div class="seg">${opt('page', 'a4', 'A4')}${opt('page', 'a3', 'A3')}${opt('page', 'letter', 'Letter')}${opt('page', 'fit', 'Fit drawing')}</div></div>` : ''}
     <label class="chk"><input type="checkbox" data-xc="title"${o.title ? ' checked' : ''}> Title, description and date</label>
-    <label class="chk"><input type="checkbox" data-xc="legend"${o.legend ? ' checked' : ''}> Legend of tags</label>
+    <label class="chk"><input type="checkbox" data-xc="legend"${o.legend ? ' checked' : ''}> Legend of connection types</label>
     <label class="chk"><input type="checkbox" data-xc="flags"${o.flags ? ' checked' : ''}> Check flags (! on problems)</label>
     ${o.format === 'png' ? `<label class="chk"><input type="checkbox" data-xc="transparent"${o.transparent ? ' checked' : ''}> Transparent background</label>` : ''}
     <p class="hint-sm">Signals show as they are on screen: turn on <b>Signals</b> first to export every conductor.</p>`}
@@ -16070,7 +16517,7 @@ function builder(title, desc) {
 }
 function blankDoc() { return { id: uid('d'), title: 'Untitled diagram', desc: '', nodes: [], edges: [], tags: [] }; }
 function examplePCB() {
-  return builder('Sensor Node PCB', 'Key components on the board and how they connect. Click a tag to see the individual signals.')
+  return builder('Sensor Node PCB', 'Key components on the board and how they connect. Click a name on a line to see the individual signals.')
     .N('pcb', 'Sensor Node PCB', 'rect', 'green', 40, 40, 960, 680, null, { props: [['Layers', '4'], ['Size', '60 × 40 mm']] })
     .N('pwr', 'Power', 'rounded', 'red', 70, 80, 720, 150, 'pcb')
     .N('usb', 'USB-C Receptacle', 'connector', 'slate', 90, 130, 150, 60, 'pwr', { props: [['Part', 'GCT USB4105']], ports: [['VBUS', 'pwr-5v', 'out', { volts: '5' }], ['Data', 'com-usb']] })
@@ -16101,7 +16548,7 @@ function examplePCB() {
     .done();
 }
 function exampleMech() {
-  return builder('Drivetrain Concept', 'Mechanical links between motor, gearbox and wheel. Click tags for fastener and fit details.')
+  return builder('Drivetrain Concept', 'Mechanical links between motor, gearbox and wheel. Click the names on the lines for fastener and fit details.')
     .N('frame', 'Chassis Frame', 'rect', 'slate', 40, 40, 920, 480, null, { props: [['Material', '6061-T6 aluminium']] })
     .N('mount', 'Motor Mount', 'rounded', 'amber', 70, 90, 360, 300, 'frame')
     .N('motor', 'BLDC Motor', 'cylinder', 'blue', 100, 140, 160, 110, 'mount', { props: [['Power', '400 W'], ['Speed', '3000 rpm']] })
@@ -16127,7 +16574,7 @@ function exampleMech() {
     .done();
 }
 function exampleCAN() {
-  return builder('Vehicle CAN Network', 'One CAN bus with nodes hanging off it. Select the bus line and click ＋ to add a node; click the CAN tag to see CANH, CANL and GND.')
+  return builder('Vehicle CAN Network', 'One CAN bus with nodes hanging off it. Select the bus line and click ＋ to add a node; click its name to see CANH, CANL and GND.')
     .N('ecu', 'Engine ECU', 'chip', 'blue', 60, 60, 150, 70, null, { props: [['Node ID', '0x10']], ports: [['CAN', 'com-can', 'bidir', { addr: '0x10' }]] })
     .N('bms', 'Battery BMS', 'chip', 'amber', 300, 60, 150, 70, null, { props: [['Node ID', '0x20']], ports: [['CAN', 'com-can', 'bidir', { addr: '0x20' }]] })
     .N('gw', 'Gateway', 'chip', 'violet', 540, 60, 150, 70, null, { props: [['Node ID', '0x01']], notes: 'Bridges to the infotainment bus', ports: [['CAN', 'com-can', 'bidir', { addr: '0x01' }]] })
@@ -16356,12 +16803,114 @@ function exampleEvents() {
   return d;
 }
 
+/* ------------------------------------------------------------------ interactive examples
+   Drawings that work something out. Present runs them: move a slider, roll the dice, pick a scenario. */
+function liveExample(title, desc, boxes, wires, scenarios = []) {
+  const ids = {}, nodes = boxes.map(([key, name, logic, x, y, w, h, extra]) => {
+    const n = logicBox(name, logic, x, y);
+    sizeSum(n, null, logic.op); Object.assign(n, { x, y }, w ? { w, h } : {}, extra); delete n.beforeSum;
+    ids[key] = n.id; return n;
+  });
+  const edges = wires.map(([from, to, role]) => ({ ...logicWire(ids[from], ids[to]), ...(role ? { logicRole: role } : {}) }));
+  const named = values => Object.fromEntries(Object.entries(values).map(([k, v]) => [ids[k], v]));
+  return { id: uid('d'), title, desc, nodes, edges, tags: [], ...(scenarios.length ? { logicScenarios: scenarios.map(([name, values]) => ({ id: scenarioUid(), name, values: named(values) })) } : {}) };
+}
+function exampleDice() {
+  const blue = { color: 'blue' }, square = { color: 'blue', shape: 'rect' };
+  const d = liveExample('Dice game', 'Press Roll. The D20 is checked against the armour class: a miss multiplies the damage by 0, a hit by 1 and a 19 or 20 by 2.', [
+    ['ac', 'AC', { op: 'slider', min: 1, max: 18, step: 1, value: 10 }, 0, 0, 190, 74, blue],
+    ['d20', 'Dice', { op: 'dice', sides: 20 }, 60, 96, 130, 150, square],
+    ['ranges', 'Ranges', { op: 'ranges', bands: [{ id: 'miss', test: '<', limit: 10, to: 0 }, { id: 'hit', test: '≤', limit: 18, to: 1 }], other: 2 }, 260, 124, 240, 149, square],
+    ['roll', 'Roll', { op: 'button' }, -70, 439, 70, 70, square],
+    ['d2', 'Dice 2', { op: 'dice', sides: 6 }, 80, 340, 90, 100, blue],
+    ['d3', 'Dice 3', { op: 'dice', sides: 6 }, 80, 455, 90, 90, blue],
+    ['d4', 'Dice 4', { op: 'dice', sides: 6 }, 80, 560, 90, 90, blue],
+    ['sum', 'Sum', { op: 'add' }, 286, 391, 48, 48, blue],
+    ['times', 'Multiply', { op: 'mul' }, 560, 303, 60, 50, square],
+    ['raw', 'Raw damage', { op: 'display' }, 680, 415, 140, 110, square],
+    ['total', 'Numeric display', { op: 'display' }, 680, 545, 160, 130, blue],
+  ], [['d20', 'ranges', 'value'], ['ac', 'ranges', 'limit-miss'], ['roll', 'd20'], ['roll', 'd2'], ['roll', 'd3'], ['roll', 'd4'],
+    ['d2', 'sum'], ['d3', 'sum'], ['d4', 'sum'], ['ranges', 'times'], ['sum', 'times'], ['times', 'total'], ['sum', 'raw']]);
+  // This wire was moved by hand, so it drops early and hops over the other result.
+  d.edges.at(-1).path = { pts: [{ x: 334, y: 422 }, { x: 580, y: 422 }, { x: 580, y: 470 }, { x: 680, y: 470 }], sa: 'right', sb: 'left' };
+  return d;
+}
+function exampleBatteryLife() {
+  return liveExample('Battery life', 'How long a sensor runs on one charge. Move the sliders to trade radio time against battery size.', [
+    ['awake', 'Current when awake', { op: 'slider', min: 1, max: 200, step: 1, value: 40, unit: 'mA' }, 0, 0],
+    ['hours', 'Awake per day', { op: 'slider', min: 0, max: 24, step: .1, value: .5, unit: 'h' }, 0, 110],
+    ['sleep', 'Current asleep', { op: 'slider', min: 0, max: 2, step: .01, value: .05, unit: 'mA' }, 0, 220],
+    ['cell', 'Battery', { op: 'slider', min: 100, max: 10000, step: 100, value: 2000, unit: 'mAh' }, 0, 330],
+    ['busy', 'Used awake', { op: 'mul', unit: 'mAh' }, 290, 55],
+    ['idle', 'Used asleep', { op: 'scale', factor: 24, offset: 0, unit: 'mAh' }, 290, 220],
+    ['used', 'Used per day', { op: 'add', unit: 'mAh' }, 560, 155],
+    ['exact', 'Days per charge', { op: 'div', unit: 'days' }, 690, 298, 220, 74],
+    ['life', 'Battery life', { op: 'round', unit: 'days' }, 1000, 298],
+    ['target', 'Days needed', { op: 'number', min: 1, max: 3650, step: 1, value: 90, unit: 'days' }, 1000, 420],
+    ['long', 'Lasts long enough', { op: 'compare', test: '≥', limit: 0, band: 0 }, 1280, 298, 210, 74],
+  ], [['awake', 'busy'], ['hours', 'busy'], ['sleep', 'idle'], ['busy', 'used'], ['idle', 'used'], ['cell', 'exact'], ['used', 'exact'], ['exact', 'life'], ['life', 'long'], ['target', 'long']],
+  [['Chatty radio', { hours: 3 }], ['Left on', { hours: 24 }], ['One year on a small cell', { hours: .1, sleep: .01, cell: 1200, target: 365 }]]);
+}
+function exampleTolerance() {
+  const part = (mean, sd) => ({ op: 'normal', mean, sd, step: .01, unit: 'mm' });
+  return liveExample('Tolerance stack-up', 'Builds five assemblies a second from three parts that each vary a little, and counts how many fit.', [
+    ['timer', 'Build one', { op: 'pulse', rate: 5, value: true }, 0, 155],
+    ['body', 'Body', part(30, .05), 280, 0], ['spacer', 'Spacer', part(8, .03), 280, 150], ['cap', 'Cap', part(12, .04), 280, 300],
+    ['stack', 'Total length', { op: 'add', unit: 'mm' }, 560, 186],
+    ['graph', 'Total length of each build', { op: 'histogram' }, 700, -60],
+    ['least', 'Shortest allowed', { op: 'slider', min: 49.7, max: 49.99, step: .01, value: 49.9, unit: 'mm' }, 370, 450],
+    ['most', 'Longest allowed', { op: 'slider', min: 50, max: 50.3, step: .01, value: 50.1, unit: 'mm' }, 370, 550],
+    ['fit', 'Does it fit?', { op: 'ranges', bands: [{ id: 'short', test: '<', limit: 49.9, to: 0, text: 'Too short' }, { id: 'fits', test: '≤', limit: 50.1, to: 1, text: 'Fits' }], other: 0, otherText: 'Too long' }, 700, 260, 360, 215],
+  ], [['timer', 'body'], ['timer', 'spacer'], ['timer', 'cap'], ['body', 'stack'], ['spacer', 'stack'], ['cap', 'stack'], ['stack', 'graph'], ['stack', 'fit', 'value'], ['least', 'fit', 'limit-short'], ['most', 'fit', 'limit-fits']],
+  [['Tight housing', { least: 49.95, most: 50.05 }], ['Loose housing', { least: 49.8, most: 50.2 }]]);
+}
+function exampleInterlock() {
+  return liveExample('Machine interlock', 'Hold Start to run the motor. Stop, an open guard or a hot motor turns it off, and it stays off until Start is pressed again.', [
+    ['start', 'Start', { op: 'button' }, 0, 0],
+    ['stop', 'Stop', { op: 'button' }, 0, 130, 190, 74, { color: 'red' }],
+    ['guard', 'Guard closed', { op: 'switch', value: true }, 0, 240],
+    ['temp', 'Motor temperature', { op: 'slider', min: 20, max: 120, step: 1, value: 45, unit: '°C' }, 0, 350],
+    ['open', 'Guard open', { op: 'not' }, 290, 240],
+    ['hot', 'Too hot', { op: 'threshold', test: '≥', limit: 80, band: 10 }, 290, 350],
+    ['trip', 'Must stop', { op: 'or' }, 570, 240],
+    ['run', 'Run', { op: 'latch' }, 850, 60],
+    ['motor', 'Motor', { op: 'lamp' }, 1130, 0],
+    ['speed', 'Up to speed', { op: 'onDelay', seconds: 3 }, 1130, 120],
+    ['warn', 'Overheating', { op: 'warning', message: 'Let the motor cool below 70 °C' }, 570, 400, 250, 74, { color: 'amber' }],
+  ], [['start', 'run'], ['trip', 'run'], ['stop', 'trip'], ['guard', 'open'], ['open', 'trip'], ['temp', 'hot'], ['hot', 'trip'], ['hot', 'warn'], ['run', 'motor'], ['run', 'speed']],
+  [['Guard left open', { guard: false }], ['Hot motor', { temp: 95 }]]);
+}
+function exampleOrder() {
+  return liveExample('Price breaks', 'A quote that updates as you talk. The unit price drops as the quantity goes up.', [
+    ['qty', 'Quantity', { op: 'slider', min: 1, max: 500, step: 1, value: 50 }, 0, 0],
+    ['finish', 'Assembly', { op: 'choice', options: [{ id: 'bare', text: 'Bare board', value: 0 }, { id: 'built', text: 'Assembled', value: 14 }, { id: 'tested', text: 'Assembled and tested', value: 19 }], value: 'built', unit: '£' }, 0, 220],
+    ['setup', 'One-off setup', { op: 'number', min: 0, max: 5000, step: 10, value: 250, unit: '£' }, 0, 330],
+    ['price', 'Price per board', { op: 'ranges', bands: [{ id: 'few', test: '<', limit: 10, to: 48 }, { id: 'some', test: '<', limit: 100, to: 36 }], other: 27, unit: '£' }, 290, 60, 260, 165],
+    ['each', 'Each', { op: 'add', unit: '£' }, 640, 210],
+    ['boards', 'All boards', { op: 'mul', unit: '£' }, 760, 40, 200, 74],
+    ['sum', 'Boards and setup', { op: 'add', unit: '£' }, 1030, 180],
+    ['total', 'Order total', { op: 'display', unit: '£' }, 1150, 40, 230, 74],
+    ['budget', 'Budget', { op: 'slider', min: 500, max: 20000, step: 100, value: 3000, unit: '£' }, 890, 340],
+    ['ok', 'Within budget', { op: 'compare', test: '≤', limit: 0, band: 0 }, 1150, 250, 200, 74],
+  ], [['qty', 'price', 'value'], ['price', 'each'], ['finish', 'each'], ['qty', 'boards'], ['each', 'boards'], ['boards', 'sum'], ['setup', 'sum'], ['sum', 'total'], ['sum', 'ok'], ['budget', 'ok']],
+  [['Prototype run', { qty: 5, finish: 'tested' }], ['Production', { qty: 300, setup: 1200, budget: 15000 }]]);
+}
+const LIVE_EXAMPLES = {
+  dice: ['Dice game', 'attack roll, damage and critical hits', exampleDice],
+  battery: ['Battery life', 'current, sleep and days per charge', exampleBatteryLife],
+  tolerance: ['Tolerance stack-up', 'how many random builds fit', exampleTolerance],
+  interlock: ['Machine interlock', 'start, stop, guard and overheating', exampleInterlock],
+  order: ['Price breaks', 'quantity, options and budget', exampleOrder],
+  approval: ['Project approval', 'cost, lead time and voltage checks', () => exampleDecisionDrawing()],
+};
+const sayPresent = () => toast('This one works. Press Present to use it.', { label: 'Present', fn: () => $('#blocks-present').click() });
+
 const appsMenu = () => document.getElementById('appsw'), appsLogo = () => document.querySelector('#titlebar .logo');
 function closeApps() { appsMenu()?.classList.remove('on'); appsLogo()?.classList.remove('open'); appsLogo()?.setAttribute('aria-expanded', 'false'); }
 
 // Use the bundled manifest when apps.json is unavailable, including local files.
 function installAppSwitcher(APP_ID, APP_ROOT, saveBeforeSwitch) {
-  const APPS_BUILTIN = [{"id": "linkboard", "name": "Linkboard", "tagline": "Drawings: boxes, signals, buses and parts", "path": "", "bg": "linear-gradient(135deg,#34d399,#059669)", "icon": "\u003csvg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\">\u003crect x=\"2\" y=\"3\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003crect x=\"11\" y=\"12\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003cpath d=\"M5.5 8v4a2.5 2.5 0 0 0 2.5 2.5h3\"/>\u003c/svg>"}, {"id": "sidequest", "name": "Side quest", "tagline": "Presentations with side quests and a map", "path": "sidequest/", "bg": "linear-gradient(135deg,#818cf8,#4f46e5)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke-linecap=\"round\">\u003cpath d=\"M3 15h18\" stroke=\"#fff\" stroke-width=\"2.2\"/>\u003cpath d=\"M7.5 15c0-6 9-6 9 0\" stroke=\"#fbbf24\" stroke-width=\"2.2\"/>\u003ccircle cx=\"3.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003ccircle cx=\"20.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003c/svg>"}, {"id": "floorplan", "name": "Floorplan", "tagline": "Room layouts, walkways and service points", "path": "floorplan/", "bg": "linear-gradient(135deg,#2dd4bf,#0d9488)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"white\" stroke-width=\"2\">\u003cpath d=\"M3 3H21V21H3ZM3 14H11V3M15 14H21\"/>\u003c/svg>"}];
+  const APPS_BUILTIN = [{"id": "linkboard", "name": "Linkboard", "tagline": "Drawings: boxes, signals, buses and parts", "path": "", "bg": "linear-gradient(135deg,#34d399,#059669)", "icon": "\u003csvg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\">\u003crect x=\"2\" y=\"3\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003crect x=\"11\" y=\"12\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003cpath d=\"M5.5 8v4a2.5 2.5 0 0 0 2.5 2.5h3\"/>\u003c/svg>"}, {"id": "sidequest", "name": "Side quest", "tagline": "Presentations with side quests and a map", "path": "sidequest/", "bg": "linear-gradient(135deg,#818cf8,#4f46e5)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke-linecap=\"round\">\u003cpath d=\"M3 15h18\" stroke=\"#fff\" stroke-width=\"2.2\"/>\u003cpath d=\"M7.5 15c0-6 9-6 9 0\" stroke=\"#fbbf24\" stroke-width=\"2.2\"/>\u003ccircle cx=\"3.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003ccircle cx=\"20.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003c/svg>"}, {"id": "floorplan", "name": "Floorplan", "tagline": "Room layouts, walkways and service points", "path": "floorplan/", "bg": "linear-gradient(135deg,#2dd4bf,#0d9488)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"white\" stroke-width=\"2\">\u003cpath d=\"M3 3H21V21H3ZM3 14H11V3M15 14H21\"/>\u003c/svg>"}, {"id": "plotline", "name": "Plotline", "tagline": "Data and plots, ready for a presentation", "path": "plotline/", "bg": "linear-gradient(135deg,#fb923c,#db2777)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 4v16h16\"/>\u003cpath d=\"M7.5 15.5l4-5 3 2.5 5-7\"/>\u003c/svg>"}, {"id": "partlist", "name": "Partlist", "tagline": "Bills of materials, reviewed in 3D", "path": "partlist/", "bg": "linear-gradient(135deg,#60a5fa,#1d4ed8)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 5h9M8 10h9M8 15h4M4 5v10a5 5 0 0 0 4 0\"/>\u003cpath d=\"M17.5 13.5l3.5 2v4l-3.5 2-3.5-2v-4z\"/>\u003c/svg>"}];
   let appsList = null;
   const updates = nativeApp && window.Capacitor?.Plugins?.AppUpdates;
   let checkPending = false, status = '';
@@ -16465,6 +17014,9 @@ async function boot() {
         toast('Opened your saved edits of this file', { label: 'Use file version', fn: () => { loadDoc(EMBEDDED); scheduleSave(); } });
       } else { loadDoc(EMBEDDED); scheduleSave(); }
     }
+  } else if (EDIT && Object.hasOwn(LIVE_EXAMPLES, QS.get('example') || '')) {
+    loadDoc(LIVE_EXAMPLES[QS.get('example')][2]()); scheduleSave(); sayPresent();
+    history.replaceState(null,'','?doc='+encodeURIComponent(doc.id));
   } else if (EDIT && QS.get('example') === 'events') {
     loadDoc(exampleEvents()); scheduleSave(); startEvent(doc.events[0].id, false);
     history.replaceState(null,'','?doc='+encodeURIComponent(doc.id));

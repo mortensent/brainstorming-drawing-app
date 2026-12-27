@@ -42,8 +42,8 @@ footer{padding:12px 16px;color:var(--muted);font-size:12px;}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
 .fields label{font-size:12px;color:var(--muted)}.fields input{display:block;width:100%;color:var(--ink);margin-top:3px}.wide{grid-column:1/-1}
 #inspector .row{margin:10px 0}#inspector .row button{flex:1}
-#report button{display:block;width:100%;padding:8px;text-align:left;margin:6px 0;color:#9b441d;background:#fff1de;border-color:#f1d3ad}
-.good{background:#e6f6ef;color:#136952;border-radius:8px;padding:10px;font-size:13px}
+#report button{display:block;width:100%;padding:8px;text-align:left;margin:6px 0;color:light-dark(#9b441d,#fdba74);background:light-dark(#fff1de,#3b2416);border-color:light-dark(#f1d3ad,#7c4a22)}
+.good{background:light-dark(#e6f6ef,#12332a);color:light-dark(#136952,#6ee7b7);border-radius:8px;padding:10px;font-size:13px}
 .distance{display:flex;align-items:center;gap:7px;font-size:13px;margin:9px 0}.distance b{margin-left:auto;font-variant-numeric:tabular-nums}
 #readout{font-variant-numeric:tabular-nums}
 @media(max-width:1080px){main{grid-template-columns:minmax(0,1fr) 246px}#tools{grid-column:1/-1;padding:10px 14px;min-width:0}#tools button,#tools button[data-mode],#tools #browse.primary,#tools select{width:auto;display:inline-flex;margin:2px}#tools h3,#tools p{display:none}#layers{display:inline-flex;gap:10px;flex-wrap:wrap;margin-left:6px}.layer{margin:4px 0}.layer input{order:-1}#drawing{min-height:310px}.legend{display:none}}

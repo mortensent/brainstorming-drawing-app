@@ -6,7 +6,7 @@ mapEl.addEventListener('pointerdown', e => {
   const add = e.target.closest('[data-cadd]');
   if (add) { const id = add.closest('[data-card]').dataset.card; e.stopPropagation(); e.preventDefault(); sketchAdd(id, add.dataset.cadd); return; }
   const fold = e.target.closest('[data-fold]');
-  if (fold) { const id = fold.dataset.fold, u = st.unfold ??= new Set(); e.preventDefault(); u.has(id) ? u.delete(id) : u.add(id); if (A.quest.get(st.sel)?.from.id === id) st.sel = id; renderMap(); return; }
+  if (fold) { const id = fold.dataset.fold, u = st.unfold ??= new Set(); e.preventDefault(); u.has(id) ? u.delete(id) : u.add(id); if (A.quest.get(st.sel)?.from.id === id) st.sel = id; repack(renderMap); return; }
   const card = e.target.closest('[data-card]');
   const dl = e.target.closest('[data-dl]');
   if (dl) { const now = Date.now(), [sid, i] = dl.dataset.dl.split('|'), sc = S(sid); if (lastDl && lastDl.k === dl.dataset.dl && now - lastDl.t < 420) { lastDl = null; inlineEdit(dl, sc.detours[+i].label || '', v => mutate(() => { sc.detours[+i].label = v; })); } else { lastDl = { k: dl.dataset.dl, t: now }; st.sel = sid; renderInspector(); renderOutline(); } e.preventDefault(); return; }
@@ -17,7 +17,7 @@ mapEl.addEventListener('pointerdown', e => {
 mapEl.addEventListener('pointermove', e => {
   if (!mDrag) return; const dx = e.clientX - mDrag.sx, dy = e.clientY - mDrag.sy;
   if (!mDrag.moved && Math.hypot(dx, dy) < (mDrag.pt === 'mouse' ? 4 : 8)) return;
-  if (!mDrag.moved && mDrag.type === 'card') { undoStack.push(JSON.stringify(deck)); bgFrozen = true; }
+  if (!mDrag.moved && mDrag.type === 'card') { remember(); heldPlaces = shownPlaces(); bgFrozen = true; }
   mDrag.moved = true;
   if (mDrag.type === 'pan') { st.mt.x = mDrag.x0 + dx; st.mt.y = mDrag.y0 + dy; applyMapT(); UI.placeBar(); }
   else { mDrag.s.x = Math.round((mDrag.x0 + dx / st.mt.k) / 10) * 10; mDrag.s.y = Math.round((mDrag.y0 + dy / st.mt.k) / 10) * 10; moveCardLive(mDrag.s); UI.placeBar(); }
@@ -25,7 +25,7 @@ mapEl.addEventListener('pointermove', e => {
 mapEl.addEventListener('pointerup', e => {
   const d = mDrag; mDrag = null; if (!d) return;
   if (bgFrozen) { bgFrozen = false; syncBackdrop(); }
-  if (d.type === 'card' && d.moved) changed(true);
+  if (d.type === 'card' && d.moved) dropCard(d.s);
   if (d.type === 'card' && !d.moved) {
     /* The card is redrawn on each click, so a double-click is told apart here rather than by the browser. */
     const now = Date.now();
@@ -73,7 +73,7 @@ function panZoom(el, o) {
   return { get active() { return !!pz; } };
 }
 const mapPZ = { get: () => st.mt, set: t => { st.mt = t; applyMapT(); renderBar(); }, origin: () => { const r = mapEl.getBoundingClientRect(); return { x: r.left, y: r.top }; }, min: .04, max: 2.5,
-  cancel: () => { if (mDrag?.type === 'card' && mDrag.moved) changed(true); mDrag = null; hidePeek(); if (bgFrozen) { bgFrozen = false; syncBackdrop(); } } };
+  cancel: () => { if (mDrag?.type === 'card' && mDrag.moved) dropCard(mDrag.s); mDrag = null; hidePeek(); if (bgFrozen) { bgFrozen = false; syncBackdrop(); } } };
 panZoom(mapEl, mapPZ);
 const edPZ = { get: () => st.ez, set: t => { st.ez = t; applyEdT(); UI.placeBar(); }, origin: () => { const r = $('#edhost').getBoundingClientRect(); return { x: r.left - st.ez.x, y: r.top - st.ez.y }; }, min: .5, max: 6,
   off: () => st.view !== 'scene', cancel: () => { if (edDrag?.moved) changed(); edDrag = null; edPan = null; $('#edtmp')?.remove(); } };
@@ -91,8 +91,8 @@ function zoomFit() { if (st.view === 'scene') edPZ.set({ k: 1, x: 0, y: 0 }); el
 let peekT = null, peekId = null;
 function peekHTML(s, o = {}) {
   const a = A || reA(), q = a.quest.get(s.id), inT = a.tIdx.has(s.id), nx = S(s.next);
-  const kind = inT ? `Trunk · ${s.hidden ? 'hidden' : `scene ${trunkNo(s.id)} of ${trunkLen()}`}` : q ? `${kindName(q)} “${esc(q.name)}” · step ${q.step + 1} of ${q.steps.length}${q.rejoin ? ` · rejoins at ${trunkNo(q.rejoin.id)}` : ''}${q.kind === 'alt' && q.skipped.length ? ` · instead of ${q.skipped.map(x => slideNum(x)).join(', ')}` : ''}` : s.hidden ? 'Hidden slide' : 'Not reachable yet';
-  const paths = [nx ? `<div><i style="--qc:${a.quest.get(nx.id)?.color || '#6366f1'}">→</i>${esc(sceneName(nx))}${q && a.tIdx.has(nx.id) ? ' <span style="opacity:.6">· rejoins the trunk</span>' : ''}</div>` : '<div><i style="--qc:#64748b">■</i>End of the talk</div>',
+  const kind = inT ? `Main path · ${s.hidden ? 'hidden' : `scene ${trunkNo(s.id)} of ${trunkLen()}`}` : q ? `${kindName(q)} “${esc(q.name)}” · step ${q.step + 1} of ${q.steps.length}${q.rejoin ? ` · rejoins at ${trunkNo(q.rejoin.id)}` : ''}${q.kind === 'alt' && q.skipped.length ? ` · instead of ${q.skipped.map(x => slideNum(x)).join(', ')}` : ''}` : s.hidden ? 'Hidden slide' : 'Not reachable yet';
+  const paths = [nx ? `<div><i style="--qc:${a.quest.get(nx.id)?.color || '#6366f1'}">→</i>${esc(sceneName(nx))}${q && a.tIdx.has(nx.id) ? ' <span style="opacity:.6">· rejoins the main path</span>' : ''}</div>` : '<div><i style="--qc:#64748b">■</i>End of the talk</div>',
     ...routeBranches(s).map(d => `<div><i style="--qc:${a.quest.get(d.to)?.color || '#6366f1'}">⤳</i>${esc(d.label)} → ${esc(sceneName(S(d.to)))}</div>`),
     ...s.detours.map((d, i) => S(d.to) ? `<div><i style="--qc:${a.quest.get(d.to)?.color || '#818cf8'}">${i + 1}</i>${esc(d.label || sceneName(S(d.to)))}${d.anchor ? ' <span style="opacity:.6">· from a box</span>' : ''}</div>` : '')].join('');
   const sl = makeSlide(s, { at: s.id, present: true }); sl.style.transform = `scale(${384 / W})`;
@@ -149,7 +149,7 @@ rightClick(mapEl, e => {
   if (VIEWER) return;
   const qa = e.target.closest?.('[data-cadd="quest"]');
   if (qa) { const id = qa.closest('[data-card]').dataset.card; openMenu(pt(e), [{ h: 'Add from here' }, { label: 'Side quest (stub)', d: 'extra slides, back to the next one', fn: () => sketchAdd(id, 'quest') }, { label: 'Detail path', d: 'instead of the next slides', fn: () => sketchAdd(id, 'quest', 'alt') }]); return; }
-  if (mDrag?.type === 'card' && mDrag.moved) changed(true); mDrag = null; hidePeek();
+  if (mDrag?.type === 'card' && mDrag.moved) dropCard(mDrag.s); mDrag = null; hidePeek();
   const c = e.target.closest?.('[data-card]'), s = c && S(c.dataset.card);
   if (s) { st.sel = s.id; render(); }
   const sel = S(st.sel);
@@ -166,26 +166,29 @@ rightClick($('#scene'), e => {
   else if (lk) { st.edSel = 'l:' + lk.dataset.link; renderEditor(); renderInspector(); }
   const box = bEl && s.c.diagram.boxes.find(b => b.id === bEl.dataset.bid);
   if (!bEl && !lk && e.target.closest('[data-dgframe],[data-dgh]')) { st.edSel = 'dg'; renderEditor(); renderInspector(); openMenu(pt(e), dgMenu(s)); return; }
+  const own = kindMenu(e, s); if (own) { openMenu(pt(e), own); return; }
+  const plEl = e.target.closest('.splot'), pl = plEl && plotById(s, plEl.dataset.pid);
+  if (pl) { st.edSel = 'p:' + pl.id; renderEditor(); renderInspector(); openMenu(pt(e), plotMenu(s, pl)); return; }
   const iEl = e.target.closest('.simg');
   if (iEl) { const im = imgById(s, iEl.dataset.iid); st.edSel = 'i:' + im.id; renderEditor(); renderInspector();
-    openMenu(pt(e), [{ h: 'Picture' }, { label: 'Remove the background…', d: 'double-click', fn: () => openImageTool(s, im) }, { label: 'Replace…', fn: () => pickImage(im.id) }, ...(im.orig ? [{ label: 'Back to the original', fn: () => imgRestore(im) }] : []), { sep: true },
+    openMenu(pt(e), [{ h: 'Picture' }, { label: 'Remove the background…', d: 'double-click', fn: () => openImageTool(s, im) }, { label: 'Replace…', fn: () => pickImage(im.id) }, { label: 'Read a graph in it…', d: 'makes a plot', fn: () => tracePicture(im) }, ...(im.orig ? [{ label: 'Back to the original', fn: () => imgRestore(im) }] : []), { sep: true },
       { label: im.z === 'back' ? 'Bring in front of the text' : 'Send behind the text', fn: () => mutate(() => { im.z = im.z === 'back' ? 'front' : 'back'; }) }, { label: (im.tint && im.tint !== 'none' ? 'Show its own colours' : 'Paint it in the theme colour'), fn: () => mutate(() => { im.tint = im.tint && im.tint !== 'none' ? 'none' : 'ink'; }) }, { sep: true }, { label: 'Delete', d: 'Del', fn: deleteEdSel }]);
     return; }
   const del = deleteEdSel, tx = !bEl && e.target.closest('.stext,[data-list],.dpill');
   if (tx) {
     const k = tx.dataset.field || tx.dataset.list, pl = tx.dataset.pl;
-    openMenu(pt(e), [{ h: pl ? 'Connection tag' : 'Text' }, { label: 'Edit here', d: tx.dataset.list ? 'click' : 'click', fn: () => tx.dataset.list ? startListEdit(tx) : startTextEdit(tx) },
+    openMenu(pt(e), [{ h: pl ? 'Connection label' : 'Text' }, { label: 'Edit here', d: tx.dataset.list ? 'click' : 'click', fn: () => tx.dataset.list ? startListEdit(tx) : startTextEdit(tx) },
       { label: 'Edit in Details', fn: () => { if (pl) { st.edSel = 'l:' + pl; render(); focusField('[data-l="label"]'); } else focusField(`[data-c="${k}"]`) || focusField('[data-f="title"]'); } }, { sep: true },
-      { label: 'Stub about this slide', fn: () => addQuest(s.id) }, { label: 'Copy this scene', fn: () => { st.edSel = null; copyNow(); } }, { label: '▶ Present from here', fn: () => present(s.id) }]);
+      { label: 'Stub about this slide', fn: () => addQuest(s.id) }, { label: 'Copy this slide', fn: () => { st.edSel = null; copyNow(); } }, { label: '▶ Present from here', fn: () => present(s.id) }]);
     return;
   }
   openMenu(pt(e), box ? [{ h: box.label || 'Box' }, { label: 'Details', fn: () => openSlideProperties() }, { label: 'Copy', d: 'Ctrl+C', fn: () => copyNow() }, { label: 'Cut', d: 'Ctrl+X', fn: () => copyNow(true) }, { label: 'Paste', d: 'Ctrl+V', fn: pasteFromMenu }, { label: 'Duplicate', d: 'Ctrl+D', fn: dupBox }, ...(s.c.diagram.logic?.nodes.find(n => n.id === box.id)?.logic.op === 'choice' ? [{ label: 'Choose the next slide…', d: 'by the option picked', fn: () => openRouteEditor(slideSelEl(), s, box.id) }, { label: 'Add linked dropdown', d: 'mirrors this one', fn: () => addLinkedSlideDropdown(s, box.id) }] : []),
       { label: 'Rename', d: 'double-tap', fn: () => { const lab = $(`#edbox [data-bid="${box.id}"] .dl1`); if (lab) startTextEdit(lab, box.id); } }, { label: 'Select the whole diagram', d: 'Ctrl+A', fn: () => { st.edSel = 'dg'; renderEditor(); renderInspector(); } }, { sep: true }, { label: 'Side quest from this box', fn: () => { addQuest(s.id, box); st.view = 'scene'; render(); } }, { sep: true }, { label: 'Delete', d: 'Del', fn: del }]
     : lk ? [{ h: 'Connection' }, { label: 'Reverse', fn: () => { const l = s.c.diagram.links.find(x => x.id === lk.dataset.link); mutate(() => { [l.from, l.to] = [l.to, l.from]; }); } }, { label: 'Delete', d: 'Del', fn: del }]
-    : [{ label: 'Paste', d: 'Ctrl+V', fn: pasteFromMenu }, { label: 'Add a picture…', fn: () => pickImage() }, { label: 'New box here', fn: () => { addBox(); const b = s.c.diagram.boxes[s.c.diagram.boxes.length - 1]; b.x = Math.round((p.x - b.w / 2) / 10) * 10; b.y = Math.round((p.y - b.h / 2) / 10) * 10; changed(); } }, { label: 'Copy this scene', fn: () => { st.edSel = null; copyNow(); } }, { label: '✎ Edit the drawing in Linkboard', fn: () => editInLinkboard(s) }, { sep: true }, { label: 'Stub about this slide', d: 'extra slides', fn: () => addQuest(s.id) }, ...(A.tIdx.has(s.id) ? [{ label: 'Detail path from here', fn: () => addQuest(s.id, null, 'alt') }] : []), { label: '▶ Preview the transition into it', d: 'T', fn: () => previewInto(s) }, ...slideLayoutItems(s), { label: 'Theme and logo', d: '›', fn: () => setTimeout(() => themeMenu(pt(e)), 0) }, { sep: true }, { label: '▶ Present from here', fn: () => present(s.id) }]);
+    : [{ label: 'Paste', d: 'Ctrl+V', fn: pasteFromMenu }, { label: 'Add a picture…', fn: () => pickImage() }, { label: 'Add a plot…', d: 'CSV, Excel, cells', fn: () => addPlot() }, ...(PlotShelf.list().length ? [{ label: 'Add a plot from Plotline…', fn: () => plotlinePicker(pt(e)) }] : []), { label: 'New box here', fn: () => { addBox(); const b = s.c.diagram.boxes[s.c.diagram.boxes.length - 1]; b.x = Math.round((p.x - b.w / 2) / 10) * 10; b.y = Math.round((p.y - b.h / 2) / 10) * 10; changed(); } }, { label: 'Copy this slide', fn: () => { st.edSel = null; copyNow(); } }, { label: '✎ Edit the drawing in Linkboard', fn: () => editInLinkboard(s) }, { sep: true }, { label: 'Stub about this slide', d: 'extra slides', fn: () => addQuest(s.id) }, ...(A.tIdx.has(s.id) ? [{ label: 'Detail path from here', fn: () => addQuest(s.id, null, 'alt') }] : []), { label: '▶ Preview the transition into it', d: 'T', fn: () => previewInto(s) }, ...slideLayoutItems(s), { label: 'Theme and logo', d: '›', fn: () => setTimeout(() => themeMenu(pt(e)), 0) }, { sep: true }, { label: '▶ Present from here', fn: () => present(s.id) }]);
 });
 
 function dgMenu(s) {
   return [{ h: `Diagram · ${s.c.diagram.boxes.length} boxes` }, { label: 'Fit to the slide', fn: () => dgFit(s, 'fit') }, { label: 'Centre it', fn: () => dgFit(s, 'centre') }, { label: 'Larger', fn: () => dgFit(s, 'grow') }, { label: 'Smaller', fn: () => dgFit(s, 'shrink') }, { sep: true },
-    { label: 'Copy', d: 'Ctrl+C', fn: () => copyNow() }, { label: 'Cut', d: 'Ctrl+X', fn: () => copyNow(true) }, { label: '✎ Edit in Linkboard', fn: () => editInLinkboard(s) }, { sep: true }, { label: 'Delete the diagram', d: 'Del', fn: () => deleteDiagram(s) }];
+    { label: 'Copy', d: 'Ctrl+C', fn: () => copyNow() }, { label: 'Cut', d: 'Ctrl+X', fn: () => copyNow(true) }, { label: '✎ Edit in Linkboard', fn: () => editInLinkboard(s) }, { label: 'Layers to switch while presenting…', fn: () => openLayers($('#edbox [data-dgframe]')) }, { sep: true }, { label: 'Delete the diagram', d: 'Del', fn: () => deleteDiagram(s) }];
 }

@@ -22,7 +22,7 @@ function copySel(cut, viaEvent) {
   const c = clipOfSel(); if (!c) return null;
   const text = JSON.stringify(c); clipMem = text; ls.set('linkboard.clip', text);
   if (!viaEvent) { if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).catch(() => {}); else { forcedCopy = text; try { document.execCommand('copy'); } catch (_) {} forcedCopy = null; } }
-  if (cut && EDIT) deleteSel();
+  if (cut && EDIT) deleteSel('Cut');
   return text;
 }
 async function readClip() {
@@ -162,11 +162,17 @@ function updateHover(e) {
     const [k, id] = [key[0], key.slice(2)];
     const html = k === 's' ? tipSignal(id) : k === 'e' ? tipEdge(edgeById(id)) : k === 'a' ? tipAgg(aggMap.get(id)) : tipNode(byId(id));
     if (!html) { hideTip(); return; }
-    tip.innerHTML = html; tip.style.display = 'block';
+    const shown = tip.style.display === 'block'; tip.innerHTML = html; tip.style.display = 'block';
+    tip.classList.toggle('late', !shown);
   }
   const tw = tip.offsetWidth, th = tip.offsetHeight;
   let x = e.clientX + 16, y = e.clientY + 16;
-  if (x + tw > innerWidth - 8) x = e.clientX - tw - 12;
+  /* A box's card stands beside the box, so it never covers what it describes. */
+  if (el.dataset.node && !isContainer(byId(el.dataset.node))) {
+    const r = el.getBoundingClientRect(); x = r.right + 14; y = Math.min(r.top, innerHeight - th - 90);
+    if (x + tw > innerWidth - 8) x = r.left - tw - 14;
+    if (x < 8) { x = Math.max(8, Math.min(r.left, innerWidth - tw - 8)); y = r.bottom + 14; }
+  } else if (x + tw > innerWidth - 8) x = e.clientX - tw - 12;
   if (y + th > innerHeight - 8) y = e.clientY - th - 12;
   tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px';
 }
@@ -178,7 +184,7 @@ function tipEdge(e) {
     <div class="tt-r">${endsText(e)}</div>${t && e.label ? `<div>${esc(e.label)}</div>` : ''}
     ${t ? sigTable(t, e) : ''}${t?.note ? `<div class="tt-note">${esc(t.note)}</div>` : ''}${e.note ? `<div class="tt-note">${esc(e.note)}</div>` : ''}
     ${(lastChecks.byEdge.get(e.id) || []).length ? problemsHTML(lastChecks.byEdge.get(e.id)) : ''}
-    ${t && t.signals.length ? `<div class="tt-hint">Click the tag to ${isExploded(e) ? 'hide' : 'show'} signals · right-click for signals, nets and breakouts</div>` : ''}`;
+    ${t && t.signals.length ? `<div class="tt-hint">Click the name to ${isExploded(e) ? 'hide' : 'show'} signals · right-click for signals, nets and breakouts</div>` : ''}`;
 }
 function tipSignal(id) {
   const [eid, sid] = id.split('|'), e = edgeById(eid), t = tagOf(e), s = e && sigs(e).find(x => x.id === sid); if (!s) return '';
@@ -205,7 +211,7 @@ function tipNode(n) {
   if (cont && hours(n)) kv.push(['Total', fmtH(hours(n))]);
   if (n.status) kv.push(['Status', STATUSES.find(s => s[0] === n.status)?.[1]]); if (n.due) kv.push(['Due', esc(n.due)]);
   for (const [k, v] of n.props || []) if (k || v) kv.push([esc(k), esc(v)]);
-  if (n.ports?.length) kv.push(['Ports', n.ports.map(p => `${esc(p.name)} <span class="muted">${esc(typeName(p.type))}${p.dir && p.dir !== 'bidir' ? ' ' + p.dir : ''}${isPowerType(p.type) && voltsOf(p) ? ' ' + fmtV(voltsOf(p)) : ''}${p.addr ? ' @' + esc(p.addr) : ''}</span>`).join('<br>')]);
+  if (n.ports?.length) kv.push(['Ports', `<span class="tt-ports">${n.ports.map(p => `<b>${esc(p.name)}</b><span>${esc(typeName(p.type))}</span><i>${[p.dir !== 'bidir' && p.dir, isPowerType(p.type) && voltsOf(p) && fmtV(voltsOf(p)), p.addr && '@' + esc(p.addr)].filter(Boolean).join(' ')}</i>`).join('')}</span>`]);
   const np = (lastChecks.byNode.get(n.id) || []).concat(...doc.edges.filter(e => endNodes(e).includes(n.id)).map(e => (lastChecks.byEdge.get(e.id) || []).filter(p => p.node === n.id)));
   if (!kv.length && !n.notes && !cont && !np.length) return '';
   return `<div class="tt-h"><span class="sw" style="background:var(--c-${n.color})"></span><b>${esc(n.name)}</b>${cont ? `<span class="muted">${descendants(n.id).length} inside</span>` : ''}</div>

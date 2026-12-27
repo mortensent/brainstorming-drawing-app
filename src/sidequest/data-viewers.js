@@ -7,23 +7,7 @@
    exported files. */
 
 /* ---- files: kept in IndexedDB (they can be far bigger than the deck's storage allows) */
-const FILES = {
-  mem: new Map(), urls: new Map(), pending:new Set(),
-  async store(id,blob) {
-    this.pending.add(id);
-    try { await vaultOp('put',blob,id); this.pending.delete(id); return true; }
-    catch { return false; }
-  },
-  async put(blob) { const id = uid('f'); this.mem.set(id, blob); if (!(await this.store(id, blob))) toast('This browser could not keep the file: it lasts until the page is closed'); return id; },
-  async get(id) {
-    if (!id) return null; if (this.mem.has(id)) return this.mem.get(id);
-    try { const b = await vaultOp('get',id); if (b) this.mem.set(id, b); return b; } catch (_) { return null; }
-  },
-  async url(id) { if (this.urls.has(id)) return this.urls.get(id); const b = await this.get(id); if (!b) return null; const u = URL.createObjectURL(b); this.urls.set(id, u); return u; },
-};
-const fileIds = d => [...new Set(d.scenes.flatMap(s => [s.c.doc?.fileId, s.c.doc?.compareFileId, s.c.signal?.fileId, s.c.proto?.fileId]).filter(Boolean))];
-const blobToDataURL = b => new Promise((res, reject) => { const r = new FileReader(); r.onerror = () => reject(r.error); r.onload = () => res(r.result); r.readAsDataURL(b); });
-function dataURLToBlob(u) { const [h, b64] = u.split(','), type = (h.match(/^data:([^;]+)/) || [])[1] || 'application/octet-stream', bin = atob(b64), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type }); }
+const fileIds = d => [...new Set(d.scenes.flatMap(s => [s.c.doc?.fileId, s.c.doc?.compareFileId, s.c.signal?.fileId, s.c.proto?.fileId]).concat(Object.values(d.data || {}).map(x => x?.fileId), Object.values(d.boms || {}).map(b => b?.model?.fileId)).filter(Boolean))];
 /* files packed into an exported or imported deck come out of it into the store */
 function unpackFiles(d, keep, remap = false) {
   const tasks = [], files = d?._files || {};
@@ -37,6 +21,7 @@ function unpackFiles(d, keep, remap = false) {
     }
     if (remap) for (const scene of d.scenes) for (const p of scene.c.probes || [])
       if (p.asset === old) p.asset = id;
+    if (remap) for (const a of [...Object.values(d.data || {}), ...Object.values(d.boms || {}).map(b => b.model)]) if (a?.fileId === old) a.fileId = id;
     FILES.mem.set(id,blob);
     if (keep) tasks.push(FILES.store(id,blob));
   }

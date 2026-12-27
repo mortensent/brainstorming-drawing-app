@@ -4,7 +4,7 @@ const presentEl = $('#present'), player = $('#player');
 let pbox = null;
 function present(startId, opt = {}) {
   reA(); PR.on = true; PR.id = startId; PR.hist = []; PR.qaMs = PR.qaStart = 0; PR.t0 = PR.arr = Date.now(); PR.pauseAt = 0; PR.panel = PR.panel && !AUDIENCE;
-  if (!AUDIENCE) PZ.clear();
+  PV.clear(); if (!AUDIENCE) { PZ.clear(); KV.clear(); }
   for (const s of deck.scenes) if (s.c.doc?.views?.length) DVV.delete(s.id);
   PR.run = AUDIENCE ? null : { rehearse: !!opt.rehearse, at: Date.now(), budget: deck.budget || 0, visits: [] };
   presentEl.classList.toggle('rehearsing', !!opt.rehearse); presentEl.classList.remove('paused');
@@ -18,7 +18,7 @@ function present(startId, opt = {}) {
 function exitPresent() {
   if (AUDIENCE) return;
   const run = PR.run; if (run) { logVisit(); PR.run = null; PR.pauseAt = 0; if (VAL.set.size) run.values = [...VAL.set]; }
-  stopDecisionSession(); resetLive(); PR.on = false; closeTravel(); bc?.postMessage({ t: 'values', set: [], calc: [] }); presentEl.classList.remove('on', 'panel', 'black', 'rehearsing', 'paused'); closeOverlays(); rehearseHud();
+  stopDecisionSession(); resetLive(); PR.on = false; mountPlots(); closeTravel(); bc?.postMessage({ t: 'values', set: [], calc: [] }); presentEl.classList.remove('on', 'panel', 'black', 'rehearsing', 'paused'); closeOverlays(); rehearseHud();
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   $('#app').style.visibility = '';
   st.sel = PR.id; render();
@@ -40,14 +40,14 @@ function layoutPlayer() {
 function applyBuildState() {
   const s = S(PR.id), slide = pbox?.querySelector(':scope > .slide');
   if (!s || !slide || !s.c?.builds) return;
-  if (!AUDIENCE) $('#prevMeeting').disabled = !PR.hist.length && !PR.buildStep;
+  syncBack();
   const items = [...slide.querySelectorAll('.pts li, .cards > div, .cols > div')];
   items.forEach((el, i) => { el.style.opacity = i <= PR.buildStep ? '' : '0.08'; el.style.transition = 'opacity .25s'; });
 }
 function showNow() {
   PR.buildStep = 0;
   if (live.pin != null) showPullout();
-  pbox.innerHTML = ''; const s = S(PR.id); pbox.appendChild(makeSlide(s, { num: slideNum(s), at: s.id, present: true })); hud(); applyHL(); applyBuildState();
+  pbox.innerHTML = ''; const s = S(PR.id); pbox.appendChild(makeSlide(s, { num: slideNum(s), at: s.id, present: true })); hud(); applyHL(); applyBuildState(); mountPlots();
   if (TV.on) { mountTravel(); TV.busy = false; TV.cam = clampTv(TV.cam); applyTv(false); tvTarget(TV.target || PR.id, false); }
 }
 /* From search or the presenter's minimap: dive if the map is out, otherwise fly. */
@@ -60,14 +60,14 @@ async function go(toId, how, detour, focus) {
   if (TV.on) closeTravel();
   resetLive(); PR.busy = true; closeOverlays(); PR.hl = PR.pin = null; applyHL();
   if (!AUDIENCE) { trackHidden(from, to, how); if (!to.hidden) { bc?.postMessage({ t: 'go', to: toId, tr: from.hidden ? { kind: 'fade' } : tr, from: PR.shown || from.id, focus }); PR.shown = toId; } arriveValues(to, how); }
-  CV.delete(to.id); DVV.delete(to.id);
+  forgetViews(to.id); DVV.delete(to.id);
   if(focus) DVV.set(to.id,{...focus});
   const cur = pbox.querySelector(':scope > .slide'), nxt = makeSlide(to, { num: slideNum(to), at: to.id, present: true });
   if (how === 'back') PR.hist.pop(); else PR.hist.push({ id: from.id, tr });
   logVisit(); PR.id = toId; PR.buildStep = 0; hud(); rehearseHud();
   try { await runTransition(pbox, cur, nxt, tr, from, to); } finally {
     PR.busy = false;
-    applyBuildState();
+    applyBuildState(); mountPlots();
     pbox?.querySelectorAll('.probe-back,.probe-match').forEach(el=>el.disabled=false);
   }
 }
@@ -77,23 +77,24 @@ const goNext = () => {
     const items = pbox?.querySelectorAll(':scope > .slide .pts li, :scope > .slide .cards > div, :scope > .slide .cols > div') || [];
     if (PR.buildStep < items.length - 1) { PR.buildStep++; applyBuildState(); return; }
   }
+  if (kindStep(1) || plotStep(1)) return;
   const next = nextScene(s); if (next) go(next.id, s.hidden && PR.back === next.id ? 'return' : 'next'); else toast('End of the presentation');
 };
 const goDetour = i => { const d = S(PR.id).detours[i]; if (d && S(d.to)) go(d.to, 'detour', d); };
 const goBack = () => {
-  const s = S(PR.id);
+  const s = S(PR.id); if (plotStep(-1) || kindStep(-1)) return;
   if (s?.c?.builds && PR.buildStep > 0) { PR.buildStep--; applyBuildState(); return; }
   const h = PR.hist[PR.hist.length - 1]; if (h) go(h.id, 'back');
 };
 function openRadialKeys() {
   const keys = deck.scenes.filter(x => x.key && !x.hidden);
-  if (!keys.length) { toast('No key-point scenes marked in this deck'); return; }
+  if (!keys.length) { toast('No key-point slides marked in this deck'); return; }
   const o = $('#pchoose');
   const R = 170;
-  o.innerHTML = `<div class="radial-kp" style="position:relative;width:440px;height:440px;margin:auto"><div style="position:absolute;inset:0;display:grid;place-items:center;pointer-events:none"><div style="background:rgba(15,23,42,.88);color:#fff;padding:10px 16px;border-radius:99px;font:600 13px system-ui">Key points (Esc)</div></div>${keys.map((k, i) => {
+  o.innerHTML = `<div class="radial-kp" style="position:relative;width:440px;height:440px;margin:auto"><div style="position:absolute;inset:0;display:grid;place-items:center;pointer-events:none"><div style="background:rgba(15,23,42,.88);color:#fff;padding:10px 16px;border-radius:99px;font:600 13px var(--font)">Key points (Esc)</div></div>${keys.map((k, i) => {
     const ang = (i / keys.length) * Math.PI * 2 - Math.PI / 2;
     const x = 220 + Math.cos(ang) * R, y = 220 + Math.sin(ang) * R;
-    return `<button class="rkp-btn" data-rkp="${k.id}" style="position:absolute;left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;transform:translate(-50%,-50%);padding:8px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.25);background:rgba(30,41,59,.94);color:#fff;font:600 13px system-ui;cursor:pointer;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis">★ ${esc(sceneName(k))}</button>`;
+    return `<button class="rkp-btn" data-rkp="${k.id}" style="position:absolute;left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;transform:translate(-50%,-50%);padding:8px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.25);background:rgba(30,41,59,.94);color:#fff;font:600 13px var(--font);cursor:pointer;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis">★ ${esc(sceneName(k))}</button>`;
   }).join('')}</div>`;
   o.querySelectorAll('[data-rkp]').forEach(b => b.onclick = () => { closeOverlays(); travelTo(b.dataset.rkp); });
   o.classList.add('on');
@@ -113,7 +114,7 @@ function renderPanel() {
   const s = S(PR.id), q = A.quest.get(s.id), next = nextScene(s), p = pace();
   $('#ppanel').innerHTML = `<div class="ps" id="ptime"><h5>Elapsed <span>${slideNum(s)} · ${esc(sceneName(s))} · ${fmtM(slideT(s))}</span></h5><div class="timer">${fmtM(p.el)}</div><div class="pfin">${finishLine(p)}</div></div>
     <div class="ps"><h5>Paths from here</h5>
-      ${next ? `<button class="pgo" data-pgo="next" data-to="${next.id}" style="--qc:${A.quest.get(next.id)?.color || '#818cf8'}"><div class="pth">${thumb(next)}</div><div><span class="pk">→</span><b>${esc(sceneName(next))}</b><small>${q && A.tIdx.has(next.id) ? 'Rejoin the trunk' : 'Continue'}</small></div></button>` : '<p style="color:#8d96a7;margin:0">End of the talk.</p>'}
+      ${next ? `<button class="pgo" data-pgo="next" data-to="${next.id}" style="--qc:${A.quest.get(next.id)?.color || '#818cf8'}"><div class="pth">${thumb(next)}</div><div><span class="pk">→</span><b>${esc(sceneName(next))}</b><small>${q && A.tIdx.has(next.id) ? 'Rejoin the main path' : 'Continue'}</small></div></button>` : '<p style="color:#8d96a7;margin:0">End of the talk.</p>'}
       ${s.detours.map((d, i) => { const t = S(d.to), qi = A.quest.get(d.to); return t ? `<button class="pgo" data-pgo="${i}" style="--qc:${qi?.color || '#818cf8'}"><div class="pth">${thumb(t)}</div><div><span class="pk">${i + 1}</span><b>${esc(d.label || sceneName(t))}</b><small>${qi ? esc(kindName(qi) + ' · ' + questNote(qi)) : 'Detour'}</small>${costNote(qi, p)}</div></button>` : ''; }).join('')}</div>
     <div class="ps"><h5>Notes</h5><div class="notes">${esc(fillText(s.c.notes) || '—')}</div></div>
     <div class="ps"><h5>Map <span>click to fly</span></h5><div class="minimap" id="minimap"></div></div>

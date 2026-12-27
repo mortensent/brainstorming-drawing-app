@@ -5,7 +5,7 @@ const slideOf = () => S(st.sel);
 const uiBtn = (k, label, title = '', x = '') => `<button type="button" data-bar="${k}" title="${esc(title || label)}" ${x}>${label}</button>`;
 
 /* ---- Details */
-const SLIDE_TABS = [['Slide', /^(Scene|Kicker|Number|Title|Subtitle|Supporting|Points|Big number|Label|Quote|Who said|Left|Right|Kind of chart|Data|Along|Up the|Unit after|Start the side|Document|Signals|Protobuf|Payload|Waypoints)/], ['Diagram', /^(Diagram|Wire it|Grading|View of the drawing)/], ['Live', /^Live decisions/], ['Path', /^(Trunk scene|Unreachable|Side quest ·|Detail path ·|Time on|Transition|Paths from|★)/], ['Notes', /^(Speaker notes|Pull-out)/]];
+const SLIDE_TABS = [['Slide', /^(Slide|Kicker|Number|Title|Subtitle|Supporting|Points|Big number|Label|Quote|Who said|Left|Right|Plot|Data|Along|Up the|Unit after|Start the side|Document|Signals|Protobuf|Payload|Waypoints|Formula|Sequence|Trade study|Requirement|Parts list|Equation|Floor plan)/], ['Diagram', /^(Diagram|Wire it|Grading|View of the drawing)/], ['Live', /^Live decisions/], ['Path', /^(Main-path slide|Unreachable|Side quest ·|Detail path ·|Time on|Transition|Paths from|★)/], ['Notes', /^(Speaker notes|Pull-out)/]];
 const DECK_TABS = [['Presentation', /^$/], ['Timing', /^Timing/], ['Map', /^(Map backdrop|The map in)/]];
 function arrangeSlideDetails(s) {
   const el = $('#insp'), sel = st.view === 'scene' ? st.edSel : null;
@@ -16,11 +16,11 @@ function arrangeSlideDetails(s) {
   if (st.view === 'scene') el.querySelector('[data-f="title"]')?.closest('.fld').remove();
   if (sel) {
     if (!s.c.diagram?.logic?.nodes.some(n => 'b:' + n.id === sel)) el.querySelector('.block-editor')?.remove();
-    [...el.children].forEach(x => { if (x.matches('.block-editor')) x.dataset.uiTab = 'Details'; else if (!/^(Box|Connection|Picture|Whole diagram)/.test(x.querySelector('h4')?.textContent || '')) x.remove(); });
+    [...el.children].forEach(x => { if (x.matches('.block-editor')) x.dataset.uiTab = 'Details'; else if (!x.matches('.kind-panel') && !/^(Box|Connection|Picture|Plot|Whole diagram)/.test(x.querySelector('h4')?.textContent || '')) x.remove(); });
     el.querySelectorAll('.swatches').forEach(x => x.closest('.fld').remove());
     UI.organise(el, { kind: 'slide-part', id: sel, tabs: [['Details', /./]], always: /^Label/ });
     const b = sel.startsWith('b:') && s.c.diagram.boxes.find(x => 'b:' + x.id === sel);
-    Phone.title(b ? b.label || 'Box' : sel.startsWith('l:') ? 'Connection' : sel.startsWith('i:') ? 'Picture' : 'Diagram'); return;
+    Phone.title(b ? b.label || 'Box' : sel.startsWith('l:') ? 'Connection' : sel.startsWith('i:') ? 'Picture' : sel.startsWith('p:') ? 'Plot' : itemSel(s) ? ITEMS[itemSel(s).kind].name : partSel(s) ? sceneName(s) : 'Diagram'); return;
   }
   el.querySelector('.scenario-editor')?.setAttribute('data-ui-tab', 'Live');
   if (el.querySelector('[data-link-viewers]')) el.querySelector('[data-link-viewers]').closest('.sec').dataset.uiTab = 'Diagram';
@@ -41,9 +41,24 @@ Phone.init({ panel: $('#right'), open: openSlideProperties, close: closeSlidePro
 
 /* ---- the bar beside the selection */
 function slideSelRect() {
-  const k = st.edSel, el = st.view === 'map' ? $(`#mcontent [data-card="${CSS.escape(st.sel || '')}"] .thumb`)
-    : k === 'dg' ? $('#edbox [data-dgframe]') : k?.startsWith('b:') ? $(`#edbox [data-bid="${CSS.escape(k.slice(2))}"]`) : k?.startsWith('i:') ? $(`#edbox [data-iid="${CSS.escape(k.slice(2))}"]`) : k ? $(`#edbox [data-pl="${CSS.escape(k.slice(2))}"]`) || $(`#edbox [data-link="${CSS.escape(k.slice(2))}"]`) : null;
+  const k = st.edSel, el = kindSelEl() && st.view === 'scene' ? kindSelEl() : st.view === 'map' ? $(`#mcontent [data-card="${CSS.escape(st.sel || '')}"] .thumb`)
+    : k === 'dg' ? $('#edbox [data-dgframe]') : k?.startsWith('b:') ? $(`#edbox [data-bid="${CSS.escape(k.slice(2))}"]`) : k?.startsWith('i:') ? $(`#edbox [data-iid="${CSS.escape(k.slice(2))}"]`) : k?.startsWith('p:') ? $(`#edbox [data-pid="${CSS.escape(k.slice(2))}"]`) : k ? $(`#edbox [data-pl="${CSS.escape(k.slice(2))}"]`) || $(`#edbox [data-link="${CSS.escape(k.slice(2))}"]`) : null;
   return el?.getBoundingClientRect() || null;
+}
+/* What the bar keeps off: the name and buttons of a slide on the map; on a slide, its words and the
+   other boxes. */
+function slideSelAround() {
+  const box = e => e.getBoundingClientRect(), near = { hard: [], soft: [] };
+  if (st.view === 'map') {
+    for (const c of $$('#mcontent .mcard')) c.dataset.card === st.sel ? near.hard.push(...[...c.querySelectorAll('.ml,.qfold,.cadd')].map(box)) : near.soft.push(box(c));
+    return near;
+  }
+  const sel = slideSelEl(), words = e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); };
+  for (const e of $$('#edbox .slide :is(h1,h2,.k,.kick,[data-ed])')) if (!e.closest('.dbox')) near.hard.push(words(e));
+  for (const e of $$('#edbox .dbox:not(.sh-group)')) if (e !== sel) { const r = box(e); near.hard.push({ left: r.left + 6, right: r.right - 6, top: r.top + 6, bottom: r.bottom - 6 }); }
+  if (!$('#scenechips').hidden) near.hard.push(box($('#scenechips')));
+  for (const e of $$('#edbox :is(.simg,.splot,.sitem,.dpill,.sqt),#slidetools')) if (e !== sel) near.soft.push(box(e));
+  return near;
 }
 function renderBar() {
   if (VIEWER || AUDIENCE || !deck || PR.on) { UI.select(''); return; }
@@ -60,13 +75,16 @@ function renderBar() {
         + dot(b.color) + (b.shape === 'group' ? '' : uiBtn('connect', 'Connect', 'Then tap the other box')) + (op && routeOutcomes(dg.logic, b.id) ? uiBtn('route', 'Next slide' + (routedBy(s, b.id) ? ' ✓' : ''), 'Let this box choose the next slide', `aria-pressed="${routedBy(s, b.id)}"`) : '') + (plain ? '' : uiBtn('boxquest', 'Side quest', 'Explain this box in a side quest')) + tail;
     } else if (l) html = `<span class="ui-name">Connection</span><span class="ui-value"><input type="text" data-link-label aria-label="Label" placeholder="Label" value="${esc(l.label || '')}"></span>` + dot(l.color) + uiBtn('dash', l.style === 'dashed' ? 'Dashed' : 'Solid', 'Switch between solid and dashed') + uiBtn('flip', '⇄', 'Reverse') + tail;
     else if (im) html = `<span class="ui-name">Picture</span>` + uiBtn('cut', 'Remove background') + uiBtn('swapimg', 'Replace') + uiBtn('fillimg', 'Fill width') + tail;
+    else if (plotSel(s)) html = plotBarButtons(s, plotSel(s)) + tail;
+    else if (itemSel(s) || partSel(s)) html = kindBar(s, tail);
     else if (st.edSel === 'dg') html = `<span class="ui-name">Diagram</span>` + uiBtn('dgfit', 'Fit to slide') + uiBtn('dgsmall', '−', 'Smaller') + uiBtn('dgbig', '＋', 'Larger') + uiBtn('lb', 'Edit in Linkboard') + tail;
   }
   UI.select(key, html, root => {
     quick?.bind(root);
+    if (partSel(s)) kindOf(s).bind?.(root, s, partSel(s)); else if (itemSel(s)) ITEMS[itemSel(s).kind].bind?.(root, s, itemSel(s));
     const lab = root.querySelector('[data-link-label]'); if (lab) lab.onchange = () => mutate(() => { const l = s.c.diagram.links.find(x => 'l:' + x.id === st.edSel); if (l) l.label = l.kind = lab.value.trim(); });
     root.onclick = e => { const b = e.target.closest('[data-bar]'); if (b) slideBarAction(b.dataset.bar, b); };
-  }, slideSelRect);
+  }, slideSelRect, slideSelAround);
 }
 const SLIDE_SHAPES = [['rounded', 'Rounded'], ['pill', 'Pill'], ['circle', 'Circle'], ['sticky', 'Note']];
 const shapeGlyph = { rounded: 'border-radius:5px', pill: 'border-radius:12px', circle: 'border-radius:50%;width:22px', sticky: 'border-radius:1px;transform:rotate(-3deg)', group: 'border-style:dashed;border-radius:4px', bar: 'height:3px;background:currentColor' };
@@ -77,6 +95,7 @@ function slideColour(at, cur, pick) {
 }
 function slideBarAction(k, at) {
   const s = slideOf(), dg = s?.c.diagram, id = st.edSel?.slice(2), b = dg?.boxes.find(x => 'b:' + x.id === st.edSel), l = dg?.links.find(x => 'l:' + x.id === st.edSel), im = st.edSel?.startsWith('i:') && imgById(s, id);
+  if (!['details', 'more'].includes(k) && (itemSel(s) || partSel(s))) { kindAct(k, at, s); return; }
   switch (k) {
     case 'edit': st.view = 'scene'; st.edSel = null; render(); break;
     case 'from': present(s.id); break;
@@ -84,7 +103,8 @@ function slideBarAction(k, at) {
     case 'star': mutate(() => { s.key = !s.key; }); break;
     case 'details': detailsOpen() ? (ls.set('sidequest.pin', '0'), closeSlideProperties()) : openSlideProperties(); break;
     case 'more': { const r = at.getBoundingClientRect(), t = st.view === 'map' ? $(`#mcontent [data-card="${CSS.escape(st.sel)}"]`) : slideSelEl(); t?.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left, clientY: r.bottom })); break; }
-    case 'type': boxTypePicker(at, { shapes: SLIDE_SHAPES.map(([i, n]) => ({ id: i, label: n, icon: glyph(i) })), current: { shape: b.shape || 'rounded', op: dg.logic?.nodes.find(n => n.id === b.id)?.logic.op },
+    case 'type': boxTypeStrip(at, { recent: ls.get('sidequest.types'), remember: list => ls.set('sidequest.types', list), box: slideSelRect,
+      preview: v => previewShape(b, v), shapes: SLIDE_SHAPES.map(([i, n]) => ({ id: i, label: n, icon: glyph(i) })), current: { shape: b.shape || 'rounded', op: dg.logic?.nodes.find(n => n.id === b.id)?.logic.op },
       pickShape: v => { if (dg.logic?.nodes.some(n => n.id === b.id)) configureSlideBlock(s, b.id, null, true); mutate(() => { slideOf().c.diagram.boxes.find(x => x.id === b.id).shape = v; }); }, pickBlock: op => configureSlideBlock(s, b.id, blockConfig(op), true) }); break;
     case 'colour': slideColour(at, (b || l).color, c => { const d = slideOf().c.diagram, x = b ? d.boxes.find(y => y.id === b.id) : d.links.find(y => y.id === l.id); x.color = c; }); break;
     case 'connect': st.edConnect = b.id; toast('Now tap the box to connect to'); break;
@@ -96,9 +116,19 @@ function slideBarAction(k, at) {
     case 'swapimg': pickImage(im.id); break;
     case 'fillimg': case 'dgfit': case 'dgsmall': case 'dgbig': runInspector({ fillimg: 'img-fit', dgfit: 'dg-fit', dgsmall: 'dg-shrink', dgbig: 'dg-grow' }[k]); break;
     case 'lb': editInLinkboard(s); break;
+    case 'plotedit': editPlot(s, plotSel(s)); break;
+    case 'plotdata': replaceData(s, plotSel(s)); break;
+    case 'plotnew': PlotFolder.refresh(plotSources(plotSel(s)).map(x => x.d)); break;
+    case 'plotfill': plotFill(s, plotSel(s)); break;
+    case 'fx': openFormula(slideSelEl() || at, s, plotSel(s).data); break;
   }
 }
-function slideSelEl() { const k = st.edSel; return k === 'dg' ? $('#edbox [data-dgframe]') : $(`#edbox [data-bid="${CSS.escape(k.slice(2))}"]`) || $(`#edbox [data-iid="${CSS.escape(k.slice(2))}"]`) || $(`#edbox [data-link="${CSS.escape(k.slice(2))}"]`); }
+/* Pointing at a shape in the strip shows it on the box, until something is picked. */
+function previewShape(b, v) {
+  const el = $(`#edbox [data-bid="${CSS.escape(b.id)}"]`); if (!el) return;
+  el.className = el.className.replace(/\bsh-[\w-]+/g, '').trim() + ' sh-' + (v || b.shape || 'rounded');
+}
+function slideSelEl() { const k = st.edSel; return !k ? null : kindSelEl() ? kindSelEl() : k === 'dg' ? $('#edbox [data-dgframe]') : $(`#edbox [data-bid="${CSS.escape(k.slice(2))}"]`) || $(`#edbox [data-iid="${CSS.escape(k.slice(2))}"]`) || $(`#edbox [data-pid="${CSS.escape(k.slice(2))}"]`) || $(`#edbox [data-link="${CSS.escape(k.slice(2))}"]`); }
 /* Actions that already exist in Details run from the shell without duplicating them. */
 function runInspector(act, v) { const b = document.createElement('button'); b.dataset.act = act; if (v !== undefined) b.dataset.v = v; insp.append(b); b.click(); b.remove(); }
 function questFromBox(s, b) { st.edSel = 'b:' + b.id; runInspector('quest-from-box'); }
@@ -109,7 +139,7 @@ const activeScenario = g => (g?.scenarios || []).find(x => x.id && x.id === st.s
 function shownRun(g) { const run = Decisions.create(g), sc = activeScenario(g); if (sc) loadScenario(run, sc); return seedRun(run); }
 function writeLive(s, id, patch, first) {
   const g = s.c.diagram.logic, sc = activeScenario(g), n = g.nodes.find(x => x.id === id); if (!n) return;
-  if (first) { undoStack.push(JSON.stringify(deck)); if (undoStack.length > 120) undoStack.shift(); }
+  if (first) remember();
   if (sc) {
     if ('value' in patch) sc.values = { ...sc.values, [id]: patch.value }; else sc.thresholds = { ...sc.thresholds, [id]: { ...sc.thresholds?.[id], ...patch } };
     setDeckScenarios(g.id, g.scenarios);
@@ -156,7 +186,7 @@ function paintValues(s, all) {
   const run = shownRun(g);
   for (const n of g.nodes) {
     const el = $(`#edbox [data-bid="${CSS.escape(n.id)}"]`), f = el?.querySelector('.ie'), c = run.nodes.get(n.id).logic, v = run.values.get(n.id); if (!el) continue;
-    if (!f) { const d = el.querySelector('.ds'); if (d) d.textContent = blockSummary(run, n.id); continue; }
+    if (!f) { el.classList.add('is-live'); const d = el.querySelector('.ds'); if (d) d.textContent = blockSummary(run, n.id); continue; }
     const input = f.querySelector('input'), out = f.querySelector('output');
     if (input?.dataset.k === 'limit') { 
       /* A calculated input is not shown on its own box, so the total appears here. */
@@ -179,14 +209,14 @@ function slideQuick(s, id) {
 /* ---- around the slide: layout, theme and scenarios */
 function placeAroundSlide() {
   const tools = $('#slidetools'), chips = $('#scenechips'), on = st.view === 'scene' && !VIEWER;
-  tools.hidden = !on; if (!on) { chips.hidden = true; return; }
+  tools.hidden = !on; if (!on) { chips.hidden = true; filmStrip(); return; }
   const s = slideOf(), r = $('#edhost').getBoundingClientRect(), g = s?.c.diagram?.logic; if (!s) return;
   tools.innerHTML = `<button class="tb" data-cmd="menu-layout" aria-haspopup="dialog">▦ ${esc(TEMPLATES.find(x => x[0] === s.template)?.[1] || 'Layout')} ▾</button><button class="tb" data-cmd="theme-menu" aria-haspopup="dialog">◐ Theme</button>${Phone.on ? '' : '<button class="tb" data-cmd="values" aria-haspopup="dialog">{ } Values</button>'}<button class="tb" data-cmd="menu-slide" aria-haspopup="menu" aria-label="More for this slide">⋯</button>`;
   tools.style.left = Math.max(8, r.left) + 'px'; tools.style.top = Math.max(64, r.top - 48) + 'px';
-  const list = g?.nodes.length ? g.scenarios || [] : null; chips.hidden = !list; if (!list) return;
+  const list = g?.nodes.length ? g.scenarios || [] : null; chips.hidden = !list; if (!list) { filmStrip(); return; }
   const cur = activeScenario(g); for (const x of list) x.id ??= scenarioUid();
   chips.innerHTML = `<button data-scene-set="" aria-pressed="${!cur}">Drawing values</button>${list.map(x => `<button data-scene-set="${esc(x.id)}" aria-pressed="${x === cur}">${s.c.decisionScenario === x.id ? '▶ ' : ''}${esc(x.name)}</button>`).join('')}<button data-scene-new title="Keep the current values as a new scenario">＋ Scenario</button>${cur ? '<button data-scene-edit>Edit…</button>' : ''}`;
-  chips.style.left = Math.max(8, r.left) + 'px'; chips.style.maxWidth = Math.min(innerWidth - 16, Math.max(r.width, 340)) + 'px'; chips.style.top = r.bottom + 10 + 'px';
+  chips.style.left = Math.max(8, r.left) + 'px'; chips.style.maxWidth = Math.min(innerWidth - 16, Math.max(r.width, 340)) + 'px'; chips.style.top = r.bottom + 10 + 'px'; filmStrip();
 }
 $('#scenechips').addEventListener('click', e => {
   const b = e.target.closest('button'), s = slideOf(), g = s?.c.diagram?.logic; if (!b || !g) return;
@@ -204,7 +234,7 @@ function layoutPicker(at, pick) {
   const input = p.querySelector('input'), list = p.querySelector('.tpls');
   const paint = () => { const q = input.value.trim().toLowerCase(); list.innerHTML = TEMPLATES.filter(([k, l]) => k !== 'questions-old' && l.toLowerCase().includes(q)).map(([k, l]) => `<button class="tpl${!pick && s?.template === k ? ' on' : ''}" data-pick="${k}">${tplMini(k)}${l}</button>`).join('') || '<p class="ui-none">Nothing matches.</p>'; };
   input.oninput = paint; paint(); UI.place();
-  list.onclick = e => { const b = e.target.closest('[data-pick]'); if (!b) return; UI.close(); pick ? pick(b.dataset.pick) : mutate(() => { slideOf().template = b.dataset.pick; }); };
+  list.onclick = e => { const b = e.target.closest('[data-pick]'); if (!b) return; UI.close(); pick ? pick(b.dataset.pick) : mutate(() => setTemplate(slideOf(), b.dataset.pick)); };
 }
 function themePicker(at) {
   const p = UI.open(at, `<h5>Theme</h5><div class="themes">${THEMES.map(([k, l]) => `<button data-theme-pick="${k}" class="${deck.theme === k ? 'on' : ''}"><span class="slide th-${k}"><i></i></span>${l}</button>`).join('')}</div><h5>Spacing on every slide</h5><div class="seg">${DENSITIES.map(([k, l]) => `<button data-density="${k}" class="${(deck.density || 'normal') === k ? 'on' : ''}">${l}</button>`).join('')}</div><button class="btn sm" data-brand style="margin:12px 4px 4px">Company look: logo, colours, footer ›</button>`, { width: 360, label: 'Theme' });
@@ -216,39 +246,44 @@ function themePicker(at) {
 function slideInsert(at) {
   const el = document.createElement('div'); let all = false;
   el.innerHTML = '<input class="ui-search" data-focus placeholder="Search boxes, logic and media" aria-label="Search boxes, logic and media" autocomplete="off"><div></div>'; const input = el.firstElementChild, list = el.lastElementChild;
-  const things = [['box', glyph('rounded'), 'Box'], ['group', glyph('group'), 'Group'], ['bar', glyph('bar'), 'Bus line'], ['image', '<b>▣</b>', 'Picture'], ['chart', '<b>▥</b>', 'Chart'], ['drawing', '<b>⌗</b>', 'Linkboard drawing'], ['prev', '<b>⧉</b>', 'Diagram from slide before'], ['pullout', '<b>ⓘ</b>', 'Pull-out info']];
+  const things = [['box', glyph('rounded'), 'Box'], ['group', glyph('group'), 'Group'], ['bar', glyph('bar'), 'Bus line'], ['image', '<b>▣</b>', 'Picture'], ['chart', '<b>▥</b>', 'Plot from data'], ['plotline', '<b>◫</b>', 'Plot from Plotline'], ['drawing', '<b>⌗</b>', 'Linkboard drawing'], ['prev', '<b>⧉</b>', 'Diagram from slide before'], ['formula', '<b><i>f</i>(x)</b>', 'Formula plot with sliders'], ['eq', '<b>∑</b>', 'Equation'], ['req', '<b>✓</b>', 'Requirement'], ['plan', '<b>⌂</b>', 'Floor plan'], ['layers', '<b>◨</b>', 'Layers to switch'], ['pullout', '<b>ⓘ</b>', 'Pull-out info']];
   const paint = () => { const q = input.value.trim().toLowerCase(), hit = things.filter(t => t[2].toLowerCase().includes(q)); list.innerHTML = (hit.length ? `<h5>Slide</h5><div class="ui-grid">${hit.map(([k, i, l]) => `<button data-add="${k}">${i}${l}</button>`).join('')}</div>` : '') + blockGrid(q, '', all) || '<p class="ui-none">Nothing matches.</p>'; };
   input.oninput = paint; paint();
   el.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-all-blocks')) { all = true; paint(); return; } UI.close();
     if (b.dataset.block) { addSlideBlock(b.dataset.block); return; }
-    const fn = ({ box: () => addBox(), group: () => addBox('group'), bar: () => addBox('bar'), image: () => pickImage(), chart: () => command('ed-chart'), drawing: () => importMenu(at), prev: () => command('ed-copy-prev'), pullout: () => { st.edSel = null; openSlideProperties('Notes'); insp.querySelector('[data-pull-edit="-1"]')?.click(); } })[b.dataset.add]; if (fn) setTimeout(fn, 0); };
+    const fn = ({ box: () => addBox(), group: () => addBox('group'), bar: () => addBox('bar'), image: () => pickImage(), chart: () => command('ed-chart'), plotline: () => plotlinePicker(at), drawing: () => importMenu(at), prev: () => command('ed-copy-prev'), formula: addFormulaPlot, eq: addEquation, req: () => addReq(at), plan: () => planPicker(at), layers: () => openLayers(at), pullout: () => { st.edSel = null; openSlideProperties('Notes'); insp.querySelector('[data-pull-edit="-1"]')?.click(); } })[b.dataset.add]; if (fn) setTimeout(fn, 0); };
   UI.open(at, el, { width: 392, label: 'Insert' });
 }
 function notesPop(at) {
   const s = slideOf(); if (!s) return;
   const p = UI.open(at, `<textarea class="ui-search" data-focus rows="5" placeholder="Only you see these, in the presenter view" aria-label="Speaker notes">${esc(s.c.notes || '')}</textarea>`, { width: 440, label: 'Speaker notes' }); if (!p) return;
-  const t = p.querySelector('textarea'); let first = true; t.oninput = () => { if (first) undoStack.push(JSON.stringify(deck)); first = false; s.c.notes = t.value; changed(true); };
+  const t = p.querySelector('textarea'); let first = true; t.oninput = () => { if (first) remember(); first = false; s.c.notes = t.value; changed(true); };
 }
-const SLIDE_COMMANDS = [['Insert on this slide', 'insert', 'Slide'], ['Change the layout', 'menu-layout', 'Slide'], ['Theme, spacing and company look', 'theme-menu', 'Slide'], ['Speaker notes', 'notes', 'Slide'], ['Values shared by every slide', 'values', 'Slide'], ['Hide or show this slide', 'hide-slide', 'Slide'], ['Transition and timing of this slide', 'slide-path', 'Slide'], ['Edit this diagram in Linkboard', 'ed-lb', 'Slide'], ['Preview the transition', 'ed-preview', 'Slide'],
+const SLIDE_COMMANDS = [['Insert on this slide', 'insert', 'Slide'], ['Add a plot from a CSV, Excel or pasted data', 'ed-chart', 'Slide'], ['Add a plot from Plotline', 'ed-plotline', 'Slide'], ['Change the layout', 'menu-layout', 'Slide'], ['Add an equation', 'ed-eq', 'Slide'], ['Add a curve from a formula', 'ed-formula', 'Slide'], ['Add a floor plan from Floorplan', 'ed-plan', 'Slide'], ['Layers to switch while presenting', 'ed-layers', 'Slide'], ['Requirements', 'ed-reqs', 'Presentation'], ['Theme, spacing and company look', 'theme-menu', 'Slide'], ['Speaker notes', 'notes', 'Slide'], ['Values shared by every slide', 'values', 'Slide'], ['Hide or show this slide', 'hide-slide', 'Slide'], ['Transition and timing of this slide', 'slide-path', 'Slide'], ['Edit this diagram in Linkboard', 'ed-lb', 'Slide'], ['Preview the transition', 'ed-preview', 'Slide'],
   ['Add a slide', 'add-after', 'Map'], ['Add a side quest', 'add-quest', 'Map'], ['Tidy the map', 'layout', 'Map'], ['See the whole map', 'overview', 'Map'], ['Map backdrop', 'deck-map', 'Presentation'],
-  ['Open or create a presentation', 'library', 'Presentation'], ['Presentation settings', 'deck-settings', 'Presentation'], ['Timing and rehearsal', 'deck-timing', 'Presentation'], ['Rehearse', 'rehearse', 'Present'], ['Audience window', 'audience-window', 'Present'], ['Share or export', 'export-menu', 'Share'], ['Light or dark app', 'app-theme', 'Presentation'], ['Keyboard shortcuts', 'keys', 'Presentation'], ['Undo', 'undo', '']];
+  ['Open or create a presentation', 'library', 'Presentation'], ['Presentation settings', 'deck-settings', 'Presentation'], ['Timing and rehearsal', 'deck-timing', 'Presentation'], ['Rehearse', 'rehearse', 'Present'], ['Audience window', 'audience-window', 'Present'], ['Share or export', 'export-menu', 'Share'], ['Light or dark app', 'app-theme', 'Presentation'], ['Keyboard shortcuts', 'keys', 'Presentation'], ['Undo', 'undo', ''], ['Redo', 'redo', '']];
 function shellCommand(cmd, el) {
   const s = slideOf();
   switch (cmd) {
-    case 'find': UI.finder($('[data-cmd=find]'), 'Find a slide or command', q => {
+    case 'find': UI.finder($(Phone.on ? '#titlebar' : '[data-cmd=find]'), 'Find a slide or command', q => {
       const slides = deck.scenes.filter(x => (sceneName(x) + ' ' + (x.c.notes || '')).toLowerCase().includes(q)).map(x => ({ label: sceneName(x), kind: 'Slide ' + slideNum(x), fn: () => { st.sel = x.id; st.edSel = null; render(); if (st.view === 'map') centreOn(x); } }));
       const cmds = VIEWER ? [] : SLIDE_COMMANDS.filter(c => c[0].toLowerCase().includes(q)).map(([label, c, kind]) => ({ label, kind, fn: () => command(c, $('[data-cmd=find]')) }));
       return q ? [...slides, ...cmds] : [...slides.slice(0, 5), ...cmds]; }); return true;
     case 'insert': if (s) slideInsert(el); return true;
     case 'connect': st.edConnect = '?'; toast('Tap the first box, then the second'); return true;
     case 'notes': notesPop(el); return true;
+    case 'ed-eq': if (s) addEquation(); return true;
+    case 'ed-formula': if (s) addFormulaPlot(); return true;
+    case 'ed-plan': if (s) planPicker(el); return true;
+    case 'ed-layers': if (s) openLayers(el); return true;
+    case 'ed-reqs': openReqs(el); return true;
     case 'values': openValues(el); return true;
     case 'hide-slide': if (s) toggleHidden(s); return true;
     case 'menu-layout': layoutPicker(el); return true;
     case 'theme-menu': themePicker(el); return true;
     case 'menu-slide': openMenu(el, [{ label: 'Transition and timing', fn: () => { st.edSel = null; openSlideProperties('Path'); } }, { label: 'Side quests and paths', fn: () => { st.edSel = null; openSlideProperties('Path'); } }, { label: 'Preview the transition', fn: () => previewInto(s) }, { label: 'Edit in Linkboard', fn: () => editInLinkboard(s) }, { sep: true }, ...(Phone.on ? [{ label: 'Values', d: 'shared by every slide', fn: () => openValues(el) }] : []), { label: 'Buttons and values here', fn: () => { st.edSel = null; openSlideProperties('Live'); } }, hideItem(s), { sep: true }, { label: 'Duplicate slide', fn: () => dupScene(s) }, { label: 'Delete slide', fn: () => deleteScene(s.id) }, { sep: true }, { label: 'All slide details', fn: () => { st.edSel = null; render(); openSlideProperties(); } }]); return true;
     case 'slide-path': st.edSel = null; openSlideProperties('Path'); return true;
-    case 'menu-file': openMenu(el, [{ label: 'Open or create…', fn: openLibrary }, { label: 'Presentation settings', fn: () => command('deck-settings') }, { label: 'Timing and rehearsal', fn: () => command('deck-timing') }, { label: 'Map backdrop', fn: () => command('deck-map') }, { sep: true }, { label: 'Attachments and storage', fn: showAssets }, { label: 'Recovery copies', fn: () => recoverCopies('deck', loadDeck) }, { label: 'Light or dark app', fn: () => command('app-theme') }]); return true;
+    case 'menu-file': openMenu(el, [...(Phone.on ? [{ label: 'Find a slide or command', fn: () => shellCommand('find') }, { label: 'Share', d: '›', fn: () => command('export-menu', el) }, { label: 'More ways to present', d: '›', fn: () => shellCommand('menu-present', el) }, { sep: true }] : []), { label: 'Open or create…', fn: openLibrary }, { label: 'Presentation settings', fn: () => command('deck-settings') }, { label: 'Timing and rehearsal', fn: () => command('deck-timing') }, { label: 'Map backdrop', fn: () => command('deck-map') }, { sep: true }, { label: 'Attachments and storage', fn: showAssets }, { label: 'Recovery copies', fn: () => recoverCopies('deck', loadDeck) }, { label: 'Light or dark app', fn: () => command('app-theme') }]); return true;
     case 'deck-settings': case 'deck-timing': case 'deck-map': st.view = 'map'; st.sel = null; render(); requestAnimationFrame(fitMap); openSlideProperties({ 'deck-settings': 'Presentation', 'deck-timing': 'Timing', 'deck-map': 'Map' }[cmd]); return true;
     case 'menu-present': openMenu(el, [{ label: 'From this slide', d: 'P', fn: () => present(s?.id || firstSlide()) }, { label: 'From the start', d: 'Shift+P', fn: () => present(firstSlide()) }, { label: 'Rehearse with a timer', d: 'R', fn: () => rehearse(firstSlide()) }, { label: 'Audience window', d: 'W', fn: () => presenterCmd('audience') }]); return true;
     case 'strip': ls.set('sidequest.strip', stripOn() ? '0' : '1'); syncShell(); renderEditor(); return true;
@@ -263,6 +298,7 @@ function syncShell() {
   $('#app').classList.toggle('strip-on', strip); $('#app').classList.toggle('on-map', !scene); sizeStrip();
   if (Phone.pinned && !VIEWER) $('#right').classList.add('drawer-open');
 }
-function centreOn(s) { const r = mapEl.getBoundingClientRect(), k = Math.max(st.mt.k, .7); st.mt = { k, x: r.width / 2 - (s.x + CW / 2) * k, y: r.height / 2 - (s.y + CH / 2) * k }; applyMapT(); renderBar(); }
+const centreOn = s => onShownMap(() => centreCard(s));
+function centreCard(s) { const r = mapEl.getBoundingClientRect(), k = Math.max(st.mt.k, .7); st.mt = { k, x: r.width / 2 - (s.x + CW / 2) * k, y: r.height / 2 - (s.y + CH / 2) * k }; applyMapT(); renderBar(); }
 addEventListener('resize', () => requestAnimationFrame(() => { syncShell(); renderBar(); placeAroundSlide(); }));
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && !PR.on) { e.preventDefault(); shellCommand('find'); } if (e.key === 'Escape') st.edConnect = null; });

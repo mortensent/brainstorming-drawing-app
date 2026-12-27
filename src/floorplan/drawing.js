@@ -97,7 +97,7 @@ function draw(issues){
  content+=line(0,-450,w,-450)+line(-450,0,-450,h);
  for(const x of [0,w])content+=line(x,-565,x,-245);
  for(const y of [0,h])content+=line(-565,y,-245,y);
- content+=label(w/2,-605,metres(w),170,'var(--ink2)')+label(-625,h/2,metres(h),170,'var(--ink2)',-90);
+ content+=label(w/2,-605,metres(w),170,'var(--beside)')+label(-625,h/2,metres(h),170,'var(--beside)',-90);
  if(room.cells)content+=roomDrawing()+wallDrawing();
  const rank=i=>service(i)?4:i.type==='Walkway'?0:i.type==='Door'?2:3;
  const seen=room.items.filter(i=>visible(i)&&!isWall(i)).sort((a,b)=>rank(a)-rank(b));

@@ -1,11 +1,14 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Floorplan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --canvas:#f3f4f6;--dot:#d3d7de;--panel:rgba(255,255,255,.88);--surface:#ffffff;--field:#f2f3f6;--field-h:#e9ebf0;
-  --line:rgba(15,23,42,.08);--line2:rgba(15,23,42,.13);--ink:#0f172a;--ink2:#334155;--muted:#64748b;--faint:#94a3b8;
-  --accent:#6366f1;--accent-soft:rgba(99,102,241,.12);--accent-ink:#4f46e5;--hover:rgba(15,23,42,.05);
+  --line:rgba(15,23,42,.08);--line2:rgba(15,23,42,.13);--ink:#0f172a;--ink2:#334155;--muted:#56647a;--faint:#6b7688;
+  --accent:#6366f1;--accent-soft:rgba(99,102,241,.12);--accent-ink:#4f46e5;--accent-fill:#4f46e5;--hover:rgba(15,23,42,.05);
   --shadow:0 0 0 1px rgba(15,23,42,.05),0 2px 4px rgba(15,23,42,.04),0 12px 32px -8px rgba(15,23,42,.16);
   --node-shadow:drop-shadow(0 1px 1px rgba(15,23,42,.06)) drop-shadow(0 3px 8px rgba(15,23,42,.07));
   --font:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -14,15 +17,15 @@
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --canvas:#0b0d11;--dot:#232831;--panel:rgba(21,24,30,.88);--surface:#171b22;--field:#20252d;--field-h:#272d36;
-  --line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--ink:#e9ecf2;--ink2:#c5cbd6;--muted:#8d96a7;--faint:#5c6575;
-  --accent:#818cf8;--accent-soft:rgba(129,140,248,.16);--accent-ink:#a5b4fc;--hover:rgba(255,255,255,.06);
+  --line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--ink:#e9ecf2;--ink2:#c5cbd6;--muted:#a3acbc;--faint:#8a94a6;
+  --accent:#818cf8;--accent-soft:rgba(129,140,248,.16);--accent-ink:#a5b4fc;--accent-fill:#5b52ea;--hover:rgba(255,255,255,.06);
   --shadow:0 0 0 1px rgba(255,255,255,.05),0 12px 32px -8px rgba(0,0,0,.65);
   --node-shadow:drop-shadow(0 1px 2px rgba(0,0,0,.45)) drop-shadow(0 4px 12px rgba(0,0,0,.3));
   --st-doing:#60a5fa;--st-done:#34d399;--st-blocked:#f87171;color-scheme:dark;}}
 :root[data-theme="dark"]{
   --canvas:#0b0d11;--dot:#232831;--panel:rgba(21,24,30,.88);--surface:#171b22;--field:#20252d;--field-h:#272d36;
-  --line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--ink:#e9ecf2;--ink2:#c5cbd6;--muted:#8d96a7;--faint:#5c6575;
-  --accent:#818cf8;--accent-soft:rgba(129,140,248,.16);--accent-ink:#a5b4fc;--hover:rgba(255,255,255,.06);
+  --line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--ink:#e9ecf2;--ink2:#c5cbd6;--muted:#a3acbc;--faint:#8a94a6;
+  --accent:#818cf8;--accent-soft:rgba(129,140,248,.16);--accent-ink:#a5b4fc;--accent-fill:#5b52ea;--hover:rgba(255,255,255,.06);
   --shadow:0 0 0 1px rgba(255,255,255,.05),0 12px 32px -8px rgba(0,0,0,.65);
   --node-shadow:drop-shadow(0 1px 2px rgba(0,0,0,.45)) drop-shadow(0 4px 12px rgba(0,0,0,.3));
   --st-doing:#60a5fa;--st-done:#34d399;--st-blocked:#f87171;color-scheme:dark;}
@@ -71,8 +74,8 @@ footer{padding:12px 16px;color:var(--muted);font-size:12px;}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
 .fields label{font-size:12px;color:var(--muted)}.fields input{display:block;width:100%;color:var(--ink);margin-top:3px}.wide{grid-column:1/-1}
 #inspector .row{margin:10px 0}#inspector .row button{flex:1}
-#report button{display:block;width:100%;padding:8px;text-align:left;margin:6px 0;color:#9b441d;background:#fff1de;border-color:#f1d3ad}
-.good{background:#e6f6ef;color:#136952;border-radius:8px;padding:10px;font-size:13px}
+#report button{display:block;width:100%;padding:8px;text-align:left;margin:6px 0;color:light-dark(#9b441d,#fdba74);background:light-dark(#fff1de,#3b2416);border-color:light-dark(#f1d3ad,#7c4a22)}
+.good{background:light-dark(#e6f6ef,#12332a);color:light-dark(#136952,#6ee7b7);border-radius:8px;padding:10px;font-size:13px}
 .distance{display:flex;align-items:center;gap:7px;font-size:13px;margin:9px 0}.distance b{margin-left:auto;font-variant-numeric:tabular-nums}
 #readout{font-variant-numeric:tabular-nums}
 @media(max-width:1080px){main{grid-template-columns:minmax(0,1fr) 246px}#tools{grid-column:1/-1;padding:10px 14px;min-width:0}#tools button,#tools button[data-mode],#tools #browse.primary,#tools select{width:auto;display:inline-flex;margin:2px}#tools h3,#tools p{display:none}#layers{display:inline-flex;gap:10px;flex-wrap:wrap;margin-left:6px}.layer{margin:4px 0}.layer input{order:-1}#drawing{min-height:310px}.legend{display:none}}
@@ -196,6 +199,27 @@ body:has(#catalogue[open]){overflow:hidden}
 #sel-bar .ui-value .ok{color:light-dark(#047857,#6ee7b7);font-weight:650}#sel-bar .ui-value .no{color:light-dark(#b45309,#fdba74);font-weight:650}
 .dragging-canvas #sel-bar{visibility:hidden!important}
 
+.ui-pop,#menu{animation:pop-in .12s ease-out}
+#app.show-right #right,#right.drawer-open{animation:card-in .18s ease-out}
+@keyframes pop-in{from{opacity:0;transform:translateY(-3px) scale(.98)}}
+@keyframes card-in{from{opacity:0;transform:translateX(14px)}}
+@media (prefers-reduced-motion:reduce){.ui-pop,#menu,#app.show-right #right,#right.drawer-open{animation:none}}
+
+/* Box type: likely shapes and common logic in two rows. */
+.type-strip{display:grid;gap:4px}
+.type-strip>div{display:flex;gap:2px}
+.type-strip>div+div{border-top:1px solid var(--line);padding-top:4px}
+.type-strip>div button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:70px;height:54px;padding:0 2px;border:1px solid transparent;border-radius:9px;background:none;color:var(--ink2);font:500 12px/1.15 var(--font);cursor:pointer}
+.type-strip>div button:hover{background:var(--accent-soft);color:var(--accent-ink)}
+.type-strip>div button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+.type-strip svg{width:34px;height:23px;overflow:visible}
+.type-strip b{font-size:17px;line-height:23px;color:var(--accent-ink)}
+.type-strip span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.type-all{justify-self:end;border:0;border-radius:8px;background:none;color:var(--accent-ink);font:600 12.5px var(--font);padding:5px 9px;cursor:pointer}
+.type-all i{font-style:normal}
+.type-all:hover{background:var(--accent-soft)}
+@media (max-width:640px){.type-strip>div{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.type-strip>div button{width:auto;height:64px;background:var(--field)}.type-strip>div button:nth-child(n+9){display:none}.type-all{justify-self:stretch;min-height:44px;font-size:15px}}
+
 /* Details card. Closed until asked for, or pinned. */
 .sheet-bar{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:2px;padding:9px 8px 5px 16px;background:var(--surface)}
 .sheet-bar b{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -221,19 +245,22 @@ body:has(#catalogue[open]){overflow:hidden}
 .ui-count:empty{display:none}.ui-count.err{background:#dc2626;color:white}
 
 #dock .tb.on{background:var(--accent-soft);color:var(--accent-ink);box-shadow:none}
-.tb.primary,#blocks-present.primary{background:var(--accent)!important;color:white!important}
+.tb.primary,#blocks-present.primary{background:var(--accent-fill)!important;color:white!important}
 .tb.primary:hover{filter:brightness(1.08)}
 #actions{width:max-content}
 @media (min-width:761px){#actions{left:auto}}
 .ins-grid5 .ui-grid,#left .ui-grid{grid-template-columns:repeat(5,1fr)}
 @media (max-width:640px){#left .ui-grid{grid-template-columns:repeat(4,1fr)}}
-@media (max-width:760px){#actions{width:auto}}
+@media (min-width:641px) and (max-width:760px){#actions{width:auto}}
+.phone-only{display:none!important}
 @media (max-width:1000px){#actions .hide-sm{display:none}}
 @media (min-width:761px){#titlebar{max-width:min(470px,calc(100vw - 400px))}}
 .ui-pane>.sec{padding:0 0 12px;margin-bottom:12px}
 
 /* Phone layout shared by Linkboard and Side quest. See shared/phone.js. */
 @media (max-width:640px){
+  /* One bar along the top: the name on the left, what is used most on the right, the rest behind ⋯. */
+  .wide-only{display:none!important}.phone-only{display:inline-flex!important}
   #right.panel{position:fixed;display:block!important;top:auto!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;max-width:none!important;
     height:auto;max-height:min(62dvh,560px);border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom);z-index:40;overflow-y:auto;overscroll-behavior:contain;
     transform:translateY(105%);visibility:hidden;transition:transform .22s ease,visibility 0s .22s;box-shadow:0 -10px 40px rgba(15,23,42,.25)}
@@ -255,19 +282,25 @@ body:has(#catalogue[open]){overflow:hidden}
   #right .sc-field.sc-th{grid-template-columns:minmax(0,1fr) 36px}
   #right .scenario-editor .th-step button{min-width:44px;min-height:40px}
   #right .scenario-editor .sc-chip{min-height:40px}
-  #sel-bar:not([hidden]){left:8px;right:8px;bottom:var(--selbar-bottom,76px);top:auto;flex-wrap:wrap;gap:4px;padding:8px;border-radius:18px;z-index:35}
-  #sel-bar .ui-name{display:block;flex:1 0 100%;padding:2px 8px 0;font-weight:650;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #sel-bar button{flex:1 1 auto;justify-content:center;min-height:44px;background:var(--field);font-size:14.5px}
+  /* The bar takes the dock's place while something is selected: one row, two when there is a value to set. */
+  #sel-bar:not([hidden]){left:8px;right:8px;bottom:var(--selbar-bottom,10px);top:auto;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:4px;padding:8px;border-radius:18px;z-index:35}
+  #sel-bar:has(.ui-value){flex-wrap:wrap;overflow:visible}
+  body:has(#sel-bar:not([hidden])) :is(#dock,#legend){visibility:hidden}
+  /* Drawing with the pen keeps its tools and Undo in reach, so there the bar sits above the dock. */
+  body:has(#dock .on[data-cmd=menu-pen]){--selbar-bottom:76px}
+  body:has(#dock .on[data-cmd=menu-pen]) #dock{visibility:visible!important}
+  #sel-bar button{flex:1 0 auto;justify-content:center;min-height:44px;background:var(--field);font-size:14.5px}
   #sel-bar .ui-sep,#sel-bar .ui-wide{display:none}
   #sel-bar .ui-value{order:-1;flex:1 0 100%;flex-wrap:wrap;justify-content:center;font-size:16px;padding:4px 0}
-  #sel-bar .ui-name{order:-2}
   #sel-bar .ui-value :is(input[type=number],input[type=text],select){min-height:44px;font-size:17px;width:auto;flex:1;min-width:0;text-align:center}
   #sel-bar .ui-value .ui-step{flex:none;width:54px;font-size:20px}
   #sel-bar .ui-value select{flex:none!important;width:62px!important}
   #sel-bar .ui-value [data-result]:not(:empty){flex:none;padding:0 6px}
   #sel-bar .ui-value input[type=number]{min-width:60px!important;width:60px!important}
   #sel-bar [data-bar=note],#sel-bar [data-bar=star]{display:none}
-  #sel-bar [data-bar=more],#sel-bar [data-bar=colour]{flex:0 0 46px}
+  #sel-bar button{padding:0 8px}
+  #sel-bar [data-bar=more],#sel-bar [data-bar=colour]{flex:0 0 42px}
+  #sel-bar [data-bar=more]{position:sticky;right:0;box-shadow:-8px 0 8px -4px var(--surface)}
   .ui-pop{left:0!important;right:0;top:auto!important;bottom:0;width:auto!important;max-width:none;max-height:min(66dvh,600px);border-radius:20px 20px 0 0;padding:18px 14px calc(14px + env(safe-area-inset-bottom));z-index:75}
   .ui-pop::before{content:"";position:absolute;top:7px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--line2)}
   .ui-pop.ui-finder{top:8px!important;bottom:auto;left:8px!important;right:8px;border-radius:16px}
@@ -305,16 +338,26 @@ main{display:block;position:fixed;inset:0;padding:0;min-height:0;height:auto}
 #sel-bar button:disabled,#sel-bar input:disabled{opacity:.4}
 #sel-bar .ui-value input[type=number]{width:74px}
 #parts svg{background-color:#f5f8fa}
+#dock button svg,#actions .ui-find svg{width:16px;height:16px;display:block;flex:none}
+.more-list{display:grid}.more-list button{min-height:46px;border:0;background:none;text-align:left;padding:0 12px;font:500 15px var(--font);color:var(--ink2)}.more-list button:hover{background:var(--hover)}
+/* the plan moves over for Details instead of going under it */
+@media(min-width:641px){main:has(#right.drawer-open) #drawing{right:326px;width:calc(100% - 326px)}}
+/* paper is light, so in the dark it is dimmed and its lines keep their own colours */
+#drawing{color-scheme:light;--ink:#1b2a36;--ink2:#334f5d;--muted:#56647a;--line2:#94a3b8;--beside:#334f5d}
+@media(prefers-color-scheme:dark){#drawing{--beside:#dbe4ee;filter:brightness(.78) saturate(.9)}}
 @media(max-width:900px){.hide-sm,#zoombar label{display:none}}
 @media(max-width:640px){
- #titlebar{left:8px;right:8px}#plan{flex:1;max-width:none}
- #actions{left:8px;right:8px;top:66px;justify-content:space-between}
- #drawing{top:158px;height:calc(100dvh - 300px)}
+ #titlebar{left:8px;right:8px}#plan{flex:1;max-width:none}#actions{display:none}
+ #moreButton{min-width:44px;min-height:40px;justify-content:center;font-size:20px;background:transparent}
+ #drawing{top:70px;height:calc(100dvh - 146px)}
  #zoombar{display:none}#dock{left:8px;right:8px;transform:none;justify-content:space-between}#dock button{min-height:42px}
- #checkPill{top:118px;right:8px}#layers .layer{min-height:44px;font-size:16px}main:has(#right.drawer-open) #checkPill{right:8px}
- main:has(#wallButton.active) #status{bottom:auto;top:164px}
- #dock #repeat.ready{flex:0 1 auto;min-width:0;max-width:110px}#dock:has(#repeat.ready) :is(.ui-sep,#reset){display:none}#dock:has(#repeat.ready) button:not(#repeat){flex:none;padding-inline:8px}
- #sel-bar .ui-value{flex:1 0 40%!important}
+ #checkPill{top:68px;right:8px}#checkPill:not(.bad){display:none}#layers .layer{min-height:44px;font-size:16px}main:has(#right.drawer-open) #checkPill{right:8px}
+ main:has(#wallButton.active) #status{bottom:auto;top:72px}
+ #dock #repeat.ready{flex:0 1 auto;min-width:0;max-width:110px}#dock:has(#repeat.ready) .ui-sep{display:none}#dock:has(#repeat.ready) button:not(#repeat){flex:none;padding-inline:8px}
+ /* sizes and actions in one row that slides, so the plan stays in view; while walls are drawn the tools stay too */
+ #sel-bar:has([data-size]){flex-wrap:nowrap;overflow-x:auto}#sel-bar:has([data-size]) .ui-name{display:none}#sel-bar [data-bar]{flex:0 0 auto}
+ #sel-bar .ui-value:has([data-size]){order:0;flex:0 0 98px;padding:0}#sel-bar .ui-value:has([data-wall-thick],[data-wall-length]){flex:1 0 40%}
+ body:has(#wallButton.active){--selbar-bottom:76px}body:has(#wallButton.active) #dock{visibility:visible!important}
 }
 
 </style></head>
@@ -325,12 +368,13 @@ main{display:block;position:fixed;inset:0;padding:0;min-height:0;height:auto}
  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M3 3H21V21H3ZM3 14H11V3M15 14H21"/></svg></div>
  <select id="plan" aria-label="Choose plan"><option>Workshop</option><option>Whole floor</option><option>Blank floor</option><option>House</option><option>Blank room</option></select>
  <span id="saved"></span>
+ <button id="moreButton" class="phone-only" aria-haspopup="dialog" aria-label="Find, layers, room size and file">⋯</button>
 </div>
 <div id="actions" class="float">
- <button id="findButton" class="ui-find" title="Find an item or command (Ctrl+K)">⌕<span class="hide-sm">Find or do anything</span><kbd class="hide-sm">Ctrl K</kbd></button>
+ <button id="findButton" class="ui-find" title="Find an item or command (Ctrl+K)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3 3"/></svg><span class="hide-sm">Find or do anything</span><kbd class="hide-sm">Ctrl K</kbd></button>
  <button id="roomsButton" aria-haspopup="dialog" hidden>Rooms</button>
  <button id="layersButton" aria-haspopup="dialog">Layers</button>
- <button id="sizeButton" data-mode="room" title="Room width and depth">Size</button>
+ <button id="sizeButton" data-mode="room" title="Room width and depth">Room size</button>
  <button id="fileMenu" aria-haspopup="dialog">File</button>
 </div>
 <button id="checkPill" class="float" title="Show layout checks"></button>
@@ -342,8 +386,8 @@ main{display:block;position:fixed;inset:0;padding:0;min-height:0;height:auto}
  <button class="tb" id="repeat" title="Place another"></button>
  <button class="tb" id="measureButton" data-mode="measure">Measure</button>
  <i class="ui-sep"></i>
- <button class="tb" id="undo" aria-label="Undo" title="Undo (Ctrl+Z)">↶</button>
- <button class="tb" id="reset" title="Put this example back as it was">Reset</button>
+ <button class="tb" id="undo" aria-label="Undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4L2 7l3 3"/><path d="M2.5 7H10a3.5 3.5 0 0 1 0 7H7"/></svg></button>
+ <button class="tb" id="redo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4l3 3-3 3"/><path d="M13.5 7H6a3.5 3.5 0 0 0 0 7h3"/></svg></button>
 </div>
 <div id="zoombar" class="float"><span id="readout"></span><label>Snap <select id="snap"><option value="1">Off</option><option value="50" selected>50 mm</option><option value="100">100 mm</option><option value="250">250 mm</option></select></label><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="plus" aria-label="Zoom in">＋</button></div>
 <aside id="right" class="float panel"><div id="inspector"><div id="properties"></div><div><div id="distances"></div><h3>Layout checks</h3><div id="report"></div></div></div></aside>
@@ -369,7 +413,8 @@ main{display:block;position:fixed;inset:0;padding:0;min-height:0;height:auto}
  <h3>Current plan</h3>
  <p id="fileSummary"></p>
  <div class="row"><button id="exportPlan">Download backup</button><button id="importPlan">Open backup…</button>
- <button id="recoverPlan">Recovery copies</button></div>
+ <button id="recoverPlan">Recovery copies</button>
+ <button id="reset" title="Put this example back as it was">Reset to the original</button></div>
  <input id="planFile" type="file" accept=".json,application/json" hidden>
  <p id="fileFeedback" role="alert"></p>
 </dialog>
@@ -461,10 +506,14 @@ function migrate(d, kind) {
     for (const s of items) {
       if (s.c == null) s.c = {};
       if (typeof s.c !== 'object' || Array.isArray(s.c) || (s.detours && !Array.isArray(s.detours)))
-        throw Error('Invalid scene data');
+        throw Error('Invalid slide data');
       for (const a of [s.c.doc,s.c.signal,s.c.proto]) if (a?.fileId && (typeof a.fileId !== 'string' || a.fileId.startsWith('recovery:')))
         throw Error('Invalid attachment ID');
+      if (s.c.plots != null && (!Array.isArray(s.c.plots) || s.c.plots.some(p => !p || typeof p.id !== 'string' || !Array.isArray(p.roles))))
+        throw Error('Invalid plot');
     }
+    if (d.data != null && (typeof d.data !== 'object' || Array.isArray(d.data) || Object.values(d.data).some(a => !a || !Array.isArray(a.sheets) || a.fileId && (typeof a.fileId !== 'string' || a.fileId.startsWith('recovery:')))))
+      throw Error('Invalid plot data');
   }
   if (kind === 'drawing') {
     for (const n of items) {
@@ -650,7 +699,9 @@ function item(type,x,y,w=types[type][0],h=types[type][1],name=type){
 }
 
 // Rooms are connected groups of rectangles. Matching edges form one shared partition.
-let activeRoom=null, partition=null, edges=[],movingDoor=null;
+let activeRoom=null, partition=null, edges=[],movingDoor=null,roomPicked=false;
+// After undo or redo: the room that was picked stays picked if it is still there.
+function keepRoom(){if(!room.cells?.some(c=>c.id===activeRoom)){activeRoom=room.cells?.[0]?.id;roomPicked=false}}
 const colours=['#cce9f4','#fbe6c8','#c9eee3','#e4dff9','#fae1da','#deedc7'];
 const zones=()=>Object.keys(room.names||{}).map(Number);
 const parts=id=>room.cells.filter(c=>c.id===id);
@@ -945,11 +996,22 @@ const UI = (() => {
   }
   function place() {
     if (!pop) return;
+    // What it was opened from has been drawn again since: stay put, and only keep inside the window.
+    if (popAt?.isConnected === false && pop.style.left) {
+      const b = pop.getBoundingClientRect(); pop.style.left = Math.max(8, Math.min(b.left, innerWidth - b.width - 8)) + 'px'; pop.style.top = Math.max(8, Math.min(b.top, innerHeight - b.height - 8)) + 'px'; return;
+    }
     const r = popAt?.getBoundingClientRect ? popAt.getBoundingClientRect() : { left: popAt?.x || 0, top: popAt?.y || 0, bottom: popAt?.y || 0, width: 0 };
     const h = pop.offsetHeight, w = pop.offsetWidth, below = innerHeight - r.bottom - 16, above = r.top - 16;
     const y = below >= h || below >= above ? r.bottom + 8 : r.top - h - 8;
     pop.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
     pop.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + 'px';
+  }
+  // Puts the popover on the side of `bar` that is away from `box`.
+  function beside(bar, box) {
+    if (!pop) return;
+    const h = pop.offsetHeight, over = bar.top - h - 8, under = bar.bottom + 8, up = box ? (box.top + box.bottom) / 2 > bar.top : false;
+    const y = up ? (over >= 8 ? over : under) : under + h <= innerHeight - 8 ? under : over;
+    pop.style.left = Math.max(8, Math.min(bar.left, innerWidth - pop.offsetWidth - 8)) + 'px'; pop.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + 'px';
   }
   document.addEventListener('pointerdown', e => {
     if (!pop || pop.contains(e.target) || e.target.closest('#menu')) return;
@@ -961,35 +1023,72 @@ const UI = (() => {
   addEventListener('resize', () => { if (!pop?.contains(document.activeElement)) close(); });
 
   // ---- the bar beside the selection
-  let bar = null, barKey = '', barRect = null;
-  function select(key, html, bind, rect) {
+  // `rect` gives where the selection is on screen. `around` lists what the bar should keep off:
+  // `hard` is the selection's own parts and any text, `soft` is everything else.
+  let bar = null, barKey = '', barRect = null, barAround = null, spot = null, settleT = 0;
+  function select(key, html, bind, rect, around) {
     if (!bar) {
       bar = document.createElement('div'); bar.id = 'sel-bar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Selection');
       for (const ev of ['pointerdown', 'dblclick', 'contextmenu', 'wheel']) bar.addEventListener(ev, e => e.stopPropagation());
       bar.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') e.target.blur(); });
       document.body.append(bar);
     }
-    if (!html) { bar.hidden = true; barKey = ''; barRect = null; return; }
-    bar.hidden = false; barRect = rect;
+    if (!html) { bar.hidden = true; barKey = ''; barRect = barAround = spot = null; return; }
+    const shown = !bar.hidden && barKey.startsWith(key + '<');
+    bar.hidden = false; barRect = rect; barAround = around;
     if (barKey !== key + html) {
       // Keep a field mounted while someone is typing in it.
-      if (barKey.startsWith(key + '<') && bar.contains(document.activeElement) && document.activeElement.matches('input')) { placeBar(); return; }
+      if (shown && bar.contains(document.activeElement) && document.activeElement.matches('input')) { placeBar(); return; }
       barKey = key + html; bar.innerHTML = html; bind?.(bar);
     }
+    if (!shown) { spot = null; bar.style.transition = ''; }
     placeBar();
+    if (!shown && !stillMotion.matches && bar.style.visibility !== 'hidden') bar.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, easing: 'ease-out' });
   }
+  const stillMotion = matchMedia('(prefers-reduced-motion:reduce)');
+  function room() {
+    const card = document.querySelector('#app.show-right #right,#right.drawer-open'), strip = document.querySelector('.strip-on #left')?.getBoundingClientRect();
+    return { left: strip?.width ? strip.right + 10 : 8, right: innerWidth - 8 - (card ? card.offsetWidth + 16 : 0), top: 68, foot: innerHeight - 78 };
+  }
+  // While the view moves, the bar moves with the selection. It looks for the best place once things are still.
   function placeBar() {
     if (!bar || bar.hidden) return;
-    if (matchMedia('(max-width:640px)').matches) { bar.style.left = bar.style.top = ''; return; }
+    if (matchMedia('(max-width:640px)').matches) { bar.style.left = bar.style.top = bar.style.visibility = ''; spot = null; return; }
     const r = barRect?.();
-    if (!r || r.bottom < 40 || r.top > innerHeight - 40) { bar.style.visibility = 'hidden'; return; }
+    if (!r || r.bottom < 40 || r.top > innerHeight - 40) { bar.style.visibility = 'hidden'; spot = null; return; }
     bar.style.visibility = '';
-    const w = bar.offsetWidth, h = bar.offsetHeight, top = 68, foot = innerHeight - 78;
-    const card = document.querySelector('#app.show-right #right,#right.drawer-open'), right = innerWidth - 8 - (card ? card.offsetWidth + 16 : 0);
-    let y = r.top - h - 14;
-    if (y < top) y = r.bottom + 14 + h > foot ? top : r.bottom + 14;
-    bar.style.left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, right - w)) + 'px';
-    bar.style.top = Math.max(top, Math.min(y, foot - h)) + 'px';
+    const w = bar.offsetWidth, h = bar.offsetHeight, lim = room(), now = { x0: r.left, x1: r.right, y0: r.top, y1: r.bottom, w, h, ...lim };
+    if (!spot) { settle(r, now); return; }
+    if (Object.keys(now).every(k => Math.abs(now[k] - spot.at[k]) < 1)) return;
+    clearTimeout(settleT);
+    // It keeps to the edge it is on, so it stays clear of a box that is being resized.
+    const was = spot.at, on = (pos, size, a, b) => pos + size / 2 < was[a] ? now[a] - was[a] : pos + size / 2 > was[b] ? now[b] - was[b] : (now[a] + now[b] - was[a] - was[b]) / 2;
+    put(spot.x + on(spot.x, was.w, 'x0', 'x1'), spot.y + on(spot.y, was.h, 'y0', 'y1'), now);
+    settleT = setTimeout(() => { bar.style.transition = stillMotion.matches ? '' : 'left .14s ease-out,top .14s ease-out'; spot = null; placeBar(); setTimeout(() => { if (bar) bar.style.transition = ''; }, 180); }, 160);
+  }
+  function put(x, y, at) {
+    x = Math.max(at.left, Math.min(x, at.right - at.w)); y = Math.max(at.top, Math.min(y, at.foot - at.h));
+    spot = { x, y, at }; bar.style.left = x + 'px'; bar.style.top = y + 'px';
+  }
+  // The nearest place that covers nothing that matters, scored by what it overlaps and how far it is.
+  function settle(r, at) {
+    const { w, h, left: L, right: R, top: T, foot: F } = at, near = barAround?.() || {}, own = near.rect || r;
+    const cx = (own.left + own.right) / 2, cy = (own.top + own.bottom) / 2;
+    const seen = o => o.right > L && o.left < R && o.bottom > T && o.top < F, hard = [own, ...(near.hard || [])].filter(seen), soft = (near.soft || []).filter(seen);
+    const lap = (o, l, t, p) => Math.max(0, Math.min(o.right + p, l + w) - Math.max(o.left - p, l)) * Math.max(0, Math.min(o.bottom + p, t + h) - Math.max(o.top - p, t));
+    const xs = new Set(), ys = new Set([own.top - h - 14, own.bottom + 14].map(y => Math.max(T, Math.min(y, F - h))));
+    for (let i = -14; i <= 14; i++) xs.add(Math.max(L, Math.min(cx - w / 2 + i * 24, R - w)));
+    for (let y = T; y <= F - h; y += 8) ys.add(y);
+    let best = null;
+    for (const l of xs) for (const t of ys) {
+      const dx = Math.max(0, own.left - l - w, l - own.right), dy = Math.max(0, own.top - t - h, t - own.bottom);
+      let s = Math.hypot(dx, dy) * 2.6 + Math.abs(l + w / 2 - cx) * .45 + (t > cy ? 16 : 0);
+      if (best && s >= best.s) continue;
+      for (const o of hard) s += lap(o, l, t, o === own ? 10 : 4);
+      for (const o of soft) s += lap(o, l, t, 2) * .09;
+      if (!best || s < best.s) best = { s, l, t };
+    }
+    put(best ? best.l : cx - w / 2, best ? best.t : own.top - h - 14, at);
   }
 
   // ---- find anything
@@ -1079,7 +1178,7 @@ const UI = (() => {
     for (const h of [el.closest('.fld'), el.closest('.row')]) if (h) h.hidden = false;
   }
   const openTab = (kind, name) => { activeTab[kind] = name; };
-  return { open, close, place, select, placeBar, finder, organise, openTab, reveal, get popup() { return pop; } };
+  return { open, close, place, beside, select, placeBar, finder, organise, openTab, reveal, get popup() { return pop; } };
 })();
 
 // The Details card. On a phone it is a bottom sheet and the drawing stays
@@ -1115,10 +1214,11 @@ const Phone=(()=>{
   return {get on(){return query.matches},init,title,get pinned(){return pinned()},open:()=>hooks?.open(),close:()=>hooks?.close()};
 })();
 
-let room,selected,mode='move',historyStack=[],drag=null,measure=[],zoom=1,center,hidden=new Set();
+let room,selected,mode='move',historyStack=[],redoStack=[],drag=null,measure=[],zoom=1,center,hidden=new Set();
 const current=()=>room.items.find(i=>i.id===selected);
-function remember(){historyStack.push(JSON.stringify(room));if(historyStack.length>80)historyStack.shift()}
+function remember(){historyStack.push(JSON.stringify(room));if(historyStack.length>80)historyStack.shift();redoStack.length=0}
 function refreshHandle(){
+ if(!room)return;
  if($('rotateHandle')||$('wallHandles')||$('wallTool'))draw(checks().concat(room.cells?floorConflicts():[]));
  if(typeof shellReady==='function'&&shellReady()){planDistances();UI.placeBar()}
 }
@@ -2116,7 +2216,7 @@ function draw(issues){
  content+=line(0,-450,w,-450)+line(-450,0,-450,h);
  for(const x of [0,w])content+=line(x,-565,x,-245);
  for(const y of [0,h])content+=line(-565,y,-245,y);
- content+=label(w/2,-605,metres(w),170,'var(--ink2)')+label(-625,h/2,metres(h),170,'var(--ink2)',-90);
+ content+=label(w/2,-605,metres(w),170,'var(--beside)')+label(-625,h/2,metres(h),170,'var(--beside)',-90);
  if(room.cells)content+=roomDrawing()+wallDrawing();
  const rank=i=>service(i)?4:i.type==='Walkway'?0:i.type==='Door'?2:3;
  const seen=room.items.filter(i=>visible(i)&&!isWall(i)).sort((a,b)=>rank(a)-rank(b));
@@ -2452,15 +2552,20 @@ $('layers').onchange=e=>{
 };
 $('roomList').onclick=e=>{const b=e.target.closest('[data-zone]');if(b)selectRoom(+b.dataset.zone)};
 for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>b.dataset.mode==='wall'?startWalls():setMode(b.dataset.mode);
-$('reset').onclick=resetPlan;
+$('reset').onclick=()=>{$('files').close();resetPlan();toast('Put back as it was. Undo returns your changes')};
 $('undo').onclick=()=>{
  if(mode==='wall'&&undoWall())return;
  if(!historyStack.length)return;
  const drawing=mode==='wall',points=wallChain?.points.slice(0,-1);
- room=JSON.parse(historyStack.pop());partition=null;activeRoom=room.cells?.[0]?.id;if(!current())selected=null;
+ redoStack.push(JSON.stringify(room));room=JSON.parse(historyStack.pop());partition=null;if(!current())selected=null;keepRoom();
  if(zoom===1)fit();setMode(drawing?'wall':'move');
  if(drawing){wallLast=wallTip=null;wallChain=points?.length?{points}:null;render()}
  save();
+};
+$('redo').onclick=()=>{
+ if(!redoStack.length)return;
+ historyStack.push(JSON.stringify(room));room=JSON.parse(redoStack.pop());partition=null;if(!current())selected=null;keepRoom();
+ if(zoom===1)fit();setMode('move');save();
 };
 $('fit').onclick=fit;
 function zoomBy(f){
@@ -2504,7 +2609,7 @@ document.addEventListener('keydown',e=>{
  }
  if(e.key==='Escape')setMode('move');
  if(e.key.toLowerCase()==='w'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)return startWalls();
- if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$('undo').click()}
+ if((e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(e.key)){e.preventDefault();$(e.shiftKey||e.key.toLowerCase()==='y'?'redo':'undo').click()}
  if(e.key==='Delete')action('delete');
  if(e.key.toLowerCase()==='r'&&!e.ctrlKey&&!e.metaKey)action('rotate');
  const delta={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key],i=current();
@@ -2600,7 +2705,7 @@ function writePlan(doc){
  checkpoint('floorplan',doc);
 }
 function save(){
- $('undo').disabled=!historyStack.length;
+ $('undo').disabled=!historyStack.length;$('redo').disabled=!redoStack.length;
  const doc=snapshot();
  try{
   const stored=localStorage.getItem(planPrefix+activeId);
@@ -2623,12 +2728,12 @@ function save(){
 }
 function activate(id,layout,raw){
  activeId=id;room=layout;storedVersion=raw;
- planSelect.value=id;historyStack=[];drag=null;hidden.clear();
+ planSelect.value=id;historyStack=[];redoStack=[];drag=null;hidden.clear();
  serial=Math.max(serial,...room.items.map(i=>i.id));
  activeRoom=room.cells?.[0]?.id;partition=null;
- selected=room.cells?null:room.items[0]?.id;
+ selected=null;roomPicked=false;
  $('reset').hidden=!builtIns.has(id);
- $('undo').disabled=true;
+ $('undo').disabled=$('redo').disabled=true;
  document.title=planName()+' · Floorplan';
  $('saved').textContent=raw?'Saved locally':'Local plan';
  $('saved').classList.remove('failure');
@@ -2640,7 +2745,7 @@ function resetPlan(){
  if(!builtIns.has(activeId))return;
  remember();
  room=sample(activeId);
- selected=room.cells?null:room.items[0]?.id;
+ selected=null;roomPicked=false;
  activeRoom=room.cells?.[0]?.id;partition=null;hidden.clear();
  fit();setMode('move');save();
 }
@@ -2740,6 +2845,38 @@ window.addEventListener('beforeunload',e=>{
  if(unsaved){e.preventDefault();e.returnValue=''}
 });
 
+// Side quest puts plans on slides. It opens this page out of sight with ?picture and asks for a plan;
+// the answer is its drawing, one part for each layer, so a slide can switch the layers on and off.
+// Nothing is saved or changed here: the current plan stays the current plan.
+const pictureMode=new URLSearchParams(location.search).has('picture')&&parent!==window;
+function planPicture(id){
+ const raw=localStorage.getItem(planPrefix+id),built=builtIns.has(id);
+ if(raw===null&&!built)throw Error('This plan is no longer in Floorplan.');
+ const old=built&&raw===null&&localStorage.getItem('floorplan.prototype.'+id);
+ room=raw!==null?readDocument(JSON.parse(raw)).layout:old?validateLayout(JSON.parse(old)):sample(id);
+ selected=null;roomPicked=false;mode='picture';measure=[];activeRoom=null;partition=null;
+ const kinds=[...new Set(room.items.map(layer))].filter(k=>k!=='Layout');
+ hidden.clear();for(const k of kinds)hidden.add(k);
+ draw([]);
+ const base=svg.innerHTML;hidden.clear();
+ const layers=kinds.map(k=>({name:k,color:services[k]?.[1]||'#38866e',names:room.items.filter(i=>layer(i)===k).map(i=>i.name),svg:room.items.filter(i=>layer(i)===k).map(i=>shape(i,false)).join('')}));
+ return {plan:id,title:raw!==null?JSON.parse(raw).title||id:id,x:-850,y:-750,w:room.w+1150,h:room.h+1050,base,layers};
+}
+function planList(){
+ const own=[];
+ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(planPrefix))try{const d=JSON.parse(localStorage.getItem(k));own.push({id:d.id,title:d.title})}catch{}}
+ return [...own,...[...builtIns].filter(id=>!own.some(p=>p.id===id)&&!id.startsWith('Blank')).map(id=>({id,title:id,example:true}))];
+}
+function servePictures(){
+ addEventListener('message',e=>{
+  if(e.source!==parent||e.origin!==location.origin||!e.data?.floorplan)return;
+  const {n,get}=e.data;let answer;
+  try{answer=get?{picture:planPicture(get)}:{list:planList()}}catch(x){answer={error:x.message}}
+  parent.postMessage({floorplan:1,n,...answer},location.origin);
+ });
+ parent.postMessage({floorplan:1,ready:true},location.origin);
+}
+
 let shellUp=false;function shellReady(){return shellUp}
 // The plan fills the window. Sizes and the first actions sit beside the item,
 // distances are drawn on the plan, and Details holds the rest.
@@ -2762,7 +2899,25 @@ function planDistances(){
  // A wall only needs the clear space on either side of it.
  const sides=!isWall(i)||b.h>b.w,ends=!isWall(i)||b.w>=b.h;
  g.innerHTML=(sides?part(left,cy,b.x,cy)+part(b.x+b.w,cy,right,cy):'')+(ends?part(cx,top,cx,b.y)+part(cx,b.y+b.h,cx,bottom):'');
- const handle=$('rotateHandle')||$('wallHandles');handle?svg.insertBefore(g,handle):svg.append(g);
+ const handle=$('rotateHandle')||$('wallHandles');handle?svg.insertBefore(g,handle):svg.append(g);clearDistances(g);
+}
+// A figure on a distance slides along its line until it is clear of the names on the plan.
+function clearDistances(g){
+ const names=[...svg.querySelectorAll('text')].filter(t=>!g.contains(t)).map(t=>t.getBoundingClientRect()),k=svg.getScreenCTM().a;
+ for(const box of g.querySelectorAll('rect')){
+  const [x,y,X,Y]=box.previousElementSibling.getAttribute('d').match(/-?[\d.]+/g).map(Number),up=x===X,b=box.getBoundingClientRect(),room=(Math.hypot(X-x,Y-y)*k-(up?b.height:b.width))/2;
+  const hits=d=>names.some(n=>{const l=b.left+(up?0:d),t=b.top+(up?d:0);return n.left<l+b.width+3&&n.right>l-3&&n.top<t+b.height+3&&n.bottom>t-3});
+  if(!hits(0))continue;
+  for(let d=4;d<room;d+=4){const to=!hits(d)?d:!hits(-d)?-d:0;if(!to)continue;const by=up?`translate(0 ${to/k})`:`translate(${to/k} 0)`,t=box.nextElementSibling;box.setAttribute('transform',by);t.setAttribute('transform',by+' '+(t.getAttribute('transform')||''));break}
+ }
+}
+// The bar keeps off names, distances and, where it can, the other items.
+function planAround(){
+ const box=e=>e.getBoundingClientRect(),i=current(),own=i&&svg.querySelector('[data-id="'+i.id+'"]'),near={hard:[],soft:[box($('checkPill'))]};
+ for(const t of svg.querySelectorAll('text'))if(!own?.contains(t))near.hard.push(box(t));
+ for(const r of svg.querySelectorAll('#planDistances rect'))near.hard.push(box(r));
+ for(const t of svg.querySelectorAll('[data-id]'))if(t!==own){const r=box(t);if(r.width<600)near.soft.push(r)}
+ return near;
 }
 function shellBar(){
  const i=current(),btn=(k,l,t='')=>`<button type="button" data-bar="${k}" title="${t||l}">${l}</button>`,sep='<i class="ui-sep"></i>',tail=sep+`<button type="button" data-bar="details" aria-pressed="${detailsOpen()}">Details</button>`;
@@ -2785,8 +2940,8 @@ function shellBar(){
   html=`<span class="ui-name">Shared wall</span><button data-floor-action="door">＋ Doorway</button><button data-floor-action="double">＋ Double doors</button>`+tail;
   rect=()=>svg.querySelector('[data-wall="'+partition+'"]')?.getBoundingClientRect();
  }else if(room.cells&&activeRoom&&roomPicked){
-  html=`<span class="ui-name">${esc(room.names[activeRoom])}</span>`+btn('splitX','Split ↔')+btn('splitY','Split ↕')+tail;
-  rect=()=>{const c=parts(activeRoom)[0],m=svg.getScreenCTM(),x=c.x*m.a+m.e,y=c.y*m.d+m.f;return{left:x,right:x+c.w*m.a,width:c.w*m.a,top:y+70,bottom:y+c.h*m.d}};
+  html=`<span class="ui-name">${esc(room.names[activeRoom])}</span>`+'<button type="button" class="phone-only" data-bar="insert">＋ Insert</button>'+btn('splitX','Split ↔')+btn('splitY','Split ↕')+tail;
+  rect=()=>{const c=room.cells&&parts(activeRoom)[0];if(!c)return null;const m=svg.getScreenCTM(),x=c.x*m.a+m.e,y=c.y*m.d+m.f;return{left:x,right:x+c.w*m.a,width:c.w*m.a,top:y+70,bottom:y+c.h*m.d}};
  }
  UI.select(String(selected??partition??activeRoom),html,root=>{
   for(const f of root.querySelectorAll('[data-size]'))f.onchange=()=>{const field=$('properties').querySelector('[data-field="'+f.dataset.size+'"]');if(!field)return;field.value=f.value;field.dispatchEvent(new Event('change',{bubbles:true}));const now=current(),l=isWall(now)&&wallLine(now);f.value=l?Math.round(f.dataset.size==='length'?l.length:l.t):isOpening(now)?Math.round(openWidth(now)):now?.[f.dataset.size]??f.value};
@@ -2794,6 +2949,7 @@ function shellBar(){
    if(b.dataset.floorAction)return floorAction(b);
    const k=b.dataset.bar;
    if(k==='details')return detailsOpen()?(keep_('floorplan.pin','0'),closeDetails()):(openDetails(),shellBar());
+   if(k==='insert')return openCatalogue();
    if(k==='near'){UI.open(b,$('distances').innerHTML,{width:230,label:'Nearest connections'});return}
    if(k==='addDoor')return addToWall('Door');
    if(k==='addWindow')return addToWall('Window');
@@ -2801,9 +2957,8 @@ function shellBar(){
    if(k.startsWith('split'))return setMode(k);
    action(k)};
   if(i?.locked)root.querySelectorAll('[data-size],[data-bar=rotate],[data-bar=delete]').forEach(x=>x.disabled=true);
- },rect);
+ },rect,planAround);
 }
-let roomPicked=false;
 svg.addEventListener('pointerup',()=>{roomPicked=true;setTimeout(shellBar)});
 function shellRender(issues){
  planDistances();shellBar();
@@ -2825,7 +2980,12 @@ roomBox.addEventListener('click',e=>{if(e.target.closest('[data-zone]')){roomPic
 $('findButton').onclick=e=>UI.finder(e.currentTarget,'Find an item, room or command',q=>[
  ...room.items.filter(i=>i.name.toLowerCase().includes(q)).map(i=>({label:i.name,kind:service(i)?'Service':'Item',fn:()=>{selected=i.id;setMode('move')}})),
  ...(room.cells?zones().filter(z=>room.names[z].toLowerCase().includes(q)).map(z=>({label:room.names[z],kind:'Room',fn:()=>{selectRoom(z);roomPicked=true;shellBar()}})):[]),
- ...[['Insert a part','browse'],['Draw walls','wallButton'],['Measure a distance','measureButton'],['Room size','sizeButton'],['Show or hide layers','layersButton'],['Plans, backups and recovery','fileMenu'],['Layout checks','checkPill'],['Undo','undo'],['Reset this plan','reset']].filter(c=>c[0].toLowerCase().includes(q)).map(([label,id])=>({label,kind:'Command',fn:()=>$(id).click()}))]);
+ ...[['Insert a part','browse'],['Draw walls','wallButton'],['Measure a distance','measureButton'],['Room size','sizeButton'],['Show or hide layers','layersButton'],['Plans, backups and recovery','fileMenu'],['Layout checks','checkPill'],['Undo','undo'],['Redo','redo'],...($('reset').hidden?[]:[['Reset to the original','reset']])].filter(c=>c[0].toLowerCase().includes(q)).map(([label,id])=>({label,kind:'Command',fn:()=>$(id).click()}))]);
+// A phone keeps one row at the top; the rest is behind ⋯.
+$('moreButton').onclick=e=>{
+ const p=UI.open(e.currentTarget,'<div class="more-list">'+[['Find an item or command','findButton'],...(room.cells?[['Rooms','roomsButton']]:[]),['Layers','layersButton'],['Room size','sizeButton'],['Layout checks','checkPill'],['File','fileMenu']].map(([l,id])=>`<button type="button" data-for="${id}">${l}</button>`).join('')+'</div>',{width:230,label:'More'});
+ if(p)p.onclick=v=>{const b=v.target.closest('[data-for]');if(b){UI.close();$(b.dataset.for).click()}};
+};
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('findButton').click()}});
 $('sizeButton').addEventListener('click',()=>{openDetails();setMode('move')});
 addEventListener('resize',()=>UI.placeBar());
@@ -2838,7 +2998,7 @@ function closeApps() { appsMenu()?.classList.remove('on'); appsLogo()?.classList
 
 // Use the bundled manifest when apps.json is unavailable, including local files.
 function installAppSwitcher(APP_ID, APP_ROOT, saveBeforeSwitch) {
-  const APPS_BUILTIN = [{"id": "linkboard", "name": "Linkboard", "tagline": "Drawings: boxes, signals, buses and parts", "path": "", "bg": "linear-gradient(135deg,#34d399,#059669)", "icon": "\u003csvg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\">\u003crect x=\"2\" y=\"3\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003crect x=\"11\" y=\"12\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003cpath d=\"M5.5 8v4a2.5 2.5 0 0 0 2.5 2.5h3\"/>\u003c/svg>"}, {"id": "sidequest", "name": "Side quest", "tagline": "Presentations with side quests and a map", "path": "sidequest/", "bg": "linear-gradient(135deg,#818cf8,#4f46e5)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke-linecap=\"round\">\u003cpath d=\"M3 15h18\" stroke=\"#fff\" stroke-width=\"2.2\"/>\u003cpath d=\"M7.5 15c0-6 9-6 9 0\" stroke=\"#fbbf24\" stroke-width=\"2.2\"/>\u003ccircle cx=\"3.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003ccircle cx=\"20.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003c/svg>"}, {"id": "floorplan", "name": "Floorplan", "tagline": "Room layouts, walkways and service points", "path": "floorplan/", "bg": "linear-gradient(135deg,#2dd4bf,#0d9488)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"white\" stroke-width=\"2\">\u003cpath d=\"M3 3H21V21H3ZM3 14H11V3M15 14H21\"/>\u003c/svg>"}];
+  const APPS_BUILTIN = [{"id": "linkboard", "name": "Linkboard", "tagline": "Drawings: boxes, signals, buses and parts", "path": "", "bg": "linear-gradient(135deg,#34d399,#059669)", "icon": "\u003csvg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\">\u003crect x=\"2\" y=\"3\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003crect x=\"11\" y=\"12\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003cpath d=\"M5.5 8v4a2.5 2.5 0 0 0 2.5 2.5h3\"/>\u003c/svg>"}, {"id": "sidequest", "name": "Side quest", "tagline": "Presentations with side quests and a map", "path": "sidequest/", "bg": "linear-gradient(135deg,#818cf8,#4f46e5)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke-linecap=\"round\">\u003cpath d=\"M3 15h18\" stroke=\"#fff\" stroke-width=\"2.2\"/>\u003cpath d=\"M7.5 15c0-6 9-6 9 0\" stroke=\"#fbbf24\" stroke-width=\"2.2\"/>\u003ccircle cx=\"3.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003ccircle cx=\"20.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003c/svg>"}, {"id": "floorplan", "name": "Floorplan", "tagline": "Room layouts, walkways and service points", "path": "floorplan/", "bg": "linear-gradient(135deg,#2dd4bf,#0d9488)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"white\" stroke-width=\"2\">\u003cpath d=\"M3 3H21V21H3ZM3 14H11V3M15 14H21\"/>\u003c/svg>"}, {"id": "plotline", "name": "Plotline", "tagline": "Data and plots, ready for a presentation", "path": "plotline/", "bg": "linear-gradient(135deg,#fb923c,#db2777)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 4v16h16\"/>\u003cpath d=\"M7.5 15.5l4-5 3 2.5 5-7\"/>\u003c/svg>"}, {"id": "partlist", "name": "Partlist", "tagline": "Bills of materials, reviewed in 3D", "path": "partlist/", "bg": "linear-gradient(135deg,#60a5fa,#1d4ed8)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 5h9M8 10h9M8 15h4M4 5v10a5 5 0 0 0 4 0\"/>\u003cpath d=\"M17.5 13.5l3.5 2v4l-3.5 2-3.5-2v-4z\"/>\u003c/svg>"}];
   let appsList = null;
   const updates = nativeApp && window.Capacitor?.Plugins?.AppUpdates;
   let checkPending = false, status = '';
@@ -2924,6 +3084,7 @@ function installAppSwitcher(APP_ID, APP_ROOT, saveBeforeSwitch) {
   document.addEventListener('pointerdown', e => { if (appsMenu()?.classList.contains('on') && !e.target.closest('#appsw,#titlebar .logo')) closeApps(); }, true);
 }
 
-startPlans();
-installAppSwitcher('floorplan', '../', () => !unsaved || save());
+if(pictureMode)servePictures();
+else startPlans();
+if(!pictureMode)installAppSwitcher('floorplan', '../', () => !unsaved || save());
 </script></body></html>

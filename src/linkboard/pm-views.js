@@ -79,7 +79,7 @@ function buildTraceabilityMatrix() {
 
 function traceabilityHTML() {
   const rows = buildTraceabilityMatrix();
-  if (!rows.length) return '<p class="hint-sm" style="margin-top:0">Connect Document/Requirement boxes with <b>Delivers</b> and <b>Verifies</b> tags to populate the traceability matrix.</p>';
+  if (!rows.length) return '<p class="hint-sm" style="margin-top:0">Connect Document/Requirement boxes with <b>Delivers</b> and <b>Verifies</b> connections to populate the traceability matrix.</p>';
   return `<table class="sum"><tr><th>Requirement / Item</th><th>Design Block</th><th>Verification</th><th>Coverage</th></tr>
     ${rows.map(r => `<tr><td><button class="linkbtn" data-swim-focus="${r.reqId}">${esc(r.req)}</button></td>
       <td>${r.blocks.length ? esc(r.blocks.join(', ')) : '<span style="color:var(--muted)">—</span>'}</td>

@@ -28,7 +28,7 @@ function inspDoc() {
   return `<div class="sec"><h3><span class="kind">Diagram</span></h3>
     <label class="fld"><span>Title</span><input data-f="d.title" value="${esc(doc.title)}"></label>
     <label class="fld"><span>Description</span><textarea data-f="d.desc" placeholder="What is this diagram for?">${esc(doc.desc)}</textarea></label>
-    <div class="stat"><div><b>${doc.nodes.length}</b>boxes</div><div><b>${doc.edges.length}</b>connections</div><div><b>${doc.tags.length}</b>tags</div></div></div>
+    <div class="stat"><div><b>${doc.nodes.length}</b>boxes</div><div><b>${doc.edges.length}</b>connections</div><div><b>${doc.tags.length}</b>types</div></div></div>
     <div class="sec"><h4>Connections</h4>
     <div class="fld" style="margin-top:0"><span>Default route</span>${seg('doc-route', doc.routing, ROUTE_OPTS.map(([k, ic]) => [k, ic + ({ ortho: 'Elbow', curved: 'Curved', straight: 'Straight' }[k])]))}</div>
     <label class="chk"><input type="checkbox" data-f="d.hops"${doc.hops ? ' checked' : ''}> Line jumps where connections cross</label>
@@ -41,21 +41,21 @@ function inspDoc() {
     <div class="sec"><h4>Plan</h4>
     <div class="row"><label class="fld" style="margin:0"><span>Project start</span><input type="date" data-f="d.pm" data-k="start" value="${esc(doc.pm.start || '')}"></label><label class="fld" style="margin:0"><span>Hours / day</span><input type="number" min="1" max="24" data-f="d.pm" data-k="hoursPerDay" value="${doc.pm.hoursPerDay}"></label><label class="fld" style="margin:0"><span>Hours / week</span><input type="number" min="1" max="80" data-f="d.pm" data-k="capacity" value="${doc.pm.capacity}"></label></div>
     <p class="hint-sm">Open <b>Summary</b> for the timeline and each person's weekly workload.</p></div>
-    <div class="sec"><h4>Tags in this diagram <button class="btn sm" data-act="tag-new">+ New</button></h4>
-    ${doc.tags.length ? `<div class="list">${doc.tags.map(t => `<div class="it" data-act="sel" data-id="${t.id}"><span class="sw" style="background:var(--c-${t.color})"></span>${esc(t.name)}<span class="m">${t.signals.length} sig · ${used.get(t.id) || 0} use</span></div>`).join('')}</div>` : '<p class="hint-sm">Choose a tag from the palette, then connect boxes.</p>'}</div>
+    <div class="sec"><h4>Connection types in this diagram <button class="btn sm" data-act="tag-new">+ New</button></h4>
+    ${doc.tags.length ? `<div class="list">${doc.tags.map(t => `<div class="it" data-act="sel" data-id="${t.id}"><span class="sw" style="background:var(--c-${t.color})"></span>${esc(t.name)}<span class="m">${t.signals.length} sig · ${used.get(t.id) || 0} use</span></div>`).join('')}</div>` : '<p class="hint-sm">Choose a connection type in Insert, then connect boxes.</p>'}</div>
     <div class="sec"><h4>How to</h4><ul class="tips">
       <li>Double-click the canvas (or <kbd>B</kbd>) to add a box; double-click a box to rename.</li>
       <li>Drag from a blue dot on a box's edge to another box to connect them — or release on an existing line to branch it into a bus.</li>
       <li>Select a connection and drag its grips to move a run; drag a junction dot to place a split.</li>
       <li>Drag a box fully inside another to nest it; use <b>−</b> on a container to collapse it.</li>
-      <li>Click a connection's tag to reveal the individual signals.</li>
+      <li>Click the name on a connection to reveal the individual signals.</li>
       <li>Shift-click to multi-select, <kbd>Ctrl</kbd>+<kbd>D</kbd> duplicates, <kbd>F</kbd> fits the view.</li>
     </ul></div>`;
 }
 function roDoc() {
   return `<div class="sec"><h3>${esc(doc.title)}</h3>${doc.desc ? `<p style="white-space:pre-wrap;margin:8px 0 0">${esc(doc.desc)}</p>` : ''}
-  <div class="stat"><div><b>${doc.nodes.length}</b>boxes</div><div><b>${doc.edges.length}</b>connections</div><div><b>${doc.tags.length}</b>tags</div></div>
-  <p class="hint-sm">Tap a box or connection for details. Click a tag on a connection to show its signals; use <b>Signals</b> in the toolbar to show all of them.</p></div>`;
+  <div class="stat"><div><b>${doc.nodes.length}</b>boxes</div><div><b>${doc.edges.length}</b>connections</div><div><b>${doc.tags.length}</b>types</div></div>
+  <p class="hint-sm">Tap a box or connection for details. Click the name on a connection to show its signals; use <b>Signals</b> in the toolbar to show all of them.</p></div>`;
 }
 function connList(n) {
   const es = doc.edges.filter(e => endNodes(e).includes(n.id));
@@ -158,7 +158,7 @@ function inspBusLine(e) {
     <p class="hint-sm">${ends.length ? `${ends.length} box${ends.length === 1 ? '' : 'es'} hang off this line.` : 'No boxes on this line yet.'}</p>
     <div class="fld"><span>Add a box</span><div class="btns" style="margin-top:0"><button class="btn sm primary" data-act="bus-add" data-v="-1">＋ ${H ? 'Above' : 'Left'}</button><button class="btn sm primary" data-act="bus-add" data-v="1">＋ ${H ? 'Below' : 'Right'}</button></div></div>
     <p class="hint-sm">Or click a ＋ beside the selected line, or drag from any box's edge dot onto the line. New boxes use the last shape and colour you picked.</p>
-    <label class="fld"><span>Tag (signal bundle)</span><select data-f="e.tag"><option value="">— No tag —</option>${doc.tags.map(x => `<option value="${x.id}"${e.tag === x.id ? ' selected' : ''}>${esc(x.name)}${x.cat ? ' · ' + esc(x.cat) : ''}</option>`).join('')}</select></label>
+    <label class="fld"><span>Connection type</span><select data-f="e.tag"><option value="">— None —</option>${doc.tags.map(x => `<option value="${x.id}"${e.tag === x.id ? ' selected' : ''}>${esc(x.name)}${x.cat ? ' · ' + esc(x.cat) : ''}</option>`).join('')}</select></label>
     ${interfaceInspectorHTML('edge', e)}
     ${annotationInspectorHTML('edge', e.id)}
     <label class="fld"><span>Label</span><input data-f="e.label" value="${esc(e.label || '')}" placeholder="e.g. 500 kbit/s, 24 V"></label>
@@ -187,7 +187,7 @@ function inspEdge(e) {
     ${problemsHTML(problemsFor(e.id))}
     ${bus ? `<div class="ends">${ends.map(n => `<b data-act="sel" data-id="${n.id}">${esc(n.name)}</b>`).join(' ')}</div>`
       : `<div class="ends"><b data-act="sel" data-id="${ends[0].id}">${esc(ends[0].name)}</b> ${e.arrow === 'both' ? '↔' : e.arrow === 'end' ? '→' : '—'} <b data-act="sel" data-id="${ends[1].id}">${esc(ends[1].name)}</b><button class="btn sm" data-act="swap" title="Reverse direction">⇄</button></div>`}
-    <label class="fld"><span>Tag (signal bundle)</span><select data-f="e.tag"><option value="">— No tag —</option>${doc.tags.map(x => `<option value="${x.id}"${e.tag === x.id ? ' selected' : ''}>${esc(x.name)}${x.cat ? ' · ' + esc(x.cat) : ''}</option>`).join('')}</select></label>
+    <label class="fld"><span>Connection type</span><select data-f="e.tag"><option value="">— None —</option>${doc.tags.map(x => `<option value="${x.id}"${e.tag === x.id ? ' selected' : ''}>${esc(x.name)}${x.cat ? ' · ' + esc(x.cat) : ''}</option>`).join('')}</select></label>
     ${interfaceInspectorHTML('edge', e)}
     ${annotationInspectorHTML('edge', e.id)}
     <p class="hint-sm">Tip: with this connection selected, choose Connection type beside it.</p>
@@ -220,7 +220,7 @@ function tagEditor(t, uses) {
   const inherited = t.extends ? effectiveSignals(tagById(t.extends)) : [];
   const pr = t.proto || {}, effPr = effectiveProto(t);
   const isMech = (t.cat || TPL.get(t.src)?.cat) === 'Mechanical';
-  return `<h4><span>Tag · ${esc(t.name)}</span><small style="text-transform:none;letter-spacing:0;font-weight:500">${uses} connection${uses === 1 ? '' : 's'}</small></h4>
+  return `<h4><span>Connection type · ${esc(t.name)}</span><small style="text-transform:none;letter-spacing:0;font-weight:500">${uses} connection${uses === 1 ? '' : 's'}</small></h4>
     <div class="row"><label class="fld" style="margin:0"><span>Name</span><input data-f="t.name" data-tag="${t.id}" value="${esc(t.name)}"></label><label class="fld" style="margin:0"><span>Category</span><input data-f="t.cat" data-tag="${t.id}" value="${esc(t.cat || '')}"></label></div>
     ${parents.length ? `<label class="fld"><span>Extends <small style="font-weight:500">inherits signals &amp; protocol</small></span><select data-f="t.extends" data-tag="${t.id}"><option value="">— None —</option>${parents.map(x => `<option value="${x.id}"${t.extends === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>` : ''}
     ${isPowerType(typeKeyOfTag(t)) ? `<label class="fld"><span>Voltage <small style="font-weight:500">${t.src === 'pwr-dc' ? 'the rail every load is checked against' : 'overrides the default for this rail'}</small></span><input data-f="t.volts" data-tag="${t.id}" value="${esc(t.volts || '')}" placeholder="${esc(DEFAULT_VOLTS[t.src] || 'e.g. 24 or 20-28')} V"></label>`
@@ -231,14 +231,14 @@ function tagEditor(t, uses) {
     ${inherited.length ? `<div class="hint-sm" style="margin:2px 0 6px">Inherited from <b>${esc(tagById(t.extends)?.name || '')}</b>: ${inherited.map(s => esc(s.name)).join(', ')}</div>` : ''}
     ${t.signals.map((s, i) => `<div class="sigrow"><input data-f="t.sig" data-tag="${t.id}" data-i="${i}" data-part="name" value="${esc(s.name)}" placeholder="Name"><input data-f="t.sig" data-tag="${t.id}" data-i="${i}" data-part="detail" value="${esc(s.detail)}" placeholder="Detail">${conductive(t) ? `<select data-f="t.sig" data-tag="${t.id}" data-i="${i}" data-part="dir" title="Direction, seen from the first end">${SIG_DIRS.map(([v, l]) => `<option value="${v}"${sigDir(t, s) === v ? ' selected' : ''}>${DIR_GLYPH[v] || (v ? l : '–')}</option>`).join('')}</select>` : ''}<button class="x" data-act="sig-del" data-tag="${t.id}" data-i="${i}" title="Remove">✕</button></div>`).join('')}
     <div class="row" style="margin-top:6px"><input class="inp" id="sig-bulk" placeholder="Add: SCL, SDA, INT…"><button class="btn sm x" style="width:auto" data-act="sig-add" data-tag="${t.id}">Add</button></div>
-    <label class="fld"><span>Tag notes</span><textarea data-f="t.note" data-tag="${t.id}" placeholder="Voltage levels, pull-ups, standards…">${esc(t.note || '')}</textarea></label>
+    <label class="fld"><span>Notes on this type</span><textarea data-f="t.note" data-tag="${t.id}" placeholder="Voltage levels, pull-ups, standards…">${esc(t.note || '')}</textarea></label>
     <div class="btns">${uses > 1 && view.sel.size === 1 && edgeById([...view.sel][0]) ? `<button class="btn sm" data-act="tag-detach" data-tag="${t.id}" title="Edit signals for this connection only">Make unique copy</button>` : ''}
-    <button class="btn sm" data-act="tag-default" data-tag="${t.id}" title="Use this connection's line and arrow style as the tag default, and apply it to every connection with this tag">Apply line style to all</button></div>`;
+    <button class="btn sm" data-act="tag-default" data-tag="${t.id}" title="Use this connection's line and arrow style as the default for this type, and apply it to every connection of this type">Apply line style to all</button></div>`;
 }
 function inspTagOnly(t) {
   const uses = doc.edges.filter(x => x.tag === t.id).length;
-  return `<div class="sec"><h3><span class="kind">Tag</span></h3><p class="hint-sm">Edits apply to every connection using this tag.</p></div><div class="sec">${tagEditor(t, uses)}
-    <div class="btns"><button class="btn sm" data-act="focus-tag" data-tag="${t.id}">Highlight on canvas</button><button class="btn sm danger" data-act="tag-del" data-tag="${t.id}">Delete tag</button></div></div>`;
+  return `<div class="sec"><h3><span class="kind">Connection type</span></h3><p class="hint-sm">Edits apply to every connection of this type.</p></div><div class="sec">${tagEditor(t, uses)}
+    <div class="btns"><button class="btn sm" data-act="focus-tag" data-tag="${t.id}">Highlight on canvas</button><button class="btn sm danger" data-act="tag-del" data-tag="${t.id}">Delete this type</button></div></div>`;
 }
 function roEdge(e) {
   const t = tagOf(e), ends = endNodes(e).map(byId), bus = ends.length !== 2 || routeOf(e) === 'bus';
@@ -248,7 +248,7 @@ function roEdge(e) {
     ${t?.cat ? `<p class="hint-sm">${esc(t.cat)}</p>` : ''}
     ${t && e.label ? `<p style="margin:6px 0 0">${esc(e.label)}</p>` : ''}
     ${t && t.signals.length ? `<div class="ro-sec"><div class="k">Signals (${t.signals.length})</div>${sigTable(t)}</div><div class="btns"><button class="btn sm" data-act="toggle-expand">${e.expanded ? 'Hide' : 'Show'} signals on canvas</button></div>` : ''}
-    ${t?.note ? `<div class="ro-sec"><div class="k">Tag notes</div><div style="white-space:pre-wrap">${esc(t.note)}</div></div>` : ''}
+    ${t?.note ? `<div class="ro-sec"><div class="k">Notes on this type</div><div style="white-space:pre-wrap">${esc(t.note)}</div></div>` : ''}
     ${e.note ? `<div class="ro-sec"><div class="k">Notes</div><div style="white-space:pre-wrap">${esc(e.note)}</div></div>` : ''}</div>`;
 }
 function inspMulti(ids) {
@@ -258,8 +258,8 @@ function inspMulti(ids) {
     ${EDIT && ns ? boxRailHTML(ids.map(byId).filter(Boolean)) : ''}
     ${EDIT && ns >= 2 ? `<div class="fld"><span>Align and arrange</span>${alignButtons()}</div><p class="hint-sm">Distribute needs three or more. Row and Column line the boxes up 50 px apart in their current order.</p>` : ''}
     ${EDIT && ns ? `<div class="fld"><span>Colour for boxes</span>${swatches('color', null)}</div>` : ''}
-    ${EDIT && es ? `<p class="hint-sm">Click a tag in the palette to apply it to all selected connections.</p><div class="btns" style="margin:4px 0 8px"><button class="btn sm" data-act="tidy-sel">Tidy selected routes</button></div><div class="fld"><span>Route</span>${seg('route', null, [['', 'Default'], ...ROUTE_OPTS])}</div><div class="fld"><span>Line</span>${seg('style', null, [['solid', lineIcon('solid', 'none')], ['dashed', lineIcon('dashed', 'none')], ['dotted', lineIcon('dotted', 'none')]])}</div><div class="fld"><span>Arrows</span>${seg('arrow', null, [['none', lineIcon('solid', 'none')], ['end', lineIcon('solid', 'end')], ['both', lineIcon('solid', 'both')]])}</div>` : ''}
-    ${EDIT && ns >= 2 ? `<div class="btns"><button class="btn sm primary" data-act="mk-bus">Put ${ns} boxes on a bus line</button></div><p class="hint-sm">Uses the active tag. Choose Elbow or Curved on the bus afterwards for a tree or Y instead.</p>` : ''}
+    ${EDIT && es ? `<p class="hint-sm">Click a connection type in Insert to apply it to all selected connections.</p><div class="btns" style="margin:4px 0 8px"><button class="btn sm" data-act="tidy-sel">Tidy selected routes</button></div><div class="fld"><span>Route</span>${seg('route', null, [['', 'Default'], ...ROUTE_OPTS])}</div><div class="fld"><span>Line</span>${seg('style', null, [['solid', lineIcon('solid', 'none')], ['dashed', lineIcon('dashed', 'none')], ['dotted', lineIcon('dotted', 'none')]])}</div><div class="fld"><span>Arrows</span>${seg('arrow', null, [['none', lineIcon('solid', 'none')], ['end', lineIcon('solid', 'end')], ['both', lineIcon('solid', 'both')]])}</div>` : ''}
+    ${EDIT && ns >= 2 ? `<div class="btns"><button class="btn sm primary" data-act="mk-bus">Put ${ns} boxes on a bus line</button></div><p class="hint-sm">Uses the connection type picked for new connections. Choose Elbow or Curved on the bus afterwards for a tree or Y instead.</p>` : ''}
     ${EDIT ? `<div class="btns">${ns ? '<button class="btn sm" data-act="dup">Duplicate</button>' : ''}<button class="btn sm danger" data-act="del">Delete</button></div>` : ''}</div>`;
 }
 
@@ -372,7 +372,7 @@ const inspectorClick = e => {
 insp.addEventListener('click', inspectorClick);
 function newTag() {
   mutate(() => {
-    const t = { id: uid('t'), src: null, name: 'New tag', cat: 'Custom', color: 'pink', style: 'solid', arrow: 'both', signals: [{ name: 'SIG1', detail: '' }], note: '' };
+    const t = { id: uid('t'), src: null, name: 'New type', cat: 'Custom', color: freeColour('pink'), style: 'solid', arrow: 'both', signals: [{ name: 'SIG1', detail: '' }], note: '' };
     doc.tags.push(t);
     const es = [...view.sel].map(edgeById).filter(Boolean);
     if (es.length) es.forEach(e => applyTag(e, t.id)); else view.sel = new Set([t.id]);

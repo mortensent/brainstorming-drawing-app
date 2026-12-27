@@ -66,10 +66,11 @@ function problemsHTML(list) {
 const problemsFor = (edgeId, nodeId) => lastChecks.all.filter(p => (edgeId && p.edge === edgeId) || (nodeId && p.node === nodeId));
 function openChecks() {
   runChecks();
+  if (!lastChecks.all.length) { toast(`✓ ${countOf(doc.edges.length, 'connection')} checked. No problems found.`); return; }
   const live = lastChecks.all.filter(p => !p.accepted), acc = lastChecks.all.filter(p => p.accepted);
   const row = p => `<div class="prob ${p.sev}${p.accepted ? ' acc' : ''}"><span class="pi">${p.sev === 'error' ? '✕' : '!'}</span><span class="pm">${esc(p.msg)}</span><button class="linkbtn" data-dlg-act="show" data-id="${p.edge || p.node}">Show</button>${EDIT && p.sev !== 'error' ? `<button class="linkbtn" data-dlg-act="accept" data-key="${esc(p.key)}" data-host="${p.edge || p.node}">${p.accepted ? 'Undo' : 'Accept'}</button>` : ''}</div>`;
   $('#dlg-title').textContent = 'Checks';
-  $('#dlg-body').innerHTML = `<p class="hint-sm" style="margin-top:0">Ports are the hidden tags on boxes. A connection is checked against the ports at its ends: types must share a family, power must fit the voltage a load accepts, point-to-point ports take one connection, and addresses on a bus must differ. Boxes without ports are never at fault.</p>
+  $('#dlg-body').innerHTML = `<p class="hint-sm" style="margin-top:0">Ports are the connection types a box takes. A connection is checked against the ports at its ends: types must share a family, power must fit the voltage a load accepts, point-to-point ports take one connection, and addresses on a bus must differ. Boxes without ports are never at fault.</p>
     ${live.length ? `<div class="probs big">${live.sort((a, b) => (a.sev === 'error' ? 0 : 1) - (b.sev === 'error' ? 0 : 1)).map(row).join('')}</div>` : '<p style="margin:14px 0 0;font-weight:600;color:var(--st-done)">✓ No problems found.</p>'}
     ${acc.length ? `<details style="margin-top:14px"><summary class="hint-sm" style="cursor:pointer">Accepted (${acc.length})</summary><div class="probs big">${acc.map(row).join('')}</div></details>` : ''}`;
   $('#dlg').className = ''; $('#dlg').showModal();
@@ -101,7 +102,7 @@ function typeOptions(cur) {
 function portsSection(n) {
   const ports = n.ports || [], uses = portUses();
   const part = n.part && partById(n.part);
-  return `<div class="sub-h">Ports <small>hidden tags · used by Checks</small></div>
+  return `<div class="sub-h">Ports <small>what may connect here · used by Checks</small></div>
     ${ports.map((p, i) => { const pw = isPowerType(p.type), ad = ADDRESSED.has(p.type), u = uses.get(n.id + ':' + p.id) || 0, max = portMax(p);
       return `<div class="portrow"><span class="pdot" style="background:var(--c-${typeColor(p.type)})"></span>
         <input data-f="n.port" data-i="${i}" data-part="name" value="${esc(p.name)}" placeholder="Port name">

@@ -201,23 +201,21 @@ function wpHandles(it) {
   it.wps.forEach((p, i) => { s += `<circle class="wp" data-wp="${e.id}:${i}" cx="${p.x}" cy="${p.y}" r="6"><title>Drag to move · double-click to remove</title></circle>`; });
   return s;
 }
-function edgesSVG(items, focusEdges) {
+function edgesSVG(items, focusEdges, reach) {
   aggMap = new Map();
   let lines = '', pills = '', extra = '';
   const field = labelField(items);
   /* side: how far a fanned-out bundle's pill sits beside its lanes. */
-  const placePill = (px, py, pw, lp, res, owner, side = 0) => {
+  const placePill = (px, py, pw, lp, res, owner, side) => {
     const rect = (x, y) => ({ x: x - pw / 2 - 4, y: y - 13, w: pw + 8, h: 26 });
     const cands = [{ x: px, y: py }, ...alongRoute(res, pw + 8).flatMap(c => side ? [{ x: c.x - c.n.x * side, y: c.y - c.n.y * side }, { x: c.x + c.n.x * side, y: c.y + c.n.y * side }] : [{ x: c.x, y: c.y }]),
       ...[[lp.n, 26], [lp.n, -26], [lp.u, 36], [lp.u, -36], [lp.n, 52], [lp.n, -52]].map(([v, k]) => ({ x: px + v.x * k, y: py + v.y * k }))];
     return field.pick(cands.map(c => ({ ...c, r: rect(c.x, c.y) })), owner);
   };
-  const one = view.sel.size === 1 ? [...view.sel][0] : null, selNode = one && byId(one) ? one : null;
-  const touches = it => it.ends.some(en => en.nid === selNode);
-  const anyTouch = !view.traced && selNode && items.some(touches);
+  const touches = it => (it.edges || [it.e]).some(e => reach.edges.has(e.id));
   for (const it of items) {
     const res = it.result; if (!res || !res.paths.length) continue;
-    const faint = anyTouch && !touches(it) ? ' faint' : '', rad = it.style === 'ortho' ? CORNER : 0;
+    const faint = reach && !touches(it) ? ' faint' : '', rad = it.style === 'ortho' ? CORNER : 0;
     const main = res.paths[0], lp = it.kind === 'busline' ? busLabelPoint(it) : labelPoint(main);
     if (it.kind === 'agg') {
       aggMap.set(it.id, it);
@@ -258,9 +256,9 @@ function edgesSVG(items, focusEdges) {
       const side = exp ? (N - 1) / 2 * SP + 20 : 0;
       if (exp) { px -= lp.n.x * side; py -= lp.n.y * side; }
       if (res.dots.some(j => Math.hypot(j.x - px, j.y - py) < 40)) { const sh = name.length * 3.2 + 40; px += lp.u.x * sh; py += lp.u.y * sh; }
-      const pw = name.length * 6.4 + 28 + (N > 1 && !exp ? 20 : 0);
-      const best = placePill(px, py, pw, lp, res, it.id, side);
-      pills += pillSVG(`${trunk?'data-agg':'data-pill'}="${e.id}"`, dim + faint, best.x, best.y, name, tag ? col : 'slate', N > 1 && !exp ? N : 0, tag ? e.label : '', sel, Math.abs(lp.u.y) > Math.abs(lp.u.x), worst(lastChecks.byEdge.get(e.id)));
+      const attrs = `${trunk?'data-agg':'data-pill'}="${e.id}"`, flag = worst(lastChecks.byEdge.get(e.id)), color = tag ? col : 'slate', detail = tag ? e.label : '';
+      if (exp) { const best = placePill(px, py, name.length * 6.4 + 28, lp, res, it.id, side); pills += pillSVG(attrs, dim + faint, best.x, best.y, name, color, 0, detail, sel, Math.abs(lp.u.y) > Math.abs(lp.u.x), flag); }
+      else pills += wireNameSVG(attrs, dim + faint, placeWireName(field, px, py, wireNameW(name), res, it.id, detail), name, color, N > 1 ? N : 0, detail, sel, flag);
     } else { const fl = worst(lastChecks.byEdge.get(e.id)); if (fl) pills += `<g class="flag ${fl}" transform="translate(${r1(lp.x)},${r1(lp.y)})"><circle r="7.5"/><text y="3.6" text-anchor="middle">!</text></g>`; }
     if (exp) tail += signalLabels(it, list, lp, lane, field);
     lines += tail + endLabels(it, field) + '</g>';
@@ -285,20 +283,22 @@ function zoneSVG(z) {
 
 function renderLegend() {
   const el = $('#legend'), counts = new Map();
-  for (const e of doc.edges) if (e.tag && visibleConnection(e)) counts.set(e.tag, (counts.get(e.tag) || 0) + 1);
+  const drawn = new Map();
+  for (const e of doc.edges) if (e.tag && visibleConnection(e)) { counts.set(e.tag, (counts.get(e.tag) || 0) + 1); const d = drawn.get(e.tag) || {}; d[e.style] = (d[e.style] || 0) + 1; drawn.set(e.tag, d); }
   if (!counts.size) { el.style.display = 'none'; return; }
   el.style.display = '';
   el.className = view.legendOpen ? '' : 'closed';
-  let h = `<div class="lh" data-cmd="legend-toggle">Legend <span>${view.focusTag ? 'click again to clear' : counts.size + ' tags'} ${view.legendOpen ? '▾' : '▸'}</span></div>`;
+  let h = `<div class="lh" data-cmd="legend-toggle">Legend <span>${view.focusTag ? 'click again to clear' : countOf(counts.size, 'type')} ${view.legendOpen ? '▾' : '▸'}</span></div>`;
   for (const [id, c] of [...counts].sort((a, b) => b[1] - a[1])) {
     const t = tagById(id); if (!t) continue;
-    const dash = t.style === 'dashed' ? 'dashed' : t.style === 'dotted' ? 'dotted' : 'solid';
-    h += `<div class="li${view.focusTag === id ? ' on' : ''}" data-focus="${id}"><span class="ls" style="border-top-style:${dash};border-color:var(--c-${t.color})"></span>${esc(t.name)}<span class="ct">${c}</span></div>`;
+    const dash = Object.entries(drawn.get(id)).sort((a, b) => b[1] - a[1])[0][0];
+    h += `<div class="li${view.focusTag === id ? ' on' : ''}" data-focus="${id}"><span class="ls" style="border-top-style:${dash};border-color:var(--c-${t.color})"></span>${esc(t.name)}${c > 1 ? `<span class="ct">${c}</span>` : ''}</div>`;
   }
   el.innerHTML = h;
 }
 
 function renderTop() {
+  renderStart();
   if (EDIT) { const ti = $('#doc-title'); if (document.activeElement !== ti) ti.value = doc.title; }
   $('#doc-title-ro').textContent = doc.title;
   document.title = doc.title + ' · Linkboard';
@@ -307,10 +307,10 @@ function renderTop() {
   document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === view.tool));
   $('[data-cmd="undo"]').disabled = !undoStack.length;
   $('[data-cmd="redo"]').disabled = !redoStack.length;
-  const cc = $('#checks-cnt'), cb = $('#checks-btn'); cc.textContent = lastChecks.errors + lastChecks.warnings || '';
+  const cc = $('#checks-cnt'), cb = $('#checks-btn'), mc = $('#more-cnt'); cc.textContent = mc.textContent = lastChecks.errors + lastChecks.warnings || ''; mc.classList.toggle('err', lastChecks.errors > 0);
   cc.classList.toggle('err', lastChecks.errors > 0); cb.title = lastChecks.errors + lastChecks.warnings ? `${lastChecks.errors + lastChecks.warnings} things to check` : 'Tools';
   const hint = $('#hint');
-  if (!EDIT) hint.textContent = 'Hover or tap a connection tag to see its signals · drag to pan · pinch or scroll to zoom';
+  if (!EDIT) hint.textContent = 'Hover or tap the name on a connection to see its signals · drag to pan · pinch or scroll to zoom';
   else if (view.tool === 'box' && view.newPart) hint.textContent = `Click to place “${partById(view.newPart)?.name || 'part'}”, and again for another · Esc to stop`;
   else if (view.tool === 'box') hint.textContent = `Click to place a ${SHAPES.find(s => s[0] === view.newShape)?.[1].split(' /')[0].toLowerCase()}, and again for another — inside a box to nest it · Esc to stop`;
   else if (view.armSig && sigById(view.armSig)) hint.textContent = `Click boxes to give them ${sigById(view.armSig).name} · Esc to stop`;

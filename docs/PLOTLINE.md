@@ -1,0 +1,52 @@
+# Plotline
+
+Plotline is the app for data: open it, change it, plot it, and come back to it later. It is served at `/plotline/` and listed in the app switcher. Presentations in Side quest can use any plot made here and keep it up to date.
+
+![Plotline with a table on the left and its plot on the right](screens/plotline.png)
+
+A **project** holds tables and the plots made from them. The tabs on the left are the tables, the tabs on the right are the plots. Everything saves as you go, in this browser.
+
+## Getting data in
+
+Open or drop a CSV or Excel file, paste cells from a spreadsheet, type in a new table, pick a file from the `data/` folder on the server, or read a curve off a picture. **＋ Data** adds more to the same project.
+
+## Changing data
+
+The numbers you opened are never overwritten. Each change is a **step**, listed above the table. Click a step to edit it, turn it off, move it or take it out. When the file changes, the steps run again on the new numbers.
+
+| Step | What it does |
+| --- | --- |
+| **＋ Column** | A new column from a formula, such as `[Torque] * [Speed] * pi / 30`. The result shows while you type. |
+| **Filter**, **Sort** | Keep or leave out rows by a range, a name or a test. |
+| **Summarise** | One row for each group, with the mean, SD, median, lowest, highest, total or count. The SD becomes error bars. |
+| **More → Combine with another table** | Add another table's rows underneath, or its columns alongside, matched by a shared column. Values between readings can be interpolated. |
+| **More → Fill gaps**, **Even steps along X** | Bridge missing readings, or read every column at regular steps. |
+| **More → Frequency spectrum** | Amplitude against frequency (FFT with a Hann window). |
+| **More → Columns into rows**, **Rows into columns**, **Swap** | Change the shape of the table. |
+| Typing in a cell | Kept as a step for a file. In a table made here the cell simply changes. |
+| Right-click rows | Take them out, or keep only those. |
+| Double-click a heading | Rename it. Later steps and the plots follow. **Column ▾** also converts units. |
+
+Formulas can use `slope`, `area`, `smooth`, `total`, `change`, `prev`, `mean`, `sd`, `min`, `max`, `if`, `round`, trigonometry and more. The list is under **Functions**. Angles are in radians.
+
+## Plotting
+
+The plot editor is the one in Side quest: see [Plots from data](SIDEQUEST.md#plots-from-data) for roles, graph types, fits, outliers, steps and reading lines. Point at the plot to find a reading's row in the table. **＋ Plot** makes another plot of the same table. **Source line** puts the file, its date and the test conditions under the plot, there and on slides. **Share** saves a PNG or SVG picture, the table as it stands, or a backup.
+
+## All plots, and examples
+
+**All plots** shows every plot in every project as pictures, with a search over names, columns and graph types. Below them are finished examples. An example always opens as your own copy. **Keep a copy as an example** adds a project of yours to them.
+
+## Using a plot in a presentation
+
+- **Add to presentation** puts the plot on a new slide, or on the slide you came from. If the presentation is open in another tab, it appears there.
+- In Side quest, **＋ Insert → Plot from Plotline** shows all your plots in the colours of that presentation.
+- A plot on a slide follows the one in Plotline: change it here and the slide updates. Its place and size belong to the slide. Double-click it to edit it in Plotline, or choose **Edit only on this slide** to stop following.
+- A plot made on a slide can **Move to Plotline**.
+- The data is copied into the presentation, so presenting and exported files do not need Plotline.
+
+## Where it lives
+
+`src/plotline/` holds the page, the table (`grid.js`), the step windows (`prep.js`), the project and saving (`store.js`) and the gallery. The step engine is `src/shared/plot-prep.js`. The plot editor and drawing are shared with Side quest (`src/shared/plot-*.js`).
+
+A project is stored as `plotline.doc.<id>`, with a list in `plotline.index`. A data set keeps the text it was read with in `sheets` and its steps in `prep`, by sheet name. Tables over about 40 kB go in the browser's file store and travel inside backups. A plot on a slide has `link: { doc, plot, v }`, where `v` is the version it was copied from.

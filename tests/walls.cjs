@@ -1,5 +1,6 @@
 // Drawing and arranging walls in Floorplan with real pointer, keyboard and touch input.
 const {chromium}=require('playwright');
+const {reset,first}=require('./shell.cjs');
 const assert=require('node:assert/strict');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
@@ -18,7 +19,7 @@ const shots=process.env.SHOTS;
   const walls=()=>p.evaluate(()=>wallsOf(room.items).map(l=>[l.a,l.b].map(q=>q.map(n=>Math.round(n)||0)).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).flat()));
   const report=()=>p.evaluate(()=>$('report').innerText||$('report').textContent);
   const shot=async n=>{if(shots)await p.screenshot({path:path.join(shots,n+'.png')})};
-  const fresh=async plan=>{await p.selectOption('#plan',plan);await p.click('#reset');await p.keyboard.press('Escape')};
+  const fresh=async plan=>{await p.selectOption('#plan',plan);await reset(p);await p.keyboard.press('Escape')};
 
   // Click from corner to corner: one run, square corners, no conflicts.
   await fresh('Blank room');
@@ -139,7 +140,7 @@ const shots=process.env.SHOTS;
   assert.deepEqual(await walls(),[[4500,3000,8000,3000]],'stays joined to the shared wall');
 
   // Plans saved before this change still open, and their walls behave.
-  await p.selectOption('#plan','House');await p.click('#reset');
+  await p.selectOption('#plan','House');await reset(p);
   assert.match(await report(),/No conflicts/);await shot('house');
   await p.evaluate(()=>{room.items=room.items.filter(i=>i.type!=='Wall');room.items.push(item('Wall',3200,0,120,3000),item('Wall',0,3000,2100,120),item('Wall',3000,3000,320,120));render()});
   await click(3260,1500);await drag(3260,1500,3560,1500);

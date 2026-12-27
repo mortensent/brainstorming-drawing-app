@@ -9,7 +9,7 @@ function renderPalette() {
   renderSignalPane();
   const at = $('#active-tag');
   at.className = 'active-tag' + (view.activeTag ? ' set' : '');
-  at.innerHTML = view.activeTag ? `New connections: <b>${esc(activeTagName())}</b><button data-cmd="clear-active" title="Clear">✕</button>` : 'Pick a tag to use for new connections, or to apply to the selected connection.';
+  at.innerHTML = view.activeTag ? `New connections: <b>${esc(activeTagName())}</b><button data-cmd="clear-active" title="Clear">✕</button>` : 'Pick a type to use for new connections, or to apply to the selected connection.';
   const q = view.search.trim().toLowerCase();
   const match = t => !q || t.name.toLowerCase().includes(q) || (t.cat || '').toLowerCase().includes(q) || t.signals.some(s => s.name.toLowerCase().includes(q));
   const item = (t, kind) => {
@@ -19,7 +19,7 @@ function renderPalette() {
   };
   let h = '';
   const mine = doc.tags.filter(match);
-  if (mine.length || !q) h += `<details class="cat" open data-cat="__doc"><summary>In this diagram <span class="n">${doc.tags.length}</span></summary><div class="tag-list">${mine.map(t => item(t, 'tag')).join('') || '<p class="hint-sm" style="padding:0 6px">Tags you use appear here.</p>'}</div></details>`;
+  if (mine.length || !q) h += `<details class="cat" open data-cat="__doc"><summary>In this diagram <span class="n">${doc.tags.length}</span></summary><div class="tag-list">${mine.map(t => item(t, 'tag')).join('') || '<p class="hint-sm" style="padding:0 6px">Types you use appear here.</p>'}</div></details>`;
   for (const g of PALETTE) {
     const its = g.items.map(i => TPL.get(i[0])).filter(match);
     if (!its.length) continue;

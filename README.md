@@ -10,7 +10,7 @@ Open the generated [Linkboard page](app/index.html) directly or use the existing
 
 ## The interface
 
-The drawing, slide or plan fills the window. All three apps work the same way.
+The drawing, slide or plan fills the window. The apps work the same way.
 
 - **Beside the selection.** Select something and its main actions appear next to it: box type, colour, connect and the value people change most. **⋯** or a right-click has the rest.
 - **＋ Insert** holds everything you can add in one searchable list. Click to place in a free spot, or drag to a position.
@@ -23,6 +23,15 @@ The drawing, slide or plan fills the window. All three apps work the same way.
 Choose **＋ Insert** and pick a control, sum, threshold or gate. **All logic** shows every type. To convert an existing box, select it and choose its type in the bar beside it. In Linkboard the value or limit is edited in that bar. In Side quest it is edited on the slide itself: drag a slider, type a limit or flip a switch.
 
 Side quest shares properties across slides using the same model. Adding or removing interactive boxes or changing their wiring gives that slide an independent copy, leaving the other slides and source drawing intact.
+
+Linkboard comes with six interactive drawings. Choose **▾ → New drawing → From an example**, pick one under **Interactive**, then press **Present**. Each opens as a new drawing, so you can change it freely.
+
+- **Dice game** (`?example=dice`): one button rolls a D20 against an armour class and three D6 for damage. A miss gives 0, a hit the damage and a 19 or 20 twice the damage.
+- **Battery life** (`?example=battery`): days per charge from current, time awake and battery size.
+- **Tolerance stack-up** (`?example=tolerance`): builds random assemblies and counts how many fit between two limits.
+- **Machine interlock** (`?example=interlock`): start, stop, guard and overheating around a latch.
+- **Price breaks** (`?example=order`): a quote with quantity prices, options and a budget.
+- **Project approval** (`?example=approval`): cost, lead time and voltage checks. The values in all of them are illustrative.
 
 To try a complete example in Linkboard, choose **＋ Insert → Decision example** on a blank drawing and then **Present**. The example adds boxes and ordinary connections to the current drawing, so you can undo it. Change the cost, lead time, approval switch or voltage. Select the title of **Proceed** to see which conditions passed. **Reset** restores defaults and clears timer, counter, latch and signal history state.
 
@@ -95,13 +104,13 @@ At phone width the same controls move to the bottom. Tap a box for its value and
 
 Select a box and choose **Threshold** as its type, then connect a numeric input to it. Change the comparison and limit in the bar beside it, or on the slide in Side quest. **Details** adds a slider, hysteresis and the margin. Units and step size come from the connected input. A single-input Compare box has the same controls. Two-input comparisons still use the second signal as the limit.
 
-In the Side quest scene editor, select a Threshold box to change the rule for every view of that drawing in this deck. The drawing in Linkboard keeps its own settings. During a presentation, select a Threshold card to try a temporary rule. The audience sees the updated rule and result. Reset, loading a scenario or starting a new run restores the saved settings.
+In the Side quest slide editor, select a Threshold box to change the rule for every view of that drawing in this deck. The drawing in Linkboard keeps its own settings. During a presentation, select a Threshold card to try a temporary rule. The audience sees the updated rule and result. Reset, loading a scenario or starting a new run restores the saved settings.
 
 ### Using a decision in Side quest
 
 Open the [project approval example](app/sidequest/index.html?demo=decisions&slide=1), press **Present**, then choose **Scenarios → Over budget**. Select **Why?** to inspect the decision and **Review requirements** to try another value.
 
-On a scene, choose **Use a drawing…** to import a saved Linkboard model. In **Live decisions**, choose a Boolean result and required state for Continue or a side quest. **Recommend** highlights a route. **Restrict** blocks that route until the condition passes or the presenter selects **Override**. **Automatic** follows a transition from unmet to met while presenting. If several qualify together, Continue takes priority, followed by side quests in order. Backtracking remains available.
+On a slide, choose **Use a drawing…** to import a saved Linkboard model. In **Live decisions**, choose a Boolean result and required state for Continue or a side quest. **Recommend** highlights a route. **Restrict** blocks that route until the condition passes or the presenter selects **Override**. **Automatic** follows a transition from unmet to met while presenting. If several qualify together, Continue takes priority, followed by side quests in order. Backtracking remains available.
 
 ### Arranging slides
 
@@ -129,7 +138,7 @@ Slides referencing the same drawing share inputs and running timers. Choose **Or
 
 A value is something the whole presentation shares: a name, a number, a choice or a yes/no. **{ } Values** above the slide (in **⋯** on a phone) lists them, each with a default.
 
-- **Show it** in any text, chart data or speaker notes by typing its name in curly brackets, such as `{Price}`. Typing `{` offers the names. Renaming a value updates every slide.
+- **Show it** in any text, plot data or speaker notes by typing its name in curly brackets, such as `{Price}`. Typing `{` offers the names. Renaming a value updates every slide.
 - **Set it** on a slide with the **Values table** layout (one choice on its own becomes large answer buttons), with a button, or as a slide opens. Buttons and opening values are under **Live** in Details. A button can also open another slide.
 - **Link a diagram** in a box's Details. A slider, number, switch, dropdown or text box has **Shared value**, and moves with it both ways. Any other box has **Save result as**, so other slides can use what it works out.
 - **Choose the next slide** with it, under **Next slide chosen by** in Details.
@@ -160,9 +169,21 @@ Doors and windows snap into drawn walls and the outside wall, slide along them, 
 
 Plans save in the current browser on this device. Existing prototype layouts are available under their original names. Use **File → Download backup** to transfer a plan and **File → Open backup** to import a separate copy. **File → Recovery copies** also opens a separate copy.
 
+## Plotline
+
+Open [Plotline](app/plotline/index.html) from the app switcher to work on data. Open or paste a table, add columns by formula, filter, summarise or combine tables, and plot the result. Every change is a step you can edit later, and the file you opened stays as it was. Plots can be added to any presentation in Side quest, which then follows them. See [docs/PLOTLINE.md](docs/PLOTLINE.md).
+
+![Plotline with a table on the left and its plot on the right](docs/screens/plotline.png)
+
+## Partlist
+
+Open [Partlist](app/partlist/index.html) from the app switcher to review a parts list. Open a CSV or Excel export, or a STEP assembly, and go through it line by line. Picking a line lights its part in 3D, and picking a part finds its line. It adds up cost, mass and lead time, finds what does not match the model, lists what to buy, and compares revisions. Lists can be shown in Side quest. See [docs/PARTLIST.md](docs/PARTLIST.md).
+
+![Partlist with an assembly on the left and its 3D model on the right](docs/screens/partlist.png)
+
 ## Development
 
-Edit the templates and JavaScript in [src](src). Each app has its own index template, stylesheet and source modules. The build expands `/* @inline … */` markers in order, including shared drawing geometry, wiring checks, storage and attachment management. Keep all three generated pages in sync with the source.
+Edit the templates and JavaScript in [src](src). Each app has its own index template, stylesheet and source modules. The build expands `/* @inline … */` markers in order, including shared drawing geometry, wiring checks, storage and attachment management. Keep all five generated pages in sync with the source.
 
 ```sh
 python3 build.py
@@ -186,6 +207,12 @@ node tests/backdrops.cjs
 node tests/dropdown.cjs
 node tests/choose-slide.cjs
 node tests/values.cjs
+node tests/plot-engine.cjs
+node tests/plots.cjs
+node tests/plotline.cjs
+node tests/bom-engine.cjs
+node tests/partlist.cjs
+node tests/engineering.cjs
 node tests/arrange-slides.cjs
 node tests/chance-engine.cjs
 node tests/chance.cjs
@@ -194,6 +221,8 @@ node tests/ranges.cjs
 node tests/attack-engine.cjs
 node tests/attack.cjs
 node tests/routing.cjs
+node tests/guidance.cjs
+node tests/live-examples.cjs
 ```
 
 Set `CHROME_PATH` to use an existing Chromium installation. GitHub Actions runs the build check and browser tests on pushes and pull requests.
@@ -230,7 +259,7 @@ Named revisions live in IndexedDB for this browser and origin, separately from r
 - **Routing** ([docs/ROUTING.md](docs/ROUTING.md)):
   - Elbow routes avoid boxes and settle one lane apart. Crossings get line jumps.
   - Exit sides are chosen by trying them, and a repair pass reduces crossings. Connections sharing a corridor are put in lane order, so they don't cross on the way in or out.
-  - Tag names, signal names and pin labels move along their route when their usual spot is covered by a box, another label or another line.
+  - Connection names, signal names and pin labels move along their route when their usual spot is covered by a box, another label or another line.
   - Routes stay put until something they touch moves, and they are saved with the diagram.
 - **Steering the routes by hand**:
   - Drag any run of a selected elbow route; dragging an end run pulls a bend into it. A hand-edited route is kept exactly, and its ends follow when boxes move.
@@ -238,13 +267,13 @@ Named revisions live in IndexedDB for this browser and origin, separately from r
   - Pin the side a connection leaves from or arrives at, and add pin labels at each end.
   - Curved and straight routes take bend points.
 - **Trace signal.** Select a connection or box and choose a conductor. The matching lanes light up across branches, shared ports and mapped connector pins. Try **New → Trace a signal**. Select the controller and choose SDA, then preview either path at J2. Enter the same pin ID in the two J2 fields to save a join. Use different IDs for independent paths. Pin IDs are local to a box and can join differently named conductors across ports. Without explicit pins, the same unambiguous signal name on the same assigned port carries through. A shared name alone only offers a preview. **Clear** ends the trace.
-- **Tags (signal bundles)**: a connection carries a tag such as `I2C` (SCL, SDA) or `Sensor Connection` (5V, GND, RX, TX). The canvas shows the tag name, a signal count and a line weight. Hovering lists the signals. Clicking the tag fans the line out into one labelled line per signal, and the **Signals** toolbar button does this for every connection.
+- **Connection types (signal bundles)**: a connection has a type such as `I2C` (SCL, SDA) or `Sensor Connection` (5V, GND, RX, TX). The canvas shows the name, a signal count and a line weight. Hovering lists the signals. Clicking the name fans the line out into one labelled line per signal, and the **Signals** toolbar button does this for every connection.
 - **Signals on the canvas.** Right-click a connection for everything about its signals. Right-click one lane of a fanned-out bundle, or its name, for that one signal.
   - **Signals carried**: tick off the ones this connection doesn't use, such as INT on a sensor that only wires SDA and SCL. On a bus, **Signals at one box** leaves a signal out of one branch only. Lanes that aren't carried aren't drawn, traced or checked.
-  - **Direction**: each signal is out, in, both, power or ground, seen from the connection's first end. Built-in tags come with directions already set (UART TX out, RX in; SPI MISO in…). A fanned-out lane shows its flow with an arrow, and the name it has at each end: the first box's TX is the other box's RX, shown as `TX→RX`.
+  - **Direction**: each signal is out, in, both, power or ground, seen from the connection's first end. Built-in connection types come with directions already set (UART TX out, RX in; SPI MISO in…). A fanned-out lane shows its flow with an arrow, and the name it has at each end: the first box's TX is the other box's RX, shown as `TX→RX`.
   - **Breakouts**: **Add breakout here** puts a breakout on a bundle, splitting it into two connections. Draw connections from the breakout's other side to split signals off. For example, a Sensor Connection (5V, GND, RX, TX) arrives, then 5V and GND go on to the power rail and RX and TX go on to the UART. Conductors join by name through a breakout (5V to 5V, `+5V` to `5V`, TX to TX). Double-click a breakout to see its wiring, cross-wire one signal or stop it there. A breakout is also in the shape palette, and **New breakout here** is on the canvas menu.
   - **Nets**: a net is everything electrically joined, across connections, connectors, shared ports and breakouts. Rails and ground (5V, 3V3, GND, VBUS…) are one net wherever they appear. Click a signal's name to highlight its net, and double-click to name it. Every conductor in the net takes the name, and conductors given the same name are one net. Right-click empty canvas → **Nets** lists them all.
-- **Placing from Insert.** Drag a shape or part straight onto the drawing (into a container if you drop it in one). Or click it to place it in a free spot, ready to name. Press `B` to place several with repeated clicks, until `Esc`. Drag a tag onto a connection to apply it.
+- **Placing from Insert.** Drag a shape or part straight onto the drawing (into a container if you drop it in one). Or click it to place it in a free spot, ready to name. Press `B` to place several with repeated clicks, until `Esc`. Drag a connection type onto a connection to apply it.
 - **Signals (single wires).** The **Signals** tab holds named wires that aren't part of a bundle, such as `IMU_INT`. Drag one onto a box, or click it and then click boxes. Each box shows a flag: `→ IMU_INT · INT1` drives it, `← IMU_INT · PA3` listens. On a box with ports it takes a free GPIO, so the MCU's interrupt input uses one of its GPIOs and counts against it. Click a flag to highlight every box on the signal, double-click it to set the pin, and right-click it for drive/listen, port, or removal. Right-click a box → **Add signal** too. Checks: a signal on only one box, two boxes driving it, nothing driving it, and a GPIO port over its limit.
 - **Power rails as flags.** A rail is a signal of kind *rail*. Its flags sit on the top edge of each box on it: filled where the box makes the rail, outlined where the box runs from it. Click a flag to highlight every box on the rail. Right-click a box → **Add rail flag** to put one on by hand. Right-click a flag → **Draw as lines instead** to draw lines from the box that makes the rail to every box on it. Right-click a line → **Show as flags** does the reverse. Use flags for anything that reaches so many boxes that lines would only clutter the drawing: rails, reset, enable, sync. Checks: a rail that nothing makes, and a rail made by two boxes.
 - **Board overview from an Altium release** ([docs/ALTIUM.md](docs/ALTIUM.md)). **New → From an Altium release…** reads the release ZIP: its IPC-2581 output and the BOM spreadsheet in the same assembly folder. It also reads a Protel or WireList netlist (`.NET`) with a BOM (`.xlsx` or `.csv`).
@@ -255,7 +284,7 @@ Named revisions live in IndexedDB for this browser and origin, separately from r
   - **Details.** Double-click a box for the sums and the folded parts.
   - **Updating.** Importing a newer release keeps your layout and your choice of flags or lines for each net.
   - **Example.** **New → Board overview example** loads an example release.
-- **Palettes**: built-in tags for Power, Communications, Signals, Mechanical (gear mesh, couplings, bolted joints, bearings and so on), Fluid & Thermal, and Project (then, depends on, verifies, delivers, assigned to and so on). You can also add custom tags. Every tag a diagram uses is copied into the diagram, so exported files are self-contained.
+- **Palettes**: built-in connection types for Power, Communications, Signals, Mechanical (gear mesh, couplings, bolted joints, bearings and so on), Fluid & Thermal, and Project (then, depends on, verifies, delivers, assigned to and so on). You can also add custom types. Every connection type a diagram uses is copied into the diagram, so exported files are self-contained.
 - **Logic tracking** ([docs/CHECKS.md](docs/CHECKS.md)):
   - Boxes carry hidden *ports* (type, direction, voltage, address, capacity).
   - Connections attach to ports and are checked: families, voltage, two supplies, nothing driving a line, address clashes, capacity and CAN termination. Problems are flagged with ! and listed under **Checks**.
@@ -269,7 +298,7 @@ Named revisions live in IndexedDB for this browser and origin, separately from r
 - **Plan**: start dates, a schedule worked out from Then, Depends on and Verifies links, a timeline with the critical path, weekly workload per person, and percent-done roll-ups on containers.
 - **Export**: PNG (1–4×), PDF (A4, A3, Letter or fit), print to vector PDF, SVG, and interactive HTML. Each can include a title block and legend, in light or dark colours.
 - **Project fields**: each box can have an owner, hours, a status and a due date. Containers show the hours of everything inside them, and **Summary** breaks the hours down by person and by status.
-- **Legend**: click a tag to highlight its connections and dim the rest.
+- **Legend**: click a connection type to highlight its connections and dim the rest.
 - **Sharing**:
   - *Share → Export view-only HTML* makes a single file anyone can open to pan, zoom, hover and expand. It cannot be edited.
   - *Share → Export editable HTML* makes a single file that opens straight into the editor with the diagram loaded.
@@ -317,21 +346,25 @@ See [docs/INTEGRATION.md](docs/INTEGRATION.md) for the storage adapter (local st
 
 **Switching apps.** Click the logo at the top left of either app to switch between them. The list lives in `app/apps.json`, so a new app in the series needs one entry there.
 
-**Presentations.** A gallery of eight example talks (an introduction to Linkboard and Side quest, design review, teaching, business review, data story, onboarding, pitch, update) and your own presentations. Examples never change: the first edit makes your own copy, and any presentation can be duplicated to experiment safely.
+**Presentations.** A gallery of example talks (an introduction to Linkboard and Side quest, two design reviews, teaching, business review, data story, onboarding, pitch, update) and your own presentations. Examples never change: the first edit makes your own copy, and any presentation can be duplicated to experiment safely.
 
-**Building a talk.** Side quests are stubs (extra slides, back to the next one) or detail paths (the in-depth version of the next slides, taken instead of them). Click, double-click or right-click anything to edit it; choosing a transition previews it. Slides take pictures (with background removal), interactive charts (hover to read values, drag to zoom; the audience window follows) and diagrams drawn in Linkboard, which stay linked so every save in Linkboard updates the slide.
+**Building a talk.** Side quests are stubs (extra slides, back to the next one) or detail paths (the in-depth version of the next slides, taken instead of them). Click, double-click or right-click anything to edit it; choosing a transition previews it. Slides take pictures (with background removal), interactive plots of CSV and Excel data (error bars, fits with their numbers, outliers, views to step through; the audience window follows) and diagrams drawn in Linkboard, which stay linked so every save in Linkboard updates the slide.
 
 **Data viewers.** Slides that hold more than the screen and are browsed while presenting: **Signals** (bytes or a logic-analyser capture decoded as I2C, UART or SPI, with pan, zoom, search and waypoints), **Messages** (saved protobuf data decoded against its `.proto`, searchable), and **Document** (PDFs, local STEP models with rotation and measurement, or a hosted Altium release). Stubs from a questions hub return to the hub.
+
+**Plots from data.** Open a CSV or Excel file, paste cells, pick a file from the `data/` folder on the server, or read a curve off a picture. Say which column is X, Y1, Y2 or an error, choose one of 36 graph types drawn from your own data, then fit curves and mark outliers. See [Plots from data](docs/SIDEQUEST.md#plots-from-data).
+
+**Engineering reviews.** Slides for formulas with sliders, sequences and timing against a deadline, weighted trade studies, parts lists in 3D and requirements that check themselves. Pointing at a part lights it in every view on the slide, and a plot can replay the run-up to a moment while the diagram shows what each part measured. See [Engineering reviews](docs/SIDEQUEST.md#engineering-reviews).
 
 **Timing.** Every slide has a time (typed, rehearsed, or guessed), so the main path and each side quest show what they cost. Rehearse to time each slide; set a time for the talk and the presenter view says when you will finish and which side quests still fit. Export a handout of the talk as given: the route on the map, the slides in order, and the side quests not taken as an appendix.
 
 **Wire it yourself.** A diagram slide can be presented without its connections: drag from box to box to wire it, then Check marks each wire and counts what is missing. Choose Connectivity, Engineering or Expert grading in the inspector.
 
-**Fast travel.** While presenting, G (or a pinch) shrinks the slide into its card on the map; choose any scene and the camera dives into it. Stepping onto or off a side quest rises briefly to the map, lights up the quest's region and names it (deck setting: off, side quests, or every step). The map has a backdrop drawn from the deck (20 styles, from islands and a circuit board to a knitted jumper, most with small movements) with named side-quest regions and soft edges.
+**Fast travel.** While presenting, G (or a pinch) shrinks the slide into its card on the map; choose any slide and the camera dives into it. Stepping onto or off a side quest rises briefly to the map, lights up the quest's region and names it (deck setting: off, side quests, or every step). The map has a backdrop drawn from the deck (20 styles, from islands and a circuit board to a knitted jumper, most with small movements) with named side-quest regions and soft edges.
 
 **Both apps:**
 
-- **Copy and paste.** Ctrl+C, Ctrl+X and Ctrl+V go through the system clipboard, so boxes copied in Linkboard paste into a Side quest scene and the reverse. Right-click or long-press for the same commands.
+- **Copy and paste.** Ctrl+C, Ctrl+X and Ctrl+V go through the system clipboard, so boxes copied in Linkboard paste into a Side quest slide and the reverse. Right-click or long-press for the same commands.
 - **Tablets.** Pinch to zoom. Long-press opens the right-click menu.
 - **Pens.** The barrel button is a right-click, and the eraser end deletes what it touches. A resting palm is ignored while the pen is in use.
 
@@ -372,7 +405,7 @@ Use **Exclude** for a connection that should be omitted from the power model. Ea
 Open `/?example=power` for a sensor with separate logic and analogue supplies, alongside I²C, CAN controller and PWM connections.
 
 - **View → Power connections** hides or shows power wiring and power badges for the current view. Budgets still include every input. Image exports follow the current view. Reopening the drawing restores visibility.
-- **Routing → Shared power buses** groups compatible automatic routes with the same source, output port and power tag. This setting is stored in the drawing. Hand-routed connections stay separate. Click a bus to select a branch for editing. The bus label counts wired devices' demand. An unallocated estimate appears on the regulator instead.
+- **Routing → Shared power buses** groups compatible automatic routes with the same source, output port and power type. This setting is stored in the drawing. Hand-routed connections stay separate. Click a bus to select a branch for editing. The bus label counts wired devices' demand. An unallocated estimate appears on the regulator instead.
 - Select a connected device and choose **+ Power input**, or select a rail in the budget planner and choose **+ Existing device input**. Name each input, select the upstream rail and enter current or power. Each input accepts a single value or min / typical / max. Click an input to edit or disconnect it.
 - Each input has its own connection and appears on its rail. The main grid edits the first input's electrical values. The device's wattage includes all inputs. Currents on separate rails stay separate. Cost and mass count once. Each additional input needs its own dedicated edge.
 
@@ -426,12 +459,12 @@ Open **New → Follow the event** or `?example=events` for a motor-control syste
 - **Shared REST / Postgres storage server:** Run `python3 server/storage_server.py --port 4210` for a shared REST backend (`/api/drafts`, `/api/parts`, `/api/interfaces`, `/api/revisions`, `/api/assets`) with PostgreSQL schema in [server/schema.sql](server/schema.sql) and zero-dependency SQLite fallback.
 
 
-### Engineering exports, visible ports, tag inheritance & scale navigation
+### Engineering exports, visible ports, type inheritance & scale navigation
 
 - **BOM & Netlist exports:** Under **Share → Data**, export a grouped **BOM (CSV)** (part numbers, quantities, costs, mass, power) or a **Netlist (CSV / JSON)** covering all nets, per-signal pin mappings, ports, single-wire signals, protocol settings and physical cable properties.
 - **Visible edge ports & per-signal pin mapping:** Turn on *Show port names on boxes* in the diagram inspector to draw interactive port pins along box edges (drag from a pin to connect directly to that port). Edit per-signal pin mappings (`From → To`) and physical properties (cable, length, gauge, connector, shield) in the connection inspector.
-- **Tag inheritance, protocol parameters & logic-voltage checks:** A tag can extend another tag to inherit its signals and protocol parameters (speed/bitrate, logic voltage, gear ratio, torque). Non-power ports accept a *Logic V* domain (e.g. `3.3`, `5`), and **Checks** flags logic-level mismatches.
-- **Scale, navigation & layered auto-layout:** Press **M** (or **View → Minimap**) to pan with a live minimap; press **Ctrl+K** (**Find**) to jump to any box, net, signal, tag or review item; filter by perspective (**Electrical**, **Power**, **Communications**, **Mechanical**, **Project**, or isolate a subsystem); **Drill down** into any container with a breadcrumb bar and boundary external boxes; enable **Auto-resize** on containers; and run **Routing → Auto-layout** (left → right or top → bottom) on the whole diagram or a single container.
+- **Type inheritance, protocol parameters & logic-voltage checks:** A connection type can extend another connection type to inherit its signals and protocol parameters (speed/bitrate, logic voltage, gear ratio, torque). Non-power ports accept a *Logic V* domain (e.g. `3.3`, `5`), and **Checks** flags logic-level mismatches.
+- **Scale, navigation & layered auto-layout:** Press **M** (or **View → Minimap**) to pan with a live minimap; press **Ctrl+K** (**Find**) to jump to any box, net, signal, connection type or review item; filter by perspective (**Electrical**, **Power**, **Communications**, **Mechanical**, **Project**, or isolate a subsystem); **Drill down** into any container with a breadcrumb bar and boundary external boxes; enable **Auto-resize** on containers; and run **Routing → Auto-layout** (left → right or top → bottom) on the whole diagram or a single container.
 
 
 ### Shared server, importers, collaboration & project views (M3–M5)

@@ -23,17 +23,16 @@ insp.addEventListener('input', e => {
   }
   else if (el.dataset.dvmarkName) { const o = el.dataset.dvmarkName; s.c[o].marks[+el.dataset.i].name = el.value; changed(true); refreshSoft(); }
   else if (el.dataset.dvmarkPage !== undefined) { s.c.doc.marks[+el.dataset.i].page = Math.max(1, +el.value || 1); changed(true); refreshSoft(); }
-  else if (el.dataset.ch) { s.c.chart = { ...(s.c.chart || {}), [el.dataset.ch]: el.value }; changed(true); refreshSoft(); }
 });
 insp.addEventListener('change', e => { if (e.target.matches('[data-deck-motion]')) { const on = e.target.checked; mutate(() => { if (on) delete deck.mapmotion; else deck.mapmotion = 'off'; }); drawMotion(); } });
 insp.addEventListener('change', e => { const el = e.target; if (el.dataset.deck === 'budget') mutate(() => { const v = Math.max(0, +el.value || 0); if (v) deck.budget = v; else delete deck.budget; }); });
-insp.addEventListener('focusin', e => { if (e.target.matches('input,textarea')) undoStack.push(JSON.stringify(deck)); });
+insp.addEventListener('focusin', e => { if (e.target.matches('input,textarea')) remember(); });
 function refreshSoft() { if (st.view === 'map') renderMap(); else renderEditor(); renderOutline(); }
 insp.addEventListener('change', e => {
   const el = e.target, s = S(st.sel); if (!s) return;
   if (el.tagName === 'SELECT' && el.dataset.dv) { const [o, k] = el.dataset.dv.split('.'); mutate(() => { s.c[o] = { ...(s.c[o] || {}), [k]: el.value }; }); return; }
   if (el.tagName === 'SELECT' && el.dataset.dvmap) { mutate(() => { s.c.signal = { ...(s.c.signal || {}), map: { ...(s.c.signal?.map || {}), [el.dataset.dvmap]: el.value === '' ? '' : +el.value } }; }); return; }
-  if (el.type === 'checkbox' && el.dataset.ch) { mutate(() => { s.c.chart = { ...(s.c.chart || {}), [el.dataset.ch]: el.checked }; }); return; }
+  if (el.matches('[data-plot-auto]')) return;
   if (el.type === 'checkbox') { if (el.dataset.l) { const l = s.c.diagram.links.find(x => 'l:' + x.id === st.edSel); mutate(() => { l.arrow = el.checked; l.direction = el.checked ? 'end' : 'none'; }); } else mutate(() => { s[el.dataset.f] = el.checked; }); return; }
   if (el.dataset.f === 'time') { const v = parseD(el.value); if (isNaN(v)) { toast('A time like 1:30, 90s or 2m'); renderInspector(); return; } mutate(() => { if (v) s.time = v; else delete s.time; }); return; }
   if (el.tagName !== 'SELECT') return;
@@ -53,7 +52,7 @@ insp.addEventListener('click', function inspectorClick(e) {
   const s = S(st.sel), v = b.dataset.v, act = b.dataset.act, dg = s?.c.diagram;
   const box = st.edSel?.startsWith('b:') ? dg?.boxes.find(x => 'b:' + x.id === st.edSel) : null, link = st.edSel?.startsWith('l:') ? dg?.links.find(x => 'l:' + x.id === st.edSel) : null;
   switch (act) {
-    case 'tpl': mutate(() => { s.template = v; }); break;
+    case 'tpl': mutate(() => setTemplate(s, v)); break;
     case 'trans': mutate(() => { s.transition = v; }); previewInto(s); break;
     case 'prev-into': previewInto(s); break;
     case 'lb-edit': editInLinkboard(s); break;
@@ -107,7 +106,8 @@ insp.addEventListener('click', function inspectorClick(e) {
       else list.push({ name: 'Page ' + (list.length + 1), page: list.length + 1 });
       mutate(() => { s.c[o] = { ...(s.c[o] || {}), marks: list }; }); break; }
     case 'dv-mark-del': mutate(() => { s.c[v].marks.splice(+b.dataset.i, 1); }); break;
-    case 'ch-type': mutate(() => { s.c.chart = { ...(s.c.chart || {}), type: v }; }); break;
+    case 'plot': plotAct(s, v, b); break;
+    case 'plot-z': { const p = plotSel(s); if (p) mutate(() => { p.z = v; }); break; }
     case 'lb-unlink': unlinkLinkboard(s); break;
     case 'lb-pick': importMenu(b); break;
     case 'theme': mutate(() => { deck.theme = v; }); break;
@@ -121,7 +121,7 @@ insp.addEventListener('click', function inspectorClick(e) {
     case 'ddown': moveDetour(s, +b.dataset.i, +b.dataset.i + 1); break;
     case 'dopen': { const d = s.detours[+b.dataset.i]; if (S(d?.to)) { st.sel = d.to; st.edSel = null; render(); } break; }
     case 'add-next': addAfter(s.id); break;
-    case 'add-main': { const q = A.quest.get(s.id); if (q) { addAfter(q.from.id); toast('New main-path scene after ' + sceneName(q.from)); } break; }
+    case 'add-main': { const q = A.quest.get(s.id); if (q) { addAfter(q.from.id); toast('New main-path slide after ' + sceneName(q.from)); } break; }
     case 'prev-detour': { const d = s.detours[+b.dataset.i], t = d && S(d.to); if (t) previewMove(s, t, 'detour', d); break; }
     case 'prev-next': { const t = S(s.next); if (t) previewMove(s, t, 'next'); break; }
     case 'add-detour': mutate(() => { s.detours.push({ id: uid('d'), to: '', label: 'Detour', anchor: null }); }); break;

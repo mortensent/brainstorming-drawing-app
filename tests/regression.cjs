@@ -482,6 +482,7 @@ async function main() {
       const rail=p.locator('#insp [data-box-rail]');
       const feed=id=>p.evaluate(id=>Linkboard.doc.edges.filter(e=>e.to===id || e.taps?.some(t=>t.node===id)).map(e=>e.from),id);
       await box('device').click({button:'right'});
+      await p.locator('#menu button').filter({hasText:'Signals, power and notes'}).click();
       await p.locator('#menu button').filter({hasText:'Power rail'}).click();
       await p.locator('#menu button').filter({hasText:'5 V regulator'}).click();
       assert.deepEqual(await feed('device'),[ids.five]);

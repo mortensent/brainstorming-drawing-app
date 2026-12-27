@@ -1,5 +1,7 @@
 // Rooms are connected groups of rectangles. Matching edges form one shared partition.
-let activeRoom=null, partition=null, edges=[],movingDoor=null;
+let activeRoom=null, partition=null, edges=[],movingDoor=null,roomPicked=false;
+// After undo or redo: the room that was picked stays picked if it is still there.
+function keepRoom(){if(!room.cells?.some(c=>c.id===activeRoom)){activeRoom=room.cells?.[0]?.id;roomPicked=false}}
 const colours=['#cce9f4','#fbe6c8','#c9eee3','#e4dff9','#fae1da','#deedc7'];
 const zones=()=>Object.keys(room.names||{}).map(Number);
 const parts=id=>room.cells.filter(c=>c.id===id);

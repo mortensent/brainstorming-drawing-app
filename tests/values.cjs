@@ -76,8 +76,8 @@ const sq=fs.readFileSync('app/sidequest/index.html','utf8').replace(/\}\)\(\);\s
     assert.equal(await now('Support plan'),'Basic');assert.equal(await text('#pbox .kick'),('£6,120 against a budget of £10,000').toUpperCase());
     await p.evaluate(()=>hooks.goBack());await at(PRICE);assert.equal(await next.innerText(),'Next: Where the £6,120 goes ›','within budget now');
     await p.evaluate(()=>hooks.goNext());await at(SPLIT);
-    const bars=()=>p.locator('#pbox .chart').innerHTML();const before=await bars();
-    await p.evaluate(()=>{hooks.VAL.set.set('v-fast-delivery',true)});await p.waitForFunction(b=>document.querySelector('#pbox .chart').innerHTML!==b,before);
+    await p.locator('#pbox .spl-live .main-svg').first().waitFor();const before=await p.evaluate(()=>JSON.stringify(document.querySelector('#pbox .spl-live').data[0].y));
+    await p.evaluate(()=>{hooks.VAL.set.set('v-fast-delivery',true)});await p.waitForFunction(b=>JSON.stringify(document.querySelector('#pbox .spl-live').data[0].y)!==b,before);
 
     // ---- reset asks first, and can be undone
     await go(SUM);const reset=p.locator('#pbox [data-vbtn="0"]');

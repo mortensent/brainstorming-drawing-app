@@ -5,15 +5,20 @@ $('layers').onchange=e=>{
 };
 $('roomList').onclick=e=>{const b=e.target.closest('[data-zone]');if(b)selectRoom(+b.dataset.zone)};
 for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>b.dataset.mode==='wall'?startWalls():setMode(b.dataset.mode);
-$('reset').onclick=resetPlan;
+$('reset').onclick=()=>{$('files').close();resetPlan();toast('Put back as it was. Undo returns your changes')};
 $('undo').onclick=()=>{
  if(mode==='wall'&&undoWall())return;
  if(!historyStack.length)return;
  const drawing=mode==='wall',points=wallChain?.points.slice(0,-1);
- room=JSON.parse(historyStack.pop());partition=null;activeRoom=room.cells?.[0]?.id;if(!current())selected=null;
+ redoStack.push(JSON.stringify(room));room=JSON.parse(historyStack.pop());partition=null;if(!current())selected=null;keepRoom();
  if(zoom===1)fit();setMode(drawing?'wall':'move');
  if(drawing){wallLast=wallTip=null;wallChain=points?.length?{points}:null;render()}
  save();
+};
+$('redo').onclick=()=>{
+ if(!redoStack.length)return;
+ historyStack.push(JSON.stringify(room));room=JSON.parse(redoStack.pop());partition=null;if(!current())selected=null;keepRoom();
+ if(zoom===1)fit();setMode('move');save();
 };
 $('fit').onclick=fit;
 function zoomBy(f){
@@ -57,7 +62,7 @@ document.addEventListener('keydown',e=>{
  }
  if(e.key==='Escape')setMode('move');
  if(e.key.toLowerCase()==='w'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)return startWalls();
- if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$('undo').click()}
+ if((e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(e.key)){e.preventDefault();$(e.shiftKey||e.key.toLowerCase()==='y'?'redo':'undo').click()}
  if(e.key==='Delete')action('delete');
  if(e.key.toLowerCase()==='r'&&!e.ctrlKey&&!e.metaKey)action('rotate');
  const delta={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key],i=current();

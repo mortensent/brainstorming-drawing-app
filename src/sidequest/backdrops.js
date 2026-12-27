@@ -151,11 +151,11 @@ const rgb = c => `rgb(${c.map(v => Math.round(v))})`;
 const f0 = v => v.toFixed(0), f1 = v => v.toFixed(1);
 /* What every style draws from: the scenes, the path as points, and the side quests' regions. */
 function bgScene(b, rnd) {
-  const a = A || reA(), cards = deck.scenes.map(s => ({ x: s.x, y: s.y, cx: s.x + CW / 2, cy: s.y + CH / 2, q: a.quest.get(s.id), trunk: a.tIdx.has(s.id) }));
-  const run = (s, t) => { const c = curve(s, t).c, out = []; for (let i = 0; i <= 18; i++) { const u = i / 18, v = 1 - u; out.push([v * v * v * c[0].x + 3 * v * v * u * c[1].x + 3 * v * u * u * c[2].x + u * u * u * c[3].x, v * v * v * c[0].y + 3 * v * v * u * c[1].y + 3 * v * u * u * c[2].y + u * u * u * c[3].y]); } return out; };
+  const a = A || reA(), here = deck.scenes.filter(onMap), cards = here.map(s => ({ s, x: s.x, y: s.y, cx: s.x + CW / 2, cy: s.y + CH / 2, q: a.quest.get(s.id), trunk: a.tIdx.has(s.id) }));
+  const run = (s, t) => { const { c, pts } = curve(s, t), out = []; if (pts) return pts; for (let i = 0; i <= 18; i++) { const u = i / 18, v = 1 - u; out.push([v * v * v * c[0].x + 3 * v * v * u * c[1].x + 3 * v * u * u * c[2].x + u * u * u * c[3].x, v * v * v * c[0].y + 3 * v * v * u * c[1].y + 3 * v * u * u * c[2].y + u * u * u * c[3].y]); } return out; };
   const legs = [], road = [];
   a.T.forEach((s, i) => { const n = a.T[i + 1]; if (n) { const p = run(s, n); legs.push(p); road.push([s.x + CW / 2, s.y + CH / 2], ...p); } else road.push([s.x + CW / 2, s.y + CH / 2]); });
-  const branches = deck.scenes.flatMap(s => [...(a.quest.has(s.id) && s.next ? [s.next] : []), ...pathsOut(s).map(d => d.to)].map(S).filter(Boolean).map(t => ({ p: run(s, t), q: a.quest.get(t.id) || a.quest.get(s.id) })));
+  const branches = here.flatMap(s => [...(a.quest.has(s.id) && s.next ? [s.next] : []), ...pathsOut(s).map(d => d.to)].map(S).filter(t => t && onMap(t)).map(t => ({ p: run(s, t), q: a.quest.get(t.id) || a.quest.get(s.id) })));
   const regions = questRegions(), blocks = [...cards.map(c => ({ x0: c.x, y0: c.y, x1: c.x + CW, y1: c.y + CH + 34 })), ...regions];
   const near = (x, y, m = 24) => blocks.some(r => x > r.x0 - m && x < r.x1 + m && y > r.y0 - m && y < r.y1 + m);
   /* distance to the nearest card, and to the road */
@@ -167,23 +167,23 @@ function bgScene(b, rnd) {
   return { b, rnd, w: b.x1 - b.x0, h: b.y1 - b.y0, nz: makeNoise(rnd), cards, regions, legs, road, branches, near, card, seg, roadD, spots, colours: trunk => cards.map(c => [c.cx, c.cy, hexRGB(c.q?.color || trunk), c.q ? 1.6 : 1]) };
 }
 /* Each side quest's plot: its cards, room for their titles, and its name along the bottom edge. */
+const onMap = s => !(shownNow && folded(s.id));
 function questRegions() {
   const a = A || reA(), seen = new Set(), out = [];
   for (const q of a.quest.values()) {
-    const k = q.steps[0]?.id; if (!k || seen.has(k)) continue; seen.add(k);
+    const k = q.steps[0]?.id; if (!k || seen.has(k) || !onMap(q.steps[0])) continue; seen.add(k);
     const xs = q.steps.map(s => s.x), ys = q.steps.map(s => s.y), x0 = Math.min(...xs) - 26, x1 = Math.max(...xs) + CW + 26, y0 = Math.min(...ys) - 24, y1 = Math.max(...ys) + CH + 76;
-    const fs = clamp((x1 - x0 - 30) / (q.name.length * .7), 11, 25), big = clamp((x1 - x0 - 44) / (q.name.length * .7), 11, 34);
-    const sub = (q.kind === 'alt' ? `Instead of ${q.skipped.map(slideNum).join(', ') || '—'}` : `Back at ${q.rejoin ? slideNum(q.rejoin) : 'the end'}`) + ` · ${fmtM(questCost(q).add, true)}`;
-    out.push({ q, x0, x1, y0, y1, name: q.name, fs, big, sub, tx: (x0 + x1) / 2, ty: (y0 + y1) / 2, top: y0, bot: y1 });
+    const fs = clamp((x1 - x0 - 30) / (q.name.length * .7), 11, 25);
+    out.push({ q, x0, x1, y0, y1, name: q.name, fs, tx: (x0 + x1) / 2, ty: (y0 + y1) / 2, top: y0, bot: y1 });
   }
   return out;
 }
 const RFONT = { ink: "Georgia,'Times New Roman',serif", wash: "Georgia,'Times New Roman',serif", soft: "Georgia,'Times New Roman',serif", silk: 'ui-monospace,Menlo,monospace', trace: 'ui-monospace,Menlo,monospace', draft: 'ui-monospace,Menlo,monospace', pixel: 'ui-monospace,Menlo,monospace' };
-/* A folded side quest shows its name in the middle of its plot. Open, the name sits under its cards. */
-function regionsSVG(L, fold) {
+/* The name of an open side quest sits under its cards. A folded one is named on the slide it leaves. */
+function regionsSVG(L) {
   let defs = '', body = '', n = 0; const R = L.region, font = RFONT[R] || 'var(--font)', serif = /Georgia/.test(font);
   for (const g of questRegions()) {
-    const { q, x0, x1, y0, y1, tx, ty } = g, closed = fold && folded(q.steps[0].id), id = `rg${n++}`, w = x1 - x0, h = y1 - y0, c = q.color, inkC = L.dark ? L.ink : `color-mix(in srgb,${c} 62%,${L.ink})`;
+    const { q, x0, x1, y0, y1, tx, ty } = g, id = `rg${n++}`, w = x1 - x0, h = y1 - y0, c = q.color, inkC = L.dark ? L.ink : `color-mix(in srgb,${c} 62%,${L.ink})`;
     const box = (rx, extra) => `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="${rx}" fill="none" ${extra}/>`;
     if (R === 'tint' || R === 'soft') { defs += `<radialGradient id="${id}"><stop offset="0" stop-color="${c}" stop-opacity="${L.dark ? .26 : .2}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`; body += `<rect x="${x0 - 30}" y="${y0 - 30}" width="${w + 60}" height="${h + 60}" rx="90" fill="url(#${id})"/>` + (R === 'tint' ? box(30, `stroke="${c}" stroke-opacity=".5" stroke-width="2.5" stroke-dasharray="2 10" stroke-linecap="round"`) : ''); }
     else if (R === 'glow') body += box(34, `stroke="${c}" stroke-opacity=".16" stroke-width="12"`) + box(34, `stroke="${c}" stroke-opacity=".75" stroke-width="2"`);
@@ -194,11 +194,11 @@ function regionsSVG(L, fold) {
     else if (R === 'pixel') body += `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#1a1c2c" fill-opacity=".3"/><rect x="${x0 + 4}" y="${y0 + 4}" width="${w - 8}" height="${h - 8}" fill="none" stroke="${c}" stroke-width="8"/><rect x="${x0 - 2}" y="${y0 - 2}" width="${w + 4}" height="${h + 4}" fill="none" stroke="#1a1c2c" stroke-width="4"/>`;
     const halo = R === 'wash' ? '' : `stroke="${L.dark || ['halo', 'pixel'].includes(R) ? '#05070c' : L.base}" stroke-opacity="${L.dark || ['halo', 'pixel'].includes(R) ? .72 : .85}" paint-order="stroke" stroke-linejoin="round"`, fill = ['halo', 'pixel'].includes(R) ? '#fff' : inkC;
     const line = (y, fs, t, o, wt) => `<text x="${tx}" y="${f1(y)}" font-size="${f1(fs)}" text-anchor="middle" style="font-family:${font};font-weight:${wt};letter-spacing:${serif ? '.02em' : '.04em'}${serif ? ';font-style:italic' : ''}" fill="${fill}" ${halo} stroke-width="${f1(fs / 5)}" opacity="${o}">${esc(t)}</text>`;
-    body += closed ? line(ty + 2, g.big, g.name, 1, 750) + line(ty + 30, 15, g.sub, .82, 600) : line(y1 - 13, g.fs, g.name, 1, 750);
+    body += line(y1 - 13, g.fs, g.name, 1, 750);
   }
   return `<defs>${defs}</defs>${body}`;
 }
-let bgCache = { key: '', html: '', fx: null, region: '' };
+let bgCache = { key: '', html: '', fx: null, region: '' }, bgBefore = bgCache;   // folding and presenting go back and forth between two pictures
 let bgDue = false;
 function backdropKey() { const style = bgStyle(), a = A || reA(); return [style, deck.theme, deck.id, style === 'oldmap' || !deck.id ? deck.title : '', deck.mapimg?.length || 0, deck.scenes.map(s => `${s.x},${s.y},${s.next},${pathsOut(s).map(d => d.to + d.kind).join('+')}`).join(';'), [...a.quest.values()].map(q => q.name + q.color).join()].join('|'); }
 const backdropStale = () => bgCache.key !== backdropKey();
@@ -206,7 +206,9 @@ const backdropStale = () => bgCache.key !== backdropKey();
 let bgFine = 1;
 function backdropArt() {
   const style = bgStyle(), b = mapBounds(), L = bgLook(style), w = b.x1 - b.x0, h = b.y1 - b.y0, key = backdropKey();
+  if (bgBefore.key === key) [bgCache, bgBefore] = [bgBefore, bgCache];
   if (bgCache.key === key) return bgCache;
+  bgBefore = bgCache;
   const t0 = performance.now(), G = bgScene(b, seeded(deck.seed || deck.id || deck.title)), art = style === 'image' ? { img: deck.mapimg ? `<img src="${deck.mapimg}" alt="">` : '' } : ART[style]?.(G, L) || {};
   bgCache = { key, b, w, h, L, G, fx: art.fx || null, nets: art.nets, over: art.over || '', html: `${art.img || ''}<svg viewBox="${b.x0} ${b.y0} ${w} ${h}" width="${w}" height="${h}">${art.svg || ''}</svg>`, soft: art.soft !== false };
   if (performance.now() - t0 > 900) bgFine = Math.max(.35, bgFine * .6);
@@ -221,7 +223,8 @@ const roadVars = (el, L = bgLook()) => { el.style.setProperty('--road', L.road |
 /* The backdrop is redrawn only when it changes, and not while a card is being dragged. Folding a
    side quest only redraws the names. */
 let bgFrozen = false, bgLate = 0;
-function syncBackdrop() {
+const syncBackdrop = () => onShownMap(paintBackdrop);
+function paintBackdrop() {
   const on = bgStyle() !== 'off', L = bgLook(), el = $('#mbg');
   mapEl.classList.toggle('bg-on', on); mapEl.classList.toggle('bgdark', on && L.dark); mapEl.style.background = on ? L.outer : ''; roadVars(mapEl, on ? L : {});
   if (bgFrozen) return;

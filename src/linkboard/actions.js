@@ -1,6 +1,7 @@
 /* ------------------------------------------------------------------ actions */
-function deleteSel() {
+function deleteSel(word) {
   if (!view.sel.size || !EDIT) return;
+  const going = [...view.sel].flatMap(id => byId(id) ? [byId(id), ...descendants(id)] : []), before = { edges: doc.edges.length, zones: doc.zones.length, tags: doc.tags.length };
   mutate(() => {
     const kill = new Set();
     for (const id of view.sel) { if (byId(id)) { kill.add(id); descendants(id).forEach(d => kill.add(d.id)); } }
@@ -16,6 +17,8 @@ function deleteSel() {
     for (const id of view.sel) if (tagById(id)) { doc.tags = doc.tags.filter(t => t.id !== id); doc.edges.forEach(e => { if (e.tag === id) e.tag = null; }); }
     view.sel.clear();
   });
+  const said = describeDelete([...new Set(going)], before, typeof word === 'string' ? word : 'Deleted');
+  if (said) { toast(said, { label: 'Undo', fn: undo }); $('#toast').classList.add('offers-undo'); }
 }
 function duplicateSel() {
   const roots = [...view.sel].map(byId).filter(Boolean).filter(n => !ancestors(n).some(a => view.sel.has(a.id)));
@@ -78,14 +81,24 @@ function createEdge(from, to, at, fromPort = null, toPort = null) {
 }
 const dcVoltsOfChoice = c => { const src = c.pa.dir === 'out' ? c.pa : c.pb.dir === 'out' ? c.pb : null; return (src || c.pa).volts || c.pb.volts || ''; };
 function makeEdge(from, to, useActive, choice, explicitFromPort = null, explicitToPort = null) {
-  mutate(() => {
-    const e = { id: uid('e'), from, to, tag: null, style: 'solid', arrow: takePenEdgeArrow() || 'end', label: '', note: '', fromPort: explicitFromPort || choice?.pa?.id || null, toPort: explicitToPort || choice?.pb?.id || null };
-    applyTag(e, choice ? (choice.k === 'pwr-dc' ? ensureDcTag(dcVoltsOfChoice(choice)) : tagIdForType(choice.k)) : resolveActiveTag());
-    if (explicitFromPort) e.fromPort = explicitFromPort;
-    if (explicitToPort) e.toPort = explicitToPort;
-    doc.edges.push(e);
-    view.sel = new Set([e.id]);
-  });
+  mutate(() => { view.sel = new Set([addEdge(from, to, choice, explicitFromPort, explicitToPort).id]); });
+}
+function addEdge(from, to, choice, explicitFromPort, explicitToPort) {
+  const e = { id: uid('e'), from, to, tag: null, style: 'solid', arrow: takePenEdgeArrow() || 'end', label: '', note: '', fromPort: explicitFromPort || choice?.pa?.id || null, toPort: explicitToPort || choice?.pb?.id || null };
+  applyTag(e, choice ? (choice.k === 'pwr-dc' ? ensureDcTag(dcVoltsOfChoice(choice)) : tagIdForType(choice.k)) : resolveActiveTag());
+  if (explicitFromPort) e.fromPort = explicitFromPort;
+  if (explicitToPort) e.toPort = explicitToPort;
+  doc.edges.push(e);
+  return e;
+}
+/* A wire let go over empty space makes the box it was meant for, as one step to undo. */
+function connectToNew(from, fromPort, w) {
+  const a = byId(from), A = box(a), c = ctr(A), across = Math.abs(w.x - c.x) >= Math.abs(w.y - c.y);
+  if (Math.hypot(w.x - c.x, w.y - c.y) < Math.max(A.w, A.h) * .7) { renderCanvas(); return; }
+  const n = plainBox({ x: w.x + (across ? (w.x > c.x ? 75 : -75) : 0), y: w.y + (across ? 0 : w.y > c.y ? 30 : -30) }, view.newShape === 'rect' ? 'rect' : 'rounded');
+  mutate(() => { doc.nodes.push(n); if (n.parent) growToFit(n); addEdge(from, n.id, null, fromPort, null); view.sel = new Set([n.id]); });
+  view.tool = 'select'; view.pendingFrom = null; render();
+  inlineRename(n.id, true);
 }
 function containerAt(pt, exclude = new Set()) {
   let best = null;
@@ -117,23 +130,28 @@ function placeBox(pt, shape = view.newShape, { part: partId = view.newPart, keep
     mutate(() => { doc.nodes.push(n); if (n.parent) growToFit(n); view.sel = new Set([n.id]); });
     after(); render(); if (!keep) toast('Breakout placed: connect a bundle to one side and its parts to the other.'); return;
   }
-  const big = ['ellipse', 'diamond', 'gear', 'hexagon', 'triangle'].includes(shape);
-  const n = { id: uid('n'), name: 'New box', shape, color: view.newColor, x: 0, y: 0, w: shape === 'gear' ? 110 : big ? 150 : 150, h: shape === 'gear' ? 110 : big ? 90 : 60, parent: parent && !parent.collapsed ? parent.id : null, props: [], notes: '' };
-  n.x = snap(pt.x - n.w / 2); n.y = snap(pt.y - n.h / 2);
+  const n = plainBox(pt, shape, parent);
   mutate(() => { doc.nodes.push(n); if (n.parent) growToFit(n); view.sel = new Set([n.id]); });
   after(); render();
   inlineRename(n.id, true);
 }
+function plainBox(pt, shape, parent = containerAt(pt)) {
+  const big = ['ellipse', 'diamond', 'gear', 'hexagon', 'triangle'].includes(shape);
+  const n = { id: uid('n'), name: 'New box', shape, color: view.newColor, x: 0, y: 0, w: shape === 'gear' ? 110 : big ? 150 : 150, h: shape === 'gear' ? 110 : big ? 90 : 60, parent: parent && !parent.collapsed ? parent.id : null, props: [], notes: '' };
+  n.x = snap(pt.x - n.w / 2); n.y = snap(pt.y - n.h / 2);
+  return n;
+}
 function inlineRename(id, selectAll) {
   const n = byId(id); if (!n || !EDIT) return;
   const b = box(n), inp = $('#rename'), cont = isContainer(n);
+  bringIntoView(b);
   const w = Math.max(120, (cont ? Math.min(b.w, 260) : b.w) * view.k);
   inp.style.width = w + 'px';
   inp.style.left = (view.tx + (cont ? b.x + 8 : b.x + b.w / 2) * view.k - (cont ? 0 : w / 2)) + 'px';
   inp.style.top = (view.ty + (cont ? b.y : b.y + b.h / 2) * view.k - 15) + 'px';
   inp.style.textAlign = cont ? 'left' : 'center';
   inp.value = n.name; inp.style.display = 'block'; inp.dataset.id = id;
-  inp.focus(); if (selectAll) inp.select();
+  inp.focus({ preventScroll: true }); if (selectAll) inp.select();
 }
 $('#rename').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); if (e.key === 'Escape') { e.target.dataset.id = ''; e.target.blur(); } e.stopPropagation(); });
 $('#rename').addEventListener('blur', e => {
@@ -145,15 +163,16 @@ $('#rename').addEventListener('blur', e => {
 function stageRect() { return svg.getBoundingClientRect(); }
 function toWorld(cx, cy) { const r = stageRect(); return { x: (cx - r.left - view.tx) / view.k, y: (cy - r.top - view.ty) / view.k }; }
 function zoomAt(sx, sy, f) {
+  glideId++;
   const k2 = Math.min(4, Math.max(.12, view.k * f)); const r = k2 / view.k;
   view.tx = sx - (sx - view.tx) * r; view.ty = sy - (sy - view.ty) * r; view.k = k2; applyTransform();
 }
 function zoomCenter(f) { const r = stageRect(); zoomAt(r.width / 2, r.height / 2, f); }
 function insets() {
-  const mob = innerWidth <= 760;
-  return { l: 16, r: innerWidth > 640 && appEl.classList.contains('show-right') ? 332 : 16, t: mob ? 124 : 76, b: EDIT ? 80 : 24 };
+  return { l: 16, r: innerWidth > 640 && appEl.classList.contains('show-right') ? 332 : 16, t: innerWidth <= 640 ? 76 : innerWidth <= 760 ? 124 : 76, b: EDIT ? 80 : 24 };
 }
 function fitView() {
+  glideId++;
   const ns = doc.nodes.filter(n => !isHidden(n)); const r = stageRect(), m = insets();
   const aw = Math.max(120, r.width - m.l - m.r), ah = Math.max(120, r.height - m.t - m.b);
   const bs = ns.map(box).concat(diagramInkBoxes());

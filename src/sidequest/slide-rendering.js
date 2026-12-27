@@ -239,12 +239,13 @@ function slideHTML(s, opt = {}) {
   else if (t === 'compare') h = hd(c) + `<div class="cmp"><div class="col" data-mid="cmpL"><h3 class="stext" data-field="leftTitle">${esc(c.leftTitle || 'Option A')}</h3><ul data-list="left">${listLI(c.left, opt.edit)}</ul></div><div class="col" data-mid="cmpR"><h3 class="stext" data-field="rightTitle">${esc(c.rightTitle || 'Option B')}</h3><ul data-list="right">${listLI(c.right, opt.edit)}</ul></div></div>`;
   else if (t === 'agenda') {
     const T = (A || reA()).T, keys = T.filter(x => x.key && !x.hidden && x.template !== 'title' && x.template !== 'agenda'), pos = opt.at ? (A.tIdx.get(opt.at) ?? -1) : -1;
-    h = hd(c) + `<div class="agenda" data-mid="body">${keys.map((k, i) => { const ki = A.tIdx.get(k.id); return `<div class="ai${pos > ki ? ' done' : ''}${pos === ki ? ' now' : ''}"><span class="n">${String(i + 1).padStart(2, '0')}</span>${esc(sceneName(k))}</div>`; }).join('') || '<div class="ai">Mark trunk scenes as key points to fill the agenda</div>'}</div>`;
+    h = hd(c) + `<div class="agenda" data-mid="body">${keys.map((k, i) => { const ki = A.tIdx.get(k.id); return `<div class="ai${pos > ki ? ' done' : ''}${pos === ki ? ' now' : ''}"><span class="n">${String(i + 1).padStart(2, '0')}</span>${esc(sceneName(k))}</div>`; }).join('') || '<div class="ai">Mark main-path slides as key points to fill the agenda</div>'}</div>`;
   } else if (t === 'signal' || t === 'proto' || t === 'document') h = hd(c) + `<div class="dv dv-${t}" data-mid="dv" data-sid="${s.id}">${dvStatic(s)}</div>`;
   else if (t === 'wipe') h = hd(c) + wipeHTML(s);
   else if (t === 'firmware') h = hd(c) + firmwareSlideHTML(s);
-  else if (t === 'chart') h = hd(c) + `<div class="chart" data-mid="chart" data-sid="${s.id}"${JSON.stringify(c.chart || {}).includes('{', 1) ? ` data-was="${esc(JSON.stringify(fillChart(c.chart)))}"` : ''}>${chartInner(s, opt.present || opt.edit ? CV.get(s.id) : null)}</div>`;
+  else if (t === 'chart') h = hd(c) + (plotsOf(s).length ? '' : plotPlaceholder(opt.edit));
   else if (t === 'values') h = hd(c) + valuesHTML(s, opt.edit);
+  else if (KINDS[t]) h = hd(c) + KINDS[t].html(s, opt);
   else if (t === 'questions') {
     /* A card's title and subtitle are its stub's own title and subtitle, so editing either here edits that slide. */
     const q = (A || reA()).quest, n = s.detours.length + (s.next ? 1 : 0) + (opt.edit ? 1 : 0), seen = opt.present && PR.on ? new Set([...PR.hist.map(h => h.id), PR.id]) : new Set();
@@ -256,7 +257,7 @@ function slideHTML(s, opt = {}) {
      theme's ink or accent colour, so a logo or line drawing suits every theme. */
   const pics = front => (c.images || []).filter(im => (im.z === 'back') !== front).map(im => { const tc = im.tint === 'ink' ? 'var(--s-ink)' : im.tint === 'accent' ? 'var(--s-accent)' : '';
     return `<div class="simg${front ? '' : ' back'}${tc ? ' tint' : ''}${opt.edit && st.edSel === 'i:' + im.id ? ' sel' : ''}" data-mid="i:${im.id}" data-iid="${im.id}" style="left:${im.x}px;top:${im.y}px;width:${im.w}px;height:${im.h}px${tc ? `;--tc:${tc};--im:url('${im.src}')` : ''}">${tc ? '' : `<img src="${im.src}" alt="" draggable="false">`}${opt.edit ? '<div class="ihandle" title="Drag to resize"></div>' : ''}</div>`; }).join('');
-  h = pics(false) + h + pics(true);
+  h = pics(false) + plotsHTML(s, false, opt) + itemsHTML(s, false, opt) + h + plotsHTML(s, true, opt) + itemsHTML(s, true, opt) + pics(true) + layersHTML(s, opt);
   const no = opt.num && !s.hidden ? `<div class="slno">${esc(opt.num)}</div>` : '';
   const tabs = sg && sg.tabs.length && t !== 'questions' ? `<div class="sqtabs">${sg.tabs.map(x => `<div class="sqt" data-choice="${x.i}" style="--qc:${x.color}" title="Side quest ${x.i + 1}"><b>${x.i + 1}</b><span><small>${x.kind}</small>${esc(x.label)}</span></div>`).join('')}</div>` : '';
   return h + buttonsHTML(s) + tabs + no;
@@ -267,7 +268,8 @@ function makeSlide(s, opt = {}) {
   const bs = brandStyle(); if (bs) el.style.cssText = bs;
   el.innerHTML = slideHTML(s, opt) + brandHTML(s, opt);
   fillTokens(el);
-  if (opt.edit || opt.present && PR.on) mountValues(el, s, !!opt.edit); else el.querySelectorAll('.vals,.vbtns').forEach(x => { x.inert = true; });
+  applyLayers(el, s, opt);
+  if (opt.edit || opt.present && PR.on) { mountValues(el, s, !!opt.edit); mountKinds(el, s, !!opt.edit); } else el.querySelectorAll('.vals,.vbtns').forEach(x => { x.inert = true; });
   if (opt.present) { addPulloutPins(el,s); if(PR.on)mountDecisionSlide(el,s); }
   if (opt.present && isPuzzle(s) && el.querySelector('.dg')) {
     el.classList.add('pzon'); el.querySelector('.dg .dlinks').insertAdjacentHTML('afterend', `<svg class="pzwires" viewBox="0 0 ${W} ${H}"></svg>`);

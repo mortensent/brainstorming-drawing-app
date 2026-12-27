@@ -107,7 +107,7 @@ console.log('PASS clock, edge detection, timers, reset, counter, latch, hysteres
   await result.waitFor();
   await p.click('[data-dv-more]');await p.selectOption('[data-scenario]','0');await p.getByText('Review requirements',{exact:true}).waitFor();
   await p.click('.dv-node .dv-why:has-text("Proceed")');
-  assert.match(await p.innerText('.dv-detail'),/£12500/);
+  assert.match(await p.innerText('.dv-detail'),/£12,500/);
   p.once('dialog',dialog=>dialog.accept('Too expensive'));
   await p.click('[data-save]');await p.click('[data-reset]');await result.waitFor();
   await p.click('[data-trace]');await p.waitForSelector('.dv-history path',{state:'attached'});
@@ -223,7 +223,7 @@ console.log('PASS clock, edge detection, timers, reset, counter, latch, hysteres
   await p.click('#pbox [data-dv-more]');await p.selectOption('#pbox [data-scenario]','0');
   await p.waitForSelector('#routeBar [data-rule=next]:disabled');
   await p.click('#routeBar button:has-text("Why?")');
-  assert.match(await p.innerText('#routeBar div'),/£12500/);
+  assert.match(await p.innerText('#routeBar div'),/£12,500/);
   await p.evaluate(()=>{SideQuest.exit();hooks.st.sel=SideQuest.deck.start;hooks.st.view='scene';hooks.render()});
   const shared=()=>p.evaluate(()=>SideQuest.deck.scenes.map(s=>s.c.diagram.logic).filter(Boolean).map(g=>[g.id,g.nodes.length]));
   const before=await shared();

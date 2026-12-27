@@ -32,7 +32,7 @@ function runChecks() {
     if (!tk && !ps.length && ends.length >= 2 && ends.every(x => x.n.ports?.length)) {
       const ch = connectChoices(ends[0].n, ends[1].n);
       if (!ch.length) add('error', `${ends[0].n.name} and ${ends[1].n.name} have no ports that can join: ${ends[0].n.ports.map(q => typeName(q.type)).join(', ')} against ${ends[1].n.ports.map(q => typeName(q.type)).join(', ')}.`, { edge: e.id }, 'nofit');
-      else add('warning', `Not attached to ports. It could be ${ch.map(c => typeName(c.k)).join(' or ')}: pick a tag or the ports.`, { edge: e.id }, 'unported');
+      else add('warning', `Not attached to ports. It could be ${ch.map(c => typeName(c.k)).join(' or ')}: pick a connection type or the ports.`, { edge: e.id }, 'unported');
     }
     if (!tk) for (let i = 1; i < ps.length; i++) { const c = compatible(ps[0].p.type, ps[i].p.type); if (c.sev) add(c.sev, `${ps[0].n.name} · ${ps[0].p.name} to ${ps[i].n.name} · ${ps[i].p.name}: ${c.msg}.`, { edge: e.id }, `pair:${ps[i].n.id}`); }
     const pw = ps.filter(x => isPowerType(x.p.type));

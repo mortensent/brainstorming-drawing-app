@@ -15,10 +15,14 @@ function migrate(d, kind) {
     for (const s of items) {
       if (s.c == null) s.c = {};
       if (typeof s.c !== 'object' || Array.isArray(s.c) || (s.detours && !Array.isArray(s.detours)))
-        throw Error('Invalid scene data');
+        throw Error('Invalid slide data');
       for (const a of [s.c.doc,s.c.signal,s.c.proto]) if (a?.fileId && (typeof a.fileId !== 'string' || a.fileId.startsWith('recovery:')))
         throw Error('Invalid attachment ID');
+      if (s.c.plots != null && (!Array.isArray(s.c.plots) || s.c.plots.some(p => !p || typeof p.id !== 'string' || !Array.isArray(p.roles))))
+        throw Error('Invalid plot');
     }
+    if (d.data != null && (typeof d.data !== 'object' || Array.isArray(d.data) || Object.values(d.data).some(a => !a || !Array.isArray(a.sheets) || a.fileId && (typeof a.fileId !== 'string' || a.fileId.startsWith('recovery:')))))
+      throw Error('Invalid plot data');
   }
   if (kind === 'drawing') {
     for (const n of items) {

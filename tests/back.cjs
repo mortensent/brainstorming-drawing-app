@@ -53,7 +53,7 @@ const {chromium}=require('playwright');
     assert.equal(await back(),false);
     // Floorplan: an open dialog closes first.
     await p.goto('https://app.test/floorplan/');
-    await p.locator('#fileMenu').tap();
+    await p.locator('#moreButton').tap();await p.locator('[data-for=fileMenu]').tap();
     await p.waitForSelector('dialog[open]');
     assert.equal(await back(),true);
     assert.equal(await back(),false);

@@ -88,17 +88,17 @@ const {chromium}=require('playwright');
     // Upright phone: the inputs become a stack under the slide.
     const phone=await open({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),m=await phone.newPage();
     await m.goto('https://app.test/sidequest/?demo=decisions&slide=1');await m.waitForSelector('#edbox .ie');
-    await layout(m,['#titlebar','#actions','#edtools']);
-    await m.click('#actions [data-cmd=present-start]');
+    await layout(m,['#titlebar','#slidetools','#edtools']);
+    await m.click('#titlebar [data-cmd=present-phone]');
     const cost=m.locator('.live-stack section',{hasText:'Project cost'});await cost.waitFor();
     assert.ok((await cost.locator('input').boundingBox()).width>280);
-    await cost.locator('input').press('End');assert.match(await cost.innerText(),/£20000/);
+    await cost.locator('input').press('End');assert.match(await cost.innerText(),/£20,000/);
     assert.match(await m.innerText('.ls-out'),/Review requirements/);
     await layout(m,['#pstage','.live-stack','#meetingBar']);
 
     // Floorplan: size beside the item, distances on the plan.
-    await p.goto('https://app.test/floorplan/');await p.waitForSelector('#sel-bar');
-    for(const [width,height] of [[1440,900],[1024,700],[390,844]]){await p.setViewportSize({width,height});await layout(p,['#titlebar','#actions','#dock','#zoombar'])}
+    await p.goto('https://app.test/floorplan/');await p.waitForSelector('#drawing [data-id]');assert.equal(await p.locator('#sel-bar:not([hidden])').count(),0);
+    for(const [width,height] of [[1440,900],[1024,700],[390,844]]){await p.setViewportSize({width,height});await layout(p,width<640?['#titlebar','#dock']:['#titlebar','#actions','#dock','#zoombar'])}
     await p.setViewportSize({width:1440,height:900});
     await p.locator('#drawing [data-id]').filter({hasText:'Assembly bench'}).click();
     await p.fill('#sel-bar [data-size=w]','2000');await p.keyboard.press('Enter');

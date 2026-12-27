@@ -55,9 +55,9 @@ const sq=fs.readFileSync('app/sidequest/index.html','utf8').replace(/\}\)\(\);\s
     await row('a').click();await p.keyboard.press('Alt+ArrowUp');await ok(p,'abcdef');
     await row('a').click({button:'right'});assert.equal(await p.locator('#menu .mi',{hasText:'Move up'}).count(),0);await shot(p,'menu');await p.locator('#menu .mi',{hasText:'Move down'}).click();await ok(p,'bacdef');
     // adding: the button stays in view however long the list is
-    const add=p.locator('.strip-add');assert.ok((await add.boundingBox()).y+30<900);await row('a').click();await add.click();l=await look(p);assert.equal(l.main.length>6,true);assert.ok(l.main.startsWith('ba'));assert.equal(await p.locator('#outline .oli.sel .t').innerText(),'New scene');
+    const add=p.locator('.strip-add');assert.ok((await add.boundingBox()).y+30<900);await row('a').click();await add.click();l=await look(p);assert.equal(l.main.length>6,true);assert.ok(l.main.startsWith('ba'));assert.equal(await p.locator('#outline .oli.sel .t').innerText(),'New slide');
     // deleting: at once for a plain slide, with a choice when a side quest leaves from it
-    await p.locator('#outline .oli.sel .bin').click();await ok(p,'bacdef');await shot(p,'strip');
+    await p.locator('#outline .oli.sel').hover();await p.locator('#outline .oli.sel .bin').click();await ok(p,'bacdef');await shot(p,'strip');
     await setup(p);await row('b').hover();await row('b').locator('.bin').click();await shot(p,'bin');await p.locator('#menu .mi',{hasText:'Keep its side quest'}).click();await ok(p,'acdef',{q1:'a stub  c',x:'c alt d e'});
     await row('c').click();await p.keyboard.press('Delete');await p.locator('#menu .mi',{hasText:'too'}).click();await ok(p,'adef',{q1:'a stub  d'});
     // a wider list: deeper indents, then detail paths beside the slides they replace

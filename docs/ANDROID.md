@@ -95,7 +95,7 @@ Install [1.15](https://programming.tail26ef5.ts.net:5100/linkboard-updates/Linkb
 
 When the first update is ready, choose **Open settings** and allow Linkboard to install apps from this source. You can revoke this permission in Android settings. Choosing **Later** defers the reminder for a day. On Android 12 and newer Linkboard requests an unattended update after the app has been in the background for three seconds. When Android requires confirmation, open Linkboard again and choose **Update**. On older versions, confirm installation manually. A device that never opens Linkboard will stay on its installed version.
 
-From 1.16, tap the app logo in Linkboard, Side quest or Floorplan to see the installed version and choose **Check for updates**. This checks immediately, even if an automatic check recently ran. If an update is already downloaded, the button shows how to install it and reopens any required permission or confirmation prompt.
+From 1.16, tap the app logo in any of the apps to see the installed version and choose **Check for updates**. This checks immediately, even if an automatic check recently ran. If an update is already downloaded, the button shows how to install it and reopens any required permission or confirmation prompt.
 
 ### Publishing on the release host
 

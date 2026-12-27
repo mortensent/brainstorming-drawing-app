@@ -206,7 +206,7 @@ function introDeck() {
     { k: 'scale', t: 'bullets', next: 'sq0', c: { kicker: 'Big drawings, many people', title: 'Scale and teamwork', body: 'Minimap (M), find anything (Ctrl+K), drill into containers\nPerspectives: electrical, power, comms, mechanical, project\nReusable subsystems, variants and interface pinouts\nShared server with viewer, commenter and editor links\nExploded views and step-by-step event playback' } },
     { k: 'sq0', t: 'section', key: true, next: 'sq1', c: { kicker: 'Part 2', title: 'Side quest', sub: 'Presentations that are a map, not a line' } },
     { k: 'sq1', t: 'diagram', next: 'sq2', c: { kicker: 'The idea', title: 'A talk is a map', diagram: map, notes: 'The main path runs left to right. Stubs come back to the next slide; a detail path replaces slides and rejoins later.\nPress G now: this deck is laid out exactly like this.' } },
-    { k: 'sq2', t: 'bullets', next: 'sig', det: [['q-keys', 'Keys while presenting']], c: { builds: true, kicker: 'On the day', title: 'Presenting', body: 'Presenter view with notes, timer and the side quests that still fit\nAudience window that mirrors charts, zooms and viewers\nFast travel: G rises to the map, pick any scene\nRehearse to time every slide, then export a handout\nWire it yourself: the room draws the connections, then Check' } },
+    { k: 'sq2', t: 'bullets', next: 'sig', det: [['q-keys', 'Keys while presenting']], c: { builds: true, kicker: 'On the day', title: 'Presenting', body: 'Presenter view with notes, timer and the side quests that still fit\nAudience window that mirrors charts, zooms and viewers\nFast travel: G rises to the map, pick any slide\nRehearse to time every slide, then export a handout\nWire it yourself: the room draws the connections, then Check' } },
     { k: 'sig', t: 'signal', next: 'fw', det: [['q-msg', 'Saved messages, decoded']], c: { kicker: 'Data viewers', title: 'CAN FD, decoded live', signal: { source: 'bytes', proto: 'can', rate: '500k / 2M', text: '0x210: 01 00\nfd brs 0x18FF50E5: 0D 08 DC 0B 10 DF 12 1D 00 00 26 42 20 01', marks: [], pbLen: 'prefix', pbType: 'MotorStatus', pbSchema: 'syntax = "proto3";\nmessage MotorStatus {\n  enum State { IDLE = 0; RUN = 1; FAULT = 2; }\n  uint32 rpm = 1;\n  sint32 current_ma = 2;\n  float temp_c = 3;\n  State state = 4;\n}' }, notes: 'Real bit timing: stuffing, CRC, the faster data phase after BRS.\nThe first payload byte is the message length; the rest decodes against the .proto. Hover the message row.\nThe same viewer reads logic-analyser captures, I2C, UART, SPI and analogue.' } },
     { k: 'fw', t: 'firmware', next: 'link', c: { kicker: 'Data viewers', title: 'Where the flash and RAM go', notes: 'Reads a GNU .map, Zephyr rom_report.json or bloaty CSV, and compares two builds module by module.' } },
     { k: 'link', t: 'bullets', next: 'nx0', c: { kicker: 'Better together', title: 'Linked to Linkboard', body: 'Diagrams stay linked: save in Linkboard, the slide updates\nClick a box while presenting to open its PCB, STEP model or capture\nGenerate a deck from a subsystem, an event sequence or open review items\nCopy and paste boxes between the two apps\nPDF, STEP and Altium release documents, before/after wipes, video' } },
@@ -332,6 +332,7 @@ function chanceDemo(){
 }
 const DEMOS = [
   { key: 'intro', make: introDeck, blurb: 'An introduction to Linkboard and Side quest, presented in Side quest: every feature area, a live CAN FD decode and firmware map, and the roadmap with mock-ups as side quests.', tags: ['Introduction', 'Data viewers', 'Roadmap'] },
+  { key: 'engineering', make: () => motorReview(), blurb: 'A design review where everything is connected: a test replayed up to the moment it tripped, a command against its deadline, a formula with sliders, a trade study, a parts list in 3D, and requirements that check themselves.', tags: ['Engineering', 'Live values', '3D'] },
   { key: 'decisions', make: decisionDemo, blurb: 'Change cost, delivery time and supply voltage. See which route is recommended and why.', tags: ['Live logic', 'Decisions', 'Scenarios'] },
   { key: 'quote', make: quoteDemo, blurb: 'Fill in a client’s needs once and every slide follows: the title, the price, the chart, and which slide comes next. With a reset button and a hidden slide for the workings.', tags: ['Shared values', 'Hidden slide', 'Live text'] },
   { key: 'quiz', make: quizDemo, blurb: 'Three questions with answers to tap. The score is worked out on a hidden slide and picks how the talk ends.', tags: ['Shared values', 'Quiz', 'Chosen slide'] },
@@ -349,7 +350,7 @@ function demoDeck(key) {
   d.id = 'demo-' + m.key; d.demo = m.key; d.seed = 'demo-' + m.key; return d;
 }
 function blankDeck() { const d = build('Untitled presentation', 'midnight', [{ k: 'a', t: 'title', key: true, c: { title: 'Untitled presentation', sub: 'Subtitle' } }]); if (companyTemplate()?.forNew !== false) applyCompanyTemplate(d); return d; }
-function autoLayoutDeck(d) { const keep = deck; deck = d; A = null; autoLayout(); deck = keep; A = null; VAL.index = null; }
+function autoLayoutDeck(d, snake) { const keep = deck; deck = d; A = null; autoLayout(snake); deck = keep; A = null; VAL.index = null; }
 function normalize(d) {
   migrate(d, 'deck');
   d.scenes = (d.scenes || []).map(s => ({ ...blankScene(s.template), ...s, c: { ...blankScene().c, ...(s.c || {}), diagram: { boxes: [], links: [], ...(s.c?.diagram || {}) } }, detours: s.detours || [] }));
@@ -357,6 +358,7 @@ function normalize(d) {
     const sums=new Set(diagram.logic.nodes.filter(n=>n.logic.op==='add').map(n=>n.id));
     for(const b of diagram.boxes)if(sums.has(b.id)&&b.w===250&&b.h===112&&!b.beforeSum)sizeSum(b,null,'add',true);
   }
+  cleanKinds(d); for (const s of d.scenes) chartToPlot(d, s); tidyData(d);
   if (!S2(d, d.start)) d.start = d.scenes[0]?.id;
   { /* older decks: a side quest that comes back to the very next slide is a stub, one that comes back further on is a detail path */
     const byId = new Map(d.scenes.map(x => [x.id, x])), T = [], seen = new Set(); let x = byId.get(d.start);

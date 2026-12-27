@@ -22,7 +22,9 @@ function copyPayload() {
     const ids = new Set([b, ...inside].map(x => x.id));
     return { sidequest: 1, kind: 'boxes', ...copyBlockModel(s.c.diagram,[b,...inside]), boxes: clone([b, ...inside]), links: clone(s.c.diagram.links.filter(l => ids.has(l.from) && ids.has(l.to))) };
   }
-  return { sidequest: 1, kind: 'scenes', scenes: [clone(s)] };
+  const pl = st.view === 'scene' && plotSel(s); if (pl) return { sidequest: 1, kind: 'plots', plots: [clone(pl)], data: dataFor([pl]) };
+  const it = itemSel(s); if (it) return { sidequest: 1, kind: 'items', items: [clone(it)], ...ITEMS[it.kind].pack?.(s, it) };
+  return { sidequest: 1, kind: 'scenes', scenes: [clone(s)], ...(plotsOf(s).length && { data: dataFor(plotsOf(s)) }), ...packKinds(s) };
 }
 /* From a menu there is no copy event, so one is raised: over plain http that is the only way
    to reach the system clipboard, and it keeps Ctrl+V and the menu in step. */
@@ -35,37 +37,42 @@ function copyNow(cut, viaEvent) {
   const c = copyPayload(); if (!c) return null;
   const text = JSON.stringify(c); clipMem = text; ls.set('sidequest.clip', text);
   if (!viaEvent) toSystemClipboard(text);
-  const what = c.kind === 'boxes' ? (c.boxes.length > 1 ? `${c.boxes.length} boxes` : 'box') : 'scene';
-  if (cut && !VIEWER) { if (c.kind === 'boxes') deleteEdSel(); else deleteScene(st.sel); toast('Cut ' + (st.edSel === 'dg' ? 'the diagram' : what)); }
-  else toast('Copied ' + what + (c.kind === 'boxes' ? ': paste into another scene and it morphs between them' : ''));
+  const what = c.kind === 'boxes' ? (c.boxes.length > 1 ? `${c.boxes.length} boxes` : 'box') : c.kind === 'plots' ? 'the plot' : c.kind === 'items' ? 'the ' + ITEMS[c.items[0].kind].name.toLowerCase() : 'scene';
+  if (cut && !VIEWER) { if (c.kind !== 'scenes') deleteEdSel(); else deleteScene(st.sel); toast('Cut ' + (st.edSel === 'dg' ? 'the diagram' : what)); }
+  else toast('Copied ' + what + (c.kind !== 'scenes' ? ': paste into another slide and it morphs between them' : ''));
   return text;
 }
 async function readClip() {
   if (navigator.clipboard?.readText && window.isSecureContext) { try { const t = await navigator.clipboard.readText(); if (t) return t; } catch (_) {} }
   return clipMem || ls.get('sidequest.clip') || ls.get('linkboard.clip') || '';
 }
-const pasteFromMenu = () => readClip().then(t => { if (!pasteText(t)) toast('Nothing to paste: copy a scene or a box first'); });
+const pasteFromMenu = () => readClip().then(t => { if (!pasteText(t)) toast('Nothing to paste: copy a slide or a box first'); });
 function pasteText(text) {
   if (VIEWER || !text) return false;
   let c = null; try { c = JSON.parse(text); } catch (_) {}
   const s = S(st.sel) || A.T[A.T.length - 1]; if (!s) return false;
   const inEd = st.view === 'scene';
-  if (c?.sidequest && c.kind === 'scenes' && c.scenes?.length) { pasteScenes(c.scenes, s); return true; }
+  if (c?.sidequest) cleanKinds(c);
+  if (c?.sidequest && c.kind === 'scenes' && c.scenes?.length) { unpackKinds(c); pasteScenes(c.scenes, s, c.data); return true; }
+  if (c?.sidequest && c.kind === 'plots' && c.plots?.length) { inEd ? pastePlots(c, s) : pasteScenes([{ ...blankScene('chart', { title: plotName(c.plots[0]), plots: c.plots }) }], s, c.data); return true; }
+  if (c?.sidequest && c.kind === 'items' && c.items?.length) { pasteItems(c, s); return true; }
   if (c?.sidequest && c.kind === 'boxes' && c.boxes?.length) { inEd ? pasteBoxes(c, s) : pasteAsScene(c, s, c.boxes[0].label); return true; }
   if (c?.linkboard && c.nodes?.length) { const dg = lbToDiagram(c, inEd ? s.template : 'diagram'); inEd ? pasteBoxes(dg, s, true) : pasteAsScene(dg, s, 'From Linkboard'); return true; }
   if (c && typeof c === 'object') return false;
+  if (inEd && kindOf(s)?.paste && /[\t;,].*\n/.test(text) && kindOf(s).paste(s, PlotData.parseCsv(String(text)))) return true;
+  const cells = cellsIn(String(text)); if (cells) { if (inEd) addPlot([cells], s); else addPlot([cells], S(st.sel) || s); return true; }
   const L = String(text).split(/\r?\n/).map(x => x.trim()).filter(Boolean); if (!L.length) return false;
   if (inEd) { const n = Math.min(L.length, 12), cols = Math.min(4, n); pasteBoxes({ boxes: L.slice(0, n).map((t, i) => ({ id: uid('b'), label: t.slice(0, 60), shape: 'rounded', color: Object.keys(PAL)[(i + 8) % 12], x: 800 - cols * 150 + (i % cols) * 300 + 30, y: 300 + Math.floor(i / cols) * 170, w: 240, h: 110 })), links: [] }, s, true); }
   else pasteScenes([blankScene('bullets', { title: L[0].slice(0, 90), body: L.slice(1).join('\n') })], s);
   return true;
 }
-function pasteScenes(list, after) {
-  mutate(() => { let at = after; for (const x of list) { const n = normalize({ scenes: [clone(x)] }).scenes[0]; n.id = uid('s'); n.detours = []; delete n.route; n.key = false; insertAfter(at, n); at = n; } });
-  toast(list.length > 1 ? `Pasted ${list.length} scenes` : 'Pasted the scene after “' + sceneName(after) + '”');
+function pasteScenes(list, after, data) {
+  mutate(() => { let at = after; for (const x of list) { const one = normalize({ scenes: [clone(x)], data: clone(data || {}) }), n = one.scenes[0]; moveData(plotsOf(n), mergeData(one.data)); n.id = uid('s'); n.detours = []; delete n.route; n.key = false; insertAfter(at, n); at = n; } });
+  toast(list.length > 1 ? `Pasted ${list.length} scenes` : 'Pasted the slide after “' + sceneName(after) + '”');
 }
 function pasteAsScene(dg, after, title) {
   mutate(() => { const n = blankScene('diagram', { title: title || 'Pasted', diagram: { ...(dg.logic?{logic:{...clone(dg.logic),id:uid("model")}}:{}), boxes: clone(dg.boxes), links: clone(dg.links || []) } }); insertAfter(after, n); });
-  toast('Pasted as a new diagram scene');
+  toast('Pasted as a new diagram slide');
 }
 function pasteBoxes(c, s, placed) {
   const dg = s.c.diagram, have = new Set(dg.boxes.map(b => b.id)), idm = new Map(); let first = null;
@@ -97,7 +104,7 @@ function pasteBoxes(c, s, placed) {
     st.edSel = first ? 'b:' + first.id : null;
   });
   const prev = sceneBefore(s), morph = prev && c.boxes.some(b => idm.get(b.id) === b.id && prev.c.diagram.boxes.some(x => x.id === b.id));
-  toast(`Pasted ${c.boxes.length} box${c.boxes.length > 1 ? 'es' : ''}${morph ? ' · it morphs from the scene before' : ''}`);
+  toast(`Pasted ${c.boxes.length} box${c.boxes.length > 1 ? 'es' : ''}${morph ? ' · it morphs from the slide before' : ''}`);
 }
 function dupBox() { const c = copyPayload(); if (c?.kind === 'boxes') pasteBoxes(c, S(st.sel)); }
 document.addEventListener('copy', e => {
@@ -113,6 +120,7 @@ document.addEventListener('paste', e => {
   if (PR.on || VIEWER || typingNow()) return;
   const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith('image/'));
   if (f && st.view === 'scene') { e.preventDefault(); addImageFile(f); return; }
+  const files = [...(e.clipboardData?.files || [])].filter(x => PlotData.canRead(x.name)); if (files.length && S(st.sel)) { e.preventDefault(); readBooks(files).then(b => b.length && addPlot(b)); return; }
   if (pasteText(e.clipboardData?.getData('text/plain') || clipMem || '')) e.preventDefault();
 });
 

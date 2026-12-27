@@ -1,13 +1,16 @@
 /* ================================================================== export: PNG, PDF, SVG, print */
 const EXPORT_VARS = () => [...COLORS.map(c => '--c-' + c), '--canvas', '--surface', '--ink', '--ink2', '--muted', '--faint', '--panel', '--line', '--line2', '--accent', '--accent-ink', '--field',
   '--st-todo', '--st-doing', '--st-done', '--st-blocked', '--node-shadow'];
+/* Draws without a selection and at normal name sizes while `take` copies the result. */
+function asExport(take) {
+  const sel = view.sel; view.sel = new Set(); exporting = true; renderCanvas();
+  try { return take(); } finally { view.sel = sel; exporting = false; renderCanvas(); }
+}
 function buildExport(o) {
   /* Draw the canvas without selection or editing aids, read the theme the export asks for, and
      wrap the drawing with a title block and a legend. */
-  const savedSel = view.sel; view.sel = new Set(); renderCanvas();
-  const holder = document.createElementNS('http://www.w3.org/2000/svg', 'g'); holder.innerHTML = layer.innerHTML;
+  const savedSel = view.sel, holder = document.createElementNS('http://www.w3.org/2000/svg', 'g'); holder.innerHTML = asExport(() => layer.innerHTML);
   if (o.area !== 'selection' || !savedSel.size) holder.append($('#diagram-ink').cloneNode(true));
-  view.sel = savedSel; renderCanvas();
   holder.querySelectorAll('.handle,.rz,.rz-hit,.selbox,.selc,.cbtn-g,.hit,.wp,.wpadd,.segh,.jhit,.zone,.busplus,.busend,.zdraft,.temp,.dropbox,.guide,.guide-t' + (o.flags ? '' : ',.flag')).forEach(x => x.remove());
   const root = document.documentElement, prev = root.dataset.theme;
   if (o.theme !== 'current') root.dataset.theme = o.theme;
@@ -30,7 +33,7 @@ function buildExport(o) {
   const perRow = Math.max(1, Math.floor(B.w / 170)), legH = o.legend && used.length ? 34 + Math.ceil(used.length / perRow) * 22 : 0;
   const W = Math.max(B.w, 360), H = B.h + head + legH;
   const css = [...document.styleSheets].flatMap(s => { try { return [...s.cssRules].map(r => r.cssText); } catch (_) { return []; } })
-    .filter(t => /^(\.node|\.edge|\.pill|\.elabel|\.siglbl|\.endlbl|\.f-|\.s-|\.t-|\.p[fst]-|\.st-|\.agg|\.container|\.icon|\.jdot|\.teedot|\.cap|\.flag|\.portline|\.pbar)/.test(t)).join('\n');
+    .filter(t => /^(\.node|\.edge|\.pill|\.slash|\.elabel|\.siglbl|\.endlbl|\.f-|\.s-|\.t-|\.p[fst]-|\.st-|\.agg|\.container|\.icon|\.jdot|\.teedot|\.cap|\.flag|\.portline|\.pbar)/.test(t)).join('\n');
   const font = '"Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif', mono = '"JetBrains Mono",Menlo,Consolas,monospace';
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${r1(W)} ${r1(H)}" width="${r1(W)}" height="${r1(H)}">`;
   s += `<style>svg{${vars};--font:${font};--mono:${mono};font-family:${font}}${css}
@@ -81,13 +84,13 @@ function openExport() {
   $('#dlg-title').textContent = 'Export';
   $('#dlg-body').innerHTML = `<div class="xgrid"><div>
     <div class="fld" style="margin-top:0"><span>Format</span><div class="seg">${opt('format', 'png', 'PNG')}${opt('format', 'pdf', 'PDF')}${opt('format', 'svg', 'SVG')}${opt('format', 'html', 'Interactive')}</div></div>
-    ${o.format === 'html' ? `<p class="hint-sm">A single HTML file anyone can open: pan, zoom, hover for details and click tags for signals. It can't be edited.</p>` : `
+    ${o.format === 'html' ? `<p class="hint-sm">A single HTML file anyone can open: pan, zoom, hover for details and click the names on lines for signals. It can't be edited.</p>` : `
     <div class="fld"><span>Area</span><div class="seg">${opt('area', 'all', 'Whole diagram')}${hasSel ? opt('area', 'selection', 'Selection') : ''}${opt('area', 'view', 'Visible area')}</div></div>
     <div class="fld"><span>Colours</span><div class="seg">${opt('theme', 'light', 'Light')}${opt('theme', 'dark', 'Dark')}${opt('theme', 'current', 'As shown')}</div></div>
     ${o.format === 'png' ? `<div class="fld"><span>Resolution</span><div class="seg">${opt('scale', 1, '1×')}${opt('scale', 2, '2×')}${opt('scale', 3, '3×')}${opt('scale', 4, '4×')}</div></div>` : ''}
     ${o.format === 'pdf' ? `<div class="fld"><span>Page</span><div class="seg">${opt('page', 'a4', 'A4')}${opt('page', 'a3', 'A3')}${opt('page', 'letter', 'Letter')}${opt('page', 'fit', 'Fit drawing')}</div></div>` : ''}
     <label class="chk"><input type="checkbox" data-xc="title"${o.title ? ' checked' : ''}> Title, description and date</label>
-    <label class="chk"><input type="checkbox" data-xc="legend"${o.legend ? ' checked' : ''}> Legend of tags</label>
+    <label class="chk"><input type="checkbox" data-xc="legend"${o.legend ? ' checked' : ''}> Legend of connection types</label>
     <label class="chk"><input type="checkbox" data-xc="flags"${o.flags ? ' checked' : ''}> Check flags (! on problems)</label>
     ${o.format === 'png' ? `<label class="chk"><input type="checkbox" data-xc="transparent"${o.transparent ? ' checked' : ''}> Transparent background</label>` : ''}
     <p class="hint-sm">Signals show as they are on screen: turn on <b>Signals</b> first to export every conductor.</p>`}

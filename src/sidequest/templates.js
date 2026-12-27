@@ -94,8 +94,9 @@ function saveDeckAsTemplate(name) {
       if (s.c?.[k]?.fileId) { delete s.c[k].fileId; delete s.c[k].compareFileId; }
     }
   }
+  for (const a of Object.values(copy.data || {})) if (a?.fileId) delete a.fileId;
   const list = userTemplates();
-  list.push({ id: uid('sqt'), name: clean, blurb: `${copy.scenes.length} scenes · saved from “${deck.title}”`, tags: ['Custom'], deck: copy });
+  list.push({ id: uid('sqt'), name: clean, blurb: `${copy.scenes.length} slides · saved from “${deck.title}”`, tags: ['Custom'], deck: copy });
   if (saveUserTemplates(list)) {
     renderLibrary();
     toast(`Saved template “${clean}”`);

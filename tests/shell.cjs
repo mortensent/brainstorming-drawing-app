@@ -6,3 +6,6 @@ exports.pin=ctx=>ctx.addInitScript(()=>{for(const a of ['linkboard','sidequest',
 exports.tab=(p,name)=>p.locator('#insp .ui-tabs [data-ui-tab="'+name+'"]').click();
 // Insert fades as soon as something is dragged out of it.
 exports.drag=async(p,sel,x,y)=>{await p.locator(sel).first().scrollIntoViewIfNeeded();const b=await p.locator(sel).first().boundingBox();await p.mouse.move(b.x+b.width/2,b.y+b.height/2);await p.mouse.down();await p.mouse.move(b.x+b.width/2+25,b.y+b.height/2+25,{steps:4});await p.waitForSelector('#app.pal-dragging');await p.waitForTimeout(60);await p.mouse.move(x,y,{steps:6});await p.waitForTimeout(60);await p.mouse.up();await p.waitForSelector('#app:not(.pal-dragging)');await p.waitForTimeout(60)};
+// Floorplan: Reset sits in the File window, and a plan opens with nothing selected.
+exports.reset=async p=>{if(!await p.isVisible('#fileMenu')){await p.click('#moreButton');await p.click('[data-for=fileMenu]')}else await p.click('#fileMenu');await p.click('#reset');await exports.first(p)};
+exports.first=p=>p.evaluate(()=>{selected=room.cells?null:room.items[0]?.id;setMode('move')});

@@ -7,7 +7,13 @@ const VALUE_KINDS = { number: 'Number', text: 'Text', choice: 'Choice', yesno: '
 const VALUE_INPUTS = { slider: 'number', number: 'number', switch: 'yesno', choice: 'choice', text: 'text' };
 const VAL = { set: new Map(), calc: new Map(), index: null, still: 0, sent: '' };
 const valueById = id => (deck?.values || []).find(v => v.id === id);
-const valueByName = n => (deck?.values || []).find(v => v.name.trim().toLowerCase() === String(n).trim().toLowerCase());
+/* R and r can be two values: the exact name wins, and any other spelling still finds one. */
+const valueByName = n => { const t = String(n).trim(), all = deck?.values || []; return all.find(v => v.name.trim() === t) || all.find(v => v.name.trim().toLowerCase() === t.toLowerCase()); };
+const valueNumber = n => { const v = valueByName(n), x = v && valueNow(v); return typeof x === 'number' && Number.isFinite(x) ? x : typeof x === 'boolean' ? +x : undefined; };
+/* A value worked out by a formula, a trade study or a parts list: v.calc = { t, … }. */
+const CALC = { formula: { of: v => 'the formula ' + v.calc.expr, get: v => { const vars = Object.create(null); for (const n of Curves.uses(v.calc.expr)) { const x = valueByName(n) === v ? undefined : valueNumber(n); if (x !== undefined) vars[n] = x; } const x = PlotPrep.formula(v.calc.expr, [], vars); return Array.isArray(x) ? undefined : x; } } };
+let calcDepth = 0;
+function calcNow(v) { if (calcDepth > 12) return undefined; calcDepth++; try { return CALC[v.calc.t]?.get(v); } catch (_) { return undefined; } finally { calcDepth--; } }
 const valuesLive = () => PR.on && !VAL.still;
 /* What each value is linked to, and which box works it out. Rebuilt with the deck analysis. */
 function valueIndex() {
@@ -19,7 +25,7 @@ function valueIndex() {
   }
   return VAL.index = { from, used, calc: null };
 }
-const isWorkedOut = v => valueIndex().from.has(v.id);
+const isWorkedOut = v => !!v.calc || valueIndex().from.has(v.id);
 const resultOf = (run, id) => run.errors.has(id) ? undefined : run.nodes.get(id).logic.op === 'ranges' && run.word(id) ? run.word(id) : run.values.get(id);
 /* Results with every input at its default, for the editor. A result can feed another diagram. */
 function defaultResults() {
@@ -37,6 +43,7 @@ function defaultResults() {
   return out;
 }
 function valueNow(v) {
+  if (v.calc) return calcNow(v);
   if (isWorkedOut(v)) return valuesLive() && VAL.calc.has(v.id) ? VAL.calc.get(v.id) : defaultResults().get(v.id);
   return valuesLive() && VAL.set.has(v.id) ? VAL.set.get(v.id) : v.value;
 }
@@ -57,7 +64,6 @@ const hasToken = t => t && t.includes('{') && deck?.values?.length;
 const fillText = t => hasToken(t) ? String(t).replace(TOKEN, (all, n) => { const v = valueByName(n); return v ? showValue(v) : all; }) : t;
 /* Chart data takes bare numbers, so a unit or a thousands comma cannot break a row. */
 const fillData = t => hasToken(t) ? String(t).replace(TOKEN, (all, n) => { const v = valueByName(n), x = v && valueNow(v); return !v ? all : typeof x === 'number' ? String(x) : showValue(v, x).replace(/[,;\t]/g, ' '); }) : t;
-const fillChart = ch => ch && JSON.stringify(ch).includes('{') && deck?.values?.length ? { ...ch, data: fillData(ch.data), x: fillText(ch.x), y: fillText(ch.y) } : ch;
 function fillTokens(root) {
   if (!deck?.values?.length || !root.textContent.includes('{')) return;
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), found = [];
@@ -141,7 +147,7 @@ function arriveValues(s, how) {
 }
 
 /* ---- on the slide: a table of values, and buttons */
-const shownValues = s => { const all = deck.values || []; return s.c.values ? s.c.values.map(valueById).filter(Boolean) : all; };
+const shownValues = s => { const all = deck.values || []; if (kindOf(s)?.values) return kindOf(s).values(s); return s.c.values ? s.c.values.map(valueById).filter(Boolean) : all; };
 /* A question on its own shows no answer until one is tapped. */
 const pickedNow = v => valuesLive() && !VAL.set.has(v.id) ? null : valueNow(v);
 const valuePick = (v, x) => (v.options || []).map(o => `<button type="button" data-pick="${esc(o.text)}" aria-pressed="${o.text === x}">${esc(o.text)}</button>`).join('');
@@ -158,7 +164,7 @@ const valueNote = v => isWorkedOut(v) ? '' : valuesLive() && VAL.set.has(v.id) &
 function valuesHTML(s, edit) {
   const list = shownValues(s), one = list.length === 1 && list[0].kind === 'choice' && !isWorkedOut(list[0]);
   if (one) return `<div class="vals tiles n${list[0].options.length}" data-mid="body"><div class="vrow" data-v="${list[0].id}">${valuePick(list[0], pickedNow(list[0]))}</div></div>`;
-  return `<div class="vals${list.length > 5 ? ' c2' : ''}${list.length > 10 ? ' tight' : ''}" data-mid="body">${list.map(v => `<div class="vrow${isWorkedOut(v) ? ' made' : ''}${v === list.at(-1) && list.length % 2 ? ' last' : ''}" data-v="${v.id}"><div class="vname"><b>${esc(v.name)}</b><small>${valueNote(v)}</small></div><div class="vctl">${valueControl(v, valueNow(v))}</div></div>`).join('')}${edit ? `<button type="button" class="vadd" data-values-edit>${list.length ? 'Edit values' : '＋ Add the first value'}</button>` : ''}</div>`;
+  return `<div class="vals${list.length > 5 ? ' c2' : ''}${list.length > 10 ? ' tight' : ''}" data-mid="body">${list.map(v => `<div class="vrow${isWorkedOut(v) ? ' made' : ''}${v === list.at(-1) && list.length % 2 ? ' last' : ''}" data-v="${v.id}"><div class="vname"><b>${kindOf(s)?.values ? symbolHTML(v.name) : esc(v.name)}</b><small>${valueNote(v)}</small></div><div class="vctl">${valueControl(v, valueNow(v))}</div></div>`).join('')}${edit ? `<button type="button" class="vadd" data-values-edit>${list.length ? 'Edit values' : '＋ Add the first value'}</button>` : ''}</div>`;
 }
 const buttonsHTML = s => s.buttons?.length ? `<div class="vbtns${['diagram', 'diagram-notes'].includes(s.template) ? ' up' : ''}">${s.buttons.map((b, i) => `<button type="button" data-vbtn="${i}">${esc(b.label || buttonName(b))}</button>`).join('')}</div>` : '';
 const buttonName = b => b.do === 'reset' ? 'Reset to defaults' : b.do === 'go' ? S(b.go) ? 'Open ' + sceneName(S(b.go)) : 'Next slide' : valueById(b.value) ? `${valueById(b.value).name}: ${showValue(valueById(b.value), b.to)}` : 'Button';
@@ -216,7 +222,7 @@ function paintSharedValues() {
   if (!deck.values?.length || !PR.on) return;
   paintTokens(presentEl);
   for (const p of presentEl.querySelectorAll('#pbox .vals,.live-stack .vals')) paintValueRows(p);
-  for (const c of pbox?.querySelectorAll(':scope > .slide .chart[data-was]') || []) { const s = S(c.dataset.sid), key = s && JSON.stringify(fillChart(s.c.chart)); if (key && key !== c.dataset.was) { c.dataset.was = key; chartDraw(c, false); } }
+  repaintPlots(); paintKinds();
   if (AUDIENCE) return;
   const pack = JSON.stringify([[...VAL.set], [...VAL.calc].map(([k, x]) => [k, x ?? null])]);
   if (pack !== VAL.sent) { VAL.sent = pack; sendValues(); const n = $('#ppanel .notes'); if (n && !presentEl.contains(document.activeElement?.closest?.('#ppanel'))) n.textContent = fillText(S(PR.id).c.notes || '—'); }
@@ -225,8 +231,8 @@ const sendValues = () => { if (audienceLive) bc?.postMessage({ t: 'values', set:
 function receiveValues(m) { VAL.set = new Map(m.set); VAL.calc = new Map(m.calc); paintSharedValues(); }
 /* On an upright phone the slide is too small to operate, so its values and buttons go below it. */
 function valueStack(s) {
-  const list = s.template === 'values', btns = s.buttons?.length; if (!list && !btns) return null;
-  const el = document.createElement('div'); el.className = 'live-stack value-stack'; el.innerHTML = (list ? valuesHTML(s) : '') + buttonsHTML(s); mountValues(el, s, false);
+  const K = kindOf(s), list = s.template === 'values' || !!K?.values, btns = s.buttons?.length, more = K?.stack?.(s); if (!list && !btns && !more) return null;
+  const el = document.createElement('div'); el.className = 'live-stack value-stack'; el.innerHTML = (list ? valuesHTML(s) : '') + (more ? `<div class="kind-stack">${more}</div>` : '') + buttonsHTML(s); mountValues(el, s, false); if (more) K.mount?.(el.querySelector('.kind-stack'), s, false);
   return { el, paint: () => paintValueRows(el) };
 }
 
@@ -279,11 +285,16 @@ function renameValue(v, name) {
   const from = '{' + v.name.toLowerCase() + '}', to = '{' + name + '}', fix = x => {
     if (typeof x === 'string') return x.toLowerCase().includes(from) ? x.replace(TOKEN, m => m.toLowerCase() === from ? to : m) : x;
     if (Array.isArray(x)) return x.map(fix); if (x && typeof x === 'object') { for (const k of Object.keys(x)) if (!['src', 'orig', 'ink'].includes(k)) x[k] = fix(x[k]); } return x; };
-  for (const s of deck.scenes) { fix(s.c); fix(s.detours); fix(s.buttons || []); } v.name = name;
+  /* formulas name a value without curly brackets */
+  const old = v.name, id = /^[\p{L}_][\p{L}\p{N}_]*$/u.test(name) ? name : `[${name}]`, sw = t => typeof t !== 'string' || !Curves.uses(t).includes(old) ? t : t.replaceAll(`[${old}]`, id).replace(/\[[^\]]*\]|"[^"]*"|[\p{L}_][\p{L}\p{N}_]*/gu, m => m === old ? id : m);
+  for (const d of Object.values(deck.data || {})) if (d.fn && Curves.needs(d.fn).includes(old)) { d.fn.lines = d.fn.lines.map(l => { const i = l.search(/=(?!=)/); return i < 0 ? sw(l) : l.slice(0, i + 1) + sw(l.slice(i + 1)); }); d.fn.x.from = sw(d.fn.x.from); d.fn.x.to = sw(d.fn.x.to); }
+  for (const x of deck.values || []) if (x.calc?.t === 'formula') x.calc.expr = sw(x.calc.expr); for (const r of deck.reqs || []) r.text = fix(r.text);
+  for (const s of deck.scenes) { fix(s.c); fix(s.detours); fix(s.buttons || []); } fix(Object.values(deck.data || {}).map(d => sheetsOf(d) || d.sheets)); v.name = name;
 }
 function valueUses(v) {
   const t = '{' + v.name.toLowerCase() + '}';
-  return deck.scenes.filter(s => { const { images, ...c } = s.c; return JSON.stringify(c).toLowerCase().includes(t) || s.c.values?.includes(v.id) || s.c.diagram?.logic?.nodes.some(n => n.logic.shared === v.id) || v.id in (s.sets || {}) || s.buttons?.some(b => b.value === v.id) || s.route?.graph === 'values' && s.route.node === v.id; });
+  const inData = p => plotSources(p).some(x => (sheetsOf(deck.data?.[x.d] || {}) || deck.data?.[x.d]?.sheets)?.some(q => q.text?.toLowerCase().includes(t)));
+  return deck.scenes.filter(s => { const { images, ...c } = s.c; return JSON.stringify(c).toLowerCase().includes(t) || plotsOf(s).some(inData) || s.c.values?.includes(v.id) || fnOf(s) && Curves.needs(fnOf(s)).includes(v.name) || s.c.items?.some(i => reqById(i.req)?.value === v.id) || s.c.diagram?.logic?.nodes.some(n => n.logic.shared === v.id) || v.id in (s.sets || {}) || s.buttons?.some(b => b.value === v.id) || s.route?.graph === 'values' && s.route.node === v.id; });
 }
 function dropValue(v) {
   deck.values = deck.values.filter(x => x !== v);
@@ -295,6 +306,8 @@ function dropValue(v) {
 }
 
 /* ---- the table of values, in the editor */
+const unitOptions = u => [...new Set([...Decisions.units, u || ''])].map(x => `<option value="${esc(x)}"${x === (u || '') ? ' selected' : ''}>${esc(x || 'No unit')}</option>`).join('');
+const calcRow = v => v.calc.t === 'formula' ? `<div class="vline"><input data-k="expr" value="${esc(v.calc.expr)}" aria-label="Formula" placeholder="[Mass] * 9.81" spellcheck="false"><select data-k="cunit" aria-label="Unit">${unitOptions(v.unit)}</select></div><p>${valueNow(v) === undefined ? 'That does not work out yet. Use value names, with [square brackets] around names with spaces.' : '= ' + esc(showValue(v))}</p>` : `<p>${esc(showValue(v))} · worked out by ${esc(CALC[v.calc.t]?.of(v) || 'something that is gone')}</p>`;
 const valueField = (v, x, key) => v.kind === 'yesno' ? `<select data-k="${key}" aria-label="${esc(v.name)}"><option value="1"${x ? ' selected' : ''}>Yes</option><option value=""${x ? '' : ' selected'}>No</option></select>`
   : v.kind === 'choice' ? `<select data-k="${key}" aria-label="${esc(v.name)}">${(v.options || []).map(o => `<option${o.text === x ? ' selected' : ''}>${esc(o.text)}</option>`).join('')}</select>`
   : `<input data-k="${key}" type="${v.kind === 'number' ? 'number' : 'text'}" step="any" value="${esc(x ?? '')}" aria-label="${esc(v.name)}">`;
@@ -302,17 +315,17 @@ const readField = (v, f) => v.kind === 'yesno' ? !!f.value : v.kind === 'number'
 function valuesEditor() {
   const el = document.createElement('div'); el.className = 'values-edit'; const open = new Set();
   /* Typing in one field keeps the next one mounted. */
-  const soft = fn => { undoStack.push(JSON.stringify(deck)); if (undoStack.length > 120) undoStack.shift(); fn(); VAL.index = null; changed(true); refreshSoft(); };
+  const soft = fn => { remember(); fn(); VAL.index = null; changed(true); refreshSoft(); };
   const paint = () => {
     const list = deck.values || [];
     el.innerHTML = (list.length ? '' : '<p class="hint">Something the whole presentation shares, such as a name, a number or a choice. Any slide can set it, and any text can show it: type its name in curly brackets, like {Price}.</p>') +
       list.map(v => { const f = valueIndex().from.get(v.id), n = valueUses(v).length;
         return `<div class="vcard" data-id="${v.id}"><div class="vline"><input data-k="name" value="${esc(v.name)}" maxlength="60" aria-label="Name"><small>${n ? n + (n === 1 ? ' slide' : ' slides') : 'Not used yet'}</small><button type="button" data-do="drop" aria-label="Remove ${esc(v.name)}" title="Remove">×</button></div>` +
-          (f ? `<p>${esc(showValue(v))} · worked out by <b>${esc(f.name)}</b> on ${esc(sceneName(S(f.scene)))}</p>` :
+          (f ? `<p>${esc(showValue(v))} · worked out by <b>${esc(f.name)}</b> on ${esc(sceneName(S(f.scene)))}</p>` : v.calc ? calcRow(v) :
           `<div class="vline"><select data-k="kind" aria-label="Kind">${Object.entries(VALUE_KINDS).map(([k, l]) => `<option value="${k}"${v.kind === k ? ' selected' : ''}>${l}</option>`).join('')}</select><label>Default ${valueField(v, v.value, 'value')}</label>${v.kind === 'number' ? `<select data-k="unit" aria-label="Unit">${[...new Set([...Decisions.units, v.unit || ''])].map(u => `<option value="${esc(u)}"${u === (v.unit || '') ? ' selected' : ''}>${esc(u || 'No unit')}</option>`).join('')}</select>` : ''}</div>` +
           (v.kind === 'number' ? (open.has(v.id) || Number.isFinite(v.min) || Number.isFinite(v.max) ? `<div class="vline">${[['min', 'From'], ['max', 'To'], ['step', 'Steps of']].map(([k, l]) => `<label>${l} <input data-k="${k}" type="number" step="any" value="${v[k] ?? ''}" placeholder="Any"></label>`).join('')}</div>` : '<button type="button" class="vlink" data-do="limits">＋ Limits, for a slider</button>') : '') +
           (v.kind === 'choice' ? `<div class="vopts">${(v.options || []).map((o, i) => `<span><input data-o="${i}" value="${esc(o.text)}" maxlength="90" aria-label="Option ${i + 1}">${v.options.length > 1 ? `<button type="button" data-do="opt-drop" data-i="${i}" aria-label="Remove ${esc(o.text)}">×</button>` : ''}</span>`).join('')}<button type="button" class="vlink" data-do="opt">＋ Option</button></div>` : '')) + '</div>'; }).join('') +
-      `<div class="vnew">${Object.entries(VALUE_KINDS).map(([k, l]) => `<button type="button" data-new="${k}">＋ ${l}</button>`).join('')}</div>${list.length ? '<p class="hint">Show one in any text or chart by typing { and picking it. Link a diagram’s boxes to one in their Details.</p>' : ''}`;
+      `<div class="vnew">${Object.entries(VALUE_KINDS).map(([k, l]) => `<button type="button" data-new="${k}">＋ ${l}</button>`).join('')}<button type="button" data-new="formula" title="Worked out from other values">＋ Formula</button></div>${list.length ? '<p class="hint">Show one in any text or chart by typing { and picking it. Link a diagram’s boxes to one in their Details.</p>' : ''}`;
   };
   for (const ev of ['input', 'focusin', 'keydown']) el.addEventListener(ev, e => { e.stopPropagation(); if (ev === 'keydown' && e.key === 'Enter' && e.target.tagName === 'INPUT') e.target.blur(); });
   el.addEventListener('change', e => {
@@ -320,6 +333,7 @@ function valuesEditor() {
     if (f.dataset.o !== undefined) { const o = v.options[+f.dataset.o], t = f.value.trim(); if (!t || v.options.some(x => x !== o && Decisions.sameText(x.text, t))) { f.value = o.text; toast(t ? 'That option is already there' : 'An option needs text'); return; }
       soft(() => { const was = o.text; o.text = t; if (v.value === was) v.value = t; for (const s of deck.scenes) { if (s.sets?.[v.id] === was) s.sets[v.id] = t; for (const b of s.buttons || []) if (b.value === v.id && b.to === was) b.to = t; } spreadValue(v); }); paint(); return; }
     if (k === 'name') { const t = f.value.replace(/[{}\n]/g, '').trim(); if (!t || valueByName(t) && valueByName(t) !== v) { f.value = v.name; toast(t ? 'Another value has that name' : 'A value needs a name'); return; } f.value = t; soft(() => renameValue(v, t)); return; }
+    if (k === 'expr' || k === 'cunit') { soft(() => { if (k === 'expr') v.calc.expr = f.value.trim(); else v.unit = f.value; }); paint(); return; }
     if (k === 'kind') { mutate(() => { v.kind = f.value; for (const q of ['min', 'max', 'step', 'unit', 'options']) delete v[q]; if (v.kind === 'choice') v.options = [{ id: rowId(), text: 'Option 1' }, { id: rowId(), text: 'Option 2' }]; v.value = v.kind === 'number' ? 0 : v.kind === 'yesno' ? false : v.kind === 'choice' ? 'Option 1' : ''; for (const s of deck.scenes) { if (s.sets) delete s.sets[v.id]; if (s.buttons) s.buttons = s.buttons.filter(b => b.value !== v.id); if (s.route?.graph === 'values' && s.route.node === v.id) delete s.route; for (const n of s.c.diagram?.logic?.nodes || []) if (n.logic.shared === v.id) delete n.logic.shared; } VAL.index = null; }); paint(); return; }
     if (k === 'value') { const x = readField(v, f); if (!okValue(v, x)) { f.value = v.value; return; } soft(() => { v.value = v.kind === 'number' ? Math.min(v.max ?? Infinity, Math.max(v.min ?? -Infinity, x)) : x; spreadValue(v); }); if (v.kind === 'number') f.value = v.value; return; }
     if (k === 'unit') { soft(() => { v.unit = f.value; spreadValue(v); }); return; }
@@ -329,7 +343,7 @@ function valuesEditor() {
   });
   el.addEventListener('click', e => {
     e.stopPropagation(); const b = e.target.closest('button'), v = valueById(b?.closest('[data-id]')?.dataset.id); if (!b) return;
-    if (b.dataset.new) { const kind = b.dataset.new, n = { id: uid('v'), name: newValueName({ number: 'Number', text: 'Name', choice: 'Choice', yesno: 'Yes or no' }[kind]), kind, value: kind === 'number' ? 0 : kind === 'yesno' ? false : kind === 'choice' ? 'Option 1' : '', ...(kind === 'choice' ? { options: [{ id: rowId(), text: 'Option 1' }, { id: rowId(), text: 'Option 2' }] } : {}) };
+    if (b.dataset.new) { const kind = b.dataset.new, n = { id: uid('v'), name: newValueName({ number: 'Number', text: 'Name', choice: 'Choice', yesno: 'Yes or no', formula: 'Result' }[kind]), kind: kind === 'formula' ? 'number' : kind, ...(kind === 'formula' && { calc: { t: 'formula', expr: (deck.values || []).find(v => v.kind === 'number')?.name.replace(/^(?![\p{L}_][\p{L}\p{N}_]*$).*$/u, '[$&]') || '1' } }), value: kind === 'number' || kind === 'formula' ? 0 : kind === 'yesno' ? false : kind === 'choice' ? 'Option 1' : '', ...(kind === 'choice' ? { options: [{ id: rowId(), text: 'Option 1' }, { id: rowId(), text: 'Option 2' }] } : {}) };
       mutate(() => { (deck.values ??= []).push(n); VAL.index = null; }); const live = el.isConnected ? el : document.querySelector('#insp .values-edit'); if (el.isConnected) paint(); const f = (live || el).querySelector(`[data-id="${n.id}"] [data-k=name]`); f?.focus(); f?.select(); f?.scrollIntoView({ block: 'nearest' }); return; }
     if (b.dataset.do === 'limits') { open.add(v.id); paint(); el.querySelector(`[data-id="${v.id}"] [data-k=min]`).focus(); return; }
     if (b.dataset.do === 'drop') { const n = valueUses(v); if (n.length && !confirm(`“${v.name}” is used on ${n.map(sceneName).join(', ')}. Remove it anyway?`)) return; mutate(() => { dropValue(v); VAL.index = null; }); }
@@ -418,7 +432,7 @@ const outcomeOf = ref => ref.graph === 'values' ? valueOutcome(ref.node) : route
 function visibleNext(id) { const seen = new Set(); let n = S(id); while (n?.hidden && !seen.has(n.id)) { seen.add(n.id); n = S(n.next); } return n && !n.hidden ? n : null; }
 /* Leaving a hidden slide goes back to where it was opened from, and the audience never sees it. */
 function trackHidden(from, to, how) { PR.back = to.hidden && !from.hidden && (how === 'jump' || how === 'back') ? from.id : to.hidden && from.hidden ? PR.back : null; }
-const QUIET = ['hl', 'live', 'tv', 'chart', 'dv', 'pz', 'wipe'];
+const QUIET = ['hl', 'live', 'tv', 'plot', 'dv', 'pz', 'wipe', 'kind'];
 if (bc && !AUDIENCE) { const post = bc.postMessage.bind(bc); bc.postMessage = m => { if (!(PR.on && S(PR.id)?.hidden && QUIET.includes(m.t))) post(m); }; }
 const trunkNo = id => { const a = A || reA(), i = a.tIdx.get(id); return i === undefined ? 0 : a.T.slice(0, i + 1).filter(s => !s.hidden).length; };
 const trunkLen = () => (A || reA()).T.filter(s => !s.hidden).length;

@@ -13,6 +13,7 @@ jobs:
       - run: python3 build.py --check
       - run: python3 tests/test_release.py
       - run: python3 tests/test_storage_server.py
+      - run: python3 tests/test_data_folder.py
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: node tests/regression.cjs
@@ -30,6 +31,12 @@ jobs:
       - run: node tests/dropdown.cjs
       - run: node tests/choose-slide.cjs
       - run: node tests/values.cjs
+      - run: node tests/plot-engine.cjs
+      - run: node tests/plots.cjs
+      - run: node tests/plotline.cjs
+      - run: node tests/bom-engine.cjs
+      - run: node tests/partlist.cjs
+      - run: node tests/engineering.cjs
       - run: node tests/arrange-slides.cjs
       - run: node tests/chance-engine.cjs
       - run: node tests/chance.cjs
@@ -38,6 +45,8 @@ jobs:
       - run: node tests/attack-engine.cjs
       - run: node tests/attack.cjs
       - run: node tests/routing.cjs
+      - run: node tests/guidance.cjs
+      - run: node tests/live-examples.cjs
   android:
     runs-on: ubuntu-24.04
     steps:
@@ -55,6 +64,6 @@ jobs:
       - name: Verify bundled editors
         run: |
           apk=android/app/build/outputs/apk/debug/app-debug.apk
-          for page in index.html sidequest/index.html floorplan/index.html; do
+          for page in index.html sidequest/index.html floorplan/index.html plotline/index.html partlist/index.html; do
             unzip -p "$apk" "assets/public/$page" | cmp - "app/$page"
           done

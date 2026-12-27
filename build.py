@@ -19,7 +19,8 @@ def expand(path):
 
 def build(check):
     for name, target in [('linkboard', 'app/index.html'), ('sidequest', 'app/sidequest/index.html'),
-                         ('floorplan', 'app/floorplan/index.html')]:
+                         ('floorplan', 'app/floorplan/index.html'), ('plotline', 'app/plotline/index.html'),
+                         ('partlist', 'app/partlist/index.html')]:
         html = expand(SRC / name / 'index.html')
         page = ROOT / target
         if check:
@@ -43,6 +44,10 @@ if __name__ == '__main__':
             shutil.rmtree(dest)
         (dest / 'sidequest').mkdir(parents=True)
         (dest / 'floorplan').mkdir(parents=True)
-        for name in ['index.html', 'apps.json', 'sidequest/index.html', 'floorplan/index.html']:
+        (dest / 'plotline').mkdir(parents=True)
+        (dest / 'partlist').mkdir(parents=True)
+        for name in ['index.html', 'apps.json', 'sidequest/index.html', 'floorplan/index.html', 'plotline/index.html',
+                     'partlist/index.html']:
             shutil.copyfile(ROOT / 'app' / name, dest / name)
-        shutil.copytree(ROOT / 'app/sidequest/step', dest / 'sidequest/step')
+        for name in ['step', 'plotly']:
+            shutil.copytree(ROOT / 'app/sidequest' / name, dest / 'sidequest' / name)

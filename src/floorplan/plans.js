@@ -23,7 +23,7 @@ function writePlan(doc){
  checkpoint('floorplan',doc);
 }
 function save(){
- $('undo').disabled=!historyStack.length;
+ $('undo').disabled=!historyStack.length;$('redo').disabled=!redoStack.length;
  const doc=snapshot();
  try{
   const stored=localStorage.getItem(planPrefix+activeId);
@@ -46,12 +46,12 @@ function save(){
 }
 function activate(id,layout,raw){
  activeId=id;room=layout;storedVersion=raw;
- planSelect.value=id;historyStack=[];drag=null;hidden.clear();
+ planSelect.value=id;historyStack=[];redoStack=[];drag=null;hidden.clear();
  serial=Math.max(serial,...room.items.map(i=>i.id));
  activeRoom=room.cells?.[0]?.id;partition=null;
- selected=room.cells?null:room.items[0]?.id;
+ selected=null;roomPicked=false;
  $('reset').hidden=!builtIns.has(id);
- $('undo').disabled=true;
+ $('undo').disabled=$('redo').disabled=true;
  document.title=planName()+' · Floorplan';
  $('saved').textContent=raw?'Saved locally':'Local plan';
  $('saved').classList.remove('failure');
@@ -63,7 +63,7 @@ function resetPlan(){
  if(!builtIns.has(activeId))return;
  remember();
  room=sample(activeId);
- selected=room.cells?null:room.items[0]?.id;
+ selected=null;roomPicked=false;
  activeRoom=room.cells?.[0]?.id;partition=null;hidden.clear();
  fit();setMode('move');save();
 }

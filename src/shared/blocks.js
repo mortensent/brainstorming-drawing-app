@@ -304,22 +304,51 @@ function blockGrid(query='',current='',all=false,drag=false){
   }).join('');
 }
 // Box type is one choice, whether the box is a shape or a live block.
-function boxTypePicker(at,{shapes,current,pickShape,pickBlock}){
-  const el=document.createElement('div');let all=false;
+function boxTypePicker(at,{shapes,current,recent,remember,pickShape,pickBlock}){
+  const el=document.createElement('div');
   el.innerHTML='<input class="ui-search" placeholder="Search box types" aria-label="Search box types" autocomplete="off"><div></div>';
   const input=el.firstElementChild,list=el.lastElementChild;
   const paint=()=>{
     const q=input.value.trim().toLowerCase(),hits=shapes.filter(s=>!q||(s.label+' shape box').toLowerCase().includes(q));
-    list.innerHTML=(hits.length?`<h5>Shapes</h5><div class="ui-grid">${hits.map(s=>`<button type="button" data-pick-shape="${esc(s.id)}" class="${s.id===current.shape&&!current.op?'on':''}">${s.icon}${esc(s.label)}</button>`).join('')}</div>`:'')+blockGrid(q,current.op,all)||'<p class="ui-none">Nothing matches.</p>';
+    list.innerHTML=(hits.length?`<h5>Shapes</h5><div class="ui-grid">${hits.map(s=>`<button type="button" data-pick-shape="${esc(s.id)}" class="${s.id===current.shape&&!current.op?'on':''}">${s.icon}${esc(s.label)}</button>`).join('')}</div>`:'')+blockGrid(q,current.op,true)||'<p class="ui-none">Nothing matches.</p>';
   };
   input.oninput=paint;paint();
   el.onclick=e=>{
     const b=e.target.closest('button');if(!b)return;
-    if(b.hasAttribute('data-all-blocks')){all=true;paint();return}
     UI.close();
-    if(b.dataset.pickShape)pickShape(b.dataset.pickShape);else if(b.dataset.block)pickBlock(b.dataset.block);
+    const id=b.dataset.pickShape||b.dataset.block;if(id)remember?.([id,...(recent||'').split(',').filter(x=>x&&x!==id)].slice(0,8).join());
+    if(b.dataset.pickShape)pickShape(id);else if(id)pickBlock(id);
   };
   return UI.open(at,el,{width:372,label:'Box type'});
+}
+// The quick way to change a box: likely shapes and common logic in two rows beside the bar.
+// Pointing at a shape shows it on the box. "All types" opens the full list with its search.
+const LIKELY_SHAPES=['rect','rounded','chip','connector','cylinder','diamond','box','pill','ellipse','note'],LIKELY_LOGIC=['slider','switch','number','threshold','ranges','and','or','add'];
+function boxTypeStrip(at,opts){
+  const {shapes,current,recent,preview,remember,pickShape,pickBlock}=opts,used=(recent||'').split(',').filter(Boolean);
+  const row=(first,list,known)=>[...new Set([first,...list].filter(x=>x&&known(x)))].slice(0,7);
+  const shown=row(current.op?'':current.shape,[...used,...LIKELY_SHAPES,...shapes.map(s=>s.id)],id=>shapes.some(s=>s.id===id)),logic=row(current.op,[...used,...LIKELY_LOGIC],op=>Object.hasOwn(Decisions.names,op));
+  const el=document.createElement('div');el.className='type-strip';
+  // The order stays put; only what is in the row depends on recent choices.
+  const order=(list,all)=>list.sort((a,b)=>(all.indexOf(a)+1||99)-(all.indexOf(b)+1||99));
+  el.innerHTML=`<div role="group" aria-label="Shapes">${order(shown,LIKELY_SHAPES).map(id=>shapes.find(s=>s.id===id)).map(s=>`<button type="button" data-pick-shape="${esc(s.id)}" class="${s.id===current.shape&&!current.op?'on':''}">${s.icon}<span>${esc(s.label)}</span></button>`).join('')}</div>
+    <div role="group" aria-label="Logic">${order(logic,LIKELY_LOGIC).map(op=>`<button type="button" data-block="${op}" class="${op===current.op?'on':''}"><b>${esc(BLOCK_ICONS[op]||'□')}</b><span>${esc(Decisions.names[op])}</span></button>`).join('')}</div>
+    <button type="button" class="type-all" data-all-types>All types <i>›</i></button>`;
+  let showing=null;const show=s=>{if(preview&&s!==showing)preview(showing=s)};
+  el.onpointerover=e=>{if(e.pointerType!=='touch')show(e.target.closest('[data-pick-shape]')?.dataset.pickShape||null)};
+  el.onpointerleave=()=>show(null);
+  el.onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    UI.close();
+    if(b.hasAttribute('data-all-types')){boxTypePicker(at,opts);return}
+    const id=b.dataset.pickShape||b.dataset.block;remember?.([id,...used.filter(x=>x!==id)].slice(0,8).join());
+    if(b.dataset.pickShape)pickShape(id);else pickBlock(id);
+  };
+  const p=UI.open(at,el,{cls:'type-pop',label:'Box type',onclose:()=>show(null)});
+  // Keep off the box: go on the far side of the bar.
+  const bar=document.querySelector('#sel-bar:not([hidden])');
+  if(p&&bar&&bar.contains(at)&&!matchMedia('(max-width:640px)').matches)UI.beside(bar.getBoundingClientRect(),opts.box?.());
+  return p;
 }
 // The one value people change most, edited beside or inside the box.
 function quickValue(graph,id){

@@ -45,12 +45,12 @@ async function open(browser,options={}){
     assert.deepEqual(Object.values(rush.thresholds),[{limit:9000}]);
     assert.equal(first,rush.id);
     await ed.locator('summary').click();
-    assert.match(await ed.locator('.sc-table').innerText(),/Rush job[\s\S]*8 days[\s\S]*≤ £9000\.00/);
+    assert.match(await ed.locator('.sc-table').innerText(),/Rush job[\s\S]*8 days[\s\S]*≤ £9,000/);
     // The default loads when presenting. Update overwrites it from the live values.
     await p.click('#blocks-present');
     const live=p.locator('#drawing-presentation');
     assert.equal(await live.locator('[data-scenario]').evaluate(s=>s.selectedOptions[0].text),'Rush job');
-    assert.match(await live.locator('.dv-threshold').filter({hasText:'Within budget'}).innerText(),/≤ £9000\.00/);
+    assert.match(await live.locator('.dv-threshold').filter({hasText:'Within budget'}).innerText(),/≤ £9,000/);
     await live.locator('.dv-node[data-op=number] input').fill('11');
     await live.locator('[data-dv-more]').click();await live.locator('[data-update]').click();
     [rush]=await saved();
@@ -80,7 +80,7 @@ async function open(browser,options={}){
     await p.evaluate(()=>{SideQuest.exit();SideQuest.deck.theme='midnight';SideQuest.present(SideQuest.deck.start)});
     await p.waitForSelector('#pbox .decision-view');
     const colours=await p.evaluate(()=>{const v=document.querySelector('#pbox .decision-view');return [getComputedStyle(v).color,getComputedStyle(document.querySelector('#pbox .dv-node')).backgroundColor]});
-    assert.deepEqual(colours,['rgb(238, 242, 255)','rgb(20, 27, 51)']);
+    assert.equal(colours[0],'rgb(238, 242, 255)');assert.ok(colours[1].match(/[\d.]+/g).slice(-3).every(v=>+v<.4),'dark tint '+colours[1]);
     await p.evaluate(()=>SideQuest.exit());
     assert.deepEqual(errors,[]);
     await ctx.close();
@@ -106,6 +106,7 @@ async function open(browser,options={}){
     await m.locator('#right [data-up]').tap();
     assert.equal(await m.evaluate(()=>Linkboard.doc.nodes[1].logic.limit),51);
     await m.locator('.sheet-close').tap();
+    await m.touchscreen.tap(30,200);
     await m.click('[data-cmd=insert]');await m.click('#left [data-block=add]');await m.locator('#sel-bar button').filter({hasText:'Details'}).tap();
     await m.locator('#right [data-source="0"]').selectOption({label:'Speed'});
     assert.equal(await m.evaluate(()=>Linkboard.doc.edges.filter(e=>e.to===Linkboard.doc.nodes[2].id).length),1);

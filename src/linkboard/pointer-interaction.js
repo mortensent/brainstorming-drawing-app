@@ -41,7 +41,7 @@ svg.addEventListener('pointerdown', e => {
   }
   if (EDIT) {
     const pp = t.closest('[data-port-node]'); if (pp && EDIT) { drag = { type: 'connect', from: pp.dataset.portNode, fromPort: pp.dataset.portId, ...st }; return; }
-    const hd = t.closest('[data-handle]'); if (hd) { drag = { type: 'connect', from: hd.dataset.handle, ...st }; return; }
+    const hd = t.closest('[data-handle]') || nearHandle(e); if (hd) { drag = { type: 'connect', from: hd.dataset.handle, ...st }; return; }
     const rz = t.closest('[data-resize]'); if (rz) { const [rid, corner = 'se'] = rz.dataset.resize.split(':'), n = byId(rid); if (n) { drag = { type: 'resize', id: n.id, corner, x0: n.x, y0: n.y, w0: n.w, h0: n.h, ...st }; return; } }
   }
   const ed = t.closest('[data-edge]'); if (ed) { drag = { type: 'tap-edge', id: ed.dataset.edge, ...st }; return; }
@@ -61,7 +61,7 @@ svg.addEventListener('pointermove', e => {
   if (e.pointerType === 'pen') penSeen = Date.now();
   // A rejected palm can still send moves, up and cancel on the SVG.
   if (!pointers.has(e.pointerId)) {
-    if (!drag && !pinch && e.pointerType !== 'touch') updateHover(e);
+    if (!drag && !pinch && e.pointerType !== 'touch') { updateHover(e); const at = nearHandle(e); layer.querySelectorAll('.handle.near').forEach(h => { if (h !== at) h.classList.remove('near'); }); at?.classList.add('near'); }
     return;
   }
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.pointerType });
@@ -151,13 +151,12 @@ svg.addEventListener('pointermove', e => {
     case 'connect': {
       if (first) { const src = byId(drag.from), k = view.activeTag ? (view.activeTag.kind === 'tpl' ? view.activeTag.id : typeKeyOfTag(tagById(view.activeTag.id))) : null;
         drag.cands = new Map(); for (const n of doc.nodes) { if (isHidden(n)) continue; const m = mayConnect(src, n, k); if (m !== null) drag.cands.set(n.id, m); } }
-      const a = ctr(box(byId(drag.from)));
-      const hitEl = document.elementFromPoint(e.clientX, e.clientY), over = hitEl?.closest('[data-node]');
-      const tid = over && over.dataset.node !== drag.from ? over.dataset.node : null;
-      $('#hint').textContent = tid ? 'Release to connect' : hitEl?.closest('[data-edge],[data-pill],[data-junction]') ? 'Release to branch this connection into a bus' : 'Release on a box to connect, or on a line to branch it';
+      const hitEl = document.elementFromPoint(e.clientX, e.clientY), over = boxUnder(drag.from, hitEl, e);
+      const tid = over && !wiresFromInside(drag.from, over) ? over : null, online = hitEl?.closest('[data-edge],[data-pill],[data-junction]');
+      $('#hint').textContent = tid ? 'Release to connect' : online ? 'Release to branch this connection into a bus' : 'Release on a box or a line, or in a clear spot to make a new box';
       dropTarget = tid;
       scheduleCanvas();
-      overlay.innerHTML = `<path class="temp" d="M${a.x},${a.y} L${w.x},${w.y}"/>`;
+      overlay.innerHTML = draftWire(byId(drag.from), tid && byId(tid), w, !online);
       break;
     }
   }
@@ -222,10 +221,11 @@ function endPointer(e) {
         else { view.pendingFrom = d.tapNode; view.sel = new Set([d.tapNode]); render(); }
         return;
       }
-      const hitEl = document.elementFromPoint(e.clientX, e.clientY), overPort = hitEl?.closest('[data-port-node]'), over = overPort ? byId(overPort.dataset.portNode) && { dataset: { node: overPort.dataset.portNode } } : hitEl?.closest('[data-node]');
-      if (over && over.dataset.node !== d.from) { createEdge(d.from, over.dataset.node, { x: e.clientX, y: e.clientY }, d.fromPort || null, overPort?.dataset.portId || null); break; }
-      const onLine = !over && hitEl?.closest('[data-edge],[data-pill],[data-junction]');
-      if (onLine) addTap(onLine.dataset.edge || onLine.dataset.pill || onLine.dataset.junction, d.from); else renderCanvas();
+      const hitEl = document.elementFromPoint(e.clientX, e.clientY), overPort = hitEl?.closest('[data-port-node]'), over = overPort?.dataset.portNode || boxUnder(d.from, hitEl, e);
+      if (over && !wiresFromInside(d.from, over)) { createEdge(d.from, over, { x: e.clientX, y: e.clientY }, d.fromPort || null, overPort?.dataset.portId || null); break; }
+      const onLine = hitEl?.closest('[data-edge],[data-pill],[data-junction]');
+      if (onLine) addTap(onLine.dataset.edge || onLine.dataset.pill || onLine.dataset.junction, d.from);
+      else if (d.moved && over !== d.from && svg.contains(hitEl)) connectToNew(d.from, d.fromPort || null, toWorld(e.clientX, e.clientY)); else renderCanvas();
       break;
     }
     case 'wp':
@@ -278,6 +278,32 @@ function endPointer(e) {
     case 'tap-collapse': { const n = byId(d.id); if (EDIT) mutate(() => { n.collapsed = !n.collapsed; }); else { n.collapsed = !n.collapsed; render(); } break; }
   }
 }
+/* Dropping on the box a wire starts from, or on a container around it, is dropping in clear space. */
+const wiresFromInside = (from, over) => over === from || ancestors(byId(from)).some(a => a.id === over);
+/* The box a wire is over, or the one it stops just short of. */
+function boxUnder(from, el, e) {
+  const hit = el?.closest('[data-node]')?.dataset.node;
+  if (hit && !wiresFromInside(from, hit) || el?.closest('[data-edge],[data-pill],[data-junction]')) return hit;
+  for (const g of layer.querySelectorAll('.node:not(.container)')) { const r = g.querySelector('.body').getBoundingClientRect(); if (!wiresFromInside(from, g.dataset.node) && e.clientX > r.left - 14 && e.clientX < r.right + 14 && e.clientY > r.top - 14 && e.clientY < r.bottom + 14) return g.dataset.node; }
+  return hit;
+}
+/* The connection dot within reach of the mouse or pen. Inside the box the reach is shorter, so the box can still be dragged. */
+function nearHandle(e) {
+  if (!EDIT || penOn() || view.tool !== 'select' || e.pointerType === 'touch' || e.target.closest('[data-resize],[data-collapse],[data-seg],[data-wp],[data-wpadd],[data-pill]')) return null;
+  const inside = e.target.closest('[data-node]'), reach = inside && !inside.matches('.container') ? 9 : 16; let best = null;
+  for (const h of layer.querySelectorAll('.node>.handle')) { const r = h.getBoundingClientRect(), d = Math.hypot(r.x + r.width / 2 - e.clientX, r.y + r.height / 2 - e.clientY); if (d < reach && (!best || d < best.d)) best = { h, d }; }
+  return best?.h || null;
+}
+/* The wire being drawn takes the shape it will have, with a ghost of the box a drop here would make. */
+function draftWire(a, b, w, ghost) {
+  const A = box(a), c = ctr(A), t = b ? ctr(box(b)) : w, H = Math.abs(t.x - c.x) >= Math.abs(t.y - c.y), right = t.x > c.x, down = t.y > c.y;
+  const s = H ? { x: right ? A.x + A.w : A.x, y: c.y } : { x: c.x, y: down ? A.y + A.h : A.y }; let e = { ...t };
+  if (b) { const B = box(b); e = H ? { x: right ? B.x : B.x + B.w, y: t.y } : { x: t.x, y: down ? B.y : B.y + B.h }; }
+  const m = H ? (s.x + e.x) / 2 : (s.y + e.y) / 2, pts = (H ? [s, { x: m, y: s.y }, { x: m, y: e.y }, e] : [s, { x: s.x, y: m }, { x: e.x, y: m }, e]).filter((p, i, all) => !i || dist(p, all[i - 1]) > .5);
+  const x = H ? (right ? e.x : e.x - 150) : e.x - 75, y = H ? e.y - 30 : down ? e.y : e.y - 60, room = Math.hypot(w.x - c.x, w.y - c.y) >= Math.max(A.w, A.h) * .7;
+  return (pts.length > 1 ? `<path class="temp wiring" d="${polyPath(pts, 8)}" marker-end="url(#ah-indigo)"/>` : '')
+    + (ghost && !b && room ? `<rect class="ghost" x="${r1(x)}" y="${r1(y)}" width="150" height="60" rx="8"/><text class="ghost-t" x="${r1(x + 75)}" y="${r1(y + 34)}" text-anchor="middle">New box</text>` : '');
+}
 function toggleExpand(id) {
   const e = edgeById(id); if (!e || !sigs(e).length) { render(); return; }
   if (view.explodeAll) {
@@ -297,7 +323,7 @@ function eraseAt(e) {
   if (!EDIT) return;
   const t = e.target, nd = t.closest('[data-node]'), ed = t.closest('[data-edge],[data-pill]');
   const id = nd?.dataset.node || ed?.dataset.edge || ed?.dataset.pill; if (!id) return;
-  view.sel = new Set([id]); deleteSel(); toast('Erased · Ctrl+Z to undo');
+  view.sel = new Set([id]); deleteSel('Erased');
 }
 /* Right-click, the pen's barrel button or a long press. */
 function canvasMenu(e) {
@@ -341,6 +367,14 @@ function canvasMenu(e) {
   if (!id && doc.edges.some(x => conductive(tagOf(x)))) items.push({ label: 'Nets', d: '›', fn: () => setTimeout(() => allNetsMenu(anchor), 0) });
   if (!id) items.push(...releaseCanvasItems());
   if (EDIT && any) items.push({ sep: true }, { label: 'Delete', d: 'Del', fn: deleteSel });
-  if (items.length) openMenu({ x: e.clientX, y: e.clientY }, items);
+  if (items.length) openMenu(anchor, EDIT && nd && one && byId(one) ? boxMenu(items, byId(one), anchor) : items);
 }
-
+/* A box's menu: the changes made most often, then the clipboard, with everything electrical one step in. */
+function boxMenu(items, n, at) {
+  const take = (...names) => names.flatMap(l => { const i = items.findIndex(x => x.label === l); return i < 0 ? [] : items.splice(i, 1); }), later = f => () => setTimeout(f, 0);
+  const paste = take('Paste here').map(x => ({ ...x, label: 'Paste' })), note = take('Handwritten review note…').map(x => ({ label: x.label, fn: x.fn }));
+  const top = [...take('Rename'), { label: 'Change type', d: '›', fn: later(() => pickBoxType(at, n)) }, { label: 'Colour', d: '›', fn: later(() => colourPop(at, n.color, c => { view.newColor = c; mutate(() => { n.color = c; }); })) }, ...take('Details'), ...(penOn() ? note.splice(0) : [])];   // with the pen in hand, writing a note comes first
+  const own = take('Container', 'Wiring…', 'Parts folded in…', 'Add linked dropdown'), clip = [...take('Copy', 'Cut'), ...paste, ...take('Duplicate')], gone = take('Delete');
+  const rest = [...items.filter(x => !x.sep), ...note];
+  return [...top, { sep: true }, ...(own.length ? [...own, { sep: true }] : []), ...clip, { sep: true }, ...(rest.length > 1 ? [{ label: 'Signals, power and notes', d: '›', fn: later(() => openMenu(at, rest)) }] : rest), { sep: true }, ...gone];
+}

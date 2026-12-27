@@ -1,7 +1,8 @@
-let room,selected,mode='move',historyStack=[],drag=null,measure=[],zoom=1,center,hidden=new Set();
+let room,selected,mode='move',historyStack=[],redoStack=[],drag=null,measure=[],zoom=1,center,hidden=new Set();
 const current=()=>room.items.find(i=>i.id===selected);
-function remember(){historyStack.push(JSON.stringify(room));if(historyStack.length>80)historyStack.shift()}
+function remember(){historyStack.push(JSON.stringify(room));if(historyStack.length>80)historyStack.shift();redoStack.length=0}
 function refreshHandle(){
+ if(!room)return;
  if($('rotateHandle')||$('wallHandles')||$('wallTool'))draw(checks().concat(room.cells?floorConflicts():[]));
  if(typeof shellReady==='function'&&shellReady()){planDistances();UI.placeBar()}
 }

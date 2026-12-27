@@ -79,7 +79,7 @@ function command(cmd, el) {
       { label: 'Individual signals', cmd: 'detail', cur: view.explodeAll, d: view.explodeAll ? 'shown' : 'bundled' },
       { label: 'Minimap', cmd: 'minimap', cur: view.minimap, d: 'M' },
       { label: 'Filter layers', cmd: 'menu-filter', cur: !!view.filter, d: '›' },
-      ...(EDIT ? [{ label: 'Connection types', cmd: 'types', d: 'tags and signals' }] : []),
+      ...(EDIT ? [{ label: 'Connection types', cmd: 'types', d: 'and signals' }] : []),
       { sep: true }, { label: 'Theme', cmd: 'theme', d: ls.get('linkboard.theme') || 'auto' }]); break;
     case 'menu-filter': {
       const selCont = [...view.sel].map(byId).find(n => n && isContainer(n)), setFlt = f => { view.filter = f; render(); };
@@ -89,6 +89,7 @@ function command(cmd, el) {
     case 'menu-tools': { const c = lastChecks.errors + lastChecks.warnings, q = (doc.annotations || []).filter(a => a.status !== 'resolved').length;
       openMenu(el, [{ label: 'Checks', cmd: 'checks', d: c ? c + ' to look at' : 'all clear' }, { label: 'Review notes', cmd: 'annotations', d: q ? q + ' open' : '' }, { label: 'Engineering budgets', cmd: 'budget', d: 'power, cost, mass' }, { label: 'Plan and hours', cmd: 'summary' }, { label: 'Event walkthrough', cmd: 'events' },
         ...(EDIT ? [{ sep: true }, ...(doc.nodes.some(n => n.logic) ? [{ label: 'Scenarios', cmd: 'scenarios', d: String(doc.logicScenarios?.length || '') }] : []), { label: 'Tidy and arrange', cmd: 'menu-route', d: '›' }] : [])]); break; }
+    case 'menu-more': { const c = lastChecks.errors + lastChecks.warnings; openMenu(el, [...(EDIT ? [{ label: 'Undo', cmd: 'undo' }, { label: 'Redo', cmd: 'redo' }, { sep: true }] : []), { label: 'View', cmd: 'menu-view', d: '›' }, { label: 'Tools', cmd: 'menu-tools', d: (c ? c + ' to look at ' : '') + '›' }, EDIT ? { label: 'Share', cmd: 'menu-share', d: '›' } : { label: 'Download', cmd: 'download-json' }]); break; }
     case 'menu-pen': openMenu(el, [{ label: 'Edit with the pen', cmd: 'pen-mode', cur: penOn(), d: penOn() ? 'on' : 'gestures' }, { label: 'Draw on the diagram', cmd: 'draw-ink' }, { label: 'Notes page', cmd: 'ink-notes' }]); break;
     case 'menu-file': openMenu(el, [{ label: 'New drawing', cmd: 'menu-new', d: '›' }, { label: 'Open', cmd: 'menu-drafts', d: '›' }, { label: 'Import', cmd: 'menu-import', d: 'Altium, KiCad… ›' }, { sep: true }, { label: 'Drawing settings', cmd: 'drawing' }, { label: 'Compare revisions', cmd: 'revisions' }, { label: 'Recovery copies', cmd: 'recover' }]); break;
     case 'menu-import': openMenu(el, [{ label: 'Altium release', d: 'netlist and BOM, or .zip', fn: () => openReleaseImport() }, { label: 'KiCad or Mermaid', d: '.net or flowchart', fn: openImportDialog }, { label: 'Linkboard file', d: '.json or exported .html', fn: () => $('#file-in').click() }]); break;
@@ -145,7 +146,9 @@ function command(cmd, el) {
       { label: 'Duplicate this drawing', fn: () => newDoc({ ...JSON.parse(JSON.stringify(doc)), id: uid('d'), title: doc.title + ' (copy)' }) },
     ]); break;
     case 'menu-examples': openMenu(el, [
-      { h: 'Examples' },
+      { h: 'Interactive' },
+      ...Object.values(LIVE_EXAMPLES).map(([label, d, make]) => ({ label, d, fn: async () => { if (await newDoc(make())) sayPresent(); } })),
+      { h: 'Drawings and plans' },
       { label: 'PCB / electronics example', d: 'power, I2C, SPI, CAN', fn: () => newDoc(examplePCB()) },
       { label: 'Trace a signal', d: 'I²C through two connectors', fn: () => newDoc(exampleTrace()) },
       { label: 'Follow the event', d: 'button → MCU → CAN → motor', fn: async () => { if (await newDoc(exampleEvents())) startEvent(doc.events[0].id, false); } },

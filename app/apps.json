@@ -24,6 +24,22 @@
       "path": "floorplan/",
       "bg": "linear-gradient(135deg,#2dd4bf,#0d9488)",
       "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"white\" stroke-width=\"2\"><path d=\"M3 3H21V21H3ZM3 14H11V3M15 14H21\"/></svg>"
+    },
+    {
+      "id": "plotline",
+      "name": "Plotline",
+      "tagline": "Data and plots, ready for a presentation",
+      "path": "plotline/",
+      "bg": "linear-gradient(135deg,#fb923c,#db2777)",
+      "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 4v16h16\"/><path d=\"M7.5 15.5l4-5 3 2.5 5-7\"/></svg>"
+    },
+    {
+      "id": "partlist",
+      "name": "Partlist",
+      "tagline": "Bills of materials, reviewed in 3D",
+      "path": "partlist/",
+      "bg": "linear-gradient(135deg,#60a5fa,#1d4ed8)",
+      "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 5h9M8 10h9M8 15h4M4 5v10a5 5 0 0 0 4 0\"/><path d=\"M17.5 13.5l3.5 2v4l-3.5 2-3.5-2v-4z\"/></svg>"
     }
   ]
 }

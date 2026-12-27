@@ -1,10 +1,22 @@
 /* ------------------------------------------------------------------ rendering */
 function render() { renderCanvas(); renderLegend(); renderPalette(); renderInspector(); renderTop(); renderBreakoutPop(); selectionBar(); if (Phone.pinned) showPanel('right'); }
 
+/* Far out, names are drawn at a size that can still be read. `farK` is the zoom they were drawn for. */
+let farK = 0, reachKey = '', exporting = false, typePreview = null;
+const farNow = () => !exporting && view.k < .72 ? view.k : 0;
+function distantName(n, h, iw, x, dy) {
+  const wrapAt = size => { const out = ['']; for (const word of n.name.split(' ')) { const last = out.at(-1), t = last ? last + ' ' + word : word; if (last && textWidth(t) * size > iw) out.push(word); else out[out.length - 1] = t; } return out; };
+  let size = Math.min(30, 10.5 / farK), lines;
+  for (;; size *= .94) { lines = wrapAt(size); if (size < 9 || lines.length * size * 1.12 <= h - 4 && Math.max(...lines.map(textWidth)) * size <= iw) break; }
+  const y = dy + h / 2 - (lines.length - 1) * size * .56 + size * .35;
+  return lines.map((l, i) => `<text class="lbl far" style="font-size:${r1(size)}px" x="${r1(x)}" y="${r1(y + i * size * 1.12)}" text-anchor="middle">${esc(l)}</text>`).join('');
+}
 function applyTransform() {
   const t = `translate(${r1(view.tx)},${r1(view.ty)}) scale(${view.k})`;
   vp.setAttribute('transform', t);
   vp.style.setProperty('--k', view.k);
+  layer.classList.toggle('far', view.k < .55);
+  const k = farNow(); if (!k !== !farK || k && Math.abs(k / farK - 1) > .08) scheduleCanvas();
   $('#grid').setAttribute('patternTransform', t);
   $('#zoom-lbl').textContent = Math.round(view.k * 100) + '%';
   if (view.boPop) placeBreakoutPop();
@@ -19,6 +31,7 @@ function renderCanvas() {
   renderExplodeBar();
   if (typeof renderDrillBar === 'function') renderDrillBar();
   renderEventBar();
+  farK = farNow();
   applyTransform();
   const moving = drag && drag.type === 'node' && drag.moved ? drag.moveSet : null;
   view.traced = currentTrace();
@@ -33,13 +46,14 @@ function renderCanvas() {
   const nodes = doc.nodes.filter(n => !isHidden(n) && !(typeof isFilteredHidden === 'function' && isFilteredHidden(n)))
     .map((n, i) => [n, (moving && moving.has(n.id) ? 1000 : 0) + depth(n), i])
     .sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(x => x[0]);
+  const reach = selectionReach(), settling = reachKey !== (reachKey = reach?.key || '');
   let h = '';
   runChecks();
   if (EDIT) for (const z of doc.zones) h += zoneSVG(z);
   h += explodeBackdropSVG();
   const logic=doc.nodes.some(n=>n.logic)?Decisions.create(Decisions.model(doc)):null;
-  for (const n of nodes) h += nodeSVG(n, focusNodes,logic);
-  h += edgesSVG(buildRoutes(), focusEdges);
+  for (const n of nodes) h += nodeSVG(n, focusNodes,logic,reach);
+  h += edgesSVG(buildRoutes(), focusEdges, reach);
   h += annotationsOverlaySVG();
   h += eventOverlaySVG();
   if (dropTarget) { const n = byId(dropTarget); if (n) { const b = box(n); h += `<rect class="dropbox" x="${b.x - 3}" y="${b.y - 3}" width="${b.w + 6}" height="${b.h + 6}" rx="8"/>`; } }
@@ -47,23 +61,25 @@ function renderCanvas() {
   if (drag?.type === 'zone-new' && drag.moved && drag.cur) { const r = normRect(drag.w, drag.cur); h += `<rect class="zdraft z-${view.zoneKind}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8"/>`; }
   if (drag?.guides?.length) h += guidesSVG(drag.guides);
   layer.innerHTML = h;
+  layer.classList.toggle('settling', settling);
   renderDiagramInk();
   ensureMarkers();
 }
 
-function nodeSVG(n, focusNodes,logic) {
+function nodeSVG(n, focusNodes,logic,reach) {
+  if (typePreview?.id === n.id) n = { ...n, shape: typePreview.shape, logic: null };
   const b = box(n), { w, h } = b, cont = isContainer(n), explodedHull = view.exploded?.rootId === n.id;
   const col = n.collapsed && cont && !explodedHull && !isExplodedMember(n.id);
   const sel = view.sel.has(n.id);
   const bExt = typeof isBoundaryExternal === 'function' && isBoundaryExternal(n);
-  const cls = `node f-${n.color}${cont ? ' container' : ''}${explodedHull ? ' exploded-hull' : ''}${bExt ? ' boundary-ext' : ''}${sel ? ' sel' : ''}${view.pendingFrom === n.id ? ' pending' : ''}${focusNodes && !focusNodes.has(n.id) ? ' dim' : ''}`;
+  const cls = `node f-${n.color}${cont ? ' container' : ''}${col ? ' folded' : ''}${explodedHull ? ' exploded-hull' : ''}${bExt ? ' boundary-ext' : ''}${sel ? ' sel' : ''}${view.pendingFrom === n.id ? ' pending' : ''}${focusNodes && !focusNodes.has(n.id) ? ' dim' : reach && !reach.nodes.has(n.id) ? ' faint' : ''}`;
   let s = `<g class="${cls}" data-node="${n.id}" transform="translate(${r1(b.x)},${r1(b.y)})"><g class="body">${shapeSVG(n.shape, w, h)}</g>`;
   const hasPM = n.owner || n.hours || n.status || n.due;
   const totalH = cont ? hours(n) : 0;
   if (cont) {
-    const maxC = Math.max(4, Math.floor((w - 70) / 6.9));
+    const maxC = Math.max(4, Math.floor((w - 70) / 7.3));
     const nm = n.name.length > maxC ? n.name.slice(0, maxC - 1) + '…' : n.name;
-    s += `<rect class="tab" x="12" y="-12" width="${r1(nm.length * 6.9 + 24)}" height="24" rx="12"/><text class="ctitle" x="24" y="4.2">${esc(nm)}</text>`;
+    s += `<rect class="tab" x="12" y="-12" width="${r1(textWidth(nm) * 13.2 + 14)}" height="24" rx="6"/><text class="ctitle" x="19" y="4.6">${esc(nm)}</text>`;
     if (col) {
       const pg = progressOf(n);
       s += `<text class="sub" x="${w / 2}" y="${h / 2 + 9}" text-anchor="middle">${descendants(n.id).length} inside${totalH ? ' · Σ ' + fmtH(totalH) : ''}${pg.total ? ' · ' + pct(pg) + '%' : ''}</text>`;
@@ -83,7 +99,7 @@ function nodeSVG(n, focusNodes,logic) {
     s+=`<text class="lbl" x="${w/2}" y="19" text-anchor="middle">${esc(cut(n.name))}</text><g transform="translate(14,${top})">${chanceStill(logic,n.id,w-28,Math.max(8,(note?low:h-12)-top),tint)}</g>${note?`<text class="lbl" style="font-size:${Math.min(12,(w-14)/(textWidth(note)||1)).toFixed(1)}px" x="${w/2}" y="${h-9}" text-anchor="middle">${esc(note)}</text>`:''}`;
   } else if (n.shape === 'breakout') {
     s += `<text class="lbl bo-lbl" x="${w / 2}" y="-9" text-anchor="middle">${esc(n.name)}</text>`;
-  } else if (n.facts?.length && h >= 44) {
+  } else if (n.facts?.length && h >= 44 && !(farK && farK < .55)) {
     /* A box made from a release: its name, then what was worked out from the parts folded into it. */
     const mx = Math.max(6, Math.floor((w - 18) / 6.3)), cut = t => t.length > mx ? t.slice(0, mx - 1) + '…' : t;
     const shown = n.facts.slice(0, Math.max(0, Math.floor((h - 30) / 15)));
@@ -94,12 +110,13 @@ function nodeSVG(n, focusNodes,logic) {
   } else {
     const f = textFactor[n.shape] || .9, iw = w * f - 8;
     const extra = n.shape === 'person' ? 6 : 0;
-    const rule=logic&&blockSummary(logic,n.id);
+    const rule=logic&&n.logic&&blockSummary(logic,n.id);
     const lines = wrap(n.name, iw - extra * 2, Math.max(1, Math.floor((h * (n.shape === 'diamond' ? .6 : 1) - (hasPM ? 18 : 6)) / 16)-(rule?1:0)));
     if(rule)lines.push(rule);
     const cy = h / 2 - (lines.length - 1) * 8 + 4.5 - (hasPM ? 7 : 0) + (n.shape === 'triangle' ? h * .18 : 0);
-    lines.forEach((l, i) => { s += `<text class="lbl" ${rule&&i===lines.length-1?`style="font-size:${Math.min(12,iw/(l.length*.6))}px"`:''} x="${w / 2 + extra}" y="${r1(cy + i * 16)}" text-anchor="middle">${esc(l)}</text>`; });
-    if (hasPM) s += `<text class="badge" x="${w / 2}" y="${r1(cy + (lines.length - 1) * 16 + 16)}" text-anchor="middle">${badgeText(n)}</text>`;
+    if (farK && !rule) { const [top, tall] = n.shape === 'diamond' ? [h * .15, h * .7] : n.shape === 'triangle' ? [h * .32, h * .68] : [0, hasPM ? h - 18 : h]; s += distantName(n, tall, iw - extra * 2, w / 2 + extra, top); }
+    else lines.forEach((l, i) => { s += `<text class="lbl" ${rule&&i===lines.length-1?`style="font-size:${Math.min(12,iw/(l.length*.6))}px"`:''} x="${w / 2 + extra}" y="${r1(cy + i * 16)}" text-anchor="middle">${esc(l)}</text>`; });
+    if (hasPM) s += `<text class="badge" x="${w / 2}" y="${r1(farK && !rule ? h - 8 : cy + (lines.length - 1) * 16 + 16)}" text-anchor="middle">${badgeText(n)}</text>`;
     if (doc.showPorts && n.ports?.length && h >= 44) s += edgePortsSVG(n, w, h);
   }
   const fl = worst(lastChecks.byNode.get(n.id));

@@ -12,16 +12,16 @@ function engine(){
     N('cost','add'),N('is','match',{match:'High',matchId:'h'}),N('say','label'),N('ok','threshold',{test:'≤',limit:200}),N('dcost','add')];
   const links=L(['level','rate'],['level','days'],['rate','cost'],['level','is'],['rate','say'],['rate','ok'],['days','dcost']);
   const run=D.create({id:'g',nodes,links});
-  assert.equal(run.show('level'),'Medium');assert.equal(run.show('rate'),'Medium · £0.00');assert.equal(run.values.get('cost'),0);
+  assert.equal(run.show('level'),'Medium');assert.equal(run.show('rate'),'Medium · £0');assert.equal(run.values.get('cost'),0);
   run.settings.set('level','h');run.tick(1);
-  assert.equal(run.show('rate'),'High · £500.00');assert.equal(run.show('days'),'High · 10 days');assert.equal(run.values.get('cost'),500);
+  assert.equal(run.show('rate'),'High · £500');assert.equal(run.show('days'),'High · 10 days');assert.equal(run.values.get('cost'),500);
   assert.equal(run.values.get('is'),true);assert.equal(run.values.get('say'),'High');assert.equal(run.values.get('ok'),false);
   // a follower ignores its own setting; its rows match by text whatever the ids
   run.settings.set('rate','m');run.settings.set('level','l');run.tick(2);
   assert.equal(run.values.get('cost'),100);assert.match(run.errors.get('dcost'),/“Low” has no value in days/);assert.ok(!run.errors.has('days'));
   // renaming on the leader carries through
   nodes[0].logic.options[0].text='Premium';const r2=D.create({id:'g',nodes,links});r2.settings.set('level','h');r2.tick(1);
-  assert.equal(r2.show('rate'),'Premium · £500.00');assert.equal(r2.values.get('is'),true);
+  assert.equal(r2.show('rate'),'Premium · £500');assert.equal(r2.values.get('is'),true);
   // mixed units, circles and wrong inputs are refused
   const bad=D.create({id:'b',nodes:[...nodes,N('mix','add'),N('s','slider',{min:0,max:9,step:1,value:1}),N('c1','choice',{options:['A']}),N('p','choice',{options:['A']}),N('q','choice',{options:['A']})],links:[...links,...L(['rate','mix'],['days','mix'],['s','c1'],['p','q'],['q','p'])]});
   assert.match(bad.errors.get('mix'),/Different units/);assert.match(bad.errors.get('c1'),/only follow another dropdown/);assert.ok(bad.errors.has('p'));
@@ -33,7 +33,7 @@ function engine(){
   const lim=D.create({id:'l',nodes:[lev,bud,S('a',30),S('b',60),N('left','sub',{unit:'£'})],links:[{from:'lev',to:'a',role:'min'},...L(['bud','a'],['bud','left'],['a','left'],['left','b'])]});
   assert.deepEqual(lim.limits('a'),{min:50,max:80});assert.equal(lim.values.get('a'),50);assert.equal(lim.values.get('left'),30);assert.equal(lim.values.get('b'),30);
   lim.settings.set('lev','l');lim.tick(1);assert.equal(lim.values.get('a'),30);assert.equal(lim.values.get('b'),50);
-  lim.settings.set('bud',5);lim.tick(2);assert.match(lim.errors.get('a'),/Minimum £10.00 is above maximum £5.00/);
+  lim.settings.set('bud',5);lim.tick(2);assert.match(lim.errors.get('a'),/Minimum £10 is above maximum £5/);
   lim.settings.set('bud',400);lim.reset(3,{bud:400,a:250});assert.equal(lim.values.get('a'),250);
   lim.settings.set('lev','n');lim.tick(4);assert.match(lim.errors.get('a'),/“None” has no value/);
   const mixed=D.create({id:'m',nodes:[N('d','number',{min:0,max:9,step:1,value:5,unit:'days'}),S('a',30)],links:L(['d','a'])});assert.match(mixed.errors.get('a'),/Different units/);
@@ -82,8 +82,8 @@ const sq=fs.readFileSync('app/sidequest/index.html','utf8').replace(/\}\)\(\);\s
     await p.click('#blocks-present');const live=p.locator('#drawing-presentation');await live.locator('.dv-node').first().waitFor();
     assert.equal(await live.locator('select[aria-label=Effort]').count(),1);assert.equal(await live.locator('select[aria-label="Hourly cost"]').count(),0);
     const out=name=>live.locator('.dv-node').filter({has:p.locator('b',{hasText:new RegExp('^'+name+'$')})}).locator('output');
-    assert.ok(await out('Hourly cost').isVisible());assert.equal(await out('Hourly cost').innerText(),'Low · £100.00');await live.locator('select[aria-label=Effort]').selectOption({label:'Premium'});
-    assert.equal(await out('Hourly cost').innerText(),'Premium · £500.00');assert.equal(await out('Time').innerText(),'Premium · 12 days');assert.equal(await out('Is high').innerText(),'On');await shot(p,'present');
+    assert.ok(await out('Hourly cost').isVisible());assert.equal(await out('Hourly cost').innerText(),'Low · £100');await live.locator('select[aria-label=Effort]').selectOption({label:'Premium'});
+    assert.equal(await out('Hourly cost').innerText(),'Premium · £500');assert.equal(await out('Time').innerText(),'Premium · 12 days');assert.equal(await out('Is high').innerText(),'On');await shot(p,'present');
     // on an upright phone the followers read out under the one control
     await p.setViewportSize({width:390,height:844});await p.waitForTimeout(150);const stack=live.locator('.live-stack');assert.equal(await stack.locator('select').count(),1);
     await stack.locator('select').selectOption({label:'Low'});assert.match(await stack.locator('.ls-out').innerText(),/Hourly cost[\s\S]*Low · £100/);await shot(p,'phone');
