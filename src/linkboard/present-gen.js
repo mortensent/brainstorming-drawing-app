@@ -2,7 +2,7 @@
    Turns a selected subsystem container (or the whole diagram, plus any Follow-the-event
    walkthroughs) into a progressive, morphing Side quest presentation. */
 async function generatePresentation(rootId = null, eventId = null) {
-  if (!/^https?:$/.test(location.protocol)) {
+  if (!hosted && !nativeApp) {
     toast('Open Linkboard on the shared host to generate a Side quest presentation.');
     return;
   }

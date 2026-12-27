@@ -135,7 +135,7 @@ function openAnnotationsDialog() {
 }
 
 async function exportQuestionsToSidequest(items) {
-  if (!/^https?:$/.test(location.protocol)) {
+  if (!hosted && !nativeApp) {
     toast('Open Linkboard on the shared host to generate a Side quest presentation.');
     return;
   }

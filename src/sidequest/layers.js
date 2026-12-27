@@ -68,7 +68,7 @@ const PlanLink = (() => {
   let frame = null, ready = null, n = 0; const waiting = new Map();
   addEventListener('message', e => { if (!frame || e.source !== frame.contentWindow || !e.data?.floorplan) return; if (e.data.ready) { ready.ok(); return; } const w = waiting.get(e.data.n); if (w) { waiting.delete(e.data.n); e.data.error ? w.no(Error(e.data.error)) : w.ok(e.data); } });
   async function ask(q) {
-    if (!/^https?:|^capacitor:/.test(location.protocol)) throw Error('Floor plans can be added where Side quest and Floorplan are served together.');
+    if (!/^(https?|capacitor|app):/.test(location.protocol)) throw Error('Floor plans can be added where Side quest and Floorplan are served together.');
     if (!frame) { frame = document.createElement('iframe'); frame.hidden = true; frame.title = 'Floorplan'; frame.src = appPage('../floorplan/') + '?picture'; ready = Promise.withResolvers ? (r => ({ p: r.promise, ok: r.resolve }))(Promise.withResolvers()) : (() => { let ok; const p = new Promise(r => { ok = r; }); return { p, ok }; })(); document.body.append(frame); }
     const slow = new Promise((_, no) => setTimeout(() => no(Error('Floorplan did not answer.')), 8000)); await Promise.race([ready.p, slow]);
     return Promise.race([new Promise((ok, no) => { waiting.set(++n, { ok, no }); frame.contentWindow.postMessage({ floorplan: 1, n, ...q }, location.origin); }), slow]);

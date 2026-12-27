@@ -61,6 +61,7 @@
   <label>Start with<select id="startFrom"><option value="copy">Copy of current plan</option><option value="Blank floor">Blank floor with rooms</option><option value="Blank room">Blank room</option></select></label>
   <button class="primary">Create plan</button>
  </form>
+ <div class="row" id="planPlaces"></div>
  <h3>Current plan</h3>
  <p id="fileSummary"></p>
  <div class="row"><button id="exportPlan">Download backup</button><button id="importPlan">Open backup…</button>
@@ -92,8 +93,10 @@
 /* @inline floorplan/plans.js */
 /* @inline floorplan/picture.js */
 /* @inline floorplan/shell.js */
+/* @inline shared/places.js */
+/* @inline floorplan/places.js */
 /* @inline shared/app-switcher.js */
 if(pictureMode)servePictures();
-else startPlans();
+else{startPlans();startPlaces()}
 if(!pictureMode)installAppSwitcher('floorplan', '../', () => !unsaved || save());
 </script></body></html>

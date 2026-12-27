@@ -1,5 +1,15 @@
 // The same pages run in standalone exports, browsers and the bundled Android WebView.
 const nativeApp = window.Capacitor?.isNativePlatform?.() === true;
+// Served by a computer that answers /api, directly or through the Windows app.
+const hosted = /^https?:$|^app:$/.test(location.protocol) && !nativeApp;
+// The address may ask for a document kept elsewhere (places.js). It is taken out before an app reads the rest.
+const askedPlace = (() => {
+  try {
+    const url = new URL(location.href), place = url.searchParams.get('place');
+    if (place) { url.searchParams.delete('place'); history.replaceState(null, '', url); }
+    return place;
+  } catch { return null; }
+})();
 function appPage(path) {
   return nativeApp && path.endsWith('/') ? path + 'index.html' : path;
 }

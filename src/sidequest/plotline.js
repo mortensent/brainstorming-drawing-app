@@ -3,7 +3,7 @@
    plot it is and which version was copied. Where it sits on the slide, and its size, belong to the
    slide. Everything it needs is copied into the presentation, so it presents and exports without Plotline. */
 const plotlineOf = p => p?.link && !VIEWER && !AUDIENCE ? PlotShelf.at(p.link.doc + ':' + p.link.plot) : null;
-const fromShelf = (d, p) => { const c = PlotShelf.copyOf(d, p); return { ...c, link: { doc: d.id, plot: p.id, v: PlotShelf.version(c) } }; };
+const fromShelf = (d, p) => { const c = PlotShelf.copyOf(d, p); return { ...c, link: { doc: d.id, plot: p.id, v: PlotShelf.version(c), at: d.updated } }; };
 
 function putFromShelf(ref, s) {
   const at = PlotShelf.at(ref); if (!at || !s) { toast('That plot is not in Plotline any more'); return; } const c = fromShelf(at.d, at.p);
@@ -15,7 +15,7 @@ function putFromShelf(ref, s) {
 /* Copies of plots that have since changed in Plotline are brought up to date. */
 function syncPlotline(quiet) {
   if (VIEWER || AUDIENCE || !deck) return; const seen = new Map(), todo = [];
-  for (const s of deck.scenes) for (const p of plotsOf(s)) { const at = plotlineOf(p); if (!at) continue; const k = at.d.id + ':' + at.p.id, c = seen.get(k) || seen.set(k, fromShelf(at.d, at.p)).get(k); if (c.link.v !== p.link.v) todo.push([s, p, c]); }
+  for (const s of deck.scenes) for (const p of plotsOf(s)) { const at = plotlineOf(p); if (!at || at.d.updated < p.link.at) continue; /* a presentation from another device can carry a newer plot */ const k = at.d.id + ':' + at.p.id, c = seen.get(k) || seen.set(k, fromShelf(at.d, at.p)).get(k); if (c.link.v !== p.link.v) todo.push([s, p, c]); }
   if (!todo.length) return; const put = () => { for (const [s, p, c] of todo) { const q = plotById(S(s.id), p.id); if (!q) continue; for (const k of Object.keys(q)) if (!PlotShelf.OWN.includes(k)) delete q[k]; Object.assign(q, Object.fromEntries(Object.entries(clone(c.plot)).filter(([k]) => !PlotShelf.OWN.includes(k))), { link: { ...c.link } }); Object.assign(deck.data ??= {}, clone(c.data)); } };
   if (quiet) { put(); changed(); } else mutate(put); toast(todo.length > 1 ? `${todo.length} plots updated from Plotline` : `The plot on slide ${slideNum(todo[0][0])} is updated from Plotline`);
 }

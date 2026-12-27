@@ -59,7 +59,7 @@ async function boot() {
     const b = $('#sqback'); b.hidden = false; b.textContent = `✓ Done · back to slide ${QS.get('n') || ''}`.trim();
     toast(`Drawing for slide ${QS.get('n') || ''} of “${QS.get('deck') || 'your presentation'}”: every save updates the slide`);
   }
-  setupApps(); wirePartEditor(); showPenMode(); syncNativePen();
+  setupApps(); wirePartEditor(); showPenMode(); syncNativePen(); startPlaces();
   window.addEventListener('resize', () => UI.placeBar());
 }
 boot().catch(e => {

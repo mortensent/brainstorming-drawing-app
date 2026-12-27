@@ -5,7 +5,7 @@
    deck.data[id].files = [{ path, mtime }]   the folder files a data set was read from */
 const PlotFolder = (() => {
   let files = null, folder = '', job = null;
-  const url = p => '/api/data' + (p ? '/' + p.split('/').map(encodeURIComponent).join('/') : ''), served = /^https?:$/.test(location.protocol) && !VIEWER && !window.Capacitor?.isNativePlatform?.();
+  const url = p => '/api/data' + (p ? '/' + p.split('/').map(encodeURIComponent).join('/') : ''), served = hosted && !VIEWER;
   /* The files in the folder, newest first; null when there is no server to ask. */
   function list() {
     if (!served) return Promise.resolve(null);

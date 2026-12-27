@@ -1,4 +1,4 @@
-"""Tailnet static site with an isolated, in-memory release converter, a read-only data folder and mounted /api storage."""
+"""Tailnet static site with an isolated, in-memory release converter, a read-only data folder, saved documents and mounted /api storage."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -11,16 +11,21 @@ from threading import BoundedSemaphore
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / 'server'))
 from data_folder import DataFolder  # noqa: E402
+from documents import Documents  # noqa: E402
 import storage_server  # noqa: E402
 
 slots = BoundedSemaphore(2)
-_backend = storage_server.SqliteBackend(os.environ.get('LINKBOARD_DB', str(ROOT / 'server' / 'linkboard.db')))
+_db = os.environ.get('LINKBOARD_DB', str(ROOT / 'server' / 'linkboard.db'))
+_backend = storage_server.SqliteBackend(_db)
 _ApiHandler = storage_server.make_handler(_backend)
+documents = Documents(_db)
 data_folder = DataFolder(os.environ.get('LINKBOARD_DATA', str(ROOT / 'data')))
 
 
 class Handler(SimpleHTTPRequestHandler):
     def _proxy_api(self, method):
+        if documents.serve(self, method[3:]):
+            return True
         if not self.path.startswith('/api/'):
             return False
         getattr(_ApiHandler, method)(self)

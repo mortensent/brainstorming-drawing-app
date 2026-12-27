@@ -59,7 +59,7 @@ async function bomLight(el, s, ids) {
 function bomLit(slide, s, got) { if (s.template !== 'bom') return; bomLight(slide, s, got ? [...got.hit].map(t => t.el?.dataset?.row).filter(Boolean) : null); }
 
 /* ---- choosing one, and keeping up with Partlist */
-function bomPut(s, d) { (deck.boms ??= {})[d.id] = { ...BomShelf.forDeck(d), v: BomShelf.version(d) }; s.c.bom = { ...s.c.bom, id: d.id }; }
+function bomPut(s, d) { (deck.boms ??= {})[d.id] = { ...BomShelf.forDeck(d), v: BomShelf.version(d), at: d.updated }; s.c.bom = { ...s.c.bom, id: d.id }; }
 function pickBom(at) {
   const list = BomShelf.list(), put = d => { if (!d) { toast('That list could not be read'); return; } mutate(() => { const s = slideOf(); bomPut(s, d); if (['', 'New slide'].includes(s.c.title)) s.c.title = d.title; }); };
   openMenu(at, [{ h: 'Parts lists in Partlist' }, ...list.slice(0, 12).map(x => ({ label: x.title, d: `${x.lines} lines${x.model ? ', 3D' : ''}`, fn: () => put(BomShelf.load(x.id)) })), ...(list.length ? [{ sep: true }] : []), { label: 'Open Partlist', d: list.length ? '' : 'to make one', fn: () => openPartlist() }]);
@@ -72,8 +72,8 @@ function bomColumns(at, s) {
 }
 function bomPartSlide(s, id) { const b = bomOf(s), i = b.rows.findIndex(r => r.id === id), r = b.rows[i], q = Bom.calc(b).R[i], body = Bom.used(b).filter(k => !['pn', 'name'].includes(k)).map(k => { const v = ['cost', 'mass'].includes(k) ? Bom.say[k](q[k], b) : Bom.show(k, r, b); return v ? `${k.startsWith('x:') ? k.slice(2) : Bom.col(k).name}: ${v}` : ''; }).filter(Boolean).join('\n'), n = blankScene('bullets', { title: Bom.label(r), body }); mutate(() => { insertAfter(s, n); st.sel = n.id; }); }
 function syncPartlist(quiet) {
-  if (VIEWER || AUDIENCE || !deck?.boms) return; const todo = Object.keys(deck.boms).map(id => [id, BomShelf.load(id)]).filter(([id, d]) => d && BomShelf.version(d) !== bomVersion(deck.boms[id])); if (!todo.length) return;
-  const put = () => { for (const [id, d] of todo) deck.boms[id] = { ...BomShelf.forDeck(d), v: BomShelf.version(d) }; VAL.index = null; }; if (quiet) { put(); changed(); } else mutate(put); toast(`“${todo[0][1].title}” is updated from Partlist`);
+  if (VIEWER || AUDIENCE || !deck?.boms) return; const todo = Object.keys(deck.boms).map(id => [id, BomShelf.load(id)]).filter(([id, d]) => d && !(d.updated < deck.boms[id].at) /* a presentation from another device can carry a newer list */ && BomShelf.version(d) !== bomVersion(deck.boms[id])); if (!todo.length) return;
+  const put = () => { for (const [id, d] of todo) deck.boms[id] = { ...BomShelf.forDeck(d), v: BomShelf.version(d), at: d.updated }; VAL.index = null; }; if (quiet) { put(); changed(); } else mutate(put); toast(`“${todo[0][1].title}” is updated from Partlist`);
 }
 let bomWait = 0;
 addEventListener('storage', e => { if (!e.newValue || !e.key?.startsWith(BomShelf.KEY)) return; clearTimeout(bomWait); const go = () => { if (PR.on || edDrag || typingNow() || Plotter.on) bomWait = setTimeout(go, 1500); else syncPartlist(); }; bomWait = setTimeout(go, 200); });

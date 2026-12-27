@@ -138,11 +138,7 @@ window.addEventListener('message', async e => {
   if (m.type === 'get') e.source.postMessage({source:'linkboard',type:'doc',doc,requestId:m.requestId}, e.origin);
   if (m.type === 'load') {
     try {
-      const d = migrate(m.doc,'drawing');
-      if (!Array.isArray(d.edges) || !Array.isArray(d.tags) ||
-          d.nodes.some(n => !Number.isFinite(n.x) || !Number.isFinite(n.y)) ||
-          [...d.nodes,...d.edges,...d.tags].some(x => !x || typeof x.id !== 'string' || !/^[a-z0-9_.:-]+$/i.test(x.id)))
-        throw Error('Invalid drawing data');
+      const d = m.doc; drawingOk(d);
       if ((saveT || saveFailed) && !(await saveNow())) return;
       loadDoc(d);
     } catch (err) { toast('Drawing rejected. ' + err.message); }

@@ -133,6 +133,7 @@ $('fileMenu').onclick=()=>{
  $('planTitle').value='';
  $('startFrom').value='copy';
  $('fileSummary').textContent=planName()+' · '+(room.w*room.h/1e6).toFixed(1)+' m² · '+room.items.length+' items';
+ $('planPlaces').replaceChildren(...Places.menu().map(m=>{const b=document.createElement('button');b.type='button';b.textContent=m.label;b.onclick=()=>{$('files').close();m.fn()};return b}));
  $('files').showModal();
 };
 $('createPlan').onsubmit=e=>{
