@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
     await page.route('**/*', route => {
       const url = new URL(route.request().url());
       if (url.origin !== 'https://localhost') return route.abort();
-      return route.fulfill({ path: 'app' + url.pathname });
+      return route.fulfill({ path: 'app' + url.pathname }).catch(()=>route.fulfill({status:404,body:''}));
     });
     await page.addInitScript(() => {
       window.chunks = [];

@@ -169,7 +169,7 @@ function command(cmd, el) {
     case 'revisions': openRevisions().catch(e=>toast(e.message)); break;
     case 'menu-drafts': openDrafts(el); break;
     case 'menu-share': openMenu(el, [
-      { label: 'Share link', cmd: 'share-link', d: 'view, comment or edit' },
+      ...(window.desktop ? [] : [{ label: 'Share link', cmd: 'share-link', d: 'view, comment or edit' }]), /* the Windows app has no address to share */
       { label: 'Image or PDF', cmd: 'export' },
       { label: 'Web page', d: 'pan, zoom and details', fn: () => exportHTML('view') },
       { label: 'Editable web page', d: 'includes the editor', fn: () => exportHTML('edit') },

@@ -14,7 +14,7 @@ const { chromium } = require('playwright');
     await page.route('**/*', route => {
       const url = new URL(route.request().url());
       if (url.origin !== 'https://localhost') return route.abort();
-      return route.fulfill({ path: 'app' + url.pathname });
+      return route.fulfill({ path: 'app' + url.pathname }).catch(()=>route.fulfill({status:404,body:''}));
     });
     await page.addInitScript(() => {
       window.Capacitor = { isNativePlatform: () => true, Plugins: {
@@ -203,7 +203,7 @@ const { chromium } = require('playwright');
     await sq.route('**/*', route => {
       const url = new URL(route.request().url());
       if (url.origin !== 'https://localhost') return route.abort();
-      return route.fulfill({ path: 'app' + url.pathname + (url.pathname.endsWith('/') ? 'index.html' : '') });
+      return route.fulfill({ path: 'app' + url.pathname + (url.pathname.endsWith('/') ? 'index.html' : '') }).catch(()=>route.fulfill({status:404,body:''}));
     });
     await sq.addInitScript(() => {
       window.pen = (pts, id = 41) => {

@@ -11,7 +11,7 @@ const {chromium}=require('playwright');
     await ctx.route('**/*',r=>{
       const u=new URL(r.request().url());
       if(u.origin!=='https://app.test')return r.abort();
-      return r.fulfill({path:'app'+(u.pathname.endsWith('/')?u.pathname+'index.html':u.pathname)});
+      return r.fulfill({path:'app'+(u.pathname.endsWith('/')?u.pathname+'index.html':u.pathname)}).catch(()=>r.fulfill({status:404,body:''}));
     });
     const p=await ctx.newPage();
     const back=()=>p.evaluate(()=>appBack());

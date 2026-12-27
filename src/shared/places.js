@@ -214,8 +214,9 @@ const Places = (() => {
   }
 
   /* ---- keeping up. The document is compared with what was last sent, so the apps need not say when they save. */
+  let shownFile = null; /* a file opened twice brings its window to the front */
   function tick() {
-    if (!A) return; const c = cur(), id = c?.id || null; if (id !== shown) { shown = id; sentRaw = null; clearTimeout(sendT); clearTimeout(retryT); sendT = 0; state = { k: '' }; paint(); look(); }
+    if (!A) return; const c = cur(), id = c?.id || null; if (desk) { const f = c?.r?.type === 'file' ? c.r.path : null; if (f !== shownFile) desk.showing(shownFile = f); } if (id !== shown) { shown = id; sentRaw = null; clearTimeout(sendT); clearTimeout(retryT); sendT = 0; state = { k: '' }; paint(); look(); }
     if (!c?.r) { if (state.k) setState(''); return; } if (c.r.conflict || c.r.gone) { paint(); return; } const t = raw(A.kind, id); if (t === sentRaw) return; sentRaw = t; if (mark(A.kind, id) === c.r.mark) { if (['busy', ''].includes(state.k)) setState('ok'); return; }
     if (state.k !== 'away') setState('busy'); clearTimeout(sendT); sendT = setTimeout(() => send(), Math.min(30000, 900 + (c.r.size || 0) / 1000));
   }
@@ -230,7 +231,7 @@ const Places = (() => {
     if (!desk) { document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 's' && cur()?.r && !A.busy?.()) { e.preventDefault(); e.stopPropagation(); saveNow(); } }, true); return; }
     document.addEventListener('keydown', e => { if (!(e.ctrlKey || e.metaKey) || e.altKey || A.busy?.() || document.querySelector('dialog[open]')) return; const k = e.key.toLowerCase(); if (k !== 's' && k !== 'o') return; e.preventDefault(); e.stopPropagation(); if (k === 'o') openDialog(); else if (e.shiftKey || !cur()?.r) tell(() => saveTo('file')); else saveNow(); }, true);
     addEventListener('drop', e => { const f = [...e.dataTransfer?.files || []].find(x => Object.values(KINDS).some(k => x.name.toLowerCase().endsWith('.' + k.ext))); if (!f) return; e.preventDefault(); e.stopImmediatePropagation(); tell(async () => openFile(await desk.dropped(f))); }, true);
-    desk.onOpen(path => { if (path) tell(() => openFile(path)); }); desk.onFlush(async () => { await A.flush(); const c = cur(); if (c?.r && mark(A.kind, c.id) !== c.r.mark) await send(); });
+    desk.onFlush(async () => { await A.flush(); const c = cur(); if (c?.r && mark(A.kind, c.id) !== c.r.mark) await send(); });
   }
   async function saveNow() { if (!(await A.flush())) return; if (cur()?.r?.conflict) { settle(); return; } const a = await send(), r = cur()?.r; say(a.k === 'ok' ? `Saved ${r.type === 'file' ? 'in ' + r.name : 'on the server'}` : a.k === 'away' ? 'Saved here. The server gets it when it can be reached' : a.msg || words()[2]); }
   /* What the apps put in their own menus. */

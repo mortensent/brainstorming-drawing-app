@@ -6,7 +6,7 @@ const sq=fs.readFileSync('app/sidequest/index.html','utf8').replace(/\}\)\(\);\s
   const browser=await chromium.launch({executablePath:process.env.CHROME_PATH});
   try{
     const open=async o=>{const ctx=await browser.newContext(o);ctx.setDefaultTimeout(6000);ctx.on('page',p=>p.on('pageerror',e=>{errors.push(e.message);console.error(e)}));
-      await ctx.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!=='https://app.test')return r.abort();if(u.pathname==='/sidequest/')return r.fulfill({contentType:'text/html',body:sq});return r.fulfill({path:'app'+(u.pathname.endsWith('/')?u.pathname+'index.html':u.pathname)})});
+      await ctx.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!=='https://app.test')return r.abort();if(u.pathname==='/sidequest/')return r.fulfill({contentType:'text/html',body:sq});return r.fulfill({path:'app'+(u.pathname.endsWith('/')?u.pathname+'index.html':u.pathname)}).catch(()=>r.fulfill({status:404,body:''}))});
       const p=await ctx.newPage();await p.goto('https://app.test/sidequest/?demo=decisions&slide=1');await p.waitForSelector('#edbox .dbox');return p},errors=[];
     const shot=async(p,n)=>{if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/as-'+n+'.png'})};
     // a b c d e f; b has a side quest (q1 q2); c has a detail path (x) that replaces d

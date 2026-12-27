@@ -1,0 +1,16 @@
+// What the pages can use of this computer (see shared/places.js). Everything is checked again in main.js.
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
+if (location.protocol === 'app:' || location.href === 'about:blank') {
+  const ask = name => (...a) => ipcRenderer.invoke(name, ...a);
+  let onFlush = null;
+  ipcRenderer.on('flush', async (_e, n) => { try { await onFlush?.(); } catch { } ipcRenderer.send('flushed', n); });
+  contextBridge.exposeInMainWorld('desktop', {
+    device: ipcRenderer.sendSync('device'),
+    pickOpen: ask('pickOpen'), pickSave: ask('pickSave'), read: ask('read'), write: ask('write'), stat: ask('stat'), recent: ask('recent'), show: ask('show'), showing: ask('showing'),
+    dropped: file => ipcRenderer.invoke('dropped', webUtils.getPathForFile(file)),
+    server: ask('server'), setServer: ask('setServer'),
+    prompt: (text, value) => ipcRenderer.sendSync('ask', text, value),
+    onFlush: fn => { onFlush = fn; },
+    updates: { installed: ask('version'), check: ask('update') },
+  });
+}

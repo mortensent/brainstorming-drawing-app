@@ -45,7 +45,7 @@ const sq=fs.readFileSync('app/sidequest/index.html','utf8').replace(/\}\)\(\);\s
   try{
     const ctx=await browser.newContext({viewport:{width:1366,height:900}}),errors=[],asked=[];ctx.setDefaultTimeout(6000);await pin(ctx);
     ctx.on('page',p=>{p.on('pageerror',e=>{errors.push(e.message);console.error(e)});p.on('dialog',d=>{asked.push(d.message());d.dismiss()})});
-    await ctx.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!=='https://app.test')return r.abort();if(u.pathname==='/sidequest/')return r.fulfill({contentType:'text/html',body:sq});return r.fulfill({path:'app'+(u.pathname.endsWith('/')?u.pathname+'index.html':u.pathname)})});
+    await ctx.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!=='https://app.test')return r.abort();if(u.pathname==='/sidequest/')return r.fulfill({contentType:'text/html',body:sq});return r.fulfill({path:'app'+(u.pathname.endsWith('/')?u.pathname+'index.html':u.pathname)}).catch(()=>r.fulfill({status:404,body:''}))});
     const shot=async(p,n)=>{if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/dd-'+n+'.png'})};
     const p=await ctx.newPage();await p.goto('https://app.test/');await p.waitForSelector('[data-node]');
     await p.evaluate(()=>Linkboard.load({id:'dd',title:'Quote',nodes:[{id:'lv',name:'Effort',color:'blue',shape:'rounded',x:100,y:200,w:190,h:74,logic:{op:'choice',options:['Low','High']}},

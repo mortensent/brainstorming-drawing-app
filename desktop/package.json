@@ -1,0 +1,64 @@
+{
+  "name": "linkboard-desktop",
+  "productName": "Linkboard",
+  "version": "1.42.0",
+  "description": "Linkboard, Side quest, Floorplan, Plotline and Partlist for Windows",
+  "author": "Linkboard",
+  "private": true,
+  "main": "main.js",
+  "linkboard": {
+    "server": "http://programming.tail26ef5.ts.net:4200",
+    "updates": "https://programming.tail26ef5.ts.net:5100/linkboard-updates/win"
+  },
+  "scripts": {
+    "stage": "python ../build.py --desktop",
+    "start": "electron .",
+    "icons": "node icons.cjs",
+    "test": "node test/files.cjs && node test/app.cjs",
+    "dist": "electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5.2.8",
+    "@fontsource-variable/jetbrains-mono": "^5.2.8",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "playwright": "1.66.1"
+  },
+  "build": {
+    "appId": "app.linkboard.desktop",
+    "productName": "Linkboard",
+    "directories": { "output": "../dist/win", "buildResources": "icons" },
+    "files": ["main.js", "files.js", "preload.js", "ask.html", "ask-preload.js", "package.json", "web/**", "icons/linkboard.png", "!**/node_modules/*/{README*,CHANGELOG*,test,tests}"],
+    "asar": true,
+    "npmRebuild": false,
+    "electronLanguages": ["en-US", "en-GB"],
+    "fileAssociations": [
+      { "ext": "linkboard", "name": "Linkboard drawing", "description": "Linkboard drawing", "icon": "linkboard.ico", "role": "Editor" },
+      { "ext": "sidequest", "name": "Side quest presentation", "description": "Side quest presentation", "icon": "sidequest.ico", "role": "Editor" },
+      { "ext": "floorplan", "name": "Floorplan plan", "description": "Floorplan plan", "icon": "floorplan.ico", "role": "Editor" },
+      { "ext": "plotline", "name": "Plotline project", "description": "Plotline project", "icon": "plotline.ico", "role": "Editor" },
+      { "ext": "partlist", "name": "Partlist parts list", "description": "Partlist parts list", "icon": "partlist.ico", "role": "Editor" }
+    ],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }],
+      "icon": "linkboard.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "Linkboard-Setup-${version}.${ext}",
+      "deleteAppDataOnUninstall": false
+    },
+    "portable": { "artifactName": "Linkboard-Portable-${version}.${ext}" },
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "onlyLoadAppFromAsar": true,
+      "enableEmbeddedAsarIntegrityValidation": true
+    },
+    "publish": [{ "provider": "generic", "url": "https://programming.tail26ef5.ts.net:5100/linkboard-updates/win" }]
+  }
+}

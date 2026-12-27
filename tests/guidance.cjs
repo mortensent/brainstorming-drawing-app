@@ -12,7 +12,7 @@ const pages={'/':hook('','view,get doc(){return doc}'),'/sidequest/':hook('sideq
     const open=async(url,o={})=>{
       const ctx=await browser.newContext({viewport:{width:1366,height:900},...o});ctx.setDefaultTimeout(6000);
       ctx.on('page',p=>p.on('pageerror',e=>{errors.push(e.message);console.error(e)}));
-      await ctx.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!=='https://app.test')return r.abort();const body=pages[u.pathname];return body?r.fulfill({contentType:'text/html',body}):r.fulfill({path:'app'+u.pathname})});
+      await ctx.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!=='https://app.test')return r.abort();const body=pages[u.pathname];return body?r.fulfill({contentType:'text/html',body}):r.fulfill({path:'app'+u.pathname}).catch(()=>r.fulfill({status:404,body:''}))});
       const p=await ctx.newPage();await p.goto('https://app.test'+url);await p.waitForTimeout(400);return p;
     };
     const box=async(p,q)=>p.locator(q).first().evaluate(e=>{const r=e.getBoundingClientRect();return{l:r.left,t:r.top,r:r.right,b:r.bottom}});
