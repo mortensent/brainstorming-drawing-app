@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),net=require('node:net');
 const {spawn}=require('node:child_process'),{_electron}=require('playwright');
 const ROOT=path.join(__dirname,'../..'),TMP=fs.mkdtempSync(path.join(os.tmpdir(),'desktop-')),WIN=process.platform==='win32',only=process.env.PART,step={},live=new Set(),parts={},wait=ms=>new Promise(r=>setTimeout(r,ms));
-const limit=setTimeout(()=>{console.error('too slow, at',step);process.exit(1)},WIN?170000:60000);process.on('exit',()=>{for(const p of live)try{p.kill()}catch{}});
+const limit=setTimeout(()=>{console.error('too slow, at',step);process.exit(1)},WIN?240000:60000);process.on('exit',()=>{for(const p of live)try{p.kill()}catch{}});
 const until=async(fn,why)=>{for(let i=0;i<200;i++){if(await fn())return;await wait(75)}throw Error('waited for: '+why)};
 const freePort=()=>new Promise(ok=>{const s=net.createServer().listen(0,'127.0.0.1',()=>{const {port}=s.address();s.close(()=>ok(port))})});
 async function server(name){const port=await freePort(),url=`http://127.0.0.1:${port}`;fs.mkdirSync(path.join(TMP,name+'-srv'),{recursive:true});const p=spawn(WIN?'python':'python3',['serve.py','127.0.0.1',String(port)],{cwd:ROOT,env:{...process.env,LINKBOARD_DB:path.join(TMP,name+'-srv','db'),LINKBOARD_DATA:TMP+'/none'},stdio:'ignore'});live.add(p);await until(()=>fetch(url+'/api/files').then(r=>r.ok,()=>false),'the server');return{url,list:async()=>(await (await fetch(url+'/api/files')).json()).files,stop:()=>new Promise(r=>{p.once('exit',r);p.kill()})}}
@@ -65,7 +65,18 @@ parts.windows=async()=>{
   step.windows='cannot save';await app.evaluate(({dialog})=>{globalThis.warned=0;dialog.showMessageBoxSync=()=>{warned++;return warned>1?1:0}});await page.evaluate(()=>addEventListener('beforeunload',e=>e.preventDefault()));const main=await app.browserWindow(page);await page.click('body',{position:{x:5,y:300}}).catch(()=>{});await main.evaluate(w=>w.close());await until(()=>app.evaluate(()=>warned===1),'the warning');await wait(200);assert.ok(!page.isClosed(),'Stay keeps it');await main.evaluate(w=>w.close());await until(()=>page.isClosed(),'Close anyway');await close();
 };
 
+// ---- an installed copy finds a newer version, and installs it when it is closed. After the rest: it stops every copy.
+async function update(){
+  const http=require('node:http'),{createHash}=require('node:crypto'),dist=path.join(ROOT,'dist/win'),setup=fs.readdirSync(dist).find(f=>/^Linkboard-Setup-.*\.exe$/.test(f)),body=fs.readFileSync(path.join(dist,setup)),home=path.dirname(process.env.LINKBOARD_EXE),feed=path.join(home,'resources/app-update.yml');
+  const sha=createHash('sha512').update(body).digest('base64'),yml=`version: 99.0.0\nfiles:\n  - url: ${setup}\n    sha512: ${sha}\n    size: ${body.length}\npath: ${setup}\nsha512: ${sha}\nreleaseDate: '2026-01-01T00:00:00.000Z'\n`;
+  const web=http.createServer((q,s)=>q.url.startsWith('/latest.yml')?s.end(yml):q.url.startsWith('/'+setup)&&!q.url.includes('blockmap')?s.end(body):(s.statusCode=404,s.end()));await new Promise(r=>web.listen(0,'127.0.0.1',r));
+  fs.writeFileSync(feed,fs.readFileSync(feed,'utf8').replace(/^url: .*$/m,`url: http://127.0.0.1:${web.address().port}`));step.update='check';const {app,page,close}=await start('update',{state:{server:''}});
+  await page.click('.logo');await page.click('[data-update-check]');await page.waitForFunction(()=>/99\.0\.0 is ready/.test(document.querySelector('#appsw [role=status]').textContent),null,{timeout:60000});step.update='install on closing';await close();
+  await until(()=>{try{return !fs.readFileSync(feed,'utf8').includes('127.0.0.1')}catch{return false}},'the new version in its place').catch(()=>until(()=>{try{return !fs.readFileSync(feed,'utf8').includes('127.0.0.1')}catch{return false}},'the new version in its place'));web.close();
+  await wait(3000);step.update='still starts';const again=await start('update2',{state:{server:''}});await again.close();
+}
+
 (async()=>{
   const names=Object.keys(parts).filter(k=>!only||k===only);let bad=0;
-  await Promise.all(names.map(k=>parts[k]().then(()=>console.log(k,'ok'),e=>{bad++;console.error(k,'at',step[k],e)})));clearTimeout(limit);for(const p of live)try{p.kill()}catch{} await wait(300);fs.rmSync(TMP,{recursive:true,force:true,maxRetries:8,retryDelay:300});if(!bad)console.log('desktop ok');process.exit(bad?1:0);
+  await Promise.all(names.map(k=>parts[k]().then(()=>console.log(k,'ok'),e=>{bad++;console.error(k,'at',step[k],e)})));if(WIN&&process.env.LINKBOARD_EXE&&!only)await update().then(()=>console.log('update ok'),e=>{bad++;console.error('update at',step.update,e)});clearTimeout(limit);for(const p of live)try{p.kill()}catch{} await wait(300);fs.rmSync(TMP,{recursive:true,force:true,maxRetries:8,retryDelay:300});if(!bad)console.log('desktop ok');process.exit(bad?1:0);
 })();

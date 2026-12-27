@@ -4,7 +4,7 @@
 
 An interactive diagram mockup for brainstorming how the parts of a system connect: PCB components, mechanical assemblies, or project plans.
 
-See [Android installation, drawing and release builds](docs/ANDROID.md) for the phone and tablet app.
+See [Android installation, drawing and release builds](docs/ANDROID.md) for the phone and tablet app, and [Linkboard for Windows](docs/WINDOWS.md) for the computer program that also works without a network.
 
 Open the generated [Linkboard page](app/index.html) directly or use the existing server. Side quest loads its optional STEP reader from [app/sidequest/step](app/sidequest/step) on demand. Exported HTML files are self-contained, apart from external links and hosted viewers.
 
@@ -223,9 +223,17 @@ node tests/attack.cjs
 node tests/routing.cjs
 node tests/guidance.cjs
 node tests/live-examples.cjs
+node tests/places.cjs
+python3 tests/test_documents.py
 ```
 
-Set `CHROME_PATH` to use an existing Chromium installation. GitHub Actions runs the build check and browser tests on pushes and pull requests.
+Set `CHROME_PATH` to use an existing Chromium installation. GitHub Actions runs the build check and browser tests on pushes and pull requests, and builds, installs and tests the Windows app.
+
+## Saving to the server
+
+When the pages come from `serve.py`, the button beside the name saves the open document to the server and keeps sending each change. Any other device on the same network can then open it from **Open…**, with its pictures and 3D models. Work is always saved in the browser first, so a lost connection only delays the sending. If two devices change the same document, you choose which version to go on with and the other is kept as a copy. The server has no log-in, so everyone who can reach it can open, change and delete these documents.
+
+The Windows app has the same button, and can also save to files.
 
 ## Recovery and backups
 
