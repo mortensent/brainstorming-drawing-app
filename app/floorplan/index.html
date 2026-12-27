@@ -259,7 +259,7 @@ body:has(#catalogue[open]){overflow:hidden}
 
 /* Where a document is saved. See shared/places.js. */
 .pl-chip{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:230px;height:32px;padding:0 9px;border:0;border-radius:8px;background:none;color:var(--muted);font:500 13px var(--font);white-space:nowrap;cursor:pointer;flex:0 1 auto}
-.pl-chip.none{flex:none}
+.pl-chip:is(.none,.server){flex:none}
 .pl-chip[hidden]{display:none}
 .pl-chip:hover{background:var(--hover);color:var(--ink)}
 .pl-chip svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
@@ -3217,7 +3217,7 @@ const Places = (() => {
     return [r.type, name + ({ conflict: ': changed there too', gone: file ? ': file is missing' : ': removed there', away: ': waiting', error: ': not sent' }[k] || ''), { conflict: 'Changed here and there. Click to choose', gone: file ? `${r.path} was moved or deleted` : 'It was removed from the server', away: 'The server cannot be reached. Changes are kept here and sent when it can', error: state.msg, busy: 'Sending…' }[k] || `Saved ${file ? 'in ' + r.path : 'on the server'}`, k];
   }
   const usable = () => able && !!A && (!!desk || server === 'on' || server === 'off' && !!cur()?.r);
-  function paint() { if (!chip) return; chip.hidden = !usable(); if (chip.hidden) return; const [t, label, title, k] = words(), html = svg(t) + `<span>${h(label)}</span>`; if (chip.innerHTML !== html) chip.innerHTML = html; chip.title = title; chip.className = 'pl-chip' + (['conflict', 'gone', 'error'].includes(k) ? ' bad' : k === 'away' ? ' wait' : t ? '' : ' none'); chip.setAttribute('aria-label', label + '. ' + title); }
+  function paint() { if (!chip) return; chip.hidden = !usable(); if (chip.hidden) return; const [t, label, title, k] = words(), html = svg(t) + `<span>${h(label)}</span>`; if (chip.innerHTML !== html) chip.innerHTML = html; chip.title = title; chip.className = 'pl-chip' + (['conflict', 'gone', 'error'].includes(k) ? ' bad' : k === 'away' ? ' wait' : t ? '' : ' none') + (t === 'server' ? ' server' : ''); chip.setAttribute('aria-label', label + '. ' + title); }
   function panel(anchor) {
     const c = cur(), r = c?.r, [, , title] = words(), b = (k, l, d = '') => `<button type="button" data-p="${k}"><span>${h(l)}</span>${d ? `<small>${h(d)}</small>` : ''}</button>`, el = document.createElement('div'); el.className = 'pl-pop';
     el.innerHTML = `<p>${h(title)}${r?.at && !r.conflict && !r.gone && !['away', 'error'].includes(state.k) ? `, ${when(r.at)}` : ''}.</p><div class="ui-hits">` + (r?.conflict ? b('settle', 'Choose a version…') : '') + (r && (r.gone || ['away', 'error'].includes(state.k)) ? b(r.gone && r.type === 'file' ? 'file' : r.gone ? 'server' : 'again', r.gone ? 'Save it there again' : 'Try now') : '')
