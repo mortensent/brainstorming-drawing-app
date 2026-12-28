@@ -21,11 +21,15 @@ svg.onpointerdown=e=>{
  const [x,y]=point(e),X=clamp(snap(x),0,room.w),Y=clamp(snap(y),0,room.h);
  if(e.target.closest('#rotateHandle'))return beginRotation(e,x,y);
  if(mode==='wall')return wallDown(e,[x,y]);
+ if(mode==='shape')return shapeDown(e,[x,y]);
  const wallEnd=e.target.closest('[data-wall-end]');
  if(wallEnd&&mode==='move')return beginWallDrag(e,[x,y],wallEnd.dataset.wallEnd);
  if(mode.startsWith('split')){
   if(atRoom(x,y)!==activeRoom)return floorMessage('Click inside the highlighted room.');
-  return mode==='splitX'?splitSpace('x',X):splitSpace('y',Y);
+  // Catch the corners of the floor and of other rooms.
+  const axis=mode==='splitX'?'x':'y',at=axis==='x'?x:y;
+  const near=room.cells.flatMap(c=>[c[axis],endOf(c,axis)]).filter(n=>Math.abs(n-at)<=reach(e)&&parts(activeRoom).some(c=>c[axis]<n)&&parts(activeRoom).some(c=>endOf(c,axis)>n)).sort((a,b)=>Math.abs(a-at)-Math.abs(b-at))[0];
+  return splitSpace(axis,near??(axis==='x'?X:Y));
  }
  if(mode==='measure'){
   if(measure.length===2)measure=[];measure.push([X,Y]);render();return;
@@ -85,6 +89,7 @@ svg.onpointermove=e=>{
  if(mode==='wall'&&(!drag||e.pointerId===drag.id))return wallMove(e,point(e));
  if(!drag||e.pointerId!==drag.id)return;
  const [x,y]=point(e);
+ if(drag.shape)return shapeMove(e,[x,y]);
  if(drag.wallEdit)return dragWall(e,[x,y]);
  if(drag.rotate)return dragRotation(x,y);
  if(drag.opening)return dragDoor(x,y);
@@ -110,4 +115,4 @@ svg.onpointermove=e=>{
 };
 svg.onpointerup=e=>{if(drag?.drawing&&drag.id===e.pointerId){wallUp();drag=null;render()}};
 svg.onpointerleave=()=>{if(mode==='wall'&&!drag&&!wallChain&&wallTip){wallTip=null;paintWallTool()}};
-svg.onlostpointercapture=e=>{if(drag?.id===e.pointerId){drag=null;commit()}};
+svg.onlostpointercapture=e=>{if(drag?.id!==e.pointerId)return;if(drag.shape)return shapeDone();drag=null;commit()};

@@ -14,6 +14,7 @@ function validateLayout(layout){
   if(d.travel!==undefined)ensure(positive(d.travel));
  }
  ensure(layout&&dimensions(layout)&&Array.isArray(layout.items));
+ ensure(validShape(layout));
  const ids=new Set();
  for(const i of layout.items){
   ensure(i&&validId(i.id)&&!ids.has(i.id));
@@ -38,7 +39,10 @@ function validateLayout(layout){
   ensure(c.x+c.w<=layout.w&&c.y+c.h<=layout.h);
   rooms.add(c.id);total+=c.w*c.h;
  }
- ensure(total===layout.w*layout.h&&rooms.size===Object.keys(names).length);
+ const boxes=placeBoxes(layout.shape||[{id:1,w:layout.w,h:layout.h}]),[left,top]=lowest(boxes);
+ for(const b of boxes){b.x-=left;b.y-=top}
+ ensure(cells.every(c=>boxes.reduce((n,b)=>{const o=overlap(b,c);return n+(o?o.w*o.h:0)},0)===c.w*c.h));
+ ensure(total===boxes.reduce((n,b)=>n+b.w*b.h,0)&&rooms.size===Object.keys(names).length);
  for(let i=0;i<cells.length;i++)for(let j=0;j<i;j++){
   const a=cells[i],b=cells[j];
   ensure(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y);

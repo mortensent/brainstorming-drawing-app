@@ -90,14 +90,20 @@ function rotationHandle(i){
    <path d="M5 0a5 5 0 1 1-1.5-3.6M4-7v4H0" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
   </g>`;
 }
+function floorArt(){
+ const {w,h}=room;
+ if(!room.shape)return `<rect width="${w}" height="${h}" fill="white"/><rect width="${w}" height="${h}" fill="url(#grid)" stroke="#334d61" stroke-width="125"/>`;
+ const area=floorBoxes().map(b=>`M${b.x} ${b.y}h${b.w}v${b.h}h${-b.w}Z`).join('');
+ return `<path d="${area}" fill="white"/><path d="${area}" fill="url(#grid)"/><path d="${roomEdges().map(l=>`M${l.a}L${l.b}`).join('')}" fill="none" stroke="#334d61" stroke-width="125" stroke-linecap="square"/>`;
+}
 function draw(issues){
  const {w,h}=room, bad=new Set(issues.flatMap(([a,b])=>[a.id,b.id]));
  let content=`<defs><pattern id="grid" width="250" height="250" patternUnits="userSpaceOnUse"><path d="M250 0H0V250" stroke="#e3eaee" fill="none" stroke-width="10"/></pattern></defs>
- <rect width="${w}" height="${h}" fill="white"/><rect width="${w}" height="${h}" fill="url(#grid)" stroke="#334d61" stroke-width="125"/>`;
- content+=line(0,-450,w,-450)+line(-450,0,-450,h);
- for(const x of [0,w])content+=line(x,-565,x,-245);
- for(const y of [0,h])content+=line(-565,y,-245,y);
- content+=label(w/2,-605,metres(w),170,'var(--beside)')+label(-625,h/2,metres(h),170,'var(--beside)',-90);
+ `+floorArt()+(mode==='shape'?'<g opacity=".4" pointer-events="none">':'');
+ if(mode!=='shape')content+=line(0,-450,w,-450)+line(-450,0,-450,h);
+ if(mode!=='shape')for(const x of [0,w])content+=line(x,-565,x,-245);
+ if(mode!=='shape')for(const y of [0,h])content+=line(-565,y,-245,y);
+ if(mode!=='shape')content+=label(w/2,-605,metres(w),170,'var(--beside)')+label(-625,h/2,metres(h),170,'var(--beside)',-90);
  if(room.cells)content+=roomDrawing()+wallDrawing();
  const rank=i=>service(i)?4:i.type==='Walkway'?0:i.type==='Door'?2:3;
  const seen=room.items.filter(i=>visible(i)&&!isWall(i)).sort((a,b)=>rank(a)-rank(b));
@@ -106,6 +112,7 @@ function draw(issues){
  if(mode==='move'&&chosen&&!chosen.locked&&!service(chosen)&&visible(chosen)&&!isWall(chosen)&&!lineUnder(chosen))content+=rotationHandle(chosen);
  if(mode==='move'&&isWall(chosen)&&visible(chosen))content+=wallHandles(chosen);
  if(mode==='wall')content+='<g id="wallTool" pointer-events="none">'+wallToolArt()+'</g>';
+ if(mode==='shape')content+='</g>'+shapeArt();
  if(measure.length){
   for(const [x,y] of measure)content+=`<circle cx="${x}" cy="${y}" r="55" fill="#cc4b23"/>`;
   if(measure.length===2){

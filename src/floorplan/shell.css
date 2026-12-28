@@ -48,3 +48,9 @@ main{display:block;position:fixed;inset:0;padding:0;min-height:0;height:auto}
  #sel-bar .ui-value:has([data-size]){order:0;flex:0 0 98px;padding:0}#sel-bar .ui-value:has([data-wall-thick],[data-wall-length]){flex:1 0 40%}
  body:has(#wallButton.active){--selbar-bottom:76px}body:has(#wallButton.active) #dock{visibility:visible!important}
 }
+/* outside shape */
+#drawing.shaping{cursor:crosshair}
+#dimension{position:fixed;z-index:30;width:92px;height:34px;text-align:center;font-weight:650;background:var(--surface);border:2px solid var(--accent);box-shadow:var(--shadow)}
+/* clear of the bar above and the hint below */
+@media(min-width:641px){#drawing.shaping{top:112px;height:calc(100dvh - 238px)}}
+@media(max-width:640px){#drawing.shaping{top:112px;height:calc(100dvh - 268px)}main:has(#drawing.shaping) #status{bottom:auto;top:72px}#sel-bar .ui-value:has([data-box-size]){flex:1 1 28%;min-width:0}#sel-bar .ui-value [data-box-size]{min-width:0;width:100%}}

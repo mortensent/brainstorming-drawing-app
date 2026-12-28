@@ -19,13 +19,13 @@
  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M3 3H21V21H3ZM3 14H11V3M15 14H21"/></svg></div>
  <select id="plan" aria-label="Choose plan"><option>Workshop</option><option>Whole floor</option><option>Blank floor</option><option>House</option><option>Blank room</option></select>
  <span id="saved"></span>
- <button id="moreButton" class="phone-only" aria-haspopup="dialog" aria-label="Find, layers, room size and file">⋯</button>
+ <button id="moreButton" class="phone-only" aria-haspopup="dialog" aria-label="Find, layers, floor shape and file">⋯</button>
 </div>
 <div id="actions" class="float">
  <button id="findButton" class="ui-find" title="Find an item or command (Ctrl+K)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3 3"/></svg><span class="hide-sm">Find or do anything</span><kbd class="hide-sm">Ctrl K</kbd></button>
  <button id="roomsButton" aria-haspopup="dialog" hidden>Rooms</button>
  <button id="layersButton" aria-haspopup="dialog">Layers</button>
- <button id="sizeButton" data-mode="room" title="Room width and depth">Room size</button>
+ <button id="sizeButton" data-mode="shape" title="Outside shape and size of the floor">Floor shape</button>
  <button id="fileMenu" aria-haspopup="dialog">File</button>
 </div>
 <button id="checkPill" class="float" title="Show layout checks"></button>
@@ -83,6 +83,7 @@
 /* @inline floorplan/geometry.js */
 /* @inline floorplan/doors.js */
 /* @inline floorplan/walls.js */
+/* @inline floorplan/outline.js */
 /* @inline floorplan/clearances.js */
 /* @inline floorplan/drawing.js */
 /* @inline floorplan/inspector.js */

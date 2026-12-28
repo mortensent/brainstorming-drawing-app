@@ -9,7 +9,7 @@ Phone.init({panel:panel_,open:openDetails,close:closeDetails,refresh:()=>render(
 function planDistances(){
  svg.querySelector('#planDistances')?.remove();
  const i=current();if(!i||service(i)||drag?.rotate||['Door','Window','Walkway'].includes(i.type)||mode!=='move'||isWall(i)&&tilt(i))return;
- const b=extent(i),cy=b.y+b.h/2,cx=b.x+b.w/2,others=solids().filter(a=>a.id!==i.id&&visible(a)&&(isWall(a)?!tilt(a):!isWall(i))).map(a=>extent(a));
+ const b=extent(i),cy=b.y+b.h/2,cx=b.x+b.w/2,others=floorVoids().concat(solids().filter(a=>a.id!==i.id&&visible(a)&&(isWall(a)?!tilt(a):!isWall(i))).map(a=>extent(a)));
  // To the nearest thing on each side: another item, or the outer wall.
  const across=others.filter(o=>o.y<cy&&o.y+o.h>cy),down=others.filter(o=>o.x<cx&&o.x+o.w>cx);
  const left=Math.max(0,...across.filter(o=>o.x+o.w<=b.x+1).map(o=>o.x+o.w)),right=Math.min(room.w,...across.filter(o=>o.x>=b.x+b.w-1).map(o=>o.x));
@@ -45,6 +45,7 @@ function shellBar(){
  const num=(k,l,v)=>`<label class="ui-value"><small>${l}</small><input type="number" data-size="${k}" value="${v}" aria-label="${l==='W'?'Width':'Depth'} in mm"></label>`;
  let html='',rect=null;
  if(mode==='wall')return wallBar();
+ if(mode==='shape')return shapeBar();
  if(mode!=='move')html='';
  else if(isWall(i)){
   const l=wallLine(i),field=(k,name,full,v)=>`<label class="ui-value"><small>${name}</small><input type="number" data-size="${k}" value="${Math.round(v)}" aria-label="${full} in mm"></label>`;
@@ -101,14 +102,13 @@ roomBox.addEventListener('click',e=>{if(e.target.closest('[data-zone]')){roomPic
 $('findButton').onclick=e=>UI.finder(e.currentTarget,'Find an item, room or command',q=>[
  ...room.items.filter(i=>i.name.toLowerCase().includes(q)).map(i=>({label:i.name,kind:service(i)?'Service':'Item',fn:()=>{selected=i.id;setMode('move')}})),
  ...(room.cells?zones().filter(z=>room.names[z].toLowerCase().includes(q)).map(z=>({label:room.names[z],kind:'Room',fn:()=>{selectRoom(z);roomPicked=true;shellBar()}})):[]),
- ...[['Insert a part','browse'],['Draw walls','wallButton'],['Measure a distance','measureButton'],['Room size','sizeButton'],['Show or hide layers','layersButton'],['Plans, backups and recovery','fileMenu'],['Layout checks','checkPill'],['Undo','undo'],['Redo','redo'],...($('reset').hidden?[]:[['Reset to the original','reset']])].filter(c=>c[0].toLowerCase().includes(q)).map(([label,id])=>({label,kind:'Command',fn:()=>$(id).click()}))]);
+ ...[['Insert a part','browse'],['Draw walls','wallButton'],['Measure a distance','measureButton'],['Floor shape and size','sizeButton'],['Show or hide layers','layersButton'],['Plans, backups and recovery','fileMenu'],['Layout checks','checkPill'],['Undo','undo'],['Redo','redo'],...($('reset').hidden?[]:[['Reset to the original','reset']])].filter(c=>c[0].toLowerCase().includes(q)).map(([label,id])=>({label,kind:'Command',fn:()=>$(id).click()}))]);
 // A phone keeps one row at the top; the rest is behind ⋯.
 $('moreButton').onclick=e=>{
- const p=UI.open(e.currentTarget,'<div class="more-list">'+[['Find an item or command','findButton'],...(room.cells?[['Rooms','roomsButton']]:[]),['Layers','layersButton'],['Room size','sizeButton'],['Layout checks','checkPill'],['File','fileMenu']].map(([l,id])=>`<button type="button" data-for="${id}">${l}</button>`).join('')+'</div>',{width:230,label:'More'});
+ const p=UI.open(e.currentTarget,'<div class="more-list">'+[['Find an item or command','findButton'],...(room.cells?[['Rooms','roomsButton']]:[]),['Layers','layersButton'],['Floor shape','sizeButton'],['Layout checks','checkPill'],['File','fileMenu']].map(([l,id])=>`<button type="button" data-for="${id}">${l}</button>`).join('')+'</div>',{width:230,label:'More'});
  if(p)p.onclick=v=>{const b=v.target.closest('[data-for]');if(b){UI.close();$(b.dataset.for).click()}};
 };
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('findButton').click()}});
-$('sizeButton').addEventListener('click',()=>{openDetails();setMode('move')});
 addEventListener('resize',()=>UI.placeBar());
 if(Phone.pinned)openDetails();
 backLayers.push(()=>{if(wallChain){endChain();render();return true}if(mode!=='move'){setMode('move');return true}},()=>{if(detailsOpen()){keep_('floorplan.pin','0');closeDetails();return true}});

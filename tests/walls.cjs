@@ -124,7 +124,7 @@ const shots=process.env.SHOTS;
   // Whole-room changes carry walls fixed to the outside.
   await fresh('Blank room');await p.keyboard.press('w');
   await click(4000,0);await click(4000,5500);await p.keyboard.press('Escape');
-  await p.click('#sizeButton');await p.fill('[data-field=h]','6000');await p.keyboard.press('Tab');
+  await p.evaluate(()=>{activeRoom=null;openDetails();render()});await p.fill('[data-field=h]','6000');await p.keyboard.press('Tab');
   assert.deepEqual(await walls(),[[4000,0,4000,6000]]);
   await p.fill('[data-field=h]','5000');await p.keyboard.press('Tab');
   assert.deepEqual(await walls(),[[4000,0,4000,5000]]);

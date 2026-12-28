@@ -20,7 +20,7 @@ jobs:
         tests:
           - regression chance-engine bom-engine
           - mobile smart-ink pen-mode shell
-          - sidequest-meeting floorplan walls decisions
+          - sidequest-meeting floorplan walls floor-shape decisions
           - scenarios back interface backdrops dropdown choose-slide
           - values plot-engine plots plotline
           - partlist engineering arrange-slides

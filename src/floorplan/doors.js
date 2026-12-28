@@ -104,7 +104,7 @@ function trackWarning(d,wall){
  const beside=slideWarning(d);
  if(beside)return beside;
  const b=extent(travel);
- if(b.x<-.01||b.y<-.01||endOf(b,'x')>room.w+.01||endOf(b,'y')>room.h+.01)
+ if(b.x<-.01||b.y<-.01||endOf(b,'x')>room.w+.01||endOf(b,'y')>room.h+.01||overVoid(b))
   return d.kind==='garage'?'Garage tracks extend outside the floor.':'Sliding panel travels outside the floor.';
  return '';
 }
@@ -125,7 +125,7 @@ function changeDoor(door,style,travel=door.travel){
   remember();Object.assign(door,spec);
  }else{
   const next=resizeDoor(door,openingWidth(door),spec),bounds=extent(next);
-  if(bounds.x<-.000001||bounds.y<-.000001||endOf(bounds,'x')>room.w+.000001||endOf(bounds,'y')>room.h+.000001)
+  if(bounds.x<-.000001||bounds.y<-.000001||endOf(bounds,'x')>room.w+.000001||endOf(bounds,'y')>room.h+.000001||overVoid(bounds))
    return floorMessage('The new door needs more space. Move the opening or reduce its dimensions.');
   if(wallUnder(door)&&!wallUnder(next))return floorMessage('That door is too wide for its wall.');
   if(door.name===doorTypes[doorStyle(door)])next.name=doorTypes[style];

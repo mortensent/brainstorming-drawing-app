@@ -157,6 +157,14 @@ Two examples to open: *A quote that updates as you talk* and *A quiz that adapts
 
 Open [Floorplan](app/floorplan/index.html) from the app switcher. Choose **Whole floor** to explore a furnished example or use **File → Create plan** to name a copy, a blank floor or a single room. Split a floor into rooms and merge adjacent areas to make L-shaped rooms. Browse the catalogue to place furniture, equipment, doors and utility connections. Press **Space** to rotate a part or drag its rotation handle for finer angles.
 
+### Floor shape
+
+Choose **Floor shape**, or double-click an outside wall, to change the outside of the floor. Drag out from a wall to add a rough part such as a porch or a wing. Then click any dimension and type its size: width, depth, or the offset along the wall it joins. **Tab** goes on to the next dimension. Drag a part to slide it along its wall, or drag a handle to change one side. Parts can join other parts, which makes L, T, U and stepped shapes.
+
+Doors, windows, services and drawn walls stay fixed to the wall they are on, and furniture in a part moves with it. A part drawn over a door keeps the wall that door is in. **Wall between** closes a part off from the floor, or opens it up again. On a floor with rooms it makes the part a room of its own. Layout checks list anything left outside the new shape.
+
+![A porch joined to the floor, with its width, depth and offset](docs/screens/floorplan-shape.png)
+
 ### Walls
 
 Choose **Wall** in the dock (or press **W**). Drag to draw one wall, or click from corner to corner to draw a run. Walls straighten to 45° steps, and their ends snap to other walls, to the outside wall and into line with other corners. Type a length while drawing and press **Enter** to place it exactly. Reaching another wall, pressing **Esc** or clicking the last point again finishes the run. On a floor with rooms, a wall drawn right across a room divides it into two.
@@ -199,6 +207,7 @@ node tests/regression.cjs
 node tests/mobile.cjs
 node tests/floorplan.cjs
 node tests/walls.cjs
+node tests/floor-shape.cjs
 node tests/decisions.cjs
 node tests/scenarios.cjs
 node tests/back.cjs
