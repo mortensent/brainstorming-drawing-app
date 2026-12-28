@@ -221,6 +221,7 @@ node tests/plots.cjs
 node tests/plotline.cjs
 node tests/plotline-layout.cjs
 node tests/plot-links.cjs
+node tests/plot-fit-column.cjs
 node tests/bom-engine.cjs
 node tests/partlist.cjs
 node tests/engineering.cjs

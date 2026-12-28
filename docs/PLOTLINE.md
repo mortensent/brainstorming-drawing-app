@@ -27,6 +27,7 @@ The numbers you opened are never overwritten. Each change is a **step**, listed 
 | Step | What it does |
 | --- | --- |
 | **＋ Column** | A new column from a formula, such as `[Torque] * [Speed] * pi / 30`. The result shows while you type. |
+| **More → Fit as a column** | What a fitted curve gives at every row, ready for any formula. See below. |
 | **Filter**, **Sort** | Keep or leave out rows by a range, a name or a test. |
 | **Summarise** | One row for each group, with the mean, SD, median, lowest, highest, total or count. The SD becomes error bars. |
 | **More → Combine with another table** | Add another table's rows underneath, or its columns alongside, matched by a shared column. Values between readings can be interpolated. |
@@ -38,6 +39,17 @@ The numbers you opened are never overwritten. Each change is a **step**, listed 
 | Double-click a heading | Rename it. Later steps and the plots follow. **Unit**, beside it, converts units. |
 
 Formulas can use `slope`, `area`, `smooth`, `total`, `change`, `prev`, `mean`, `sd`, `min`, `max`, `if`, `round`, trigonometry and more. The list is under **Functions**. Angles are in radians.
+
+### A fit as a column
+
+Fit a curve on the graph, then choose **Add the curve to the table** in the Fit window. The new column, such as `Torque fit`, holds the value of the curve at the X of every row, also where there is no reading. It is a column like any other, so formulas, filters and graphs can use it: `[Torque] - [Torque fit]` for the residual, `[Torque] / [Torque fit]` for a ratio.
+
+- The message after adding it offers **Residual…**, and so does a right-click on its heading. Both open the formula filled in, to change as you like.
+- The numbers are those of the curve on the graph, with its range, held numbers, weights, masked points and outliers left out. With a Group column, each group has its own curve.
+- Change the fit on that graph and the column follows, with everything worked out from it. Taking the fit off the graph leaves the column as it was. If another graph shows the column, only the graph you changed gets the new curve.
+- It starts as **Not used**, because the curve is on the graph already. Give it a role to draw it.
+- **About this fit…**, on a right-click, fills in only the rows that were fitted, or keeps the curve when the fit on the graph changes.
+- A filter added later changes the curve on the graph, but not the column, which was worked out before it. The Fit window says so and offers the curve as a new column.
 
 ## Several graphs from the same data
 
@@ -69,6 +81,6 @@ The plot editor is the one in Side quest: see [Plots from data](SIDEQUEST.md#plo
 
 ## Where it lives
 
-`src/plotline/` holds the page, the table (`grid.js`), the step windows (`prep.js`), linked tables (`links.js`), the project and saving (`store.js`), the overview and new-graph window (`overview.js`) and the gallery. The step engine is `src/shared/plot-prep.js`. The plot editor and drawing are shared with Side quest (`src/shared/plot-*.js`).
+`src/plotline/` holds the page, the table (`grid.js`), the step windows (`prep.js`, with fits as columns), linked tables (`links.js`), the project and saving (`store.js`), the overview and new-graph window (`overview.js`) and the gallery. The step engine is `src/shared/plot-prep.js`. The plot editor and drawing are shared with Side quest (`src/shared/plot-*.js`).
 
 A project is stored as `plotline.doc.<id>`, with a list in `plotline.index`. A data set keeps the text it was read with in `sheets` and its steps in `prep`, by sheet name. Tables over about 40 kB go in the browser's file store and travel inside backups. A linked table has its own steps and a `link` to the raw table and the one it was made from. A plot's lines from other tables are in `over`. A plot on a slide has `link: { doc, plot, v }`, where `v` is the version it was copied from.

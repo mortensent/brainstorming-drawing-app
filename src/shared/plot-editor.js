@@ -53,7 +53,7 @@ const Plotter = (() => {
   }
 
   /* ---- one place where the copy changes */
-  function edit(fn, o = {}) { if (!o.auto) u.touched = true; if (!held) { past.push(snap()); if (past.length > 100) past.shift(); future = []; } fn(P); if (host && P.on) lend(P, P.on, P.id); if (!o.keepView) forgetView(); host?.changed(); draw(o); }
+  function edit(fn, o = {}) { if (!o.auto) u.touched = true; if (!held) { past.push(snap()); if (past.length > 100) past.shift(); future = []; } fn(P); if (host && P.on) lend(P, P.on, P.id); if (!o.keepView) forgetView(); host?.changed(); draw(o); if (host?.fitted) { const h = held; held = true; try { host.fitted(); } finally { held = h; } } }
   const snap = () => host ? host.snap() : JSON.stringify(P), restore = s => { if (!host) { P = JSON.parse(s); return; } P = host.restore(s); shelve(); borrow(); rebind(); };
   /* Several changes that are undone together. */
   function once(fn) { if (held) return fn(); past.push(snap()); if (past.length > 100) past.shift(); future = []; held = true; try { return fn(); } finally { held = false; } }
@@ -328,8 +328,14 @@ const Plotter = (() => {
   const MODEL_GROUPS = [['Lines', ['line', 'poly2', 'poly3', 'poly4', 'poly5']], ['Curves', ['exp', 'power', 'log', 'sat', 'logistic', 'sine']], ['Peaks', ['gauss', 'lorentz']], ['Other', ['avg', 'own']]];
   const others = () => deck.scenes.flatMap(x => plotsOf(x).filter(o => o.id !== P.id).map(o => { const q = plotParts({ ...o, over: undefined }, {}, { plain: true, fs: 13 }); return q.t ? { s: x, p: o, C: partsC(q) } : null; })).filter(o => o && canFit(o.p.type, o.C));
   const plotLabel = o => `${slideNum(o.s)} ${sceneName(o.s)}${plotsOf(o.s).length > 1 ? ': ' + plotName(o.p) : ''}`;
+  /* The fits of the graph's own lines, as the settings of a table step that gives the same curve. */
+  function fitSteps() {
+    const t = T(); if (!C || !t || v.src) return []; const r = i => PlotPrep.ref(t.cols, i), seen = new Set(), g = C.roles.indexOf('g');
+    return C.raw.filter(s => s.fit && !s.fit.bad && overAt(s.col) == null && !seen.has(s.col) && seen.add(s.col)).map(s => { const { ci, ext, ...fit } = s.o.fit, O = s.o.out, x = C.xFor(s.col), out = O && (O.by && O.refit || O.mask?.length) ? (({ show, ...q }) => q)(O) : null, errs = fit.weight ? C.roles.flatMap((e, i) => ERR.includes(e) && e !== 'ex' && C.yFor(i) === s.col ? [[r(i), e]] : []) : [];
+      return { y: r(s.col), ...(x != null && { x: r(x) }), ...(g >= 0 && { g: r(g) }), fit: clone(fit), ...(out && { out: clone(out) }), ...(errs.length && { errs }), ...(fit.weight && !errs.length && s.o.pct && { pct: s.o.pct }) }; });
+  }
   function fitPop(a, col = null) {
-    const p = pop(beside(a), '', { width: 430, label: 'Fit a curve' }); if (!p) return; let sel = col; const F = () => sel == null ? P.opt.all?.fit || (perCol(C.S).length === 1 ? opts(C.S[0].col).fit : null) || {} : opts(sel).fit || {}, set = (o, more) => edit(q => { const n = { ...F(), ...o }; for (const k of Object.keys(n)) if (n[k] == null || n[k] === '' || n[k] === false) delete n[k]; setOpt(q.opt, sel, 'fit', n.model ? n : sel == null ? undefined : { model: '' }); }, { keepView: true, ...more });
+    const p = pop(beside(a), '', { width: 430, label: 'Fit a curve' }); if (!p) return; let sel = col; if (host && sel == null && perCol(C.S).length > 1) { const f = perCol(C.S).filter(s => s.fit); if (f.length === 1) sel = f[0].col; } const F = () => sel == null ? P.opt.all?.fit || (perCol(C.S).length === 1 ? opts(C.S[0].col).fit : null) || {} : opts(sel).fit || {}, set = (o, more) => edit(q => { const n = { ...F(), ...o }; for (const k of Object.keys(n)) if (n[k] == null || n[k] === '' || n[k] === false) delete n[k]; setOpt(q.opt, sel, 'fit', n.model ? n : sel == null ? undefined : { model: '' }); }, { keepView: true, ...more });
     popPaint = () => {
       if (!C || !canFit(P.type, C)) { UI.close(); return; } const act = document.activeElement, key = p.contains(act) && act.dataset.k; if (act?.matches('input[type=text],input:not([type])') && key && act.dataset.dirty) return; const f = F(), lines = perCol(C.S), mine = C.S.filter(s => sel == null || s.col === sel), m = MODELS[f.model], unit = C.xa?.unit || '', avg = f.model === 'avg', rest = others(), from = rest.flatMap(o => perCol(o.C.S).flatMap(s => s.fit && !s.fit.bad ? [{ ...o, col: s.base }] : [])), top = p.scrollTop;
       p.innerHTML = `${whose(sel, lines)}<label>Curve<select data-k="model" data-focus><option value="">None</option>${MODEL_GROUPS.map(([g, l]) => `<optgroup label="${g}">${l.map(k => `<option value="${k}"${f.model === k ? ' selected' : ''}>${esc(MODELS[k].name)}</option>`).join('')}</optgroup>`).join('')}</select></label>
@@ -341,7 +347,7 @@ const Plotter = (() => {
         ${P.swap?.length && !avg ? swapFits(sel) : ''}
         <div class="fldr"><span>Results on the plot</span>${seg('facts', [['full', 'Full'], ['short', 'Short'], ['off', 'Off']], P.opt.facts || 'full')}</div>
         ${rest.length && mine.some(s => overAt(s.col) == null) ? `<h5>Also show this curve on</h5><div class="pl-ticks">${rest.map(o => `<label class="chk"><input type="checkbox" data-on="${esc(o.p.id)}"${mine.filter(s => overAt(s.col) == null).every(s => (P.on[o.p.id] || []).some(c => c[0] === s.base && (c[1] ?? null) === (s.group ?? null))) ? ' checked' : ''}> ${esc(plotLabel(o))}</label>`).join('')}</div>` : ''}
-        <div class="row"><button type="button" data-a="copy">Copy the results</button><button type="button" data-a="points">Copy the curve as cells</button></div>` : ''}
+        <div class="row"><button type="button" data-a="copy">Copy the results</button><button type="button" data-a="points">Copy the curve as cells</button></div>${host?.fitNote?.(sel) || ''}` : ''}
         ${from.length ? `<h5>Show curves from other plots here</h5><div class="pl-ticks">${from.map((o, i) => `<label class="chk"><input type="checkbox" data-from="${i}"${(P.curves || []).some(c => c.pid === o.p.id && c.col === o.col) ? ' checked' : ''}> ${esc(o.col)}, ${esc(plotLabel(o))}</label>`).join('')}</div>` : ''}`;
       p.scrollTop = top; p.from = from; if (key) q$(`[data-k="${key}"]`, p)?.focus({ preventScroll: true }); UI.place();
     }; popPaint(); q$('[data-focus]', p)?.focus({ preventScroll: true });
@@ -357,6 +363,7 @@ const Plotter = (() => {
       const b = e.target.closest('button'); if (!b) return; const sg = b.closest('[data-seg]')?.dataset.seg, k = b.dataset.a, S1 = C.S.filter(s => (sel == null || s.col === sel) && s.fit && !s.fit.bad); if (sg === 'facts') { edit(q => { q.opt.facts = b.dataset.v; }, { keepView: true, quick: true }); return; }
       if (k === 'shown') { const r = winOf(C, v, !!P.opt?.ax?.x?.log); set({ from: +r[0].toPrecision(5), to: +r[1].toPrecision(5) }); }
       if (k === 'copy') { toSystemClipboard(S1.map(s => [s.name, ...PlotKit.facts(s)].join('\n') + '\n' + s.fit.par.map(q => [q.k, q.v, q.fixed ? 'held' : q.se, q.unit].join('\t')).join('\n')).join('\n\n')); note('Results copied'); }
+      if (k === 'predict') { UI.close(); host.addFits(sel); return; }
       if (k === 'points') { const xs = S1.map(s => Array.from({ length: 101 }, (_, i) => s.fit.lo + (s.fit.hi - s.fit.lo) * i / 100)); toSystemClipboard([S1.flatMap(s => [C.xa.from ? `x (${C.xa.unit})` : PlotData.heading(C.X || { name: 'x', unit: '' }), `Fit of ${s.name}${s.unit ? ` (${s.unit})` : ''}`]).join('\t'), ...Array.from({ length: 101 }, (_, i) => S1.flatMap((s, j) => [+xs[j][i].toPrecision(8), +s.fit.f(xs[j][i]).toPrecision(8)]).join('\t'))].join('\n')); note('101 points along the curve copied: paste them into a spreadsheet'); }
       if (b.dataset.hold) { const s = S1.find(q => q.fit.par.some(z => z.k === b.dataset.hold)), z = s?.fit.par.find(q => q.k === b.dataset.hold), fix = { ...F().fix }; if (b.dataset.hold in fix) delete fix[b.dataset.hold]; else if (z) fix[b.dataset.hold] = +z.v.toPrecision(4); set({ fix: Object.keys(fix).length ? fix : null }); }
     };
@@ -499,5 +506,5 @@ const Plotter = (() => {
   el.addEventListener('dragover', e => { if (e.dataTransfer?.types.includes('Files')) { e.preventDefault(); drop(true); } }); el.addEventListener('dragleave', e => { if (!el.contains(e.relatedTarget)) drop(false); });
   el.addEventListener('drop', e => { e.preventDefault(); drop(false); const f = [...(e.dataTransfer?.files || [])], pic = f.find(x => x.type.startsWith('image/')); if (pic) PlotTrace.open(pic, bk => { together(() => { const k = addBook(bk, 'file'); place(k.key, ''); }); }); else if (f.length) take(f); });
   addEventListener('resize', () => { if (Plotter.on) drawCols(); });
-  return { on: false, twice, focus, repeat, open, close, arrived, embed, show, shelve, rebind, edit, once, draw, use, take, takeText, pop, seg, recipePop, undo: () => step(past, future), redo: () => step(future, past), forget: () => { past = []; future = []; }, table: T, get canUndo() { return past.length > 0; }, get canRedo() { return future.length > 0; }, get ui() { return u; }, get draft() { return P; }, get books() { return books; }, get view() { return v; }, set paint(f) { popPaint = f; }, get graph() { return gd; }, get read() { return C; } };
+  return { on: false, twice, focus, repeat, open, close, arrived, embed, show, shelve, rebind, edit, once, draw, get fits() { return fitSteps(); }, use, take, takeText, pop, seg, recipePop, undo: () => step(past, future), redo: () => step(future, past), forget: () => { past = []; future = []; }, table: T, get canUndo() { return past.length > 0; }, get canRedo() { return future.length > 0; }, get ui() { return u; }, get draft() { return P; }, get books() { return books; }, get view() { return v; }, set paint(f) { popPaint = f; }, get graph() { return gd; }, get read() { return C; } };
 })();
