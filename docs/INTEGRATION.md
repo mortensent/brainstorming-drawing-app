@@ -82,6 +82,19 @@ create index on linkboard_drafts using gin ((doc -> 'tags'));
 
 `PUT` is an upsert: `insert … on conflict (id) do update set doc = excluded.doc, title = excluded.title, updated_at = now()`.
 
+## Documents on the server
+
+`serve.py` keeps whole documents from all five apps in the same database as `/api`, for saving from one device and opening on another. `src/shared/places.js` uses it, in the browser and in the Windows app. `kind` is `drawing`, `deck`, `floorplan`, `plotline` or `partlist`.
+
+| Method | Path | Body / response |
+| --- | --- | --- |
+| `GET` | `/api/files` | → `{ files: [{ kind, id, title, updated, rev, size, by, mark }] }`, newest first |
+| `GET` | `/api/files/:kind/:id` | → the document with its attachments inside, and its version in `X-Rev`. `?meta=1` gives only its line |
+| `PUT` | `/api/files/:kind/:id` | the document. `If-Match` is the version it was made from, `0` for a new one → its line, or 409 with the line of the version that is there (`{ rev: 0 }` if none) |
+| `DELETE` | `/api/files/:kind/:id` | → 204 |
+
+`X-Mark` is a fingerprint worked out by the app and `X-Device` the name shown to others. There is no log-in: keep the server on a private network.
+
 ## Embedding with `postMessage`
 
 When the app runs inside an iframe, it sends this message to the parent page on every change:

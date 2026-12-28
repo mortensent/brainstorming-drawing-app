@@ -1,11 +1,14 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Floorplan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --canvas:#f3f4f6;--dot:#d3d7de;--panel:rgba(255,255,255,.88);--surface:#ffffff;--field:#f2f3f6;--field-h:#e9ebf0;
-  --line:rgba(15,23,42,.08);--line2:rgba(15,23,42,.13);--ink:#0f172a;--ink2:#334155;--muted:#64748b;--faint:#94a3b8;
-  --accent:#6366f1;--accent-soft:rgba(99,102,241,.12);--accent-ink:#4f46e5;--hover:rgba(15,23,42,.05);
+  --line:rgba(15,23,42,.08);--line2:rgba(15,23,42,.13);--ink:#0f172a;--ink2:#334155;--muted:#56647a;--faint:#6b7688;
+  --accent:#6366f1;--accent-soft:rgba(99,102,241,.12);--accent-ink:#4f46e5;--accent-fill:#4f46e5;--hover:rgba(15,23,42,.05);
   --shadow:0 0 0 1px rgba(15,23,42,.05),0 2px 4px rgba(15,23,42,.04),0 12px 32px -8px rgba(15,23,42,.16);
   --node-shadow:drop-shadow(0 1px 1px rgba(15,23,42,.06)) drop-shadow(0 3px 8px rgba(15,23,42,.07));
   --font:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -14,15 +17,15 @@
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --canvas:#0b0d11;--dot:#232831;--panel:rgba(21,24,30,.88);--surface:#171b22;--field:#20252d;--field-h:#272d36;
-  --line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--ink:#e9ecf2;--ink2:#c5cbd6;--muted:#8d96a7;--faint:#5c6575;
-  --accent:#818cf8;--accent-soft:rgba(129,140,248,.16);--accent-ink:#a5b4fc;--hover:rgba(255,255,255,.06);
+  --line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--ink:#e9ecf2;--ink2:#c5cbd6;--muted:#a3acbc;--faint:#8a94a6;
+  --accent:#818cf8;--accent-soft:rgba(129,140,248,.16);--accent-ink:#a5b4fc;--accent-fill:#5b52ea;--hover:rgba(255,255,255,.06);
   --shadow:0 0 0 1px rgba(255,255,255,.05),0 12px 32px -8px rgba(0,0,0,.65);
   --node-shadow:drop-shadow(0 1px 2px rgba(0,0,0,.45)) drop-shadow(0 4px 12px rgba(0,0,0,.3));
   --st-doing:#60a5fa;--st-done:#34d399;--st-blocked:#f87171;color-scheme:dark;}}
 :root[data-theme="dark"]{
   --canvas:#0b0d11;--dot:#232831;--panel:rgba(21,24,30,.88);--surface:#171b22;--field:#20252d;--field-h:#272d36;
-  --line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--ink:#e9ecf2;--ink2:#c5cbd6;--muted:#8d96a7;--faint:#5c6575;
-  --accent:#818cf8;--accent-soft:rgba(129,140,248,.16);--accent-ink:#a5b4fc;--hover:rgba(255,255,255,.06);
+  --line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--ink:#e9ecf2;--ink2:#c5cbd6;--muted:#a3acbc;--faint:#8a94a6;
+  --accent:#818cf8;--accent-soft:rgba(129,140,248,.16);--accent-ink:#a5b4fc;--accent-fill:#5b52ea;--hover:rgba(255,255,255,.06);
   --shadow:0 0 0 1px rgba(255,255,255,.05),0 12px 32px -8px rgba(0,0,0,.65);
   --node-shadow:drop-shadow(0 1px 2px rgba(0,0,0,.45)) drop-shadow(0 4px 12px rgba(0,0,0,.3));
   --st-doing:#60a5fa;--st-done:#34d399;--st-blocked:#f87171;color-scheme:dark;}
@@ -71,8 +74,8 @@ footer{padding:12px 16px;color:var(--muted);font-size:12px;}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
 .fields label{font-size:12px;color:var(--muted)}.fields input{display:block;width:100%;color:var(--ink);margin-top:3px}.wide{grid-column:1/-1}
 #inspector .row{margin:10px 0}#inspector .row button{flex:1}
-#report button{display:block;width:100%;padding:8px;text-align:left;margin:6px 0;color:#9b441d;background:#fff1de;border-color:#f1d3ad}
-.good{background:#e6f6ef;color:#136952;border-radius:8px;padding:10px;font-size:13px}
+#report button{display:block;width:100%;padding:8px;text-align:left;margin:6px 0;color:light-dark(#9b441d,#fdba74);background:light-dark(#fff1de,#3b2416);border-color:light-dark(#f1d3ad,#7c4a22)}
+.good{background:light-dark(#e6f6ef,#12332a);color:light-dark(#136952,#6ee7b7);border-radius:8px;padding:10px;font-size:13px}
 .distance{display:flex;align-items:center;gap:7px;font-size:13px;margin:9px 0}.distance b{margin-left:auto;font-variant-numeric:tabular-nums}
 #readout{font-variant-numeric:tabular-nums}
 @media(max-width:1080px){main{grid-template-columns:minmax(0,1fr) 246px}#tools{grid-column:1/-1;padding:10px 14px;min-width:0}#tools button,#tools button[data-mode],#tools #browse.primary,#tools select{width:auto;display:inline-flex;margin:2px}#tools h3,#tools p{display:none}#layers{display:inline-flex;gap:10px;flex-wrap:wrap;margin-left:6px}.layer{margin:4px 0}.layer input{order:-1}#drawing{min-height:310px}.legend{display:none}}
@@ -196,6 +199,27 @@ body:has(#catalogue[open]){overflow:hidden}
 #sel-bar .ui-value .ok{color:light-dark(#047857,#6ee7b7);font-weight:650}#sel-bar .ui-value .no{color:light-dark(#b45309,#fdba74);font-weight:650}
 .dragging-canvas #sel-bar{visibility:hidden!important}
 
+.ui-pop,#menu{animation:pop-in .12s ease-out}
+#app.show-right #right,#right.drawer-open{animation:card-in .18s ease-out}
+@keyframes pop-in{from{opacity:0;transform:translateY(-3px) scale(.98)}}
+@keyframes card-in{from{opacity:0;transform:translateX(14px)}}
+@media (prefers-reduced-motion:reduce){.ui-pop,#menu,#app.show-right #right,#right.drawer-open{animation:none}}
+
+/* Box type: likely shapes and common logic in two rows. */
+.type-strip{display:grid;gap:4px}
+.type-strip>div{display:flex;gap:2px}
+.type-strip>div+div{border-top:1px solid var(--line);padding-top:4px}
+.type-strip>div button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:70px;height:54px;padding:0 2px;border:1px solid transparent;border-radius:9px;background:none;color:var(--ink2);font:500 12px/1.15 var(--font);cursor:pointer}
+.type-strip>div button:hover{background:var(--accent-soft);color:var(--accent-ink)}
+.type-strip>div button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+.type-strip svg{width:34px;height:23px;overflow:visible}
+.type-strip b{font-size:17px;line-height:23px;color:var(--accent-ink)}
+.type-strip span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.type-all{justify-self:end;border:0;border-radius:8px;background:none;color:var(--accent-ink);font:600 12.5px var(--font);padding:5px 9px;cursor:pointer}
+.type-all i{font-style:normal}
+.type-all:hover{background:var(--accent-soft)}
+@media (max-width:640px){.type-strip>div{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.type-strip>div button{width:auto;height:64px;background:var(--field)}.type-strip>div button:nth-child(n+9){display:none}.type-all{justify-self:stretch;min-height:44px;font-size:15px}}
+
 /* Details card. Closed until asked for, or pinned. */
 .sheet-bar{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:2px;padding:9px 8px 5px 16px;background:var(--surface)}
 .sheet-bar b{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -221,19 +245,65 @@ body:has(#catalogue[open]){overflow:hidden}
 .ui-count:empty{display:none}.ui-count.err{background:#dc2626;color:white}
 
 #dock .tb.on{background:var(--accent-soft);color:var(--accent-ink);box-shadow:none}
-.tb.primary,#blocks-present.primary{background:var(--accent)!important;color:white!important}
+.tb.primary,#blocks-present.primary{background:var(--accent-fill)!important;color:white!important}
 .tb.primary:hover{filter:brightness(1.08)}
 #actions{width:max-content}
 @media (min-width:761px){#actions{left:auto}}
 .ins-grid5 .ui-grid,#left .ui-grid{grid-template-columns:repeat(5,1fr)}
 @media (max-width:640px){#left .ui-grid{grid-template-columns:repeat(4,1fr)}}
-@media (max-width:760px){#actions{width:auto}}
+@media (min-width:641px) and (max-width:760px){#actions{width:auto}}
+.phone-only{display:none!important}
 @media (max-width:1000px){#actions .hide-sm{display:none}}
 @media (min-width:761px){#titlebar{max-width:min(470px,calc(100vw - 400px))}}
 .ui-pane>.sec{padding:0 0 12px;margin-bottom:12px}
 
+/* Where a document is saved. See shared/places.js. */
+.pl-chip{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:230px;height:32px;padding:0 9px;border:0;border-radius:8px;background:none;color:var(--muted);font:500 13px var(--font);white-space:nowrap;cursor:pointer;flex:0 1 auto}
+.pl-chip:is(.none,.server){flex:none}
+.pl-chip[hidden]{display:none}
+.pl-chip:hover{background:var(--hover);color:var(--ink)}
+.pl-chip svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.pl-chip span{overflow:hidden;text-overflow:ellipsis}
+.pl-chip.wait{color:light-dark(#b45309,#fdba74)}
+.pl-chip.bad{color:light-dark(#b91c1c,#fca5a5);font-weight:650}
+.pl-pop>p{margin:6px 11px 4px;color:var(--ink2);line-height:1.45;overflow-wrap:anywhere}
+.pl-dlg{margin:auto;padding:22px;border:0;border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line2),0 30px 70px -20px rgba(15,23,42,.5);font:14px/1.5 var(--font);width:min(440px,calc(100vw - 24px));box-sizing:border-box}
+.pl-dlg::backdrop{background:rgba(15,23,42,.35)}
+.pl-dlg h2{margin:0;font-size:18px;font-weight:700}
+.pl-dlg p{margin:8px 0 14px;color:var(--ink2)}
+.pl-dlg .pl-say:empty{display:none}.pl-dlg .pl-say{margin:10px 0 0}
+.pl-dlg :is(header,footer,.pl-btns) button{min-height:36px;padding:0 13px;border:0;border-radius:9px;background:var(--field);color:var(--ink);font:550 14px var(--font);cursor:pointer;white-space:nowrap}
+.pl-dlg :is(header,footer,.pl-btns) button:hover{background:var(--hover)}
+.pl-dlg :is(header,footer,.pl-btns) button.primary{background:var(--accent);color:#fff}
+.pl-dlg .pl-btns button.danger{background:#b91c1c;color:#fff}
+.pl-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pl-open{width:min(720px,calc(100vw - 24px));height:min(680px,calc(100dvh - 40px));padding:0;overflow:hidden}
+.pl-open[open]{display:flex;flex-direction:column}
+.pl-open header{display:flex;align-items:center;gap:10px;padding:16px 16px 12px 22px;border-bottom:1px solid var(--line2)}
+.pl-open header .ui-search{flex:1;min-width:0}
+.pl-list{flex:1;overflow:auto;overscroll-behavior:contain;padding:4px 12px 12px}
+.pl-list h3,.pl-list h4{margin:16px 10px 6px;font-size:13px;font-weight:650;color:var(--ink)}
+.pl-list h4{font-weight:550;color:var(--muted)}
+.pl-row{display:flex;align-items:center;border-radius:10px}
+.pl-row:hover,.pl-row:focus-within{background:var(--hover)}
+.pl-row>button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.pl-row>button:first-child{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:8px 10px;text-align:left}
+.pl-row>button>span:last-child{min-width:0}
+.pl-row b,.pl-row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-row b{font-weight:600}.pl-row small{color:var(--muted);font-size:13px}
+.pl-row .pl-del{width:36px;height:36px;margin-right:4px;border-radius:8px;color:var(--muted)}
+.pl-row .pl-del:hover{color:light-dark(#b91c1c,#fca5a5);background:var(--field)}
+.pl-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}
+.pl-ic svg{width:20px;height:20px}
+.pl-none{margin:4px 10px!important;color:var(--muted)!important}
+.pl-open footer{padding:10px 16px;border-top:1px solid var(--line2)}
+.pl-open footer:empty{display:none}
+@media (max-width:640px){.pl-chip span{display:none}.pl-open header{flex-wrap:wrap;padding:12px}.pl-open header h2{flex:1}.pl-open header .ui-search{order:3;flex:1 0 100%}.pl-dlg :is(header,footer,.pl-btns) button{min-height:44px}}
+
 /* Phone layout shared by Linkboard and Side quest. See shared/phone.js. */
 @media (max-width:640px){
+  /* One bar along the top: the name on the left, what is used most on the right, the rest behind ⋯. */
+  .wide-only{display:none!important}.phone-only{display:inline-flex!important}
   #right.panel{position:fixed;display:block!important;top:auto!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;max-width:none!important;
     height:auto;max-height:min(62dvh,560px);border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom);z-index:40;overflow-y:auto;overscroll-behavior:contain;
     transform:translateY(105%);visibility:hidden;transition:transform .22s ease,visibility 0s .22s;box-shadow:0 -10px 40px rgba(15,23,42,.25)}
@@ -255,19 +325,25 @@ body:has(#catalogue[open]){overflow:hidden}
   #right .sc-field.sc-th{grid-template-columns:minmax(0,1fr) 36px}
   #right .scenario-editor .th-step button{min-width:44px;min-height:40px}
   #right .scenario-editor .sc-chip{min-height:40px}
-  #sel-bar:not([hidden]){left:8px;right:8px;bottom:var(--selbar-bottom,76px);top:auto;flex-wrap:wrap;gap:4px;padding:8px;border-radius:18px;z-index:35}
-  #sel-bar .ui-name{display:block;flex:1 0 100%;padding:2px 8px 0;font-weight:650;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #sel-bar button{flex:1 1 auto;justify-content:center;min-height:44px;background:var(--field);font-size:14.5px}
+  /* The bar takes the dock's place while something is selected: one row, two when there is a value to set. */
+  #sel-bar:not([hidden]){left:8px;right:8px;bottom:var(--selbar-bottom,10px);top:auto;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:4px;padding:8px;border-radius:18px;z-index:35}
+  #sel-bar:has(.ui-value){flex-wrap:wrap;overflow:visible}
+  body:has(#sel-bar:not([hidden])) :is(#dock,#legend){visibility:hidden}
+  /* Drawing with the pen keeps its tools and Undo in reach, so there the bar sits above the dock. */
+  body:has(#dock .on[data-cmd=menu-pen]){--selbar-bottom:76px}
+  body:has(#dock .on[data-cmd=menu-pen]) #dock{visibility:visible!important}
+  #sel-bar button{flex:1 0 auto;justify-content:center;min-height:44px;background:var(--field);font-size:14.5px}
   #sel-bar .ui-sep,#sel-bar .ui-wide{display:none}
   #sel-bar .ui-value{order:-1;flex:1 0 100%;flex-wrap:wrap;justify-content:center;font-size:16px;padding:4px 0}
-  #sel-bar .ui-name{order:-2}
   #sel-bar .ui-value :is(input[type=number],input[type=text],select){min-height:44px;font-size:17px;width:auto;flex:1;min-width:0;text-align:center}
   #sel-bar .ui-value .ui-step{flex:none;width:54px;font-size:20px}
   #sel-bar .ui-value select{flex:none!important;width:62px!important}
   #sel-bar .ui-value [data-result]:not(:empty){flex:none;padding:0 6px}
   #sel-bar .ui-value input[type=number]{min-width:60px!important;width:60px!important}
   #sel-bar [data-bar=note],#sel-bar [data-bar=star]{display:none}
-  #sel-bar [data-bar=more],#sel-bar [data-bar=colour]{flex:0 0 46px}
+  #sel-bar button{padding:0 8px}
+  #sel-bar [data-bar=more],#sel-bar [data-bar=colour]{flex:0 0 42px}
+  #sel-bar [data-bar=more]{position:sticky;right:0;box-shadow:-8px 0 8px -4px var(--surface)}
   .ui-pop{left:0!important;right:0;top:auto!important;bottom:0;width:auto!important;max-width:none;max-height:min(66dvh,600px);border-radius:20px 20px 0 0;padding:18px 14px calc(14px + env(safe-area-inset-bottom));z-index:75}
   .ui-pop::before{content:"";position:absolute;top:7px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--line2)}
   .ui-pop.ui-finder{top:8px!important;bottom:auto;left:8px!important;right:8px;border-radius:16px}
@@ -305,17 +381,33 @@ main{display:block;position:fixed;inset:0;padding:0;min-height:0;height:auto}
 #sel-bar button:disabled,#sel-bar input:disabled{opacity:.4}
 #sel-bar .ui-value input[type=number]{width:74px}
 #parts svg{background-color:#f5f8fa}
+#dock button svg,#actions .ui-find svg{width:16px;height:16px;display:block;flex:none}
+.more-list{display:grid}.more-list button{min-height:46px;border:0;background:none;text-align:left;padding:0 12px;font:500 15px var(--font);color:var(--ink2)}.more-list button:hover{background:var(--hover)}
+/* the plan moves over for Details instead of going under it */
+@media(min-width:641px){main:has(#right.drawer-open) #drawing{right:326px;width:calc(100% - 326px)}}
+/* paper is light, so in the dark it is dimmed and its lines keep their own colours */
+#drawing{color-scheme:light;--ink:#1b2a36;--ink2:#334f5d;--muted:#56647a;--line2:#94a3b8;--beside:#334f5d}
+@media(prefers-color-scheme:dark){#drawing{--beside:#dbe4ee;filter:brightness(.78) saturate(.9)}}
 @media(max-width:900px){.hide-sm,#zoombar label{display:none}}
 @media(max-width:640px){
- #titlebar{left:8px;right:8px}#plan{flex:1;max-width:none}
- #actions{left:8px;right:8px;top:66px;justify-content:space-between}
- #drawing{top:158px;height:calc(100dvh - 300px)}
+ #titlebar{left:8px;right:8px}#plan{flex:1;max-width:none}#actions{display:none}
+ #moreButton{min-width:44px;min-height:40px;justify-content:center;font-size:20px;background:transparent}
+ #drawing{top:70px;height:calc(100dvh - 146px)}
  #zoombar{display:none}#dock{left:8px;right:8px;transform:none;justify-content:space-between}#dock button{min-height:42px}
- #checkPill{top:118px;right:8px}#layers .layer{min-height:44px;font-size:16px}main:has(#right.drawer-open) #checkPill{right:8px}
- main:has(#wallButton.active) #status{bottom:auto;top:164px}
- #dock #repeat.ready{flex:0 1 auto;min-width:0;max-width:110px}#dock:has(#repeat.ready) :is(.ui-sep,#reset){display:none}#dock:has(#repeat.ready) button:not(#repeat){flex:none;padding-inline:8px}
- #sel-bar .ui-value{flex:1 0 40%!important}
+ #checkPill{top:68px;right:8px}#checkPill:not(.bad){display:none}#layers .layer{min-height:44px;font-size:16px}main:has(#right.drawer-open) #checkPill{right:8px}
+ main:has(#wallButton.active) #status{bottom:auto;top:72px}
+ #dock #repeat.ready{flex:0 1 auto;min-width:0;max-width:110px}#dock:has(#repeat.ready) .ui-sep{display:none}#dock:has(#repeat.ready) button:not(#repeat){flex:none;padding-inline:8px}
+ /* sizes and actions in one row that slides, so the plan stays in view; while walls are drawn the tools stay too */
+ #sel-bar:has([data-size]){flex-wrap:nowrap;overflow-x:auto}#sel-bar:has([data-size]) .ui-name{display:none}#sel-bar [data-bar]{flex:0 0 auto}
+ #sel-bar .ui-value:has([data-size]){order:0;flex:0 0 98px;padding:0}#sel-bar .ui-value:has([data-wall-thick],[data-wall-length]){flex:1 0 40%}
+ body:has(#wallButton.active){--selbar-bottom:76px}body:has(#wallButton.active) #dock{visibility:visible!important}
 }
+/* outside shape */
+#drawing.shaping{cursor:crosshair}
+#dimension{position:fixed;z-index:30;width:92px;height:34px;text-align:center;font-weight:650;background:var(--surface);border:2px solid var(--accent);box-shadow:var(--shadow)}
+/* clear of the bar above and the hint below */
+@media(min-width:641px){#drawing.shaping{top:112px;height:calc(100dvh - 238px)}}
+@media(max-width:640px){#drawing.shaping{top:112px;height:calc(100dvh - 268px)}main:has(#drawing.shaping) #status{bottom:auto;top:72px}#sel-bar .ui-value:has([data-box-size]){flex:1 1 28%;min-width:0}#sel-bar .ui-value [data-box-size]{min-width:0;width:100%}}
 
 </style></head>
 <body>
@@ -325,12 +417,13 @@ main{display:block;position:fixed;inset:0;padding:0;min-height:0;height:auto}
  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M3 3H21V21H3ZM3 14H11V3M15 14H21"/></svg></div>
  <select id="plan" aria-label="Choose plan"><option>Workshop</option><option>Whole floor</option><option>Blank floor</option><option>House</option><option>Blank room</option></select>
  <span id="saved"></span>
+ <button id="moreButton" class="phone-only" aria-haspopup="dialog" aria-label="Find, layers, floor shape and file">⋯</button>
 </div>
 <div id="actions" class="float">
- <button id="findButton" class="ui-find" title="Find an item or command (Ctrl+K)">⌕<span class="hide-sm">Find or do anything</span><kbd class="hide-sm">Ctrl K</kbd></button>
+ <button id="findButton" class="ui-find" title="Find an item or command (Ctrl+K)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3 3"/></svg><span class="hide-sm">Find or do anything</span><kbd class="hide-sm">Ctrl K</kbd></button>
  <button id="roomsButton" aria-haspopup="dialog" hidden>Rooms</button>
  <button id="layersButton" aria-haspopup="dialog">Layers</button>
- <button id="sizeButton" data-mode="room" title="Room width and depth">Size</button>
+ <button id="sizeButton" data-mode="shape" title="Outside shape and size of the floor">Floor shape</button>
  <button id="fileMenu" aria-haspopup="dialog">File</button>
 </div>
 <button id="checkPill" class="float" title="Show layout checks"></button>
@@ -342,8 +435,8 @@ main{display:block;position:fixed;inset:0;padding:0;min-height:0;height:auto}
  <button class="tb" id="repeat" title="Place another"></button>
  <button class="tb" id="measureButton" data-mode="measure">Measure</button>
  <i class="ui-sep"></i>
- <button class="tb" id="undo" aria-label="Undo" title="Undo (Ctrl+Z)">↶</button>
- <button class="tb" id="reset" title="Put this example back as it was">Reset</button>
+ <button class="tb" id="undo" aria-label="Undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4L2 7l3 3"/><path d="M2.5 7H10a3.5 3.5 0 0 1 0 7H7"/></svg></button>
+ <button class="tb" id="redo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4l3 3-3 3"/><path d="M13.5 7H6a3.5 3.5 0 0 0 0 7h3"/></svg></button>
 </div>
 <div id="zoombar" class="float"><span id="readout"></span><label>Snap <select id="snap"><option value="1">Off</option><option value="50" selected>50 mm</option><option value="100">100 mm</option><option value="250">250 mm</option></select></label><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="plus" aria-label="Zoom in">＋</button></div>
 <aside id="right" class="float panel"><div id="inspector"><div id="properties"></div><div><div id="distances"></div><h3>Layout checks</h3><div id="report"></div></div></div></aside>
@@ -366,10 +459,12 @@ main{display:block;position:fixed;inset:0;padding:0;min-height:0;height:auto}
   <label>Start with<select id="startFrom"><option value="copy">Copy of current plan</option><option value="Blank floor">Blank floor with rooms</option><option value="Blank room">Blank room</option></select></label>
   <button class="primary">Create plan</button>
  </form>
+ <div class="row" id="planPlaces"></div>
  <h3>Current plan</h3>
  <p id="fileSummary"></p>
  <div class="row"><button id="exportPlan">Download backup</button><button id="importPlan">Open backup…</button>
- <button id="recoverPlan">Recovery copies</button></div>
+ <button id="recoverPlan">Recovery copies</button>
+ <button id="reset" title="Put this example back as it was">Reset to the original</button></div>
  <input id="planFile" type="file" accept=".json,application/json" hidden>
  <p id="fileFeedback" role="alert"></p>
 </dialog>
@@ -377,6 +472,16 @@ main{display:block;position:fixed;inset:0;padding:0;min-height:0;height:auto}
 'use strict';
 // The same pages run in standalone exports, browsers and the bundled Android WebView.
 const nativeApp = window.Capacitor?.isNativePlatform?.() === true;
+// Served by a computer that answers /api, directly or through the Windows app.
+const hosted = /^https?:$|^app:$/.test(location.protocol) && !nativeApp;
+// The address may ask for a document kept elsewhere (places.js). It is taken out before an app reads the rest.
+const askedPlace = (() => {
+  try {
+    const url = new URL(location.href), place = url.searchParams.get('place');
+    if (place) { url.searchParams.delete('place'); history.replaceState(null, '', url); }
+    return place;
+  } catch { return null; }
+})();
 function appPage(path) {
   return nativeApp && path.endsWith('/') ? path + 'index.html' : path;
 }
@@ -461,10 +566,14 @@ function migrate(d, kind) {
     for (const s of items) {
       if (s.c == null) s.c = {};
       if (typeof s.c !== 'object' || Array.isArray(s.c) || (s.detours && !Array.isArray(s.detours)))
-        throw Error('Invalid scene data');
+        throw Error('Invalid slide data');
       for (const a of [s.c.doc,s.c.signal,s.c.proto]) if (a?.fileId && (typeof a.fileId !== 'string' || a.fileId.startsWith('recovery:')))
         throw Error('Invalid attachment ID');
+      if (s.c.plots != null && (!Array.isArray(s.c.plots) || s.c.plots.some(p => !p || typeof p.id !== 'string' || !Array.isArray(p.roles))))
+        throw Error('Invalid plot');
     }
+    if (d.data != null && (typeof d.data !== 'object' || Array.isArray(d.data) || Object.values(d.data).some(a => !a || !Array.isArray(a.sheets) || a.fileId && (typeof a.fileId !== 'string' || a.fileId.startsWith('recovery:')))))
+      throw Error('Invalid plot data');
   }
   if (kind === 'drawing') {
     for (const n of items) {
@@ -650,7 +759,9 @@ function item(type,x,y,w=types[type][0],h=types[type][1],name=type){
 }
 
 // Rooms are connected groups of rectangles. Matching edges form one shared partition.
-let activeRoom=null, partition=null, edges=[],movingDoor=null;
+let activeRoom=null, partition=null, edges=[],movingDoor=null,roomPicked=false;
+// After undo or redo: the room that was picked stays picked if it is still there.
+function keepRoom(){if(!room.cells?.some(c=>c.id===activeRoom)){activeRoom=room.cells?.[0]?.id;roomPicked=false}}
 const colours=['#cce9f4','#fbe6c8','#c9eee3','#e4dff9','#fae1da','#deedc7'];
 const zones=()=>Object.keys(room.names||{}).map(Number);
 const parts=id=>room.cells.filter(c=>c.id===id);
@@ -792,31 +903,33 @@ function splitSpace(axis,pos){
 function shiftWall(e,value){
  const axis=e.axis,delta=value-e.pos,dim=lengthKey(axis),cross=across(axis);
  if(!delta)return false;
+ const run=room.shape?wallRun(e):edges.filter(w=>w.axis===axis&&w.pos===e.pos),moves=o=>run.some(w=>belongs(o,w));
  const before=room.cells.filter(c=>endOf(c,axis)===e.pos),after=room.cells.filter(c=>c[axis]===e.pos);
- if(before.some(c=>c[dim]+delta<300)||after.some(c=>c[dim]-delta<300))return false;
+ if(!room.shape&&(before.some(c=>c[dim]+delta<300)||after.some(c=>c[dim]-delta<300)))return false;
  // Preserve door offsets on a moving wall, and keep perpendicular openings clear of junctions.
  for(const o of room.openings)if(o.axis===cross){
   const wall=edges.find(w=>belongs(o,w));
   if(wall&&((wall.lo===e.pos&&value>o.start)||(wall.hi===e.pos&&value<o.start+o.width)))return false;
  }
  // Validate the resulting junctions before applying a drag across another partition.
- const trial=room.cells.map(c=>before.includes(c)?{...c,[dim]:c[dim]+delta}:after.includes(c)?{...c,[axis]:value,[dim]:c[dim]-delta}:c);
+ const trial=room.shape?cellsAfterShift(run,value):room.cells.map(c=>before.includes(c)?{...c,[dim]:c[dim]+delta}:after.includes(c)?{...c,[axis]:value,[dim]:c[dim]-delta}:c);
+ if(!trial)return false;
  const next=partitions(trial);
- if(room.openings.some(o=>!next.some(w=>belongs(o.axis===axis&&o.pos===e.pos?{...o,pos:value}:o,w))))return false;
+ if(room.openings.some(o=>!next.some(w=>belongs(moves(o)?{...o,pos:value}:o,w))))return false;
  // Drawn walls that end on this one stretch with it.
  const ends=new Map(),items=copyItems(),n=axis==='x'?0:1;
- for(const l of wallsOf(items))for(const k of ['a','b'])if(Math.abs(l[k][n]-e.pos)<1&&edges.some(w=>w.axis===axis&&w.pos===e.pos&&l[k][1-n]>=w.lo&&l[k][1-n]<=w.hi)){
+ for(const l of wallsOf(items))for(const k of ['a','b'])if(Math.abs(l[k][n]-e.pos)<1&&run.some(w=>l[k][1-n]>=w.lo&&l[k][1-n]<=w.hi)){
   const p=[...l[k]];p[n]=value;ends.set(l.id,{...(ends.get(l.id)||{a:l.a,b:l.b}),[k]:p});
  }
  if(ends.size&&wallChanges(items,ends).error)return false;
  if(!drag?.moved)remember();
  if(drag)drag.moved=true;
  if(ends.size)applyWalls(items,ends);
- for(const c of before)c[dim]+=delta;
- for(const c of after){c[axis]=value;c[dim]-=delta}
- for(const o of room.openings)if(o.axis===axis&&o.pos===e.pos)o.pos=value;
- for(const i of room.items)if(service(i)&&i[axis]===e.pos&&edges.some(w=>w.axis===axis&&w.pos===e.pos&&i[cross]>=w.lo&&i[cross]<=w.hi))i[axis]=value;
- partition=partitions().findIndex(w=>w.a===e.a&&w.b===e.b&&w.axis===axis);
+ for(const o of room.openings.filter(moves))o.pos=value;
+ if(room.shape)room.cells=trial;
+ else{for(const c of before)c[dim]+=delta;for(const c of after){c[axis]=value;c[dim]-=delta}}
+ for(const i of room.items)if(service(i)&&i[axis]===e.pos&&run.some(w=>i[cross]>=w.lo&&i[cross]<=w.hi))i[axis]=value;
+ partition=partitions().findIndex(w=>w.axis===axis&&(room.shape?w.pos===value&&w.a.id===e.a.id&&w.b.id===e.b.id:w.a===e.a&&w.b===e.b));
  if(partition<0)partition=null;
  return true;
 }
@@ -945,11 +1058,22 @@ const UI = (() => {
   }
   function place() {
     if (!pop) return;
+    // What it was opened from has been drawn again since: stay put, and only keep inside the window.
+    if (popAt?.isConnected === false && pop.style.left) {
+      const b = pop.getBoundingClientRect(); pop.style.left = Math.max(8, Math.min(b.left, innerWidth - b.width - 8)) + 'px'; pop.style.top = Math.max(8, Math.min(b.top, innerHeight - b.height - 8)) + 'px'; return;
+    }
     const r = popAt?.getBoundingClientRect ? popAt.getBoundingClientRect() : { left: popAt?.x || 0, top: popAt?.y || 0, bottom: popAt?.y || 0, width: 0 };
     const h = pop.offsetHeight, w = pop.offsetWidth, below = innerHeight - r.bottom - 16, above = r.top - 16;
     const y = below >= h || below >= above ? r.bottom + 8 : r.top - h - 8;
     pop.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
     pop.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + 'px';
+  }
+  // Puts the popover on the side of `bar` that is away from `box`.
+  function beside(bar, box) {
+    if (!pop) return;
+    const h = pop.offsetHeight, over = bar.top - h - 8, under = bar.bottom + 8, up = box ? (box.top + box.bottom) / 2 > bar.top : false;
+    const y = up ? (over >= 8 ? over : under) : under + h <= innerHeight - 8 ? under : over;
+    pop.style.left = Math.max(8, Math.min(bar.left, innerWidth - pop.offsetWidth - 8)) + 'px'; pop.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + 'px';
   }
   document.addEventListener('pointerdown', e => {
     if (!pop || pop.contains(e.target) || e.target.closest('#menu')) return;
@@ -961,35 +1085,72 @@ const UI = (() => {
   addEventListener('resize', () => { if (!pop?.contains(document.activeElement)) close(); });
 
   // ---- the bar beside the selection
-  let bar = null, barKey = '', barRect = null;
-  function select(key, html, bind, rect) {
+  // `rect` gives where the selection is on screen. `around` lists what the bar should keep off:
+  // `hard` is the selection's own parts and any text, `soft` is everything else.
+  let bar = null, barKey = '', barRect = null, barAround = null, spot = null, settleT = 0;
+  function select(key, html, bind, rect, around) {
     if (!bar) {
       bar = document.createElement('div'); bar.id = 'sel-bar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Selection');
       for (const ev of ['pointerdown', 'dblclick', 'contextmenu', 'wheel']) bar.addEventListener(ev, e => e.stopPropagation());
       bar.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') e.target.blur(); });
       document.body.append(bar);
     }
-    if (!html) { bar.hidden = true; barKey = ''; barRect = null; return; }
-    bar.hidden = false; barRect = rect;
+    if (!html) { bar.hidden = true; barKey = ''; barRect = barAround = spot = null; return; }
+    const shown = !bar.hidden && barKey.startsWith(key + '<');
+    bar.hidden = false; barRect = rect; barAround = around;
     if (barKey !== key + html) {
       // Keep a field mounted while someone is typing in it.
-      if (barKey.startsWith(key + '<') && bar.contains(document.activeElement) && document.activeElement.matches('input')) { placeBar(); return; }
+      if (shown && bar.contains(document.activeElement) && document.activeElement.matches('input')) { placeBar(); return; }
       barKey = key + html; bar.innerHTML = html; bind?.(bar);
     }
+    if (!shown) { spot = null; bar.style.transition = ''; }
     placeBar();
+    if (!shown && !stillMotion.matches && bar.style.visibility !== 'hidden') bar.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, easing: 'ease-out' });
   }
+  const stillMotion = matchMedia('(prefers-reduced-motion:reduce)');
+  function room() {
+    const card = document.querySelector('#app.show-right #right,#right.drawer-open'), strip = document.querySelector('.strip-on #left')?.getBoundingClientRect();
+    return { left: strip?.width ? strip.right + 10 : 8, right: innerWidth - 8 - (card ? card.offsetWidth + 16 : 0), top: 68, foot: innerHeight - 78 };
+  }
+  // While the view moves, the bar moves with the selection. It looks for the best place once things are still.
   function placeBar() {
     if (!bar || bar.hidden) return;
-    if (matchMedia('(max-width:640px)').matches) { bar.style.left = bar.style.top = ''; return; }
+    if (matchMedia('(max-width:640px)').matches) { bar.style.left = bar.style.top = bar.style.visibility = ''; spot = null; return; }
     const r = barRect?.();
-    if (!r || r.bottom < 40 || r.top > innerHeight - 40) { bar.style.visibility = 'hidden'; return; }
+    if (!r || r.bottom < 40 || r.top > innerHeight - 40) { bar.style.visibility = 'hidden'; spot = null; return; }
     bar.style.visibility = '';
-    const w = bar.offsetWidth, h = bar.offsetHeight, top = 68, foot = innerHeight - 78;
-    const card = document.querySelector('#app.show-right #right,#right.drawer-open'), right = innerWidth - 8 - (card ? card.offsetWidth + 16 : 0);
-    let y = r.top - h - 14;
-    if (y < top) y = r.bottom + 14 + h > foot ? top : r.bottom + 14;
-    bar.style.left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, right - w)) + 'px';
-    bar.style.top = Math.max(top, Math.min(y, foot - h)) + 'px';
+    const w = bar.offsetWidth, h = bar.offsetHeight, lim = room(), now = { x0: r.left, x1: r.right, y0: r.top, y1: r.bottom, w, h, ...lim };
+    if (!spot) { settle(r, now); return; }
+    if (Object.keys(now).every(k => Math.abs(now[k] - spot.at[k]) < 1)) return;
+    clearTimeout(settleT);
+    // It keeps to the edge it is on, so it stays clear of a box that is being resized.
+    const was = spot.at, on = (pos, size, a, b) => pos + size / 2 < was[a] ? now[a] - was[a] : pos + size / 2 > was[b] ? now[b] - was[b] : (now[a] + now[b] - was[a] - was[b]) / 2;
+    put(spot.x + on(spot.x, was.w, 'x0', 'x1'), spot.y + on(spot.y, was.h, 'y0', 'y1'), now);
+    settleT = setTimeout(() => { bar.style.transition = stillMotion.matches ? '' : 'left .14s ease-out,top .14s ease-out'; spot = null; placeBar(); setTimeout(() => { if (bar) bar.style.transition = ''; }, 180); }, 160);
+  }
+  function put(x, y, at) {
+    x = Math.max(at.left, Math.min(x, at.right - at.w)); y = Math.max(at.top, Math.min(y, at.foot - at.h));
+    spot = { x, y, at }; bar.style.left = x + 'px'; bar.style.top = y + 'px';
+  }
+  // The nearest place that covers nothing that matters, scored by what it overlaps and how far it is.
+  function settle(r, at) {
+    const { w, h, left: L, right: R, top: T, foot: F } = at, near = barAround?.() || {}, own = near.rect || r;
+    const cx = (own.left + own.right) / 2, cy = (own.top + own.bottom) / 2;
+    const seen = o => o.right > L && o.left < R && o.bottom > T && o.top < F, hard = [own, ...(near.hard || [])].filter(seen), soft = (near.soft || []).filter(seen);
+    const lap = (o, l, t, p) => Math.max(0, Math.min(o.right + p, l + w) - Math.max(o.left - p, l)) * Math.max(0, Math.min(o.bottom + p, t + h) - Math.max(o.top - p, t));
+    const xs = new Set(), ys = new Set([own.top - h - 14, own.bottom + 14].map(y => Math.max(T, Math.min(y, F - h))));
+    for (let i = -14; i <= 14; i++) xs.add(Math.max(L, Math.min(cx - w / 2 + i * 24, R - w)));
+    for (let y = T; y <= F - h; y += 8) ys.add(y);
+    let best = null;
+    for (const l of xs) for (const t of ys) {
+      const dx = Math.max(0, own.left - l - w, l - own.right), dy = Math.max(0, own.top - t - h, t - own.bottom);
+      let s = Math.hypot(dx, dy) * 2.6 + Math.abs(l + w / 2 - cx) * .45 + (t > cy ? 16 : 0);
+      if (best && s >= best.s) continue;
+      for (const o of hard) s += lap(o, l, t, o === own ? 10 : 4);
+      for (const o of soft) s += lap(o, l, t, 2) * .09;
+      if (!best || s < best.s) best = { s, l, t };
+    }
+    put(best ? best.l : cx - w / 2, best ? best.t : own.top - h - 14, at);
   }
 
   // ---- find anything
@@ -1079,7 +1240,7 @@ const UI = (() => {
     for (const h of [el.closest('.fld'), el.closest('.row')]) if (h) h.hidden = false;
   }
   const openTab = (kind, name) => { activeTab[kind] = name; };
-  return { open, close, place, select, placeBar, finder, organise, openTab, reveal, get popup() { return pop; } };
+  return { open, close, place, beside, select, placeBar, finder, organise, openTab, reveal, get popup() { return pop; } };
 })();
 
 // The Details card. On a phone it is a bottom sheet and the drawing stays
@@ -1115,11 +1276,12 @@ const Phone=(()=>{
   return {get on(){return query.matches},init,title,get pinned(){return pinned()},open:()=>hooks?.open(),close:()=>hooks?.close()};
 })();
 
-let room,selected,mode='move',historyStack=[],drag=null,measure=[],zoom=1,center,hidden=new Set();
+let room,selected,mode='move',historyStack=[],redoStack=[],drag=null,measure=[],zoom=1,center,hidden=new Set();
 const current=()=>room.items.find(i=>i.id===selected);
-function remember(){historyStack.push(JSON.stringify(room));if(historyStack.length>80)historyStack.shift()}
+function remember(){historyStack.push(JSON.stringify(room));if(historyStack.length>80)historyStack.shift();redoStack.length=0}
 function refreshHandle(){
- if($('rotateHandle')||$('wallHandles')||$('wallTool'))draw(checks().concat(room.cells?floorConflicts():[]));
+ if(!room)return;
+ if($('rotateHandle')||$('wallHandles')||$('wallTool')||$('shapeTool'))draw(checks().concat(room.cells?floorConflicts():[]));
  if(typeof shellReady==='function'&&shellReady()){planDistances();UI.placeBar()}
 }
 new ResizeObserver(refreshHandle).observe(svg);
@@ -1132,6 +1294,8 @@ function view(){
   mx=Math.max(mx,150-b.x,b.x+b.w-room.w+150);
   my=Math.max(my,150-b.y,b.y+b.h-room.h+150);
  }
+ // Room to draw outwards and to read the dimensions.
+ if(mode==='shape'){mx*=2.2;my*=2.2}
  const w=(room.w+2*mx)/zoom,h=(room.h+2*my)/zoom;
  svg.setAttribute('viewBox',[center[0]-w/2,center[1]-h/2,w,h].join(' '));
  $('fit').textContent=zoom===1?'Fit':Math.round(100*zoom)+'%';
@@ -1140,9 +1304,12 @@ function view(){
 function setMode(m){
  if(m!=='moveDoor')movingDoor=null;
  if(m==='wall')selected=partition=null;else{endChain();wallLast=null}
- mode=m;measure=[];if(m==='room')selected=activeRoom=partition=null;
+ const turned=(mode==='shape')!==(m==='shape');
+ mode=m;measure=[];if(m==='shape')selected=activeRoom=partition=null;
  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));
- svg.classList.toggle('placing',['measure','place','wall','splitX','splitY','moveDoor'].includes(m));render();
+ svg.classList.toggle('placing',['measure','place','wall','splitX','splitY','moveDoor'].includes(m));svg.classList.toggle('shaping',m==='shape');
+ if(turned)zoom===1?fit():view();
+ render();
 }
 function point(e){
  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
@@ -1245,7 +1412,7 @@ function confine(i){
  const [cx,cy]=pivot(i),windowLine=i.type==='Window'&&!tilt(i);
  const dx=windowLine&&i.h>i.w?0:w/2,dy=windowLine&&i.w>=i.h?0:h/2;
  centreOn(i,[clamp(cx,dx,room.w-dx),clamp(cy,dy,room.h-dy)]);
- return true;
+ return !room.shape||keepOnFloor(i,dx,dy);
 }
 
 // Local +X runs from the hinge along the closed leaf, +Y along the open leaf.
@@ -1354,7 +1521,7 @@ function trackWarning(d,wall){
  const beside=slideWarning(d);
  if(beside)return beside;
  const b=extent(travel);
- if(b.x<-.01||b.y<-.01||endOf(b,'x')>room.w+.01||endOf(b,'y')>room.h+.01)
+ if(b.x<-.01||b.y<-.01||endOf(b,'x')>room.w+.01||endOf(b,'y')>room.h+.01||overVoid(b))
   return d.kind==='garage'?'Garage tracks extend outside the floor.':'Sliding panel travels outside the floor.';
  return '';
 }
@@ -1375,7 +1542,7 @@ function changeDoor(door,style,travel=door.travel){
   remember();Object.assign(door,spec);
  }else{
   const next=resizeDoor(door,openingWidth(door),spec),bounds=extent(next);
-  if(bounds.x<-.000001||bounds.y<-.000001||endOf(bounds,'x')>room.w+.000001||endOf(bounds,'y')>room.h+.000001)
+  if(bounds.x<-.000001||bounds.y<-.000001||endOf(bounds,'x')>room.w+.000001||endOf(bounds,'y')>room.h+.000001||overVoid(bounds))
    return floorMessage('The new door needs more space. Move the opening or reduce its dimensions.');
   if(wallUnder(door)&&!wallUnder(next))return floorMessage('That door is too wide for its wall.');
   if(door.name===doorTypes[doorStyle(door)])next.name=doorTypes[style];
@@ -1483,7 +1650,7 @@ function wallShape(a,b,t){
  return {x:(a[0]+b[0])/2-w/2,y:(a[1]+b[1])/2-h/2,w,h,angle};
 }
 const wallsOf=items=>items.filter(isWall).map(wallLine);
-const roomEdges=()=>[
+const roomEdges=()=>room.shape?outline().walls:[
  segment([0,0],[room.w,0],125,{edge:true,n:[0,1]}),segment([0,room.h],[room.w,room.h],125,{edge:true,n:[0,-1]}),
  segment([0,0],[0,room.h],125,{edge:true,n:[1,0]}),segment([room.w,0],[room.w,room.h],125,{edge:true,n:[-1,0]})];
 const partitionLines=()=>edges.map(e=>e.axis==='x'?segment([e.pos,e.lo],[e.pos,e.hi],125):segment([e.lo,e.pos],[e.hi,e.pos],125));
@@ -1497,7 +1664,6 @@ function crossing(p,u,q,v){
 }
 // An end rests on a line when it lands inside that line's thickness.
 const restsOn=(l,p)=>Math.abs(offLine(l,p))<=l.t/2+1&&along(l,p)>=-l.t/2-1&&along(l,p)<=l.length+l.t/2+1;
-const inRoom=([x,y])=>x>=-.01&&y>=-.01&&x<=room.w+.01&&y<=room.h+.01;
 
 // ---- doors and windows in a wall
 const openWidth=d=>d.type==='Window'?Math.max(d.w,d.h):openingWidth(d);
@@ -1577,8 +1743,8 @@ function wallPieces(i){
 // A piece can be shorter than the wall is thick, so its direction is not read back.
 const solids=()=>room.items.filter(solid).flatMap(wallPieces);
 function slideWarning(d){
- const wall=d.kind==='sliding'&&!d.axis&&wallUnder(d);if(!wall)return '';
- const l=wallLine(wall),{hx,hy,ax,ay,width}=doorFrame(d),far=[hx+ax*width*1.5,hy+ay*width*1.5],s=along(l,far);
+ const wall=d.kind==='sliding'&&!d.axis&&wallUnder(d),l=wall?wallLine(wall):d.kind==='sliding'&&!d.axis&&room.shape&&lineUnder(d);if(!l)return '';
+ const {hx,hy,ax,ay,width}=doorFrame(d),far=[hx+ax*width*1.5,hy+ay*width*1.5],s=along(l,far);
  return freeSpans(l,d).some(([a,b])=>s-width/2>=a-1&&s+width/2<=b+1)?'':'Sliding door needs a clear wall beside the opening. Try reversing the slide.';
 }
 
@@ -1638,14 +1804,14 @@ function wallShifted(lines,id,d){
  return follow(lines,ends);
 }
 // Turn new ends into item changes, carrying doors and windows along. Null if it cannot be done.
-function wallChanges(items,ends){
+function wallChanges(items,ends,anywhere=false){
  const out=[];
  for(const [id,{a,b}] of ends){
   const i=items.find(o=>o.id===id),was=wallLine(i);
   if(gap2(a,was.a)<1e-6&&gap2(b,was.b)<1e-6)continue;
   const now=segment(a,b,was.t);
   if(i.locked)return {error:i.name+' is locked.'};
-  if(!inRoom(a)||!inRoom(b))return {error:'Walls stay inside the room.'};
+  if(!anywhere&&!lineInRoom(a,b))return {error:'Walls stay inside the room.'};
   if(now.length<=was.t||now.length<100)return {error:'That would leave a wall too short.'};
   const held=gap2(a,was.a)<1e-6||Math.abs(now.length-was.length)<1e-6?'a':gap2(b,was.b)<1e-6?'b':'';
   // Only a wall swung by one end may turn round.
@@ -1677,7 +1843,7 @@ const copyItems=()=>room.items.map(i=>({...i}));
 // ---- snapping
 const snapPoints=lines=>lines.flatMap(l=>[l.a,l.b]);
 function snapWallPoint(p,{from=null,skip=[],event=null}={}){
- const inside=([x,y])=>[clamp(x,0,room.w),clamp(y,0,room.h)];
+ const inside=nearestInside;
  p=inside(p);
  if(event?.altKey)return {p:p.map(Math.round),guides:[]};
  const tol=reach(event),fine=tol/2,step=+$('snap').value;
@@ -1696,10 +1862,10 @@ function snapWallPoint(p,{from=null,skip=[],event=null}={}){
    const q=add2(from,u,s);
    for(const axis of [0,1])if(u[axis]){
     const other=align(q[axis],axis);
-    if(other&&usable(other)){const to=add2(from,u,(other[axis]-from[axis])/u[axis]);if(inRoom(to)&&gap2(to,from)>wallThickness)return {p:to,kind:'align',guides:[[other,to]]}}
+    if(other&&usable(other)){const to=add2(from,u,(other[axis]-from[axis])/u[axis]);if(lineInRoom(from,to)&&gap2(to,from)>wallThickness)return {p:to,kind:'align',guides:[[other,to]]}}
    }
    const n=Math.round(s*k/step)*step,to=add2(from,[ux,uy],n);
-   return {p:inRoom(to)?to:from.map((c,axis)=>c+[ux,uy][axis]*Math.min(...[0,1].filter(a=>[ux,uy][a]).map(a=>[ux,uy][a]>0?[room.w,room.h][a]-from[a]:from[a]))),guides:[]};
+   return {p:lastInside(from,to),guides:[]};
   }
  }
  const l=touching(p);
@@ -1718,7 +1884,7 @@ function endChain(){wallChain=null;wallTip=null}
 function startWalls(){endChain();wallLast=null;setMode('wall');svg.focus({preventScroll:true})}
 function addWall(a,b){
  const length=gap2(a,b);
- if(length<=wallThickness||length<100)return false;
+ if(length<=wallThickness||length<100||!lineInRoom(a,b))return false;
  // Across a whole room of a multi-room floor, a wall makes two rooms.
  if(room.cells){
   const axis=a[0]===b[0]?'x':a[1]===b[1]?'y':'',id=axis&&atRoom((a[0]+b[0])/2,(a[1]+b[1])/2),cell=id&&parts(id)[0],n=axis==='x'?0:1;
@@ -1744,6 +1910,7 @@ function wallTo(hit){
  const from=wallChain.points.at(-1);
  if(gap2(from,hit.p)<=Math.max(wallThickness,reach(null,8))){endChain();render();return}
  const closed=hit.kind==='end'||hit.kind==='wall';
+ if(!lineInRoom(from,hit.p))return floorMessage('Walls stay inside the floor.');
  if(!addWall(from,hit.p))return floorMessage('A wall must be longer than it is thick.');
  if(closed)endChain();else{wallChain.points.push(hit.p);wallTip={...hit,guides:[]}}
  render();
@@ -1774,7 +1941,7 @@ function wallLength(value){
  if(wallChain){
   const from=wallChain.points.at(-1),way=wallTip&&gap2(wallTip.p,from)>1?segment(from,wallTip.p,0).u:wallChain.points.length>1?segment(wallChain.points.at(-2),from,0).u:[1,0];
   const to=add2(from,way,value).map(n=>Math.round(n*1000)/1000);
-  if(!inRoom(to))return floorMessage('That length runs outside the room.');
+  if(!lineInRoom(from,to))return floorMessage('That length runs outside the room.');
   return wallTo({p:to,guides:[]});
  }
  const i=wallLast&&room.items.find(o=>o.id===wallLast.id);
@@ -1959,6 +2126,516 @@ function edgeChanges(k,value){
  return {moved};
 }
 
+// The outside shape of the floor: a main box, and boxes joined to its faces. A joined box is
+// stored by its face, offset, width and depth, so each dimension moves one thing. A plain
+// rectangle has no `shape`; room.w and room.h are always the overall size.
+let chosenBox=null,shapeDraft=null;
+const SMALLEST=300,sideAxis=side=>side==='top'||side==='bottom'?'x':'y';
+const shapeOf=(r=room)=>r.shape||[{id:1,w:r.w,h:r.h}];
+class ShapeError extends Error{}
+const refuse=m=>{throw new ShapeError(m)};
+const overlap=(a,b)=>{
+ const x=Math.max(a.x,b.x),y=Math.max(a.y,b.y),w=Math.min(a.x+a.w,b.x+b.w)-x,h=Math.min(a.y+a.h,b.y+b.h)-y;
+ return w>0&&h>0?{x,y,w,h}:null;
+};
+// Where each box lies when the main box starts at (x, y).
+function placeBoxes(shape,x=0,y=0){
+ const out=[];
+ for(const s of shape){
+  if(s.on===undefined){out.push({id:s.id,x,y,w:s.w,h:s.h});continue}
+  const p=out.find(b=>b.id===s.on),r={id:s.id,on:s.on,side:s.side,w:s.w,h:s.h};
+  if(sideAxis(s.side)==='x'){r.x=p.x+s.offset;r.y=s.side==='top'?p.y-s.h:p.y+p.h}
+  else{r.y=p.y+s.offset;r.x=s.side==='left'?p.x-s.w:p.x+p.w}
+  out.push(r);
+ }
+ return out;
+}
+const lowest=boxes=>[Math.min(...boxes.map(b=>b.x)),Math.min(...boxes.map(b=>b.y))];
+function checkBoxes(boxes){
+ for(const b of boxes){
+  if(!(b.w>=SMALLEST&&b.h>=SMALLEST))refuse('Each part of the floor must be at least '+SMALLEST+' mm wide and deep.');
+  if(b.w>50000||b.h>50000)refuse('Each part of the floor can be up to 50 m.');
+  if(b.on!==undefined&&jointOf(boxes,b).length<100)refuse('The added part has to stay joined to its wall.');
+  if(boxes.some(o=>o!==b&&overlap(o,b)))refuse('That would overlap another part of the floor.');
+ }
+ return boxes;
+}
+// The stretch of wall two boxes share.
+function jointOf(boxes,b){
+ const p=boxes.find(o=>o.id===b.on),axis=sideAxis(b.side),lo=Math.max(p[axis],b[axis]),hi=Math.min(endOf(p,axis),endOf(b,axis));
+ const pos=b.side==='top'?p.y:b.side==='bottom'?p.y+p.h:b.side==='left'?p.x:p.x+p.w;
+ return {axis:axis==='x'?'y':'x',pos,lo,hi,length:hi-lo,a:axis==='x'?[lo,pos]:[pos,lo],b:axis==='x'?[hi,pos]:[pos,hi]};
+}
+
+// ---- what the shape means for everything else on the floor
+let outlineKey='',outlineNow=null;
+function outline(){
+ const key=JSON.stringify([room.w,room.h,room.shape]);
+ if(key===outlineKey)return outlineNow;
+ const raw=placeBoxes(shapeOf()),[mx,my]=lowest(raw),boxes=raw.map(b=>({...b,x:b.x-mx,y:b.y-my}));
+ const cuts=axis=>[...new Set(boxes.flatMap(b=>[b[axis],endOf(b,axis)]))].sort((a,b)=>a-b),xs=cuts('x'),ys=cuts('y');
+ const filled=(i,j)=>i>=0&&j>=0&&i<xs.length-1&&j<ys.length-1&&boxes.some(b=>xs[i]>=b.x&&xs[i+1]<=b.x+b.w&&ys[j]>=b.y&&ys[j+1]<=b.y+b.h);
+ const voids=[],lines=[];
+ for(let j=0;j<ys.length-1;j++)for(let i=0;i<xs.length-1;i++)if(!filled(i,j))voids.push({x:xs[i],y:ys[j],w:xs[i+1]-xs[i],h:ys[j+1]-ys[j]});
+ const trace=(count,along,pos,at,point,normal)=>{
+  for(let k=0;k<pos.length;k++){
+   let run=null;
+   for(let m=0;m<count;m++){
+    const before=at(k-1,m),after=at(k,m),n=before===after?0:after?1:-1;
+    if(run&&run.n===n)run.hi=along[m+1];
+    else{if(run)lines.push(run);run=n?{n,lo:along[m],hi:along[m+1],pos:pos[k],point,normal}:null}
+   }
+   if(run)lines.push(run);
+  }
+ };
+ trace(xs.length-1,xs,ys,(k,m)=>filled(m,k),(s,p)=>[s,p],n=>[0,n]);
+ trace(ys.length-1,ys,xs,(k,m)=>filled(k,m),(s,p)=>[p,s],n=>[n,0]);
+ const walls=lines.map(l=>segment(l.point(l.lo,l.pos),l.point(l.hi,l.pos),125,{edge:true,n:l.normal(l.n)}));
+ outlineKey=key;return outlineNow={boxes,voids,walls};
+}
+const floorBoxes=()=>outline().boxes;
+const floorVoids=()=>room.shape?outline().voids:[];
+const floorArea=()=>floorBoxes().reduce((a,b)=>a+b.w*b.h,0)/1e6;
+const inRoom=([x,y],slack=.01)=>floorBoxes().some(b=>x>=b.x-slack&&y>=b.y-slack&&x<=b.x+b.w+slack&&y<=b.y+b.h+slack);
+const overVoid=b=>floorVoids().some(v=>intersects(v,{x:b.x+.5,y:b.y+.5,w:Math.max(0,b.w-1),h:Math.max(0,b.h-1)}));
+// How far along a line each side of a box is crossed.
+function crossings(a,d){
+ return floorBoxes().flatMap(b=>[[0,b.x],[0,b.x+b.w],[1,b.y],[1,b.y+b.h]].filter(([k])=>Math.abs(d[k])>1e-9).map(([k,at])=>(at-a[k])/d[k]));
+}
+function lineInRoom(a,b,slack=.01){
+ if(!inRoom(a,slack)||!inRoom(b,slack))return false;
+ if(!room.shape)return true;
+ const d=sub2(b,a),ts=[0,...crossings(a,d).filter(t=>t>0&&t<1),1].sort((p,q)=>p-q);
+ return ts.slice(1).every((t,k)=>inRoom(add2(a,d,(t+ts[k])/2),slack));
+}
+// The furthest point towards `to` that can be reached without leaving the floor.
+function lastInside(from,to){
+ if(lineInRoom(from,to))return to;
+ const d=sub2(to,from);
+ for(const t of crossings(from,d).filter(t=>t>=0&&t<1).sort((a,b)=>b-a)){const p=add2(from,d,t);if(lineInRoom(from,p))return p}
+ return from;
+}
+function nearestInside(p){
+ if(inRoom(p))return p;
+ return floorBoxes().map(b=>[clamp(p[0],b.x,b.x+b.w),clamp(p[1],b.y,b.y+b.h)]).sort((a,b)=>gap2(a,p)-gap2(b,p))[0];
+}
+function onFloor(i){
+ if(isWall(i)){const l=wallLine(i);return lineInRoom(l.a,l.b,1)}
+ if(isOpening(i)){const c=openCentre(i),u=openAlong(i),half=openWidth(i)/2-1;return lineInRoom(add2(c,u,-half),add2(c,u,half),1)}
+ if(!i.w&&!i.h)return inRoom([i.x,i.y],1);
+ const b=extent(i);
+ return b.x>=-1&&b.y>=-1&&b.x+b.w<=room.w+1&&b.y+b.h<=room.h+1&&!floorVoids().some(v=>intersects(v,{...i,...centredSize(i,-1)}));
+}
+function centredSize(i,by){return {x:i.x-by/2,y:i.y-by/2,w:Math.max(0,i.w+by),h:Math.max(0,i.h+by)}}
+// Move a part the shortest way off the space outside the walls.
+function keepOnFloor(i,hw,hh){
+ const flat=i.type==='Window'&&!tilt(i),fits=()=>{
+  const [x,y]=pivot(i);
+  return flat||!i.w&&!i.h?lineInRoom([x-hw,y-hh],[x+hw,y+hh]):!floorVoids().some(v=>intersects(v,i));
+ };
+ if(fits())return true;
+ const from=pivot(i),tries=(k,half,max,far)=>[from[k],...floorVoids().flatMap(v=>k?[v.y-half,v.y+v.h+half]:[v.x-half,v.x+v.w+half])].filter(n=>n>=half-1e-6&&n<=far-half+1e-6);
+ const spots=tries(0,hw,0,room.w).flatMap(x=>tries(1,hh,0,room.h).map(y=>[x,y])).sort((a,b)=>gap2(a,from)-gap2(b,from));
+ for(const s of spots){centreOn(i,s);if(fits())return true}
+ centreOn(i,from);return false;
+}
+
+// ---- rooms are kept as boxes too, so they can be cut and joined
+function carve(cells,r){
+ return cells.flatMap(c=>{
+  const o=overlap(c,r);if(!o)return [c];
+  return [{x:c.x,y:c.y,w:c.w,h:o.y-c.y},{x:c.x,y:o.y+o.h,w:c.w,h:c.y+c.h-o.y-o.h},{x:c.x,y:o.y,w:o.x-c.x,h:o.h},{x:o.x+o.w,y:o.y,w:c.x+c.w-o.x-o.w,h:o.h}].filter(p=>p.w>0&&p.h>0).map(p=>({...p,id:c.id}));
+ });
+}
+function tidyCells(cells){
+ cells=cells.map(c=>({...c}));
+ for(let again=true;again;){
+  again=false;
+  for(const {a,b,axis} of neighbours(cells)){
+   const cross=across(axis);
+   if(a.id!==b.id||a[cross]!==b[cross]||endOf(a,cross)!==endOf(b,cross))continue;
+   a[lengthKey(axis)]+=b[lengthKey(axis)];cells.splice(cells.indexOf(b),1);again=true;break;
+  }
+ }
+ return cells;
+}
+function groups(cells){
+ const pairs=neighbours(cells),left=new Set(cells),out=[];
+ while(left.size){
+  const group=new Set([left.values().next().value]);
+  for(const c of group)for(const {a,b} of pairs)if(a===c)group.add(b);else if(b===c)group.add(a);
+  for(const c of group)left.delete(c);
+  out.push([...group]);
+ }
+ return out;
+}
+// The room that shares the most wall with these cells.
+function besideMost(cells,group){
+ const shared=new Map(),own=new Set(group),id=group[0].id;
+ for(const {a,b,lo,hi} of neighbours(cells))if(own.has(a)!==own.has(b)){const o=own.has(a)?b:a;if(o.id!==id)shared.set(o.id,(shared.get(o.id)||0)+hi-lo)}
+ return [...shared].sort((a,b)=>b[1]-a[1])[0]?.[0];
+}
+// A shared wall moves by handing the strip it passes over from one room to the other.
+function wallRun(e){
+ const run=new Set([e]);
+ for(const r of run)for(const o of edges)if(o.axis===e.axis&&o.pos===e.pos&&(o.lo===r.hi||o.hi===r.lo))run.add(o);
+ return [...run];
+}
+function cellsAfterShift(run,value){
+ const {axis,pos}=run[0],cross=across(axis),forward=value>pos;let cells=room.cells;
+ for(const {a,b,lo,hi} of run){
+  const strip=(from,to,id)=>({id,[axis]:Math.min(from,to),[lengthKey(axis)]:Math.abs(to-from),[cross]:lo,[lengthKey(cross)]:hi-lo});
+  const giver=forward?b.id:a.id,need=strip(pos,value+(forward?SMALLEST:-SMALLEST),giver);
+  const had=parts(giver).reduce((n,c)=>{const o=overlap(c,need);return n+(o?o.w*o.h:0)},0);
+  if(Math.abs(had-need.w*need.h)>1)return null;
+  const s=strip(pos,value,forward?a.id:b.id);
+  cells=carve(cells,s).concat(s);
+ }
+ return tidyCells(cells);
+}
+
+// ---- changing the shape. Everything fixed to a wall goes with it, and what stands in a
+// joined box moves with the box. `at` is where the main box starts, seen from the old plan.
+function reshape(next,{at,add=null,drop=[]}={}){
+ const base=room;
+ try{
+  const old=floorBoxes(),raw=checkBoxes(placeBoxes(next,...(at||[old[0].x,old[0].y])));
+  const moves=old.filter(b=>!drop.includes(b.id)).map(b=>{
+   const n=raw.find(o=>o.id===b.id),shift=(k,far)=>{const l=n[k]-b[k],r=endOf(n,k)-endOf(b,k);return {l,r,mid:l===r?l:!l||!r?0:b.side===far?r:l}};
+   return {b,x:shift('x','left'),y:shift('y','top')};
+  });
+  const by=(v,b,s,k)=>Math.abs(v-b[k])<=1?s.l:Math.abs(v-endOf(b,k))<=1?s.r:s.mid;
+  const within=(b,[x,y],d=1)=>x>=b.x-d&&x<=b.x+b.w+d&&y>=b.y-d&&y<=b.y+b.h+d;
+  const moved=p=>{
+   const m=[...moves].reverse().find(({b})=>within(b,p)&&!within(b,p,-1.001))||moves.find(({b})=>within(b,p));
+   return m?[by(p[0],m.b,m.x,'x'),by(p[1],m.b,m.y,'y')]:[0,0];
+  };
+  const carried=p=>{const m=moves.find(({b})=>within(b,p,0));return m?[m.x.mid,m.y.mid]:[0,0]};
+  room=JSON.parse(JSON.stringify(base));
+  const gone=old.filter(b=>drop.includes(b.id)),fixed=new Set(room.items.filter(i=>isOpening(i)&&lineUnder(i)).map(i=>i.id));
+  if(gone.length){
+   // What stands in a removed box goes too. Doors in the wall it was joined to stay.
+   const kept=(b,p)=>{const j=jointOf(old,b);return Math.abs((j.axis==='x'?p[0]:p[1])-j.pos)<=1};
+   room.items=room.items.filter(i=>!gone.some(b=>{
+    if(isWall(i)){const l=wallLine(i);return within(b,l.a)&&within(b,l.b)}
+    const p=isOpening(i)?openCentre(i):pivot(i);return within(b,p)&&!kept(b,p);
+   }));
+  }
+  const items=copyItems(),ends=new Map();
+  for(const l of wallsOf(items)){const [a,b]=[l.a,l.b].map(p=>add2(p,moved(p)));if(gap2(a,l.a)>1e-6||gap2(b,l.b)>1e-6)ends.set(l.id,{a,b})}
+  const {out,error}=wallChanges(items,ends,true);if(error)refuse(error);
+  const placed=new Map(out),held=new Set(items.filter(i=>isOpening(i)&&wallUnder(i,items)).map(i=>i.id));
+  for(const i of room.items){
+   if(placed.has(i.id))Object.assign(i,placed.get(i.id));
+   if(isWall(i)||held.has(i.id))continue;
+   const d=isOpening(i)?moved(openCentre(i)):service(i)?moved([i.x,i.y]):carried(pivot(i));
+   i.x+=d[0];i.y+=d[1];
+  }
+  // Start again from the top left corner of the new shape.
+  const [mx,my]=lowest(raw),shift=[-mx,-my],boxes=raw.map(b=>({...b,x:b.x-mx,y:b.y-my}));
+  for(const i of room.items){i.x-=mx;i.y-=my}
+  room.w=Math.max(...boxes.map(b=>b.x+b.w));room.h=Math.max(...boxes.map(b=>b.y+b.h));
+  if(next.length>1)room.shape=next;else delete room.shape;
+  // A box drawn over a door keeps the wall the door is in.
+  let lost=room.items.filter(i=>fixed.has(i.id)&&!lineUnder(i)),own=false;
+  if(lost.length&&add!==null){
+   const joint=jointOf(boxes,boxes.find(b=>b.id===add)),l=segment(joint.a,joint.b,125);
+   if(lost.every(i=>sitsIn(l,i))){
+    if(room.cells){
+     own=true;
+     for(const d of lost)if(d.type==='Door'){room.openings.push(asDoorway(d,joint));room.items.splice(room.items.indexOf(d),1)}
+    }else room.items.push(jointWall(joint));
+    lost=[];
+   }
+  }
+  if(drop.length)room.items=room.items.filter(i=>!lost.includes(i));
+  else if(lost.length)refuse(lost[0].name+' would be left without a wall. Move or remove it first.');
+  if(room.cells)reshapeRooms({moves,boxes,shift,add,own,moved,dropping:!!drop.length,before:base.openings.length});
+  return {shift};
+ }catch(e){
+  room=base;if(!(e instanceof ShapeError))throw e;
+  return {error:e.message};
+ }
+}
+function reshapeRooms({moves,boxes,shift:[sx,sy],add,own,moved,dropping,before}){
+ let cells=[];
+ for(const {b,x,y} of moves)for(const c of room.cells){
+  const o=overlap(c,b);if(!o)continue;
+  const to=(v,s,k)=>v===b[k]?v+s.l:v===endOf(b,k)?v+s.r:v+s.mid;
+  const l=to(o.x,x,'x'),r=to(o.x+o.w,x,'x'),t=to(o.y,y,'y'),u=to(o.y+o.h,y,'y');
+  if(r-l<Math.min(o.w,SMALLEST)||u-t<Math.min(o.h,SMALLEST))refuse('Leave at least '+SMALLEST+' mm for '+room.names[c.id]+'.');
+  cells.push({id:c.id,x:l+sx,y:t+sy,w:r-l,h:u-t});
+ }
+ if(add!==null){
+  const {x,y,w,h}=boxes.find(b=>b.id===add),id=Math.max(...zones())+1,cell={id,x,y,w,h};
+  cells.push(cell);
+  if(own)room.names[id]='Room '+id;else cell.id=besideMost(cells,[cell]);
+ }
+ // A box that slid away from its room joins the one it reached.
+ for(const id of new Set(cells.map(c=>c.id)))for(const group of groups(cells.filter(c=>c.id===id)).sort((a,b)=>b.reduce((n,c)=>n+c.w*c.h,0)-a.reduce((n,c)=>n+c.w*c.h,0)).slice(1)){
+  const to=besideMost(cells,group);if(to===undefined)refuse('That would leave part of a room on its own.');
+  for(const c of group)c.id=to;
+ }
+ room.cells=tidyCells(cells);
+ for(const id of zones())if(!cells.some(c=>c.id===id))delete room.names[id];
+ room.openings.forEach((o,k)=>{
+  // Doorways made just now are already in their new place.
+  if(k>=before)return;
+  const mid=o.start+o.width/2,[dx,dy]=moved(o.axis==='x'?[o.pos,mid]:[mid,o.pos]);
+  o.pos+=o.axis==='x'?dx+sx:dy+sy;o.start+=o.axis==='x'?dy+sy:dx+sx;
+ });
+ const walls=partitions(),fits=o=>walls.some(e=>belongs(o,e));
+ if(dropping)room.openings=room.openings.filter(fits);
+ else if(!room.openings.every(fits))refuse('A doorway is in the way. Move or close it first.');
+}
+const jointWall=j=>({...item('Wall',0,0),...wallShape(j.a,j.b,125)});
+// The same door as an opening in a shared wall, hung and swinging as before.
+function asDoorway(d,{axis,pos}){
+ const c=openCentre(d),width=Math.round(openWidth(d)),was=doorFrame(d),o={axis,pos,start:Math.round(c[axis==='x'?1:0]-width/2),width,...doorSpec(doorTypes[doorStyle(d)])};
+ if(d.travel)o.travel=d.travel;
+ const off=v=>{const f=doorFrame({...o,...v});return Math.hypot(f.hx-was.hx,f.hy-was.hy)+width*Math.hypot(f.bx-was.bx,f.by-was.by)};
+ return {...o,...[false,true].flatMap(reverseSwing=>[false,true].map(reverseHinge=>({reverseSwing,reverseHinge}))).sort((a,b)=>off(a)-off(b))[0]};
+}
+
+// ---- edits
+const boxNow=()=>floorBoxes().find(b=>b.id===chosenBox)||floorBoxes()[0];
+function applyShape(next,how){
+ const was=JSON.stringify(room),{error,shift}=reshape(next,how);
+ if(error){floorMessage(error);return false}
+ historyStack.push(was);if(historyStack.length>80)historyStack.shift();redoStack.length=0;
+ settleShape(shift);return true;
+}
+function settleShape([x,y]){
+ if(!floorBoxes().some(b=>b.id===chosenBox))chosenBox=floorBoxes()[0].id;
+ partition=null;keepRoom();
+ if(zoom===1)fit();else{center=[center[0]+x,center[1]+y];view()}
+ commit();
+}
+function setDimension(id,k,value){
+ value=Math.round(value);
+ const s=shapeOf().find(b=>b.id===id);
+ if(!s||!Number.isFinite(value)||s[k]===value)return true;
+ return applyShape(shapeOf().map(b=>b.id===id?{...b,[k]:value}:b));
+}
+function removeBox(id){
+ const boxes=floorBoxes();if(id===boxes[0].id)return floorMessage('The main floor stays. Change its size instead.');
+ const drop=[id];for(const b of boxes)if(drop.includes(b.on))drop.push(b.id);
+ const had=room.items.length,parent=boxes.find(b=>b.id===id).on;
+ if(!applyShape(shapeOf().filter(b=>!drop.includes(b.id)),{drop}))return;
+ chosenBox=parent;const n=had-room.items.length;
+ floorMessage(n?'Removed with '+n+(n===1?' item':' items')+' in it. Undo brings everything back.':'Removed.');
+}
+// Is the joined box closed off from the floor it is joined to?
+function boxWall(b){
+ if(room.cells){
+  const inside=new Set(room.cells.filter(c=>overlap(c,b)).map(c=>c.id));
+  return !room.cells.some(c=>inside.has(c.id)&&!(c.x>=b.x&&c.y>=b.y&&c.x+c.w<=b.x+b.w&&c.y+c.h<=b.y+b.h));
+ }
+ const j=jointOf(floorBoxes(),b);
+ return room.items.find(i=>{if(!isWall(i))return false;const l=wallLine(i);return gap2(l.a,j.a)<=1&&gap2(l.b,j.b)<=1||gap2(l.a,j.b)<=1&&gap2(l.b,j.a)<=1})||false;
+}
+function toggleBoxWall(b){
+ const wall=boxWall(b);
+ if(!room.cells){
+  remember();
+  if(wall){const go=[wall,...inWall(wall)];room.items=room.items.filter(i=>!go.includes(i))}else room.items.push(jointWall(jointOf(floorBoxes(),b)));
+  return commit();
+ }
+ let cells,name=null;const inside=c=>!!overlap(c,b);
+ if(wall){
+  const ids=new Set(room.cells.filter(inside).map(c=>c.id)),group=room.cells.filter(c=>ids.has(c.id)).map(c=>({...c,id:-1})),rest=room.cells.filter(c=>!ids.has(c.id));
+  const to=besideMost([...rest,...group],group);
+  cells=[...rest,...group.map(c=>({...c,id:to}))];
+ }else{
+  name=Math.max(...zones())+1;cells=carve(room.cells,b).concat({id:name,x:b.x,y:b.y,w:b.w,h:b.h});
+  if(zones().some(id=>groups(cells.filter(c=>c.id===id)).length>1))return floorMessage('That would split another room in two.');
+ }
+ cells=tidyCells(cells);const walls=partitions(cells),fits=o=>walls.some(e=>belongs(o,e));
+ if(!wall&&!room.openings.every(fits))return floorMessage('A doorway is in the way. Move or close it first.');
+ remember();room.cells=cells;room.openings=room.openings.filter(fits);
+ if(name)room.names[name]='Room '+name;
+ for(const id of zones())if(!cells.some(c=>c.id===id))delete room.names[id];
+ partition=null;keepRoom();commit();
+}
+
+// ---- drawing and dragging boxes
+// Line up with the other boxes first, then with the snap step from `origin`.
+function boxSnap(value,axis,origin,boxes,skip,e){
+ const near=boxes.filter(b=>b.id!==skip).flatMap(b=>[b[axis],endOf(b,axis)]).map(v=>[Math.abs(v-value),v]).filter(([d])=>d<=reach(e,9,200)).sort((a,b)=>a[0]-b[0])[0];
+ return near?near[1]:origin+snap(value-origin);
+}
+// The box someone means by dragging from p to q: whatever lies beyond the wall it touches.
+function draftBox(p,q,boxes,e){
+ const r={x:Math.min(p[0],q[0]),y:Math.min(p[1],q[1]),w:Math.abs(p[0]-q[0]),h:Math.abs(p[1]-q[1])},close=mmPerPixel()*34,found=[];
+ for(const b of boxes)for(const side of ['top','bottom','left','right']){
+  const axis=sideAxis(side),out=across(axis),low=side==='top'||side==='left',face=low?b[out]:endOf(b,out);
+  if(low?endOf(r,out)<face-close:r[out]>face+close)continue;
+  const far=boxSnap(low?r[out]:endOf(r,out),out,face,boxes,null,e),depth=Math.round(low?face-far:far-face);
+  const lo=boxSnap(r[axis],axis,b[axis],boxes,null,e),hi=boxSnap(endOf(r,axis),axis,b[axis],boxes,null,e),size=Math.round(hi-lo);
+  if(depth<SMALLEST||size<SMALLEST)continue;
+  const s={on:b.id,side,offset:Math.round(lo-b[axis]),[lengthKey(axis)]:size,[lengthKey(out)]:depth};
+  const box={[axis]:lo,[out]:low?face-depth:face,w:s.w,h:s.h};
+  if(Math.min(hi,endOf(b,axis))-Math.max(lo,b[axis])<100||boxes.some(o=>overlap(o,box)))continue;
+  found.push([size*depth,s]);
+ }
+ return found.sort((a,b)=>b[0]-a[0])[0]?.[1];
+}
+// One side of a box moved to `pos`. Boxes joined further along keep their place.
+function sideMoved(id,side,pos){
+ const boxes=floorBoxes(),b=boxes.find(o=>o.id===id),axis=across(sideAxis(side)),low=side==='left'||side==='top',size=lengthKey(axis);
+ const by=Math.round(pos-(low?b[axis]:endOf(b,axis))),at=[boxes[0].x,boxes[0].y],along=b.on===undefined||sideAxis(b.side)===axis;
+ const next=shapeOf().map(s=>{
+  if(s.id===id){const n={...s,[size]:s[size]+(low?-by:by)};if(low&&along&&s.on!==undefined)n.offset+=by;return n}
+  return low&&s.on===id&&sideAxis(s.side)===axis?{...s,offset:s.offset-by}:s;
+ });
+ if(low&&b.on===undefined)at[axis==='x'?0:1]+=by;
+ return [next,{at}];
+}
+function shapeDown(e,p){
+ if(e.target.closest('[data-dim]'))return;
+ const grip=e.target.closest('[data-grip]')?.dataset.grip,hit=e.target.closest('[data-box]');
+ const id=grip?chosenBox:hit?+hit.dataset.box:null;
+ drag={id:e.pointerId,shape:grip?'side':id&&id!==floorBoxes()[0].id?'slide':'draw',box:id,side:grip,base:room,from:p,shift:[0,0],sx:e.clientX,sy:e.clientY,
+  frame:svg.getAttribute('viewBox').split(' ').map(Number),chosen:chosenBox};
+ svg.setPointerCapture(e.pointerId);
+}
+function shapeMove(e,at){
+ if(!drag?.shape)return;
+ if(!drag.pulled&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<6)return;
+ drag.pulled=true;if(drag.shape==='slide')chosenBox=drag.box;
+ const p=sub2(at,drag.shift),live=room,shift=drag.shift;room=drag.base;
+ const boxes=floorBoxes(),b=boxes.find(o=>o.id===drag.box);let next,how={};shapeDraft=null;
+ if(drag.shape==='side'){
+  const axis=across(sideAxis(drag.side)),low=drag.side==='left'||drag.side==='top',k=axis==='x'?0:1;
+  const start=low?b[axis]:endOf(b,axis),origin=low?endOf(b,axis):b[axis];
+  [next,how]=sideMoved(b.id,drag.side,boxSnap(start+p[k]-drag.from[k],axis,origin,boxes,b.id,e));
+ }else if(drag.shape==='slide'){
+  const axis=sideAxis(b.side),k=axis==='x'?0:1,parent=boxes.find(o=>o.id===b.on),size=b[lengthKey(axis)],want=b[axis]+p[k]-drag.from[k];
+  const lo=boxSnap(want,axis,parent[axis],boxes,b.id,e),hi=boxSnap(want+size,axis,parent[axis]+size,boxes,b.id,e)-size;
+  next=shapeOf().map(s=>s.id===b.id?{...s,offset:Math.round((Math.abs(hi-want)<Math.abs(lo-want)?hi:lo)-parent[axis])}:s);
+ }else{
+  const s=draftBox(drag.from,p,boxes,e),id=Math.max(...shapeOf().map(o=>o.id))+1;
+  if(s){next=[...shapeOf(),{id,...s}];how={add:id};chosenBox=id}
+  else{chosenBox=drag.chosen;drag.shift=[0,0];drag.note='Draw the box against an outside wall';shapeDraft=[drag.from,p]}
+ }
+ if(next){
+  const {error,shift:to}=reshape(next,how);
+  if(error){drag.note=error;if(drag.shape==='draw'){chosenBox=drag.chosen;drag.shift=[0,0];shapeDraft=[drag.from,p]}else{room=live;drag.shift=shift}}
+  else{drag.note='';drag.shift=to}
+ }
+ const [x,y,w,h]=drag.frame;
+ svg.setAttribute('viewBox',[x+drag.shift[0],y+drag.shift[1],w,h].join(' '));render();
+}
+function shapeDone(){
+ const {base,shift,pulled,box,note}=drag;drag=null;shapeDraft=null;
+ if(!pulled){if(box)chosenBox=box;render();return}
+ if(JSON.stringify(base)===JSON.stringify(room)){room=base;view();return note?floorMessage(note):render()}
+ historyStack.push(JSON.stringify(base));if(historyStack.length>80)historyStack.shift();redoStack.length=0;
+ settleShape(shift);
+}
+
+// ---- dimensions on the plan
+// Each one: the two points it measures between, and the way out from the floor.
+function dimensions(){
+ const boxes=floorBoxes(),main=boxes[0],s=mmPerPixel(),gap=30*s,out=[];
+ const add=(b,k,a,c,n)=>out.push({id:b.id,k,a:add2(a,n,n[0]?gap*1.4:gap),b:add2(c,n,n[0]?gap*1.4:gap),n,value:shapeOf().find(o=>o.id===b.id)[k]});
+ const wide=(b,k,low,beyond=0)=>k==='w'?add(b,k,[b.x,low?b.y-beyond:b.y+b.h+beyond],[b.x+b.w,low?b.y-beyond:b.y+b.h+beyond],[0,low?-1:1]):
+  add(b,k,[low?b.x-beyond:b.x+b.w+beyond,b.y],[low?b.x-beyond:b.x+b.w+beyond,b.y+b.h],[low?-1:1,0]);
+ const used=side=>boxes.filter(b=>b.on===main.id&&b.side===side);
+ for(const [k,first,other] of [['w','bottom','top'],['h','left','right']]){
+  const side=!used(first).length?first:!used(other).length?other:null;
+  wide(main,k,(side||first)==='top'||(side||first)==='left',side?0:Math.max(...used(first).map(b=>b[k==='w'?'h':'w']))+gap*1.6);
+ }
+ for(const b of boxes.slice(1)){
+  const axis=sideAxis(b.side),low=b.side==='top'||b.side==='left',size=lengthKey(axis),depth=lengthKey(across(axis));
+  wide(b,size,low);wide(b,depth,false);
+  const parent=boxes.find(o=>o.id===b.on),face=jointOf(boxes,b).pos;
+  if(b.offset!==0&&Math.abs(b[axis]-parent[axis])>0&&(b.id===chosenBox||boxes.filter(o=>o.on===b.on&&o.side===b.side).length===1)){
+   const [p,q]=[Math.min(parent[axis],b[axis]),Math.max(parent[axis],b[axis])];
+   add(b,'offset',axis==='x'?[p,face]:[face,p],axis==='x'?[q,face]:[face,q],axis==='x'?[0,low?-1:1]:[low?-1:1,0]);
+  }
+ }
+ return out;
+}
+const dimensionNames={w:'Width',h:'Depth',offset:'Offset along the wall'};
+function shapeArt(){
+ const s=mmPerPixel(),chosen=boxNow(),boxes=floorBoxes();let out='';
+ for(const b of boxes)out+=`<rect data-box="${b.id}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="#0d9488" fill-opacity="${b.id===chosen.id?.14:.03}" stroke="#0d9488" stroke-opacity="${b.id===chosen.id?1:.35}" stroke-width="${2*s}" stroke-dasharray="${b.id===chosen.id?'none':6*s+' '+4*s}" style="cursor:${b.on===undefined?'crosshair':sideAxis(b.side)==='x'?'ew-resize':'ns-resize'}"/>`;
+ const attached={top:'bottom',bottom:'top',left:'right',right:'left'}[chosen.side];
+ for(const side of ['top','bottom','left','right'])if(side!==attached){
+  const flat=sideAxis(side)==='x',x=flat?chosen.x+chosen.w/2:side==='left'?chosen.x:chosen.x+chosen.w,y=flat?side==='top'?chosen.y:chosen.y+chosen.h:chosen.y+chosen.h/2;
+  out+=`<g data-grip="${side}" transform="translate(${x} ${y}) scale(${s})" style="cursor:${flat?'ns':'ew'}-resize"><title>Drag to change the size</title><rect x="-20" y="-20" width="40" height="40" fill="transparent"/><rect x="${flat?-13:-5}" y="${flat?-5:-13}" width="${flat?26:10}" height="${flat?10:26}" rx="5" fill="white" stroke="#087e74" stroke-width="2.5"/></g>`;
+ }
+ for(const d of dimensions()){
+  const flat=d.a[1]===d.b[1],tick=add2([0,0],d.n,7*s),on=d.id===chosen.id,ink=on?'#0f766e':'#64748b',mid=[(d.a[0]+d.b[0])/2,(d.a[1]+d.b[1])/2],text=String(d.value),w=(text.length*8+16)*s;
+  const tight=flat&&gap2(d.a,d.b)<w+6*s,c=tight?add2(mid,d.n,15*s):!flat&&gap2(d.a,d.b)<30*s?add2(mid,d.n,w/2+6*s):mid;
+  out+=`<path pointer-events="none" d="M${d.a}L${d.b}M${sub2(d.a,tick)}L${add2(d.a,tick)}M${sub2(d.b,tick)}L${add2(d.b,tick)}" stroke="${ink}" stroke-width="${1.4*s}" fill="none"/>`+
+   `<g data-dim="${d.id}:${d.k}" transform="translate(${c})" style="cursor:text"><title>${dimensionNames[d.k]} · click to type a size</title><rect x="${-w/2-4*s}" y="${-15*s}" width="${w+8*s}" height="${30*s}" fill="transparent"/><rect x="${-w/2}" y="${-11.5*s}" width="${w}" height="${23*s}" rx="${6*s}" fill="white" stroke="${ink}" stroke-width="${s}"/>${label(0,0,text,13*s,ink)}</g>`;
+ }
+ if(shapeDraft){const [[x,y],[u,v]]=shapeDraft;out+=`<rect pointer-events="none" x="${Math.min(x,u)}" y="${Math.min(y,v)}" width="${Math.abs(x-u)}" height="${Math.abs(y-v)}" fill="none" stroke="#c2410c" stroke-width="${2*s}" stroke-dasharray="${6*s} ${5*s}"/>`}
+ return '<g id="shapeTool">'+out+'</g>';
+}
+// Type over a dimension where it stands. Tab goes on to the next one of the same box.
+function editDimension(id,k){
+ $('dimension')?.remove();
+ if(chosenBox!==id){chosenBox=id;render()}
+ const tag=svg.querySelector(`[data-dim="${id}:${k}"]`),s=shapeOf().find(b=>b.id===id);if(!tag)return;
+ const at=tag.getBoundingClientRect(),input=document.createElement('input');let done=false;
+ input.id='dimension';input.type='number';input.value=s[k];input.setAttribute('aria-label',dimensionNames[k]+' in mm');
+ input.style.left=clamp(at.left+at.width/2-46,8,innerWidth-100)+'px';input.style.top=at.top+at.height/2-17+'px';
+ const finish=keep=>{
+  if(done)return true;done=true;const v=input.valueAsNumber;input.remove();
+  return !keep||setDimension(id,k,v);
+ };
+ input.onblur=()=>finish(true);
+ input.onkeydown=e=>{
+  e.stopPropagation();
+  if(e.key==='Escape'){finish(false);svg.focus({preventScroll:true})}
+  if(e.key==='Enter'){finish(true);svg.focus({preventScroll:true})}
+  if(e.key==='Tab'){
+   e.preventDefault();if(!finish(true))return;
+   const keys=['w','h','offset'].filter(n=>svg.querySelector(`[data-dim="${id}:${n}"]`));
+   editDimension(id,keys[(keys.indexOf(k)+(e.shiftKey?keys.length-1:1))%keys.length]);
+  }
+ };
+ $('app').append(input);input.focus();input.select();
+}
+svg.addEventListener('click',e=>{
+ const tag=mode==='shape'&&e.target.closest('[data-dim]');
+ if(tag){const [id,k]=tag.dataset.dim.split(':');editDimension(+id,k)}
+});
+svg.addEventListener('dblclick',e=>{
+ if(mode!=='move'||current())return;
+ const p=point(e);if(!roomEdges().some(l=>lineDistance(l,p)<=reach(e,14)))return;
+ startShape(floorBoxes().find(b=>p[0]>=b.x-200&&p[0]<=b.x+b.w+200&&p[1]>=b.y-200&&p[1]<=b.y+b.h+200)?.id);
+});
+function startShape(id){closeDetails();chosenBox=id??floorBoxes()[0].id;setMode('shape');svg.focus({preventScroll:true})}
+function shapeHint(){
+ const click=matchMedia('(pointer:coarse)').matches?'Tap':'Click';
+ return drag?.note||(chosenBox===floorBoxes()[0].id?'Drag out from a wall to add a part':'Drag the part along its wall')+' · '+click+' a dimension to type it';
+}
+function shapeBar(){
+ const b=boxNow(),main=b.on===undefined,s=shapeOf().find(o=>o.id===b.id),field=(k,l)=>`<label class="ui-value"><small>${l}</small><input type="number" data-box-size="${k}" value="${s[k]}" aria-label="${dimensionNames[k]} in mm"></label>`;
+ const html=`<span class="ui-name">${main?'Main floor':'Added part'}</span>`+field('w','W')+field('h','D')+(main?'':field('offset','Offset')+`<button type="button" data-shape="wall" aria-pressed="${!!boxWall(b)}" title="Put a wall between this part and the floor it joins">Wall between</button><button type="button" data-shape="remove">Remove</button>`)+'<i class="ui-sep"></i><button type="button" data-shape="done">Done</button>';
+ UI.select('shape'+b.id,html,root=>{
+  for(const f of root.querySelectorAll('[data-box-size]'))f.onchange=()=>{const k=f.dataset.boxSize;setDimension(b.id,k,f.valueAsNumber);f.value=shapeOf().find(o=>o.id===b.id)?.[k]??f.value};
+  root.onclick=e=>{const k=e.target.closest('[data-shape]')?.dataset.shape;if(k==='done')setMode('move');if(k==='remove')removeBox(b.id);if(k==='wall')toggleBoxWall(boxNow())};
+ },()=>({left:0,right:innerWidth,width:innerWidth,top:50,bottom:54}));
+}
+// Checked on the way in from a file.
+function validShape(layout){
+ const {shape}=layout;if(shape===undefined)return true;
+ const whole=Number.isSafeInteger;
+ if(!Array.isArray(shape)||shape.length<2||shape.length>200)return false;
+ for(const [n,s] of shape.entries()){
+  if(!s||!whole(s.id)||s.id<1||!whole(s.w)||!whole(s.h)||shape.slice(0,n).some(o=>o.id===s.id))return false;
+  if(n?!shape.slice(0,n).some(o=>o.id===s.on)||!['top','bottom','left','right'].includes(s.side)||!whole(s.offset):s.on!==undefined)return false;
+ }
+ try{checkBoxes(placeBoxes(shape))}catch{return false}
+ const boxes=placeBoxes(shape),[x,y]=lowest(boxes);
+ return Math.max(...boxes.map(b=>b.x+b.w))-x===layout.w&&Math.max(...boxes.map(b=>b.y+b.h))-y===layout.h;
+}
+
 // Cross-sections change slope at projected corners. Work in aisle coordinates
 // so that a diagonal aisle measures clearance perpendicular to its centre line.
 function clearWidth(aisle){
@@ -2014,6 +2691,8 @@ function checks(){
    }
   }
  }
+ // The outside shape can change after things were placed.
+ for(const i of room.items)if(!onFloor(i))result.push([i,i,i.name+' is outside the floor']);
  return result;
 }
 
@@ -2109,14 +2788,20 @@ function rotationHandle(i){
    <path d="M5 0a5 5 0 1 1-1.5-3.6M4-7v4H0" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
   </g>`;
 }
+function floorArt(){
+ const {w,h}=room;
+ if(!room.shape)return `<rect width="${w}" height="${h}" fill="white"/><rect width="${w}" height="${h}" fill="url(#grid)" stroke="#334d61" stroke-width="125"/>`;
+ const area=floorBoxes().map(b=>`M${b.x} ${b.y}h${b.w}v${b.h}h${-b.w}Z`).join('');
+ return `<path d="${area}" fill="white"/><path d="${area}" fill="url(#grid)"/><path d="${roomEdges().map(l=>`M${l.a}L${l.b}`).join('')}" fill="none" stroke="#334d61" stroke-width="125" stroke-linecap="square"/>`;
+}
 function draw(issues){
  const {w,h}=room, bad=new Set(issues.flatMap(([a,b])=>[a.id,b.id]));
  let content=`<defs><pattern id="grid" width="250" height="250" patternUnits="userSpaceOnUse"><path d="M250 0H0V250" stroke="#e3eaee" fill="none" stroke-width="10"/></pattern></defs>
- <rect width="${w}" height="${h}" fill="white"/><rect width="${w}" height="${h}" fill="url(#grid)" stroke="#334d61" stroke-width="125"/>`;
- content+=line(0,-450,w,-450)+line(-450,0,-450,h);
- for(const x of [0,w])content+=line(x,-565,x,-245);
- for(const y of [0,h])content+=line(-565,y,-245,y);
- content+=label(w/2,-605,metres(w),170,'var(--ink2)')+label(-625,h/2,metres(h),170,'var(--ink2)',-90);
+ `+floorArt()+(mode==='shape'?'<g opacity=".4" pointer-events="none">':'');
+ if(mode!=='shape')content+=line(0,-450,w,-450)+line(-450,0,-450,h);
+ if(mode!=='shape')for(const x of [0,w])content+=line(x,-565,x,-245);
+ if(mode!=='shape')for(const y of [0,h])content+=line(-565,y,-245,y);
+ if(mode!=='shape')content+=label(w/2,-605,metres(w),170,'var(--beside)')+label(-625,h/2,metres(h),170,'var(--beside)',-90);
  if(room.cells)content+=roomDrawing()+wallDrawing();
  const rank=i=>service(i)?4:i.type==='Walkway'?0:i.type==='Door'?2:3;
  const seen=room.items.filter(i=>visible(i)&&!isWall(i)).sort((a,b)=>rank(a)-rank(b));
@@ -2125,6 +2810,7 @@ function draw(issues){
  if(mode==='move'&&chosen&&!chosen.locked&&!service(chosen)&&visible(chosen)&&!isWall(chosen)&&!lineUnder(chosen))content+=rotationHandle(chosen);
  if(mode==='move'&&isWall(chosen)&&visible(chosen))content+=wallHandles(chosen);
  if(mode==='wall')content+='<g id="wallTool" pointer-events="none">'+wallToolArt()+'</g>';
+ if(mode==='shape')content+='</g>'+shapeArt();
  if(measure.length){
   for(const [x,y] of measure)content+=`<circle cx="${x}" cy="${y}" r="55" fill="#cc4b23"/>`;
   if(measure.length===2){
@@ -2143,7 +2829,7 @@ function inspect(){
  const i=current(),panel=$('properties');
  if(!i&&room.cells&&(edges[partition]||activeRoom))return floorInspector(panel);
  if(!i){
-  panel.innerHTML=`<h3>${room.cells?'Floor':'Room'} · mm</h3><h2>${esc(planName())}</h2><div class="fields">${field('w','Width',room.w,2500)}${field('h','Depth',room.h,2500)}</div><p>${(room.w*room.h/1e6).toFixed(1)} m² · Select an item to edit its position.</p>`;
+  panel.innerHTML=`<h3>${room.cells?'Floor':'Room'} · mm</h3><h2>${esc(planName())}</h2>${room.shape?`<p>${metres(room.w)} × ${metres(room.h)} overall</p>`:`<div class="fields">${field('w','Width',room.w,2500)}${field('h','Depth',room.h,2500)}</div>`}<div class="row"><button data-floor-shape>Floor shape</button></div><p>${floorArea().toFixed(1)} m² · Select an item to edit its position.</p>`;
   return;
  }
  if(isWall(i)){
@@ -2179,12 +2865,13 @@ function render(){
  if(i&&mode==='move'&&lineUnder(i))$('status').textContent=i.name+' · Drag along the wall, or onto another';
  if(isWall(i)&&mode==='move')$('status').textContent=drag?.note||i.name+' · '+Math.round(wallLine(i).length)+' mm';
  if(mode==='wall')$('status').textContent=wallHint();
+ if(mode==='shape')$('status').textContent=shapeHint();
  if(room.cells&&mode==='move'&&!i)$('status').textContent=edges[partition]?'Drag the wall to resize rooms or drag a doorway along it':activeRoom?room.names[activeRoom]+' · '+area(activeRoom).toFixed(2)+' m² · Select a wall or split this room':'Select a room or a shared wall';
  if(mode==='place'&&!services[chosenPart])$('status').textContent='Place '+partName(chosenPart)+' · '+placementAngle+'° · Space turns 90° · Esc cancels';
  if(mode==='moveDoor')$('status').textContent='Click a shared wall for the doorway · Esc cancels';
  if(drag?.opening)$('status').textContent='Doorway · '+(drag.opening.start-edges[partition].lo)+' mm from wall start · Drag along wall';
  if(mode.startsWith('split'))$('status').textContent='Click inside '+room.names[activeRoom]+' to add a '+(mode==='splitX'?'vertical':'horizontal')+' wall · Esc cancels';
- $('readout').textContent=metres(room.w)+' × '+metres(room.h)+'  ·  '+(room.w*room.h/1e6).toFixed(1)+' m²';
+ $('readout').textContent=metres(room.w)+' × '+metres(room.h)+'  ·  '+floorArea().toFixed(1)+' m²';
  $('distances').innerHTML=i&&!service(i)&&solid(i)&&i.type!=='Wall'?'<h3>Nearest connections'+(room.cells?' · '+esc(room.names[objectRoom(i)]):'')+'</h3>'+Object.keys(services).map(k=>{
   const nearest=room.items.filter(a=>a.type===k&&(!room.cells||objectRoom(a)===objectRoom(i))).sort((a,b)=>distance(a,i)-distance(b,i))[0];
   return `<div class="distance">${badge(k)} ${k==='Air'?'Compressed air':k}<b>${nearest?metres(distance(nearest,i)):'—'}</b></div>`;
@@ -2267,6 +2954,7 @@ $('properties').onchange=e=>{
 };
 $('inspector').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.hasAttribute('data-floor-shape'))return startShape();
  if(b.hasAttribute('data-wall-issue')){
   selected=activeRoom=null;partition=+b.dataset.wallIssue;setMode('move');return;
  }
@@ -2306,11 +2994,15 @@ svg.onpointerdown=e=>{
  const [x,y]=point(e),X=clamp(snap(x),0,room.w),Y=clamp(snap(y),0,room.h);
  if(e.target.closest('#rotateHandle'))return beginRotation(e,x,y);
  if(mode==='wall')return wallDown(e,[x,y]);
+ if(mode==='shape')return shapeDown(e,[x,y]);
  const wallEnd=e.target.closest('[data-wall-end]');
  if(wallEnd&&mode==='move')return beginWallDrag(e,[x,y],wallEnd.dataset.wallEnd);
  if(mode.startsWith('split')){
   if(atRoom(x,y)!==activeRoom)return floorMessage('Click inside the highlighted room.');
-  return mode==='splitX'?splitSpace('x',X):splitSpace('y',Y);
+  // Catch the corners of the floor and of other rooms.
+  const axis=mode==='splitX'?'x':'y',at=axis==='x'?x:y;
+  const near=room.cells.flatMap(c=>[c[axis],endOf(c,axis)]).filter(n=>Math.abs(n-at)<=reach(e)&&parts(activeRoom).some(c=>c[axis]<n)&&parts(activeRoom).some(c=>endOf(c,axis)>n)).sort((a,b)=>Math.abs(a-at)-Math.abs(b-at))[0];
+  return splitSpace(axis,near??(axis==='x'?X:Y));
  }
  if(mode==='measure'){
   if(measure.length===2)measure=[];measure.push([X,Y]);render();return;
@@ -2370,6 +3062,7 @@ svg.onpointermove=e=>{
  if(mode==='wall'&&(!drag||e.pointerId===drag.id))return wallMove(e,point(e));
  if(!drag||e.pointerId!==drag.id)return;
  const [x,y]=point(e);
+ if(drag.shape)return shapeMove(e,[x,y]);
  if(drag.wallEdit)return dragWall(e,[x,y]);
  if(drag.rotate)return dragRotation(x,y);
  if(drag.opening)return dragDoor(x,y);
@@ -2395,7 +3088,7 @@ svg.onpointermove=e=>{
 };
 svg.onpointerup=e=>{if(drag?.drawing&&drag.id===e.pointerId){wallUp();drag=null;render()}};
 svg.onpointerleave=()=>{if(mode==='wall'&&!drag&&!wallChain&&wallTip){wallTip=null;paintWallTool()}};
-svg.onlostpointercapture=e=>{if(drag?.id===e.pointerId){drag=null;commit()}};
+svg.onlostpointercapture=e=>{if(drag?.id!==e.pointerId)return;if(drag.shape)return shapeDone();drag=null;commit()};
 
 function partPreview(type,w,h){
  const pad=Math.max(type===doorTypes.sliding?160:100,w*.08,h*.08);
@@ -2451,16 +3144,21 @@ $('layers').onchange=e=>{
  if(current()&&!visible(current()))selected=null;render();
 };
 $('roomList').onclick=e=>{const b=e.target.closest('[data-zone]');if(b)selectRoom(+b.dataset.zone)};
-for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>b.dataset.mode==='wall'?startWalls():setMode(b.dataset.mode);
-$('reset').onclick=resetPlan;
+for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>b.dataset.mode==='wall'?startWalls():b.dataset.mode==='shape'?startShape():setMode(b.dataset.mode);
+$('reset').onclick=()=>{$('files').close();resetPlan();toast('Put back as it was. Undo returns your changes')};
 $('undo').onclick=()=>{
  if(mode==='wall'&&undoWall())return;
  if(!historyStack.length)return;
- const drawing=mode==='wall',points=wallChain?.points.slice(0,-1);
- room=JSON.parse(historyStack.pop());partition=null;activeRoom=room.cells?.[0]?.id;if(!current())selected=null;
- if(zoom===1)fit();setMode(drawing?'wall':'move');
+ const drawing=mode==='wall',shaping=mode==='shape',points=wallChain?.points.slice(0,-1);
+ redoStack.push(JSON.stringify(room));room=JSON.parse(historyStack.pop());partition=null;if(!current())selected=null;keepRoom();
+ if(zoom===1)fit();setMode(drawing?'wall':shaping?'shape':'move');
  if(drawing){wallLast=wallTip=null;wallChain=points?.length?{points}:null;render()}
  save();
+};
+$('redo').onclick=()=>{
+ if(!redoStack.length)return;
+ historyStack.push(JSON.stringify(room));room=JSON.parse(redoStack.pop());partition=null;if(!current())selected=null;keepRoom();
+ if(zoom===1)fit();setMode(mode==='shape'?'shape':'move');save();
 };
 $('fit').onclick=fit;
 function zoomBy(f){
@@ -2504,7 +3202,8 @@ document.addEventListener('keydown',e=>{
  }
  if(e.key==='Escape')setMode('move');
  if(e.key.toLowerCase()==='w'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)return startWalls();
- if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$('undo').click()}
+ if((e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(e.key)){e.preventDefault();$(e.shiftKey||e.key.toLowerCase()==='y'?'redo':'undo').click()}
+ if(mode==='shape'){if(e.key==='Delete'||e.key==='Backspace')removeBox(boxNow().id);if(e.key==='Enter')setMode('move')}
  if(e.key==='Delete')action('delete');
  if(e.key.toLowerCase()==='r'&&!e.ctrlKey&&!e.metaKey)action('rotate');
  const delta={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key],i=current();
@@ -2537,6 +3236,7 @@ function validateLayout(layout){
   if(d.travel!==undefined)ensure(positive(d.travel));
  }
  ensure(layout&&dimensions(layout)&&Array.isArray(layout.items));
+ ensure(validShape(layout));
  const ids=new Set();
  for(const i of layout.items){
   ensure(i&&validId(i.id)&&!ids.has(i.id));
@@ -2561,7 +3261,10 @@ function validateLayout(layout){
   ensure(c.x+c.w<=layout.w&&c.y+c.h<=layout.h);
   rooms.add(c.id);total+=c.w*c.h;
  }
- ensure(total===layout.w*layout.h&&rooms.size===Object.keys(names).length);
+ const boxes=placeBoxes(layout.shape||[{id:1,w:layout.w,h:layout.h}]),[left,top]=lowest(boxes);
+ for(const b of boxes){b.x-=left;b.y-=top}
+ ensure(cells.every(c=>boxes.reduce((n,b)=>{const o=overlap(b,c);return n+(o?o.w*o.h:0)},0)===c.w*c.h));
+ ensure(total===boxes.reduce((n,b)=>n+b.w*b.h,0)&&rooms.size===Object.keys(names).length);
  for(let i=0;i<cells.length;i++)for(let j=0;j<i;j++){
   const a=cells[i],b=cells[j];
   ensure(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y);
@@ -2600,7 +3303,7 @@ function writePlan(doc){
  checkpoint('floorplan',doc);
 }
 function save(){
- $('undo').disabled=!historyStack.length;
+ $('undo').disabled=!historyStack.length;$('redo').disabled=!redoStack.length;
  const doc=snapshot();
  try{
   const stored=localStorage.getItem(planPrefix+activeId);
@@ -2623,12 +3326,12 @@ function save(){
 }
 function activate(id,layout,raw){
  activeId=id;room=layout;storedVersion=raw;
- planSelect.value=id;historyStack=[];drag=null;hidden.clear();
+ planSelect.value=id;historyStack=[];redoStack=[];drag=null;hidden.clear();
  serial=Math.max(serial,...room.items.map(i=>i.id));
  activeRoom=room.cells?.[0]?.id;partition=null;
- selected=room.cells?null:room.items[0]?.id;
+ selected=null;roomPicked=false;
  $('reset').hidden=!builtIns.has(id);
- $('undo').disabled=true;
+ $('undo').disabled=$('redo').disabled=true;
  document.title=planName()+' · Floorplan';
  $('saved').textContent=raw?'Saved locally':'Local plan';
  $('saved').classList.remove('failure');
@@ -2640,7 +3343,7 @@ function resetPlan(){
  if(!builtIns.has(activeId))return;
  remember();
  room=sample(activeId);
- selected=room.cells?null:room.items[0]?.id;
+ selected=null;roomPicked=false;
  activeRoom=room.cells?.[0]?.id;partition=null;hidden.clear();
  fit();setMode('move');save();
 }
@@ -2709,7 +3412,8 @@ $('fileMenu').onclick=()=>{
  $('fileFeedback').textContent='';
  $('planTitle').value='';
  $('startFrom').value='copy';
- $('fileSummary').textContent=planName()+' · '+(room.w*room.h/1e6).toFixed(1)+' m² · '+room.items.length+' items';
+ $('fileSummary').textContent=planName()+' · '+floorArea().toFixed(1)+' m² · '+room.items.length+' items';
+ $('planPlaces').replaceChildren(...Places.menu().map(m=>{const b=document.createElement('button');b.type='button';b.textContent=m.label;b.onclick=()=>{$('files').close();m.fn()};return b}));
  $('files').showModal();
 };
 $('createPlan').onsubmit=e=>{
@@ -2740,6 +3444,38 @@ window.addEventListener('beforeunload',e=>{
  if(unsaved){e.preventDefault();e.returnValue=''}
 });
 
+// Side quest puts plans on slides. It opens this page out of sight with ?picture and asks for a plan;
+// the answer is its drawing, one part for each layer, so a slide can switch the layers on and off.
+// Nothing is saved or changed here: the current plan stays the current plan.
+const pictureMode=new URLSearchParams(location.search).has('picture')&&parent!==window;
+function planPicture(id){
+ const raw=localStorage.getItem(planPrefix+id),built=builtIns.has(id);
+ if(raw===null&&!built)throw Error('This plan is no longer in Floorplan.');
+ const old=built&&raw===null&&localStorage.getItem('floorplan.prototype.'+id);
+ room=raw!==null?readDocument(JSON.parse(raw)).layout:old?validateLayout(JSON.parse(old)):sample(id);
+ selected=null;roomPicked=false;mode='picture';measure=[];activeRoom=null;partition=null;
+ const kinds=[...new Set(room.items.map(layer))].filter(k=>k!=='Layout');
+ hidden.clear();for(const k of kinds)hidden.add(k);
+ draw([]);
+ const base=svg.innerHTML;hidden.clear();
+ const layers=kinds.map(k=>({name:k,color:services[k]?.[1]||'#38866e',names:room.items.filter(i=>layer(i)===k).map(i=>i.name),svg:room.items.filter(i=>layer(i)===k).map(i=>shape(i,false)).join('')}));
+ return {plan:id,title:raw!==null?JSON.parse(raw).title||id:id,x:-850,y:-750,w:room.w+1150,h:room.h+1050,base,layers};
+}
+function planList(){
+ const own=[];
+ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(planPrefix))try{const d=JSON.parse(localStorage.getItem(k));own.push({id:d.id,title:d.title})}catch{}}
+ return [...own,...[...builtIns].filter(id=>!own.some(p=>p.id===id)&&!id.startsWith('Blank')).map(id=>({id,title:id,example:true}))];
+}
+function servePictures(){
+ addEventListener('message',e=>{
+  if(e.source!==parent||e.origin!==location.origin||!e.data?.floorplan)return;
+  const {n,get}=e.data;let answer;
+  try{answer=get?{picture:planPicture(get)}:{list:planList()}}catch(x){answer={error:x.message}}
+  parent.postMessage({floorplan:1,n,...answer},location.origin);
+ });
+ parent.postMessage({floorplan:1,ready:true},location.origin);
+}
+
 let shellUp=false;function shellReady(){return shellUp}
 // The plan fills the window. Sizes and the first actions sit beside the item,
 // distances are drawn on the plan, and Details holds the rest.
@@ -2751,7 +3487,7 @@ Phone.init({panel:panel_,open:openDetails,close:closeDetails,refresh:()=>render(
 function planDistances(){
  svg.querySelector('#planDistances')?.remove();
  const i=current();if(!i||service(i)||drag?.rotate||['Door','Window','Walkway'].includes(i.type)||mode!=='move'||isWall(i)&&tilt(i))return;
- const b=extent(i),cy=b.y+b.h/2,cx=b.x+b.w/2,others=solids().filter(a=>a.id!==i.id&&visible(a)&&(isWall(a)?!tilt(a):!isWall(i))).map(a=>extent(a));
+ const b=extent(i),cy=b.y+b.h/2,cx=b.x+b.w/2,others=floorVoids().concat(solids().filter(a=>a.id!==i.id&&visible(a)&&(isWall(a)?!tilt(a):!isWall(i))).map(a=>extent(a)));
  // To the nearest thing on each side: another item, or the outer wall.
  const across=others.filter(o=>o.y<cy&&o.y+o.h>cy),down=others.filter(o=>o.x<cx&&o.x+o.w>cx);
  const left=Math.max(0,...across.filter(o=>o.x+o.w<=b.x+1).map(o=>o.x+o.w)),right=Math.min(room.w,...across.filter(o=>o.x>=b.x+b.w-1).map(o=>o.x));
@@ -2762,13 +3498,32 @@ function planDistances(){
  // A wall only needs the clear space on either side of it.
  const sides=!isWall(i)||b.h>b.w,ends=!isWall(i)||b.w>=b.h;
  g.innerHTML=(sides?part(left,cy,b.x,cy)+part(b.x+b.w,cy,right,cy):'')+(ends?part(cx,top,cx,b.y)+part(cx,b.y+b.h,cx,bottom):'');
- const handle=$('rotateHandle')||$('wallHandles');handle?svg.insertBefore(g,handle):svg.append(g);
+ const handle=$('rotateHandle')||$('wallHandles');handle?svg.insertBefore(g,handle):svg.append(g);clearDistances(g);
+}
+// A figure on a distance slides along its line until it is clear of the names on the plan.
+function clearDistances(g){
+ const names=[...svg.querySelectorAll('text')].filter(t=>!g.contains(t)).map(t=>t.getBoundingClientRect()),k=svg.getScreenCTM().a;
+ for(const box of g.querySelectorAll('rect')){
+  const [x,y,X,Y]=box.previousElementSibling.getAttribute('d').match(/-?[\d.]+/g).map(Number),up=x===X,b=box.getBoundingClientRect(),room=(Math.hypot(X-x,Y-y)*k-(up?b.height:b.width))/2;
+  const hits=d=>names.some(n=>{const l=b.left+(up?0:d),t=b.top+(up?d:0);return n.left<l+b.width+3&&n.right>l-3&&n.top<t+b.height+3&&n.bottom>t-3});
+  if(!hits(0))continue;
+  for(let d=4;d<room;d+=4){const to=!hits(d)?d:!hits(-d)?-d:0;if(!to)continue;const by=up?`translate(0 ${to/k})`:`translate(${to/k} 0)`,t=box.nextElementSibling;box.setAttribute('transform',by);t.setAttribute('transform',by+' '+(t.getAttribute('transform')||''));break}
+ }
+}
+// The bar keeps off names, distances and, where it can, the other items.
+function planAround(){
+ const box=e=>e.getBoundingClientRect(),i=current(),own=i&&svg.querySelector('[data-id="'+i.id+'"]'),near={hard:[],soft:[box($('checkPill'))]};
+ for(const t of svg.querySelectorAll('text'))if(!own?.contains(t))near.hard.push(box(t));
+ for(const r of svg.querySelectorAll('#planDistances rect'))near.hard.push(box(r));
+ for(const t of svg.querySelectorAll('[data-id]'))if(t!==own){const r=box(t);if(r.width<600)near.soft.push(r)}
+ return near;
 }
 function shellBar(){
  const i=current(),btn=(k,l,t='')=>`<button type="button" data-bar="${k}" title="${t||l}">${l}</button>`,sep='<i class="ui-sep"></i>',tail=sep+`<button type="button" data-bar="details" aria-pressed="${detailsOpen()}">Details</button>`;
  const num=(k,l,v)=>`<label class="ui-value"><small>${l}</small><input type="number" data-size="${k}" value="${v}" aria-label="${l==='W'?'Width':'Depth'} in mm"></label>`;
  let html='',rect=null;
  if(mode==='wall')return wallBar();
+ if(mode==='shape')return shapeBar();
  if(mode!=='move')html='';
  else if(isWall(i)){
   const l=wallLine(i),field=(k,name,full,v)=>`<label class="ui-value"><small>${name}</small><input type="number" data-size="${k}" value="${Math.round(v)}" aria-label="${full} in mm"></label>`;
@@ -2785,8 +3540,8 @@ function shellBar(){
   html=`<span class="ui-name">Shared wall</span><button data-floor-action="door">＋ Doorway</button><button data-floor-action="double">＋ Double doors</button>`+tail;
   rect=()=>svg.querySelector('[data-wall="'+partition+'"]')?.getBoundingClientRect();
  }else if(room.cells&&activeRoom&&roomPicked){
-  html=`<span class="ui-name">${esc(room.names[activeRoom])}</span>`+btn('splitX','Split ↔')+btn('splitY','Split ↕')+tail;
-  rect=()=>{const c=parts(activeRoom)[0],m=svg.getScreenCTM(),x=c.x*m.a+m.e,y=c.y*m.d+m.f;return{left:x,right:x+c.w*m.a,width:c.w*m.a,top:y+70,bottom:y+c.h*m.d}};
+  html=`<span class="ui-name">${esc(room.names[activeRoom])}</span>`+'<button type="button" class="phone-only" data-bar="insert">＋ Insert</button>'+btn('splitX','Split ↔')+btn('splitY','Split ↕')+tail;
+  rect=()=>{const c=room.cells&&parts(activeRoom)[0];if(!c)return null;const m=svg.getScreenCTM(),x=c.x*m.a+m.e,y=c.y*m.d+m.f;return{left:x,right:x+c.w*m.a,width:c.w*m.a,top:y+70,bottom:y+c.h*m.d}};
  }
  UI.select(String(selected??partition??activeRoom),html,root=>{
   for(const f of root.querySelectorAll('[data-size]'))f.onchange=()=>{const field=$('properties').querySelector('[data-field="'+f.dataset.size+'"]');if(!field)return;field.value=f.value;field.dispatchEvent(new Event('change',{bubbles:true}));const now=current(),l=isWall(now)&&wallLine(now);f.value=l?Math.round(f.dataset.size==='length'?l.length:l.t):isOpening(now)?Math.round(openWidth(now)):now?.[f.dataset.size]??f.value};
@@ -2794,6 +3549,7 @@ function shellBar(){
    if(b.dataset.floorAction)return floorAction(b);
    const k=b.dataset.bar;
    if(k==='details')return detailsOpen()?(keep_('floorplan.pin','0'),closeDetails()):(openDetails(),shellBar());
+   if(k==='insert')return openCatalogue();
    if(k==='near'){UI.open(b,$('distances').innerHTML,{width:230,label:'Nearest connections'});return}
    if(k==='addDoor')return addToWall('Door');
    if(k==='addWindow')return addToWall('Window');
@@ -2801,9 +3557,8 @@ function shellBar(){
    if(k.startsWith('split'))return setMode(k);
    action(k)};
   if(i?.locked)root.querySelectorAll('[data-size],[data-bar=rotate],[data-bar=delete]').forEach(x=>x.disabled=true);
- },rect);
+ },rect,planAround);
 }
-let roomPicked=false;
 svg.addEventListener('pointerup',()=>{roomPicked=true;setTimeout(shellBar)});
 function shellRender(issues){
  planDistances();shellBar();
@@ -2825,22 +3580,278 @@ roomBox.addEventListener('click',e=>{if(e.target.closest('[data-zone]')){roomPic
 $('findButton').onclick=e=>UI.finder(e.currentTarget,'Find an item, room or command',q=>[
  ...room.items.filter(i=>i.name.toLowerCase().includes(q)).map(i=>({label:i.name,kind:service(i)?'Service':'Item',fn:()=>{selected=i.id;setMode('move')}})),
  ...(room.cells?zones().filter(z=>room.names[z].toLowerCase().includes(q)).map(z=>({label:room.names[z],kind:'Room',fn:()=>{selectRoom(z);roomPicked=true;shellBar()}})):[]),
- ...[['Insert a part','browse'],['Draw walls','wallButton'],['Measure a distance','measureButton'],['Room size','sizeButton'],['Show or hide layers','layersButton'],['Plans, backups and recovery','fileMenu'],['Layout checks','checkPill'],['Undo','undo'],['Reset this plan','reset']].filter(c=>c[0].toLowerCase().includes(q)).map(([label,id])=>({label,kind:'Command',fn:()=>$(id).click()}))]);
+ ...[['Insert a part','browse'],['Draw walls','wallButton'],['Measure a distance','measureButton'],['Floor shape and size','sizeButton'],['Show or hide layers','layersButton'],['Plans, backups and recovery','fileMenu'],['Layout checks','checkPill'],['Undo','undo'],['Redo','redo'],...($('reset').hidden?[]:[['Reset to the original','reset']])].filter(c=>c[0].toLowerCase().includes(q)).map(([label,id])=>({label,kind:'Command',fn:()=>$(id).click()}))]);
+// A phone keeps one row at the top; the rest is behind ⋯.
+$('moreButton').onclick=e=>{
+ const p=UI.open(e.currentTarget,'<div class="more-list">'+[['Find an item or command','findButton'],...(room.cells?[['Rooms','roomsButton']]:[]),['Layers','layersButton'],['Floor shape','sizeButton'],['Layout checks','checkPill'],['File','fileMenu']].map(([l,id])=>`<button type="button" data-for="${id}">${l}</button>`).join('')+'</div>',{width:230,label:'More'});
+ if(p)p.onclick=v=>{const b=v.target.closest('[data-for]');if(b){UI.close();$(b.dataset.for).click()}};
+};
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('findButton').click()}});
-$('sizeButton').addEventListener('click',()=>{openDetails();setMode('move')});
 addEventListener('resize',()=>UI.placeBar());
 if(Phone.pinned)openDetails();
 backLayers.push(()=>{if(wallChain){endChain();render();return true}if(mode!=='move'){setMode('move');return true}},()=>{if(detailsOpen()){keep_('floorplan.pin','0');closeDetails();return true}});
 shellUp=true;
+
+/* ------------------------------------------------------------------ where a document is kept besides this app
+   Every document is saved in the app itself as it is worked on, online or not. It can also have one place
+   outside: a file on this computer (the Windows app) or the server. From then on each change goes there
+   too. When the server cannot be reached the change waits here and is sent once it can.
+
+   localStorage 'place.<kind>.<id>' = { type: 'file', path, name, stamp } or { type: 'server', rev }, with
+     mark      a fingerprint of the document as it was last sent or fetched: a different one means unsent work
+     conflict  the other version's line, when both sides have changed since
+
+   What is written is the document with its attachments inside, the same as each app's own backup. */
+const Places = (() => {
+  const desk = window.desktop || null, web = /^https?:$/.test(location.protocol), able = !nativeApp && (!!desk || web) && window.parent === window;
+  const APPS = [{"id": "linkboard", "name": "Linkboard", "tagline": "Drawings: boxes, signals, buses and parts", "path": "", "bg": "linear-gradient(135deg,#34d399,#059669)", "icon": "\u003csvg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\">\u003crect x=\"2\" y=\"3\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003crect x=\"11\" y=\"12\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003cpath d=\"M5.5 8v4a2.5 2.5 0 0 0 2.5 2.5h3\"/>\u003c/svg>"}, {"id": "sidequest", "name": "Side quest", "tagline": "Presentations with side quests and a map", "path": "sidequest/", "bg": "linear-gradient(135deg,#818cf8,#4f46e5)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke-linecap=\"round\">\u003cpath d=\"M3 15h18\" stroke=\"#fff\" stroke-width=\"2.2\"/>\u003cpath d=\"M7.5 15c0-6 9-6 9 0\" stroke=\"#fbbf24\" stroke-width=\"2.2\"/>\u003ccircle cx=\"3.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003ccircle cx=\"20.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003c/svg>"}, {"id": "floorplan", "name": "Floorplan", "tagline": "Room layouts, walkways and service points", "path": "floorplan/", "bg": "linear-gradient(135deg,#2dd4bf,#0d9488)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"white\" stroke-width=\"2\">\u003cpath d=\"M3 3H21V21H3ZM3 14H11V3M15 14H21\"/>\u003c/svg>"}, {"id": "plotline", "name": "Plotline", "tagline": "Data and plots, ready for a presentation", "path": "plotline/", "bg": "linear-gradient(135deg,#fb923c,#db2777)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 4v16h16\"/>\u003cpath d=\"M7.5 15.5l4-5 3 2.5 5-7\"/>\u003c/svg>"}, {"id": "partlist", "name": "Partlist", "tagline": "Bills of materials, reviewed in 3D", "path": "partlist/", "bg": "linear-gradient(135deg,#60a5fa,#1d4ed8)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 5h9M8 10h9M8 15h4M4 5v10a5 5 0 0 0 4 0\"/>\u003cpath d=\"M17.5 13.5l3.5 2v4l-3.5 2-3.5-2v-4z\"/>\u003c/svg>"}];
+  const KINDS = {
+    drawing: { app: 'linkboard', key: 'linkboard.doc.', noun: 'drawing', ext: 'linkboard', files: 'evidenceFiles', id: 'd' },
+    deck: { app: 'sidequest', key: 'sidequest.deck.', noun: 'presentation', ext: 'sidequest', files: '_files', id: 'k' },
+    floorplan: { app: 'floorplan', key: 'floorplan.plan.', noun: 'floor plan', ext: 'floorplan', files: '_files', id: 'p' },
+    plotline: { app: 'plotline', key: 'plotline.doc.', noun: 'plot project', ext: 'plotline', files: 'files', id: 'g' },
+    partlist: { app: 'partlist', key: 'partlist.bom.', noun: 'parts list', ext: 'partlist', files: 'file', id: 'b' },
+  };
+  const appOf = kind => APPS.find(a => a.id === KINDS[kind].app) || { name: kind, path: '', bg: '#64748b', icon: '' };
+  const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } }, del(k) { try { localStorage.removeItem(k); } catch {} } };
+  const cap = s => s[0].toUpperCase() + s.slice(1), say = m => toast(m);
+  let A = null, server = web || desk ? 'unknown' : 'none', shown = null, sentRaw = null, state = { k: '' }, retryT = 0, sendT = 0, chip = null;
+
+  /* ---- records and fingerprints */
+  const recKey = (kind, id) => `place.${kind}.${id}`;
+  const rec = (kind, id) => { try { return JSON.parse(store.get(recKey(kind, id)) || 'null'); } catch { return null; } };
+  const keep = (kind, id, r) => store.set(recKey(kind, id), JSON.stringify(r)), forget = (kind, id) => store.del(recKey(kind, id));
+  const raw = (kind, id) => store.get(KINDS[kind].key + id), read = (kind, id) => { try { return JSON.parse(raw(kind, id) || 'null'); } catch { return null; } };
+  function markOf(d) {   /* what a person changed; not when it was saved, or pictures the app makes by itself */
+    const { updated, updatedAt, layoutCache, current, schemaKind, schemaVersion, ...own } = d; if (own.model) { const { pic, ...m } = own.model; own.model = m; }
+    const t = JSON.stringify(own); let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+    a = Math.imul(a ^ a >>> 16, 2246822507) ^ Math.imul(b ^ b >>> 13, 3266489909); b = Math.imul(b ^ b >>> 16, 2246822507) ^ Math.imul(a ^ a >>> 13, 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36) + '.' + t.length.toString(36);
+  }
+  const marks = new Map();
+  function mark(kind, id) { const t = raw(kind, id), k = kind + id, was = marks.get(k); if (!t) return null; if (was?.t === t) return was.m; let m; try { m = markOf(JSON.parse(t)); } catch { return null; } marks.set(k, { t, m }); return m; }
+
+  /* ---- attachments go in and out with the document */
+  const FILE_KEYS = ['fileId', 'compareFileId', 'asset'], goodId = s => typeof s === 'string' && /^[\w-]{1,80}$/.test(s);
+  function eachFile(d, fn) { const go = x => { if (Array.isArray(x)) x.forEach(go); else if (x && typeof x === 'object') for (const k of Object.keys(x)) { if (FILE_KEYS.includes(k) && goodId(x[k])) fn(x, k); else if (typeof x[k] === 'object') go(x[k]); } }; go(d); }
+  const toURL = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsDataURL(b); });
+  function toBlob(u) { const m = /^data:([^,;]*)[^,]*;base64,/.exec(u); if (!m) throw Error('An attachment in this file is damaged'); const s = atob(u.slice(u.indexOf(',') + 1)), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return new Blob([a], { type: m[1] }); }
+  function evidence(method, arg) {
+    return new Promise((ok, no) => { const q = indexedDB.open('linkboard-evidence', 1); q.onupgradeneeded = () => q.result.createObjectStore('files', { keyPath: 'id' }); q.onerror = () => no(q.error); q.onsuccess = () => { const db = q.result, tx = db.transaction('files', method === 'get' ? 'readonly' : 'readwrite'), op = tx.objectStore('files')[method](arg); tx.oncomplete = () => ok(op.result); tx.onabort = () => no(tx.error); db.close(); }; });
+  }
+  const files = kind => kind === 'drawing' ? { get: async id => (await evidence('get', id))?.file, put: (id, file) => evidence('put', { id, file }) }
+    : { get: async id => (typeof FILES === 'object' && await FILES.get(id)) || vaultOp('get', id), put: async (id, b) => { await vaultOp('put', b, id); if (typeof FILES === 'object') FILES.mem.set(id, b); } };
+  async function pack(kind, d) {
+    const F = files(kind), into = KINDS[kind].files, all = {}, names = {}; eachFile(d, (x, k) => { if (k !== 'asset') names[x[k]] ||= x.name || x.filename || x[k]; });
+    for (const id of Object.keys(names)) { const b = await F.get(id); if (!(b instanceof Blob)) { const e = Error(`“${names[id]}” is not in this app. Attach it again, or take it off, and it will be sent.`); e.missing = true; throw e; } all[id] = await toURL(b); }
+    const some = Object.keys(all).length; return !some ? d : kind === 'partlist' ? { ...d, file: all[d.model?.fileId] } : { ...d, [into]: all };
+  }
+  /* An attachment keeps its name here unless something else already goes by it. */
+  async function unpack(kind, d) {
+    const F = files(kind), into = KINDS[kind].files, box = d[into]; delete d[into]; if (!box) return d; const all = kind === 'partlist' ? { [d.model?.fileId]: box } : box, to = new Map();
+    if (typeof all !== 'object') throw Error('The attachments in this file are damaged');
+    const used = new Set(); eachFile(d, (x, k) => used.add(x[k]));
+    for (const id of used) if (Object.hasOwn(all, id)) {
+      const b = toBlob(all[id]), was = await F.get(id); if (!(was instanceof Blob)) { await F.put(id, b); continue; }
+      if (was.size === b.size) { const [p, q] = (await Promise.all([was.arrayBuffer(), b.arrayBuffer()])).map(x => new Uint8Array(x)); if (p.every((v, i) => v === q[i])) continue; }
+      const n = 'f' + Math.random().toString(36).slice(2, 12); await F.put(n, b); to.set(id, n);
+    }
+    if (to.size) eachFile(d, (x, k) => { if (to.has(x[k])) x[k] = to.get(x[k]); }); return d;
+  }
+
+  /* ---- the server */
+  class Away extends Error {}
+  async function ask(path = '', opt = {}, ms = 12000) {
+    const stop = new AbortController(), t = setTimeout(() => stop.abort(), ms); let r;
+    try { r = await fetch('/api/files' + path, { cache: 'no-store', signal: stop.signal, ...opt }); } catch { server = 'off'; throw new Away('The server did not answer'); } finally { clearTimeout(t); }
+    if (r.status === 503 && r.headers.get('X-Linkboard') === 'away' || [502, 504].includes(r.status)) { server = r.headers.get('X-Why') === 'none' ? 'none' : 'off'; throw new Away('The server did not answer'); }
+    if (!/json/.test(r.headers.get('Content-Type') || '') && r.status !== 204) { server = 'none'; throw new Away('There is no document store at this address'); } server = 'on'; return r;
+  }
+  const at = (kind, id) => `/${kind}/${encodeURIComponent(id)}`;
+  const DEVICE = desk?.device || (() => { const u = navigator.userAgent; return 'Browser on ' + (/Android/.test(u) ? 'Android' : /iPhone|iPad/.test(u) ? 'iOS' : /Windows/.test(u) ? 'Windows' : /Mac OS/.test(u) ? 'a Mac' : 'Linux'); })();
+  async function listAll() { const j = await (await ask()).json(); return Array.isArray(j.files) ? j.files.filter(f => KINDS[f?.kind] && typeof f.id === 'string') : []; }
+
+  /* ---- sending one document to its place. One at a time for each. */
+  const jobs = new Map();
+  function push(kind, id, force) { const k = kind + '/' + id, p = (jobs.get(k) || Promise.resolve()).then(() => pushNow(kind, id, force)).catch(e => ({ k: 'error', msg: e.message })); jobs.set(k, p); p.finally(() => { if (jobs.get(k) === p) jobs.delete(k); }); return p; }
+  async function pushNow(kind, id, force) {
+    const r = rec(kind, id), m = mark(kind, id); if (!r || !m || r.type === 'file' && !desk) return { k: '' }; if (r.conflict && !force) return { k: 'conflict' }; if (r.gone && !force) return { k: 'gone' }; if (r.mark === m && !force) return { k: 'ok' };
+    const text = JSON.stringify(await pack(kind, { ...read(kind, id), schemaKind: kind, schemaVersion: 1 })), same = q => q && q.type === r.type && q.path === r.path, done = more => { const q = rec(kind, id); if (!same(q)) return { k: '' }; const { conflict, gone, ...rest } = q; keep(kind, id, { ...rest, ...more, mark: m, at: Date.now(), size: text.length }); return { k: 'ok' }; };
+    const fail = more => { const q = rec(kind, id); if (same(q)) keep(kind, id, { ...q, ...more }); return { k: Object.keys(more)[0] }; };
+    if (r.type === 'file') { const a = await desk.write(r.path, text, force ? null : r.stamp || null); if (a.stamp) return done({ stamp: a.stamp }); if (a.changed) return fail({ conflict: { updated: a.updated || Date.now(), by: '' } }); if (a.gone) return fail({ gone: 1 }); return { k: 'error', msg: a.error || 'The file could not be written' }; }
+    let a; try { a = await ask(at(kind, id), { method: 'PUT', body: text, headers: { 'Content-Type': 'application/json', 'If-Match': String(r.rev || 0), 'X-Mark': m, 'X-Device': encodeURIComponent(DEVICE) } }, 20000 + text.length / 100); } catch (e) { if (e instanceof Away) return { k: 'away' }; throw e; }
+    const line = await a.json(); if (a.ok) return done({ rev: line.rev }); if (a.status !== 409) return { k: 'error', msg: line.error || 'The server refused it' };
+    if (line.mark === m) return done({ rev: line.rev }); /* it had arrived; only the answer was lost */ if (!line.rev) return fail({ gone: 1 }); return fail({ conflict: line });
+  }
+
+  /* ---- the document that is open */
+  const cur = () => { const id = A?.id(); return id ? { id, r: rec(A.kind, id) } : null; }, typing = () => { const e = document.activeElement; return !!e && (e.isContentEditable || e.matches('input:not([type=range],[type=checkbox],[type=radio],[type=button]),textarea')); };
+  const setState = (k, msg = '') => { state = { k, msg }; paint(); };
+  async function send(force) {
+    clearTimeout(sendT); sendT = 0; const c = cur(); if (!c?.r) return { k: '' }; const id = c.id, a = await push(A.kind, id, force); if (A.id() !== id) return a; setState(a.k, a.msg);
+    clearTimeout(retryT); if (a.k === 'away' || a.k === 'error') retryT = setTimeout(() => send(), a.k === 'away' ? 20000 : 60000); return a;
+  }
+  /* Has the other side changed? Without unsent work here, its version is shown; with it, the person decides. */
+  let looking = false;
+  async function look() {
+    const c = cur(); if (looking || !c?.r || c.r.conflict || A.busy?.()) return; looking = true;
+    try {
+      const { id, r } = c, kind = A.kind, now = () => rec(kind, id); if (jobs.has(kind + '/' + id)) return; let there, other;
+      if (r.type === 'file') { if (!desk) return; there = await desk.stat(r.path); if (!there) { const q = now(); if (q?.path === r.path) keep(kind, id, { ...q, gone: 1 }); setState('gone'); return; } if (there.stamp === now()?.stamp) { if (r.gone) { const { gone, ...q } = now(); keep(kind, id, q); setState('ok'); } return; } other = { updated: there.updated, by: '' }; }
+      else { if (!r.rev) return; const a = await ask(at(kind, id) + '?meta=1'); if (a.status === 404) { const q = now(); if (q?.rev === r.rev) { keep(kind, id, { ...q, gone: 1 }); setState('gone'); } return; } there = other = await a.json(); if (there.rev === now()?.rev) { if (state.k === 'away') setState(''), send(); return; } }
+      if (A.id() !== id || jobs.has(kind + '/' + id)) return; if (!(await A.flush())) return; const q = now(), m = mark(kind, id); if (!q || q.path !== r.path) return;
+      if (r.type === 'server' && there.mark === m) { keep(kind, id, { ...q, rev: there.rev, mark: m }); setState('ok'); return; }
+      if (q.mark !== m) { keep(kind, id, { ...q, conflict: other }); setState('conflict'); return; } if (typing() || A.busy?.()) return;
+      const got = await fetchFrom(kind, id, q), d = await ready(got.text, kind); if (d.id !== id) throw Error('Something else is saved there now'); if (A.id() !== id || !(await A.flush()) || mark(kind, id) !== m) return;
+      A.write(d); keep(kind, id, { ...q, ...got.place, mark: mark(kind, id), at: Date.now() }); await A.open(id); sentRaw = raw(kind, id); setState('ok'); say(r.type === 'file' ? 'Updated from the file' : `Updated from the server${other.by ? `: saved on ${other.by}` : ''}`);
+    } catch (e) { if (e instanceof Away) setState('away'); else setState('error', e.message); } finally { looking = false; }
+  }
+  async function fetchFrom(kind, id, r) {
+    if (r.type === 'file') { const f = await desk.read(r.path); if (f.error) throw Error(f.error); return { text: f.text, place: { stamp: f.stamp, size: f.text.length } }; }
+    const a = await ask(at(kind, id), {}, 120000); if (!a.ok) throw Error('It is not on the server any more'); return { text: await a.text(), place: { rev: +a.headers.get('X-Rev') } };
+  }
+  /* A document from outside, checked and with its attachments put away. */
+  async function ready(text, kind) {
+    let d; try { d = JSON.parse(text); } catch { throw Error('This file is damaged, or not one of these documents'); } if (!KINDS[d?.schemaKind]) throw Error('This is not a document from one of these apps'); if (kind && d.schemaKind !== kind) throw Error(`This is a ${KINDS[d.schemaKind].noun}`);
+    if (typeof d.id !== 'string' || !/^[\w.:-]{1,120}$/.test(d.id)) d.id = fresh(kind || d.schemaKind); A.check(d); return unpack(d.schemaKind, d);
+  }
+  const fresh = kind => KINDS[kind].id + Array.from(crypto.getRandomValues(new Uint32Array(2)), n => n.toString(36)).join('');
+  function copy(d, word) { const q = JSON.parse(JSON.stringify(d)); q.id = fresh(A.kind); q.title = `${String(d.title || 'Untitled').slice(0, 160)} (${word})`; A.write(q); return q; }
+
+  /* Opens a document from a place and keeps it tied to that place. Different work under the same id is kept as a copy. */
+  async function take(text, place) {
+    if (!(await A.flush())) throw Error('Save the open ' + KINDS[A.kind].noun + ' first'); const d = await ready(text, A.kind), id = d.id, mine = read(A.kind, id), r = rec(A.kind, id); let kept = null;
+    if (mine) { const m = mark(A.kind, id); if (m !== markOf(d) && r?.mark !== m) kept = copy(mine, 'earlier, from this app'); } A.write(d); keep(A.kind, id, { ...place, mark: mark(A.kind, id), at: Date.now() }); await A.open(id); shown = id; sentRaw = raw(A.kind, id); setState('ok'); say(kept ? `Opened. Your other version is kept as “${kept.title}”` : `Opened “${d.title}”`);
+  }
+  const goTo = (kind, ref) => { const a = appOf(kind); location.href = appPage((appOf(A.kind).path ? '../' : './') + a.path) + '?place=' + encodeURIComponent(ref); };
+  async function openServer(kind, id) { if (kind !== A.kind) { if (await A.flush()) goTo(kind, `server:${kind}:${id}`); return; } const r = await fetchFrom(kind, id, { type: 'server' }); await take(r.text, { type: 'server', ...r.place }); }
+  async function openFile(path) {
+    const f = await desk.read(path); if (f.error) throw Error(f.error); let kind; try { kind = JSON.parse(f.text).schemaKind; } catch {} if (KINDS[kind] && kind !== A.kind) { if (await A.flush()) goTo(kind, 'file:' + f.path); return; } await take(f.text, { type: 'file', path: f.path, name: f.name, stamp: f.stamp, size: f.text.length });
+  }
+  const tell = async fn => { try { return await fn(); } catch (e) { say(e instanceof Away ? 'The server cannot be reached. ' + why() : e.message); } };
+  const why = () => desk ? 'Check the network, Tailscale and the server address.' : 'Check the network and Tailscale.';
+
+  async function saveTo(type) {
+    const id = await A.own(); if (!id) return; if (!(await A.flush())) return; const d = read(A.kind, id); if (!d) { say('There is nothing to save yet'); return; } let r = { type: 'server', rev: 0 };
+    if (type === 'file') { const f = await desk.pickSave((String(d.title || 'Untitled').replace(/[\\/:*?"<>|\x00-\x1f]+/g, ' ').trim() || 'Untitled') + '.' + KINDS[A.kind].ext); if (!f) return; r = { type: 'file', path: f.path, name: f.name }; }
+    else { const was = rec(A.kind, id); if (was?.type === 'server') r = was.gone ? { type: 'server', rev: 0 } : was; }
+    keep(A.kind, id, { ...r, mark: r.mark || '' }); shown = id; const a = await send(type === 'file'); if (a.k === 'ok') say(type === 'file' ? `Saved as ${r.name}. Changes go there from now on` : 'Saved to the server. Changes go there from now on'); else if (a.k === 'away') say('The server cannot be reached. It will be sent when it can'); else if (a.k === 'conflict') settle(); else if (a.msg) say(a.msg);
+  }
+
+  /* ---- both sides changed: one is opened, the other is kept as a copy */
+  function choose(title, text, buttons) {
+    return new Promise(ok => { const d = document.createElement('dialog'); d.className = 'pl-dlg pl-ask'; d.innerHTML = `<h2>${h(title)}</h2><p>${h(text)}</p><div class="pl-btns">${buttons.map(([k, l, c]) => `<button type="button" data-k="${k}" class="${c || ''}">${h(l)}</button>`).join('')}</div>`; let v = null; d.onclick = e => { const b = e.target.closest('[data-k]'); if (b) { v = b.dataset.k; d.close(); } }; d.addEventListener('keydown', e => e.stopPropagation()); d.onclose = () => { d.remove(); ok(v); }; document.body.append(d); d.showModal(); });
+  }
+  async function settle() {
+    const c = cur(); if (!c?.r?.conflict) return; const { id, r } = c, kind = A.kind, on = r.type === 'file' ? 'in the file' : 'on the server', o = r.conflict;
+    const v = await choose('Changed in two places', `“${A.title()}” was changed here and ${on}${o.by ? `, on ${o.by}` : ''}${o.updated ? `, ${when(o.updated)}` : ''}. Choose which one to go on with. The other is kept as a copy.`, [['mine', 'Go on with mine', 'primary'], ['theirs', `Open the one ${on}`], ['', 'Decide later']]); if (!v) return;
+    await tell(async () => {
+      const got = await fetchFrom(kind, id, r), d = await ready(got.text, kind); if (A.id() !== id || !(await A.flush())) return; let q;
+      if (v === 'mine') { q = copy(d, 'from ' + (r.type === 'file' ? 'the file' : 'the server')); const { conflict, ...rest } = rec(kind, id) || r; keep(kind, id, { ...rest, ...got.place, mark: '' }); await send(true); }
+      else { q = copy(read(kind, id), 'my version'); d.id = id; A.write(d); const { conflict, ...rest } = rec(kind, id) || r; keep(kind, id, { ...rest, ...got.place, mark: mark(kind, id), at: Date.now() }); await A.open(id); sentRaw = raw(kind, id); setState('ok'); }
+      say(`The other version is kept as “${q.title}”`);
+    });
+  }
+
+  /* ---- the button beside the name says where it is saved, and changes it */
+  const when = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+  const ICON = { file: '<path d="M4 1.8h5L12.5 5v9.2H4zM9 1.8V5h3.5"/>', server: '<path d="M4.6 12.5a3.1 3.1 0 0 1-.3-6.2 4 4 0 0 1 7.7 1 2.6 2.6 0 0 1 0 5.2z"/>', '': '<path d="M8 2.5v7M5 7l3 3 3-3M3 12.8h10"/>' }, svg = t => `<svg viewBox="0 0 16 16" aria-hidden="true">${ICON[t]}</svg>`;
+  function words() {
+    const r = cur()?.r; if (!r) return ['', 'Save to…', `This ${KINDS[A.kind].noun} is saved in this app only`]; const file = r.type === 'file', name = file ? r.name : 'Server', k = r.conflict ? 'conflict' : r.gone ? 'gone' : state.k;
+    return [r.type, name + ({ conflict: ': changed there too', gone: file ? ': file is missing' : ': removed there', away: ': waiting', error: ': not sent' }[k] || ''), { conflict: 'Changed here and there. Click to choose', gone: file ? `${r.path} was moved or deleted` : 'It was removed from the server', away: 'The server cannot be reached. Changes are kept here and sent when it can', error: state.msg, busy: 'Sending…' }[k] || `Saved ${file ? 'in ' + r.path : 'on the server'}`, k];
+  }
+  const usable = () => able && !!A && (!!desk || server === 'on' || server === 'off' && !!cur()?.r);
+  function paint() { if (!chip) return; chip.hidden = !usable(); if (chip.hidden) return; const [t, label, title, k] = words(), html = svg(t) + `<span>${h(label)}</span>`; if (chip.innerHTML !== html) chip.innerHTML = html; chip.title = title; chip.className = 'pl-chip' + (['conflict', 'gone', 'error'].includes(k) ? ' bad' : k === 'away' ? ' wait' : t ? '' : ' none') + (t === 'server' ? ' server' : ''); chip.setAttribute('aria-label', label + '. ' + title); }
+  function panel(anchor) {
+    const c = cur(), r = c?.r, [, , title] = words(), b = (k, l, d = '') => `<button type="button" data-p="${k}"><span>${h(l)}</span>${d ? `<small>${h(d)}</small>` : ''}</button>`, el = document.createElement('div'); el.className = 'pl-pop';
+    el.innerHTML = `<p>${h(title)}${r?.at && !r.conflict && !r.gone && !['away', 'error'].includes(state.k) ? `, ${when(r.at)}` : ''}.</p><div class="ui-hits">` + (r?.conflict ? b('settle', 'Choose a version…') : '') + (r && (r.gone || ['away', 'error'].includes(state.k)) ? b(r.gone && r.type === 'file' ? 'file' : r.gone ? 'server' : 'again', r.gone ? 'Save it there again' : 'Try now') : '')
+      + b('open', 'Open…', desk ? 'Ctrl+O' : 'from the server') + (desk ? b('file', r?.type === 'file' ? 'Save as another file…' : 'Save to a file…', 'Ctrl+Shift+S') : '') + (r?.type === 'server' ? '' : b('server', 'Save to the server', server === 'off' ? 'when it can be reached' : '')) + (r?.type === 'file' ? b('show', 'Show the file in its folder') : '') + (r ? b('stop', r.type === 'file' ? 'Stop saving to this file' : 'Stop saving to the server', 'stays in this app') : '') + (desk ? b('address', 'Server address…', { on: 'connected', off: 'not connected', none: 'not set' }[server] || '') : '') + '</div>';
+    el.onclick = e => { const k = e.target.closest('[data-p]')?.dataset.p; if (!k) return; UI.close(); ({ open: openDialog, file: () => tell(() => saveTo('file')), server: () => tell(() => saveTo('server')), settle, again: () => send(), show: () => desk.show(r.path), stop: () => { forget(A.kind, c.id); setState(''); say(r.type === 'file' ? 'The file stays as it is. Changes are saved in this app only' : 'The server keeps its version. Changes are saved in this app only'); }, address })[k](); };
+    UI.open(anchor, el, { width: 330, label: 'Where this is saved' });
+  }
+
+  /* ---- everything that can be opened: recent files here, and what is on the server */
+  async function openDialog() {
+    const dlg = document.createElement('dialog'); dlg.className = 'pl-dlg pl-open'; dlg.setAttribute('aria-label', 'Open'); let recent = [], there = null, q = '', msg = 'Looking…';
+    dlg.innerHTML = `<header><h2>Open</h2><input type="search" class="ui-search" placeholder="Search by name" aria-label="Search by name" autocomplete="off">${desk ? '<button type="button" data-o="browse" class="primary">Browse this computer…</button>' : ''}<button type="button" data-o="close" aria-label="Close">✕</button></header><div class="pl-list"></div><footer></footer>`;
+    const icon = kind => { const a = appOf(kind); return `<span class="pl-ic" style="background:${h(a.bg)}">${a.icon}</span>`; }, mb = n => n > 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' kB', hit = t => String(t).toLowerCase().includes(q);
+    const row = (kind, title, small, data, x = '') => `<div class="pl-row"><button type="button" ${data}>${icon(kind)}<span><b>${h(title)}</b><small>${small}</small></span></button>${x}</div>`;
+    const draw = () => {
+      const mine = k => k === A.kind ? 0 : 1, f = recent.filter(x => hit(x.name)), s = (there || []).filter(x => hit(x.title)).sort((a, b) => mine(a.kind) - mine(b.kind) || b.updated - a.updated), kindName = k => cap(KINDS[k].noun), own = s.filter(x => x.kind === A.kind), rest = s.filter(x => x.kind !== A.kind);
+      const lines = list => list.map(x => { const r = rec(x.kind, x.id); return row(x.kind, x.title, `${kindName(x.kind)} · ${when(x.updated)}${x.by ? ` on ${h(x.by)}` : ''} · ${mb(x.size)}${r?.type === 'server' ? ' · also in this app' : ''}`, `data-server="${h(x.kind + ':' + x.id)}"`, `<button type="button" class="pl-del" data-del="${h(x.kind + ':' + x.id)}" aria-label="Delete ${h(x.title)} from the server" title="Delete from the server">✕</button>`); }).join('');
+      dlg.querySelector('.pl-list').innerHTML = (desk ? `<h3>Files on this computer</h3>${f.map(x => row(x.kind, x.name, `${kindName(x.kind)} · ${h(x.folder)}`, `data-file="${h(x.path)}"`)).join('') || `<p class="pl-none">${q ? 'No recent file has that in its name.' : 'Files you open or save show here.'}</p>`}` : '')
+        + `<h3>On the server</h3>${there === null ? `<p class="pl-none">${h(msg)}</p>` : lines(own) + (rest.length ? (own.length ? '<h4>From the other apps</h4>' : '') + lines(rest) : '') || `<p class="pl-none">${q ? 'Nothing on the server has that in its name.' : 'Nothing is saved on the server yet.'}</p>`}`;
+      const n = unsent().length; dlg.querySelector('footer').innerHTML = there && n ? `<button type="button" data-o="all">Save everything in this app to the server (${n})</button>` : '';
+    };
+    const load = async () => { try { there = await listAll(); } catch (e) { there = null; msg = !desk ? 'The server cannot be reached. ' + why() : server === 'none' ? 'No server address is set. Add one from the button beside the name of your work.' : 'The server cannot be reached. ' + why() + ' Your files here still open.'; } if (dlg.open) draw(); paint(); };
+    dlg.querySelector('input').oninput = e => { q = e.target.value.trim().toLowerCase(); draw(); }; dlg.addEventListener('keydown', e => e.stopPropagation()); dlg.onclose = () => dlg.remove();
+    dlg.onclick = async e => {
+      const b = e.target.closest('button'); if (e.target === dlg || b?.dataset.o === 'close') { dlg.close(); return; } if (!b) return; const { o, file, server: s, del } = b.dataset;
+      if (o === 'browse') { const f = await desk.pickOpen(); if (f) { dlg.close(); tell(() => openFile(f.path)); } } else if (o === 'all') { b.disabled = true; b.textContent = 'Saving…'; await sendEverything(); await load(); } else if (file) { dlg.close(); tell(() => openFile(file)); } else if (s) { dlg.close(); tell(() => openServer(...cut(s))); }
+      else if (del) { const [kind, id] = cut(del), x = there.find(f => f.kind === kind && f.id === id); if (await choose('Delete from the server?', `“${x.title}” is removed for every device. Copies already in an app or a file stay.`, [['', 'Keep it'], ['yes', 'Delete', 'danger']]) === 'yes') { await tell(async () => { await ask(at(kind, id), { method: 'DELETE' }); if (rec(kind, id)?.type === 'server') forget(kind, id); }); paint(); load(); } }
+    };
+    document.body.append(dlg); if (desk) recent = (await desk.recent()).filter(x => KINDS[x.kind]); draw(); dlg.showModal(); if (innerWidth > 700) dlg.querySelector('input').focus(); load();
+  }
+  const cut = s => { const i = s.indexOf(':'); return [s.slice(0, i), s.slice(i + 1)]; };
+  /* Work that is in this app only. Examples and the starting floor plans are not anybody's work. */
+  function unsent() { const out = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), kind = Object.keys(KINDS).find(n => k.startsWith(KINDS[n].key)); if (!kind) continue; const id = k.slice(KINDS[kind].key.length); if (!/^[\w.:-]{1,120}$/.test(id) || kind === 'floorplan' && !/^p/.test(id) || rec(kind, id)) continue; const d = read(kind, id); if (d && !d.example && !d.demo && d.id === id) out.push([kind, id]); } return out; }
+  async function sendEverything() {
+    if (!(await A.flush())) return; let n = 0, bad = 0; for (const [kind, id] of unsent()) { keep(kind, id, { type: 'server', rev: 0, mark: '' }); const a = await push(kind, id); if (a.k === 'ok') n++; else { if (a.k === 'error') { forget(kind, id); bad++; } if (a.k === 'away') break; } }
+    shown = null; say(`${n} saved to the server${bad ? `, ${bad} could not be sent because an attachment is missing` : ''}`); tick();
+  }
+
+  /* ---- the address of the server, in the Windows app */
+  async function address() {
+    const now = await desk.server(), d = document.createElement('dialog'); d.className = 'pl-dlg pl-ask'; d.innerHTML = `<form><h2>Server address</h2><p>The computer that runs Linkboard for your devices. Leave it empty to work on this computer only.</p><input class="ui-search" name="url" value="${h(now)}" placeholder="http://my-server:4200" aria-label="Server address" spellcheck="false" autocomplete="off"><p class="pl-say" role="status"></p><div class="pl-btns"><button type="submit" class="primary">Connect</button><button type="button" data-k>Cancel</button></div></form>`;
+    const out = d.querySelector('.pl-say'), form = d.querySelector('form'); d.querySelector('[data-k]').onclick = () => d.close(); d.addEventListener('keydown', e => e.stopPropagation()); d.onclose = () => { d.remove(); paint(); };
+    form.onsubmit = async e => { e.preventDefault(); out.textContent = 'Connecting…'; const a = await desk.setServer(form.url.value.trim()); if (a.error) { out.textContent = a.error; return; } server = 'unknown'; if (!a.url) { server = 'none'; d.close(); return; } try { const n = (await listAll()).length; d.close(); say(`Connected. ${n} document${n === 1 ? '' : 's'} on the server`); sweep(); send(); } catch { out.textContent = 'Saved, but the server did not answer. ' + why(); } }; document.body.append(d); d.showModal();
+  }
+
+  /* ---- keeping up. The document is compared with what was last sent, so the apps need not say when they save. */
+  let shownFile = null; /* a file opened twice brings its window to the front */
+  function tick() {
+    if (!A) return; const c = cur(), id = c?.id || null; if (desk) { const f = c?.r?.type === 'file' ? c.r.path : null; if (f !== shownFile) desk.showing(shownFile = f); } if (id !== shown) { shown = id; sentRaw = null; clearTimeout(sendT); clearTimeout(retryT); sendT = 0; state = { k: '' }; paint(); look(); }
+    if (!c?.r) { if (state.k) setState(''); return; } if (c.r.conflict || c.r.gone) { paint(); return; } const t = raw(A.kind, id); if (t === sentRaw) return; sentRaw = t; if (mark(A.kind, id) === c.r.mark) { if (['busy', ''].includes(state.k)) setState('ok'); return; }
+    if (state.k !== 'away') setState('busy'); clearTimeout(sendT); sendT = setTimeout(() => send(), Math.min(30000, 900 + (c.r.size || 0) / 1000));
+  }
+  /* Work done in another app, or before this one was closed, that still has to go. */
+  async function sweep() { const list = []; for (let i = 0; i < localStorage.length; i++) { const m = /^place\.([a-z]+)\.(.+)$/.exec(localStorage.key(i)); if (m && KINDS[m[1]]) list.push([m[1], m[2]]); } for (const [kind, id] of list) { if (kind === A.kind && id === A.id()) continue; if (raw(kind, id) === null) { forget(kind, id); continue; } if ((await push(kind, id)).k === 'away') break; } }
+  const greet = () => { if (!document.hidden && A) { look(); } };
+
+  function start(adapter) {
+    if (!able) return; A = adapter; const anchor = A.anchor(); chip = document.createElement('button'); chip.type = 'button'; chip.hidden = true; chip.id = 'place'; chip.setAttribute('aria-haspopup', 'dialog'); chip.onclick = () => cur()?.r?.conflict ? settle() : panel(chip); anchor.after(chip);
+    listAll().catch(() => {}).finally(() => { paint(); if (askedPlace) tell(() => askedPlace.startsWith('file:') ? desk ? openFile(askedPlace.slice(5)) : 0 : openServer(...cut(askedPlace.slice(7)))); sweep(); tick(); });
+    setInterval(tick, 1200); setInterval(greet, 25000); addEventListener('focus', greet); addEventListener('online', () => { sweep(); send(); }); addEventListener('storage', e => { if (e.key?.startsWith('place.')) paint(); });
+    if (!desk) { document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 's' && cur()?.r && !A.busy?.()) { e.preventDefault(); e.stopPropagation(); saveNow(); } }, true); return; }
+    document.addEventListener('keydown', e => { if (!(e.ctrlKey || e.metaKey) || e.altKey || A.busy?.() || document.querySelector('dialog[open]')) return; const k = e.key.toLowerCase(); if (k !== 's' && k !== 'o') return; e.preventDefault(); e.stopPropagation(); if (k === 'o') openDialog(); else if (e.shiftKey || !cur()?.r) tell(() => saveTo('file')); else saveNow(); }, true);
+    addEventListener('drop', e => { const f = [...e.dataTransfer?.files || []].find(x => Object.values(KINDS).some(k => x.name.toLowerCase().endsWith('.' + k.ext))); if (!f) return; e.preventDefault(); e.stopImmediatePropagation(); tell(async () => openFile(await desk.dropped(f))); }, true);
+    desk.onFlush(async () => { await A.flush(); const c = cur(); if (c?.r && mark(A.kind, c.id) !== c.r.mark) await send(); });
+  }
+  async function saveNow() { if (!(await A.flush())) return; if (cur()?.r?.conflict) { settle(); return; } const a = await send(), r = cur()?.r; say(a.k === 'ok' ? `Saved ${r.type === 'file' ? 'in ' + r.name : 'on the server'}` : a.k === 'away' ? 'Saved here. The server gets it when it can be reached' : a.msg || words()[2]); }
+  /* What the apps put in their own menus. */
+  const menu = () => !usable() ? [] : [{ label: desk ? 'Open a file, or from the server…' : 'Open from the server…', d: desk ? 'Ctrl+O' : '', fn: openDialog }, desk && { label: 'Save to a file…', d: 'Ctrl+Shift+S', fn: () => tell(() => saveTo('file')) }, cur()?.r?.type !== 'server' && { label: 'Save to the server', fn: () => tell(() => saveTo('server')) }].filter(Boolean);
+  return { start, menu, open: openDialog, get on() { return usable(); } };
+})();
+if (window.desktop) window.prompt = (text, value) => window.desktop.prompt(String(text ?? ''), String(value ?? ''));
+
+// A plan in a file or on the server. See shared/places.js.
+function startPlaces(){
+ Places.start({kind:'floorplan',anchor:()=>$('saved'),id:()=>builtIns.has(activeId)?null:activeId,title:planName,busy:()=>!!drag,
+  own(){if(builtIns.has(activeId)||storedVersion===null)createPlan(planName(),room);return save()&&activeId},
+  flush:()=>!unsaved||save(),check:d=>{readDocument(d);if(builtIns.has(d.id))d.id=uid('p')},
+  write(d){const doc=documentFor(d.id,d.title.slice(0,80)||'Untitled floor',d.layout);writePlan(doc);
+   const had=Array.from(planSelect.options).find(o=>o.value===doc.id);if(had)had.textContent=doc.title;else planSelect.add(new Option(doc.title,doc.id))},
+  open:id=>{$('files').close();openPlan(id)}});
+}
 
 const appsMenu = () => document.getElementById('appsw'), appsLogo = () => document.querySelector('#titlebar .logo');
 function closeApps() { appsMenu()?.classList.remove('on'); appsLogo()?.classList.remove('open'); appsLogo()?.setAttribute('aria-expanded', 'false'); }
 
 // Use the bundled manifest when apps.json is unavailable, including local files.
 function installAppSwitcher(APP_ID, APP_ROOT, saveBeforeSwitch) {
-  const APPS_BUILTIN = [{"id": "linkboard", "name": "Linkboard", "tagline": "Drawings: boxes, signals, buses and parts", "path": "", "bg": "linear-gradient(135deg,#34d399,#059669)", "icon": "\u003csvg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\">\u003crect x=\"2\" y=\"3\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003crect x=\"11\" y=\"12\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003cpath d=\"M5.5 8v4a2.5 2.5 0 0 0 2.5 2.5h3\"/>\u003c/svg>"}, {"id": "sidequest", "name": "Side quest", "tagline": "Presentations with side quests and a map", "path": "sidequest/", "bg": "linear-gradient(135deg,#818cf8,#4f46e5)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke-linecap=\"round\">\u003cpath d=\"M3 15h18\" stroke=\"#fff\" stroke-width=\"2.2\"/>\u003cpath d=\"M7.5 15c0-6 9-6 9 0\" stroke=\"#fbbf24\" stroke-width=\"2.2\"/>\u003ccircle cx=\"3.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003ccircle cx=\"20.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003c/svg>"}, {"id": "floorplan", "name": "Floorplan", "tagline": "Room layouts, walkways and service points", "path": "floorplan/", "bg": "linear-gradient(135deg,#2dd4bf,#0d9488)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"white\" stroke-width=\"2\">\u003cpath d=\"M3 3H21V21H3ZM3 14H11V3M15 14H21\"/>\u003c/svg>"}];
+  const APPS_BUILTIN = [{"id": "linkboard", "name": "Linkboard", "tagline": "Drawings: boxes, signals, buses and parts", "path": "", "bg": "linear-gradient(135deg,#34d399,#059669)", "icon": "\u003csvg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\">\u003crect x=\"2\" y=\"3\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003crect x=\"11\" y=\"12\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003cpath d=\"M5.5 8v4a2.5 2.5 0 0 0 2.5 2.5h3\"/>\u003c/svg>"}, {"id": "sidequest", "name": "Side quest", "tagline": "Presentations with side quests and a map", "path": "sidequest/", "bg": "linear-gradient(135deg,#818cf8,#4f46e5)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke-linecap=\"round\">\u003cpath d=\"M3 15h18\" stroke=\"#fff\" stroke-width=\"2.2\"/>\u003cpath d=\"M7.5 15c0-6 9-6 9 0\" stroke=\"#fbbf24\" stroke-width=\"2.2\"/>\u003ccircle cx=\"3.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003ccircle cx=\"20.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003c/svg>"}, {"id": "floorplan", "name": "Floorplan", "tagline": "Room layouts, walkways and service points", "path": "floorplan/", "bg": "linear-gradient(135deg,#2dd4bf,#0d9488)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"white\" stroke-width=\"2\">\u003cpath d=\"M3 3H21V21H3ZM3 14H11V3M15 14H21\"/>\u003c/svg>"}, {"id": "plotline", "name": "Plotline", "tagline": "Data and plots, ready for a presentation", "path": "plotline/", "bg": "linear-gradient(135deg,#fb923c,#db2777)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 4v16h16\"/>\u003cpath d=\"M7.5 15.5l4-5 3 2.5 5-7\"/>\u003c/svg>"}, {"id": "partlist", "name": "Partlist", "tagline": "Bills of materials, reviewed in 3D", "path": "partlist/", "bg": "linear-gradient(135deg,#60a5fa,#1d4ed8)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 5h9M8 10h9M8 15h4M4 5v10a5 5 0 0 0 4 0\"/>\u003cpath d=\"M17.5 13.5l3.5 2v4l-3.5 2-3.5-2v-4z\"/>\u003c/svg>"}];
   let appsList = null;
-  const updates = nativeApp && window.Capacitor?.Plugins?.AppUpdates;
+  const updates = nativeApp ? window.Capacitor?.Plugins?.AppUpdates : window.desktop?.updates;
   let checkPending = false, status = '';
   function updateFooter(m) {
     const button = m.querySelector('[data-update-check]');
@@ -2865,6 +3876,7 @@ function installAppSwitcher(APP_ID, APP_ROOT, saveBeforeSwitch) {
         const messages = {
           current: 'You’re up to date.',
           installing: 'Installing update…',
+          portable: 'Version ' + result.version + ' is out: ' + result.url,
           ready: 'Version ' + result.version + ' is ready. Leave the app to install it.',
           confirm: 'Version ' + result.version + ' is ready. Follow the Android prompts to update.'
         };
@@ -2924,6 +3936,7 @@ function installAppSwitcher(APP_ID, APP_ROOT, saveBeforeSwitch) {
   document.addEventListener('pointerdown', e => { if (appsMenu()?.classList.contains('on') && !e.target.closest('#appsw,#titlebar .logo')) closeApps(); }, true);
 }
 
-startPlans();
-installAppSwitcher('floorplan', '../', () => !unsaved || save());
+if(pictureMode)servePictures();
+else{startPlans();startPlaces()}
+if(!pictureMode)installAppSwitcher('floorplan', '../', () => !unsaved || save());
 </script></body></html>

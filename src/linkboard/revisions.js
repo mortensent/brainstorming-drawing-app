@@ -163,7 +163,7 @@ async function openRevisions(showSaved = false) {
     });
   };
   review.onclick = ()=>{
-    if (!/^https?:$/.test(location.protocol)) {
+    if (!hosted && !nativeApp) {
       status.textContent='Open Linkboard on the shared host to generate a Side quest presentation.'; return;
     }
     const win = presentationTarget();

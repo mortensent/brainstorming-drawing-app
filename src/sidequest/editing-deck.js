@@ -1,5 +1,6 @@
 /* ------------------------------------------------------------------ editing: deck, outline, inspector */
-function mutate(fn) { undoStack.push(JSON.stringify(deck)); if (undoStack.length > 120) undoStack.shift(); fn(); changed(); }
+function remember() { undoStack.push(JSON.stringify(deck)); if (undoStack.length > 120) undoStack.shift(); redoStack.length = 0; }
+function mutate(fn) { remember(); fn(); changed(); }
 let saveT, dirty = false;
 function flushDeck() {
   clearTimeout(saveT); saveT = null;
@@ -17,8 +18,12 @@ function changed(soft) {
   dirty = !VIEWER && !AUDIENCE;
   saveT = setTimeout(() => { flushDeck(); bc?.postMessage({ t:'deck', deck }); }, 250);
 }
-function undo() {
-  if (!undoStack.length) return; deck = JSON.parse(undoStack.pop());
+function undo() { step(undoStack, redoStack); }
+function redo() { step(redoStack, undoStack); }
+function step(from, to) {
+  /* A field that was only looked at leaves a step that changes nothing. */
+  const now = JSON.stringify(deck); while (from.length && from[from.length - 1] === now) from.pop();
+  if (!from.length) return; to.push(now); deck = JSON.parse(from.pop());
   /* undoing the first edit of an example stays in your copy */
   if (deck.demo && forked?.demo === deck.demo) { delete deck.demo; Object.assign(deck, { id: forked.id, title: forked.title, from: forked.demo }); }
   changed();
@@ -36,14 +41,14 @@ function render() {
   renderInspector();
   audienceFollow();
 }
-const stripThumb = s => st.view === 'scene' && $('#app').classList.contains('strip-on') ? `<span class="th"><span>${thumbHTML(s, '', '')}</span></span>` : '';
+const stripThumb = (s, on = '') => st.view === 'scene' && $('#app').classList.contains('strip-on') ? `<span class="th"><span>${thumbHTML(s, '', '')}</span>${on}</span>` : on;
 function renderOutline() {
   if (st.view === 'map') { $('#outline').innerHTML = ''; return; }
   const T = A.T, B = budgetS(), tt = trunkTime(); let h = T.length ? `<div class="oltime" title="The main path${B ? ', against the time for the talk' : ''}">⏱ Main path <b>${fmtM(tt)}</b>${B ? ` of ${fmtM(B)}${tt > B ? ' <b class="over">over</b>' : ''}` : ''}</div>` : '';
   const tm = s => { const x = secs(s); return `<span class="tm${x.src === 'guess' ? ' g' : ''}" title="${x.src === 'plan' ? 'Set by hand' : x.src === 'take' ? 'From rehearsals' : 'A guess: rehearse to measure it'}">${fmtM(x.v)}</span>`; };
   const tools = VIEWER ? '' : ROW_TOOLS;
-  const mainRow = (s, i) => `<div class="oli${st.sel === s.id ? ' sel' : ''}${s.hidden ? ' hid' : ''}" data-go="${s.id}">${stripThumb(s)}${tools}<span class="num">${slideNum(s)}</span><span class="t">${esc(sceneName(s))}</span>${s.key ? '<span class="star">★</span>' : ''}${tm(s)}</div>`;
-  const questRow = (q, x, j) => `<div class="oli q${st.sel === x.id ? ' sel' : ''}${x.hidden ? ' hid' : ''}" data-go="${x.id}" style="--qc:${q.color}">${stripThumb(x)}${tools}<span class="t">${j === 0 ? '<b>' + esc(q.name) + '</b> · ' : ''}${esc(sceneName(x))}</span>${j === 0 ? `<span class="tm qc" title="${esc(kindName(q))}: what taking it adds to the talk">${fmtM(questCost(q).add, true)}</span>` : ''}${j === q.steps.length - 1 ? `<span class="rj">↩ ${q.rejoin ? trunkNo(q.rejoin.id) : 'end'}</span>` : ''}</div>`;
+  const mainRow = (s, i) => `<div class="oli${st.sel === s.id ? ' sel' : ''}${s.hidden ? ' hid' : ''}" data-go="${s.id}">${stripThumb(s, (s.key ? '<span class="star" title="Key point">★</span>' : '') + tm(s))}${tools}<span class="num">${slideNum(s)}</span><span class="t">${esc(sceneName(s))}</span></div>`;
+  const questRow = (q, x, j) => `<div class="oli q${st.sel === x.id ? ' sel' : ''}${x.hidden ? ' hid' : ''}" data-go="${x.id}" style="--qc:${q.color}">${stripThumb(x, j === 0 ? `<span class="tm qc" title="${esc(kindName(q))}: what taking it adds to the talk">${fmtM(questCost(q).add, true)}</span>` : '')}${tools}<span class="t"${j === q.steps.length - 1 ? ` title="Comes back at ${q.rejoin ? slideNum(q.rejoin) : 'the end'}"` : ''}>${j === 0 && q.name !== sceneName(x) ? '<b>' + esc(q.name) + '</b> · ' : ''}${esc(sceneName(x))}</span></div>`;
   const questRows = (s, list) => list.map(q => q.steps.map((x, j) => A.quest.get(x.id).from === s ? questRow(q, x, j) : '').join('')).join('');
   const forks = stripForks();
   for (let i = 0, end = 0, open = null; i < T.length; i++) {
@@ -64,8 +69,8 @@ const tplMini = t => `<div class="mini">${(TEMPLATES.find(x => x[0] === t)?.[2] 
 function sceneSettings(s) {
   const q = A.quest.get(s.id), issues = A.issues.get(s.id) || [], others = deck.scenes.filter(x => x.id !== s.id);
   const anchors = s.c.diagram.boxes.filter(b => !['bar', 'term'].includes(b.shape));
-  return `<div class="sec"><h4>${A.tIdx.has(s.id) ? `Trunk scene ${s.hidden ? '· hidden' : trunkNo(s.id)}` : q ? `<span><span class="sw" style="background:${q.color}"></span> ${kindName(q)} · ${esc(q.name)}</span>` : s.hidden ? 'Trunk scene · hidden' : 'Unreachable scene'}<small>${slideNum(s)}</small></h4>
-    ${q?.route ? `<div class="ok">Shown when <b>${esc(q.name)}</b> is chosen${q.nested ? '' : ` on <b>${esc(sceneName(q.from))}</b>`}. ${q.rejoin ? `It carries on to <b>${trunkNo(q.rejoin.id)} · ${esc(sceneName(q.rejoin))}</b>.` : 'The talk ends there.'}</div>` : q ? `<div class="${q.rejoin || q.kind === 'stub' && !q.from.next || q.kind === 'alt' && q.skipped.length ? 'ok' : 'warn'}">${q.rejoin ? `${q.kind === 'alt' ? 'Detail path' : 'Stub'} from <b>${esc(sceneName(q.from))}</b>, step ${q.step + 1} of ${q.steps.length}. ${q.kind === 'alt' ? `It replaces <b>${q.skipped.map(x => esc(slideNum(x) + ' ' + sceneName(x))).join(', ')}</b> and rejoins` : 'It comes back'} at <b>${trunkNo(q.rejoin.id)} · ${esc(sceneName(q.rejoin))}</b>.` : q.kind === 'stub' && !q.from.next ? `Stub from <b>${esc(sceneName(q.from))}</b>, step ${q.step + 1} of ${q.steps.length}: extra slides after the last scene, so the talk ends after it.` : q.kind === 'alt' && q.skipped.length ? `Detail path from <b>${esc(sceneName(q.from))}</b>, step ${q.step + 1} of ${q.steps.length}. It replaces the rest of the talk and ends there.` : 'This side quest does not come back to the trunk yet: set the last scene’s Continue to a trunk scene.'}</div>` : ''}
+  return `<div class="sec"><h4>${A.tIdx.has(s.id) ? `Main-path slide ${s.hidden ? '· hidden' : trunkNo(s.id)}` : q ? `<span><span class="sw" style="background:${q.color}"></span> ${kindName(q)} · ${esc(q.name)}</span>` : s.hidden ? 'Main-path slide · hidden' : 'Unreachable slide'}<small>${slideNum(s)}</small></h4>
+    ${q?.route ? `<div class="ok">Shown when <b>${esc(q.name)}</b> is chosen${q.nested ? '' : ` on <b>${esc(sceneName(q.from))}</b>`}. ${q.rejoin ? `It carries on to <b>${trunkNo(q.rejoin.id)} · ${esc(sceneName(q.rejoin))}</b>.` : 'The talk ends there.'}</div>` : q ? `<div class="${q.rejoin || q.kind === 'stub' && !q.from.next || q.kind === 'alt' && q.skipped.length ? 'ok' : 'warn'}">${q.rejoin ? `${q.kind === 'alt' ? 'Detail path' : 'Stub'} from <b>${esc(sceneName(q.from))}</b>, step ${q.step + 1} of ${q.steps.length}. ${q.kind === 'alt' ? `It replaces <b>${q.skipped.map(x => esc(slideNum(x) + ' ' + sceneName(x))).join(', ')}</b> and rejoins` : 'It comes back'} at <b>${trunkNo(q.rejoin.id)} · ${esc(sceneName(q.rejoin))}</b>.` : q.kind === 'stub' && !q.from.next ? `Stub from <b>${esc(sceneName(q.from))}</b>, step ${q.step + 1} of ${q.steps.length}: extra slides after the last slide, so the talk ends after it.` : q.kind === 'alt' && q.skipped.length ? `Detail path from <b>${esc(sceneName(q.from))}</b>, step ${q.step + 1} of ${q.steps.length}. It replaces the rest of the talk and ends there.` : 'This side quest does not come back to the main path yet: set the last slide’s Continue to a main-path slide.'}</div>` : ''}
     ${issues.map(m => `<div class="warn">⚠ ${esc(m)}</div>`).join('')}
     <label class="fld"><span>Title</span><input data-f="title" value="${esc(s.c.title)}"></label>
     <div class="fld"><span>Template</span><div class="tpls">${TEMPLATES.map(([k, l]) => `<button class="tpl${s.template === k ? ' on' : ''}" data-act="tpl" data-v="${k}">${tplMini(k)}${l}</button>`).join('')}</div></div>
@@ -73,14 +78,14 @@ function sceneSettings(s) {
     ${['diagram', 'diagram-notes'].includes(s.template) ? puzzleSettings(s) : ''}
     ${(() => { const x = secs(s), g = { ...s, time: 0 }, gx = secs(g); return `<label class="fld"><span>Time on this slide <small class="autok">${x.src === 'plan' ? 'set by hand' : x.src === 'take' ? 'from rehearsals' : 'a guess'}</small></span><input data-f="time" value="${s.time ? fmtM(s.time) : ''}" placeholder="${fmtM(gx.v)}${gx.src === 'guess' ? ' (a guess)' : ' (rehearsed)'}"></label>
       <p class="hint" style="margin-top:4px">${s.takes?.length ? `Rehearsed: ${s.takes.map(t => fmtM(t)).join(', ')} · middle ${fmtM(median(s.takes))}. <a href="#" data-act="takes-clear1">Forget</a>` : 'Not rehearsed yet. Type a time (1:30, 90s, 2m) or rehearse to measure it.'}</p>`; })()}
-    <div class="fld"><span>Transition into this scene${(() => { const m = moveInto(s); return m ? `<small class="autok">plays as ${esc(TR_NAME[pickTransition(m.from, s, m.how, m.det).kind] || '')}</small>` : ''; })()}</span>${segH('trans', s.transition || 'auto', TRANS)}</div>
+    <div class="fld"><span>Transition into this slide${(() => { const m = moveInto(s); return m ? `<small class="autok">plays as ${esc(TR_NAME[pickTransition(m.from, s, m.how, m.det).kind] || '')}</small>` : ''; })()}</span>${segH('trans', s.transition || 'auto', TRANS)}</div>
     <div class="btns" style="margin-top:6px"><button class="btn sm" data-act="prev-into">▶ Preview</button>${s.next ? '<button class="btn sm" data-act="prev-next">▶ Preview the next step</button>' : ''}</div>
-    <p class="hint">Choosing a transition plays it. Auto morphs boxes shared with the scene before, steps out to the map when a side quest starts or ends (deck settings), zooms into the box a side quest explains, and otherwise slides the way the map runs.</p></div>
+    <p class="hint">Choosing a transition plays it. Auto morphs boxes shared with the slide before, steps out to the map when a side quest starts or ends (deck settings), zooms into the box a side quest explains, and otherwise slides the way the map runs.</p></div>
     <div class="sec"><h4>Paths from here</h4>
     <label class="fld" style="margin-top:0"><span>Continue (→)</span><select data-f="next">${opts(s.next, others, '— end of talk —')}</select></label>
-    <div class="btns" style="margin-top:6px"><button class="btn sm" data-act="add-next" title="A new scene straight after this one">＋ Next scene${q ? ' in this side quest' : A.tIdx.has(s.id) ? ' on the main path' : ''}</button>${q ? `<button class="btn sm" data-act="add-main" title="A new main-path scene after ${esc(sceneName(q.from))}">＋ Main-path scene after ${slideNum(q.from)}</button>` : ''}</div>
+    <div class="btns" style="margin-top:6px"><button class="btn sm" data-act="add-next" title="A new slide straight after this one">＋ Next slide${q ? ' in this side quest' : A.tIdx.has(s.id) ? ' on the main path' : ''}</button>${q ? `<button class="btn sm" data-act="add-main" title="A new main-path slide after ${esc(sceneName(q.from))}">＋ Main-path slide after ${slideNum(q.from)}</button>` : ''}</div>
     ${s.detours.map((d, i) => detourRow(s, d, i, anchors, others)).join('')}
-    <div class="btns"><button class="btn sm" data-act="add-quest" title="Extra slides that come back to the next slide">＋ Stub: extra slides</button><button class="btn sm" data-act="add-alt" title="An in-depth version of the next slides: take it or the main path, not both">＋ Detail path</button><button class="btn sm" data-act="add-detour">＋ Jump to a scene</button></div>
+    <div class="btns"><button class="btn sm" data-act="add-quest" title="Extra slides that come back to the next slide">＋ Stub: extra slides</button><button class="btn sm" data-act="add-alt" title="An in-depth version of the next slides: take it or the main path, not both">＋ Detail path</button><button class="btn sm" data-act="add-detour">＋ Jump to a slide</button></div>
     <p class="hint">${s.detours.length ? (deck.signposts === 'off' ? 'Signposts are off for this presentation (deck settings). ' : 'On the slide, a side quest from a box glows on that box with its number; the others are numbered tabs at the edge. ') + `Presenting: right-click takes it${s.detours.length > 1 ? ', or picks from a numbered list' : ''}. ` : ''}A <b>stub</b> is extra slides (graphs, data, the detail behind a point) that come back to the next slide; skip it and nobody misses it. A <b>detail path</b> is the in-depth version of the next slides: take it and those are skipped.</p></div>`;
 }
 /* One side quest in the inspector: its name, where it goes, its kind, where it comes back, and
@@ -95,7 +100,7 @@ function detourRow(s, d, i, anchors, others) {
 function renderInspector() {
   const s = S(st.sel); let h = '';
   if (st.view === 'map' || !s) {
-    if (!s) { h = `<div class="sec"><h4>${esc(deck.title)}</h4><p class="hint" style="margin-top:0">${A.T.length} trunk scenes, ${A.quest.size} side-quest scenes, ${deck.scenes.filter(x => x.key).length} key points.</p>
+    if (!s) { h = `<div class="sec"><h4>${esc(deck.title)}</h4><p class="hint" style="margin-top:0">${A.T.length} main-path slides, ${A.quest.size} side-quest slides, ${deck.scenes.filter(x => x.key).length} key points.</p>
       <div class="fld"><span>Slide theme</span>${segH('theme', deck.theme, THEMES)}</div>
       <div class="fld"><span>Layout</span>${segH('density', deck.density || 'normal', DENSITIES)}</div>
       <p class="hint">Dense fits more on a slide; Sparse gives a point room to breathe. Right-click a slide to set its own. Logo, brand colours, footer and the company template are in the Theme menu.</p></div>
@@ -105,25 +110,25 @@ function renderInspector() {
       <div class="fld"><span>Interactive diagrams</span>${segH('interactive', deck.interactive, [['off', 'Off'], ['key', 'Press I'], ['on', 'Always on']])}</div>
       <p class="hint">Exploring: point at or tap a box or connection to light up what it connects to and show its detail and signals.</p>
       <div class="fld"><span>The map in transitions</span>${segH('mapmoves', deck.mapmoves, [['off', 'Off'], ['quests', 'Side quests'], ['all', 'Every step']])}</div>
-      <p class="hint">${deck.mapmoves === 'off' ? 'Scenes change without leaving the slide.' : deck.mapmoves === 'all' ? 'Every step rises to the map, follows the path and settles into the next scene. Stepping onto a side quest, its region lights up and its name is announced.' : 'Stepping onto a side quest rises to the map: its region lights up, its name is announced, and the path draws in. Coming back to the trunk says so. Steps along the trunk keep their own transitions.'} A scene’s own transition (not Auto) always wins.</p></div>
+      <p class="hint">${deck.mapmoves === 'off' ? 'Slides change without leaving the slide.' : deck.mapmoves === 'all' ? 'Every step rises to the map, follows the path and settles into the next slide. Stepping onto a side quest, its region lights up and its name is announced.' : 'Stepping onto a side quest rises to the map: its region lights up, its name is announced, and the path draws in. Coming back to the main path says so. Steps along the main path keep their own transitions.'} A slide’s own transition (not Auto) always wins.</p></div>
       ${timingSection()}
       <div class="sec"><h4>Map backdrop</h4>
       ${BG_GROUPS.map(([g, list]) => `<div class="bggroup">${g}</div><div class="bgtiles">${list.map(([v, l]) => `<button class="bgtile${bgStyle() === v ? ' on' : ''}" data-act="mapbg" data-v="${v}" style="--sw:${bgSwatch(v)}"><i></i>${l}</button>`).join('')}</div>`).join('')}
       <label class="chk"><input type="checkbox" data-deck-motion${deck.mapmotion === 'off' ? '' : ' checked'}> Small movements, such as boats, trains and drifting clouds</label>
       <div class="btns"><button class="btn sm${deck.mapbg === 'image' ? ' primary' : ''}" data-act="mapimg">${deck.mapimg ? 'Change image…' : 'Use your own image…'}</button>${deck.mapimg ? `${deck.mapbg !== 'image' ? '<button class="btn sm" data-act="mapbg" data-v="image">Show image</button>' : ''}<button class="btn sm danger" data-act="mapimg-del">Remove image</button>` : ''}</div>
-      <p class="hint">One picture behind the whole map, here and when presenting, drawn from your scenes and paths. Side quests get a named region. The map fades out at its edges and panning stops there. Presenting, <kbd>G</kbd> pulls back to it.</p></div>
+      <p class="hint">One picture behind the whole map, here and when presenting, drawn from your slides and paths. Side quests get a named region. The map fades out at its edges and panning stops there. Presenting, <kbd>G</kbd> pulls back to it.</p></div>
       <div class="sec"><h4>How it works</h4><ul class="hint" style="padding-left:18px;margin:0">
-      <li>Sketch the talk on the map: point at a card and click its blue <b>+</b> for the next scene, or its amber <b>+</b> for a side quest (right-click it for a detail path). Name the new card and press <b>Tab</b> to add another, <b>Shift+Tab</b> for a side quest from it, <b>Esc</b> to take it back. Double-click a card to edit what you clicked; double-click its name to rename it.</li>
+      <li>Sketch the talk on the map: point at a card and click its blue <b>+</b> for the next slide, or its amber <b>+</b> for a side quest (right-click it for a detail path). Name the new card and press <b>Tab</b> to add another, <b>Shift+Tab</b> for a side quest from it, <b>Esc</b> to take it back. Double-click a card to edit what you clicked; double-click its name to rename it.</li>
       <li>A <b>stub</b> is extra slides that come back to the next slide. A <b>detail path</b> is the in-depth version of the next slides, taken instead of them.</li>
-      <li>Slides can hold pictures (double-click one to remove its background), interactive charts, and diagrams drawn in Linkboard (<b>✎ Edit in Linkboard</b>).</li>
-      <li>In the scene editor, select a box and choose <b>Side quest from this box</b>: taking it zooms into that box.</li>
+      <li>Slides can hold pictures (double-click one to remove its background), interactive plots of your data, and diagrams drawn in Linkboard (<b>✎ Edit in Linkboard</b>).</li>
+      <li>In the slide editor, select a box and choose <b>Side quest from this box</b>: taking it zooms into that box.</li>
       <li>Presenting: <kbd>Space</kbd> or click continues; right-click takes the side quest (with more than one, pick by number); <kbd>1</kbd>–<kbd>9</kbd> take one directly; <kbd>←</kbd> back; <kbd>I</kbd> explore the diagram; <kbd>G</kbd> (or a pinch) pulls back to the map to fly anywhere; <kbd>/</kbd> search; <kbd>P</kbd> presenter view.</li>
       <li>Tablet: swipe to move on or back, long-press for side quests; pinch to zoom the map. Right-click or long-press a card or box for Copy, Paste and more.</li></ul></div>`; }
-    else h = `<div class="sec" style="padding-bottom:12px"><div class="btns" style="margin-top:0"><button class="btn sm primary" data-act="present-here">▶ Present from here</button><button class="btn sm" data-act="edit">Edit scene</button><button class="btn sm" data-act="dup">Duplicate</button><button class="btn sm danger" data-act="del">Delete</button></div></div>` + sceneSettings(s);
+    else h = `<div class="sec" style="padding-bottom:12px"><div class="btns" style="margin-top:0"><button class="btn sm primary" data-act="present-here">▶ Present from here</button><button class="btn sm" data-act="edit">Edit slide</button><button class="btn sm" data-act="dup">Duplicate</button><button class="btn sm danger" data-act="del">Delete</button></div></div>` + sceneSettings(s);
   } else h = editorInspector(s);
   $('#insp').innerHTML = h + (s ? decisionInspector(s) : '');
   if(s&&st.view==='scene'&&st.edSel?.startsWith('b:'))slideBlock(s,st.edSel.slice(2));
-  else if(s){slideScenarios(s);slideRoute(s);slideValues(s)}
+  else if(s){slideScenarios(s);slideRoute(s);slideValues(s);kindPanel(s)}
   arrangeSlideDetails(s);
   renderBar();
 }
@@ -212,7 +217,7 @@ function dvInspector(s) {
 function editorInspector(s) {
   const c = s.c, t = s.template, sel = st.edSel, dg = c.diagram;
   const f = (k, l, ta, ph = '') => `<label class="fld"><span>${l}</span>${ta ? `<textarea data-c="${k}" placeholder="${esc(ph)}">${esc(c[k])}</textarea>` : `<input data-c="${k}" value="${esc(c[k])}" placeholder="${esc(ph)}">`}</label>`;
-  let h = `<div class="sec"><h4>Scene ${slideNum(s)} <small>${esc(TEMPLATES.find(x => x[0] === t)?.[1])}</small></h4>
+  let h = `<div class="sec"><h4>Slide ${slideNum(s)} <small>${esc(TEMPLATES.find(x => x[0] === t)?.[1])}</small></h4>
     <div class="tpls">${TEMPLATES.map(([k, l]) => `<button class="tpl${t === k ? ' on' : ''}" data-act="tpl" data-v="${k}">${tplMini(k)}${l}</button>`).join('')}</div>`;
   h += f('kicker', t === 'section' ? 'Number' : 'Kicker', false, t === 'section' ? '02' : 'Small heading') + f('title', 'Title');
   if (t !== 'quote') h += f('sub', t === 'stat' ? 'Supporting text' : 'Subtitle', true, t === 'title' || t === 'section' || t === 'stat' ? '' : 'Optional line under the title');
@@ -220,24 +225,17 @@ function editorInspector(s) {
   if (t === 'stat') h += f('stat', 'Big number') + f('statLabel', 'Label');
   if (t === 'quote') h += f('quote', 'Quote', true) + f('cite', 'Who said it');
   if (t === 'compare') h += f('leftTitle', 'Left heading') + f('left', 'Left points', true) + f('rightTitle', 'Right heading') + f('right', 'Right points', true);
-  if (t === 'chart') { const ch = c.chart || {}, D = chartData(fillChart(ch));
-    h += `<div class="fld"><span>Kind of chart</span>${segH('ch-type', ch.type || 'line', [['line', 'Line'], ['area', 'Area'], ['bar', 'Bars'], ['scatter', 'Points']])}</div>
-    <label class="fld"><span>Data · paste from a spreadsheet</span><textarea data-ch="data" spellcheck="false" style="min-height:170px;font:12.5px/1.45 var(--mono);white-space:pre;overflow-x:auto">${esc(ch.data || '')}</textarea></label>
-    <p class="hint" style="margin-top:4px">First column along the bottom (numbers, dates or names); one column per series; the first row names them. ${D ? `Reading ${D.xs.length} rows, ${D.series.length} series, ${D.xkind === 'num' ? 'numbers' : D.xkind === 'date' ? 'dates' : 'names'} along the bottom.` : 'Nothing readable yet.'}</p>
-    <label class="fld"><span>Along the bottom</span><input data-ch="x" value="${esc(ch.x || '')}" placeholder="${esc(D?.xname || 'e.g. Time (s)')}"></label>
-    <label class="fld"><span>Up the side</span><input data-ch="y" value="${esc(ch.y || '')}" placeholder="e.g. Current"></label>
-    <label class="fld"><span>Unit after each value</span><input data-ch="unit" value="${esc(ch.unit || '')}" placeholder="e.g.  mA, %, °C"></label>
-    <label class="chk"><input type="checkbox" data-ch="zero"${ch.zero !== false ? ' checked' : ''}> Start the side axis at zero</label>
-    <p class="hint">Presenting: point at it to read values, drag across to zoom in (drag a box to zoom both ways), scroll to zoom, double-click to reset, click a name in the key to hide it. The audience window shows the same.</p>`; }
+  if (t === 'chart' || plotsOf(s).length) h += `<p class="hint">${plotsOf(s).length ? 'Double-click a plot to change its data, columns, graph or fit. Click it once to move or resize it.' : 'Click <b>Add a plot</b> on the slide, drop a CSV or Excel file on it, or paste cells.'} Any slide can hold plots: <b>＋ Insert</b>, then <b>Plot from data</b>.</p>`;
   if (t === 'questions') h += `<p class="hint"><b>On the slide:</b> click a card’s title or subtitle to edit it (they are its stub’s own title and subtitle, so its slide changes too; Tab moves on), drag a card to reorder (its number is its key when presenting), <b>＋ Add a choice</b> adds a stub without leaving this slide. Click the number to find it under Paths; Ctrl+click (Cmd+click) a card to open its slide.</p>`;
-  if (t === 'questions-old') h += `<p class="hint">Each detour from this scene becomes a choice card. Add them under Paths in the Map view or with <b>Side quest</b> below.</p>`;
+  if (t === 'questions-old') h += `<p class="hint">Each detour from this slide becomes a choice card. Add them under Paths in the Map view or with <b>Side quest</b> below.</p>`;
   h += `<p class="hint">Click text on the slide to edit it in place.</p></div>`;
   if (t === 'signal' || t === 'proto' || t === 'document') h += dvInspector(s);
   if (sel === 'dg' && dg.boxes.length) { const f = dgBounds(dg);
     h = `<div class="sec"><h4>Whole diagram <small>${dg.boxes.length} boxes · ${dg.links.length} connections · ${Math.round(f.w)} × ${Math.round(f.h)}</small></h4>
       <div class="btns" style="margin-top:0"><button class="btn sm primary" data-act="dg-fit">Fit to the slide</button><button class="btn sm" data-act="dg-centre">Centre</button><button class="btn sm" data-act="dg-shrink">− Smaller</button><button class="btn sm" data-act="dg-grow">＋ Larger</button></div>
       <div class="btns"><button class="btn sm" data-act="lb-edit">✎ Edit in Linkboard</button><button class="btn sm danger" data-act="dg-del">Delete the diagram</button></div>
-      <p class="hint">Drag inside the frame to move it, drag a corner to resize it (text, tags and lines scale with it), Delete removes it, Ctrl+C copies it to paste into another slide. Click a box to work on that box again.${c.lb ? ' It stays linked to Linkboard and keeps this size and place when the drawing is saved there.' : ''}</p></div>` + h; }
+      <p class="hint">Drag inside the frame to move it, drag a corner to resize it (text, labels and lines scale with it), Delete removes it, Ctrl+C copies it to paste into another slide. Click a box to work on that box again.${c.lb ? ' It stays linked to Linkboard and keeps this size and place when the drawing is saved there.' : ''}</p></div>` + h; }
+  const plot = plotSel(s); if (plot) h = plotDetails(s, plot) + h;
   const im = sel?.startsWith('i:') && imgById(s, sel.slice(2));
   if (im) h += `<div class="sec"><h4>Picture <small>${im.w} × ${im.h}</small></h4>
     <div class="btns" style="margin-top:0"><button class="btn sm primary" data-act="img-bg">Remove the background…</button><button class="btn sm" data-act="img-replace">Replace…</button>${im.orig ? '<button class="btn sm" data-act="img-orig">Back to the original</button>' : ''}</div>
@@ -245,28 +243,29 @@ function editorInspector(s) {
     <p class="hint">Theme text or accent paints the picture’s shape in the theme’s colour: good for logos, icons and line drawings once the background is gone.</p>
     <div class="fld"><span>Layer</span>${segH('img-z', im.z || 'front', [['front', 'In front'], ['back', 'Behind the text']])}</div>
     <div class="btns"><button class="btn sm" data-act="img-fit">Fill the slide width</button><button class="btn sm danger" data-act="img-del">Delete</button></div>
-    <p class="hint">Drag to move, drag the corner to resize (Shift to stretch). Keep the same picture in the next scene and it morphs there.</p></div>`;
+    <p class="hint">Drag to move, drag the corner to resize (Shift to stretch). Keep the same picture in the next slide and it morphs there.</p></div>`;
   if (['diagram', 'diagram-notes'].includes(t)) {
     if (sel?.startsWith('b:')) { const b = dg.boxes.find(x => x.id === sel.slice(2));
       if (b) h += `<div class="sec"><h4>Box</h4><label class="fld" style="margin-top:0"><span>Label</span><input data-b="label" value="${esc(b.label)}"></label><label class="fld"><span>Detail</span><input data-b="sub" value="${esc(b.sub || '')}"></label>
+        <label class="fld"><span>Also called · lights with these on plots, sequences and parts lists</span><input data-b="also" value="${esc(b.also || '')}" placeholder="M1, Motor current"></label>
         <label class="fld"><span>More detail · shown when exploring with I</span><textarea data-b="info" placeholder="Part numbers, ratings, why it is there…">${esc(b.info || '')}</textarea></label>
         <div class="fld"><span>Colour</span><div class="swatches">${Object.keys(PAL).map(k => `<button class="swb${b.color === k ? ' on' : ''}" data-act="bcolor" data-v="${k}" style="background:${PAL[k]}"></button>`).join('')}</div></div>
         <div class="fld"><span>Shape</span>${segH('bshape', b.shape || 'rounded', [['rounded', 'Rounded'], ['pill', 'Pill'], ['circle', 'Circle'], ['sticky', 'Note'], ['group', 'Group'], ['bar', 'Bus'], ['term', 'Term.']])}</div>
         ${b.shape === 'bar' ? ['left', 'right'].map(side => { const st2 = barEnd(dg, b, side); return `<div class="fld"><span>${side === 'left' ? 'Left' : 'Right'} end${st2.dev ? ` · ${esc(st2.dev.label || 'device')}` : ''}</span>${segH('bend-' + side, st2.kind, [['term', 'Terminator'], ['device', 'Device'], ['plain', 'Plain']])}</div>`; }).join('') + '<p class="hint">A device at an end is where the line stops: a controller, a gateway, a node with the terminator built in. Drag a box level with an end and connect it to the line, or choose Device.</p>' : ''}
         <div class="btns"><button class="btn sm primary" data-act="quest-from-box">Side quest from this box</button><button class="btn sm danger" data-act="bdel">Delete box</button></div>
-        <p class="hint">Keep the same box in the next scene and it morphs there. Drag the dot on its right edge to another box to connect them.</p></div>`; }
+        <p class="hint">Keep the same box in the next slide and it morphs there. Drag the dot on its right edge to another box to connect them.</p></div>`; }
     else if (sel?.startsWith('l:')) { const l = dg.links.find(x => x.id === sel.slice(2));
-      if (l) h += `<div class="sec"><h4>Connection</h4><label class="fld" style="margin-top:0"><span>Tag</span><input data-l="label" value="${esc(l.label || '')}" placeholder="e.g. I2C, 3V3, CAN"></label>
+      if (l) h += `<div class="sec"><h4>Connection</h4><label class="fld" style="margin-top:0"><span>Label</span><input data-l="label" value="${esc(l.label || '')}" placeholder="e.g. I2C, 3V3, CAN"></label>
         <label class="fld"><span>Signals or detail · shown when exploring with I</span><textarea data-l="detail" placeholder="One per line, e.g.&#10;SCL — clock&#10;SDA — data">${esc(l.detail || '')}</textarea></label>
         <div class="fld"><span>Colour</span><div class="swatches">${Object.keys(PAL).map(k => `<button class="swb${l.color === k ? ' on' : ''}" data-act="lcolor" data-v="${k}" style="background:${PAL[k]}"></button>`).join('')}</div></div>
         <div class="fld"><span>Line</span>${segH('lstyle', l.style || '', [['', 'Solid'], ['dashed', 'Dashed']])}</div>
         <label class="chk"><input type="checkbox" data-l="arrow"${l.arrow !== false ? ' checked' : ''}> Arrow</label>
         <div class="btns"><button class="btn sm" data-act="lflip">Reverse</button><button class="btn sm danger" data-act="ldel">Delete connection</button></div></div>`; }
     else { const lbd = c.lb && lbDoc(c.lb);
-      h += `<div class="sec"><h4>Diagram</h4><p class="hint" style="margin-top:0">${dg.boxes.length} boxes, ${dg.links.length} connections. Add boxes with the toolbar, drag to place, drag a box’s dot to connect. <b>Continue diagram</b> copies the scene before so shared boxes morph between scenes.</p>
+      h += `<div class="sec"><h4>Diagram</h4><p class="hint" style="margin-top:0">${dg.boxes.length} boxes, ${dg.links.length} connections. Add boxes with the toolbar, drag to place, drag a box’s dot to connect. <b>Continue diagram</b> copies the slide before so shared boxes morph between slides.</p>
         ${lbd ? `<div class="ok">Drawn in Linkboard: <b>${esc(lbd.title)}</b>. Saves there update this slide (changes made here are replaced by the next one).</div>` : ''}
         <div class="btns"><button class="btn sm primary" data-act="lb-edit">✎ ${lbd ? 'Edit in Linkboard' : 'Open in Linkboard'}</button>${lbd ? '<button class="btn sm" data-act="lb-unlink">Unlink</button>' : ''}<button class="btn sm" data-act="lb-pick">Use a saved drawing…</button></div>
-        <p class="hint">Linkboard is the full drawing app: ports, signal tags, buses, routing, parts. Work there without the slideshow and the slide follows.</p></div>${lbd ? viewSection(s, lbd) : ''}`; }
+        <p class="hint">Linkboard is the full drawing app: ports, connection types, buses, routing, parts. Work there without the slideshow and the slide follows.</p></div>${lbd ? viewSection(s, lbd) : ''}`; }
   }
   h += pulloutSettings(s);
   h += `<div class="sec"><h4>Speaker notes</h4><textarea class="inp" data-c="notes" style="min-height:90px" placeholder="Only you see these, in the presenter view">${esc(c.notes)}</textarea></div>`;

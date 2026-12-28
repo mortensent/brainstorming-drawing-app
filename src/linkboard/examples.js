@@ -20,7 +20,7 @@ function builder(title, desc) {
 }
 function blankDoc() { return { id: uid('d'), title: 'Untitled diagram', desc: '', nodes: [], edges: [], tags: [] }; }
 function examplePCB() {
-  return builder('Sensor Node PCB', 'Key components on the board and how they connect. Click a tag to see the individual signals.')
+  return builder('Sensor Node PCB', 'Key components on the board and how they connect. Click a name on a line to see the individual signals.')
     .N('pcb', 'Sensor Node PCB', 'rect', 'green', 40, 40, 960, 680, null, { props: [['Layers', '4'], ['Size', '60 × 40 mm']] })
     .N('pwr', 'Power', 'rounded', 'red', 70, 80, 720, 150, 'pcb')
     .N('usb', 'USB-C Receptacle', 'connector', 'slate', 90, 130, 150, 60, 'pwr', { props: [['Part', 'GCT USB4105']], ports: [['VBUS', 'pwr-5v', 'out', { volts: '5' }], ['Data', 'com-usb']] })
@@ -51,7 +51,7 @@ function examplePCB() {
     .done();
 }
 function exampleMech() {
-  return builder('Drivetrain Concept', 'Mechanical links between motor, gearbox and wheel. Click tags for fastener and fit details.')
+  return builder('Drivetrain Concept', 'Mechanical links between motor, gearbox and wheel. Click the names on the lines for fastener and fit details.')
     .N('frame', 'Chassis Frame', 'rect', 'slate', 40, 40, 920, 480, null, { props: [['Material', '6061-T6 aluminium']] })
     .N('mount', 'Motor Mount', 'rounded', 'amber', 70, 90, 360, 300, 'frame')
     .N('motor', 'BLDC Motor', 'cylinder', 'blue', 100, 140, 160, 110, 'mount', { props: [['Power', '400 W'], ['Speed', '3000 rpm']] })
@@ -77,7 +77,7 @@ function exampleMech() {
     .done();
 }
 function exampleCAN() {
-  return builder('Vehicle CAN Network', 'One CAN bus with nodes hanging off it. Select the bus line and click ＋ to add a node; click the CAN tag to see CANH, CANL and GND.')
+  return builder('Vehicle CAN Network', 'One CAN bus with nodes hanging off it. Select the bus line and click ＋ to add a node; click its name to see CANH, CANL and GND.')
     .N('ecu', 'Engine ECU', 'chip', 'blue', 60, 60, 150, 70, null, { props: [['Node ID', '0x10']], ports: [['CAN', 'com-can', 'bidir', { addr: '0x10' }]] })
     .N('bms', 'Battery BMS', 'chip', 'amber', 300, 60, 150, 70, null, { props: [['Node ID', '0x20']], ports: [['CAN', 'com-can', 'bidir', { addr: '0x20' }]] })
     .N('gw', 'Gateway', 'chip', 'violet', 540, 60, 150, 70, null, { props: [['Node ID', '0x01']], notes: 'Bridges to the infotainment bus', ports: [['CAN', 'com-can', 'bidir', { addr: '0x01' }]] })

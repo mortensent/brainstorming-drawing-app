@@ -8,7 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-<style>/* @inline sidequest/style.css */</style>
+<style>/* @inline sidequest/style.css */
+/* @inline sidequest/plots.css */
+/* @inline shared/plots.css */
+/* @inline shared/math-font.css */
+/* @inline sidequest/kinds.css */</style>
 </head>
 <body>
 <div id="app">
@@ -21,9 +25,10 @@
     <button class="tb" data-cmd="menu-file" aria-haspopup="menu" title="This presentation and your others">▾</button>
     <div class="segv" id="viewseg"><button data-view="map">Map</button><button data-view="scene">Slide</button></div>
     <span id="demochip" hidden title="Examples never change: editing this one makes your own copy"><button class="tb" data-cmd="fork">Copy example</button></span>
+    <button class="tb primary phone-only" data-cmd="present-phone" aria-label="Present from the start" title="Present from the start">▶</button>
   </header>
   <div id="actions" class="float">
-    <button class="tb ui-find" data-cmd="find" title="Find a slide or command (Ctrl+K)">⌕<span class="hide-sm">Find or do anything</span><kbd class="hide-sm">Ctrl K</kbd></button>
+    <button class="tb ui-find" data-cmd="find" title="Find a slide or command (Ctrl+K)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3 3"/></svg><span class="hide-sm">Find or do anything</span><kbd class="hide-sm">Ctrl K</kbd></button>
     <button class="tb" data-cmd="export-menu" aria-haspopup="menu">Share</button>
     <button class="tb primary" data-cmd="present-start" title="Present from the start (Shift+P). Shift-click to start from the selected slide">▶ Present</button>
     <button class="tb primary present-more" data-cmd="menu-present" aria-haspopup="menu" aria-label="More ways to present">▾</button>
@@ -38,20 +43,22 @@
     <button class="tb" data-cmd="add-quest" title="Branch a side quest off the selected slide">Side quest</button>
     <button class="tb" data-cmd="overview" title="See the whole talk (0)">Overview</button>
     <div class="vsep"></div>
-    <button class="tb" data-cmd="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
+    <button class="tb" data-cmd="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4L2 7l3 3"/><path d="M2.5 7H10a3.5 3.5 0 0 1 0 7H7"/></svg></button>
+    <button class="tb" data-cmd="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4l3 3-3 3"/><path d="M13.5 7H6a3.5 3.5 0 0 0 0 7h3"/></svg></button>
   </div>
   <div id="edtools" class="float">
-    <button class="tb" data-cmd="strip" title="Show or hide the slides beside this one" aria-label="Slides">☰</button>
-    <button class="tb primary" data-cmd="insert" aria-haspopup="dialog" title="Add a box, live control, picture or chart">＋ Insert</button>
+    <button class="tb" data-cmd="strip" title="Show or hide the slides beside this one" aria-label="Slides"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button>
+    <button class="tb primary" data-cmd="insert" aria-haspopup="dialog" title="Add a box, live control, picture or plot">＋ Insert</button>
     <button class="tb" data-cmd="connect" title="Tap one box, then another">Connect</button>
     <button class="tb" data-cmd="notes" aria-haspopup="dialog" title="Speaker notes">Notes</button>
     <div class="vsep"></div>
-    <button class="tb" data-cmd="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
-    <button class="tb" data-cmd="ed-prev" title="Previous slide on this path" aria-label="Previous slide">‹</button>
-    <button class="tb" data-cmd="ed-next" title="Next slide on this path" aria-label="Next slide">›</button>
+    <button class="tb" data-cmd="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4L2 7l3 3"/><path d="M2.5 7H10a3.5 3.5 0 0 1 0 7H7"/></svg></button>
+    <button class="tb" data-cmd="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4l3 3-3 3"/><path d="M13.5 7H6a3.5 3.5 0 0 0 0 7h3"/></svg></button>
+    <button class="tb" data-cmd="ed-prev" title="Previous slide on this path" aria-label="Previous slide"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg></button>
+    <button class="tb" data-cmd="ed-next" title="Next slide on this path" aria-label="Next slide"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 5 5-5 5"/></svg></button>
   </div>
   <div id="zoombar" class="float">
-    <button class="tb" data-cmd="mz-out" title="Zoom out (−)" aria-label="Zoom out">−</button><button class="tb zoomlbl" id="zlbl" data-cmd="mz-fit" title="Fit (0)">100%</button><button class="tb" data-cmd="mz-in" title="Zoom in (+)" aria-label="Zoom in">＋</button>
+    <button class="tb" data-cmd="mz-out" title="Zoom out (−)" aria-label="Zoom out">−</button><button class="tb zoomlbl" id="zlbl" data-cmd="mz-one" title="Actual size">100%</button><button class="tb" data-cmd="mz-in" title="Zoom in (+)" aria-label="Zoom in">＋</button><button class="tb" data-cmd="mz-fit" title="Fit (0)">Fit</button>
   </div>
 </div>
 
@@ -60,10 +67,11 @@
   <div id="phud"></div><div id="prehearse"></div>
   <aside id="ppanel"></aside>
   <div class="ovl" id="pchoose"></div>
-  <div class="ovl" id="palette"><div class="pal"><input id="palq" placeholder="Search for a scene… (key points first)" autocomplete="off"><div class="pl" id="pall"></div></div></div>
+  <div class="ovl" id="palette"><div class="pal"><input id="palq" placeholder="Search for a slide… (key points first)" autocomplete="off"><div class="pl" id="pall"></div></div></div>
 </section>
 <div id="menu"></div><div id="toast"></div><div id="peek"></div><div id="tprev"></div><div id="imgtool"></div><div id="library"></div><div id="rehearsal"></div>
 <script id="step-assets" type="application/json"></script>
+<script id="plotly-asset" type="application/json"></script>
 <script id="embedded-deck" type="application/json" data-mode="edit">null</script>
 <script>
 (() => {
@@ -84,6 +92,7 @@
 /* @inline sidequest/the-deck-model.js */
 /* @inline sidequest/slide-rendering.js */
 /* @inline sidequest/charts.js */
+/* @inline shared/files.js */
 /* @inline sidequest/data-viewers.js */
 /* @inline sidequest/can-signals.js */
 /* @inline shared/firmware-map.js */
@@ -117,14 +126,42 @@
 /* @inline sidequest/arrange-slides.js */
 /* @inline sidequest/strip-width.js */
 /* @inline sidequest/shell.js */
+/* @inline sidequest/phone-views.js */
 /* @inline sidequest/presenting.js */
 /* @inline sidequest/fast-travel.js */
 /* @inline sidequest/wire-it-yourself.js */
 /* @inline sidequest/signal-trace.js */
 /* @inline sidequest/probes.js */
 /* @inline sidequest/presentation-controls.js */
+/* @inline shared/plot-data.js */
+/* @inline shared/plot-prep.js */
+/* @inline shared/equation.js */
+/* @inline shared/curves.js */
+/* @inline shared/plot-fit.js */
+/* @inline shared/plot-kit.js */
+/* @inline shared/plot-core.js */
+/* @inline sidequest/plots.js */
+/* @inline shared/plot-folder.js */
+/* @inline sidequest/plot-items.js */
+/* @inline shared/plot-trace.js */
+/* @inline shared/plot-editor.js */
+/* @inline shared/plot-library.js */
+/* @inline shared/plot-examples.js */
+/* @inline sidequest/plotline.js */
+/* @inline sidequest/kinds.js */
+/* @inline sidequest/formula.js */
+/* @inline sidequest/layers.js */
+/* @inline sidequest/sequence.js */
+/* @inline sidequest/trade.js */
+/* @inline sidequest/requirements.js */
+/* @inline shared/bom-core.js */
+/* @inline sidequest/bom.js */
+/* @inline sidequest/highlight.js */
 /* @inline sidequest/export.js */
+/* @inline shared/step-make.js */
+/* @inline shared/bom-example.js */
 /* @inline sidequest/sample-decks.js */
+/* @inline sidequest/sample-review.js */
 /* @inline sidequest/templates.js */
 /* @inline sidequest/your-presentations.js */
 /* @inline sidequest/the-app-switcher.js */
@@ -134,6 +171,8 @@
 /* @inline sidequest/meeting.js */
 /* @inline sidequest/live-tools.js */
 /* @inline sidequest/pullouts.js */
+/* @inline shared/places.js */
+/* @inline sidequest/places.js */
 /* @inline sidequest/toast-boot.js */})();
 </script>
 </body>

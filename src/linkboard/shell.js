@@ -5,8 +5,8 @@
 const shapeName = l => l.split(' /')[0].replace('Parallelogram', 'Slanted');
 /* ---- Details */
 const NODE_TABS = [['Basics', /^(Name|Inside|Icon|Shape|Colour|Properties|Alternative designs|Box|Part library)/], ['Electrical', /^(Trace signal|Power rail|Device|Input|Supply|Load|Ports|Interface definition|Engineering values|Group limits|Connections)/], ['Work', /^(Project|Owner|Hours|Status|Due|Start|Planned|Risk)/], ['Notes', /^(Notes|Review notes|Evidence)/]];
-const EDGE_TABS = [['Basics', /^(Connection|Bus|Tag \(|Label|Arrows|Line$|Add a box)/], ['Route', /^(Route|Leaves from|Arrives at|Direction|Left end|Right end|Top end|Bottom end|Branches|On this line)/], ['Signals', /^(Trace signal|Tag ·|Signals|Pin mapping|Port at|Start label|End label|Show signals|Interface definition|Name|Category|Extends|Speed|Voltage|Gear|Colour|Tag notes)/], ['Notes', /^(Notes|Review notes|Physical|Evidence)/]];
-const DOC_TABS = [['Drawing', /^(Diagram|Title|Description)/], ['Scenarios', /^$/], ['Routes', /^(Connections|Default route|Line jumps|Routing settings|Show port names)/], ['Plan', /^(Plan|Project start)/], ['Tags', /^Tags in/]];
+const EDGE_TABS = [['Basics', /^(Connection(?! type ·)|Bus|Label|Arrows|Line$|Add a box)/], ['Route', /^(Route|Leaves from|Arrives at|Direction|Left end|Right end|Top end|Bottom end|Branches|On this line)/], ['Signals', /^(Trace signal|Connection type ·|Signals|Pin mapping|Port at|Start label|End label|Show signals|Interface definition|Name|Category|Extends|Speed|Voltage|Gear|Colour|Notes on this type)/], ['Notes', /^(Notes|Review notes|Physical|Evidence)/]];
+const DOC_TABS = [['Drawing', /^(Diagram|Title|Description)/], ['Scenarios', /^$/], ['Routes', /^(Connections|Default route|Line jumps|Routing settings|Show port names)/], ['Plan', /^(Plan|Project start)/], ['Connection types', /^Connection types in/]];
 let tracing = false;
 function arrangeDetails(ids) {
   /* Starting a trace opens it. Its steps and pins are in Details. */
@@ -21,34 +21,41 @@ function arrangeDetails(ids) {
     if (n?.logic) insp.querySelectorAll('.block-editor').forEach(b => b.dataset.uiTab = 'Basics');
     if (n && !n.logic) insp.querySelectorAll('.block-editor').forEach(b => b.remove());
     if (n) insp.querySelector('.mini-shapes')?.closest('.fld').remove(), [...insp.querySelectorAll('.fld>.swatches')].forEach(s => { if (s.querySelector('[data-act=color]')) s.closest('.fld').remove(); });
-    UI.organise(insp, { kind: n ? 'node' : e ? 'edge' : id, id, tabs: n ? NODE_TABS : e ? EDGE_TABS : id === 'doc' ? DOC_TABS : [['Details', /./]], always: /^(Name|Title|Tag \(|Label|Description)/ });
+    UI.organise(insp, { kind: n ? 'node' : e ? 'edge' : id, id, tabs: n ? NODE_TABS : e ? EDGE_TABS : id === 'doc' ? DOC_TABS : [['Details', /./]], always: /^(Name|Title|Connection type$|Label|Description)/ });
   }
   Phone.title(n ? n.name : e ? tagOf(e)?.name || e.label || 'Connection' : tagById(id)?.name || (ids.length > 1 ? ids.length + ' selected' : ids.length ? 'Details' : doc.title));
 }
 const detailsOpen = () => appEl.classList.contains('show-right');
-function showPanel(side) { appEl.classList.add('show-' + side); if (side === 'right') appEl.classList.remove('show-left'); UI.placeBar(); }
-function hidePanelsSm() { appEl.classList.remove('show-left'); if (!Phone.pinned) appEl.classList.remove('show-right'); UI.placeBar(); }
+function showPanel(side) {
+  const opening = side === 'right' && !detailsOpen();
+  appEl.classList.add('show-' + side); if (side === 'right') appEl.classList.remove('show-left');
+  if (opening) makeRoom();
+  UI.placeBar();
+}
+function hideDetails() { if (!detailsOpen()) return; appEl.classList.remove('show-right'); giveRoomBack(); UI.placeBar(); }
+function hidePanelsSm() { appEl.classList.remove('show-left'); if (!Phone.pinned) hideDetails(); UI.placeBar(); }
 function openProperties(tab) {
   UI.close();
   if (typeof tab === 'string') { UI.openTab(view.sel.size ? byId([...view.sel][0]) ? 'node' : 'edge' : 'doc', tab); renderInspector(); }
   showPanel('right'); insp.parentElement.scrollTop = 0;
   const id = [...view.sel][0], el = id && layer.querySelector('[data-node="' + CSS.escape(id) + '"]');
-  if (!el) return;
-  requestAnimationFrame(() => {   // keep the box clear of the card or sheet
-    const r = el.getBoundingClientRect(), p = $('#right').getBoundingClientRect(); let dx = 0, dy = 0;
-    if (Phone.on) { const bottom = innerHeight - $('#right').offsetHeight - 12; if (r.bottom > bottom) dy = bottom - r.bottom; if (r.top + dy < 130) dy = 130 - r.top; }
-    else if (r.right > p.left - 12) dx = p.left - 12 - r.right;
-    if (dx || dy) { view.tx += dx; view.ty += dy; applyTransform(); }
+  if (!el || !Phone.on) return;
+  requestAnimationFrame(() => {   // keep the box above the sheet
+    const r = el.getBoundingClientRect(), bottom = innerHeight - $('#right').offsetHeight - 12, top = $('#titlebar').getBoundingClientRect().bottom + 14; let dy = 0;
+    if (r.bottom > bottom) dy = bottom - r.bottom; if (r.top + dy < top) dy = top - r.top;
+    if (dy) { view.ty += dy; applyTransform(); }
   });
 }
-Phone.init({ panel: $('#right'), open: openProperties, close: () => { appEl.classList.remove('show-right'); UI.placeBar(); }, refresh: () => render(),
+Phone.init({ panel: $('#right'), open: openProperties, close: hideDetails, refresh: () => render(),
   pinned: () => ls.get('linkboard.pin') === '1', pin: on => { ls.set('linkboard.pin', on ? '1' : '0'); if (on) showPanel('right'); } });
 if (Phone.pinned) showPanel('right');
 
 /* ---- the bar beside the selection */
 const typeShapes = () => SHAPES.map(([id, label]) => ({ id, label: shapeName(label), icon: `<svg viewBox="-5 -4 42 30" class="f-${view.newColor}"><g class="node">${shapeSVG(id, 32, 22)}</g></svg>` }));
 function pickBoxType(at, n) {
-  boxTypePicker(at, { shapes: typeShapes(), current: { shape: n.shape, op: n.logic?.op },
+  const preview = shape => { typePreview = shape && { id: n.id, shape }; renderCanvas(); };
+  boxTypeStrip(at, { shapes: typeShapes(), current: { shape: n.shape, op: n.logic?.op }, recent: ls.get('linkboard.types'), preview,
+    box: selectionRect, remember: list => ls.set('linkboard.types', list),
     pickShape: s => { if (n.logic) setDrawingLogic(n.id, null, true); mutate(() => { n.shape = s; }); },
     pickBlock: op => setDrawingLogic(n.id, blockConfig(op), true) });
 }
@@ -88,7 +95,7 @@ function selectionBar() {
   UI.select(ids.join(), html, root => {
     quick?.bind(root, logic => setDrawingLogic(n.id, logic, false));
     root.onclick = ev => { const b = ev.target.closest('[data-bar]'); if (b) barAction(b.dataset.bar, b, { ids, n, e, z, ns }); };
-  }, selectionRect);
+  }, selectionRect, selectionAround);
 }
 function selectionRect() {
   const rs = [...view.sel].map(id => layer.querySelector(`[data-node="${CSS.escape(id)}"]`) || layer.querySelector(`[data-pill="${CSS.escape(id)}"]`) || layer.querySelector(`[data-edge="${CSS.escape(id)}"] .line`) || layer.querySelector(`[data-zone="${CSS.escape(id)}"]`)).filter(Boolean).map(x => x.getBoundingClientRect());
@@ -115,7 +122,7 @@ function barAction(k, b, { ids, n, e, z, ns }) {
     case 'zone': mutate(() => { z.kind = z.kind === 'channel' ? 'keepout' : 'channel'; }); break;
     case 'dup': duplicateSel(); break;
     case 'delete': deleteSel(); break;
-    case 'details': if (detailsOpen()) { if (Phone.pinned) ls.set('linkboard.pin', '0'); appEl.classList.remove('show-right'); render(); } else { openProperties(); selectionBar(); } break;
+    case 'details': if (detailsOpen()) { if (Phone.pinned) ls.set('linkboard.pin', '0'); hideDetails(); render(); } else { openProperties(); selectionBar(); } break;
     case 'more': { const r = b.getBoundingClientRect(), t = layer.querySelector(`[data-node="${CSS.escape(ids[0])}"],[data-edge="${CSS.escape(ids[0])}"]`); canvasMenu({ target: t || svg, clientX: r.left, clientY: r.bottom + 6 }); break; }
   }
 }
@@ -124,12 +131,13 @@ function barAction(k, b, { ids, n, e, z, ns }) {
 let insertAll = false;
 function renderInsert() {
   const q = $('#ins-search').value.trim().toLowerCase();
-  const card = ([s, l]) => `<button class="shape-btn" draggable="true" data-shape="${s}" title="${esc(l)}: click to add, or drag onto the drawing">${shapeIcon(s)}${esc(shapeName(l))}</button>`;
+  const card = ([s, l]) => `<button class="shape-btn" draggable="true" data-shape="${s}" title="${esc(l)}: click to add, or drag onto the drawing">${shapeIcon(s, 32, s === 'pill' ? 13 : 22)}${esc(shapeName(l))}</button>`;
   const shapes = SHAPES.filter(([s, l]) => !q || (l + ' shape box').toLowerCase().includes(q));
-  $('#ins-shapes').innerHTML = shapes.length ? `<h5 class="ins-h5">Shapes</h5><div class="ui-grid" id="shape-grid">${(q || insertAll ? shapes : shapes.slice(0, 9)).map(card).join('')}${q || insertAll ? '' : '<button data-more-shapes><b>…</b>All shapes</button>'}</div>` : '';
+  const extra = [['busline', '⟂', 'Bus line', 'bus line network trunk'], ['example', '▶', 'Example', 'decision example logic scenario'], ['system', '▣', 'Save selection as a part', 'save subsystem part library']].filter(([k, , l, w]) => q ? (l + w).toLowerCase().includes(q) : k !== 'system' || view.sel.size)
+    .map(([k, i, l]) => `<button data-insert="${k}"${k === 'example' ? ' data-example' : ''}><b>${i}</b>${l}</button>`).join('');
+  $('#ins-shapes').innerHTML = shapes.length ? `<h5 class="ins-h5">Shapes</h5><div class="ui-grid" id="shape-grid">${(q || insertAll ? shapes : shapes.slice(0, 9)).map(card).join('')}${q || insertAll ? '' : '<button data-more-shapes><b>…</b>All shapes</button>'}${q ? '' : extra}</div>` : '';
   $('#ins-blocks').innerHTML = blockGrid(q, '', false, true);
-  const more = [['busline', '⟂', 'Bus line', 'bus line network trunk'], ['example', '▶', 'Decision example', 'decision example logic scenario'], ['system', '▣', 'Save selection as a part', 'save subsystem part library']].filter(([k, , l, w]) => q ? (l + w).toLowerCase().includes(q) : k !== 'system' || view.sel.size);
-  $('#ins-more').innerHTML = more.length ? `<div class="ui-grid" style="margin-top:6px">${more.map(([k, i, l]) => `<button data-insert="${k}"${k === 'example' ? ' data-example' : ''}><b>${i}</b>${l}</button>`).join('')}</div>` : '';
+  $('#ins-more').innerHTML = q && extra ? `<div class="ui-grid" style="margin-top:6px">${extra}</div>` : '';
 }
 function openInsert(tab = 'shapes') {
   UI.close(); closeMenu();
@@ -175,7 +183,7 @@ $('#left').addEventListener('click', e => {
 const COMMANDS = [
   ['Insert a shape, part or logic box', 'insert'], ['Edit the drawing title, routes and plan', 'drawing', 'Details'], ['Scenarios', 'scenarios', 'Details'],
   ['Checks', 'checks', 'Tools'], ['Review notes', 'annotations', 'Tools'], ['Engineering budgets', 'budget', 'Tools'], ['Plan, hours and timeline', 'summary', 'Tools'], ['Event walkthrough', 'events', 'Tools'], ['Interface library', 'iface-mgr', 'Tools'], ['Save selection as a part', 'system-save', 'Tools'],
-  ['Show or hide power connections', 'power-visibility', 'View'], ['Show individual signals', 'detail', 'View'], ['Connection types and tags', 'types', 'View'], ['Signals', 'signals', 'View'], ['Minimap', 'minimap', 'View'], ['Filter layers', 'menu-filter', 'View'], ['Fit to screen', 'fit', 'View'], ['Light or dark theme', 'theme', 'View'],
+  ['Show or hide power connections', 'power-visibility', 'View'], ['Show individual signals', 'detail', 'View'], ['Connection types', 'types', 'View'], ['Signals', 'signals', 'View'], ['Minimap', 'minimap', 'View'], ['Filter layers', 'menu-filter', 'View'], ['Fit to screen', 'fit', 'View'], ['Light or dark theme', 'theme', 'View'],
   ['Tidy routes and arrange automatically', 'menu-route', 'Tools'], ['New drawing', 'menu-new', 'File'], ['Open a saved drawing', 'menu-drafts', 'File'], ['Compare revisions', 'revisions', 'File'], ['Recovery copies', 'recover', 'File'], ['Import from Altium, KiCad or Mermaid', 'menu-import', 'File'],
   ['Share a link', 'share-link', 'Share'], ['Export image or PDF', 'export', 'Share'], ['Export BOM or netlist', 'menu-data', 'Share'], ['Turn into slides', 'slides', 'Share'],
   ['Draw over the diagram', 'draw-ink', 'Pen'], ['Pen editing', 'pen-mode', 'Pen'], ['Notes page', 'ink-notes', 'Pen'], ['Undo', 'undo'], ['Redo', 'redo'],

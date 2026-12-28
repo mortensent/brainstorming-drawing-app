@@ -53,5 +53,7 @@ function checks(){
    }
   }
  }
+ // The outside shape can change after things were placed.
+ for(const i of room.items)if(!onFloor(i))result.push([i,i,i.name+' is outside the floor']);
  return result;
 }

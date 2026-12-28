@@ -85,8 +85,8 @@ function budgetTotals(k,i,profile='Base') {
     const over=!mixed && known && Number.isFinite(limit) && value>limit+1e-12*Math.max(value,limit);
     const fmt=v=>+v.toPrecision(6)+' '+unitSpec(k)[1];
     const label=(mixed && !group?'Separate inputs':mixed?'Check rails':known?fmt(value):'—')+(Number.isFinite(limit)?' / '+fmt(limit):'')+
-      (over?' · OVER':'')+(known<count?' · '+(count-known)+' missing':'');
-    const t={value,count,known,rails,label,status:over?'over':mixed || known<count?'partial':'ok'};
+      (over?' · OVER':'')+(known && known<count?' · '+(count-known)+' missing':'');
+    const t={value,count,known,rails,label,status:over?'over':mixed || known && known<count?'partial':'ok'};
     totals.set(id,t); return t;
   }
   visit(null); return totals;

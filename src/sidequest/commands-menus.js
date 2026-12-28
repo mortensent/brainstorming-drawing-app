@@ -21,26 +21,29 @@ function command(cmd, el, ev) {
   const s = S(st.sel);
   switch (cmd) {
     case 'undo': undo(); break;
-    case 'add-after': if (s) addAfter(s.id); else toast('Select a scene first'); break;
-    case 'add-quest': if (s) addQuest(s.id); else toast('Select a scene first'); break;
+    case 'redo': redo(); break;
+    case 'add-after': if (s) addAfter(s.id); else toast('Select a slide first'); break;
+    case 'add-quest': if (s) addQuest(s.id); else toast('Select a slide first'); break;
     case 'toggle-key': if (s) mutate(() => { s.key = !s.key; }); break;
     case 'edit-scene': if (s) { st.view = 'scene'; render(); } break;
     case 'present-here': if (s) present(s.id); break;
     case 'audience-window': presenterCmd('audience'); break;
-    case 'present-start': present(ev?.shiftKey && s ? s.id : firstSlide()); break;
+    case 'present-start': case 'present-phone': present(ev?.shiftKey && s ? s.id : firstSlide()); break;
     case 'rehearse': rehearse(ev?.shiftKey && s ? s.id : firstSlide()); break;
-    case 'layout': mutate(autoLayout); fitMap(); break;
+    case 'layout': mutate(() => autoLayout()); fitMap(); break;
     case 'mz-in': zoomStep(1.25); break;
     case 'mz-out': zoomStep(1 / 1.25); break;
     case 'mz-fit': zoomFit(); break;
+    case 'mz-one': zoomStep(1 / curPZ().get().k); break;
     case 'ed-box': addBox(); break;
     case 'ed-group': addBox('group'); break;
     case 'ed-bar': addBox('bar'); break;
-    case 'ed-copy-prev': { const p = sceneBefore(s); if (!p) { toast('This is the first scene on its path'); break; } mutate(() => { s.c.diagram = JSON.parse(JSON.stringify(p.c.diagram)); if (!['diagram', 'diagram-notes'].includes(s.template)) s.template = 'diagram'; }); toast('Diagram continued from “' + sceneName(p) + '”: move boxes and they will morph'); break; }
+    case 'ed-copy-prev': { const p = sceneBefore(s); if (!p) { toast('This is the first slide on its path'); break; } mutate(() => { s.c.diagram = JSON.parse(JSON.stringify(p.c.diagram)); if (!['diagram', 'diagram-notes'].includes(s.template)) s.template = 'diagram'; }); toast('Diagram continued from “' + sceneName(p) + '”: move boxes and they will morph'); break; }
     case 'ed-import': importMenu(el); break;
     case 'ed-lb': editInLinkboard(s); break;
     case 'ed-image': if (s) pickImage(); break;
-    case 'ed-chart': if (s) { if (s.template !== 'chart') mutate(() => { s.template = 'chart'; }); focusField('[data-ch="data"]'); } break;
+    case 'ed-plotline': plotlinePicker(el || { x: innerWidth / 2 - 310, y: 120 }); break;
+    case 'ed-chart': if (s) addPlot(); else toast('Select a slide first'); break;
     case 'open-lb': window.open('../index.html', 'linkboard'); break;
     case 'ed-preview': previewInto(s); break;
     case 'ed-prev': { const p = sceneBefore(s); if (p) { st.sel = p.id; st.edSel = null; render(); } break; }

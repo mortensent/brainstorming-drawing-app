@@ -5,7 +5,7 @@
 const PINK = { canvas: null, strokes: [], cur: null, start: null, laser: null, laserT: 0, raf: 0 };
 const PINK_HOLD = 2600, PINK_FADE = 1000;
 const pinkPresenting = () => presentEl.classList.contains('on') && !AUDIENCE;
-const pinkSkip = t => t.closest?.('.chart,.dv,.pzon .dbox,.pzbar,.ovl,#minimap,button,a,input,textarea,select,[data-probe],[data-choice],[data-pchoice],[data-pgo],[data-pjump],.wipe-wrap');
+const pinkSkip = t => t.closest?.('.splot,.dv,.kc,.vals,.pzon .dbox,.pzbar,.ovl,#minimap,button,a,input,textarea,select,[data-probe],[data-choice],[data-pchoice],[data-pgo],[data-pjump],.wipe-wrap');
 function pinkCanvas() {
   if (!PINK.canvas) {
     PINK.canvas = document.createElement('canvas');

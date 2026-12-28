@@ -45,7 +45,7 @@ function railAnalysis(i,profile='Base') {
         if(!wires.has(e.id)) wires.set(e.id,{a,loads:[]});
         wires.get(e.id).loads.push(r);
         const tag=tagOf(e), fixed={'pwr-5v':5,'pwr-12v':12,'pwr-3v3':3.3}[tag.src] ?? quantity('voltage',tag.volts,i);
-        if(fixed>0 && a.v!==fixed) r.issues.push('Tag voltage mismatch');
+        if(fixed>0 && a.v!==fixed) r.issues.push('Connection voltage mismatch');
       }
     }
   }
@@ -122,7 +122,7 @@ function railAssignments(host,i,profile) {
   const total=supplies.reduce((sum,r)=>sum+r.watts,0);
   const incomplete=[...analysis.rows.values()].some(r=>r.issues.length);
   const overloads=[...analysis.rows.values()].filter(r=>r.over).map(r=>r.n.name);
-  host.innerHTML=`<p class="hint-sm">Connect DC power tags from supply to load, including taps. Set each output voltage here. Enter device current or power in the budget grid. Efficiency excludes any separate idle current. A dash means unknown.</p>
+  host.innerHTML=`<p class="hint-sm">Draw DC power connections from supply to load, including taps. Set each output voltage here. Enter device current or power in the budget grid. Efficiency excludes any separate idle current. A dash means unknown.</p>
     <p role="status"><b>${!supplies.length?'Assign a supply to start':incomplete?'Incomplete network · check flagged rows':railFmt(total,'W')+' total supply output'}</b>${overloads.length?' · Over capacity: '+esc(overloads.join(', ')):''}</p>
     <div class="budget-grid"><table><thead><tr><th>Component</th><th>Role</th><th>Output V</th><th>Max or load mA</th><th>Eff. %</th><th>Idle mA</th><th>Input</th><th>Demand · utilisation · loss</th></tr></thead>
     <tbody>${nodes.map((n,j)=>{

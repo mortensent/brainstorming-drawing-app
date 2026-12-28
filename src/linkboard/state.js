@@ -121,10 +121,15 @@ function normalize(d) {
   return d;
 }
 
+/* A new type keeps its usual colour unless another type on the drawing already has it. */
+function freeColour(usual) {
+  const used = new Set(doc.tags.map(t => t.color));
+  return used.has(usual) ? ['teal', 'pink', 'lime', 'sky', 'violet', 'amber', 'blue', 'green', 'orange', 'indigo', 'red'].find(c => !used.has(c)) || usual : usual;
+}
 function ensureTagFromTemplate(tplId) {
   const ex = doc.tags.find(t => t.src === tplId); if (ex) return ex.id;
   const t = TPL.get(tplId); if (!t) return null;
-  const tag = { id: uid('t'), src: tplId, name: t.name, cat: t.cat, color: t.color, style: t.style, arrow: t.arrow, signals: t.signals.map(s => ({ ...s })), note: '' };
+  const tag = { id: uid('t'), src: tplId, name: t.name, cat: t.cat, color: freeColour(t.color), style: t.style, arrow: t.arrow, signals: t.signals.map(s => ({ ...s })), note: '' };
   doc.tags.push(tag); return tag.id;
 }
 /* A DC supply at a voltage the user chooses (24, 36, 48 V…). One tag per voltage; the voltage
@@ -134,7 +139,7 @@ const dcTagName = v => `${v}V DC`;
 function ensureDcTag(v) {
   v = cleanVolts(v); if (!v) return ensureTagFromTemplate('pwr-dc');
   const ex = doc.tags.find(t => t.src === 'pwr-dc' && cleanVolts(t.volts) === v); if (ex) return ex.id;
-  const tag = { id: uid('t'), src: 'pwr-dc', volts: v, name: dcTagName(v), cat: 'Power', color: 'red', style: 'solid', arrow: 'end',
+  const tag = { id: uid('t'), src: 'pwr-dc', volts: v, name: dcTagName(v), cat: 'Power', color: freeColour('red'), style: 'solid', arrow: 'end',
     signals: [{ name: `+${v}V`, detail: `+${v} V supply`, dir: 'power' }, { name: 'GND', detail: 'Ground return', dir: 'gnd' }], note: '' };
   doc.tags.push(tag); return tag.id;
 }

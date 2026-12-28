@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plotline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* @inline shared/editor-theme.css */
+/* @inline shared/app-switcher.css */
+/* @inline shared/ui.css */
+/* @inline shared/phone.css */
+/* @inline shared/plots.css */
+/* @inline plotline/style.css */
+</style></head>
+<body>
+<div id="app">
+<header id="bar">
+ <div id="titlebar"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M7.5 15.5l4-5 3 2.5 5-7"/></svg></div>
+ <input id="title" aria-label="Name of this project" spellcheck="false" autocomplete="off"><button type="button" id="file" aria-label="Project" title="Project" aria-haspopup="menu"><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></button></div>
+ <span id="saved" role="status"></span>
+ <button type="button" id="back" hidden><svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg><span></span></button>
+ <span class="seg" id="views" role="group" aria-label="What is shown"><button type="button" data-view="over">Overview</button><button type="button" data-view="cols" class="narrow">Table</button><button type="button" data-view="graph">Graph</button></span>
+ <nav data-row="plots"></nav>
+ <button type="button" id="undo" class="icon" aria-label="Undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 16 16"><path d="M5 4L2 7l3 3"/><path d="M2.5 7H10a3.5 3.5 0 0 1 0 7H7"/></svg></button>
+ <button type="button" id="redo" class="icon" aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><svg viewBox="0 0 16 16"><path d="M11 4l3 3-3 3"/><path d="M13.5 7H6a3.5 3.5 0 0 0 0 7h3"/></svg></button>
+ <button type="button" id="find" class="icon wide" aria-label="Find" title="Find a plot, table, column or command (Ctrl+K)"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3 3"/></svg></button>
+ <button type="button" id="share" class="primary" aria-haspopup="menu"><span class="long">Present or share</span><span class="short">Share</span> <s>▾</s></button>
+ <button type="button" id="more" class="narrow icon" aria-label="More" aria-haspopup="menu">⋯</button>
+</header>
+<main id="work"><section id="overview" hidden aria-label="Overview"></section></main>
+<section id="gallery" hidden aria-label="All plots">
+ <div class="g-top"><h1>All plots</h1><input type="search" id="gal-find" class="ui-search" placeholder="Search plots, projects and columns" aria-label="Search plots, projects and columns" autocomplete="off"><button type="button" id="gal-open">Open a file…</button><button type="button" id="gal-new" class="primary">＋ New project</button><button type="button" id="gal-close" class="icon" aria-label="Close">✕</button></div>
+ <div id="gal-body"></div>
+</section>
+</div>
+<div id="menu" role="menu"></div><div id="toast" role="status"></div><input id="float-input" class="float-input" autocomplete="off">
+<script>(() => {
+'use strict';
+/* @inline shared/app-kit.js */
+/* @inline plotline/init.js */
+/* @inline shared/platform.js */
+/* @inline shared/storage.js */
+/* @inline shared/ui.js */
+/* @inline shared/files.js */
+/* @inline shared/plot-data.js */
+/* @inline shared/plot-prep.js */
+/* @inline shared/equation.js */
+/* @inline shared/curves.js */
+/* @inline shared/plot-fit.js */
+/* @inline shared/plot-kit.js */
+/* @inline shared/plot-core.js */
+/* @inline shared/plot-folder.js */
+/* @inline shared/plot-library.js */
+/* @inline shared/plot-examples.js */
+/* @inline shared/plot-trace.js */
+/* @inline shared/plot-editor.js */
+/* @inline plotline/store.js */
+/* @inline plotline/links.js */
+/* @inline plotline/grid.js */
+/* @inline plotline/prep.js */
+/* @inline plotline/overview.js */
+/* @inline plotline/gallery.js */
+/* @inline plotline/shell.js */
+/* @inline shared/places.js */
+/* @inline plotline/places.js */
+/* @inline shared/app-switcher.js */
+installAppSwitcher('plotline', '../', () => saveNow());
+})();</script></body></html>

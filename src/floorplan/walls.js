@@ -26,7 +26,7 @@ function wallShape(a,b,t){
  return {x:(a[0]+b[0])/2-w/2,y:(a[1]+b[1])/2-h/2,w,h,angle};
 }
 const wallsOf=items=>items.filter(isWall).map(wallLine);
-const roomEdges=()=>[
+const roomEdges=()=>room.shape?outline().walls:[
  segment([0,0],[room.w,0],125,{edge:true,n:[0,1]}),segment([0,room.h],[room.w,room.h],125,{edge:true,n:[0,-1]}),
  segment([0,0],[0,room.h],125,{edge:true,n:[1,0]}),segment([room.w,0],[room.w,room.h],125,{edge:true,n:[-1,0]})];
 const partitionLines=()=>edges.map(e=>e.axis==='x'?segment([e.pos,e.lo],[e.pos,e.hi],125):segment([e.lo,e.pos],[e.hi,e.pos],125));
@@ -40,7 +40,6 @@ function crossing(p,u,q,v){
 }
 // An end rests on a line when it lands inside that line's thickness.
 const restsOn=(l,p)=>Math.abs(offLine(l,p))<=l.t/2+1&&along(l,p)>=-l.t/2-1&&along(l,p)<=l.length+l.t/2+1;
-const inRoom=([x,y])=>x>=-.01&&y>=-.01&&x<=room.w+.01&&y<=room.h+.01;
 
 // ---- doors and windows in a wall
 const openWidth=d=>d.type==='Window'?Math.max(d.w,d.h):openingWidth(d);
@@ -120,8 +119,8 @@ function wallPieces(i){
 // A piece can be shorter than the wall is thick, so its direction is not read back.
 const solids=()=>room.items.filter(solid).flatMap(wallPieces);
 function slideWarning(d){
- const wall=d.kind==='sliding'&&!d.axis&&wallUnder(d);if(!wall)return '';
- const l=wallLine(wall),{hx,hy,ax,ay,width}=doorFrame(d),far=[hx+ax*width*1.5,hy+ay*width*1.5],s=along(l,far);
+ const wall=d.kind==='sliding'&&!d.axis&&wallUnder(d),l=wall?wallLine(wall):d.kind==='sliding'&&!d.axis&&room.shape&&lineUnder(d);if(!l)return '';
+ const {hx,hy,ax,ay,width}=doorFrame(d),far=[hx+ax*width*1.5,hy+ay*width*1.5],s=along(l,far);
  return freeSpans(l,d).some(([a,b])=>s-width/2>=a-1&&s+width/2<=b+1)?'':'Sliding door needs a clear wall beside the opening. Try reversing the slide.';
 }
 
@@ -181,14 +180,14 @@ function wallShifted(lines,id,d){
  return follow(lines,ends);
 }
 // Turn new ends into item changes, carrying doors and windows along. Null if it cannot be done.
-function wallChanges(items,ends){
+function wallChanges(items,ends,anywhere=false){
  const out=[];
  for(const [id,{a,b}] of ends){
   const i=items.find(o=>o.id===id),was=wallLine(i);
   if(gap2(a,was.a)<1e-6&&gap2(b,was.b)<1e-6)continue;
   const now=segment(a,b,was.t);
   if(i.locked)return {error:i.name+' is locked.'};
-  if(!inRoom(a)||!inRoom(b))return {error:'Walls stay inside the room.'};
+  if(!anywhere&&!lineInRoom(a,b))return {error:'Walls stay inside the room.'};
   if(now.length<=was.t||now.length<100)return {error:'That would leave a wall too short.'};
   const held=gap2(a,was.a)<1e-6||Math.abs(now.length-was.length)<1e-6?'a':gap2(b,was.b)<1e-6?'b':'';
   // Only a wall swung by one end may turn round.
@@ -220,7 +219,7 @@ const copyItems=()=>room.items.map(i=>({...i}));
 // ---- snapping
 const snapPoints=lines=>lines.flatMap(l=>[l.a,l.b]);
 function snapWallPoint(p,{from=null,skip=[],event=null}={}){
- const inside=([x,y])=>[clamp(x,0,room.w),clamp(y,0,room.h)];
+ const inside=nearestInside;
  p=inside(p);
  if(event?.altKey)return {p:p.map(Math.round),guides:[]};
  const tol=reach(event),fine=tol/2,step=+$('snap').value;
@@ -239,10 +238,10 @@ function snapWallPoint(p,{from=null,skip=[],event=null}={}){
    const q=add2(from,u,s);
    for(const axis of [0,1])if(u[axis]){
     const other=align(q[axis],axis);
-    if(other&&usable(other)){const to=add2(from,u,(other[axis]-from[axis])/u[axis]);if(inRoom(to)&&gap2(to,from)>wallThickness)return {p:to,kind:'align',guides:[[other,to]]}}
+    if(other&&usable(other)){const to=add2(from,u,(other[axis]-from[axis])/u[axis]);if(lineInRoom(from,to)&&gap2(to,from)>wallThickness)return {p:to,kind:'align',guides:[[other,to]]}}
    }
    const n=Math.round(s*k/step)*step,to=add2(from,[ux,uy],n);
-   return {p:inRoom(to)?to:from.map((c,axis)=>c+[ux,uy][axis]*Math.min(...[0,1].filter(a=>[ux,uy][a]).map(a=>[ux,uy][a]>0?[room.w,room.h][a]-from[a]:from[a]))),guides:[]};
+   return {p:lastInside(from,to),guides:[]};
   }
  }
  const l=touching(p);
@@ -261,7 +260,7 @@ function endChain(){wallChain=null;wallTip=null}
 function startWalls(){endChain();wallLast=null;setMode('wall');svg.focus({preventScroll:true})}
 function addWall(a,b){
  const length=gap2(a,b);
- if(length<=wallThickness||length<100)return false;
+ if(length<=wallThickness||length<100||!lineInRoom(a,b))return false;
  // Across a whole room of a multi-room floor, a wall makes two rooms.
  if(room.cells){
   const axis=a[0]===b[0]?'x':a[1]===b[1]?'y':'',id=axis&&atRoom((a[0]+b[0])/2,(a[1]+b[1])/2),cell=id&&parts(id)[0],n=axis==='x'?0:1;
@@ -287,6 +286,7 @@ function wallTo(hit){
  const from=wallChain.points.at(-1);
  if(gap2(from,hit.p)<=Math.max(wallThickness,reach(null,8))){endChain();render();return}
  const closed=hit.kind==='end'||hit.kind==='wall';
+ if(!lineInRoom(from,hit.p))return floorMessage('Walls stay inside the floor.');
  if(!addWall(from,hit.p))return floorMessage('A wall must be longer than it is thick.');
  if(closed)endChain();else{wallChain.points.push(hit.p);wallTip={...hit,guides:[]}}
  render();
@@ -317,7 +317,7 @@ function wallLength(value){
  if(wallChain){
   const from=wallChain.points.at(-1),way=wallTip&&gap2(wallTip.p,from)>1?segment(from,wallTip.p,0).u:wallChain.points.length>1?segment(wallChain.points.at(-2),from,0).u:[1,0];
   const to=add2(from,way,value).map(n=>Math.round(n*1000)/1000);
-  if(!inRoom(to))return floorMessage('That length runs outside the room.');
+  if(!lineInRoom(from,to))return floorMessage('That length runs outside the room.');
   return wallTo({p:to,guides:[]});
  }
  const i=wallLast&&room.items.find(o=>o.id===wallLast.id);

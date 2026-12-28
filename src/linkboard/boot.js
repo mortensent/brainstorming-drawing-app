@@ -12,6 +12,9 @@ async function boot() {
         toast('Opened your saved edits of this file', { label: 'Use file version', fn: () => { loadDoc(EMBEDDED); scheduleSave(); } });
       } else { loadDoc(EMBEDDED); scheduleSave(); }
     }
+  } else if (EDIT && Object.hasOwn(LIVE_EXAMPLES, QS.get('example') || '')) {
+    loadDoc(LIVE_EXAMPLES[QS.get('example')][2]()); scheduleSave(); sayPresent();
+    history.replaceState(null,'','?doc='+encodeURIComponent(doc.id));
   } else if (EDIT && QS.get('example') === 'events') {
     loadDoc(exampleEvents()); scheduleSave(); startEvent(doc.events[0].id, false);
     history.replaceState(null,'','?doc='+encodeURIComponent(doc.id));
@@ -56,7 +59,7 @@ async function boot() {
     const b = $('#sqback'); b.hidden = false; b.textContent = `✓ Done · back to slide ${QS.get('n') || ''}`.trim();
     toast(`Drawing for slide ${QS.get('n') || ''} of “${QS.get('deck') || 'your presentation'}”: every save updates the slide`);
   }
-  setupApps(); wirePartEditor(); showPenMode(); syncNativePen();
+  setupApps(); wirePartEditor(); showPenMode(); syncNativePen(); startPlaces();
   window.addEventListener('resize', () => UI.placeBar());
 }
 boot().catch(e => {

@@ -227,7 +227,7 @@ console.log('PASS outlines, separate sides, nested text, lines, arrows and bus g
     await apply();
     assert.equal((await getDoc()).nodes[0].name,'Motor');
     assert.equal((await getDoc()).diagramInk.length,0);
-    await page.locator('#dock [data-cmd=undo]').tap();
+    await page.locator('[data-cmd=menu-more]').tap();await page.locator('#menu [data-menu=undo]').tap();await page.waitForTimeout(60);
     assert.equal((await getDoc()).diagramInk.length,1);
     await cmd(page,'draw-ink');
     await page.locator('#ink-smart').tap();

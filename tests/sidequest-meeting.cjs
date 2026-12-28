@@ -12,7 +12,7 @@ const fs = require('node:fs');
     ctx.on('page', page => page.on('pageerror', e => { errors.push(e.message); console.error(e); }));
     const html = fs.readFileSync('app/sidequest/index.html','utf8').replace(/\}\)\(\);\s*<\/script>\s*<\/body>/,
       'window.hooks={PR,session,routeBounds,reviewMeeting,live,blankScene,reA};})();</script></body>');
-    await ctx.route('**/*', r => r.fulfill({contentType:'text/html',body:html}));
+    await ctx.route('**/*', r => r.request().url().includes('/plotly/') ? r.fulfill({path:'app/sidequest/plotly/plotly.min.js'}) : r.fulfill({contentType:'text/html',body:html}));
     const p = await ctx.newPage(), url = 'https://app.test/sidequest/';
     await p.goto(url+'?demo=lecture&slide=3');
     await p.click('[data-cmd=menu-slide]');await p.locator('#menu .mi').last().click();await tab(p,'Notes');
@@ -52,7 +52,7 @@ const fs = require('node:fs');
     await drag('#liveCanvas');
     await a.waitForSelector('#pink');
     await a.waitForFunction(()=>document.querySelector('#pink').getContext('2d').getImageData(235,213,10,10).data.some(x=>x));
-    await p.keyboard.press('w');
+    await p.keyboard.press('x');
     await drag('#liveCanvas');
     await a.waitForFunction(()=>hooks.live.pad[0]?.points.length > 2);
     await p.click('#padSave');

@@ -237,7 +237,7 @@ function decisionView(host, run, {change, save, readonly=false,drawing}={}) {
     const el=document.createElement('div');
     el.className='dv-node';el.dataset.op=op;
     el.style.cssText=`left:${x-bounds.x+20}px;top:${y-bounds.y+20}px;width:${w/scale}px;height:${h/scale}px;transform:scale(${scale});transform-origin:0 0`;
-    el.dataset.blockId=n.id;
+    el.dataset.blockId=n.id;if(box.tint)el.style.setProperty('--c',box.tint);
     const label=esc(n.name), unit=run.nodes.get(run.inputs.get(n.id)[0])?.logic.unit;
     let control='';
     if(op==='switch')control='<button role="switch"></button>';

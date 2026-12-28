@@ -1,5 +1,7 @@
 // Rooms are connected groups of rectangles. Matching edges form one shared partition.
-let activeRoom=null, partition=null, edges=[],movingDoor=null;
+let activeRoom=null, partition=null, edges=[],movingDoor=null,roomPicked=false;
+// After undo or redo: the room that was picked stays picked if it is still there.
+function keepRoom(){if(!room.cells?.some(c=>c.id===activeRoom)){activeRoom=room.cells?.[0]?.id;roomPicked=false}}
 const colours=['#cce9f4','#fbe6c8','#c9eee3','#e4dff9','#fae1da','#deedc7'];
 const zones=()=>Object.keys(room.names||{}).map(Number);
 const parts=id=>room.cells.filter(c=>c.id===id);
@@ -141,31 +143,33 @@ function splitSpace(axis,pos){
 function shiftWall(e,value){
  const axis=e.axis,delta=value-e.pos,dim=lengthKey(axis),cross=across(axis);
  if(!delta)return false;
+ const run=room.shape?wallRun(e):edges.filter(w=>w.axis===axis&&w.pos===e.pos),moves=o=>run.some(w=>belongs(o,w));
  const before=room.cells.filter(c=>endOf(c,axis)===e.pos),after=room.cells.filter(c=>c[axis]===e.pos);
- if(before.some(c=>c[dim]+delta<300)||after.some(c=>c[dim]-delta<300))return false;
+ if(!room.shape&&(before.some(c=>c[dim]+delta<300)||after.some(c=>c[dim]-delta<300)))return false;
  // Preserve door offsets on a moving wall, and keep perpendicular openings clear of junctions.
  for(const o of room.openings)if(o.axis===cross){
   const wall=edges.find(w=>belongs(o,w));
   if(wall&&((wall.lo===e.pos&&value>o.start)||(wall.hi===e.pos&&value<o.start+o.width)))return false;
  }
  // Validate the resulting junctions before applying a drag across another partition.
- const trial=room.cells.map(c=>before.includes(c)?{...c,[dim]:c[dim]+delta}:after.includes(c)?{...c,[axis]:value,[dim]:c[dim]-delta}:c);
+ const trial=room.shape?cellsAfterShift(run,value):room.cells.map(c=>before.includes(c)?{...c,[dim]:c[dim]+delta}:after.includes(c)?{...c,[axis]:value,[dim]:c[dim]-delta}:c);
+ if(!trial)return false;
  const next=partitions(trial);
- if(room.openings.some(o=>!next.some(w=>belongs(o.axis===axis&&o.pos===e.pos?{...o,pos:value}:o,w))))return false;
+ if(room.openings.some(o=>!next.some(w=>belongs(moves(o)?{...o,pos:value}:o,w))))return false;
  // Drawn walls that end on this one stretch with it.
  const ends=new Map(),items=copyItems(),n=axis==='x'?0:1;
- for(const l of wallsOf(items))for(const k of ['a','b'])if(Math.abs(l[k][n]-e.pos)<1&&edges.some(w=>w.axis===axis&&w.pos===e.pos&&l[k][1-n]>=w.lo&&l[k][1-n]<=w.hi)){
+ for(const l of wallsOf(items))for(const k of ['a','b'])if(Math.abs(l[k][n]-e.pos)<1&&run.some(w=>l[k][1-n]>=w.lo&&l[k][1-n]<=w.hi)){
   const p=[...l[k]];p[n]=value;ends.set(l.id,{...(ends.get(l.id)||{a:l.a,b:l.b}),[k]:p});
  }
  if(ends.size&&wallChanges(items,ends).error)return false;
  if(!drag?.moved)remember();
  if(drag)drag.moved=true;
  if(ends.size)applyWalls(items,ends);
- for(const c of before)c[dim]+=delta;
- for(const c of after){c[axis]=value;c[dim]-=delta}
- for(const o of room.openings)if(o.axis===axis&&o.pos===e.pos)o.pos=value;
- for(const i of room.items)if(service(i)&&i[axis]===e.pos&&edges.some(w=>w.axis===axis&&w.pos===e.pos&&i[cross]>=w.lo&&i[cross]<=w.hi))i[axis]=value;
- partition=partitions().findIndex(w=>w.a===e.a&&w.b===e.b&&w.axis===axis);
+ for(const o of room.openings.filter(moves))o.pos=value;
+ if(room.shape)room.cells=trial;
+ else{for(const c of before)c[dim]+=delta;for(const c of after){c[axis]=value;c[dim]-=delta}}
+ for(const i of room.items)if(service(i)&&i[axis]===e.pos&&run.some(w=>i[cross]>=w.lo&&i[cross]<=w.hi))i[axis]=value;
+ partition=partitions().findIndex(w=>w.axis===axis&&(room.shape?w.pos===value&&w.a.id===e.a.id&&w.b.id===e.b.id:w.a===e.a&&w.b===e.b));
  if(partition<0)partition=null;
  return true;
 }

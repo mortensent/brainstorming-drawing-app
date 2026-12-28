@@ -20,7 +20,7 @@ function pickTransition(from, to, how, detour, last) {
     return { kind: ['morph', 'fly', 'journey'].includes(last?.kind) ? last.kind : 'fade' };
   }
   const forced = to.transition && to.transition !== 'auto' ? to.transition : null;
-  const shared = from && to ? sharedBoxes(from, to) : 0;
+  const shared = from && to ? sharedBoxes(from, to) + 2 * plotsOf(to).filter(p => plotById(from, p.id)).length : 0;
   if (forced === 'fly') return { kind: 'fly' };
   /* The map joins in: on every step, or (the default) whenever you step onto or off a side quest. */
   const mm = deck.mapmoves || 'quests', qk = s => (A || reA()).quest.get(s.id)?.steps[0]?.id || '';
@@ -134,7 +134,7 @@ async function journeyTransition(box, curEl, nxtEl, from, to, tr) {
   let banner = null;
   if (q) {
     banner = document.createElement('div'); banner.className = 'jbanner'; banner.style.setProperty('--qc', q.color);
-    banner.innerHTML = entering ? `<small>${kindName(q)}</small><b>${esc(q.name)}</b><span>${esc(questNote(q))}</span>` : `<small>Back on the trunk</small><b>${esc(sceneName(to))}</b><span>leaving ${esc(q.name)}</span>`;
+    banner.innerHTML = entering ? `<small>${kindName(q)}</small><b>${esc(q.name)}</b><span>${esc(questNote(q))}</span>` : `<small>Back on the main path</small><b>${esc(sceneName(to))}</b><span>leaving ${esc(q.name)}</span>`;
   }
   layer.append(bg, world); if (banner) layer.append(banner); box.appendChild(layer);
   world.style.transform = camT(focusCam(from));

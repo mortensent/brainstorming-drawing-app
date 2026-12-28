@@ -85,7 +85,7 @@ function importLinkboard(id) {
     if (!['diagram', 'diagram-notes'].includes(s.template)) s.template = 'diagram';
     if (s.template === 'diagram-notes' && (d.nodes || []).length > 8) { s.template = 'diagram'; widened = true; }
     s.c.diagram = lbToDiagram(d, s.template, null, s.c.lb === id ? s.c.lbView : null); if (s.c.lb !== id) delete s.c.lbView; s.c.lb = id;
-    if (!s.c.title || /^(Going deeper|In depth|New scene)$/.test(s.c.title)) s.c.title = d.title;
+    if (!s.c.title || /^(Going deeper|In depth|New scene|New slide)$/.test(s.c.title)) s.c.title = d.title;
   });
   toast(widened ? `Using “${d.title}” across the whole slide (it is too big to share it with points; they are kept: Template → Diagram + points brings them back)` : 'Using “' + d.title + '” from Linkboard: changes saved there appear on this slide');
 }
@@ -160,7 +160,7 @@ function moveInto(s) {
   const q = A.quest.get(s.id), how = q && q.step === 0 ? 'detour' : 'next';
   return { from: p, how, det: how === 'detour' ? q.detour : null };
 }
-function previewInto(s) { const m = moveInto(s); if (!m) { toast('Nothing comes before this scene, so there is no transition into it'); return; } previewMove(m.from, s, m.how, m.det); }
+function previewInto(s) { const m = moveInto(s); if (!m) { toast('Nothing comes before this slide, so there is no transition into it'); return; } previewMove(m.from, s, m.how, m.det); }
 let pvRun = 0;
 async function previewMove(from, to, how, det) {
   const run = ++pvRun, tr = pickTransition(from, to, how, det), panel = $('#tprev'); let box;

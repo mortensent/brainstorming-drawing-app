@@ -54,7 +54,7 @@ function stopDecisionSession(){
   clearInterval(decisionSession.timer);
   for(const view of decisionSession.views.values())view.dispose();
   decisionSession.views.clear();decisionSession.runs.clear();decisionSession.previous.clear();
-  $('#routeBar')?.remove();phoneStack?.el.remove();phoneStack=null;delete presentEl.dataset.fit;presentEl.classList.remove('stacked');
+  $('#routeBar')?.remove();phoneStack?.el.remove();phoneStack=null;$('#desk')?.remove();delete presentEl.dataset.fit;presentEl.classList.remove('stacked','desked');
 }
 function startDecisionSession(){
   stopDecisionSession();
@@ -84,10 +84,10 @@ let phoneStack=null;
 function mountLiveStack(){
   phoneStack?.el.remove();phoneStack=null;
   const s=S(PR.id),own=UPRIGHT.matches&&!AUDIENCE?valueStack(s):null,run=UPRIGHT.matches&&!AUDIENCE&&s.c.decisionView!=='drawing'&&!isPuzzle(s)&&decisionSession.runs.get(s.c.diagram?.logic?.id);
-  const was=presentEl.classList.contains('stacked');presentEl.classList.toggle('stacked',!!(run||own));
+  const split=()=>presentEl.matches('.stacked,.desked'),was=split();presentEl.classList.toggle('stacked',!!(run||own));phoneDesk();
   if(run){phoneStack=liveStack(run,{change:stepDecisions,tint:id=>PAL[s.c.diagram.boxes.find(b=>b.id===id)?.color]});presentEl.append(phoneStack.el);if(own)phoneStack.el.prepend(...own.el.childNodes)}else if(own){phoneStack=own;presentEl.append(own.el)}
   phoneStack?.el.classList.add('th-'+deck.theme);
-  if(was!==!!(run||own))requestAnimationFrame(()=>{if(PR.on&&!PR.busy){const old=presentEl.dataset.fit;if(old!==PR.id){presentEl.dataset.fit=PR.id;layoutPlayer();showNow()}}});
+  if(was!==split())requestAnimationFrame(()=>{if(PR.on&&!PR.busy){const old=presentEl.dataset.fit;if(old!==PR.id){presentEl.dataset.fit=PR.id;layoutPlayer();showNow()}}});
 }
 function paintDecisionSlides(){
   phoneStack?.paint();
@@ -202,9 +202,9 @@ function updateDecisionRoutes(){
     const {met,why}=routeResult(rule), label=sceneName(S(to));
     const button=bar.querySelector('[data-rule="'+key+'"]');if(!button)continue;
     const locked=!decisionSession.override&&rule.mode==='restrict'&&!met;
-    const note=locked?'Locked':met?(rule.mode==='recommend'?'Recommended':'Ready'):'Unmet';
+    const note=locked?'Locked':met?(rule.mode==='recommend'?'Recommended':'Ready'):'Unmet', plain=note==='Unmet'||label.startsWith(note);
     button.disabled=locked;button.classList.toggle('met',met);
-    const text=(note==='Unmet'?'':note+' · ')+label+' ›';if(button.textContent!==text)button.textContent=text;
+    const text=(plain?'':note+' · ')+label+' ›';if(button.textContent!==text)button.textContent=text;
     button.title=why;
     for(const el of presentEl.querySelectorAll('[data-choice="'+key+'"],[data-pgo="'+key+'"],[data-pchoice="'+key+'"]')){
       el.classList.toggle('route-locked',locked);
@@ -305,7 +305,7 @@ function configureSlideBlock(s,id,logic,full,first){
         syncBlockModel(s,!node||!logic);
       };
       if(full){mutate(apply);return}
-      if(first){undoStack.push(JSON.stringify(deck));if(undoStack.length>120)undoStack.shift()}
+      if(first)remember();
       apply();changed(true);refreshSoft();
     }
 function slideBlock(s,id){

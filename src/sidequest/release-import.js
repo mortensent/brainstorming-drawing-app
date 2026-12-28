@@ -1,7 +1,7 @@
 /* The host extracts IPC-2581 and the matching assembly BOM. Only the
    portable comparison is saved to the deck. No archive URLs or tokens. */
 async function releaseRequest(body, options, signal) {
-  if (!/^https?:$/.test(location.protocol)) throw Error('Open Side quest on the Linkboard host to import ZIPs. Saved reviews work offline.');
+  if (!hosted) throw Error('Open Side quest on the Linkboard host to import ZIPs. Saved reviews work offline.');
   const r = await fetch('/sidequest/releases', {method:'POST', body, signal, headers:{'X-Release':JSON.stringify(options)}});
   if (!r.ok) throw Error(r.headers.get('content-type')?.startsWith('text/plain') ? await r.text() : 'Release import requires the Linkboard host running serve.py.');
   return r;

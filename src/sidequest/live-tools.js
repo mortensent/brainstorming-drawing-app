@@ -146,7 +146,7 @@ document.addEventListener('keyup', e => {
 });
 function liveKey(e) {
   if (e.altKey || e.ctrlKey || e.metaKey) return false;
-  const k = e.key.toLowerCase(), tool = {s:'spot',d:'ink',w:'pad'}[k];
+  const k = e.key.toLowerCase(), tool = {s:'spot',d:'ink',x:'pad'}[k];
   if (k === 'escape' && (live.tool || live.pin != null)) resetLive();
   else if (k === 'n') { if (!e.repeat) captureMeeting(); }
   else if (tool) {

@@ -79,7 +79,7 @@ function command(cmd, el) {
       { label: 'Individual signals', cmd: 'detail', cur: view.explodeAll, d: view.explodeAll ? 'shown' : 'bundled' },
       { label: 'Minimap', cmd: 'minimap', cur: view.minimap, d: 'M' },
       { label: 'Filter layers', cmd: 'menu-filter', cur: !!view.filter, d: '›' },
-      ...(EDIT ? [{ label: 'Connection types', cmd: 'types', d: 'tags and signals' }] : []),
+      ...(EDIT ? [{ label: 'Connection types', cmd: 'types', d: 'and signals' }] : []),
       { sep: true }, { label: 'Theme', cmd: 'theme', d: ls.get('linkboard.theme') || 'auto' }]); break;
     case 'menu-filter': {
       const selCont = [...view.sel].map(byId).find(n => n && isContainer(n)), setFlt = f => { view.filter = f; render(); };
@@ -89,8 +89,9 @@ function command(cmd, el) {
     case 'menu-tools': { const c = lastChecks.errors + lastChecks.warnings, q = (doc.annotations || []).filter(a => a.status !== 'resolved').length;
       openMenu(el, [{ label: 'Checks', cmd: 'checks', d: c ? c + ' to look at' : 'all clear' }, { label: 'Review notes', cmd: 'annotations', d: q ? q + ' open' : '' }, { label: 'Engineering budgets', cmd: 'budget', d: 'power, cost, mass' }, { label: 'Plan and hours', cmd: 'summary' }, { label: 'Event walkthrough', cmd: 'events' },
         ...(EDIT ? [{ sep: true }, ...(doc.nodes.some(n => n.logic) ? [{ label: 'Scenarios', cmd: 'scenarios', d: String(doc.logicScenarios?.length || '') }] : []), { label: 'Tidy and arrange', cmd: 'menu-route', d: '›' }] : [])]); break; }
+    case 'menu-more': { const c = lastChecks.errors + lastChecks.warnings; openMenu(el, [...(EDIT ? [{ label: 'Undo', cmd: 'undo' }, { label: 'Redo', cmd: 'redo' }, { sep: true }] : []), { label: 'View', cmd: 'menu-view', d: '›' }, { label: 'Tools', cmd: 'menu-tools', d: (c ? c + ' to look at ' : '') + '›' }, EDIT ? { label: 'Share', cmd: 'menu-share', d: '›' } : { label: 'Download', cmd: 'download-json' }]); break; }
     case 'menu-pen': openMenu(el, [{ label: 'Edit with the pen', cmd: 'pen-mode', cur: penOn(), d: penOn() ? 'on' : 'gestures' }, { label: 'Draw on the diagram', cmd: 'draw-ink' }, { label: 'Notes page', cmd: 'ink-notes' }]); break;
-    case 'menu-file': openMenu(el, [{ label: 'New drawing', cmd: 'menu-new', d: '›' }, { label: 'Open', cmd: 'menu-drafts', d: '›' }, { label: 'Import', cmd: 'menu-import', d: 'Altium, KiCad… ›' }, { sep: true }, { label: 'Drawing settings', cmd: 'drawing' }, { label: 'Compare revisions', cmd: 'revisions' }, { label: 'Recovery copies', cmd: 'recover' }]); break;
+    case 'menu-file': openMenu(el, [{ label: 'New drawing', cmd: 'menu-new', d: '›' }, { label: 'Open', cmd: 'menu-drafts', d: '›' }, { label: 'Import', cmd: 'menu-import', d: 'Altium, KiCad… ›' }, { sep: true }, ...Places.menu(), ...(Places.on ? [{ sep: true }] : []), { label: 'Drawing settings', cmd: 'drawing' }, { label: 'Compare revisions', cmd: 'revisions' }, { label: 'Recovery copies', cmd: 'recover' }]); break;
     case 'menu-import': openMenu(el, [{ label: 'Altium release', d: 'netlist and BOM, or .zip', fn: () => openReleaseImport() }, { label: 'KiCad or Mermaid', d: '.net or flowchart', fn: openImportDialog }, { label: 'Linkboard file', d: '.json or exported .html', fn: () => $('#file-in').click() }]); break;
     case 'menu-data': openMenu(el, [{ label: 'BOM (CSV)', fn: exportBomCSV }, { label: 'Netlist (CSV)', fn: exportNetlistCSV }, { label: 'Netlist (JSON)', fn: exportNetlistJSON }, { sep: true }, { label: 'Drawing file (JSON)', fn: downloadJSON }, { label: 'Drawing with attachments', fn: () => evidenceArchive().catch(e => toast(e.message)) },
       { label: 'Copy as JSON', fn: () => { if (!navigator.clipboard) { toast('Clipboard needs https. Use the drawing file instead.'); return; } navigator.clipboard.writeText(JSON.stringify(doc, null, 2)).then(() => toast('JSON copied'), () => toast('Clipboard not available')); } }, { label: 'Attachments and storage', fn: () => attachmentInventory() }]); break;
@@ -145,7 +146,9 @@ function command(cmd, el) {
       { label: 'Duplicate this drawing', fn: () => newDoc({ ...JSON.parse(JSON.stringify(doc)), id: uid('d'), title: doc.title + ' (copy)' }) },
     ]); break;
     case 'menu-examples': openMenu(el, [
-      { h: 'Examples' },
+      { h: 'Interactive' },
+      ...Object.values(LIVE_EXAMPLES).map(([label, d, make]) => ({ label, d, fn: async () => { if (await newDoc(make())) sayPresent(); } })),
+      { h: 'Drawings and plans' },
       { label: 'PCB / electronics example', d: 'power, I2C, SPI, CAN', fn: () => newDoc(examplePCB()) },
       { label: 'Trace a signal', d: 'I²C through two connectors', fn: () => newDoc(exampleTrace()) },
       { label: 'Follow the event', d: 'button → MCU → CAN → motor', fn: async () => { if (await newDoc(exampleEvents())) startEvent(doc.events[0].id, false); } },
@@ -166,7 +169,7 @@ function command(cmd, el) {
     case 'revisions': openRevisions().catch(e=>toast(e.message)); break;
     case 'menu-drafts': openDrafts(el); break;
     case 'menu-share': openMenu(el, [
-      { label: 'Share link', cmd: 'share-link', d: 'view, comment or edit' },
+      ...(window.desktop ? [] : [{ label: 'Share link', cmd: 'share-link', d: 'view, comment or edit' }]), /* the Windows app has no address to share */
       { label: 'Image or PDF', cmd: 'export' },
       { label: 'Web page', d: 'pan, zoom and details', fn: () => exportHTML('view') },
       { label: 'Editable web page', d: 'includes the editor', fn: () => exportHTML('edit') },

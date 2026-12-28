@@ -35,11 +35,11 @@ function openDeck(d, opt = {}) {
   if (!flushDeck()) return false;
   let next;
   try { next = normalize(JSON.parse(JSON.stringify(d))); } catch (e) { toast(e.message); return false; }
-  deck = next; syncStubs(); undoStack.length = 0; forked = null;
-  st.sel = null; st.edSel = null; st.view = 'map'; CV.clear(); DVV.clear(); DVD.clear(); reA();
+  deck = next; syncStubs(); undoStack.length = redoStack.length = 0; forked = null;
+  st.sel = null; st.edSel = null; st.view = 'map'; DVV.clear(); DVD.clear(); reA();
   if (deck.demo || !opt.save) ls.set('sidequest.current',deck.demo ? 'demo:' + deck.demo : deck.id);
   if (!deck.demo && opt.save) { dirty = true; flushDeck(); }
-  render(); syncDemoChip(); $('#library').classList.remove('on'); requestAnimationFrame(fitMap); bc?.postMessage({ t: 'deck', deck }); return !dirty;
+  syncPlotline(true); syncPartlist(true); render(); syncDemoChip(); $('#library').classList.remove('on'); requestAnimationFrame(fitMap); bc?.postMessage({ t: 'deck', deck }); return !dirty;
 }
 const loadDeck = d => openDeck(d, { save: true });
 function copyDeck(d, quiet) {
@@ -58,10 +58,10 @@ function deckThumb(d, w = 300) {
 function renderLibrary() {
   const mine = LIB.list(), cur = deck.demo ? 'demo:' + deck.demo : deck.id;
   const mineHTML = mine.map(e => { const d = LIB.load(e.id); if (!d) return ''; const nd = normalize(d);
-    return `<div class="lcard${cur === e.id ? ' cur' : ''}" data-lopen="${e.id}"><div class="lth">${deckThumb(nd)}</div><div class="lb"><b>${esc(e.title)}</b><small>${nd.scenes.length} scenes · ${cur === e.id ? 'open now' : 'edited ' + ago(e.updated)}${e.from ? ` · copied from an example` : ''}</small>
+    return `<div class="lcard${cur === e.id ? ' cur' : ''}" data-lopen="${e.id}"><div class="lth">${deckThumb(nd)}</div><div class="lb"><b>${esc(e.title)}</b><small>${nd.scenes.length} slides · ${cur === e.id ? 'open now' : 'edited ' + ago(e.updated)}${e.from ? ` · copied from an example` : ''}</small>
       <div class="la"><button class="btn sm" data-lopen="${e.id}">Open</button><button class="btn sm" data-ldup="${e.id}">Duplicate</button><button class="btn sm danger" data-ldel="${e.id}">Delete</button></div></div></div>`; }).join('');
   const demos = DEMOS.map(m => { const d = normalize(demoDeck(m.key)), q = d.scenes.reduce((a, x) => a + x.detours.length, 0);
-    return `<div class="lcard${cur === 'demo:' + m.key ? ' cur' : ''}" data-ldemo="${m.key}"><div class="lth">${deckThumb(d)}</div><div class="lb"><b>${esc(d.title)}</b><small>${d.scenes.length} scenes · ${q} side quests${cur === 'demo:' + m.key ? ' · open now' : ''}</small><p>${esc(m.blurb)}</p><div class="tags">${m.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>
+    return `<div class="lcard${cur === 'demo:' + m.key ? ' cur' : ''}" data-ldemo="${m.key}"><div class="lth">${deckThumb(d)}</div><div class="lb"><b>${esc(d.title)}</b><small>${d.scenes.length} slides · ${q} side quests${cur === 'demo:' + m.key ? ' · open now' : ''}</small><p>${esc(m.blurb)}</p><div class="tags">${m.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>
       <div class="la"><button class="btn sm" data-ldemo="${m.key}">Open</button><button class="btn sm primary" data-lcopy="${m.key}">Make a copy to edit</button></div></div></div>`; }).join('');
   const tpls = [...REVIEW_TEMPLATES, ...userTemplates()].map(t => `<div class="lcard" data-ltpl="${t.id}"><div class="lb"><b>${esc(t.name)}</b><p>${esc(t.blurb || '')}</p><div class="tags">${(t.tags || []).map(x => `<span>${esc(x)}</span>`).join('')}</div>
       <div class="la"><button class="btn sm primary" data-ltpl="${t.id}">Use template</button>${t.deck ? `<button class="btn sm danger" data-ltpl-del="${t.id}">Delete</button>` : ''}</div></div></div>`).join('');

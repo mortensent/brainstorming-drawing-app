@@ -25,12 +25,23 @@ document.addEventListener('pointerdown', e => {
   }
   const hnd = e.target.closest('.dhandle');
   if (hnd) { edDrag = { type: 'link', from: edBoxAt(e).dataset.bid, p }; e.preventDefault(); return; }
+  if (kindPress(e, s, p)) return;
   const ih = e.target.closest('.ihandle'), iEl = e.target.closest('.simg');
   if (iEl) {
     const im = imgById(s, iEl.dataset.iid), now = Date.now(); if (!im) return; e.preventDefault();
     if (!ih && edTap && edTap.id === 'i' + im.id && now - edTap.t < 420) { edTap = null; openImageTool(s, im); return; }
     edTap = { id: 'i' + im.id, t: now }; st.edSel = 'i:' + im.id;
     edDrag = { type: ih ? 'iresize' : 'imove', im, x0: im.x, y0: im.y, w0: im.w, h0: im.h, p, moved: false, sx: e.clientX, sy: e.clientY, pt: e.pointerType };
+    renderEditor(); renderInspector(); return;
+  }
+  const pEl = e.target.closest('.splot');
+  if (e.target.closest('[data-plot-add]')) { e.preventDefault(); addPlot(); return; }
+  if (pEl) {
+    const pl = plotById(s, pEl.dataset.pid), now = Date.now(); if (!pl) return; e.preventDefault();
+    if (e.target.closest('[data-plot-refresh]')) { PlotFolder.refresh(plotSources(pl).map(x => x.d)); return; }
+    if (!ih && edTap && edTap.id === 'p' + pl.id && now - edTap.t < 420) { edTap = null; editPlot(s, pl); return; }
+    edTap = { id: 'p' + pl.id, t: now }; st.edSel = 'p:' + pl.id;
+    edDrag = { type: ih ? 'presize' : 'pmove', im: pl, x0: pl.x, y0: pl.y, w0: pl.w, h0: pl.h, p, moved: false, sx: e.clientX, sy: e.clientY, pt: e.pointerType };
     renderEditor(); renderInspector(); return;
   }
   const dgh = e.target.closest('[data-dgh]'), dgf = !dgh && e.target.closest('[data-dgframe]');
@@ -41,7 +52,7 @@ document.addEventListener('pointerdown', e => {
     renderEditor(); renderInspector(); return;
   }
   if (s.template === 'questions' && e.target.closest('.choices')) {
-    if (e.target.closest('[data-hubadd]')) { e.preventDefault(); lpAt = Date.now(); openMenu(pt(e), [{ h: 'Add a choice: a stub that is…' }, ...[['bullets', 'Points'], ['diagram', 'A diagram'], ['chart', 'A chart'], ['document', 'A document', 'PDF, 3D STEP model or Altium link'], ['signal', 'Signals', 'bytes decoded, or a logic capture'], ['proto', 'Protobuf messages', 'saved data, browsed'], ['stat', 'A big number']].map(([tp, l, dd]) => ({ label: l, d: dd || '', fn: () => hubAdd(s, tp) }))]); return; }
+    if (e.target.closest('[data-hubadd]')) { e.preventDefault(); lpAt = Date.now(); openMenu(pt(e), [{ h: 'Add a choice: a stub that is…' }, ...[['bullets', 'Points'], ['diagram', 'A diagram'], ['chart', 'A plot', 'from a CSV or Excel file'], ['document', 'A document', 'PDF, 3D STEP model or Altium link'], ['signal', 'Signals', 'bytes decoded, or a logic capture'], ['proto', 'Protobuf messages', 'saved data, browsed'], ['stat', 'A big number']].map(([tp, l, dd]) => ({ label: l, d: dd || '', fn: () => hubAdd(s, tp) }))]); return; }
     const ch = e.target.closest('.choice[data-choice]');
     if (ch) {
       const i = ch.dataset.choice;
@@ -74,7 +85,7 @@ document.addEventListener('pointerdown', e => {
   if (tx) { if (tx.isContentEditable) return; startTextEdit(tx); return; }
   const li = e.target.closest('[data-list]');
   if (li) { if (li.isContentEditable) return; startListEdit(li); return; }
-  if (e.target.closest('.agenda')) { toast('The agenda lists the main-path scenes marked ★ key point'); return; }
+  if (e.target.closest('.agenda')) { toast('The agenda lists the main-path slides marked ★ key point'); return; }
   if (st.edSel) { st.edSel = null; renderEditor(); renderInspector(); }
 });
 document.addEventListener('pointermove', e => {
@@ -90,7 +101,7 @@ document.addEventListener('pointermove', e => {
   const p = edPoint(e), s = S(st.sel);
   if (edDrag.type === 'dgmove' || edDrag.type === 'dgscale') {
     if (!edDrag.moved && Math.hypot(e.clientX - edDrag.sx, e.clientY - edDrag.sy) < (edDrag.pt === 'mouse' ? 3 : 7)) return;
-    if (!edDrag.moved) { undoStack.push(JSON.stringify(deck)); edDrag.moved = true; }
+    if (!edDrag.moved) { remember(); edDrag.moved = true; }
     const d = edDrag, dg = s.c.diagram;
     if (d.type === 'dgmove') dgTransform(dg, d.src, 0, 0, 1, Math.round((p.x - d.p.x) / 10) * 10, Math.round((p.y - d.p.y) / 10) * 10);
     else { const k = clamp(Math.max(Math.abs(p.x - d.ax) / (d.f.w || 1), Math.abs(p.y - d.ay) / (d.f.h || 1)), .15, 5); dgTransform(dg, d.src, d.ax, d.ay, k); }
@@ -98,15 +109,23 @@ document.addEventListener('pointermove', e => {
   }
   if (edDrag.type === 'imove' || edDrag.type === 'iresize') {
     if (!edDrag.moved && Math.hypot(e.clientX - edDrag.sx, e.clientY - edDrag.sy) < (edDrag.pt === 'mouse' ? 3 : 7)) return;
-    if (!edDrag.moved) { undoStack.push(JSON.stringify(deck)); edDrag.moved = true; edTap = null; }
+    if (!edDrag.moved) { remember(); edDrag.moved = true; edTap = null; }
     const d = edDrag, im = d.im;
     if (d.type === 'imove') { im.x = Math.round((d.x0 + p.x - d.p.x) / 10) * 10; im.y = Math.round((d.y0 + p.y - d.p.y) / 10) * 10; }
     else { const nw = Math.max(40, d.w0 + p.x - d.p.x); im.w = Math.round(nw); im.h = Math.round(e.shiftKey ? Math.max(30, d.h0 + p.y - d.p.y) : nw * d.h0 / d.w0); }
     renderEditor(); return;
   }
+  if (edDrag.type === 'pmove' || edDrag.type === 'presize') {
+    if (!edDrag.moved && Math.hypot(e.clientX - edDrag.sx, e.clientY - edDrag.sy) < (edDrag.pt === 'mouse' ? 3 : 7)) return;
+    if (!edDrag.moved) { remember(); edDrag.moved = true; edTap = null; }
+    const d = edDrag, pl = d.im, snap = v => Math.round(v / 10) * 10, dx = p.x - d.p.x, dy = p.y - d.p.y;
+    if (d.type === 'pmove') { pl.x = clamp(snap(d.x0 + dx), 60 - pl.w, W - 60); pl.y = clamp(snap(d.y0 + dy), 60 - pl.h, H - 60); }
+    else { pl.w = clamp(snap(d.w0 + dx), 200, W); pl.h = e.shiftKey ? Math.round(pl.w * d.h0 / d.w0) : clamp(snap(d.h0 + dy), 140, H); }
+    renderEditor(); return;
+  }
   if (edDrag.type === 'move') {
     if (!edDrag.moved && Math.hypot(e.clientX - edDrag.sx, e.clientY - edDrag.sy) < (edDrag.pt === 'mouse' ? 3 : 7)) return;
-    if (!edDrag.moved) { undoStack.push(JSON.stringify(deck)); edDrag.moved = true; edTap = null; }
+    if (!edDrag.moved) { remember(); edDrag.moved = true; edTap = null; }
     edDrag.b.x = Math.round((edDrag.x0 + p.x - edDrag.p.x) / 10) * 10; edDrag.b.y = Math.round((edDrag.y0 + p.y - edDrag.p.y) / 10) * 10;
     renderEditor();
   } else {
@@ -123,7 +142,7 @@ document.addEventListener('pointerup', e => {
   }
   if (!edDrag) return;
   const d = edDrag; edDrag = null;
-  if (['move', 'imove', 'iresize', 'dgmove', 'dgscale'].includes(d.type)) { if (d.moved) changed(); else if (d.type.startsWith('dg')) renderInspector(); return; }
+  if (['move', 'imove', 'iresize', 'pmove', 'presize', 'dgmove', 'dgscale'].includes(d.type)) { if (d.moved) changed(); else if (d.type.startsWith('dg')) renderInspector(); return; }
   $('#edtmp')?.remove();
   const tEl = document.elementFromPoint(e.clientX, e.clientY)?.closest('.dbox');
   if (tEl && tEl.dataset.bid !== d.from) connectBoxes(S(st.sel), d.from, tEl.dataset.bid, e);
@@ -136,7 +155,9 @@ function connectBoxes(s, from, to, at) {
 function deleteEdSel() {
   const s = S(st.sel), dg = s?.c.diagram; if (!s || !st.edSel) return;
   if (st.edSel === 'dg') { deleteDiagram(s); return; }
+  if (kindDelete(s)) return;
   if (st.edSel.startsWith('i:')) { const id = st.edSel.slice(2); mutate(() => { s.c.images = s.c.images.filter(x => x.id !== id); st.edSel = null; }); return; }
+  if (st.edSel.startsWith('p:')) { const id = st.edSel.slice(2); mutate(() => { s.c.plots = plotsOf(s).filter(x => x.id !== id); if (!s.c.plots.length) delete s.c.plots; st.edSel = null; }); return; }
   mutate(()=>removeSlideItem(s,st.edSel));
 }
 function eraseEd(e) {
@@ -217,12 +238,13 @@ function sketchAdd(id, what, kind = 'stub') {
     inlineEdit($(`#mcontent [data-card="${n.id}"] .ml .t`), '', v => mutate(() => {
       n.c.title = v;
       for (const x of deck.scenes) for (const d of x.detours) if (d.to === n.id && !d.label) d.label = v;
-    }), { ph: isQuest ? 'Name the side quest' : 'Name this scene', cancel: () => { if (!n.c.title) { undo(); toast('Taken back'); } else render(); },
+    }), { ph: isQuest ? 'Name the side quest' : 'Name this slide', cancel: () => { if (!n.c.title) { undo(); toast('Taken back'); } else render(); },
       tab: back => { const x = S(n.id); if (!x) return; if (back && A.tIdx.has(x.id)) sketchAdd(x.id, 'quest'); else sketchAdd(x.id, 'next'); } });
   });
 }
 /* Pan the map just enough to bring a card into view between the panels. */
-function showCard(n) {
+const showCard = n => onShownMap(() => cardInView(n));
+function cardInView(n) {
   const r = mapEl.getBoundingClientRect(), k = st.mt.k, l = innerWidth > 1100 ? 300 : 20, rr = innerWidth > 820 ? 360 : 20;
   const x0 = r.left + st.mt.x + (n.x - 40) * k, x1 = r.left + st.mt.x + (n.x + CW + 70) * k, y0 = r.top + st.mt.y + (n.y - 40) * k, y1 = r.top + st.mt.y + (n.y + CH + 90) * k;
   let dx = 0, dy = 0;

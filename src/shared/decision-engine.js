@@ -12,7 +12,7 @@ const Decisions = (() => {
     Outputs: {lamp:'Indicator',display:'Numeric display',gauge:'Gauge',warning:'Warning',label:'Text display'}
   };
   const names = Object.assign({}, ...Object.values(groups));
-  const units = ['','s','ms','min','h','days','£','$','€','V','mV','A','mA','W','kW','Wh','kWh','°C','°F','K','rpm','Hz','bar','Pa','kg','mm','m','m/s','%'];
+  const units = ['','s','ms','min','h','days','£','$','€','V','mV','A','mA','mAh','W','kW','Wh','kWh','°C','°F','K','rpm','Hz','bar','Pa','kg','mm','m','m/s','%'];
   const controls = Object.keys(groups.Controls);
   // Boxes that make a new value when clicked, or when a wired On/Off signal turns on.
   const makers=['dice','random','normal'], graphs=['histogram','plot'];
@@ -75,8 +75,10 @@ const Decisions = (() => {
   }
   const initial = c => c.op==='button'?false:['switch','pulse'].includes(c.op)?!!c.value:
     c.op==='choice'?((findRow(rows(c),c.value)||rows(c)[0])?.id||''):c.op==='text'?String(c.value??''):Number(c.value??0);
+  // Whole amounts have no pennies, and long ones are grouped: £10,000 but £9.50.
+  const money = (v,unit) => {const n=Math.round(Math.abs(v)*100)/100;return (v<0&&n?'-':'')+unit+n.toLocaleString('en-GB',{minimumFractionDigits:Number.isInteger(n)?0:2})};
   const format = (v,unit='') => v==null?'—':typeof v==='boolean'?(v?'On':'Off'):
-    typeof v==='string'?v:/^[£$€]$/.test(unit)?unit+v.toFixed(2):Number(v.toFixed(5))+(unit?' '+unit:'');
+    typeof v==='string'?v:/^[£$€]$/.test(unit)?money(v,unit):Number(v.toFixed(5))+(unit?' '+unit:'');
   function calculate(c, args, m, time) {
     const [a,b]=args, op=c.op, lo=c.min??0, hi=c.max??100;
     const rising=a===true && m.last===false, falling=a===false && m.last===true;

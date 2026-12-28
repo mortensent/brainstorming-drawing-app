@@ -178,7 +178,7 @@ function collectJumpItems(q) {
     if (!s || sig.name.toLowerCase().includes(s)) out.push({ kind: 'Signal', label: sig.name, sub: `${boxesWith(sig.id).length} boxes`, id: sig.id, act: 'sig' });
   }
   for (const t of doc.tags) {
-    if (!s || `${t.name} ${t.cat || ''}`.toLowerCase().includes(s)) out.push({ kind: 'Tag', label: t.name, sub: t.cat || '', id: t.id, act: 'tag' });
+    if (!s || `${t.name} ${t.cat || ''}`.toLowerCase().includes(s)) out.push({ kind: 'Connection type', label: t.name, sub: t.cat || '', id: t.id, act: 'tag' });
   }
   for (const a of doc.annotations || []) {
     if (!s || `${a.text} ${a.kind}`.toLowerCase().includes(s)) out.push({ kind: 'Review', label: a.text, sub: `${a.kind} · ${a.status}`, id: a.targetId, act: a.targetType === 'edge' ? 'edge' : 'node' });

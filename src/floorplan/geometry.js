@@ -89,5 +89,5 @@ function confine(i){
  const [cx,cy]=pivot(i),windowLine=i.type==='Window'&&!tilt(i);
  const dx=windowLine&&i.h>i.w?0:w/2,dy=windowLine&&i.w>=i.h?0:h/2;
  centreOn(i,[clamp(cx,dx,room.w-dx),clamp(cy,dy,room.h-dy)]);
- return true;
+ return !room.shape||keepOnFloor(i,dx,dy);
 }

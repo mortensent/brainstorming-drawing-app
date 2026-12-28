@@ -9,7 +9,7 @@ const {chromium}=require('playwright');
     const ctx=await browser.newContext({viewport:{width:1280,height:800}}),errors=[];ctx.setDefaultTimeout(8000);
     ctx.on('page',p=>p.on('pageerror',e=>{errors.push(e.message);console.error(e)}));
     await ctx.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!=='https://app.test')return r.abort();
-      return u.pathname==='/sidequest/'?r.fulfill({contentType:'text/html',body}):r.fulfill({path:'app'+(u.pathname.endsWith('/')?u.pathname+'index.html':u.pathname)})});
+      return u.pathname==='/sidequest/'?r.fulfill({contentType:'text/html',body}):r.fulfill({path:'app'+(u.pathname.endsWith('/')?u.pathname+'index.html':u.pathname)}).catch(()=>r.fulfill({status:404,body:''}))});
     const p=await ctx.newPage();await p.goto('https://app.test/sidequest/?demo=intro');await p.waitForSelector('[data-card]');
     // every style, on the intro deck
     const looks=await p.evaluate(()=>__b.BGS.map(([v])=>{

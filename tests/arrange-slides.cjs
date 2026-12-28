@@ -6,7 +6,7 @@ const sq=fs.readFileSync('app/sidequest/index.html','utf8').replace(/\}\)\(\);\s
   const browser=await chromium.launch({executablePath:process.env.CHROME_PATH});
   try{
     const open=async o=>{const ctx=await browser.newContext(o);ctx.setDefaultTimeout(6000);ctx.on('page',p=>p.on('pageerror',e=>{errors.push(e.message);console.error(e)}));
-      await ctx.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!=='https://app.test')return r.abort();if(u.pathname==='/sidequest/')return r.fulfill({contentType:'text/html',body:sq});return r.fulfill({path:'app'+(u.pathname.endsWith('/')?u.pathname+'index.html':u.pathname)})});
+      await ctx.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!=='https://app.test')return r.abort();if(u.pathname==='/sidequest/')return r.fulfill({contentType:'text/html',body:sq});return r.fulfill({path:'app'+(u.pathname.endsWith('/')?u.pathname+'index.html':u.pathname)}).catch(()=>r.fulfill({status:404,body:''}))});
       const p=await ctx.newPage();await p.goto('https://app.test/sidequest/?demo=decisions&slide=1');await p.waitForSelector('#edbox .dbox');return p},errors=[];
     const shot=async(p,n)=>{if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/as-'+n+'.png'})};
     // a b c d e f; b has a side quest (q1 q2); c has a detail path (x) that replaces d
@@ -55,9 +55,9 @@ const sq=fs.readFileSync('app/sidequest/index.html','utf8').replace(/\}\)\(\);\s
     await row('a').click();await p.keyboard.press('Alt+ArrowUp');await ok(p,'abcdef');
     await row('a').click({button:'right'});assert.equal(await p.locator('#menu .mi',{hasText:'Move up'}).count(),0);await shot(p,'menu');await p.locator('#menu .mi',{hasText:'Move down'}).click();await ok(p,'bacdef');
     // adding: the button stays in view however long the list is
-    const add=p.locator('.strip-add');assert.ok((await add.boundingBox()).y+30<900);await row('a').click();await add.click();l=await look(p);assert.equal(l.main.length>6,true);assert.ok(l.main.startsWith('ba'));assert.equal(await p.locator('#outline .oli.sel .t').innerText(),'New scene');
+    const add=p.locator('.strip-add');assert.ok((await add.boundingBox()).y+30<900);await row('a').click();await add.click();l=await look(p);assert.equal(l.main.length>6,true);assert.ok(l.main.startsWith('ba'));assert.equal(await p.locator('#outline .oli.sel .t').innerText(),'New slide');
     // deleting: at once for a plain slide, with a choice when a side quest leaves from it
-    await p.locator('#outline .oli.sel .bin').click();await ok(p,'bacdef');await shot(p,'strip');
+    await p.locator('#outline .oli.sel').hover();await p.locator('#outline .oli.sel .bin').click();await ok(p,'bacdef');await shot(p,'strip');
     await setup(p);await row('b').hover();await row('b').locator('.bin').click();await shot(p,'bin');await p.locator('#menu .mi',{hasText:'Keep its side quest'}).click();await ok(p,'acdef',{q1:'a stub  c',x:'c alt d e'});
     await row('c').click();await p.keyboard.press('Delete');await p.locator('#menu .mi',{hasText:'too'}).click();await ok(p,'adef',{q1:'a stub  d'});
     // a wider list: deeper indents, then detail paths beside the slides they replace

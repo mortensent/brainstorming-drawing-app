@@ -194,7 +194,7 @@ function recordView(frame,state) {
 }
 function saveViewerPosition(s) {
   const frame = document.querySelector('#edbox iframe.step-view, #edbox iframe.pcb-review');
-  if (!frame || frame.closest('.dv').dataset.sid !== s.id) return toast('Open this slide in the scene editor first.');
+  if (!frame || frame.closest('.dv').dataset.sid !== s.id) return toast('Open this slide in the slide editor first.');
   if (frame.stepViewer?.snapshot) recordView(frame,frame.stepViewer.snapshot());
   else if (frame.pcbReady) {
     frame.savingView = true;

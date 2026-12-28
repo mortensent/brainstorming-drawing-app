@@ -1,0 +1,59 @@
+/* ------------------------------------------------------------------ the assembly as a table that opens and closes
+   Arrow keys move, Enter or typing edits a cell, Alt with the arrows moves the line itself: up, down,
+   into the line above, or out of it. */
+let cell = 'pn', editing = false;
+const FIRST = ['cost', 'mass', 'lead'], shownCols = () => { const used = Bom.used(doc), c = doc.cols || [...FIRST, ...used.filter(k => !FIRST.includes(k))].filter(k => used.includes(k) || k === 'mass' && doc.rows.some(r => Number.isFinite(r.est))); return ['pn', 'name', 'qty', ...c.filter(k => !['pn', 'name', 'qty'].includes(k))].filter(k => k.startsWith('x:') ? (doc.extra || []).includes(k.slice(2)) : Bom.col(k)); };
+const colName = k => k.startsWith('x:') ? k.slice(2) : k === 'cost' ? 'Cost each' : Bom.col(k).name, isNum = k => !!Bom.col(k)?.num;
+const visible = () => { const out = []; let skip = Infinity; doc.rows.forEach((r, i) => { if (r.l > skip) return; skip = Infinity; if (shut.has(r.id) && C.R[i].kids.length) skip = r.l; out.push(i); }); return out; };
+const ST = { ok: ['ok', 'OK'], ask: ['ask', 'Question'], fix: ['fix', 'Change needed'] };
+function cellText(k, q) {
+  const r = q.r; if (k === 'qty') return `<b>${esc(Bom.say.qty(r.qty ?? 1))}</b>${q.up >= 0 && q.ext !== (r.qty ?? 1) && !r.out ? `<small title="In the whole unit">${esc(Bom.say.qty(q.ext))} in all</small>` : ''}`;
+  if (k === 'cost' || k === 'mass') { const v = q[k], own = Number.isFinite(r[k]); return Number.isFinite(v) ? `<span class="${own ? '' : 'sum'}" title="${own ? '' : k === 'mass' && !q.kids.length ? 'Worked out from the 3D shape and the material' : 'The sum of its parts'}">${esc(Bom.say[k](v, doc))}</span>` : ''; } if (k === 'lead') return Number.isFinite(r.lead) ? esc(Bom.say.lead(r.lead)) : q.lead >= 0 ? `<span class="sum" title="The longest of its parts">${esc(Bom.say.lead(q.lead))}</span>` : ''; return esc(Bom.show(k, r, doc));
+}
+function tableHTML() {
+  const cols = shownCols(), bad = new Map(); for (const c of Checks.all) if (c.id) bad.set(c.id, [...(bad.get(c.id) || []), c]);
+  return `<table class="bt" role="treegrid" aria-label="Parts of ${esc(doc.title)}"><thead><tr><th class="st" aria-label="Review"></th>${cols.map(k => `<th data-k="${esc(k)}" class="${isNum(k) ? 'n' : ''}" style="min-width:${k.startsWith('x:') ? 110 : Bom.col(k).w}px">${esc(colName(k))}</th>`).join('')}<th class="plus"><button type="button" data-do="cols" aria-label="Columns" title="Columns">＋</button></th></tr></thead><tbody>${visible().map(i => { const q = C.R[i], r = q.r, kids = q.kids.length, w = bad.get(r.id); return `<tr data-id="${r.id}" role="row" aria-level="${r.l + 1}"${kids ? ` aria-expanded="${!shut.has(r.id)}"` : ''} aria-selected="${sel === r.id}" class="${kids ? 'asm' : ''}${r.out ? ' out' : ''}"><td class="st"><button type="button" class="dot ${ST[r.st]?.[0] || ''}" data-do="st" aria-label="Review: ${ST[r.st]?.[1] || 'not reviewed'}" title="${ST[r.st]?.[1] || 'Not reviewed'}"></button></td>${cols.map(k => `<td data-k="${esc(k)}" class="${isNum(k) ? 'n' : ''}${sel === r.id && cell === k ? ' cur' : ''}"${k === 'pn' ? ` style="--l:${r.l}"` : ''}>${k === 'pn' ? `${kids ? `<button type="button" class="tw" data-do="tw" tabindex="-1" aria-label="${shut.has(r.id) ? 'Open' : 'Close'}"></button>` : '<i class="tw"></i>'}<b>${esc(r.pn || '')}</b>${r.say?.length ? `<i class="said" title="${esc(r.say.at(-1).t)}">${r.say.length}</i>` : ''}${w ? `<i class="warn${w.some(x => x.bad) ? ' bad' : ''}" title="${esc(w.map(x => x.t).join('\n'))}">!</i>` : ''}` : cellText(k, q)}</td>`).join('')}<td></td></tr>`; }).join('')}</tbody></table><button type="button" class="addline" data-do="add">＋ Line</button>`;
+}
+function choose(id, how) {
+  if (sel !== id) { sel = id; Panel.free(); } paintSel(); Model.light(); if (id && how !== 'table') { let i = rowAt(id), up = C.R[i]?.up; let open = false; while (up >= 0) { if (shut.delete(doc.rows[up].id)) open = true; up = C.R[up].up; } if (view !== 'list') { view = 'list'; open = true; } if (open) paint(); $(`#view tr[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'nearest' }); } Panel.paint();
+}
+function paintSel() { for (const t of $$('#view tr[data-id]')) { const on = t.dataset.id === sel; t.setAttribute('aria-selected', on); for (const c of t.children) c.classList.toggle('cur', on && c.dataset.k === cell); } }
+const cellEl = (id = sel, k = cell) => $(`#view tr[data-id="${CSS.escape(id || '')}"] td[data-k="${CSS.escape(k)}"]`);
+/* What goes in the box when a cell is edited: the figure as given, not the sum that is shown. */
+const rawText = (r, k) => k === 'mass' ? Number.isFinite(r.mass) ? Bom.say.mass(r.mass) : '' : k === 'lead' ? Number.isFinite(r.lead) ? Bom.say.lead(r.lead) : '' : k.startsWith('x:') ? r.x?.[k.slice(2)] || '' : String(r[k] ?? '');
+function setCell(id, k, text) {
+  const r = row(id), t = text.trim(); if (k.startsWith('x:')) { mutate(() => { const n = k.slice(2); r.x = { ...r.x, [n]: t }; if (!t) delete r.x[n]; }); return true; }
+  const v = t ? Bom.read(k, t) : undefined; if (t && v === undefined) { toast(`${colName(k)} needs a number`); return false; } if ((r[k] ?? '') === (v ?? '')) return true;
+  mutate(() => { if (v === undefined || v === '') delete r[k]; else r[k] = v; delete r.bad; if (r.st === 'ok') delete r.st; }); return true;
+}
+function edit(id, k, first) {
+  const td = cellEl(id, k), r = row(id); if (!td) return; if (k === 'make') { menuOn(td, [['make', 'Make'], ['buy', 'Buy'], ['', 'Not said']].map(([v, l]) => ({ label: l, d: (r.make || '') === v ? '✓' : '', fn: () => setCell(id, k, v) }))); return; }
+  editing = true; const i = document.createElement('input'), was = rawText(r, k); i.value = first ?? was; i.className = 'ce'; i.setAttribute('aria-label', `${colName(k)} of ${Bom.label(r)}`); if (isNum(k)) i.inputMode = 'decimal'; td.classList.add('edit'); td.append(i); i.focus(); if (first === undefined) i.select();
+  let done = false; const end = (keep, dx = 0, dy = 0) => { if (done) return; done = true; editing = false; const ok = !keep || i.value === was || setCell(id, k, i.value); i.remove(); td.classList.remove('edit'); if (!ok) paint(); if (dx || dy) move(dx, dy); focusTable(); };
+  i.onblur = () => end(true); i.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); end(true, 0, e.shiftKey ? -1 : 1); } else if (e.key === 'Tab') { e.preventDefault(); end(true, e.shiftKey ? -1 : 1, 0); } else if (e.key === 'Escape') end(false); };
+}
+const focusTable = () => $('#view').focus({ preventScroll: true });
+function move(dx, dy) { const v = visible(), cols = shownCols(), i = Math.max(0, v.indexOf(rowAt(sel))), j = Math.max(0, cols.indexOf(cell)); if (dx) cell = cols[clamp(j + dx, 0, cols.length - 1)]; const r = doc.rows[v[clamp(i + dy, 0, v.length - 1)]]; if (r) choose(r.id, 'table'); cellEl()?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+
+/* ---- the lines themselves. A line takes everything inside it along. */
+const span = i => 1 + Bom.kidsOf(doc.rows, i);
+function addLine(at = sel, inside = false) { const i = at ? rowAt(at) : doc.rows.length - 1, r = { id: Bom.uid(), l: at ? doc.rows[i].l + (inside ? 1 : 0) : 0, qty: 1 }; mutate(() => { if (inside) shut.delete(at); doc.rows.splice(i < 0 ? 0 : at ? inside ? i + 1 : i + span(i) : doc.rows.length, 0, r); sel = r.id; cell = 'pn'; }); if (view !== 'list') { view = 'list'; paint(); } cellEl()?.scrollIntoView({ block: 'nearest' }); edit(r.id, 'pn'); }
+function drop(id = sel) { const i = rowAt(id); if (i < 0) return; const n = span(i), name = Bom.label(doc.rows[i]); mutate(() => { doc.rows.splice(i, n); sel = doc.rows[Math.min(i, doc.rows.length - 1)]?.id || null; }); toastAct(n > 1 ? `Deleted ${name} and ${plural(n - 1, 'line')} inside it` : `Deleted ${name}`, 'Undo', undo); }
+function shift(id, dir) {
+  const i = rowAt(id), n = span(i), l = doc.rows[i]?.l; if (i < 0) return;
+  if (dir === 'in' || dir === 'out') { let up = -1; for (let k = i - 1; k >= 0 && up < 0; k--) if (doc.rows[k].l <= l) up = k; if (dir === 'in' && (up < 0 || doc.rows[up].l !== l) || dir === 'out' && !l) return; mutate(() => { if (dir === 'in') shut.delete(doc.rows[up].id); else { let e = i + n; while (e < doc.rows.length && doc.rows[e].l >= l) e++; const part = doc.rows.splice(i, n); doc.rows.splice(e - n, 0, ...part); for (const r of part) r.l--; return; } for (let k = i; k < i + n; k++) doc.rows[k].l++; }); return; }
+  let to = -1; if (dir === 'up') { for (let k = i - 1; k >= 0; k--) { if (doc.rows[k].l < l) break; if (doc.rows[k].l === l) { to = k; break; } } if (to < 0) return; } else { const k = i + n; if (k >= doc.rows.length || doc.rows[k].l !== l) return; to = k + span(k) - n; } mutate(() => { const part = doc.rows.splice(i, n); doc.rows.splice(to, 0, ...part); });
+}
+const dupe = id => { const i = rowAt(id), n = span(i); mutate(() => { const part = clone(doc.rows.slice(i, i + n)).map(r => { delete r.st; delete r.say; return { ...r, id: Bom.uid() }; }); doc.rows.splice(i + n, 0, ...part); sel = part[0].id; }); };
+const setState = (id, st) => mutate(() => { const r = row(id); if (st) r.st = st; else delete r.st; });
+/* Reviewed: this line and all that is inside it. */
+const allOk = id => { const i = rowAt(id), n = span(i); mutate(() => { for (let k = i; k < i + n; k++) if (!['ask', 'fix'].includes(doc.rows[k].st)) doc.rows[k].st = 'ok'; }); };
+function rowMenu(at, id) {
+  const r = row(id), i = rowAt(id), kids = C.R[i].kids.length; openMenu(at, [{ h: Bom.label(r) }, { label: '✓ OK', d: 'Space', fn: () => setState(id, 'ok') }, kids && { label: '✓ OK, and everything inside it', fn: () => allOk(id) }, { label: '? Question…', d: '?', fn: () => { setState(id, 'ask'); Panel.say(); } }, { label: '✎ Change needed…', d: '!', fn: () => { setState(id, 'fix'); Panel.say(); } }, r.st && { label: 'Not reviewed', fn: () => setState(id) }, { sep: true },
+    { label: 'Add a line below', d: 'Ctrl+Enter', fn: () => addLine(id) }, { label: 'Add a part inside', fn: () => addLine(id, true) }, { label: 'Duplicate', d: 'Ctrl+D', fn: () => dupe(id) }, { label: 'Move into the line above', d: 'Alt+→', fn: () => shift(id, 'in') }, r.l && { label: 'Move out one level', d: 'Alt+←', fn: () => shift(id, 'out') }, { label: r.out ? 'Fitted' : 'Not fitted', d: 'left out of the totals', fn: () => mutate(() => { if (r.out) delete r.out; else r.out = true; }) }, { sep: true },
+    Model.m3 && { label: 'Zoom to it in 3D', fn: () => { choose(id); showTab('model'); Model.zoom(); } }, Model.m3 && { label: 'Which part in 3D…', fn: () => Panel.link(at, id) }, Model.m3 && { sep: true }, { label: 'Delete', d: 'Del', fn: () => drop(id) }]);
+}
+function columnsPop(at) {
+  const el = document.createElement('div'), all = [...Bom.COLS.map(c => c.k), ...(doc.extra || []).map(n => 'x:' + n)].filter(k => !['pn', 'name', 'qty'].includes(k)), on = shownCols(); el.innerHTML = `<h5>Columns</h5>${all.map(k => `<label class="chk"><input type="checkbox" value="${esc(k)}"${on.includes(k) ? ' checked' : ''}> ${esc(colName(k))}</label>`).join('')}<div class="own"><input class="ui-search" placeholder="A column of your own" aria-label="A column of your own"><button type="button">Add</button></div>`;
+  const put = () => mutate(() => { doc.cols = [...el.querySelectorAll('[type=checkbox]:checked')].map(i => i.value); }), own = $('.own input', el), add = () => { const n = own.value.trim(); if (!n) return; if ((doc.extra || []).includes(n)) { toast('There is a column with that name'); return; } mutate(() => { const c = shownCols(); (doc.extra ??= []).push(n); doc.cols = [...c, 'x:' + n]; }); UI.close(); }; el.onchange = e => { if (e.target.type === 'checkbox') put(); }; $('.own button', el).onclick = add; own.onkeydown = e => { if (e.key === 'Enter') add(); }; UI.open(at, el, { width: 260, label: 'Columns' });
+}

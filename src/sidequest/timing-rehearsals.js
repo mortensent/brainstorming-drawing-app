@@ -3,7 +3,7 @@
    guess from its kind. Paths add their slides up: the main path is the talk; a stub adds its
    slides; a detail path swaps its slides for the ones it skips. With a time for the talk, the
    presenter view says when you will finish and greys out the side quests that no longer fit. */
-const GUESS = { title: 30, section: 15, agenda: 30, questions: 30, stat: 30, quote: 25, bullets: 60, compare: 60, diagram: 75, 'diagram-notes': 75, chart: 75, signal: 90, proto: 90, document: 90 };
+const GUESS = { title: 30, section: 15, agenda: 30, questions: 30, stat: 30, quote: 25, bullets: 60, compare: 60, diagram: 75, 'diagram-notes': 75, chart: 75, signal: 90, proto: 90, document: 90, formula: 90, sequence: 90, trade: 90, reqs: 60, bom: 90 };
 const median = a => { const b = [...a].sort((x, y) => x - y), n = b.length; return n ? (n % 2 ? b[n >> 1] : (b[n / 2 - 1] + b[n / 2]) / 2) : 0; };
 function secs(s) {
   if (!s) return { v: 0, src: 'none' };
@@ -140,9 +140,10 @@ function rehearsalSummary(run) {
 function rehearse(startId) { present(startId || firstSlide(), { rehearse: true }); }
 
 /* ---- the handout: the talk as it was given, in the order it was given */
-function openHandout(run, opt = {}) {
+async function openHandout(run, opt = {}) {
   const w = window.open('', '_blank'); if (!w) { toast('The browser blocked the new tab: allow pop-ups for this page'); return; }
-  w.document.open(); w.document.write(handoutHTML(run, opt)); w.document.close();
+  if (hasPlots(deck)) { w.document.write('<p style="font:18px system-ui;padding:40px;color:#475569">Drawing the plots…</p>'); await drawAllStills(() => handoutHTML(run, opt)); }
+  w.document.open(); w.document.write(stillsInside(handoutHTML(run, opt))); w.document.close();
 }
 function wholeDeckRun() { return { whole: true, at: Date.now(), visits: (A || reA()).T.filter(s => !s.hidden).map(s => ({ id: s.id, ms: slideT(s) * 1000 })) }; }
 

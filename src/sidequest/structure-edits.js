@@ -1,6 +1,7 @@
 /* ------------------------------------------------------------------ structure edits */
 /* Put scene n straight after s on s's path, making room on the map. */
-function insertAfter(s, n) {
+function insertAfter(s, n) { keepTidy(() => placeAfter(s, n)); }
+function placeAfter(s, n) {
   const a = reA(), si = a.tIdx.get(s.id);
   /* which main-path scene each card hangs off: itself, the scene a stub leaves from, or the first scene a detail path replaces */
   const owner = x => a.tIdx.has(x.id) ? a.tIdx.get(x.id) : a.quest.has(x.id) ? a.tIdx.get(a.quest.get(x.id).from.id) + (a.quest.get(x.id).kind === 'alt' ? 1 : 0) : null;
@@ -15,7 +16,7 @@ function addAfter(id) {
   const s = S(id); if (!s) return;
   mutate(() => {
     const tpl = ['diagram', 'diagram-notes'].includes(s.template) ? s.template : 'bullets';
-    insertAfter(s, blankScene(tpl, { title: 'New scene', diagram: JSON.parse(JSON.stringify(s.c.diagram)) }));
+    insertAfter(s, blankScene(tpl, { title: 'New slide', diagram: JSON.parse(JSON.stringify(s.c.diagram)) }));
   });
 }
 function dupScene(s) { mutate(() => { const n = JSON.parse(JSON.stringify(s)); n.id = uid('s'); n.detours = []; delete n.route; n.key = false; insertAfter(s, n); }); }
@@ -27,17 +28,17 @@ function questSpot(s, x, w = CW) {
 function addQuest(fromId, anchorBox, kind = 'stub', o = {}) {
   const s = S(fromId); reA();
   const q = A.quest.get(s.id), inT = A.tIdx.has(s.id), bi = A.tIdx.get(s.id);
-  if (kind === 'alt' && (!inT || !A.T[bi + 2])) { toast(inT ? 'A detail path replaces slides on the main path: it needs at least two scenes after this one' : 'Detail paths start from the main path'); kind = 'stub'; }
+  if (kind === 'alt' && (!inT || !A.T[bi + 2])) { toast(inT ? 'A detail path replaces slides on the main path: it needs at least two slides after this one' : 'Detail paths start from the main path'); kind = 'stub'; }
   let rejoin = kind === 'alt' ? A.T[bi + 2].id : inT ? (s.template === 'questions' ? s.id : s.next) : q?.rejoin?.id || null;
   let n;
-  mutate(() => {
+  mutate(() => keepTidy(() => {
     const title = o.sketch ? '' : anchorBox ? anchorBox.label : kind === 'alt' ? 'In depth' : 'Going deeper';
     n = blankScene(o.tpl || (anchorBox ? 'diagram' : 'bullets'), { kicker: kind === 'alt' ? 'In depth' : 'Side quest', title, body: o.sketch ? '' : kind === 'alt' ? 'The full story, step by step\nThe numbers behind it\nWhat we decided and why' : 'The detail behind the headline\nWhat we measured\nWhat it means', notes: kind === 'alt' ? 'Take this path when there is time for the detail; it covers what the next slides say briefly.' : 'Take this if someone asks for the detail.' });
     if (anchorBox) n.c.diagram = { boxes: [{ ...anchorBox, id: anchorBox.id, x: 560, y: 300, w: 480, h: 220, sub: anchorBox.sub || '' }], links: [] };
     n.next = rejoin; n.x = kind === 'alt' && S(s.next) ? S(s.next).x + 20 : s.x + 40; n.y = questSpot(s, n.x);
     s.detours.push({ id: uid('d'), to: n.id, label: o.sketch || o.stay ? '' : title, anchor: anchorBox?.id || null, kind: inT ? kind : 'stub' });
     deck.scenes.push(n); st.sel = o.stay ? s.id : n.id;
-  });
+  }));
   toast(kind === 'alt' ? `Detail path added: instead of ${sceneName(S(s.next))}, it rejoins at ${sceneName(S(rejoin))}` : `Side quest added: it comes back to ${rejoin ? sceneName(S(rejoin)) : 'the end'}${o.sketch ? '. Link it to a box later in the inspector' : ''}`);
   return n;
 }
@@ -47,13 +48,13 @@ function addQuest(fromId, anchorBox, kind = 'stub', o = {}) {
    to the slide before it, or go too with withQuests. */
 function deleteScene(id, o = {}) {
   const s = S(id); if (!s) return;
-  if (deck.start === id && !s.next) { toast('A presentation needs at least one scene'); return; }
+  if (deck.start === id && !s.next) { toast('A presentation needs at least one slide'); return; }
   const a = reA(), ownQuests = o.withQuests ? pathsOut(s).map(d => a.quest.get(d.to)).filter(q => q && q.from === s) : [];
   const gone = new Set([id, ...ownQuests.flatMap(q => q.steps.map(x => x.id))]);
   const nextOf = x => { let n = x.next; while (n && gone.has(n)) n = S(n)?.next; return n || null; };
   const inQuest = n => n && !a.tIdx.has(n) && !gone.has(n);
   let cards = 0; const after = nextOf(s), kept = o.withQuests ? null : rehangQuests(s, a);
-  mutate(() => {
+  mutate(() => keepTidy(() => {
     kept?.move();
     for (const x of deck.scenes) {
       if (gone.has(x.id)) continue;
@@ -63,19 +64,19 @@ function deleteScene(id, o = {}) {
     dropRoutes(gone, to => { const n = nextOf(S(to)); return inQuest(n) ? n : null; });
     if (gone.has(deck.start)) deck.start = nextOf(s);
     deck.scenes = deck.scenes.filter(x => !gone.has(x.id)); st.sel = after || deck.start; st.edSel = null;
-  });
+  }));
   const n = gone.size;
   toastAct(`Deleted ${n > 1 ? `${n} slides` : `“${sceneName(s)}”`}${cards ? ` and its choice${cards > 1 ? 's' : ''} on the slide${cards > 1 ? 's' : ''} it branched from` : ''}${kept ? `. Its side quest${kept.n > 1 ? 's' : ''} now leave${kept.n > 1 ? '' : 's'} from “${sceneName(kept.host)}”` : ''}`, 'Undo', undoThis());
 }
 /* Delete a whole side quest: all its slides, and its choice where it starts. */
 function deleteQuest(q) {
   const ids = new Set(q.steps.map(x => x.id));
-  mutate(() => {
+  mutate(() => keepTidy(() => {
     q.from.detours = q.from.detours.filter(d => d !== q.detour && !ids.has(d.to));
     for (const x of deck.scenes) if (!ids.has(x.id)) x.detours = x.detours.filter(d => !ids.has(d.to));
     dropRoutes(ids);
     deck.scenes = deck.scenes.filter(x => !ids.has(x.id)); st.sel = q.from.id; st.edSel = null;
-  });
+  }));
   toast(`Deleted the side quest “${q.name}” (${ids.size} slide${ids.size > 1 ? 's' : ''}) and its choice. Ctrl+Z brings it back`);
 }
 /* The right-click menu for a slide, from the Journey list (and shared by anything else that lists slides). */
@@ -91,7 +92,7 @@ function sceneMenuItems(s, opt = {}) {
 function setQuestKind(s, d, kind, rejoinId) {
   const T = A.T, bi = A.tIdx.get(s.id), last = questLast(d, new Set(T.map(x => x.id)));
   if (!last) return;
-  if (kind === 'alt' && !rejoinId && !T[bi + 2]) { toast('A detail path needs at least two scenes after this one on the main path'); render(); return; }
+  if (kind === 'alt' && !rejoinId && !T[bi + 2]) { toast('A detail path needs at least two slides after this one on the main path'); render(); return; }
   mutate(() => { d.kind = kind; if (kind === 'alt') last.next = rejoinId || (last.next && A.tIdx.get(last.next) > bi + 1 ? last.next : T[bi + 2].id); });
   autoLayout(); changed();
 }

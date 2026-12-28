@@ -498,6 +498,17 @@ export async function mount({ stage, tools, file, extra, readModel, compare, onD
     out.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mode = b.dataset.mode; if (last) showMeasure(); });
   }
   let selectedBody=null;
+  /* Lights some bodies and lets the rest fade, for a parts list beside the model. Nothing lit brings all of them back. */
+  const faintEdge = edgeMat.clone(); faintEdge.opacity = .1;
+  function light(list, { zoom = false, fade = true } = {}) {
+    const on = new Set((list || []).map(i => meshes[i]).filter(Boolean));
+    for (const m of meshes) { const t = m.material, dim = fade && on.size > 0 && !on.has(m), thin = dim || xray; t.emissive?.setHex(on.has(m) ? 0x0f8878 : 0); t.transparent = thin; t.opacity = dim ? .12 : xray ? .35 : 1; t.depthWrite = !thin; t.needsUpdate = true; m.userData.edges.material = dim ? faintEdge : edgeMat; if (on.has(m)) m.visible = true; }
+    if (zoom && on.size) zoomTo(on); render();
+  }
+  function zoomTo(parts) {
+    const b = new THREE.Box3(); for (const p of parts) b.expandByObject(p); const c = b.getCenter(new THREE.Vector3()), size = b.getSize(new THREE.Vector3()), dir = camera.position.clone().sub(controls.target).normalize(), half = THREE.MathUtils.degToRad(camera.fov / 2), angle = Math.min(half, Math.atan(Math.tan(half) * camera.aspect));
+    camera.position.copy(c).addScaledVector(dir, Math.max(.1, size.length()) * .85 / Math.sin(angle)); controls.target.copy(c); camera.lookAt(c); controls.update();
+  }
   function focusBody(index,zoom=true) {
     const selected=new Set((Array.isArray(index)?index:[index]).filter(Number.isInteger).map(i=>meshes[i]).filter(Boolean));
     for(const mesh of meshes) mesh.material.emissive?.setHex(selected.has(mesh)?0x0f8878:0);
@@ -777,7 +788,7 @@ export async function mount({ stage, tools, file, extra, readModel, compare, onD
   };
   return {
     render,
-    focusBody,
+    focusBody, light, view: name => view(...VIEWS[name] || VIEWS.iso), explode: v => setExplode(v), picture: () => { render(); return renderer.domElement; },
     snapshot: () => ({body:selectedBody,explode:explodeAmt,position:camera.position.toArray(), up:camera.up.toArray(), target:controls.target.toArray()}),
     restore(state) {
       if (![state?.position, state?.up, state?.target].every(a => Array.isArray(a) && a.length === 3 && a.every(Number.isFinite))) return;
@@ -795,7 +806,7 @@ export async function mount({ stage, tools, file, extra, readModel, compare, onD
       ro.disconnect(); controls.dispose(); window.removeEventListener('keydown', onKey, true); cancelAnimationFrame(hoverRaf); cancelAnimationFrame(renderRaf);
       meshes.forEach(m => { m.geometry.dispose(); (m.userData.solid || m.material).dispose(); m.userData.edges.geometry.dispose(); });
       oldMeshes.forEach(m => { m.geometry.dispose(); m.userData.solid.dispose(); m.userData.edges.geometry.dispose(); });
-      [ghostMat, ghostEdge, addMat, addEdge].forEach(x => x.dispose());
+      [ghostMat, ghostEdge, addMat, addEdge, faintEdge].forEach(x => x.dispose());
       renderer.dispose(); renderer.forceContextLoss?.();
     },
   };

@@ -8,7 +8,7 @@ function getStepAssets() {
     const packed = $('#step-assets').textContent;
     if (packed) return JSON.parse(packed);
     return Object.fromEntries(await Promise.all(stepFiles.map(async name => {
-      const r = await fetch('step/' + name);
+      const r = await fetch((window.STEP_DIR || 'step/') + name);
       if (!r.ok) throw Error('Could not load ' + name);
       return [name, name.endsWith('.wasm') ? await blobToDataURL(await r.blob()) : await r.text()];
     })));
@@ -97,9 +97,9 @@ async function mountStep(frame, g, url) {
         if (AUDIENCE && session && window.opener) {
           let source;
           try {
-            const sid = frame.closest('.dv').dataset.sid;
+            const sid = frame.closest('[data-sid]').dataset.sid;
             source = Array.from(window.opener.document.querySelectorAll('#pbox iframe.step-view'))
-              .find(f => f.dataset.file === g.fileId && f.closest('.dv').dataset.sid === sid);
+              .find(f => f.dataset.file === g.fileId && f.closest('[data-sid]').dataset.sid === sid);
           } catch { /* Some browsers isolate local-file windows. Render independently. */ }
           if (source) {
             mirrorStep(frame, source); return;
@@ -111,7 +111,7 @@ async function mountStep(frame, g, url) {
         if (!frame.isConnected) return;
         win.stepOptions = { file, compare, readModel:readStep, stage:doc.querySelector('section'), tools:doc.querySelector('header'),
           extra:() => doc.querySelector('aside'),
-          onPick:body=>matchReverse(frame.closest('.dv'),body==null?'':'body:'+body), onDraw:() => frame.dispatchEvent(new Event('stepdraw')) };
+          onPick:body=>frame.onBody ? frame.onBody(body) : matchReverse(frame.closest('.dv'),body==null?'':'body:'+body), onDraw:() => frame.dispatchEvent(new Event('stepdraw')) };
         win.stepReady = viewer => {
           if (!viewer) return;
           frame.stepViewer = viewer;
@@ -129,7 +129,7 @@ async function mountStep(frame, g, url) {
             document.dispatchEvent(key);
             if (key.defaultPrevented) e.preventDefault();
           });
-          restoreView(frame);
+          if (frame.onReady) frame.onReady(viewer); else restoreView(frame);
           viewer.render();
         };
         win.stepFailed = fail;

@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------ history & persistence */
-function pushUndo() { undoStack.push(JSON.stringify(doc)); if (undoStack.length > 200) undoStack.shift(); redoStack.length = 0; }
+function pushUndo() { if ($('#toast').matches('.show.offers-undo')) $('#toast').classList.remove('show'); undoStack.push(JSON.stringify(doc)); if (undoStack.length > 200) undoStack.shift(); redoStack.length = 0; }
 function mutate(fn, key, opts = {}) {
   const now = Date.now();
   if (!(key && key === lastKey && now - lastTime < 1500)) pushUndo();
@@ -14,8 +14,9 @@ function changed(opts = {}) {
   if (typeof collabBroadcastDoc === 'function') collabBroadcastDoc();
   scheduleSave(); notifyHost();
 }
-function undo() { if (!undoStack.length) return; redoStack.push(JSON.stringify(doc)); doc = JSON.parse(undoStack.pop()); lastKey = null; pruneSel(); render(); scheduleSave(); }
-function redo() { if (!redoStack.length) return; undoStack.push(JSON.stringify(doc)); doc = JSON.parse(redoStack.pop()); lastKey = null; pruneSel(); render(); scheduleSave(); }
+function stepBack(from, to, word) { if (!from.length) return; const was = docItems(); to.push(JSON.stringify(doc)); doc = JSON.parse(from.pop()); lastKey = null; pruneSel(); render(); scheduleSave(); showChanges(was, word); }
+function undo() { stepBack(undoStack, redoStack, 'Undone'); }
+function redo() { stepBack(redoStack, undoStack, 'Redone'); }
 function pruneSel() { for (const id of [...view.sel]) if (!byId(id) && !edgeById(id) && !tagById(id) && !zoneById(id)) view.sel.delete(id); }
 const zoneById = id => (doc.zones || []).find(z => z.id === id);
 const normRect = (a, b) => ({ x: snap(Math.min(a.x, b.x)), y: snap(Math.min(a.y, b.y)), w: snap(Math.abs(a.x - b.x)), h: snap(Math.abs(a.y - b.y)) });
@@ -59,7 +60,7 @@ function loadDoc(d, { fit = true } = {}) {
   if (!doc.logicArrows) { for (const e of doc.edges) if (e.arrow === 'none' && !e.logicOff && !e.tag && byId(e.from)?.logic && byId(e.to)?.logic) e.arrow = 'end'; doc.logicArrows = true; }
   stopEventTimer();
   view.hidePower = false; view.budget = null; view.trace = null; view.netHi = null; view.exploded = null; view.eventPlay = null; view.sel.clear(); view.focusTag = null; view.pendingFrom = null;
-  undoStack.length = 0; redoStack.length = 0; lastKey = null;
+  undoStack.length = 0; redoStack.length = 0; lastKey = null; roomMade = null; document.querySelector('#toast.offers-undo')?.classList.remove('show');
   render(); if (fit) requestAnimationFrame(fitView);
   if (EDIT) ls.set('linkboard.current', doc.id);
 }

@@ -46,13 +46,13 @@ function tvTarget(id, send = true) {
     p.setAttribute('d', `M${a.x},${a.y} Q${(a.x + b.x) / 2 + nx * bend},${(a.y + b.y) / 2 + ny * bend} ${b.x},${b.y}`);
   }
   const a = A || reA(), q = a.quest.get(s.id), nx2 = visibleNext(s.next), here = id === PR.id;
-  const kind = a.tIdx.has(s.id) ? `Trunk · scene ${trunkNo(s.id)} of ${trunkLen()}` : q ? `Side quest · ${esc(q.name)} · step ${q.step + 1} of ${q.steps.length}` : 'Not reachable from the start';
+  const kind = a.tIdx.has(s.id) ? `Main path · slide ${trunkNo(s.id)} of ${trunkLen()}` : q ? `Side quest · ${esc(q.name)} · step ${q.step + 1} of ${q.steps.length}` : 'Not reachable from the start';
   const paths = [nx2 ? `<div><i style="--qc:${a.quest.get(nx2.id)?.color || '#6366f1'}">→</i>${esc(sceneName(nx2))}</div>` : '<div><i style="--qc:#475569">■</i>End of the talk</div>',
     ...s.detours.map((d, i) => S(d.to) ? `<div><i style="--qc:${a.quest.get(d.to)?.color || '#818cf8'}">${i + 1}</i>${esc(d.label || sceneName(S(d.to)))}</div>` : '')].join('');
   const sl = makeSlide(s, { at: s.id, present: true }); sl.style.transform = `scale(${336 / W})`;
   const inf = TV.el.querySelector('.tvinfo'); inf.style.setProperty('--qc', q?.color || (a.tIdx.has(s.id) ? '#818cf8' : '#64748b'));
   inf.innerHTML = `<div class="tvpv">${sl.outerHTML}</div><div class="tvtx"><div class="k">${s.key ? '★ ' : ''}${kind}</div><h3>${esc(sceneName(s))}</h3><div class="pp">${paths}</div>
-    ${TV.touch && !AUDIENCE ? `<button data-tvgo="${s.id}">${here ? 'Back into this scene' : 'Fly here'}</button>` : `<div class="go">${here ? 'You are here · Enter or Esc to go back in' : 'Enter or click to fly here'}</div>`}</div>`;
+    ${TV.touch && !AUDIENCE ? `<button data-tvgo="${s.id}">${here ? 'Back into this slide' : 'Fly here'}</button>` : `<div class="go">${here ? 'You are here · Enter or Esc to go back in' : 'Enter or click to fly here'}</div>`}</div>`;
   if (send) tvSend();
 }
 let tvQ = false;
@@ -87,7 +87,7 @@ async function diveTo(id, remote) {
       cur ? cur.replaceWith(nx) : pbox.prepend(nx); hud();
     }
     await TV.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 230, fill: 'forwards' }).finished;
-  } finally { closeTravel(); }
+  } finally { closeTravel(); mountPlots(); }
 }
 function tvReveal(s) {
   const k = TV.cam.k, x = TV.cam.x + s.x * k, y = TV.cam.y + s.y * k, m = 70;

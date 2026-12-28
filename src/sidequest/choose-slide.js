@@ -105,4 +105,5 @@ function paintNext() {
   const next = nextScene(s), text = next ? 'Next: ' + sceneName(next) + ' ›' : 'End of talk';
   if (go.textContent !== text) go.textContent = text; go.disabled = !next;
   const p = s.route && $('#ppanel [data-pgo="next"]'); if (p && next && p.dataset.to !== next.id) renderPanel();
+  phoneDesk();
 }

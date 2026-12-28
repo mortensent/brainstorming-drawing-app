@@ -28,7 +28,7 @@
     <div id="event-bar" class="float" hidden></div>
     <div id="rail-controls" class="float" hidden></div>
     <div id="minimap" class="float" hidden title="Minimap — click or drag to pan (M)"></div>
-    <div id="jump-box" class="float" hidden><input id="jump-in" placeholder="Jump to box, net, signal, tag, review… (Esc)" autocomplete="off" aria-label="Jump to item"><div id="jump-list"></div></div>
+    <div id="jump-box" class="float" hidden><input id="jump-in" placeholder="Jump to box, net, signal, connection type, review… (Esc)" autocomplete="off" aria-label="Jump to item"><div id="jump-list"></div></div>
     <div id="hint"></div>
     <div id="legend"></div>
   </main>
@@ -45,11 +45,12 @@
 
   <div id="actions" class="float">
     <button class="tb ui-find" data-cmd="jump" title="Find a box, signal or command (Ctrl+K)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3 3"/></svg><span class="hide-sm">Find or do anything</span><kbd class="hide-sm">Ctrl K</kbd></button>
-    <button class="tb" data-cmd="menu-view" aria-haspopup="menu">View</button>
-    <button class="tb" data-cmd="menu-tools" id="checks-btn" aria-haspopup="menu">Tools<span class="ui-count" id="checks-cnt"></span></button>
-    <button class="tb view-only" data-cmd="download-json" title="Download diagram data (JSON)">Download</button>
-    <button class="tb edit-only" data-cmd="menu-share" aria-haspopup="menu">Share</button>
+    <button class="tb wide-only" data-cmd="menu-view" aria-haspopup="menu">View</button>
+    <button class="tb wide-only" data-cmd="menu-tools" id="checks-btn" aria-haspopup="menu">Tools<span class="ui-count" id="checks-cnt"></span></button>
+    <button class="tb view-only wide-only" data-cmd="download-json" title="Download diagram data (JSON)">Download</button>
+    <button class="tb edit-only wide-only" data-cmd="menu-share" aria-haspopup="menu">Share</button>
     <button class="tb primary" id="blocks-present" title="Show the drawing full screen, with live boxes working">▶<span class="hide-sm"> Present</span></button>
+    <button class="tb phone-only" data-cmd="menu-more" aria-haspopup="menu" aria-label="View, tools and share">⋯<span class="ui-count" id="more-cnt"></span></button>
   </div>
 
   <div id="dock" class="float edit-only">
@@ -137,6 +138,7 @@
 /* @inline linkboard/connection-routing.js */
 /* @inline linkboard/the-routing-pass.js */
 /* @inline linkboard/bus-lines.js */
+/* @inline linkboard/wire-labels.js */
 /* @inline linkboard/path-drawing.js */
 /* @inline linkboard/left-palette.js */
 /* @inline linkboard/signal-trace.js */
@@ -155,6 +157,7 @@
 /* @inline linkboard/box-rails.js */
 /* @inline linkboard/inspector.js */
 /* @inline linkboard/logic.js */
+/* @inline linkboard/guidance.js */
 /* @inline linkboard/shell.js */
 /* @inline linkboard/actions.js */
 /* @inline linkboard/pointer-interaction.js */
@@ -187,7 +190,10 @@
 /* @inline linkboard/schedule.js */
 /* @inline linkboard/graphic-exports.js */
 /* @inline linkboard/examples.js */
+/* @inline linkboard/live-examples.js */
 /* @inline linkboard/the-app-switcher.js */
+/* @inline shared/places.js */
+/* @inline linkboard/places.js */
 /* @inline linkboard/boot.js */})();
 </script>
 </body>

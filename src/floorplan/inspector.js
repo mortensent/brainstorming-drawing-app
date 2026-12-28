@@ -5,7 +5,7 @@ function inspect(){
  const i=current(),panel=$('properties');
  if(!i&&room.cells&&(edges[partition]||activeRoom))return floorInspector(panel);
  if(!i){
-  panel.innerHTML=`<h3>${room.cells?'Floor':'Room'} · mm</h3><h2>${esc(planName())}</h2><div class="fields">${field('w','Width',room.w,2500)}${field('h','Depth',room.h,2500)}</div><p>${(room.w*room.h/1e6).toFixed(1)} m² · Select an item to edit its position.</p>`;
+  panel.innerHTML=`<h3>${room.cells?'Floor':'Room'} · mm</h3><h2>${esc(planName())}</h2>${room.shape?`<p>${metres(room.w)} × ${metres(room.h)} overall</p>`:`<div class="fields">${field('w','Width',room.w,2500)}${field('h','Depth',room.h,2500)}</div>`}<div class="row"><button data-floor-shape>Floor shape</button></div><p>${floorArea().toFixed(1)} m² · Select an item to edit its position.</p>`;
   return;
  }
  if(isWall(i)){
@@ -41,12 +41,13 @@ function render(){
  if(i&&mode==='move'&&lineUnder(i))$('status').textContent=i.name+' · Drag along the wall, or onto another';
  if(isWall(i)&&mode==='move')$('status').textContent=drag?.note||i.name+' · '+Math.round(wallLine(i).length)+' mm';
  if(mode==='wall')$('status').textContent=wallHint();
+ if(mode==='shape')$('status').textContent=shapeHint();
  if(room.cells&&mode==='move'&&!i)$('status').textContent=edges[partition]?'Drag the wall to resize rooms or drag a doorway along it':activeRoom?room.names[activeRoom]+' · '+area(activeRoom).toFixed(2)+' m² · Select a wall or split this room':'Select a room or a shared wall';
  if(mode==='place'&&!services[chosenPart])$('status').textContent='Place '+partName(chosenPart)+' · '+placementAngle+'° · Space turns 90° · Esc cancels';
  if(mode==='moveDoor')$('status').textContent='Click a shared wall for the doorway · Esc cancels';
  if(drag?.opening)$('status').textContent='Doorway · '+(drag.opening.start-edges[partition].lo)+' mm from wall start · Drag along wall';
  if(mode.startsWith('split'))$('status').textContent='Click inside '+room.names[activeRoom]+' to add a '+(mode==='splitX'?'vertical':'horizontal')+' wall · Esc cancels';
- $('readout').textContent=metres(room.w)+' × '+metres(room.h)+'  ·  '+(room.w*room.h/1e6).toFixed(1)+' m²';
+ $('readout').textContent=metres(room.w)+' × '+metres(room.h)+'  ·  '+floorArea().toFixed(1)+' m²';
  $('distances').innerHTML=i&&!service(i)&&solid(i)&&i.type!=='Wall'?'<h3>Nearest connections'+(room.cells?' · '+esc(room.names[objectRoom(i)]):'')+'</h3>'+Object.keys(services).map(k=>{
   const nearest=room.items.filter(a=>a.type===k&&(!room.cells||objectRoom(a)===objectRoom(i))).sort((a,b)=>distance(a,i)-distance(b,i))[0];
   return `<div class="distance">${badge(k)} ${k==='Air'?'Compressed air':k}<b>${nearest?metres(distance(nearest,i)):'—'}</b></div>`;
@@ -129,6 +130,7 @@ $('properties').onchange=e=>{
 };
 $('inspector').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.hasAttribute('data-floor-shape'))return startShape();
  if(b.hasAttribute('data-wall-issue')){
   selected=activeRoom=null;partition=+b.dataset.wallIssue;setMode('move');return;
  }

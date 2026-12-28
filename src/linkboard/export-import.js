@@ -13,7 +13,7 @@ function exportHTML(mode) {
 function downloadJSON() { download(fileBase() + '.json', JSON.stringify(doc, null, 2), 'application/json'); }
 function exportSVG() {
   const cs = getComputedStyle(document.documentElement);
-  const clone = svg.cloneNode(true);
+  const clone = asExport(() => svg.cloneNode(true));
   clone.querySelectorAll('.handle,.rz,.rz-hit,.selbox,.selc,.cbtn-g,.hit,.wp,.wpadd,.segh,.jhit,.zone').forEach(x => x.remove());
   const bs = doc.nodes.filter(n => !isHidden(n)).map(box).concat(diagramInkBoxes());
   if (!bs.length) { toast('Nothing visible to export.'); return; }
@@ -25,7 +25,7 @@ function exportSVG() {
   const vars = [...COLORS.map(c => '--c-' + c), '--canvas', '--surface', '--ink', '--ink2', '--muted', '--faint', '--panel', '--line', '--accent', '--st-todo', '--st-doing', '--st-done', '--st-blocked', '--font', '--mono'];
   const rootVars = vars.map(v => `${v}:${cs.getPropertyValue(v)}`).join(';');
   const css = [...document.styleSheets].flatMap(s => { try { return [...s.cssRules].map(r => r.cssText); } catch (_) { return []; } })
-    .filter(t => /^(\.node|\.edge|\.pill|\.elabel|\.siglbl|\.endlbl|\.f-|\.s-|\.t-|\.p[fst]-|\.st-|\.agg|\.container|\.icon)/.test(t)).join('\n');
+    .filter(t => /^(\.node|\.edge|\.pill|\.slash|\.elabel|\.siglbl|\.endlbl|\.f-|\.s-|\.t-|\.p[fst]-|\.st-|\.agg|\.container|\.icon)/.test(t)).join('\n');
   clone.insertAdjacentHTML('afterbegin', `<style>svg{${rootVars};background:var(--canvas)}${css}</style>`);
   download(fileBase() + '.svg', new XMLSerializer().serializeToString(clone), 'image/svg+xml');
 }
@@ -83,8 +83,8 @@ function openSummary() {
 /* ------------------------------------------------------------------ misc ui */
 let toastT;
 function toast(msg, action) {
-  const t = $('#toast'); t.innerHTML = esc(msg) + (action ? ` <button>${esc(action.label)}</button>` : '');
-  if (action) t.querySelector('button').onclick = () => { action.fn(); t.classList.remove('show'); };
+  const t = $('#toast'); t.classList.remove('offers-undo'); t.innerHTML = esc(msg) + (action ? ` <button>${esc(action.label)}</button>` : '');
+  if (action) t.querySelector('button').onclick = () => { t.classList.remove('show'); action.fn(); };
   t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), action ? 8000 : 2600);
 }
 function cycleTheme() {
@@ -138,11 +138,7 @@ window.addEventListener('message', async e => {
   if (m.type === 'get') e.source.postMessage({source:'linkboard',type:'doc',doc,requestId:m.requestId}, e.origin);
   if (m.type === 'load') {
     try {
-      const d = migrate(m.doc,'drawing');
-      if (!Array.isArray(d.edges) || !Array.isArray(d.tags) ||
-          d.nodes.some(n => !Number.isFinite(n.x) || !Number.isFinite(n.y)) ||
-          [...d.nodes,...d.edges,...d.tags].some(x => !x || typeof x.id !== 'string' || !/^[a-z0-9_.:-]+$/i.test(x.id)))
-        throw Error('Invalid drawing data');
+      const d = m.doc; drawingOk(d);
       if ((saveT || saveFailed) && !(await saveNow())) return;
       loadDoc(d);
     } catch (err) { toast('Drawing rejected. ' + err.message); }

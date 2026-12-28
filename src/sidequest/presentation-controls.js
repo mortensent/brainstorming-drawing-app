@@ -2,10 +2,10 @@
    Right-click (or a long press) takes the side quest; with more than one it lists them by number. */
 function sideOption() {
   const s = S(PR.id), ds = s.detours.map((d, i) => ({ d, i, t: S(d.to) })).filter(x => x.t && x.i < 9);
-  if (!ds.length) { toast('No side quest from this scene'); return; }
+  if (!ds.length) { toast('No side quest from this slide'); return; }
   if (ds.length === 1) { goDetour(ds[0].i); return; }
   const o = $('#pchoose'), p = pace();
-  o.innerHTML = `<div class="choose"><h3>Take a side quest or detail path<small>Press its number or click it · Esc or right-click stays on the trunk${p.B ? ` · ${p.slack < 0 ? fmtM(-p.slack) + ' over already' : fmtM(p.slack) + ' spare'}` : ''}</small></h3>${ds.map(x => { const qi = A.quest.get(x.d.to);
+  o.innerHTML = `<div class="choose"><h3>Take a side quest or detail path<small>Press its number or click it · Esc or right-click stays on the main path${p.B ? ` · ${p.slack < 0 ? fmtM(-p.slack) + ' over already' : fmtM(p.slack) + ' spare'}` : ''}</small></h3>${ds.map(x => { const qi = A.quest.get(x.d.to);
     return `<button class="pgo" data-pchoice="${x.i}" style="--qc:${qi?.color || '#818cf8'}"><div class="pth">${thumb(x.t)}</div><div><span class="pk">${x.i + 1}</span><b>${esc(x.d.label || sceneName(x.t))}</b><small>${qi ? esc(kindName(qi) + ' · ' + questNote(qi)) : 'Detour'}</small>${costNote(qi, p)}</div></button>`; }).join('')}</div>`;
   o.classList.add('on');
 }
@@ -68,13 +68,13 @@ pstage.addEventListener('pointermove', e => { if (!PR.inter || TV.on || AUDIENCE
 pstage.addEventListener('pointerleave', () => { if (PR.inter && !PR.pin && PR.hl) setHL(null); });
 /* Fingers and pens: swipe to move on or back, long-press for the side quests. */
 let noClickUntil = 0, sw = null;
-pstage.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && e.button === 0 && !TV.on) sw = { x: e.clientX, y: e.clientY, t: Date.now() }; });
+pstage.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && e.button === 0 && !TV.on && !e.target.closest('.splot,.kc,.vals')) sw = { x: e.clientX, y: e.clientY, t: Date.now() }; });
 pstage.addEventListener('pointerup', e => {
   const d = sw; sw = null; if (!d || AUDIENCE || TV.on || pinch.size) return;
   const dx = e.clientX - d.x, dy = e.clientY - d.y;
   if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.4 && Date.now() - d.t < 700) { noClickUntil = Date.now() + 500; dx < 0 ? goNext() : goBack(); }
 });
-longPress(pstage, ev => { if (AUDIENCE || TV.on || ev.target?.closest?.('.chart,.dv,.pzon .dbox,.pzbar')) return; noClickUntil = Date.now() + 700; sw = null; sideOption(); });
+longPress(pstage, ev => { if (AUDIENCE || TV.on || ev.target?.closest?.('.splot,.dv,.kc,.pzon .dbox,.pzbar')) return; noClickUntil = Date.now() + 700; sw = null; sideOption(); });
 presentEl.addEventListener('contextmenu', e => {
   e.preventDefault(); if (AUDIENCE || TV.on || Date.now() - lpAt < 900) return;
   if ($('#pchoose').classList.contains('on')) { closeOverlays(); return; }
@@ -91,7 +91,7 @@ function renderPalette() {
   const K = keys.filter(m), O = all.filter(m);
   palItems = [...K, ...O]; palOn = clamp(palOn, 0, Math.max(0, palItems.length - 1));
   const row = (s, i) => `<div class="pi${i === palOn ? ' on' : ''}" data-pal="${i}">${s.key ? '<span class="star">★</span>' : `<span class="sw" style="background:${A.quest.get(s.id)?.color || '#6366f1'}"></span>`}${esc(sceneName(s))}<small>${slideNum(s)}${A.quest.get(s.id) ? ' · ' + esc(A.quest.get(s.id).name) : ''}</small></div>`;
-  $('#pall').innerHTML = (K.length ? '<div class="ph">Key points</div>' + K.map((s, i) => row(s, i)).join('') : '') + (O.length ? '<div class="ph">All scenes</div>' + O.map((s, i) => row(s, i + K.length)).join('') : '');
+  $('#pall').innerHTML = (K.length ? '<div class="ph">Key points</div>' + K.map((s, i) => row(s, i)).join('') : '') + (O.length ? '<div class="ph">All slides</div>' + O.map((s, i) => row(s, i + K.length)).join('') : '');
 }
 $('#palq').addEventListener('input', () => { palOn = 0; renderPalette(); });
 $('#palq').addEventListener('keydown', e => {
@@ -117,7 +117,7 @@ presentEl.addEventListener('click', e => {
   const pw = e.target.closest('[data-pzw]'); if (pw) { const sl = pw.closest('.slide'), z = pzState(sl.dataset.sid); z.wires.splice(+pw.dataset.pzw, 1); z.checked = false; pzDraw(sl); pzSend(sl.dataset.sid); return; }
   if (e.target.closest('.pzon .dbox,.pzbar')) return;
   if (PR.inter && e.target.closest('#pbox')) { const k = hlKeyOf(e.target); if (k) { PR.pin = PR.pin && sameHL(PR.pin, k) ? null : {...k,locked:true}; setHL(PR.pin || k); return; } }
-  if (e.target.closest('.chart,.dv')) return;
+  if (e.target.closest('.splot,.dv,.kc')) return;
   if (live.tool && e.target.closest('#pstage')) return;
   if (e.target.closest('#pstage') && !e.target.closest('.choice')) { if (PR.pin) { PR.pin = null; setHL(null); return; } goNext(); }
 });
@@ -146,7 +146,7 @@ presentEl.addEventListener('pointerdown', wakeMeetingBar);
 document.addEventListener('keydown', e => {
   const tag = e.target.tagName; if (tag === 'INPUT' || tag === 'TEXTAREA' || e.target.isContentEditable) return;
   if (PR.on) {
-    if (e.target.closest('#meetingBar button,#routeBar button') && ['Enter',' '].includes(e.key)) return;
+    if (e.target.closest('#meetingBar button,#routeBar button,.splot button,.kc button') && ['Enter',' '].includes(e.key)) return;
     if (AUDIENCE && e.key !== 'f' && e.key !== 'F') return;
     if (!AUDIENCE && !TV.on && !$('.ovl.on') && liveKey(e)) return;
     if (TV.on) { if (!$('.ovl.on')) tvKey(e); else if (e.key === 'Escape') closeOverlays(); return; }
@@ -160,6 +160,7 @@ document.addEventListener('keydown', e => {
       case 'i': case 'I': toggleInter(); break;
       case 'b': case 'B': presenterCmd('black'); break;
       case 'q': case 'Q': toggleQA(); break;
+      case 'w': case 'W': presenterCmd('audience'); break;
       case 'h': case 'H': togglePause(); break;
       case 'f': case 'F': document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); break;
       case 'Escape': if ($('#menu').style.display === 'block') $('#menu').style.display = 'none'; else if ($('.ovl.on')) closeOverlays(); else exitPresent(); break;
@@ -167,14 +168,14 @@ document.addEventListener('keydown', e => {
     }
     return;
   }
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
+  if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'z' || e.key.toLowerCase() === 'y')) { e.preventDefault(); e.shiftKey || e.key.toLowerCase() === 'y' ? redo() : undo(); return; }
   if (e.key === 'Delete' || e.key === 'Backspace') {
     if (st.view === 'scene' && st.edSel) deleteEdSel();
     else if (st.view === 'map' && st.sel) deleteScene(st.sel);
     return;
   }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a' && st.view === 'scene' && S(st.sel)?.c.diagram.boxes.length) { e.preventDefault(); st.edSel = 'dg'; renderEditor(); renderInspector(); return; }
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') { e.preventDefault(); if (st.view === 'scene' && st.edSel?.startsWith('b:')) dupBox(); else if (S(st.sel)) dupScene(S(st.sel)); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') { e.preventDefault(); if (st.view === 'scene' && st.edSel?.startsWith('b:')) dupBox(); else if (st.view === 'scene' && plotSel(S(st.sel))) dupPlot(); else if (S(st.sel)) dupScene(S(st.sel)); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (editKey(e)) return;
   if (e.key === '+' || e.key === '=') { zoomStep(1.25); return; }
@@ -184,13 +185,14 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (appsMenu()?.classList.contains('on')) { closeApps(); return; } if ($('#library').classList.contains('on')) { closeLibrary(); return; } if ($('#rehearsal').classList.contains('on')) { $('#rehearsal').classList.remove('on'); return; } if ($('#imgtool').classList.contains('on')) { $('#imgtool').classList.remove('on'); return; } st.edSel = null; render(); }
 });
 /* Editing shortcuts. They stay out of the way while typing, and while a menu or panel is open. */
-const EDIT_KEYS = [['M', 'Map view'], ['S or Enter', 'Scene view of the selected slide'], ['← →', 'Previous / next slide on its path'], ['↓ ↑', 'Into the first side quest / back to where it left'],
+const EDIT_KEYS = [['M', 'Map view'], ['S or Enter', 'Slide view of the selected slide'], ['← →', 'Previous / next slide on its path'], ['↓ ↑', 'Into the first side quest / back to where it left'],
   ['P', 'Present from the selected slide'], ['Shift+P', 'Present from the start'], ['R', 'Rehearse from the selected slide'], ['T', 'Preview the transition into the selected slide'],
   ['W', 'Audience window: a second window showing what the audience sees, live'], ['K', 'Key point on or off'], ['Ctrl+D', 'Duplicate'], ['Del', 'Delete'], ['Alt+↑ ↓', 'Move the slide earlier or later'], ['Ctrl+Z', 'Undo'], ['+ − 0', 'Zoom in, out, fit'], ['?', 'This list']];
 function setView(v) { if (st.view === v) return; st.view = v; if (v === 'scene' && !S(st.sel)) st.sel = A.T[0]?.id; render(); if (v === 'map') requestAnimationFrame(fitMap); }
 function selectScene(s) { if (!s) return; st.sel = s.id; st.edSel = null; render(); if (st.view === 'map') revealOnMap(s); }
 /* Keep the selected card on screen when the keyboard moves to it. */
-function revealOnMap(s) {
+const revealOnMap = s => onShownMap(() => cardOnScreen(s));
+function cardOnScreen(s) {
   const r = $('#map').getBoundingClientRect(), l = innerWidth > 1100 ? 290 : 20, rr = innerWidth > 820 ? 344 : 20, k = st.mt.k;
   const x0 = s.x * k + st.mt.x, y0 = s.y * k + st.mt.y, x1 = x0 + CW * k, y1 = y0 + CH * k;
   if (x0 >= l && x1 <= r.width - rr && y0 >= 80 && y1 <= r.height - 90) return;
@@ -218,7 +220,7 @@ function showEditKeys() {
   let d = $('#keyhelp');
   if (!d) { d = document.createElement('dialog'); d.id = 'keyhelp'; document.body.appendChild(d); d.addEventListener('click', ev => { if (ev.target === d || ev.target.closest('[data-close]')) d.close(); }); }
   d.innerHTML = `<div class="kh"><h3>Editing shortcuts</h3><dl>${EDIT_KEYS.map(([a, b]) => `<dt><kbd>${esc(a)}</kbd></dt><dd>${esc(b)}</dd>`).join('')}</dl>
-    <p>Presenting: Space or → next, ← back, 1–9 side quests, G map, / search, P presenter panel, N question, S spotlight, D fading ink, W scratchpad, B black, F full screen, Esc stop.</p><button class="btn" data-close>Close</button></div>`;
+    <p>Presenting: Space or → next, ← back, 1–9 side quests, G map, / search, P presenter panel, N question, S spotlight, D fading ink, X scratchpad, W audience window, B black, F full screen, Esc stop.</p><button class="btn" data-close>Close</button></div>`;
   d.showModal();
 }
 addEventListener('resize', () => { if ($('#library').classList.contains('on')) fitThumbs(); if (PR.on) { layoutPlayer(); showNow(); } else if (st.view === 'scene') renderEditor(); });
@@ -244,18 +246,19 @@ if (bc) bc.onmessage = ev => {
       else if (m.op === 'dive') diveTo(m.id, true);
       else if (m.op === 'cam' && TV.on) { if (TV.busy) TV.pend = m; else tvRemote(m); }   /* arriving mid-move, it is applied when the move ends */
     }
-    if (m.t === 'go' && PR.on) { if (TV.on) closeTravel(); const from = S(m.from), to = S(m.to); DVV.delete(m.to); if(m.focus) DVV.set(m.to,m.focus); PR.hl = null; applyHL(); const cur = pbox.querySelector(':scope > .slide'), nxt = makeSlide(to, { num: slideNum(to), at: to.id, present: true }); PR.id = m.to; hud(); runTransition(pbox, cur, nxt, m.tr, from, to); }
+    if (m.t === 'go' && PR.on) { if (TV.on) closeTravel(); const from = S(m.from), to = S(m.to); DVV.delete(m.to); forgetViews(m.to); if(m.focus) DVV.set(m.to,m.focus); PR.hl = null; applyHL(); const cur = pbox.querySelector(':scope > .slide'), nxt = makeSlide(to, { num: slideNum(to), at: to.id, present: true }); PR.id = m.to; hud(); runTransition(pbox, cur, nxt, m.tr, from, to).then(mountPlots); }
     if (m.t === 'hl' && PR.on) { PR.inter = !!m.inter; presentEl.classList.toggle('inter', PR.inter); PR.hl = m.hl; applyHL(); }
     if (m.t === 'black') presentEl.classList.toggle('black', m.on);
     if (m.t === 'dv') { m.view ? DVV.set(m.sid, m.view) : DVV.delete(m.sid); const el = pbox?.querySelector(`.dv[data-sid="${m.sid}"]`); if (el) dvDraw(el, false); }
     if (m.t === 'pz') { m.z ? PZ.set(m.sid, m.z) : PZ.delete(m.sid); const sl = pbox?.querySelector(`:scope > .slide[data-sid="${m.sid}"]`); if (sl) pzDraw(sl); }
-    if (m.t === 'chart') { m.view ? CV.set(m.sid, m.view) : CV.delete(m.sid); const c = pbox?.querySelector(`.chart[data-sid="${m.sid}"]`); if (c) chartDraw(c, false); }
+    if (m.t === 'plot') receivePlot(m);
+    if (m.t === 'kind') receiveKind(m);
     if (m.t === 'wipe') { const w = pbox?.querySelector(`.wipe-wrap[data-wipe-sid="${m.sid}"]`); if (w) setWipePos(w, m.pos, false); }
     if (m.t === 'deck' && PR.on && !PR.busy && !TV.on && S(PR.id)) showNow();
     if (m.t === 'show' && PR.on && !PR.busy && S(m.id)) { if (TV.on) closeTravel(); PR.id = m.id; showNow(); }
   } else if (m.t === 'hello' && PR.on) {
     audienceLive = true;
-    bc.postMessage({t:'state',id:PR.shown,deck}); sendValues();sendLive();sendDecisions();
+    bc.postMessage({t:'state',id:PR.shown,deck}); sendValues();sendLive();sendDecisions();sendPlots();for(const id of KV.keys())sendKind(id);
     bc.postMessage({t:'progress',pct:PR.progress});
     bc.postMessage({t:'hl',hl:PR.hl,inter:PR.inter});
   } else if (m.t === 'hello') {

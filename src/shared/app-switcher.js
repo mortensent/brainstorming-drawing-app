@@ -5,7 +5,7 @@ function closeApps() { appsMenu()?.classList.remove('on'); appsLogo()?.classList
 function installAppSwitcher(APP_ID, APP_ROOT, saveBeforeSwitch) {
   const APPS_BUILTIN = /* @inline apps.json */;
   let appsList = null;
-  const updates = nativeApp && window.Capacitor?.Plugins?.AppUpdates;
+  const updates = nativeApp ? window.Capacitor?.Plugins?.AppUpdates : window.desktop?.updates;
   let checkPending = false, status = '';
   function updateFooter(m) {
     const button = m.querySelector('[data-update-check]');
@@ -30,6 +30,7 @@ function installAppSwitcher(APP_ID, APP_ROOT, saveBeforeSwitch) {
         const messages = {
           current: 'You’re up to date.',
           installing: 'Installing update…',
+          portable: 'Version ' + result.version + ' is out: ' + result.url,
           ready: 'Version ' + result.version + ' is ready. Leave the app to install it.',
           confirm: 'Version ' + result.version + ' is ready. Follow the Android prompts to update.'
         };

@@ -34,7 +34,7 @@ function boot() {
   if (VIEWER) $('#app').classList.add('viewer');
   dvObserver.observe($('#edhost'), { childList: true, subtree: true }); dvObserver.observe($('#player'), { childList: true, subtree: true });
   const want = QS.get('scene') || (demo && A.T[Number(QS.get('slide')) - 1]?.id); if (want && S(want)) { st.sel = want; st.view = 'scene'; }
-  render(); syncDemoChip(); setupApps(); requestAnimationFrame(fitMap);
+  render(); syncDemoChip(); setupApps(); requestAnimationFrame(fitMap); syncPlotline(true); syncPartlist(true); plotFromAddress(); bomFromAddress(); startPlaces();
 }
 addEventListener('pagehide',flushDeck);
 addEventListener('beforeunload',e => { if (!flushDeck()) { e.preventDefault(); e.returnValue = ''; } });

@@ -10,3 +10,11 @@ __pycache__/
 /server/*.db
 /server/*.db-shm
 /server/*.db-wal
+/data/
+# Mock-ups for choosing between designs, kept on this machine only
+/app/ui-review/
+/app/data-plots/
+/app/plotline-layouts/
+/desktop/web/
+/dist/win/
+/dist/web/

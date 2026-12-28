@@ -10,11 +10,12 @@ Codename **Side quest**. These are presentations made of scenes on a map. There 
 
 **Presentations** in the top bar opens the gallery.
 
-- **Examples.** Seven ready-made talks, each showing different features:
-  - *Sensor Node — Design Review*: morphing diagrams, a detail path, stubs, a live chart.
+- **Examples.** Ready-made talks, each showing different features:
+  - *Motor drive unit: design review*: a test replayed up to its trip, a command against its deadline, a formula with sliders, a trade study, a parts list in 3D, and requirements that check themselves.
+  - *Sensor Node — Design Review*: morphing diagrams, a detail path, stubs, a live plot.
   - *How a CAN bus works*: a teaching talk with a beginner route and an expert detail path.
-  - *Q3 business review*: charts on the main path, breakdowns as stubs, the full plan as a detail path.
-  - *Field trial results*: a data story, with a scatter chart and the method in brief or in depth.
+  - *Q3 business review*: plots on the main path, breakdowns as stubs, the full plan as a detail path.
+  - *Field trial results*: a data story, with a scatter plot and the method in brief or in depth.
   - *Welcome to the team*: onboarding led by the room through a questions hub.
   - *Product pitch* and *Project update*: short talks with the detail in stubs.
 - **Examples never change.** They are built from code each time they open, not saved. Open one to look around or present it. The first edit (or **Make a copy to edit**, in the gallery or the gold **Example** chip by the title) turns it into your own copy, "… (copy)", and the example stays as it was. Undo after that first edit stays in your copy.
@@ -66,7 +67,7 @@ Codename **Side quest**. These are presentations made of scenes on a map. There 
 
 ## Scene view (editing)
 
-- **Templates:** Title, Section, Points, Diagram, Diagram + points, Big number, Quote, Compare, Agenda (built from the key points), Questions hub (the detours shown as choice cards), Chart, and three data viewers: Signals, Messages and Document (below).
+- **Templates:** Title, Section, Points, Diagram, Diagram + points, Big number, Quote, Compare, Agenda (built from the key points), Questions hub (the detours shown as choice cards), Plot, three data viewers (Signals, Messages and Document, below), and five for [engineering reviews](#engineering-reviews): Formula and curve, Sequence and timing, Trade study, Requirements and Parts list.
 - **Themes.** Midnight, Paper, Ocean, Ember, Mono, Slate, Forest, Sand, Blueprint, High contrast and Clean (white, for brand colours): the **Theme** button, or the deck settings.
 - **Company look.** In the **Theme** menu:
   - a **logo** in a corner of every slide, optionally left off title slides
@@ -96,7 +97,7 @@ Codename **Side quest**. These are presentations made of scenes on a map. There 
 - **Views of one drawing.** A slide linked to a Linkboard drawing has **View of the drawing** in its panel: **Whole drawing**, or **Part of it**: any groups (with what is inside), any signals (with the boxes they join) and boxes picked by hand (**＋ Pick on the slide**, then click boxes; click again to take one out). The rest is **faded** for context or **hidden**, and the slide **zooms to the part** or **keeps it all in view**. **＋ Next slide: another view** adds a slide with the same drawing: give it a different view, and the step between the two morphs like a camera move, because boxes keep their identity. A save in Linkboard updates every view.
 - **Pictures.** **＋ Insert → Picture**, pasting an image, or dropping a file on the slide adds one; it is scaled to 1600 px and kept in the deck, so exported files carry it. Drag to move, drag the corner to resize (Shift stretches), Delete removes it. In the panel: **In front** or **Behind the text**, and **Colour**: *As it is*, *Theme text* or *Theme accent*, which paints the picture's shape in the theme's colour (for logos, icons and line drawings). The same picture in the next scene morphs there.
 - **Removing a background.** Double-click a picture (or **Remove the background…**). *From the edges* takes away the colour found most along the border and anything like it touching the border, so white inside a white-background logo stays. *That colour everywhere* takes it from holes too. Click the picture to choose the colour, or another spot that should go. **How close a colour counts** and **Soft edge** tune it; the old colour is taken out of the soft edge so there is no light fringe on a dark theme. Check the result against checks, dark, light or a colour; **Trim** crops the empty space. **Back to the original** undoes it at any time. This works on plain or near-plain backgrounds (logos, product shots, screenshots, scanned drawings); cutting a person out of a busy photo needs a proper segmentation model, which this mock-up does not have.
-- **Charts.** **Chart** turns a scene into an interactive chart. Paste the data from a spreadsheet: first column along the bottom (numbers, dates or names), one column per series, the first row names them. Kinds: line, area, bars, points. Labels for both axes, a unit after each value, and whether the side axis starts at zero. Presenting: point at it to read every series at that point (Points mode reads the nearest point), drag across to zoom in, drag a box to zoom both ways, scroll to zoom, double-click or **Reset zoom** to go back, click a name in the key to hide or show it. Clicks on the chart do not move the talk on. The audience window shows the same view and the same readout. Drawn in the app itself, so it works offline and in exported files.
+- **Plots.** Any slide can hold interactive plots of your data, next to its text and pictures: see [Plots from data](#plots-from-data). The Chart slides of earlier versions open as plots with the same numbers.
 - **Previewing transitions.** Choosing a transition plays it at once: on the slide in the scene editor, or in a small window over the map. **▶ Preview** plays the move into the scene, **▶ Preview the next step** the move out along Continue, and each side quest's **▶ Preview** the move into it. Beside the setting, "plays as …" says what Auto will do. **Present from here** starts the presentation on this scene.
 - **Zoom** works as on the map; drag the grey around a zoomed slide to pan it.
 - **Right-click or long-press a box** for Copy, Cut, Paste, Duplicate, Rename, Side quest from this box and Delete. Double-tap a box to rename it (pens and fingers too). Right-click an empty part of the slide for Paste, Add a picture, New box, Edit the drawing in Linkboard, Stub about this slide, Detail path from here and Preview the transition.
@@ -123,7 +124,68 @@ Three templates hold more than fits on a slide and are browsed in place while pr
 - **Saved views.** In the editor, frame the STEP model or board and choose **Save current view**. Name the view and use its button during the talk. The first view opens by default. Rename or remove views in the inspector. STEP saves camera position, orientation and target. PCB saves zoom, pan, face, layers, comparison mode and the selected net or component. Temporary measurement picks are excluded.
 - **STEP models.** On a Document slide, attach a .step or .stp file to use the Releases 3D viewer directly in the editor and presentation. If a link is also present you can switch between the model and linked page. Drag to rotate, right-drag to pan, scroll to zoom and double-click to centre. Select **Measure** and pick a hole, edge or face, then a second feature for the distance and X/Y/Z components. Shift-click picks a surface point. Esc clears the pick and then leaves Measure. Parts lists the overall dimensions and lets you hide bodies. Use X-ray or Section to inspect inside. Distances are in millimetres and depend on the tessellated mesh. Try Finer mesh for small features.
 - **Sharing STEP slides.** The browser reads the file locally with OpenCascade in a worker. The viewer requires WebGL 2. HTML exports containing a STEP attachment include the reader, renderer and model for offline playback. Older exported files need re-exporting from the updated app. The projector mirrors the presenter's view when the browser permits access between the two windows.
-- **Where the files live.** Captures, PDFs and message files are kept in the browser's file store beside the presentation (they can be far bigger than the deck's storage allows) and are packed into exported files, so a presentation file carries them.
+- **Where the files live.** Captures, PDFs, message files and large data tables are kept in the browser's file store beside the presentation (they can be far bigger than the deck's storage allows) and are packed into exported files, so a presentation file carries them.
+
+## Plots from data
+
+A plot is an item on a slide, like a picture: move it, drag its corner, put several on one slide, or keep the same plot on the next slide and it morphs there. **＋ Insert → Plot from data** adds one, and so does dropping a CSV or Excel file on the slide or pasting cells copied from a spreadsheet. Double-click a plot to edit it. Right-click it for the rest.
+
+**The editor** has the data on the left, the sheet in the middle, the plot as it will look on the slide, and a strip of graph types drawn from your own data.
+
+- **Files.** CSV and text (commas, semicolons, tabs or spaces, decimal commas, notes above the headings), Excel workbooks with every sheet, pasted cells, the data already in the presentation, the data folder, and examples. A unit in the heading, such as `Torque (Nm)`, becomes the unit on the axis.
+- **Columns** searches the headings and units of every open file. Tick columns from several files and they become one table.
+- **Roles.** Click a heading and choose what the column is: **X**, **Y1**, **Y2** (right axis), **± Error** (both ways, one way, or along X), **Z**, **Group** (one line per name), **Label**, **Size**, or not used. With a heading selected the keys X, 1, 2, E, Z, G, L, S and Delete do the same. Shift+click takes a run of columns, and **Repeat to the right** carries a pattern such as Y ± Y ± across the sheet. Wide files and phones show a list instead of the sheet. The first guess comes from the headings and units.
+- **Graph types.** 36 of them: lines and points, error bands, stacked panels, bars, Pareto, waterfall, histogram, boxes, violins, density, heat map, contours, 3D, polar, Smith chart, donut, flow and more. The strip shows the ones that fit the roles. **All types** shows the rest with what each one needs.
+- **Error bars** come from columns, a percentage, or repeated readings at the same X (the mean ± 1 SD), as bars or a band.
+- Click a line for its name, colour, axis, fit and outliers. Click an axis for its title, limits and log scale.
+
+**Fitting.** **Fit a curve** offers a straight line, powers of x up to x⁵, exponential, power law, logarithm, levelling off, S-curve, sine, Gaussian and Lorentzian peaks, a moving average, and your own formula (`a*exp(-x/t) + c`, with any names for the numbers to find). It gives each number with its standard error and unit, R² and the spread of the points about the curve, in a box on the plot you can drag. Fit part of the range, weight by the error bars, hold a number at a value, draw the 95% confidence band, or draw the curve across the whole plot. A warning appears when the points leave a number undecided. **Also show this curve on** draws it on other plots in the presentation. It follows the plot it came from.
+
+**Outliers.** Ring the points further from the fit than a limit in SD of the fit, in the unit, or in percent. Or use the **modified z-score**, 0.6745 × the distance from the median ÷ the median distance, with 3.5 as the usual limit, scored on the distance from the fit or on the readings themselves. They can be ringed or taken off the plot, and left out of the fit, which is then made again without them.
+
+**While presenting.** Point at the plot to read every line there, drag across it to zoom, double-click to go back, click a name in the key to hide it. The audience window follows. A plot can also carry:
+
+- **Steps:** zoom, hide lines or turn a 3D plot in the editor, then **Save this view as a step**. → goes through the steps before the next slide.
+- **Read values:** a line across the curves with a handle below. Drag it to read each line and its fit anywhere along X.
+- **Switch data:** buttons that show the same graph from another sheet or file, on the same axes.
+
+**The data folder.** CSV and Excel files in `data/` beside `serve.py` (or the folder named in `LINKBOARD_DATA`) are listed in the editor on every device that opens the app from that server. The numbers are copied into the presentation, so it never depends on the folder. When a file changes, its plots offer **Refresh**, or refresh by themselves if you ask for that under Details. The folder is read only, and links and hidden files are left out.
+
+**Recipes** keep a plot's columns, graph, styling, fits and outlier limits under a name, in the browser. A file with the same headings then gets the same plot. **Replace data** does the same for one plot.
+
+**Read a graph from a picture.** For a graph in a datasheet or a photo: choose the picture (or right-click one on a slide, **Read a graph in it…**), check the four marks on the axes, type their values, and click a line. It is followed by its colour through crossings and dashes. **Click points** reads it by hand. Log axes and slightly turned photos work.
+
+**Plotline.** To work on data in more depth, or use a plot in several presentations, make it in [Plotline](PLOTLINE.md). **＋ Insert → Plot from Plotline** adds one. It then follows the plot there. **Move to Plotline** on a plot's right-click menu does the reverse.
+
+Where it lives: `deck.data` holds the tables and `scene.c.plots` the plots. Tables over about 40 kB go in the browser's file store. Plots are drawn with [Plotly.js](https://plotly.com/javascript/) (MIT, `app/sidequest/plotly/`), loaded when first needed and packed into exported files that contain plots, which adds about 5 MB. The slide editor, the map and the handout show still drawings.
+
+## Engineering reviews
+
+*Motor drive unit: design review*, under **Examples**, uses everything in this section.
+
+![A test replayed up to the moment it tripped: the boxes show what each part measured, and both plots are dimmed after the line](screens/replay.png)
+
+**Formula and curve.** Write a formula the way you would on paper: `T (°C) = T_a + P*R_th*(1 - exp(-t/tau))`. The slide shows it typeset, with its curve and a slider for each number in it. A line that does not use the variable along the bottom is a number, and later lines can use it by name. The numbers are [shared values](../README.md#values-shared-by-every-slide), so moving a slider also moves other slides that use them. **＋ Insert → Formula plot with sliders** and **＋ Insert → Equation** put the parts on any slide.
+
+**Sequence and timing.** Participants across the top, messages down the page. Drag from one participant's line to another to add a message. **Timeline** shows the same steps to scale, against a time limit. A duration can be a number or a shared value in braces, such as `{CAN period}`. When presenting, → goes through the steps one at a time. **As text…** edits the whole sequence as lines of text, and **Participants from a diagram…** takes the names from a slide you have. The total time can be saved as a shared value.
+
+**Trade study.** Options against weighted criteria, with a score for each and a radar chart. Each criterion says whether higher or lower is better, and can have a limit an option fails on. Drag the weights while presenting to try other priorities: the order follows.
+
+**Requirements.** The presentation has one list of requirements. Each is checked against a shared value (`≤ 40 ms`), or marked met or not met by hand. Those with a value check themselves, so moving a slider or changing a parts list can turn one red. Show the whole list on a **Requirements** slide, or put one on any slide with **＋ Insert → Requirement**. **This slide is its evidence** links the two: a click goes there and → comes back. Lists can be pasted, or brought in from Linkboard.
+
+**Parts list.** A list from [Partlist](PARTLIST.md) beside its 3D model. Pick a line to light the part, or a part to find its line. **New slide about this part** starts a slide from it.
+
+**Layers to switch.** Buttons on the slide that show and hide parts of it while presenting. A layer can be a group, one connection type, any boxes you pick, or a layer of a floor plan. Parts that are off are hidden or faded, and connections go with the boxes at their ends.
+
+**Floor plan.** **＋ Insert → Floor plan** puts a plan from Floorplan on the slide, with its layers. **Update from Floorplan** fetches the current one.
+
+**One thing, lit everywhere.** Point at a box, a curve, a participant, an option or a part. Everything on the slide with the same name lights up and the rest fades. *Motor* also finds *Motor current*. **Also called**, on a box, adds other names. On a touch screen, turn on Explore (I) and tap.
+
+**Replay up to a moment.** On a plot with **Read values** on, drag the line to the moment that matters and press ▶. The run-up plays to the line and stops there. Other plots with the same X axis follow, and boxes named after a curve show what they measured at that moment. A saved step remembers where the line was, so → can take it to the event.
+
+**Source line.** Right-click a plot, or open its settings, to show the file, its date and the test conditions under it.
+
+Where it lives: each kind of slide has its own file in `src/sidequest/` (`formula.js`, `sequence.js`, `trade.js`, `requirements.js`, `bom.js`, `layers.js`) and is registered in `kinds.js`. The highlighting and the replay are in `highlight.js`. Equations use the browser's MathML with a reduced STIX Two Math font (SIL Open Font License 1.1).
 
 ## Copy and paste
 

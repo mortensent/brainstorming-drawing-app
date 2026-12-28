@@ -44,7 +44,7 @@ svg.addEventListener('drop', e => {
   else if (p.kind === 'signal') { if (at.node) assignSignal(at.node, p.id); else toast('Drop a signal on a box'); }
   else {
     const eid = at.edgeEl?.dataset.edge || at.edgeEl?.dataset.pill;
-    if (!eid || !edgeById(eid)) { toast('Drop a tag on a connection to apply it'); return; }
+    if (!eid || !edgeById(eid)) { toast('Drop a connection type on a connection to apply it'); return; }
     view.sel = new Set([eid]); pickTag({ kind: p.kind, id: p.id }, anchor);
   }
 });
