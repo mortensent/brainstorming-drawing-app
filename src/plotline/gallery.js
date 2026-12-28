@@ -23,7 +23,7 @@ const Gallery = (() => {
   }
   function menu(at, id, p) {
     const d = get(id); if (!d) return; const ex = id.startsWith('ex-'), plot = d.plots.find(q => q.id === p);
-    menuOn(at, plot ? [{ h: PlotShelf.nameOf(d, plot) }, { label: 'Open', fn: () => go(id, p) }, { label: 'Add to a presentation…', fn: () => { const q = ex ? openExample(d, p) : d; const n = ex ? q.current : p; if (ex) { touch(); } addMenu(ex ? $('#add') : at, q.id, n); } }, { label: 'Copy plot', d: 'paste in Side quest', fn: () => { copyPlot(d, plot); } }]
+    menuOn(at, plot ? [{ h: PlotShelf.nameOf(d, plot) }, { label: 'Open', fn: () => go(id, p) }, { label: 'Add to a presentation…', fn: () => { const q = ex ? openExample(d, p) : d; const n = ex ? q.current : p; if (ex) { touch(); } addMenu(ex ? $('#share') : at, q.id, n); } }, { label: 'Copy plot', d: 'paste in Side quest', fn: () => { copyPlot(d, plot); } }]
       : [{ h: d.title }, { label: ex ? 'Open a copy' : 'Open', fn: () => go(id) }, !ex && { label: 'Duplicate', fn: () => { PlotShelf.save(copyProject(d, freeName(d.title + ' (copy)'))); paint(); } }, !ex && (d.example ? { label: 'Move back to your plots', fn: () => { delete d.example; PlotShelf.save(d); paint(); } } : { label: 'Keep a copy as an example', d: 'opens as a copy', fn: () => { keepExample(d); paint(); } }), !ex && { label: 'Download a backup', fn: () => backup(d) }, !ex && { sep: true }, !ex && { label: 'Delete', fn: () => drop(id) }]);
   }
   find.oninput = paint; $('#gal-close').onclick = close; $('#gal-new').onclick = () => blankProject(); $('#gal-open').onclick = () => pickDataFiles(b => { blankProject(); takeBooks(b); });

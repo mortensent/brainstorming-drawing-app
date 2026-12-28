@@ -11,7 +11,7 @@ const sceneName = s => plotName(s.c.plots[0]), slideNum = () => '';
 
 /* ---- the page's own colours */
 const darkPage = matchMedia('(prefers-color-scheme: dark)'), isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : darkPage.matches; }, looks = {};
-const plotLook = () => { const k = isDark() ? 'dark' : 'light'; return looks[k] ||= PlotKit.look(k, { key: 'plotline-' + k, bg: k === 'dark' ? '#171b22' : '#ffffff', ink: k === 'dark' ? '#e9ecf2' : '#0f172a' }); };
+const plotLook = () => { const k = isDark() ? 'dark' : 'light'; return looks[k] ||= PlotKit.look(k, { key: 'plotline-' + k, axisInk: true, bg: k === 'dark' ? '#171b22' : '#ffffff', ink: k === 'dark' ? '#e9ecf2' : '#0f172a' }); };
 function setTheme(t) { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; ls.set('plotline.theme', t || ''); repaintAll(); }
 { const t = ls.get('plotline.theme') || ls.get('linkboard.theme'); if (['light', 'dark'].includes(t)) document.documentElement.dataset.theme = t; }
 darkPage.addEventListener('change', () => repaintAll());

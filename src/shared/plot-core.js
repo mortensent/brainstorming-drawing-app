@@ -186,7 +186,7 @@ async function drawAllStills(page) { for (const d of Object.values(deck.data || 
 function stillsInside(html) { const svg = new Map([...stills.values()].filter(g => g.url).map(g => [g.url, g.svg])); return html.replace(/src="(blob:[^"]+)"/g, (all, u) => svg.has(u) ? `src="data:image/svg+xml,${encodeURIComponent(svg.get(u)).replace(/'/g, '%27')}"` : all); }
 function putStill(el, got) { el.removeAttribute('data-still'); if (el.tagName === 'IMG') { el.src = got.url || BLANK; return; } const img = el.querySelector('img'), msg = el.querySelector('.spl-msg'); if (got.url) { img.src = got.url; img.alt = got.alt; img.hidden = false; msg.textContent = ''; const id = el.parentElement.dataset.pid; if (id) lastStill.set(id, got.url); } else { img.hidden = true; msg.textContent = got.why; } }
 /* A small picture of a graph type, for the lists to choose from. */
-const thumbImg = (key, make, alt = '') => { key = textHash('t' + key); const got = stills.get(key); if (!got) wantStill(key, () => ({ f: make(), w: 280, h: 176, small: true })); return `<img alt="${esc(alt)}" draggable="false" src="${got?.url || BLANK}"${got ? '' : ` data-still="${key}"`}>`; };
+const thumbImg = (key, make, alt = '', w = 280, h = 176) => { key = textHash('t' + key); const got = stills.get(key); if (!got) wantStill(key, () => ({ f: make(), w, h, small: true })); return `<img alt="${esc(alt)}" draggable="false" src="${got?.url || BLANK}"${got ? '' : ` data-still="${key}"`}>`; };
 
 /* ---- the view of a live plot: ranges, camera, hidden lines */
 const traceKey = d => d.meta ? [d.meta.col, d.meta.group ?? '', d.meta.fit ? 'fit' : d.meta.outlier ? 'out' : d.meta.extra ? 'x' : '', d.meta.curve ?? ''].join('|') : d.name || '';

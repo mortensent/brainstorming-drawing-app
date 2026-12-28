@@ -16,13 +16,12 @@ function setUp(p, t) {
   const r = Recipes.match(t), given = doc.data[p.data]?.roles; if (r && !given) { Recipes.apply(p, r, t); return; }
   p.cols = t.cols.map(c => c.name); p.roles = given?.length === t.cols.length ? [...given] : PlotData.guess(t); p.errOf = {}; p.opt = { ...(p.opt?.size && { size: p.opt.size }), ...(p.opt?.title && { title: p.opt.title }) }; delete p.steps; delete p.read; p.type = PlotKit.bestType(PlotKit.readRoles(t, p.roles, p.errOf, plotLook(), p.opt, true));
 }
-function showPlot(id) { ghost = null; doc.current = id; Plotter.ui.shelf = false; Plotter.show(current() || nothing()); later(); }
+function showPlot(id) { Overview.close(); ghost = null; doc.current = id; Plotter.ui.shelf = false; Plotter.show(current() || nothing()); later(); }
 /* The table on its own tab: with the plot made from it, or a first idea of one that is kept once it is touched. */
 function showTable(id, sheet) {
-  const mine = plotsOn(id, sheet), p = mine.find(q => q.id === doc.current) || mine[0]; Plotter.ui.shelf = false; Grid.clear(); if (p) { showPlot(p.id); return; } ghost = plotOf(id, sheet); Plotter.show(ghost);
+  const mine = plotsOn(id, sheet), p = mine.find(q => q.id === doc.current) || mine[0]; Overview.close(); Plotter.ui.shelf = false; Grid.clear(); if (p) showPlot(p.id); else { ghost = plotOf(id, sheet); Plotter.show(ghost); } Plotter.focus('table');
 }
-function openTable(id, sheet) { const name = sheetName(id, sheet); if (!plotsOn(id, name).length) { const p = plotOf(id, name); ghost = null; doc.plots.push(p); doc.current = p.id; touch(); } showTable(id, name); }
-function newPlot() { const p = current(); if (!p?.data) return; Plotter.once(() => { const q = plotOf(p.data, sheetName(p.data, p.sheet)); ghost = null; doc.plots.push(q); touch(); showPlot(q.id); }); toast('A new plot of the same table'); }
+function openTable(id, sheet) { const name = sheetName(id, sheet); if (!plotsOn(id, name).length) { const p = plotOf(id, name); ghost = null; doc.plots.push(p); doc.current = p.id; touch(); } showTable(id, name); Plotter.focus('graph'); }
 
 /* ---- changes */
 const adopt = () => { if (ghost) { const p = ghost; ghost = null; doc.plots.push(p); doc.current = p.id; } };
@@ -83,7 +82,7 @@ addEventListener('storage', e => {
 /* ---- opening */
 function openProject(d, plotId) {
   if (doc && doc !== d) saveNow(); clearTimeout(saveT); saveT = 0; UI.close(); doc = clone(d); ghost = null; dirty = false; stored = ls.get(PlotShelf.KEY + doc.id); if (plotId && doc.plots.some(p => p.id === plotId)) doc.current = plotId; if (!doc.plots.some(p => p.id === doc.current)) doc.current = doc.plots[0]?.id || null;
-  Plotter.forget(); Grid.clear(); Plotter.ui.shelf = false; const first = Object.keys(doc.data)[0]; if (!doc.current && first) showTable(first, sheetName(first, '')); else Plotter.show(current() || nothing()); titleNow(); status(''); ls.set('plotline.current', doc.id); Gallery.close();
+  Overview.close(); Plotter.forget(); Grid.clear(); Plotter.ui.shelf = false; const first = Object.keys(doc.data)[0]; if (!doc.current && first) showTable(first, sheetName(first, '')); else Plotter.show(current() || nothing()); titleNow(); status(''); ls.set('plotline.current', doc.id); Gallery.close();
 }
 const blankProject = () => { openProject(PlotShelf.blank(freeName('Untitled project'))); };
 function freeName(t) { const base = t.replace(/ \(copy(?: \d+)?\)$/, ''), have = new Set(PlotShelf.list().map(x => x.title)); if (!have.has(t)) return t; let n = 2, s = t === base ? `${base} 2` : `${base} (copy 2)`; while (have.has(s)) s = t === base ? `${base} ${++n}` : `${base} (copy ${++n})`; return s; }
@@ -95,4 +94,4 @@ function copyProject(d, title) {
 /* An example opens as your own copy, saved once it is changed or used. */
 function openExample(d, plotId) { const i = Math.max(0, d.plots.findIndex(p => p.id === plotId)), q = copyProject(d, freeName(d.title)); q.plots.forEach((p, k) => { if (k === i && plotId) q.current = p.id; }); openProject(q); return q; }
 const keepExample = d => { const q = copyProject(d, freeName(d.title + ' example')); q.example = true; try { PlotShelf.save(q); toast('Kept with the examples'); } catch (e) { toast(e.message); } };
-const titleNow = () => { const i = $('#title'); if (document.activeElement !== i) i.value = doc.title; i.style.width = clamp(i.value.length + 2, 8, 34) + 'ch'; document.title = doc.title + ' · Plotline'; };
+const titleNow = () => { const i = $('#title'); if (document.activeElement !== i) i.value = doc.title; if (!CSS.supports('field-sizing', 'content')) i.style.width = clamp(i.value.length + 2, 8, 34) + 'ch'; document.title = doc.title + ' · Plotline'; };

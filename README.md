@@ -219,6 +219,7 @@ node tests/values.cjs
 node tests/plot-engine.cjs
 node tests/plots.cjs
 node tests/plotline.cjs
+node tests/plotline-layout.cjs
 node tests/plot-links.cjs
 node tests/bom-engine.cjs
 node tests/partlist.cjs

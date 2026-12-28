@@ -35,10 +35,10 @@ const PlotShelf = (() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean); return list().flatMap(x => { const d = load(x.id); return d ? d.plots.map(p => ({ d, p, name: nameOf(d, p), text: `${nameOf(d, p)} ${d.title} ${PlotKit.typeOf(p.type).name} ${p.cols.join(' ')}`.toLowerCase() })) : []; }).filter(c => words.every(w => c.text.includes(w)));
   }
   /* A picture of a plot that need not be in the open document. */
-  function picture(d, p, look) {
+  function picture(d, p, look, tall) {
     p = { ...p, read: false, opt: { ...p.opt, facts: 'off' } };
     const q = plotParts({ ...p, x: 0, y: 0 }, {}, { data: id => d.data[id], plot: id => d.plots.find(x => x.id === id), look, fs: 12 }); if (q.wait) return `<img alt="" src="${BLANK}">`; if (q.why) return `<span class="pc-none">${esc(q.why)}</span>`;
-    const w = 440, h = Math.round(w * p.h / p.w), key = textHash(q.sig + w + 'x' + h), got = stills.get(key); if (got?.why) return `<span class="pc-none">${esc(got.why)}</span>`; if (!got) wantStill(key, () => ({ ...plotFigure(q, { size: [w, h] }), w, h, type: q.type })); return `<img alt="" draggable="false" src="${got?.url || BLANK}"${got ? '' : ` data-still="${key}"`}>`;
+    const w = 440, h = Math.round(w * (tall || p.h / p.w)), key = textHash(q.sig + w + 'x' + h), got = stills.get(key); if (got?.why) return `<span class="pc-none">${esc(got.why)}</span>`; if (!got) wantStill(key, () => ({ ...plotFigure(q, { size: [w, h] }), w, h, type: q.type })); return `<img alt="" draggable="false" src="${got?.url || BLANK}"${got ? '' : ` data-still="${key}"`}>`;
   }
   /* A big table kept beside the documents may be shared by a project and a slide. */
   const uses = fileId => { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^(plotline\.doc|sidequest\.deck)\./.test(k) && localStorage.getItem(k).includes(fileId)) return true; } return false; };
