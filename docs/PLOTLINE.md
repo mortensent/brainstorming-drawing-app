@@ -29,6 +29,18 @@ The numbers you opened are never overwritten. Each change is a **step**, listed 
 
 Formulas can use `slope`, `area`, `smooth`, `total`, `change`, `prev`, `mean`, `sd`, `min`, `max`, `if`, `round`, trigonometry and more. The list is under **Functions**. Angles are in radians.
 
+## Several graphs from the same data
+
+Right-click a table's tab and choose **New table from this one**. You get a copy with all its steps and a graph set up the same way, and you change it from there. **New table from the raw data** starts without the steps. To keep only some of them, click a step and choose **New table up to here**.
+
+- A linked table has a ↳ and stands after the raw table, even when it was made from another linked table. New numbers in the raw table reach all of them.
+- It is a full copy, so deleting a graph or a table never breaks the others.
+- When two graphs share a table and a change would alter both, **only the graph on show changes**. It gets a linked table of its own. The message offers to change the others instead.
+- A new column appears on the graph on show, and is left off the table's other graphs.
+- When the table it was made from changes, a linked table keeps its numbers and shows an orange dot. **Update this table** brings the changes in and keeps the steps you added. Right-click the first table to update everything made from it.
+- **Relink to…**, on the right-click menu, goes back to one shared table. Keep the changes made here, and the other graphs get them, or drop them.
+- **Overlay ▾** above the plot draws columns of other tables on the same graph, such as raw and filtered readings. The X columns must be the same kind and unit. Click a line drawn this way to name, colour or fit it, move it to the other axis, or take it off. It always shows what its own table shows.
+
 ## Plotting
 
 The plot editor is the one in Side quest: see [Plots from data](SIDEQUEST.md#plots-from-data) for roles, graph types, fits, outliers, steps and reading lines. Point at the plot to find a reading's row in the table. **＋ Plot** makes another plot of the same table. **Source line** puts the file, its date and the test conditions under the plot, there and on slides. **Share** saves a PNG or SVG picture, the table as it stands, or a backup.
@@ -47,6 +59,6 @@ The plot editor is the one in Side quest: see [Plots from data](SIDEQUEST.md#plo
 
 ## Where it lives
 
-`src/plotline/` holds the page, the table (`grid.js`), the step windows (`prep.js`), the project and saving (`store.js`) and the gallery. The step engine is `src/shared/plot-prep.js`. The plot editor and drawing are shared with Side quest (`src/shared/plot-*.js`).
+`src/plotline/` holds the page, the table (`grid.js`), the step windows (`prep.js`), linked tables (`links.js`), the project and saving (`store.js`) and the gallery. The step engine is `src/shared/plot-prep.js`. The plot editor and drawing are shared with Side quest (`src/shared/plot-*.js`).
 
-A project is stored as `plotline.doc.<id>`, with a list in `plotline.index`. A data set keeps the text it was read with in `sheets` and its steps in `prep`, by sheet name. Tables over about 40 kB go in the browser's file store and travel inside backups. A plot on a slide has `link: { doc, plot, v }`, where `v` is the version it was copied from.
+A project is stored as `plotline.doc.<id>`, with a list in `plotline.index`. A data set keeps the text it was read with in `sheets` and its steps in `prep`, by sheet name. Tables over about 40 kB go in the browser's file store and travel inside backups. A linked table has its own steps and a `link` to the raw table and the one it was made from. A plot's lines from other tables are in `over`. A plot on a slide has `link: { doc, plot, v }`, where `v` is the version it was copied from.

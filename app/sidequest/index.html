@@ -13489,12 +13489,12 @@ const PlotKit = (() => {
     const raw = [], names = g != null ? [...new Set(c[g].vals)].filter(Boolean).slice(0, 8) : [null];
     ys.forEach((yi, k) => {
       const xi = xFor(yi), Xi = c[xi], o = { ...opt.all, ...opt.col?.[yi] }, e = Object.fromEntries(errs.filter(i => yFor(i) === yi).map(i => [roles[i], c[i].nums]));
-      names.forEach((nm, j) => {
+      (c[yi].over ? [null] : names).forEach((nm, j, all) => {   /* a line from another table is one line, whatever the groups are */
         const rows = []; for (let i = 0; i < t.n; i++) if (Number.isFinite(c[yi].nums[i]) && (nm == null || c[g].vals[i] === nm) && (!Xi || Xi.vals[i] !== '')) rows.push(i);
-        const pick = a => a && rows.map(i => a[i]), y = pick(c[yi].nums), pct = !(e.e || e.ep || e.em) && o.pct ? y.map(v => Math.abs(v) * o.pct / 100) : null, slot = g != null ? j + k * names.length : k;
+        const pick = a => a && rows.map(i => a[i]), y = pick(c[yi].nums), pct = !(e.e || e.ep || e.em) && o.pct ? y.map(v => Math.abs(v) * o.pct / 100) : null, slot = raw.length, mine = !c[yi].over;
         const S = { col: yi, axis: roles[yi], unit: c[yi].unit, base: c[yi].name, name: nm == null ? o.name || c[yi].name : ys.length > 1 ? `${o.name || c[yi].name}, ${nm}` : nm, group: nm,
-          color: names.length < 2 && o.color != null ? L.hues[o.color] : L.hues[slot] || L.off, o, x: Xi ? pick(Xi.kind === 'num' ? Xi.nums : Xi.vals) : rows.map((_, i) => i + 1), y,
-          ep: pct || pick(e.ep || e.e) || (e.em ? y.map(() => 0) : null), em: pct || pick(e.em || e.e) || (e.ep ? y.map(() => 0) : null), ex: pick(e.ex) || null, text: l != null ? pick(c[l].vals) : null, size: s != null ? pick(c[s].nums) : null, flags: [], masked: [], fit: null, rows };
+          color: all.length < 2 && o.color != null ? L.hues[o.color] : L.hues[slot] || L.off, o, x: Xi ? pick(Xi.kind === 'num' ? Xi.nums : Xi.vals) : rows.map((_, i) => i + 1), y,
+          ep: pct || pick(e.ep || e.e) || (e.em ? y.map(() => 0) : null), em: pct || pick(e.em || e.e) || (e.ep ? y.map(() => 0) : null), ex: pick(e.ex) || null, text: l != null && mine ? pick(c[l].vals) : null, size: s != null && mine ? pick(c[s].nums) : null, flags: [], masked: [], fit: null, rows: mine ? rows : null };
         if (!plain && (o.fit?.model || o.out?.by || o.out?.mask?.length)) {
           const F = xa && o.fit?.model ? o.fit : null, O = o.out, key = JSON.stringify([xi, nm, F, O, roles, errOf, o.pct]);
           Object.assign(S, once(c[yi], key, () => {
@@ -13705,9 +13705,9 @@ const PlotKit = (() => {
 
   /* One sentence that says what the plot shows, so a screenshot explains itself. */
   function sentence(C, id) {
-    const list = a => a.length > 3 ? `${a[0]}, ${a[1]} and ${a.length - 2} more` : a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : a[0], n = i => C.c[i].name, y1 = C.ys.filter(i => C.roles[i] === 'y'), y2 = C.ys.filter(i => C.roles[i] === 'y2');
+    const list = a => a.length > 3 ? `${a[0]}, ${a[1]} and ${a.length - 2} more` : a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : a[0], n = i => C.c[i].over ? C.S.find(s => s.col === i)?.name ?? C.c[i].name : C.c[i].name, y1 = C.ys.filter(i => C.roles[i] === 'y'), y2 = C.ys.filter(i => C.roles[i] === 'y2');
     if (!C.ys.length) return 'Give at least one column the Y1 role to see a plot.';
-    const xs = [...new Set(C.ys.map(i => C.xFor(i)).filter(i => i != null))];
+    const xs = [...new Set(C.ys.map(i => C.xFor(i)).filter(i => i != null).map(i => C.ys.some(y => C.c[y].over) ? C.c[i].name : i))];
     let s = C.Z ? `${C.Z.name} at each ${C.X?.name ?? 'X'} and ${n(C.ys[0])}` : [y1.length && list(y1.map(n)) + (y2.length ? ' on the left' : ''), y2.length && list(y2.map(n)) + ' on the right'].filter(Boolean).join(', ') + (xs.length > 1 ? ', each against its own X' : C.X ? ` against ${C.X.name}` : ', in reading order');
     if (C.G) s += `, one per ${C.G.name}`;
     const e = C.roles.flatMap((r, i) => ERR.includes(r) ? [[i, C.yFor(i)]] : []).filter(p => p[1] != null);
@@ -13785,6 +13785,8 @@ async function packData(d) {
   return { ...d, fileId, sheets: sheets.map(({ text, ...q }) => q) };
 }
 const dataName = d => String(d?.name || 'Data').replace(/\.(csv|tsv|txt|dat|asc|prn|xlsx|xlsm)$/i, '');
+/* What a table is called beside others from the same data: “Test run › Keep Speed 1 to 5” by its last part. */
+const shortName = (d, sheet) => { const n = sourceName(d, sheet), i = n.indexOf(' › '); return i < 0 ? n : n.slice(i + 3); };
 const sourceName = (d, sheet) => sheet && d && (d.sheets?.length || 0) > 1 ? sheet : dataName(d);
 /* Data no plot uses is left out when a deck is opened, never while it is being edited, so undo works. */
 function tidyData(d) {
@@ -13806,11 +13808,27 @@ function bindPlot(p, t) {
 /* Every data set a plot needs, those of the plots it borrows curves from included. */
 function plotDataIds(p, data = deck.data) {
   const out = new Set(), add = id => { if (!id || out.has(id)) return; out.add(id); for (const steps of Object.values(data?.[id]?.prep || {})) for (const s of steps) if (s.d) add(s.d); };
-  for (const id of [p.data, ...(p.swap || []).map(w => w.d), ...(p.curves || []).flatMap(c => c.plot ? [c.plot.data] : [])]) add(id); return [...out];
+  for (const id of [p.data, ...(p.swap || []).map(w => w.d), ...(p.over || []).map(w => w.d), ...(p.curves || []).flatMap(c => c.plot ? [c.plot.data] : [])]) add(id); return [...out];
 }
 /* Tables brought in by a change keep being found after their ids have changed. */
 const moveRefs = (d, to) => { for (const steps of Object.values(d.prep || {})) for (const s of steps) if (to.has(s.d)) s.d = to.get(s.d); return d; };
 const plotSources = p => [{ d: p.data, s: p.sheet }, ...(p.swap || [])];
+
+/* ---- lines from other tables drawn on the same axes: p.over = [{ d, s, x, y, e: [[column, role]], axis, opt }]
+   Their columns are put after the plot's own, each Y with an X of its own, as roles allow, so fits,
+   outliers, the key and the axes treat them like any other line. */
+const OVER_TYPES = ['bars', 'hbar', 'combo', 'panels', 'hist'], canOver = p => !p.roles.includes('z') && (PlotKit.typeOf(p.type).xy && p.type !== 'stack' || OVER_TYPES.includes(p.type));
+const overCols = new WeakMap(), overCol = c => overCols.get(c) || overCols.set(c, { ...c, over: true }).get(c);
+/* Whether a column can share the X axis: the same kind, and the same unit where both have one. */
+const sameX = (a, b) => a.kind === b.kind && (!a.unit || !b.unit || PlotPrep.unitKey(a.unit) === PlotPrep.unitKey(b.unit));
+function addOver(p, q, get) {
+  if (!p.over?.length || !canOver(p)) return q; const X0 = q.t.cols[q.roles.indexOf('x')], cols = [...q.t.cols], roles = [...q.roles], opt = { ...q.opt, col: { ...q.opt.col } }, keys = [], at = [], lost = []; let n = q.t.n;
+  for (const [i, w] of p.over.entries()) {
+    const d = get(w.d), t = dataTable(d, w.s, get), find = name => t?.cols.find(c => c.name === name); if (t === null) return { wait: true }; const y = find(w.y), x = X0 && find(w.x); if (!y || X0 && (!x || !sameX(X0, x))) { lost.push(i); continue; }
+    if (x) { cols.push(x); roles.push('x'); } const col = cols.push(overCol(y)) - 1; roles.push(w.axis === 'y2' ? 'y2' : 'y'); at.push({ i, col }); opt.col[col] = { ...w.opt, name: w.opt?.name || `${w.y}, ${shortName(d, w.s)}` }; for (const [name, r] of w.e || []) { const e = find(name); if (e) { cols.push(e); roles.push(r); } } n = Math.max(n, t.n); keys.push([t.key, w]);
+  }
+  return at.length ? { ...q, own: q, t: { ...q.t, cols, n, key: q.t.key + textHash(JSON.stringify(keys)) }, roles, opt, over: at, lost } : { ...q, lost };
+}
 
 /* ---- colours from the slide's theme */
 const rgbOf = c => { c = String(c).trim(); const m = /^#([0-9a-f]{3,8})$/i.exec(c); if (m) { let h = m[1]; if (h.length < 6) h = [...h].map(x => x + x).join(''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)).concat(1); } const n = (c.match(/[\d.]+/g) || [0, 0, 0]).map(Number); return [n[0], n[1], n[2], n[3] ?? 1]; };
@@ -13824,9 +13842,9 @@ const plotFs = p => clamp(16 + p.w / 230, 17, 23) * ({ s: .84, l: 1.2 }[p.opt?.s
 function plotParts(p, v = {}, o = {}) {
   const src = plotSources(p)[v.src || 0] || plotSources(p)[0], d = o.data?.(src.d) || deck.data?.[src.d], t = dataTable(d, src.s, id => o.data?.(id) || deck.data?.[id]);
   if (t === null) return { wait: true }; if (t === undefined || !t.cols.length) return { why: d ? 'This sheet is empty' : 'The data for this plot is missing' };
-  const b = bindPlot(p, t), opt = deck.values?.length ? fillDeep(b.opt) : b.opt, q = { p, t, src, ...b, opt, look: o.look || plotLook(), type: p.type, fs: o.fs || plotFs(p), extra: o.plain ? [] : curvesFor(p, o) };
+  const b0 = bindPlot(p, t), b = addOver(p, { t, ...b0, opt: deck.values?.length ? fillDeep(b0.opt) : b0.opt }, id => o.data?.(id) || deck.data?.[id]); if (b.wait) return b; const opt = b.opt, q = { p, src, ...b, look: o.look || plotLook(), type: p.type, fs: o.fs || plotFs(p), extra: o.plain ? [] : curvesFor(p, o) };
   if (p.swap?.length && !o.plain) q.span = sharedSpan(p, o);
-  q.sig = JSON.stringify([t.key, q.roles, q.errOf, q.type, opt, q.look.key, q.fs, q.extra.map(e => e.sig), q.span || 0, !!p.read]); return q;
+  q.sig = JSON.stringify([q.t.key, q.roles, q.errOf, q.type, opt, q.look.key, q.fs, q.extra.map(e => e.sig), q.span || 0, !!p.read]); return q;
 }
 const partsC = q => PlotKit.readRoles(q.t, q.roles, q.errOf, q.look, q.opt);
 /* Every sheet a plot can switch to is drawn on the same axes, so a change in height is a change in the data. */
@@ -13844,7 +13862,7 @@ function spanOf(p, all, bars) {
 /* Fitted curves borrowed from other plots. They follow the plot they come from. */
 const findPlot = (pid, sid) => { const at = S(sid), p = at && plotById(at, pid); if (p) return p; for (const s of deck.scenes) { const q = plotById(s, pid); if (q) return q; } return null; };
 function curvesFor(p, o) {
-  return (p.curves || []).flatMap((c, i) => { const from = o.plot?.(c.pid) || findPlot(c.pid, c.sid) || c.plot; if (!from || from.id === p.id) return []; const q = plotParts(from, {}, { ...o, look: undefined, plain: true, fs: 13 }); if (!q.t) return [];
+  return (p.curves || []).flatMap((c, i) => { const from = o.plot?.(c.pid) || findPlot(c.pid, c.sid) || c.plot; if (!from || from.id === p.id) return []; const q = plotParts({ ...from, over: undefined }, {}, { ...o, look: undefined, plain: true, fs: 13 }); if (!q.t) return [];
     const hit = workOnce('fit' + JSON.stringify([q.sig, c.col, c.group]), () => { const C0 = partsC(q), s = C0.S.find(x => q.t.cols[x.col].name === c.col && (c.group == null || x.group === c.group)) || null; return s ? { s, xa: C0.xa } : null; }); const s = hit?.s; if (!s?.fit || s.fit.bad) return [];
     return [{ key: c.pid + i, name: c.name || `Fit of ${s.name}${dataName(deck.data?.[from.data]) && from.data !== p.data ? ', ' + sourceName(deck.data?.[from.data], from.sheet) : ''}`, f: s.fit.f, lo: s.fit.lo, hi: s.fit.hi, unit: s.unit, color: c.color, xa: hit.xa, sig: [c, s.fit.par.map(x => x.v), s.fit.lo, s.fit.hi, s.fit.eq] }]; });
 }
@@ -13855,7 +13873,7 @@ function dataFrom(d) {
   if (!d || ['example', 'paste', 'chart', 'formula', 'trace'].includes(d.from) && !d.files?.length) return d?.fn ? 'Calculated' : d?.from === 'example' ? 'Example data' : '';
   const f = d.files || [], one = f[0]; return f.length > 1 ? `${f.length} files, latest ${dayOf(Math.max(...f.map(x => x.mtime)))}` : one ? `${one.path.split('/').at(-1)}, ${dayOf(one.mtime)}` : `${d.name || ''}${d.when ? ', ' + dayOf(d.when) : ''}`;
 }
-function sourceText(p, data = deck.data) { const q = p.source; if (!q) return ''; const file = q.file === false ? '' : [...new Set(plotSources(p).map(w => dataFrom(data?.[w.d])).filter(Boolean))].join('; '), note = fillText(q.note || '').trim(); return [file && 'Source: ' + file, note].filter(Boolean).join('. '); }
+function sourceText(p, data = deck.data) { const q = p.source; if (!q) return ''; const file = q.file === false ? '' : [...new Set([...plotSources(p), ...(p.over || [])].map(w => dataFrom(data?.[w.d])).filter(Boolean))].join('; '), note = fillText(q.note || '').trim(); return [file && 'Source: ' + file, note].filter(Boolean).join('. '); }
 const sourceForm = p => `<label class="chk"><input type="checkbox" data-src="on"${p.source ? ' checked' : ''}> Source line under the plot</label><div class="src-more"${p.source ? '' : ' hidden'}><label>Test conditions<input data-src="note" value="${esc(p.source?.note || '')}" placeholder="25 °C, 48 V supply, run 14" maxlength="160"></label><label class="chk"><input type="checkbox" data-src="file"${p.source?.file === false ? '' : ' checked'}> File name and date</label></div>`;
 /* Changes the plot from what the form above says. */
 function readSource(p, el) { const g = k => el.querySelector(`[data-src=${k}]`), on = g('on').checked, note = g('note').value.trim(); if (!on) { delete p.source; return; } p.source = { ...(note && { note }), ...(!g('file').checked && { file: false }) }; }
@@ -14123,10 +14141,10 @@ const PlotFolder = (() => {
     for (const id of ids) {
       const d = deck.data?.[id]; if (!d?.files) continue;
       const sh = deck.scenes.flatMap(plotsOf).find(p => p.data === id)?.sheet || '';
-      try { const n = await read(d), was = dataTable(d, sh), next = await packData({ ...d, fileId: undefined, ...n, name: d.name }); if (quiet && d.fileId && d.fileId !== next.fileId) dropIds.push(d.fileId); got.set(id, [next, was?.n, sh]); } catch (e) { bad.push(e.message); }
+      try { const n = await read(d); if (d.link) n.sheets = [sheetIn(n.sheets, d.link.sheet)]; const was = dataTable(d, sh), next = await packData({ ...d, fileId: undefined, ...n, name: d.name }); if (quiet && d.fileId && d.fileId !== next.fileId) dropIds.push(d.fileId); got.set(id, [next, was?.n, sh]); } catch (e) { bad.push(e.message); }
     }
     if (got.size) {
-      const put = () => { for (const [id, [d]] of got) if (deck.data?.[id]) { if (!d.fileId) delete d.fileId; deck.data[id] = d; } }; if (quiet) { put(); changed(PR.on); setTimeout(() => { for (const oldId of dropIds) if (!PlotShelf.uses(oldId)) { bigData.delete(oldId); FILES.mem.delete(oldId); vaultOp('delete', oldId).catch(() => {}); } }, 1000); } else mutate(put); if (PR.on) repaintPlots();
+      const put = () => { for (const [id, [d]] of got) if (deck.data?.[id]) { if (!d.fileId) delete d.fileId; deck.data[id] = d; if (typeof Links !== 'undefined') Links.spread(id); } }; if (quiet) { put(); changed(PR.on); setTimeout(() => { for (const oldId of dropIds) if (!PlotShelf.uses(oldId)) { bigData.delete(oldId); FILES.mem.delete(oldId); vaultOp('delete', oldId).catch(() => {}); } }, 1000); } else mutate(put); if (PR.on) repaintPlots();
       const [id, [d, was, sh]] = [...got][0], t = dataTable(d, sh), lost = [...new Set(deck.scenes.flatMap(s => plotsOf(s).filter(p => got.has(p.data)).flatMap(p => { const q = dataTable(deck.data[p.data], p.sheet); return q ? bindPlot(p, q).missing : []; })))];
       if (!quiet || lost.length) toast(lost.length ? `Refreshed, but ${lost.slice(0, 3).join(', ')} ${lost.length > 1 ? 'are' : 'is'} no longer in the file` : got.size > 1 ? `Refreshed ${got.size} files` : `Refreshed ${dataName(d)}${t ? `: ${t.n.toLocaleString()} rows${was != null && was !== t.n ? `, was ${was.toLocaleString()}` : ''}` : ''}`);
     }
@@ -14217,7 +14235,7 @@ function mergeData(data) {
   const to = new Map(), fresh = []; for (const [id, d] of Object.entries(data || {})) { const same = d2 => d2 && JSON.stringify([d2.sheets, d2.fileId, d2.prep]) === JSON.stringify([d.sheets, d.fileId, d.prep]), have = Object.entries(deck.data || {}).find(([, d2]) => same(d2)); if (have) { to.set(id, have[0]); continue; } const n = deck.data?.[id] ? uid('d') : id; (deck.data ??= {})[n] = { ...clone(d), id: n }; to.set(id, n); fresh.push(n); }
   for (const n of fresh) moveRefs(deck.data[n], to); return to;
 }
-function moveData(plots, to) { for (const p of plots) { if (to.has(p.data)) p.data = to.get(p.data); for (const w of p.swap || []) if (to.has(w.d)) w.d = to.get(w.d); for (const c of p.curves || []) if (c.plot && to.has(c.plot.data)) c.plot.data = to.get(c.plot.data); } }
+function moveData(plots, to) { for (const p of plots) { if (to.has(p.data)) p.data = to.get(p.data); for (const w of [...(p.swap || []), ...(p.over || [])]) if (to.has(w.d)) w.d = to.get(w.d); for (const c of p.curves || []) if (c.plot && to.has(c.plot.data)) c.plot.data = to.get(c.plot.data); } }
 function pastePlots(c, s) {
   mutate(() => { const list = clone(c.plots); moveData(list, mergeData(c.data)); for (const p of list) { if (plotById(s, p.id)) { p.id = uid('p'); p.x = clamp(p.x + 40, 0, Math.max(0, W - p.w)); p.y = clamp(p.y + 40, 0, Math.max(0, H - p.h)); } (s.c.plots ??= []).push(p); st.edSel = 'p:' + p.id; } }); toast('Plot pasted');
 }
@@ -14369,7 +14387,7 @@ const Plotter = (() => {
   /* In Plotline: `h` keeps the project. show() puts one of its plots on the page. */
   function embed(h) { host = h; HOW.deck = 'In this project'; HOW.example = 'Example data'; u = { sel: new Set(), pick: new Set(), find: 'files', q: '', tab: 'graph', fits: false, fam: '', list: false }; Plotter.on = true; el.hidden = false; el.removeAttribute('role'); el.removeAttribute('aria-modal'); el.classList.add('page'); h.root.append(el); frame(); refolder(); }
   function shelve() {
-    const kept = books.filter(b => b.group === 'folder'); books = Object.entries(deck.data || {}).map(([id, d]) => ({ key: id, group: 'deck', name: d.name, path: d.files?.length === 1 && !d.parts ? d.files[0].path : undefined, d }));
+    const kept = books.filter(b => b.group === 'folder'); books = Object.entries(deck.data || {}).map(([id, d]) => ({ key: id, group: 'deck', name: d.name, path: d.files?.length === 1 && !d.parts && !d.link ? d.files[0].path : undefined, d }));
     PlotData.examples.forEach((x, i) => books.push({ key: 'e' + i, group: 'example', name: x.name, d: { id: 'e' + i, name: x.name, from: 'example', sheets: x.sheets } })); for (const b of kept) if (!books.some(x => x.path === b.path)) books.push(b);
   }
   const refolder = () => PlotFolder.list().then(f => { if (!f || !Plotter.on) return; books = books.filter(b => b.group !== 'folder'); for (const x of f) if (!books.some(b => b.path === x.path)) books.push({ key: 'f:' + x.path, group: 'folder', name: x.path, path: x.path, size: x.size }); drawFiles(); });
@@ -14382,8 +14400,8 @@ const Plotter = (() => {
   function close() { if (host) return; Plotter.on = false; turn++; if (gd) window.Plotly?.purge(gd); gd = null; el.hidden = true; el.innerHTML = ''; document.body.classList.remove('plotting'); $('#app').inert = false; UI.close(); popPaint = null; }
   function cancel() { const edits = orig ? past.length : u.touched, keep = { scene, orig, P: clone(P), books }; close(); if (!edits) return; toastAct('Changes to the plot were dropped', 'Bring them back', () => { open(keep.scene, keep.orig); P = keep.P; books = keep.books; past = [JSON.stringify(P)]; draw(); }); }
   async function done() {
-    if (!T()) { cancel(); return; } const out = clone(P), on = out.on || {}, t = T(), fresh = new Map(); delete out.on; delete out.link; out.cols = t.cols.map(c => c.name); if (!out.steps?.length) delete out.steps; if (!out.swap?.length) delete out.swap; if (!out.curves?.length) delete out.curves;
-    for (const q of [out.data, ...(out.swap || []).map(w => w.d)]) if (!deck.data?.[q] && !fresh.has(q)) { const id = uid('d'), d = book(q).d; fresh.set(q, await packData({ ...clone(d), id })); }
+    if (!T()) { cancel(); return; } const out = clone(P), on = out.on || {}, t = T(), fresh = new Map(); delete out.on; delete out.link; out.cols = t.cols.map(c => c.name); if (!out.steps?.length) delete out.steps; for (const k of ['swap', 'over']) if (!out[k]?.length) delete out[k]; if (!out.curves?.length) delete out.curves;
+    for (const q of [out.data, ...[...(out.swap || []), ...(out.over || [])].map(w => w.d)]) if (!deck.data?.[q] && !fresh.has(q)) { const id = uid('d'), d = book(q).d; fresh.set(q, await packData({ ...clone(d), id })); }
     const s = S(scene.id); close(); if (!s) return;
     mutate(() => {
       const to = new Map(); for (const [k, d] of fresh) { (deck.data ??= {})[d.id] = d; to.set(k, d.id); } moveData([out], to); const list = s.c.plots ??= [], i = list.findIndex(x => x.id === out.id); if (i < 0) { const share = shareSpace(s); if (share) [...list, out].forEach((x, k) => Object.assign(x, share[k])); }
@@ -14400,8 +14418,9 @@ const Plotter = (() => {
   function once(fn) { if (held) return fn(); past.push(snap()); if (past.length > 100) past.shift(); future = []; held = true; try { return fn(); } finally { held = false; } }
   function step(from, to) { if (!from.length) return; to.push(snap()); restore(from.pop()); u.sel.clear(); forgetView(); host?.changed(); draw(); }
   const forgetView = () => { delete v.r; delete v.cam; delete v.hid; v.step = 0; start = null; };
-  const opts = col => ({ ...P.opt.all, ...P.opt.col?.[col] });
-  function setOpt(o, col, k, x) { const put = (q = {}) => { const n = { ...q, [k]: x }; if (x === undefined) delete n[k]; return n; }; if (col == null) { o.all = put(o.all); for (const i of Object.keys(o.col || {})) { delete o.col[i][k]; } } else o.col = { ...o.col, [col]: put(o.col?.[col]) }; }
+  /* A line from another table keeps its styling with it, not under a column number. */
+  const overAt = col => parts?.over?.find(w => w.col === +col)?.i ?? null, colOpt = (q, col) => overAt(col) != null ? q.over[overAt(col)].opt : q.opt.col?.[col], opts = col => ({ ...P.opt.all, ...(overAt(col) != null ? parts.opt.col[col] : colOpt(P, col)) });
+  function setOpt(o, col, k, x) { const put = (q = {}) => { const n = { ...q, [k]: x }; if (x === undefined) delete n[k]; return n; }; if (col == null) { o.all = put(o.all); for (const q of [...Object.values(o.col || {}), ...(P.over || []).map(w => w.opt || {})]) delete q[k]; } else if (overAt(col) != null) { const w = P.over[overAt(col)]; w.opt = put(w.opt); } else o.col = { ...o.col, [col]: put(o.col?.[col]) }; }
   const setAx = (k, o) => edit(p => { p.opt.ax = { ...p.opt.ax, [k]: { ...p.opt.ax?.[k], ...o } }; });
   const readNow = (p = P, t = T()) => PlotKit.readRoles(t, p.roles, p.errOf, plotLook(), p.opt, true);
   const recheck = p => { const c = readNow(p); if (typeOf(p.type).need(c) && (c.S.length || c.Z)) p.type = bestType(c); };
@@ -14417,10 +14436,10 @@ const Plotter = (() => {
   function use(key, sheet, how) {
     const b = book(key), t = dataTable(b.d, sheet); if (t === null) { u.wait = [key, sheet]; note('Reading the data…'); return; } if (!t?.cols.length) { note('This sheet has no rows to plot'); return; } let said = '';
     edit(p => {
-      const had = p.data && p.cols.length, bound = had && how !== 'fresh' ? bindPlot(p, t) : null; if (p.data !== key || p.sheet !== sheet) { delete p.swap; delete p.steps; } p.data = key; p.sheet = sheet;
+      const had = p.data && p.cols.length, bound = had && how !== 'fresh' ? bindPlot(p, t) : null; if (p.data !== key || p.sheet !== sheet) { delete p.swap; delete p.steps; if (p.over) { p.over = p.over.filter(w => !(w.d === key && w.s === sheet)); if (!p.over.length) delete p.over; } } p.data = key; p.sheet = sheet;
       if (bound && !bound.missing.length && p.roles.some(r => r !== '-')) { Object.assign(p, { cols: t.cols.map(c => c.name), roles: bound.roles, errOf: bound.errOf, opt: bound.opt }); recheck(p); return; }
       const r = how === 'fresh' ? null : Recipes.match(t); if (r) { Recipes.apply(p, r, t); said = r.name; return; }
-      Object.assign(p, { cols: t.cols.map(c => c.name), roles: b.d.roles?.length === t.cols.length ? [...b.d.roles] : guess(t), errOf: {}, opt: { ...(p.opt.size && { size: p.opt.size }) } }); delete p.read; delete p.curves; p.type = bestType(readNow(p, t)); if (had && how !== 'fresh') said = '\0';
+      Object.assign(p, { cols: t.cols.map(c => c.name), roles: b.d.roles?.length === t.cols.length ? [...b.d.roles] : guess(t), errOf: {}, opt: { ...(p.opt.size && { size: p.opt.size }) } }); delete p.read; delete p.curves; delete p.over; p.type = bestType(readNow(p, t)); if (had && how !== 'fresh') said = '\0';
     }, { auto: true });
     u.table = true; if (t.usDates?.length) note(`Warning: ${t.usDates.join(', ')} looks like US MM/DD/YYYY dates — left as text, check before plotting`); else if (said === '\0') (orig || u.touched) && note('These headings are different, so the plot starts afresh', 'Undo', () => step(past, future)); else if (said) note(`Set up from your recipe “${said}”`, 'Start afresh', () => use(key, sheet, 'fresh')); else note('');
   }
@@ -14517,13 +14536,13 @@ const Plotter = (() => {
   const fitted = () => (C?.S || []).filter(s => s.fit && !s.fit.bad), flagged = () => (typeOf(P.type).spread || P.type === 'hist' ? C?.raw || [] : C?.S || []).reduce((n, s) => n + (s.o.out?.by && !s.why ? s.flags.length || s.hid || 0 : 0) + (s.masked?.length || 0), 0);
   function drawTools() {
     const w = q$('.pl-tools'), all = P.opt?.all || {}; if (!C) { w.innerHTML = ''; return; } const xy = typeOf(P.type).xy, f = fitted(), hasErr = C.roles.some(r => ERR.includes(r)) || C.dup, F = canFit(P.type, C), M = canMark(P.type, C), outs = (C.raw || []).some(s => s.o.out?.by || s.o.out?.mask?.length);
-    w.innerHTML = `<b>${typeOf(P.type).name}</b>${xy || ['bars', 'hbar', 'combo'].includes(P.type) ? `<label>Error bars</label>${seg('err', [['bars', 'Bars'], ...(xy ? [['band', 'Band']] : []), ['none', 'Off']], all.err || 'bars')}${hasErr ? '' : `<label>± <input type="number" data-k="pct" min="0" max="100" step="any" value="${all.pct || ''}" placeholder="0" aria-label="Percent error"> %</label>`}` : ''}${F ? `<button type="button" data-do="fit" aria-pressed="${!!f.length}" aria-haspopup="dialog">${f.length ? `Fit: ${f.length > 1 && f.some(s => s.fit.model !== f[0].fit.model) ? f.length + ' curves' : esc(f[0].fit.low)}` : 'Fit a curve'} ▾</button>` : ''}${M ? `<button type="button" data-do="out" aria-pressed="${outs}" aria-haspopup="dialog">${outs ? plural(flagged(), 'outlier') : 'Outliers'} ▾</button>` : ''}${canRead(P.type, C) ? `<label class="chk"><input type="checkbox" data-k="read"${P.read ? ' checked' : ''}> Read values</label>` : ''}<button type="button" data-do="swap" aria-pressed="${!!P.swap?.length}" aria-haspopup="dialog">Switch data ▾</button><button type="button" data-do="more" aria-haspopup="dialog">Labels ▾</button>`;
+    w.innerHTML = `<b>${typeOf(P.type).name}</b>${xy || ['bars', 'hbar', 'combo'].includes(P.type) ? `<label>Error bars</label>${seg('err', [['bars', 'Bars'], ...(xy ? [['band', 'Band']] : []), ['none', 'Off']], all.err || 'bars')}${hasErr ? '' : `<label>± <input type="number" data-k="pct" min="0" max="100" step="any" value="${all.pct || ''}" placeholder="0" aria-label="Percent error"> %</label>`}` : ''}${F ? `<button type="button" data-do="fit" aria-pressed="${!!f.length}" aria-haspopup="dialog">${f.length ? `Fit: ${f.length > 1 && f.some(s => s.fit.model !== f[0].fit.model) ? f.length + ' curves' : esc(f[0].fit.low)}` : 'Fit a curve'} ▾</button>` : ''}${M ? `<button type="button" data-do="out" aria-pressed="${outs}" aria-haspopup="dialog">${outs ? plural(flagged(), 'outlier') : 'Outliers'} ▾</button>` : ''}${canRead(P.type, C) ? `<label class="chk"><input type="checkbox" data-k="read"${P.read ? ' checked' : ''}> Read values</label>` : ''}<button type="button" data-do="swap" aria-pressed="${!!P.swap?.length}" aria-haspopup="dialog">Switch data ▾</button>${canOver(P) ? `<button type="button" data-do="over" aria-pressed="${!!P.over?.length}" aria-haspopup="dialog" title="Draw columns of other tables on this graph">Overlay ▾</button>` : ''}<button type="button" data-do="more" aria-haspopup="dialog">Labels ▾</button>`;
   }
 
   /* ---- the plot, at the size it has on the slide */
   function drawStage() {
     const me = ++turn, L = plotLook(), stage = q$('.pl-stage'), box = q$('.pl-slide'), msg = q$('.pl-msg'), say = q$('.pl-say'); stage.style.setProperty('--bg', L.bg); stage.style.setProperty('--ink-s', L.ink);
-    const why = !T() ? '' : parts.why || typeOf(P.type).need(C); msg.textContent = !T() ? '' : why ? (C?.S.length || C?.Z ? `${typeOf(P.type).name}: ${why.replace(/^./, c => c.toLowerCase())}` : 'Give at least one column the Y1 role to see a plot') : ''; box.hidden = !T() || !!why; say.textContent = T() && !why ? PlotKit.sentence(C, P.type) : ''; const src = q$('.pl-src'); src.textContent = T() && !why ? sourceText(P, { [P.data]: book(P.data)?.d, ...Object.fromEntries((P.swap || []).map(w => [w.d, book(w.d)?.d])) }) : ''; src.hidden = !src.textContent; drawSteps(); if (box.hidden) return;
+    const why = !T() ? '' : parts.why || typeOf(P.type).need(C); msg.textContent = !T() ? '' : why ? (C?.S.length || C?.Z ? `${typeOf(P.type).name}: ${why.replace(/^./, c => c.toLowerCase())}` : 'Give at least one column the Y1 role to see a plot') : ''; box.hidden = !T() || !!why; say.textContent = T() && !why ? PlotKit.sentence(C, P.type) : ''; const src = q$('.pl-src'); src.textContent = T() && !why ? sourceText(P, { [P.data]: book(P.data)?.d, ...Object.fromEntries([...(P.swap || []), ...(P.over || [])].map(w => [w.d, book(w.d)?.d])) }) : ''; src.hidden = !src.textContent; drawSteps(); if (box.hidden) return;
     const r = stage.getBoundingClientRect(); u.sw = r.width; u.sh = r.height; const pw = Math.max(120, r.width - 24), ph = Math.max(120, r.height - 20), [w0, hs] = plotSize(P), h0 = host && !P.opt?.size ? Math.max(hs, Math.min(w0 * ph / pw, w0 * (phone() ? 1.05 : .74))) : hs; let w = w0, h = h0, k = Math.min(pw / w, ph / h, 1.3), q = parts; if (plotFs(P) * k < 10) { q = plotParts(P, v, { ...look, fs: 11.5 }); k = 1; w = Math.round(pw); h = Math.round(Math.min(ph, Math.max(240, pw / w0 * h0))); }
     Object.assign(box.style, { width: w + 'px', height: h + 'px', transform: `translate(-50%,-50%) scale(${k})` }); u.k = k;
     job = job.then(async () => {
@@ -14538,7 +14557,7 @@ const Plotter = (() => {
       if (u.masking && col != null && !d?.meta?.curve && !d?.meta?.fit && d.yaxis !== 'y3' && (u.maskCol == null || col === u.maskCol)) {
         const x = C?.xa ? C.xa.to(pt.x) : pt.pointIndex, y = pt.y; if (!Number.isFinite(x) || !Number.isFinite(y)) return;
         const target = u.maskCol ?? (perCol(C.S).length > 1 ? col : null);
-        edit(q => { const cur = { ...(target == null ? q.opt.all?.out : { ...q.opt.all?.out, ...q.opt.col?.[target]?.out }) }, list = [...(cur.mask || [])]; const idx = list.findIndex(([mx, my]) => Math.abs(mx - x) <= 1e-6 * Math.max(1, Math.abs(mx)) && Math.abs(my - y) <= 1e-6 * Math.max(1, Math.abs(my))); if (idx >= 0) list.splice(idx, 1); else list.push([x, y]); if (list.length) cur.mask = list; else delete cur.mask; setOpt(q.opt, target, 'out', cur.by || cur.mask?.length ? cur : undefined); }, { keepView: true });
+        edit(q => { const cur = { ...(target == null ? q.opt.all?.out : { ...q.opt.all?.out, ...colOpt(q, target)?.out }) }, list = [...(cur.mask || [])]; const idx = list.findIndex(([mx, my]) => Math.abs(mx - x) <= 1e-6 * Math.max(1, Math.abs(mx)) && Math.abs(my - y) <= 1e-6 * Math.max(1, Math.abs(my))); if (idx >= 0) list.splice(idx, 1); else list.push([x, y]); if (list.length) cur.mask = list; else delete cur.mask; setOpt(q.opt, target, 'out', cur.by || cur.mask?.length ? cur : undefined); }, { keepView: true });
         return;
       }
       if (host && Number.isInteger(pt?.customdata)) host.row(pt.customdata, true);
@@ -14574,15 +14593,15 @@ const Plotter = (() => {
   /* ---- clicking a line or an axis */
   const lineOf = col => (C?.S || []).find(s => s.col === col) || C?.raw.find(s => s.col === col);
   function linePop(ev, col) {
-    const c = T().cols[col], xy = typeOf(P.type).xy, two = xy || P.type === 'combo'; const p = pop(at(ev), '', { width: 372, label: c.name }); if (!p) return;
+    const c = C.c[col], far = overAt(col), xy = typeOf(P.type).xy, two = xy || P.type === 'combo'; const p = pop(at(ev), '', { width: 372, label: c.name }); if (!p) return;
     popPaint = () => {
       if (document.activeElement?.closest?.('.pl-pop') && document.activeElement.matches('input')) return; const o = opts(col), s = lineOf(col), L = plotLook(); if (!s) { UI.close(); return; }
-      p.innerHTML = `${C.G ? `<h5>${esc(c.name)}, one per ${esc(C.G.name)}</h5>` : `<label>Name in the key<input data-k="name" value="${esc(o.name || c.name)}"></label><div class="sws">${L.hues.map((h, i) => `<button type="button" class="sw" data-c="${i}" style="--c:${h}" aria-label="Colour ${i + 1}" aria-pressed="${s.color === h}"></button>`).join('')}</div>`}
+      p.innerHTML = `${C.G && far == null ? `<h5>${esc(c.name)}, one per ${esc(C.G.name)}</h5>` : `<label>Name in the key<input data-k="name" value="${esc(o.name || c.name)}"></label><div class="sws">${L.hues.map((h, i) => `<button type="button" class="sw" data-c="${i}" style="--c:${h}" aria-label="Colour ${i + 1}" aria-pressed="${s.color === h}"></button>`).join('')}</div>`}
         ${xy ? `<div class="fldr"><span>Draw as</span>${seg('marks', [['line', 'Line'], ['points', 'Points'], ['both', 'Both']], o.marks || ({ line: 'line', points: 'points', both: 'both', smooth: 'line', step: 'line', band: 'line', doubley: 'line', area: 'line', bubble: 'points' })[P.type])}</div><div class="fldr"><span>Error bars</span>${seg('err', [['bars', 'Bars'], ['band', 'Band'], ['none', 'Off']], o.err || 'bars')}</div>` : ''}
-        <div class="row">${two ? `<button type="button" data-a="side">Move to the ${P.roles[col] === 'y' ? 'right' : 'left'} axis</button>` : ''}${canFit(P.type, C) ? '<button type="button" data-a="fit">Fit a curve…</button>' : ''}${canMark(P.type, C) ? '<button type="button" data-a="out">Outliers…</button>' : ''}</div>`;
+        <div class="row">${two ? `<button type="button" data-a="side">Move to the ${C.roles[col] === 'y' ? 'right' : 'left'} axis</button>` : ''}${canFit(P.type, C) ? '<button type="button" data-a="fit">Fit a curve…</button>' : ''}${canMark(P.type, C) ? '<button type="button" data-a="out">Outliers…</button>' : ''}${far != null ? '<button type="button" data-a="off">Take this line off</button>' : ''}</div>`;
       const n = q$('[data-k=name]', p); if (n) n.onchange = () => edit(q => setOpt(q.opt, col, 'name', n.value.trim() || undefined), { keepView: true });
     }; popPaint(); UI.place();
-    p.onclick = e => { const b = e.target.closest('button'); if (!b) return; const sg = b.closest('[data-seg]')?.dataset.seg; if (sg) edit(q => setOpt(q.opt, col, sg, b.dataset.v), { keepView: true }); else if (b.dataset.c) edit(q => setOpt(q.opt, col, 'color', +b.dataset.c), { keepView: true }); else { const r = p.getBoundingClientRect(), a = { x: r.left, y: r.top }; UI.close(); if (b.dataset.a === 'side') setRole([col], P.roles[col] === 'y' ? 'y2' : 'y'); else (b.dataset.a === 'fit' ? fitPop : outPop)(a, col); } };
+    p.onclick = e => { const b = e.target.closest('button'); if (!b) return; const sg = b.closest('[data-seg]')?.dataset.seg; if (sg) edit(q => setOpt(q.opt, col, sg, b.dataset.v), { keepView: true }); else if (b.dataset.c) edit(q => setOpt(q.opt, col, 'color', +b.dataset.c), { keepView: true }); else { const r = p.getBoundingClientRect(), a = { x: r.left, y: r.top }; UI.close(); if (b.dataset.a === 'off') edit(q => { q.over.splice(far, 1); if (!q.over.length) delete q.over; }, { keepView: true }); else if (b.dataset.a === 'side' && far != null) edit(q => { q.over[far].axis = C.roles[col] === 'y' ? 'y2' : 'y'; }); else if (b.dataset.a === 'side') setRole([col], P.roles[col] === 'y' ? 'y2' : 'y'); else (b.dataset.a === 'fit' ? fitPop : outPop)(a, col); } };
   }
   function axisAt(e) {
     const L = gd?._fullLayout; if (!L?.xaxis?._length || !L.yaxis || typeOf(P.type).d3) return null; const a = gd.getBoundingClientRect(), k = a.width / gd.offsetWidth || 1, x = (e.clientX - a.left) / k, y = (e.clientY - a.top) / k, W0 = gd.offsetWidth, H0 = gd.offsetHeight;
@@ -14603,9 +14622,9 @@ const Plotter = (() => {
 
   /* ---- fitting. These windows open beside the plot, so each change is seen on it. */
   const beside = a => phone() || u.wall ? a : { getBoundingClientRect: () => { const r = q$('.pl-view').getBoundingClientRect(), t = q$('.pl-tools').getBoundingClientRect(); return { left: r.left - 440, bottom: t.bottom - 4, top: t.top, width: 0 }; }, focus: () => q$('[data-do=fit],[data-do=out]')?.focus(), dataset: a.dataset };
-  const whose = (col, list) => list.length > 1 ? `<label>For<select data-k="col"><option value="">Every line</option>${list.map(s => `<option value="${s.col}"${s.col === col ? ' selected' : ''}>${esc(s.base)}</option>`).join('')}</select></label>` : '', perCol = list => [...new Map(list.map(s => [s.col, s])).values()];
+  const whose = (col, list) => list.length > 1 ? `<label>For<select data-k="col"><option value="">Every line</option>${list.map(s => `<option value="${s.col}"${s.col === col ? ' selected' : ''}>${esc(overAt(s.col) != null ? s.name : s.base)}</option>`).join('')}</select></label>` : '', perCol = list => [...new Map(list.map(s => [s.col, s])).values()];
   const MODEL_GROUPS = [['Lines', ['line', 'poly2', 'poly3', 'poly4', 'poly5']], ['Curves', ['exp', 'power', 'log', 'sat', 'logistic', 'sine']], ['Peaks', ['gauss', 'lorentz']], ['Other', ['avg', 'own']]];
-  const others = () => deck.scenes.flatMap(x => plotsOf(x).filter(o => o.id !== P.id).map(o => { const q = plotParts(o, {}, { plain: true, fs: 13 }); return q.t ? { s: x, p: o, C: partsC(q) } : null; })).filter(o => o && canFit(o.p.type, o.C));
+  const others = () => deck.scenes.flatMap(x => plotsOf(x).filter(o => o.id !== P.id).map(o => { const q = plotParts({ ...o, over: undefined }, {}, { plain: true, fs: 13 }); return q.t ? { s: x, p: o, C: partsC(q) } : null; })).filter(o => o && canFit(o.p.type, o.C));
   const plotLabel = o => `${slideNum(o.s)} ${sceneName(o.s)}${plotsOf(o.s).length > 1 ? ': ' + plotName(o.p) : ''}`;
   function fitPop(a, col = null) {
     const p = pop(beside(a), '', { width: 430, label: 'Fit a curve' }); if (!p) return; let sel = col; const F = () => sel == null ? P.opt.all?.fit || (perCol(C.S).length === 1 ? opts(C.S[0].col).fit : null) || {} : opts(sel).fit || {}, set = (o, more) => edit(q => { const n = { ...F(), ...o }; for (const k of Object.keys(n)) if (n[k] == null || n[k] === '' || n[k] === false) delete n[k]; setOpt(q.opt, sel, 'fit', n.model ? n : sel == null ? undefined : { model: '' }); }, { keepView: true, ...more });
@@ -14619,7 +14638,7 @@ const Plotter = (() => {
         ${avg ? '' : `<label class="chk"><input type="checkbox" data-k="ci"${f.ci ? ' checked' : ''}> Show the 95% confidence band</label><label class="chk"><input type="checkbox" data-k="ext"${f.ext ? ' checked' : ''}> Draw the curve across the whole plot</label>${mine.some(s => s.ep) ? `<label class="chk"><input type="checkbox" data-k="weight"${f.weight ? ' checked' : ''}> Points with small error bars count for more</label>` : ''}${!C.S.some(s => s.axis === 'y2') && typeOf(P.type).xy && !['panels', 'stack', 'area'].includes(P.type) ? `<label class="chk"><input type="checkbox" data-k="res"${P.opt.res ? ' checked' : ''}> Show residuals underneath</label>` : ''}`}
         ${P.swap?.length && !avg ? swapFits(sel) : ''}
         <div class="fldr"><span>Results on the plot</span>${seg('facts', [['full', 'Full'], ['short', 'Short'], ['off', 'Off']], P.opt.facts || 'full')}</div>
-        ${rest.length ? `<h5>Also show this curve on</h5><div class="pl-ticks">${rest.map(o => `<label class="chk"><input type="checkbox" data-on="${esc(o.p.id)}"${mine.every(s => (P.on[o.p.id] || []).some(c => c[0] === s.base && (c[1] ?? null) === (s.group ?? null))) ? ' checked' : ''}> ${esc(plotLabel(o))}</label>`).join('')}</div>` : ''}
+        ${rest.length && mine.some(s => overAt(s.col) == null) ? `<h5>Also show this curve on</h5><div class="pl-ticks">${rest.map(o => `<label class="chk"><input type="checkbox" data-on="${esc(o.p.id)}"${mine.filter(s => overAt(s.col) == null).every(s => (P.on[o.p.id] || []).some(c => c[0] === s.base && (c[1] ?? null) === (s.group ?? null))) ? ' checked' : ''}> ${esc(plotLabel(o))}</label>`).join('')}</div>` : ''}
         <div class="row"><button type="button" data-a="copy">Copy the results</button><button type="button" data-a="points">Copy the curve as cells</button></div>` : ''}
         ${from.length ? `<h5>Show curves from other plots here</h5><div class="pl-ticks">${from.map((o, i) => `<label class="chk"><input type="checkbox" data-from="${i}"${(P.curves || []).some(c => c.pid === o.p.id && c.col === o.col) ? ' checked' : ''}> ${esc(o.col)}, ${esc(plotLabel(o))}</label>`).join('')}</div>` : ''}`;
       p.scrollTop = top; p.from = from; if (key) q$(`[data-k="${key}"]`, p)?.focus({ preventScroll: true }); UI.place();
@@ -14629,7 +14648,7 @@ const Plotter = (() => {
       const x = e.target, k = x.dataset.k; delete x.dataset.dirty; const n = x.value.trim() === '' ? null : num(x.value);
       if (k === 'col') { sel = x.value === '' ? null : +x.value; popPaint(); } else if (k === 'model') set({ model: x.value, fix: null, start: null, ...(x.value === 'own' && !F().expr && { expr: 'a*exp(-x/t) + c' }) }); else if (k === 'expr') set({ expr: x.value, fix: null }); else if (['from', 'to', 'span'].includes(k)) set({ [k]: Number.isFinite(n) ? n : null }); else if (['ci', 'ext', 'weight'].includes(k)) set({ [k]: x.checked }); else if (k === 'res') edit(q => { if (x.checked) q.opt.res = true; else delete q.opt.res; }, { keepView: true, quick: true });
       else if (x.dataset.fix) { const fix = { ...F().fix }; Number.isFinite(n) ? fix[x.dataset.fix] = n : delete fix[x.dataset.fix]; set({ fix: Object.keys(fix).length ? fix : null }); }
-      else if (x.dataset.on) edit(q => { const id = x.dataset.on, mine = C.S.filter(s => sel == null || s.col === sel).map(s => [s.base, s.group ?? null]), same = (c, m) => c[0] === m[0] && (c[1] ?? null) === m[1], rest = (q.on[id] || []).filter(c => !mine.some(m => same(c, m))); q.on[id] = x.checked ? [...rest, ...mine] : rest; }, { keepView: true, quick: true });
+      else if (x.dataset.on) edit(q => { const id = x.dataset.on, mine = C.S.filter(s => overAt(s.col) == null && (sel == null || s.col === sel)).map(s => [s.base, s.group ?? null]), same = (c, m) => c[0] === m[0] && (c[1] ?? null) === m[1], rest = (q.on[id] || []).filter(c => !mine.some(m => same(c, m))); q.on[id] = x.checked ? [...rest, ...mine] : rest; }, { keepView: true, quick: true });
       else if (x.dataset.from) edit(q => { const o = p.from[+x.dataset.from], rest = (q.curves || []).filter(c => !(c.pid === o.p.id && c.col === o.col)); q.curves = x.checked ? [...rest, ...o.C.S.filter(s => s.base === o.col && s.fit && !s.fit.bad).map(s => ({ sid: o.s.id, pid: o.p.id, col: o.col, ...(s.group != null && { group: s.group }) }))] : rest; }, { keepView: true, quick: true });
     };
     p.onclick = e => {
@@ -14658,7 +14677,7 @@ const Plotter = (() => {
 
   /* ---- outliers */
   function outPop(a, col = null) {
-    const p = pop(beside(a), '', { width: 430, label: 'Outliers' }); if (!p) return; let sel = col; const all = () => typeOf(P.type).spread || P.type === 'hist' ? C.raw : C.S, O = () => sel == null ? P.opt.all?.out || (perCol(all()).length === 1 ? opts(all()[0].col).out : null) || {} : opts(sel).out || {}, set = o => edit(q => { const kept = sel == null ? Object.entries(q.opt.col || {}).filter(([, v]) => v.out?.mask?.length).map(([i, v]) => [i, v.out.mask]) : []; const n = { ...O(), ...o }; for (const k of Object.keys(n)) if (n[k] == null || n[k] === '' || n[k] === false || Array.isArray(n[k]) && !n[k].length) delete n[k]; setOpt(q.opt, sel, 'out', n.by || n.mask?.length ? n : sel == null ? undefined : { by: '' }); for (const [i, mask] of kept) setOpt(q.opt, i, 'out', { ...(q.opt.all?.out || {}), mask }); }, { keepView: true });
+    const p = pop(beside(a), '', { width: 430, label: 'Outliers' }); if (!p) return; let sel = col; const all = () => typeOf(P.type).spread || P.type === 'hist' ? C.raw : C.S, O = () => sel == null ? P.opt.all?.out || (perCol(all()).length === 1 ? opts(all()[0].col).out : null) || {} : opts(sel).out || {}, set = o => edit(q => { const kept = sel == null ? [...Object.entries(q.opt.col || {}), ...(parts.over || []).map(w => [w.col, q.over[w.i].opt || {}])].filter(([, v]) => v.out?.mask?.length).map(([i, v]) => [i, v.out.mask]) : []; const n = { ...O(), ...o }; for (const k of Object.keys(n)) if (n[k] == null || n[k] === '' || n[k] === false || Array.isArray(n[k]) && !n[k].length) delete n[k]; setOpt(q.opt, sel, 'out', n.by || n.mask?.length ? n : sel == null ? undefined : { by: '' }); for (const [i, mask] of kept) setOpt(q.opt, i, 'out', { ...(q.opt.all?.out || {}), mask }); }, { keepView: true });
     popPaint = () => {
       if (!C || !canMark(P.type, C)) { UI.close(); return; } const act = document.activeElement, key = p.contains(act) && act.dataset.k; if (key && act.dataset.dirty) return; const o = O(), F = canFit(P.type, C), mine = all().filter(s => sel == null || s.col === sel), hasFit = mine.some(s => s.fit && !s.fit.bad), t = T(), top = p.scrollTop, k = o.k ?? (o.by === 'z' ? 3.5 : 3), unit = mine[0]?.unit || 'value';
       const found = mine.flatMap(s => s.flags.map(i => [s, s.x[i], s.y[i]])), n = mine.reduce((m, s) => m + (s.flags.length || s.hid || 0), 0), nMask = mine.reduce((m, s) => m + (s.masked?.length || 0), 0);
@@ -14673,7 +14692,7 @@ const Plotter = (() => {
     }; popPaint();
     p.oninput = e => { if (e.target.dataset.k === 'k') e.target.dataset.dirty = '1'; };
     p.onchange = e => { const x = e.target, k = x.dataset.k; delete x.dataset.dirty; if (k === 'col') { sel = x.value === '' ? null : +x.value; u.maskCol = sel; popPaint(); } else if (k === 'k') { const n = num(x.value); set({ k: n > 0 ? n : null }); } else if (k === 'unit') set({ unit: x.value, k: x.value === 'sd' ? 3 : x.value === 'pct' ? 10 : +(3 * (C.S.find(s => (sel == null || s.col === sel) && s.fit && !s.fit.bad)?.fit.rmse || 1)).toPrecision(2) }); else if (k === 'refit') set({ refit: x.checked }); };
-    p.onclick = e => { const b = e.target.closest('button'); if (!b) return; const sg = b.closest('[data-seg]')?.dataset.seg; if (sg === 'by') set({ by: b.dataset.v, k: null, unit: null, ...(b.dataset.v === '' && { refit: null, of: null }) }); else if (sg) set({ [sg]: b.dataset.v }); else if (b.dataset.a === 'mask') { u.masking = !u.masking; u.maskCol = sel; note(u.masking ? 'Click any point on the plot to mask or unmask it from the fit' : ''); popPaint(); } else if (b.dataset.a === 'unmask') edit(q => { for (const s of all().filter(x => sel == null || x.col === sel)) { const cur = q.opt.col?.[s.col]?.out; if (cur?.mask) { delete cur.mask; if (!cur.by) delete q.opt.col[s.col].out; } } if (sel == null && q.opt.all?.out?.mask) { delete q.opt.all.out.mask; if (!q.opt.all.out.by) delete q.opt.all.out; } }, { keepView: true }); else if (b.dataset.a === 'line') edit(q => setOpt(q.opt, sel, 'fit', { model: 'line' }), { keepView: true }); else if (b.dataset.a === 'fit') { const r = p.getBoundingClientRect(); UI.close(); fitPop({ x: r.left, y: r.top }, sel); } };
+    p.onclick = e => { const b = e.target.closest('button'); if (!b) return; const sg = b.closest('[data-seg]')?.dataset.seg; if (sg === 'by') set({ by: b.dataset.v, k: null, unit: null, ...(b.dataset.v === '' && { refit: null, of: null }) }); else if (sg) set({ [sg]: b.dataset.v }); else if (b.dataset.a === 'mask') { u.masking = !u.masking; u.maskCol = sel; note(u.masking ? 'Click any point on the plot to mask or unmask it from the fit' : ''); popPaint(); } else if (b.dataset.a === 'unmask') edit(q => { for (const s of all().filter(x => sel == null || x.col === sel)) { const own = colOpt(q, s.col), cur = own?.out; if (cur?.mask) { delete cur.mask; if (!cur.by) delete own.out; } } if (sel == null && q.opt.all?.out?.mask) { delete q.opt.all.out.mask; if (!q.opt.all.out.by) delete q.opt.all.out; } }, { keepView: true }); else if (b.dataset.a === 'line') edit(q => setOpt(q.opt, sel, 'fit', { model: 'line' }), { keepView: true }); else if (b.dataset.a === 'fit') { const r = p.getBoundingClientRect(); UI.close(); fitPop({ x: r.left, y: r.top }, sel); } };
   }
 
   /* ---- buttons on the plot that show the same graph from another sheet */
@@ -14683,6 +14702,18 @@ const Plotter = (() => {
     const list = twins(), has = q => (P.swap || []).find(w => w.d === q.b.key && w.s === q.sheet), p = pop(a, '', { width: 380, label: 'Switch the data' }); if (!p) return;
     popPaint = () => { p.innerHTML = list.length ? `<p>Buttons on the plot show the same graph from another sheet, on the same axes.</p><div class="pl-ticks"><label class="chk"><input type="checkbox" checked disabled> ${esc(sourceName(book(P.data).d, P.sheet))}</label>${list.map((q, i) => `<label class="chk"><input type="checkbox" data-i="${i}"${has(q) ? ' checked' : ''}> ${esc(sourceName(q.b.d, q.sheet))}${q.b.key === P.data ? '' : ` <small>${esc(q.b.name)}</small>`}</label>`).join('')}</div>` : '<p>No other open sheet has the same headings. Open the file with the other run or batch first, and it appears here.</p>'; UI.place(); }; popPaint();
     p.onchange = e => { const q = list[+e.target.dataset.i]; if (!q) return; edit(d => { d.swap = e.target.checked ? [...(d.swap || []), { d: q.b.key, s: q.sheet, name: sourceName(q.b.d, q.sheet) }] : d.swap.filter(w => !(w.d === q.b.key && w.s === q.sheet)); }, { quick: true }); };
+  }
+  /* ---- columns of other tables drawn on this graph, those linked to the same data first */
+  function overPop(a) {
+    const root = d => d?.link?.raw || d?.id, near = ({ b }) => root(b.d) === root(book(P.data)?.d), full = (w, c) => w.d === c.d && w.s === c.s && w.y === c.y, p = pop(a, '', { width: 400, label: 'Overlay' }); if (!p) return; let list = [];
+    /* What each table has to offer: number columns against the same X. */
+    const offer = () => { const t = T(), X0 = t.cols[P.roles.indexOf('x')]; return sheetsAll().filter(({ b, sheet, t: x }) => !(b.key === P.data && sheet === P.sheet) && (host ? b.group === 'deck' : b.key === P.data || b.group !== 'example' || book(P.data)?.group === 'example') && x.cols.length).flatMap(q => {
+      const g = guess(q.t), x = X0 && (q.t.cols.find(c => c.name === X0.name && sameX(X0, c)) || q.t.cols.find((c, i) => g[i] === 'x' && sameX(X0, c) && (X0.unit || '') === (c.unit || ''))); if (X0 && !x) return [];
+      const cols = q.t.cols.flatMap((c, i) => { if (c === x || c.kind !== 'num' || ERR.includes(g[i])) return []; const e = []; for (let k = i + 1; ERR.includes(g[k]); k++) e.push([q.t.cols[k].name, g[k]]); return [{ d: q.b.key, s: q.sheet, ...(x && { x: x.name }), y: c.name, ...(e.length && { e }), unit: c.unit || '' }]; }); return cols.length ? [{ ...q, cols, near: near(q) }] : []; }).sort((m, n) => n.near - m.near).slice(0, 14); };
+    popPaint = () => { if (!T() || !canOver(P)) { UI.close(); return; } const top = p.scrollTop, sets = offer(), lost = (P.over || []).filter(w => !sets.some(q => q.cols.some(c => full(w, c)))); list = [...sets.flatMap(q => q.cols), ...lost]; let i = 0; const row = (c, bad) => `<label class="chk${bad ? ' bad' : ''}"><input type="checkbox" data-i="${i++}"${(P.over || []).some(w => full(w, c)) ? ' checked' : ''}> <span>${esc(c.y)}${c.unit ? ` <small>${esc(c.unit)}</small>` : ''}${bad ? ' cannot be drawn here any more' : ''}</span></label>`;
+      p.innerHTML = list.length ? `<p>Draw columns of other tables on this graph.</p>${sets.map(q => `<h5>${esc(q.near ? shortName(q.b.d, q.sheet) : sourceName(q.b.d, q.sheet))}</h5><div class="pl-ticks two">${q.cols.map(c => row(c)).join('')}</div>`).join('')}${lost.length ? `<div class="pl-ticks">${lost.map(c => row(c, true)).join('')}</div>` : ''}` : `<p>No other table has the same X as this graph.${host ? ' Right-click a table’s tab and choose New table from this one to make one.' : ''}</p>`; p.scrollTop = top; UI.place(); }; popPaint();
+    p.onchange = e => { const c = list[+e.target.dataset.i]; if (!c) return; edit(q => {
+      if (!e.target.checked) { q.over = q.over.filter(w => !full(w, c)); if (!q.over.length) delete q.over; return; } const units = ax => new Set((C?.S || []).filter(s => s.axis === ax).map(s => s.unit || '')), l = units('y'), r = units('y2'), { unit, ...w } = c; q.over = [...(q.over || []), { ...w, axis: !l.size || l.has(unit) || r.size && !r.has(unit) ? 'y' : 'y2' }]; }, { keepView: false }); };
   }
   function morePop(a) {
     const p = pop(a, `<label>Title above the plot<input data-k="title" value="${esc(P.opt.title || '')}" placeholder="None"></label><div class="fldr"><span>Text size</span>${seg('size', [['s', 'Small'], ['', 'Normal'], ['l', 'Large']], P.opt.size || '')}</div><label class="chk"><input type="checkbox" data-k="key"${P.opt.key === false ? '' : ' checked'}> Key, when there is more than one line</label>${host ? `<div class="fldr"><span>Shape</span>${seg('shape', SHAPES.map(([k, n]) => [k, n]), SHAPES.find(q => q[2] === P.w && q[3] === P.h)?.[0])}</div>` : ''}${sourceForm(P)}<p>Click an axis on the plot to change its title, scale or limits, and a line for its name and colour.</p>`, { width: host ? 400 : 340, label: 'Labels' }); if (!p) return;
@@ -14704,18 +14735,19 @@ const Plotter = (() => {
   }
 
   /* ---- graph types: a strip of the ones that fit, and a wall of all of them */
+  const bare = () => parts?.over ? readNow() : C;
   function tile(t) {
-    const no = t.need(C), key = JSON.stringify(no ? ['x', t.id, parts.look.key] : [parts.t.key, P.roles, P.errOf, t.id, plotLook().key, (({ all, col }) => { const strip = o => { const { fit, out, ...r } = o || {}; return r; }; return [strip(all), Object.entries(col || {}).map(([k, o]) => [k, strip(o)])]; })(P.opt)]), L = plotLook();
-    const make = () => { if (no) { const x = PlotData.picture(t.ex); return PlotKit.mini(t.id, x.t, x.roles, {}, L, {}); } return PlotKit.mini(t.id, parts.t, parts.roles, parts.errOf, L, parts.opt); };
+    const no = t.need(bare()), own = parts.own || parts, key = JSON.stringify(no ? ['x', t.id, parts.look.key] : [own.t.key, own.roles, P.errOf, t.id, plotLook().key, (({ all, col }) => { const strip = o => { const { fit, out, ...r } = o || {}; return r; }; return [strip(all), Object.entries(col || {}).map(([k, o]) => [k, strip(o)])]; })(own.opt)]), L = plotLook();
+    const make = () => { if (no) { const x = PlotData.picture(t.ex); return PlotKit.mini(t.id, x.t, x.roles, {}, L, {}); } return PlotKit.mini(t.id, own.t, own.roles, own.errOf, L, own.opt); };
     return `<button type="button" class="tile${no ? ' no' : ''}" data-g="${t.id}" aria-pressed="${t.id === P.type}">${thumbImg(key, make)}<span>${t.name}${no ? `<small>${no}</small>` : ''}</span></button>`;
   }
   function drawTypes() {
     const w = q$('.pl-strip'), wall = q$('.pl-wall'); el.style.setProperty('--bg', plotLook().bg); el.classList.toggle('walled', !!u.wall && !!T()); wall.hidden = !(u.wall && C); if (!C) { w.innerHTML = ''; wall.innerHTML = ''; return; } const left = w.scrollLeft, top = wall.scrollTop;
-    const ok = SHORT.map(typeOf).filter(t => !t.need(C)), show = ok.slice(0, 14); if (!show.some(t => t.id === P.type)) show.splice(-1, 1, typeOf(P.type));
+    const C0 = bare(), ok = SHORT.map(typeOf).filter(t => !t.need(C0)), show = ok.slice(0, 14); if (!show.some(t => t.id === P.type)) show.splice(-1, 1, typeOf(P.type));
     w.innerHTML = [...show].reverse().map(tile).reverse().join('') + `<button type="button" class="tile all" data-do="wall">${u.wall ? 'Close the list' : `All ${TYPES.length} types`}</button>`; w.scrollLeft = left;
-    if (!wall.hidden) { const fams = [...new Set(TYPES.map(t => t.fam))]; wall.innerHTML = `<div class="pl-wtop">${seg('fam', [['', 'All'], ...fams.map(f => [f, f])], u.fam)}<label class="chk"><input type="checkbox" data-k="fits"${u.fits ? ' checked' : ''}> Only what fits my data</label></div><div class="tiles">${TYPES.filter(t => (!u.fam || t.fam === u.fam) && (!u.fits || !t.need(C))).sort((x, y) => !!x.need(C) - !!y.need(C)).map(tile).join('')}</div>`; wall.scrollTop = top; }
+    if (!wall.hidden) { const fams = [...new Set(TYPES.map(t => t.fam))]; wall.innerHTML = `<div class="pl-wtop">${seg('fam', [['', 'All'], ...fams.map(f => [f, f])], u.fam)}<label class="chk"><input type="checkbox" data-k="fits"${u.fits ? ' checked' : ''}> Only what fits my data</label></div><div class="tiles">${TYPES.filter(t => (!u.fam || t.fam === u.fam) && (!u.fits || !t.need(C0))).sort((x, y) => !!x.need(C0) - !!y.need(C0)).map(tile).join('')}</div>`; wall.scrollTop = top; }
   }
-  function pickType(id) { const no = typeOf(id).need(C); if (no) { note(`${typeOf(id).name}: ${no.replace(/^./, c => c.toLowerCase())}`); return; } edit(p => { p.type = id; if (p.steps && !typeOf(id).xy && !typeOf(id).d3) delete p.steps; }); q$(`.pl-strip [data-g="${id}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+  function pickType(id) { const no = typeOf(id).need(bare()); if (no) { note(`${typeOf(id).name}: ${no.replace(/^./, c => c.toLowerCase())}`); return; } edit(p => { p.type = id; if (p.steps && !typeOf(id).xy && !typeOf(id).d3) delete p.steps; }); q$(`.pl-strip [data-g="${id}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
   async function reloadBook(key) {
     const b = book(key); if (!b?.d?.files) return; note(`Refreshing ${b.name}…`);
     try {
@@ -14734,7 +14766,7 @@ const Plotter = (() => {
     if (d.reload) { reloadBook(d.reload); return; }
     if (d.book != null) { choose(d.book, d.sheet); return; } if (d.g) { pickType(d.g); return; } if (d.r) { setRole([+d.i], d.r); return; } if (d.role) { setRole([...u.sel], d.role); return; } if (d.c != null && b.matches('th')) { const plain = host && !e.shiftKey && !e.ctrlKey && !e.metaKey; if (plain && twice('h' + d.c)) { u.sel.clear(); drawCols(); host.act('rename', { x: e.clientX, y: e.clientY }, e, +d.c); } else pickHead(+d.c, e); return; }
     if (d.step != null) { const i = +d.step; if (i && i === v.step) stepPop(b, i); else goStep(i); return; }
-    ({ undo: () => step(past, future), redo: () => step(future, past), cancel, done, recipes: () => recipePop(b), file: () => pickDataFiles(list => { together(() => { const k = list.map(x => addBook(x, 'file'))[0]; place(k.key, k.d.sheets[0].name); }); }), paste: () => pastePop(b), trace: () => PlotTrace.open(null, bk => { together(() => { const k = addBook(bk, 'file'); place(k.key, ''); }); }), join, repeat, note: () => { const f = noteFn; note(''); f?.(); }, fit: () => fitPop(b), out: () => outPop(b), swap: () => swapPop(b), more: () => morePop(b), wall: () => { u.wall = !u.wall; drawTypes(); drawStage(); },
+    ({ undo: () => step(past, future), redo: () => step(future, past), cancel, done, recipes: () => recipePop(b), file: () => pickDataFiles(list => { together(() => { const k = list.map(x => addBook(x, 'file'))[0]; place(k.key, k.d.sheets[0].name); }); }), paste: () => pastePop(b), trace: () => PlotTrace.open(null, bk => { together(() => { const k = addBook(bk, 'file'); place(k.key, ''); }); }), join, repeat, note: () => { const f = noteFn; note(''); f?.(); }, fit: () => fitPop(b), out: () => outPop(b), swap: () => swapPop(b), over: () => overPop(b), more: () => morePop(b), wall: () => { u.wall = !u.wall; drawTypes(); drawStage(); },
       keep: keepStep, reset: () => goStep(0), base: () => { const r = v.r; edit(p => { p.opt.ax = { ...p.opt.ax }; for (const [k, a] of [['x', 'xaxis'], ['y', 'yaxis'], ['y2', 'yaxis2']]) if (r[a] && r[a].every(x => typeof x === 'number')) p.opt.ax[k] = { ...p.opt.ax[k], ...(([lo, hi]) => ({ lo: +lo.toPrecision(4), hi: +hi.toPrecision(4) }))(p.opt.ax[k]?.log ? r[a].map(x => 10 ** x) : r[a]) }; }); } })[d.do]?.();
   });
   function pastePop(a) { const p = pop(a, '<p>Copy cells in Excel, Sheets or Origin, headings included, and paste them here.</p><textarea rows="7" data-focus spellcheck="false" aria-label="Cells"></textarea><div class="row"><button type="button" class="main">Use these cells</button></div>', { width: 420, label: 'Paste cells' }); if (!p) return; const t = q$('textarea', p), go = () => { if (takeText(t.value)) UI.close(); }; t.onpaste = () => setTimeout(go, 0); q$('button', p).onclick = go; }
@@ -14773,7 +14805,8 @@ const PlotShelf = (() => {
     if (!d || typeof d !== 'object' || Array.isArray(d) || d.schemaKind !== 'plotline') throw Error('This is not a Plotline project'); if (d.schemaVersion !== 1) throw Error('This project needs a newer version of Plotline');
     if (!word(d.id) || !Array.isArray(d.plots) || !d.data || typeof d.data !== 'object' || Array.isArray(d.data)) throw Error('This project is damaged');
     for (const [id, x] of Object.entries(d.data)) if (!word(id) || !x || !Array.isArray(x.sheets) || x.sheets.some(s => !s || typeof s.name !== 'string' || !x.fileId && typeof s.text !== 'string') || x.fileId && !word(x.fileId) || x.prep && (typeof x.prep !== 'object' || Object.values(x.prep).some(a => !Array.isArray(a)))) throw Error('The data in this project is damaged');
-    const seen = new Set(); for (const p of d.plots) { if (!p || !word(p.id) || seen.has(p.id) || !word(p.data) || !Array.isArray(p.roles) || !Array.isArray(p.cols)) throw Error('A plot in this project is damaged'); seen.add(p.id); for (const k of ['x', 'y', 'w', 'h']) if (!Number.isFinite(p[k])) Object.assign(p, { x: 96, y: 226, w: 1408, h: 610 }); p.opt ||= {}; p.errOf ||= {}; p.sheet ??= ''; p.type ||= 'line'; }
+    for (const x of Object.values(d.data)) if (x.link && (!Array.isArray(x.link.seen) || typeof x.link.sheet !== 'string' || !word(x.link.raw) || !word(x.link.from))) delete x.link;
+    const seen = new Set(); for (const p of d.plots) { if (p?.over && !Array.isArray(p.over)) delete p.over; if (!p || !word(p.id) || seen.has(p.id) || !word(p.data) || !Array.isArray(p.roles) || !Array.isArray(p.cols)) throw Error('A plot in this project is damaged'); seen.add(p.id); for (const k of ['x', 'y', 'w', 'h']) if (!Number.isFinite(p[k])) Object.assign(p, { x: 96, y: 226, w: 1408, h: 610 }); p.opt ||= {}; p.errOf ||= {}; p.sheet ??= ''; p.type ||= 'line'; }
     d.title = String(d.title || 'Untitled').slice(0, 200); return d;
   }
   const load = id => { const d = read(KEY + id); if (!d) return null; try { return check(d); } catch (_) { return null; } };
@@ -14784,8 +14817,8 @@ const PlotShelf = (() => {
   const at = ref => { const [doc, plot] = String(ref || '').split(':'), d = load(doc), p = d?.plots.find(x => x.id === plot); return p ? { d, p } : null; };
   /* One plot with everything it needs to stand on its own: its tables, and the plots whose curves it borrows. */
   function copyOf(d, p) {
-    const q = clone(p); delete q.on; if (q.curves) { q.curves = q.curves.flatMap(c => { const f = d.plots.find(x => x.id === c.pid); if (!f) return c.plot ? [c] : []; const { on, curves, steps, swap, ...own } = clone(f); return [{ ...c, plot: own }]; }); if (!q.curves.length) delete q.curves; }
-    return { plot: q, data: Object.fromEntries([...new Set(plotDataIds(q, d.data))].filter(id => d.data[id]).map(id => [id, clone(d.data[id])])) };
+    const q = clone(p); delete q.on; if (q.curves) { q.curves = q.curves.flatMap(c => { const f = d.plots.find(x => x.id === c.pid); if (!f) return c.plot ? [c] : []; const { on, curves, steps, swap, over, ...own } = clone(f); return [{ ...c, plot: own }]; }); if (!q.curves.length) delete q.curves; }
+    return { plot: q, data: Object.fromEntries([...new Set(plotDataIds(q, d.data))].filter(id => d.data[id]).map(id => { const { link, ...own } = clone(d.data[id]); return [id, own]; })) };
   }
   const OWN = ['x', 'y', 'w', 'h', 'z', 'id', 'link'], bare = p => Object.fromEntries(Object.entries(p).filter(([k]) => !OWN.includes(k)));
   const version = ({ plot, data }) => textHash(JSON.stringify([bare(plot), Object.values(data).map(({ auto, ...d }) => d)]));
@@ -14862,7 +14895,7 @@ function openPlotline(query = '') {
 const showInPlotline = (s, link) => openPlotline(`?plot=${encodeURIComponent(link.doc + ':' + link.plot)}&from=${encodeURIComponent(deck.id + ':' + s.id)}`);
 /* A plot made on a slide moves to Plotline, as a project of its own, and the slide keeps following it. */
 function toPlotline(s, p) {
-  const q = clone(p), to = new Map(), d = PlotShelf.blank(plotName(p)); delete q.link; delete q.z; q.curves = (q.curves || []).flatMap(c => { const f = findPlot(c.pid, c.sid) || c.plot; if (!f) return []; const { curves, steps, swap, link, ...own } = clone(f); return [{ ...c, plot: own }]; }); if (!q.curves.length) delete q.curves;
+  const q = clone(p), to = new Map(), d = PlotShelf.blank(plotName(p)); delete q.link; delete q.z; q.curves = (q.curves || []).flatMap(c => { const f = findPlot(c.pid, c.sid) || c.plot; if (!f) return []; const { curves, steps, swap, over, link, ...own } = clone(f); return [{ ...c, plot: own }]; }); if (!q.curves.length) delete q.curves;
   for (const id of new Set(plotDataIds(q))) if (deck.data?.[id]) { const n = uid('d'); to.set(id, n); d.data[n] = { ...clone(deck.data[id]), id: n }; } for (const x of Object.values(d.data)) moveRefs(x, to); moveData([q], to); q.name = plotName(p); d.plots = [q]; d.current = q.id;
   try { PlotShelf.save(d); } catch (e) { toast('Not moved to Plotline. ' + e.message); return; } const link = { doc: d.id, plot: q.id, v: '' };
   mutate(() => { plotById(S(s.id), p.id).link = link; }); syncPlotline(true); showInPlotline(s, link);

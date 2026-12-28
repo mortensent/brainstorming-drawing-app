@@ -13,7 +13,8 @@ const PlotShelf = (() => {
     if (!d || typeof d !== 'object' || Array.isArray(d) || d.schemaKind !== 'plotline') throw Error('This is not a Plotline project'); if (d.schemaVersion !== 1) throw Error('This project needs a newer version of Plotline');
     if (!word(d.id) || !Array.isArray(d.plots) || !d.data || typeof d.data !== 'object' || Array.isArray(d.data)) throw Error('This project is damaged');
     for (const [id, x] of Object.entries(d.data)) if (!word(id) || !x || !Array.isArray(x.sheets) || x.sheets.some(s => !s || typeof s.name !== 'string' || !x.fileId && typeof s.text !== 'string') || x.fileId && !word(x.fileId) || x.prep && (typeof x.prep !== 'object' || Object.values(x.prep).some(a => !Array.isArray(a)))) throw Error('The data in this project is damaged');
-    const seen = new Set(); for (const p of d.plots) { if (!p || !word(p.id) || seen.has(p.id) || !word(p.data) || !Array.isArray(p.roles) || !Array.isArray(p.cols)) throw Error('A plot in this project is damaged'); seen.add(p.id); for (const k of ['x', 'y', 'w', 'h']) if (!Number.isFinite(p[k])) Object.assign(p, { x: 96, y: 226, w: 1408, h: 610 }); p.opt ||= {}; p.errOf ||= {}; p.sheet ??= ''; p.type ||= 'line'; }
+    for (const x of Object.values(d.data)) if (x.link && (!Array.isArray(x.link.seen) || typeof x.link.sheet !== 'string' || !word(x.link.raw) || !word(x.link.from))) delete x.link;
+    const seen = new Set(); for (const p of d.plots) { if (p?.over && !Array.isArray(p.over)) delete p.over; if (!p || !word(p.id) || seen.has(p.id) || !word(p.data) || !Array.isArray(p.roles) || !Array.isArray(p.cols)) throw Error('A plot in this project is damaged'); seen.add(p.id); for (const k of ['x', 'y', 'w', 'h']) if (!Number.isFinite(p[k])) Object.assign(p, { x: 96, y: 226, w: 1408, h: 610 }); p.opt ||= {}; p.errOf ||= {}; p.sheet ??= ''; p.type ||= 'line'; }
     d.title = String(d.title || 'Untitled').slice(0, 200); return d;
   }
   const load = id => { const d = read(KEY + id); if (!d) return null; try { return check(d); } catch (_) { return null; } };
@@ -24,8 +25,8 @@ const PlotShelf = (() => {
   const at = ref => { const [doc, plot] = String(ref || '').split(':'), d = load(doc), p = d?.plots.find(x => x.id === plot); return p ? { d, p } : null; };
   /* One plot with everything it needs to stand on its own: its tables, and the plots whose curves it borrows. */
   function copyOf(d, p) {
-    const q = clone(p); delete q.on; if (q.curves) { q.curves = q.curves.flatMap(c => { const f = d.plots.find(x => x.id === c.pid); if (!f) return c.plot ? [c] : []; const { on, curves, steps, swap, ...own } = clone(f); return [{ ...c, plot: own }]; }); if (!q.curves.length) delete q.curves; }
-    return { plot: q, data: Object.fromEntries([...new Set(plotDataIds(q, d.data))].filter(id => d.data[id]).map(id => [id, clone(d.data[id])])) };
+    const q = clone(p); delete q.on; if (q.curves) { q.curves = q.curves.flatMap(c => { const f = d.plots.find(x => x.id === c.pid); if (!f) return c.plot ? [c] : []; const { on, curves, steps, swap, over, ...own } = clone(f); return [{ ...c, plot: own }]; }); if (!q.curves.length) delete q.curves; }
+    return { plot: q, data: Object.fromEntries([...new Set(plotDataIds(q, d.data))].filter(id => d.data[id]).map(id => { const { link, ...own } = clone(d.data[id]); return [id, own]; })) };
   }
   const OWN = ['x', 'y', 'w', 'h', 'z', 'id', 'link'], bare = p => Object.fromEntries(Object.entries(p).filter(([k]) => !OWN.includes(k)));
   const version = ({ plot, data }) => textHash(JSON.stringify([bare(plot), Object.values(data).map(({ auto, ...d }) => d)]));

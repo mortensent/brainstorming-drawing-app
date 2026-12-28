@@ -28,7 +28,7 @@ function openPlotline(query = '') {
 const showInPlotline = (s, link) => openPlotline(`?plot=${encodeURIComponent(link.doc + ':' + link.plot)}&from=${encodeURIComponent(deck.id + ':' + s.id)}`);
 /* A plot made on a slide moves to Plotline, as a project of its own, and the slide keeps following it. */
 function toPlotline(s, p) {
-  const q = clone(p), to = new Map(), d = PlotShelf.blank(plotName(p)); delete q.link; delete q.z; q.curves = (q.curves || []).flatMap(c => { const f = findPlot(c.pid, c.sid) || c.plot; if (!f) return []; const { curves, steps, swap, link, ...own } = clone(f); return [{ ...c, plot: own }]; }); if (!q.curves.length) delete q.curves;
+  const q = clone(p), to = new Map(), d = PlotShelf.blank(plotName(p)); delete q.link; delete q.z; q.curves = (q.curves || []).flatMap(c => { const f = findPlot(c.pid, c.sid) || c.plot; if (!f) return []; const { curves, steps, swap, over, link, ...own } = clone(f); return [{ ...c, plot: own }]; }); if (!q.curves.length) delete q.curves;
   for (const id of new Set(plotDataIds(q))) if (deck.data?.[id]) { const n = uid('d'); to.set(id, n); d.data[n] = { ...clone(deck.data[id]), id: n }; } for (const x of Object.values(d.data)) moveRefs(x, to); moveData([q], to); q.name = plotName(p); d.plots = [q]; d.current = q.id;
   try { PlotShelf.save(d); } catch (e) { toast('Not moved to Plotline. ' + e.message); return; } const link = { doc: d.id, plot: q.id, v: '' };
   mutate(() => { plotById(S(s.id), p.id).link = link; }); syncPlotline(true); showInPlotline(s, link);

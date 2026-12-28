@@ -40,23 +40,28 @@ function restore(s) { undone = true; doc.title = s.title; doc.plots = JSON.parse
 /* A new version of one table, and every plot of it brought along. `renamed` maps old headings to new. */
 function setTable(id, change, { sheet, renamed } = {}) {
   const was = doc.data[id], before = sheet != null ? dataTable(was, sheet) : null; mutate(() => {
-    adopt(); doc.data[id] = { ...was, ...change }; if (sheet == null) return; const now = dataTable(doc.data[id], sheet); if (!now) return;
-    for (const p of plotsOn(id, sheet)) follow(p, before, now, renamed);
+    adopt(); doc.data[id] = { ...was, ...change }; const now = sheet == null ? null : dataTable(doc.data[id], sheet); if (now) for (const p of plotsOn(id, sheet)) follow(p, before, now, renamed);
+    if (now && renamed) for (const p of doc.plots) for (const w of p.over || []) if (w.d === id && w.s === sheet) { w.y = renamed.get(w.y) ?? w.y; if (w.x) w.x = renamed.get(w.x) ?? w.x; }
+    if ('sheets' in change || 'fileId' in change) Links.spread(id, renamed); else Links.rename();
   });
 }
-/* A plot after its table changed: columns keep their roles by name, new ones get the role they look like. */
+/* A plot after its table changed: columns keep their roles by name. New ones get the role they look like
+   on the plot being worked on, and none on the others. */
 function follow(p, before, now, renamed) {
   if (renamed) p.cols = p.cols.map(n => renamed.get(n) ?? n); const isY = r => ['y', 'y2', 'z'].includes(r), had = new Set(p.cols), b = bindPlot(p, now), roles = [...b.roles], hadY = p.roles.some(isY), hadX = p.roles.includes('x'); let fresh = 0;
   if (hadY && !roles.some(isY) || hadX && !roles.includes('x')) { setUp(p, now); return; }
   const guess = PlotData.guess(now), units = r => roles.flatMap((x, i) => x === r && !fresh_.has(i) ? [now.cols[i].unit || ''] : []), fresh_ = new Set(); now.cols.forEach((c, i) => { if (!had.has(c.name)) fresh_.add(i); });
-  const typed = doc.data[p.data]?.from === 'typed'; for (const i of fresh_) if (typed && now.cols[i].vals.every(v => v === '')) roles[i] = 'y';
-  for (const i of fresh_) { const c = now.cols[i]; if (roles[i] !== '-') continue; if (PlotData.ERR.includes(guess[i]) && isY(roles[i - 1])) roles[i] = guess[i]; else if (c.kind === 'num' && guess[i] !== '-' && c.name !== 'Readings' && !p.roles.includes('z') && fresh++ < 2) { const y1 = units('y'), y2 = units('y2'); roles[i] = !y1.length || y1.includes(c.unit || '') ? 'y' : !y2.length || y2.includes(c.unit || '') ? 'y2' : '-'; } }
+  const typed = doc.data[p.data]?.from === 'typed', here = p.id === current()?.id; if (here) for (const i of fresh_) if (typed && now.cols[i].vals.every(v => v === '')) roles[i] = 'y';
+  if (here) for (const i of fresh_) { const c = now.cols[i]; if (roles[i] !== '-') continue; if (PlotData.ERR.includes(guess[i]) && isY(roles[i - 1])) roles[i] = guess[i]; else if (c.kind === 'num' && guess[i] !== '-' && c.name !== 'Readings' && !p.roles.includes('z') && fresh++ < 2) { const y1 = units('y'), y2 = units('y2'); roles[i] = !y1.length || y1.includes(c.unit || '') ? 'y' : !y2.length || y2.includes(c.unit || '') ? 'y2' : '-'; } }
   Object.assign(p, { cols: now.cols.map(c => c.name), roles, errOf: b.errOf, opt: b.opt }); const C = PlotKit.readRoles(now, roles, p.errOf, plotLook(), p.opt, true); if (PlotKit.typeOf(p.type).need(C) || p.type === 'line' && roles.includes('y2') || typed && p.type === 'table') p.type = PlotKit.bestType(C);
 }
-const setSteps = (id, sheet, steps, o = {}) => { const prep = { ...doc.data[id].prep, [sheet]: steps }; if (!steps.length) delete prep[sheet]; setTable(id, { prep: Object.keys(prep).length ? prep : undefined }, { sheet, ...o }); };
+/* A change that other graphs of the table would show goes into a linked table for this graph alone; true when it did. */
+const setSteps = (id, sheet, steps, o = {}) => { if (Links.apart(id, sheet, steps, o.renamed)) return true; const prep = { ...doc.data[id].prep, [sheet]: steps }; if (!steps.length) delete prep[sheet]; setTable(id, { prep: Object.keys(prep).length ? prep : undefined }, { sheet, ...o }); };
 
 /* ---- saving. Big tables go into the browser's file store, once each. */
-const packs = new WeakMap(), pack = async d => { let q = packs.get(d); if (!q) { q = await packData(d); packs.set(d, q); } return q; };
+/* A linked table uses the file of its raw table. */
+async function shared(d) { const r = !d.fileId && Links.rawOf(d); if (!r || !d.sheets[0]?.text) return null; const raw = await pack(r); if (!raw.fileId || sheetIn(bigData.get(raw.fileId) || [], d.link.sheet)?.text !== d.sheets[0].text) return null; return { ...d, fileId: raw.fileId, sheets: d.sheets.map(({ text, ...q }) => q) }; }
+const packs = new WeakMap(), pack = async d => { let q = packs.get(d); if (!q) { q = await shared(d) || await packData(d); packs.set(d, q); } return q; };
 const packed = data => ({ schemaKind: 'plotline', schemaVersion: 1, id: doc.id, title: doc.title, updated: doc.updated, current: doc.current, ...(doc.example && { example: true }), ...(doc.about && { about: doc.about }), data, plots: doc.plots.map(bareplot) });
 const status = t => { const e = $('#saved'); if (e.textContent !== t) e.textContent = t; };
 function write(d) { try { PlotShelf.save(d); stored = ls.get(PlotShelf.KEY + d.id); ls.set('plotline.current', d.id); checkpoint('plotline', d); saveAlert(); return true; } catch (e) { saveAlert('Not saved. ' + e.message, backup, save); return false; } }
@@ -84,8 +89,8 @@ const blankProject = () => { openProject(PlotShelf.blank(freeName('Untitled proj
 function freeName(t) { const base = t.replace(/ \(copy(?: \d+)?\)$/, ''), have = new Set(PlotShelf.list().map(x => x.title)); if (!have.has(t)) return t; let n = 2, s = t === base ? `${base} 2` : `${base} (copy 2)`; while (have.has(s)) s = t === base ? `${base} ${++n}` : `${base} (copy ${++n})`; return s; }
 /* A copy with data of its own, so the two never change together. */
 function copyProject(d, title) {
-  const q = clone(d), to = new Map(); q.id = uid('g'); q.title = title; delete q.example; delete q.about; q.updated = Date.now(); q.data = {}; for (const [id, x] of Object.entries(d.data)) { const n = uid('d'); to.set(id, n); q.data[n] = { ...clone(x), id: n }; } for (const x of Object.values(q.data)) moveRefs(x, to);
-  const names = new Map(q.plots.map(p => [p.id, uid('p')])); for (const p of q.plots) { p.id = names.get(p.id); if (to.has(p.data)) p.data = to.get(p.data); for (const w of p.swap || []) if (to.has(w.d)) w.d = to.get(w.d); for (const c of p.curves || []) { if (names.has(c.pid)) c.pid = c.sid = names.get(c.pid); if (c.plot && to.has(c.plot.data)) c.plot.data = to.get(c.plot.data); } } q.current = names.get(d.current) || q.plots[0]?.id || null; return q;
+  const q = clone(d), to = new Map(); q.id = uid('g'); q.title = title; delete q.example; delete q.about; q.updated = Date.now(); q.data = {}; for (const [id, x] of Object.entries(d.data)) { const n = uid('d'); to.set(id, n); q.data[n] = { ...clone(x), id: n }; } for (const x of Object.values(q.data)) { moveRefs(x, to); if (x.link) for (const k of ['raw', 'from']) x.link[k] = to.get(x.link[k]) || x.link[k]; }
+  const names = new Map(q.plots.map(p => [p.id, uid('p')])); for (const p of q.plots) { p.id = names.get(p.id); if (to.has(p.data)) p.data = to.get(p.data); for (const w of [...(p.swap || []), ...(p.over || [])]) if (to.has(w.d)) w.d = to.get(w.d); for (const c of p.curves || []) { if (names.has(c.pid)) c.pid = c.sid = names.get(c.pid); if (c.plot && to.has(c.plot.data)) c.plot.data = to.get(c.plot.data); } } q.current = names.get(d.current) || q.plots[0]?.id || null; return q;
 }
 /* An example opens as your own copy, saved once it is changed or used. */
 function openExample(d, plotId) { const i = Math.max(0, d.plots.findIndex(p => p.id === plotId)), q = copyProject(d, freeName(d.title)); q.plots.forEach((p, k) => { if (k === i && plotId) q.current = p.id; }); openProject(q); return q; }

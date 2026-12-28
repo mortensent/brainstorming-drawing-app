@@ -58,6 +58,8 @@ async function packData(d) {
   return { ...d, fileId, sheets: sheets.map(({ text, ...q }) => q) };
 }
 const dataName = d => String(d?.name || 'Data').replace(/\.(csv|tsv|txt|dat|asc|prn|xlsx|xlsm)$/i, '');
+/* What a table is called beside others from the same data: “Test run › Keep Speed 1 to 5” by its last part. */
+const shortName = (d, sheet) => { const n = sourceName(d, sheet), i = n.indexOf(' › '); return i < 0 ? n : n.slice(i + 3); };
 const sourceName = (d, sheet) => sheet && d && (d.sheets?.length || 0) > 1 ? sheet : dataName(d);
 /* Data no plot uses is left out when a deck is opened, never while it is being edited, so undo works. */
 function tidyData(d) {
@@ -79,11 +81,27 @@ function bindPlot(p, t) {
 /* Every data set a plot needs, those of the plots it borrows curves from included. */
 function plotDataIds(p, data = deck.data) {
   const out = new Set(), add = id => { if (!id || out.has(id)) return; out.add(id); for (const steps of Object.values(data?.[id]?.prep || {})) for (const s of steps) if (s.d) add(s.d); };
-  for (const id of [p.data, ...(p.swap || []).map(w => w.d), ...(p.curves || []).flatMap(c => c.plot ? [c.plot.data] : [])]) add(id); return [...out];
+  for (const id of [p.data, ...(p.swap || []).map(w => w.d), ...(p.over || []).map(w => w.d), ...(p.curves || []).flatMap(c => c.plot ? [c.plot.data] : [])]) add(id); return [...out];
 }
 /* Tables brought in by a change keep being found after their ids have changed. */
 const moveRefs = (d, to) => { for (const steps of Object.values(d.prep || {})) for (const s of steps) if (to.has(s.d)) s.d = to.get(s.d); return d; };
 const plotSources = p => [{ d: p.data, s: p.sheet }, ...(p.swap || [])];
+
+/* ---- lines from other tables drawn on the same axes: p.over = [{ d, s, x, y, e: [[column, role]], axis, opt }]
+   Their columns are put after the plot's own, each Y with an X of its own, as roles allow, so fits,
+   outliers, the key and the axes treat them like any other line. */
+const OVER_TYPES = ['bars', 'hbar', 'combo', 'panels', 'hist'], canOver = p => !p.roles.includes('z') && (PlotKit.typeOf(p.type).xy && p.type !== 'stack' || OVER_TYPES.includes(p.type));
+const overCols = new WeakMap(), overCol = c => overCols.get(c) || overCols.set(c, { ...c, over: true }).get(c);
+/* Whether a column can share the X axis: the same kind, and the same unit where both have one. */
+const sameX = (a, b) => a.kind === b.kind && (!a.unit || !b.unit || PlotPrep.unitKey(a.unit) === PlotPrep.unitKey(b.unit));
+function addOver(p, q, get) {
+  if (!p.over?.length || !canOver(p)) return q; const X0 = q.t.cols[q.roles.indexOf('x')], cols = [...q.t.cols], roles = [...q.roles], opt = { ...q.opt, col: { ...q.opt.col } }, keys = [], at = [], lost = []; let n = q.t.n;
+  for (const [i, w] of p.over.entries()) {
+    const d = get(w.d), t = dataTable(d, w.s, get), find = name => t?.cols.find(c => c.name === name); if (t === null) return { wait: true }; const y = find(w.y), x = X0 && find(w.x); if (!y || X0 && (!x || !sameX(X0, x))) { lost.push(i); continue; }
+    if (x) { cols.push(x); roles.push('x'); } const col = cols.push(overCol(y)) - 1; roles.push(w.axis === 'y2' ? 'y2' : 'y'); at.push({ i, col }); opt.col[col] = { ...w.opt, name: w.opt?.name || `${w.y}, ${shortName(d, w.s)}` }; for (const [name, r] of w.e || []) { const e = find(name); if (e) { cols.push(e); roles.push(r); } } n = Math.max(n, t.n); keys.push([t.key, w]);
+  }
+  return at.length ? { ...q, own: q, t: { ...q.t, cols, n, key: q.t.key + textHash(JSON.stringify(keys)) }, roles, opt, over: at, lost } : { ...q, lost };
+}
 
 /* ---- colours from the slide's theme */
 const rgbOf = c => { c = String(c).trim(); const m = /^#([0-9a-f]{3,8})$/i.exec(c); if (m) { let h = m[1]; if (h.length < 6) h = [...h].map(x => x + x).join(''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)).concat(1); } const n = (c.match(/[\d.]+/g) || [0, 0, 0]).map(Number); return [n[0], n[1], n[2], n[3] ?? 1]; };
@@ -97,9 +115,9 @@ const plotFs = p => clamp(16 + p.w / 230, 17, 23) * ({ s: .84, l: 1.2 }[p.opt?.s
 function plotParts(p, v = {}, o = {}) {
   const src = plotSources(p)[v.src || 0] || plotSources(p)[0], d = o.data?.(src.d) || deck.data?.[src.d], t = dataTable(d, src.s, id => o.data?.(id) || deck.data?.[id]);
   if (t === null) return { wait: true }; if (t === undefined || !t.cols.length) return { why: d ? 'This sheet is empty' : 'The data for this plot is missing' };
-  const b = bindPlot(p, t), opt = deck.values?.length ? fillDeep(b.opt) : b.opt, q = { p, t, src, ...b, opt, look: o.look || plotLook(), type: p.type, fs: o.fs || plotFs(p), extra: o.plain ? [] : curvesFor(p, o) };
+  const b0 = bindPlot(p, t), b = addOver(p, { t, ...b0, opt: deck.values?.length ? fillDeep(b0.opt) : b0.opt }, id => o.data?.(id) || deck.data?.[id]); if (b.wait) return b; const opt = b.opt, q = { p, src, ...b, look: o.look || plotLook(), type: p.type, fs: o.fs || plotFs(p), extra: o.plain ? [] : curvesFor(p, o) };
   if (p.swap?.length && !o.plain) q.span = sharedSpan(p, o);
-  q.sig = JSON.stringify([t.key, q.roles, q.errOf, q.type, opt, q.look.key, q.fs, q.extra.map(e => e.sig), q.span || 0, !!p.read]); return q;
+  q.sig = JSON.stringify([q.t.key, q.roles, q.errOf, q.type, opt, q.look.key, q.fs, q.extra.map(e => e.sig), q.span || 0, !!p.read]); return q;
 }
 const partsC = q => PlotKit.readRoles(q.t, q.roles, q.errOf, q.look, q.opt);
 /* Every sheet a plot can switch to is drawn on the same axes, so a change in height is a change in the data. */
@@ -117,7 +135,7 @@ function spanOf(p, all, bars) {
 /* Fitted curves borrowed from other plots. They follow the plot they come from. */
 const findPlot = (pid, sid) => { const at = S(sid), p = at && plotById(at, pid); if (p) return p; for (const s of deck.scenes) { const q = plotById(s, pid); if (q) return q; } return null; };
 function curvesFor(p, o) {
-  return (p.curves || []).flatMap((c, i) => { const from = o.plot?.(c.pid) || findPlot(c.pid, c.sid) || c.plot; if (!from || from.id === p.id) return []; const q = plotParts(from, {}, { ...o, look: undefined, plain: true, fs: 13 }); if (!q.t) return [];
+  return (p.curves || []).flatMap((c, i) => { const from = o.plot?.(c.pid) || findPlot(c.pid, c.sid) || c.plot; if (!from || from.id === p.id) return []; const q = plotParts({ ...from, over: undefined }, {}, { ...o, look: undefined, plain: true, fs: 13 }); if (!q.t) return [];
     const hit = workOnce('fit' + JSON.stringify([q.sig, c.col, c.group]), () => { const C0 = partsC(q), s = C0.S.find(x => q.t.cols[x.col].name === c.col && (c.group == null || x.group === c.group)) || null; return s ? { s, xa: C0.xa } : null; }); const s = hit?.s; if (!s?.fit || s.fit.bad) return [];
     return [{ key: c.pid + i, name: c.name || `Fit of ${s.name}${dataName(deck.data?.[from.data]) && from.data !== p.data ? ', ' + sourceName(deck.data?.[from.data], from.sheet) : ''}`, f: s.fit.f, lo: s.fit.lo, hi: s.fit.hi, unit: s.unit, color: c.color, xa: hit.xa, sig: [c, s.fit.par.map(x => x.v), s.fit.lo, s.fit.hi, s.fit.eq] }]; });
 }
@@ -128,7 +146,7 @@ function dataFrom(d) {
   if (!d || ['example', 'paste', 'chart', 'formula', 'trace'].includes(d.from) && !d.files?.length) return d?.fn ? 'Calculated' : d?.from === 'example' ? 'Example data' : '';
   const f = d.files || [], one = f[0]; return f.length > 1 ? `${f.length} files, latest ${dayOf(Math.max(...f.map(x => x.mtime)))}` : one ? `${one.path.split('/').at(-1)}, ${dayOf(one.mtime)}` : `${d.name || ''}${d.when ? ', ' + dayOf(d.when) : ''}`;
 }
-function sourceText(p, data = deck.data) { const q = p.source; if (!q) return ''; const file = q.file === false ? '' : [...new Set(plotSources(p).map(w => dataFrom(data?.[w.d])).filter(Boolean))].join('; '), note = fillText(q.note || '').trim(); return [file && 'Source: ' + file, note].filter(Boolean).join('. '); }
+function sourceText(p, data = deck.data) { const q = p.source; if (!q) return ''; const file = q.file === false ? '' : [...new Set([...plotSources(p), ...(p.over || [])].map(w => dataFrom(data?.[w.d])).filter(Boolean))].join('; '), note = fillText(q.note || '').trim(); return [file && 'Source: ' + file, note].filter(Boolean).join('. '); }
 const sourceForm = p => `<label class="chk"><input type="checkbox" data-src="on"${p.source ? ' checked' : ''}> Source line under the plot</label><div class="src-more"${p.source ? '' : ' hidden'}><label>Test conditions<input data-src="note" value="${esc(p.source?.note || '')}" placeholder="25 °C, 48 V supply, run 14" maxlength="160"></label><label class="chk"><input type="checkbox" data-src="file"${p.source?.file === false ? '' : ' checked'}> File name and date</label></div>`;
 /* Changes the plot from what the form above says. */
 function readSource(p, el) { const g = k => el.querySelector(`[data-src=${k}]`), on = g('on').checked, note = g('note').value.trim(); if (!on) { delete p.source; return; } p.source = { ...(note && { note }), ...(!g('file').checked && { file: false }) }; }

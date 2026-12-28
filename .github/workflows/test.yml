@@ -22,7 +22,7 @@ jobs:
           - mobile smart-ink pen-mode shell
           - sidequest-meeting floorplan walls floor-shape decisions
           - scenarios back interface backdrops dropdown choose-slide
-          - values plot-engine plots plotline
+          - values plot-engine plots plotline plot-links
           - partlist engineering arrange-slides
           - chance ranges-engine ranges attack-engine attack
           - routing guidance live-examples places

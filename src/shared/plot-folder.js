@@ -27,10 +27,10 @@ const PlotFolder = (() => {
     for (const id of ids) {
       const d = deck.data?.[id]; if (!d?.files) continue;
       const sh = deck.scenes.flatMap(plotsOf).find(p => p.data === id)?.sheet || '';
-      try { const n = await read(d), was = dataTable(d, sh), next = await packData({ ...d, fileId: undefined, ...n, name: d.name }); if (quiet && d.fileId && d.fileId !== next.fileId) dropIds.push(d.fileId); got.set(id, [next, was?.n, sh]); } catch (e) { bad.push(e.message); }
+      try { const n = await read(d); if (d.link) n.sheets = [sheetIn(n.sheets, d.link.sheet)]; const was = dataTable(d, sh), next = await packData({ ...d, fileId: undefined, ...n, name: d.name }); if (quiet && d.fileId && d.fileId !== next.fileId) dropIds.push(d.fileId); got.set(id, [next, was?.n, sh]); } catch (e) { bad.push(e.message); }
     }
     if (got.size) {
-      const put = () => { for (const [id, [d]] of got) if (deck.data?.[id]) { if (!d.fileId) delete d.fileId; deck.data[id] = d; } }; if (quiet) { put(); changed(PR.on); setTimeout(() => { for (const oldId of dropIds) if (!PlotShelf.uses(oldId)) { bigData.delete(oldId); FILES.mem.delete(oldId); vaultOp('delete', oldId).catch(() => {}); } }, 1000); } else mutate(put); if (PR.on) repaintPlots();
+      const put = () => { for (const [id, [d]] of got) if (deck.data?.[id]) { if (!d.fileId) delete d.fileId; deck.data[id] = d; if (typeof Links !== 'undefined') Links.spread(id); } }; if (quiet) { put(); changed(PR.on); setTimeout(() => { for (const oldId of dropIds) if (!PlotShelf.uses(oldId)) { bigData.delete(oldId); FILES.mem.delete(oldId); vaultOp('delete', oldId).catch(() => {}); } }, 1000); } else mutate(put); if (PR.on) repaintPlots();
       const [id, [d, was, sh]] = [...got][0], t = dataTable(d, sh), lost = [...new Set(deck.scenes.flatMap(s => plotsOf(s).filter(p => got.has(p.data)).flatMap(p => { const q = dataTable(deck.data[p.data], p.sheet); return q ? bindPlot(p, q).missing : []; })))];
       if (!quiet || lost.length) toast(lost.length ? `Refreshed, but ${lost.slice(0, 3).join(', ')} ${lost.length > 1 ? 'are' : 'is'} no longer in the file` : got.size > 1 ? `Refreshed ${got.size} files` : `Refreshed ${dataName(d)}${t ? `: ${t.n.toLocaleString()} rows${was != null && was !== t.n ? `, was ${was.toLocaleString()}` : ''}` : ''}`);
     }

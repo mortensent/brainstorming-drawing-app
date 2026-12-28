@@ -56,7 +56,7 @@ function mergeData(data) {
   const to = new Map(), fresh = []; for (const [id, d] of Object.entries(data || {})) { const same = d2 => d2 && JSON.stringify([d2.sheets, d2.fileId, d2.prep]) === JSON.stringify([d.sheets, d.fileId, d.prep]), have = Object.entries(deck.data || {}).find(([, d2]) => same(d2)); if (have) { to.set(id, have[0]); continue; } const n = deck.data?.[id] ? uid('d') : id; (deck.data ??= {})[n] = { ...clone(d), id: n }; to.set(id, n); fresh.push(n); }
   for (const n of fresh) moveRefs(deck.data[n], to); return to;
 }
-function moveData(plots, to) { for (const p of plots) { if (to.has(p.data)) p.data = to.get(p.data); for (const w of p.swap || []) if (to.has(w.d)) w.d = to.get(w.d); for (const c of p.curves || []) if (c.plot && to.has(c.plot.data)) c.plot.data = to.get(c.plot.data); } }
+function moveData(plots, to) { for (const p of plots) { if (to.has(p.data)) p.data = to.get(p.data); for (const w of [...(p.swap || []), ...(p.over || [])]) if (to.has(w.d)) w.d = to.get(w.d); for (const c of p.curves || []) if (c.plot && to.has(c.plot.data)) c.plot.data = to.get(c.plot.data); } }
 function pastePlots(c, s) {
   mutate(() => { const list = clone(c.plots); moveData(list, mergeData(c.data)); for (const p of list) { if (plotById(s, p.id)) { p.id = uid('p'); p.x = clamp(p.x + 40, 0, Math.max(0, W - p.w)); p.y = clamp(p.y + 40, 0, Math.max(0, H - p.h)); } (s.c.plots ??= []).push(p); st.edSel = 'p:' + p.id; } }); toast('Plot pasted');
 }

@@ -5,7 +5,7 @@
 const Grid = (() => {
   const ROW = 29, SPARE = 14; let sc = null, t = null, o = null, sel = null, wide = [], own = false, box = null, hot = null, frame = 0, top0 = -1, asked = false;
   const rows = () => t.n + (own ? SPARE : 1), norm = s => ({ r0: Math.min(s.r, s.R), r1: Math.max(s.r, s.R), c0: Math.min(s.c, s.C), c1: Math.max(s.c, s.C) }), whole = () => sel && norm(sel).c0 === 0 && norm(sel).c1 === t.cols.length - 1 && sel.rows, here = () => ({ id: Plotter.draft.data, sheet: sheetName(Plotter.draft.data, Plotter.draft.sheet) });
-  const plain = () => { const { id, sheet } = here(); return !!sheetIn(doc.data[id]?.sheets || [], sheet)?.grid && !prepOf(doc.data[id], sheet).length; };
+  const plain = () => { const { id, sheet } = here(); return !!sheetIn(doc.data[id]?.sheets || [], sheet)?.grid && !Links.rawOf(doc.data[id]) && !prepOf(doc.data[id], sheet).length; };
   /* A worked-out number is kept in full and shown short. */
   const brief = (q, v) => v.length > 9 && q.kind === 'num' && Number.isFinite(+v) ? String(+(+v).toPrecision(6)) : v;
   const width = c => { let m = Math.max(9, c.name.length, (c.unit || '').length); const k = Math.max(1, Math.floor(c.vals.length / 80)); for (let i = 0; i < c.vals.length; i += k) m = Math.max(m, brief(c, c.vals[i]).length); return clamp(Math.round(m * 7.6 + 28), 96, 250); };

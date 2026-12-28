@@ -31,12 +31,12 @@ const PlotKit = (() => {
     const raw = [], names = g != null ? [...new Set(c[g].vals)].filter(Boolean).slice(0, 8) : [null];
     ys.forEach((yi, k) => {
       const xi = xFor(yi), Xi = c[xi], o = { ...opt.all, ...opt.col?.[yi] }, e = Object.fromEntries(errs.filter(i => yFor(i) === yi).map(i => [roles[i], c[i].nums]));
-      names.forEach((nm, j) => {
+      (c[yi].over ? [null] : names).forEach((nm, j, all) => {   /* a line from another table is one line, whatever the groups are */
         const rows = []; for (let i = 0; i < t.n; i++) if (Number.isFinite(c[yi].nums[i]) && (nm == null || c[g].vals[i] === nm) && (!Xi || Xi.vals[i] !== '')) rows.push(i);
-        const pick = a => a && rows.map(i => a[i]), y = pick(c[yi].nums), pct = !(e.e || e.ep || e.em) && o.pct ? y.map(v => Math.abs(v) * o.pct / 100) : null, slot = g != null ? j + k * names.length : k;
+        const pick = a => a && rows.map(i => a[i]), y = pick(c[yi].nums), pct = !(e.e || e.ep || e.em) && o.pct ? y.map(v => Math.abs(v) * o.pct / 100) : null, slot = raw.length, mine = !c[yi].over;
         const S = { col: yi, axis: roles[yi], unit: c[yi].unit, base: c[yi].name, name: nm == null ? o.name || c[yi].name : ys.length > 1 ? `${o.name || c[yi].name}, ${nm}` : nm, group: nm,
-          color: names.length < 2 && o.color != null ? L.hues[o.color] : L.hues[slot] || L.off, o, x: Xi ? pick(Xi.kind === 'num' ? Xi.nums : Xi.vals) : rows.map((_, i) => i + 1), y,
-          ep: pct || pick(e.ep || e.e) || (e.em ? y.map(() => 0) : null), em: pct || pick(e.em || e.e) || (e.ep ? y.map(() => 0) : null), ex: pick(e.ex) || null, text: l != null ? pick(c[l].vals) : null, size: s != null ? pick(c[s].nums) : null, flags: [], masked: [], fit: null, rows };
+          color: all.length < 2 && o.color != null ? L.hues[o.color] : L.hues[slot] || L.off, o, x: Xi ? pick(Xi.kind === 'num' ? Xi.nums : Xi.vals) : rows.map((_, i) => i + 1), y,
+          ep: pct || pick(e.ep || e.e) || (e.em ? y.map(() => 0) : null), em: pct || pick(e.em || e.e) || (e.ep ? y.map(() => 0) : null), ex: pick(e.ex) || null, text: l != null && mine ? pick(c[l].vals) : null, size: s != null && mine ? pick(c[s].nums) : null, flags: [], masked: [], fit: null, rows: mine ? rows : null };
         if (!plain && (o.fit?.model || o.out?.by || o.out?.mask?.length)) {
           const F = xa && o.fit?.model ? o.fit : null, O = o.out, key = JSON.stringify([xi, nm, F, O, roles, errOf, o.pct]);
           Object.assign(S, once(c[yi], key, () => {
@@ -247,9 +247,9 @@ const PlotKit = (() => {
 
   /* One sentence that says what the plot shows, so a screenshot explains itself. */
   function sentence(C, id) {
-    const list = a => a.length > 3 ? `${a[0]}, ${a[1]} and ${a.length - 2} more` : a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : a[0], n = i => C.c[i].name, y1 = C.ys.filter(i => C.roles[i] === 'y'), y2 = C.ys.filter(i => C.roles[i] === 'y2');
+    const list = a => a.length > 3 ? `${a[0]}, ${a[1]} and ${a.length - 2} more` : a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : a[0], n = i => C.c[i].over ? C.S.find(s => s.col === i)?.name ?? C.c[i].name : C.c[i].name, y1 = C.ys.filter(i => C.roles[i] === 'y'), y2 = C.ys.filter(i => C.roles[i] === 'y2');
     if (!C.ys.length) return 'Give at least one column the Y1 role to see a plot.';
-    const xs = [...new Set(C.ys.map(i => C.xFor(i)).filter(i => i != null))];
+    const xs = [...new Set(C.ys.map(i => C.xFor(i)).filter(i => i != null).map(i => C.ys.some(y => C.c[y].over) ? C.c[i].name : i))];
     let s = C.Z ? `${C.Z.name} at each ${C.X?.name ?? 'X'} and ${n(C.ys[0])}` : [y1.length && list(y1.map(n)) + (y2.length ? ' on the left' : ''), y2.length && list(y2.map(n)) + ' on the right'].filter(Boolean).join(', ') + (xs.length > 1 ? ', each against its own X' : C.X ? ` against ${C.X.name}` : ', in reading order');
     if (C.G) s += `, one per ${C.G.name}`;
     const e = C.roles.flatMap((r, i) => ERR.includes(r) ? [[i, C.yFor(i)]] : []).filter(p => p[1] != null);
