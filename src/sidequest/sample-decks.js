@@ -350,7 +350,7 @@ function demoDeck(key) {
   d.id = 'demo-' + m.key; d.demo = m.key; d.seed = 'demo-' + m.key; return d;
 }
 function blankDeck() { const d = build('Untitled presentation', 'midnight', [{ k: 'a', t: 'title', key: true, c: { title: 'Untitled presentation', sub: 'Subtitle' } }]); if (companyTemplate()?.forNew !== false) applyCompanyTemplate(d); return d; }
-function autoLayoutDeck(d, snake) { const keep = deck; deck = d; A = null; autoLayout(snake); deck = keep; A = null; VAL.index = null; }
+function autoLayoutDeck(d, snake) { const keep = deck, keepA = A; deck = d; A = null; try { autoLayout(snake); } finally { deck = keep; A = d === keep ? null : keepA; VAL.index = null; } } /* the open one may be on show */
 function normalize(d) {
   migrate(d, 'deck');
   d.scenes = (d.scenes || []).map(s => ({ ...blankScene(s.template), ...s, c: { ...blankScene().c, ...(s.c || {}), diagram: { boxes: [], links: [], ...(s.c?.diagram || {}) } }, detours: s.detours || [] }));

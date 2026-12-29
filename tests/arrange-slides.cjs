@@ -80,6 +80,9 @@ const sq=fs.readFileSync('app/sidequest/index.html','utf8').replace(/\}\)\(\);\s
     const swipe=async(loc,dy)=>{const b=await loc.boundingBox(),x=b.x+b.width/2,y=b.y+b.height/2;await touch('touchStart',x,y);for(let i=1;i<=8;i++){await touch('touchMove',x,y+dy*i/8);await t.waitForTimeout(16)}await touch('touchEnd')};
     await swipe(row('b',t).locator('.th'),-60);await ok(t,'abcdef');await t.evaluate(()=>{document.querySelector('#outline').scrollTop=0});await t.waitForTimeout(300);
     await row('a',t).tap();await shot(t,'tablet');const by=(await row('b',t).boundingBox()).y,ay=(await row('a',t).locator('.grip').boundingBox()).y;await swipe(row('a',t).locator('.grip'),by-ay+190);l=await look(t);assert.notEqual(l.main[0],'a');assert.deepEqual(l.issues,[]);
+    // the map: the two ＋ buttons on a slide stay small, whatever slides of other kinds call their parts
+    const m=await open({viewport:{width:1366,height:900}});await setup(m);await m.evaluate(()=>{hooks.st.view='map';hooks.render()});await m.locator('.mcard[data-card="b"]').hover();
+    for(const k of ['nx','sq']){const b=await m.locator(`.mcard[data-card="b"]>.cadd.${k}`).boundingBox();assert.ok(b&&b.width<=40&&b.height<=40,k+' '+JSON.stringify(b))}
     assert.deepEqual(errors,[]);console.log('PASS adding, deleting and reordering slides beside the editor');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

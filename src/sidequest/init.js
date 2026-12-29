@@ -37,7 +37,7 @@ const session = AUDIENCE ? QS.get('session') : Array.from(crypto.getRandomValues
 const channel = session && 'BroadcastChannel' in window ? new BroadcastChannel('sidequest-' + session) : null;
 /* A talk shown by two devices (two-devices.js). Both run the presenter; what one does, the other follows.
      on      the other device is showing this talk too
-     screen  this is the laptop, which shows only the slides
+     screen  this is the laptop, which shows no more than the audience should see
      lead    this device was touched last: what happens here is sent, and what arrives late is ignored
      sim     this device works out values, dice and timers. The tablet does while the two are connected
      guest   the presentation on show is not from this app's library, and is not saved */

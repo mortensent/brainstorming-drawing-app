@@ -57,9 +57,9 @@ installed copy. To release: raise `version` in `desktop/package.json`, push, wai
 `bash desktop/publish.sh`. Installed copies look for a newer version at start and every six hours, and install it when
 they are closed.
 
-## Showing a tablet's slides
+## Together with a tablet
 
-In Side quest, **Show the tablet’s slides…** from ▾ beside **Present** puts a talk given from the Android app on this computer's whole screen: see [TWO-DEVICES.md](TWO-DEVICES.md).
+In Side quest, **Connect to tablet…** from ▾ beside **Present** links this computer to the Android app: it compares the presentations on the two, brings them into step, and lets the tablet drive the slides shown here. See [TWO-DEVICES.md](TWO-DEVICES.md).
 
 ## Bluetooth test
 

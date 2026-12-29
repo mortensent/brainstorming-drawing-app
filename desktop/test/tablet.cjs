@@ -14,10 +14,11 @@ function talk() {
   const scene = (id, title, next) => ({ id, x: next ? 0 : 400, y: 0, template: 'title', next, detours: [], c: { title } }), deck = { id: 'ktalk', title: 'From the tablet', theme: 'midnight', start: 'one', scenes: [scene('one', 'First slide', 'two'), scene('two', 'Second slide', null)] };
   const text = JSON.stringify(deck); let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < text.length; i++) { const c = text.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
   a = Math.imul(a ^ a >>> 16, 2246822507) ^ Math.imul(b ^ b >>> 13, 3266489909); b = Math.imul(b ^ b >>> 16, 2246822507) ^ Math.imul(a ^ a >>> 13, 3266489909); const mark = (4294967296 * (2097151 & b) + (a >>> 0)).toString(36) + '.' + text.length.toString(36), size = Buffer.byteLength(text);
-  tell({ what: 'connected' }); say({ t: 'hello', role: 'tablet', page: 'sidequest', v: 1, version: '1.48', show: null }); say({ t: 'say', h: 'Checking the version' }); say({ t: 'talk', mark, id: deck.id, title: deck.title, demo: null, updated: 1, rev: 0, clean: false, base: null, files: [] }); let held = '';
+  tell({ what: 'connected' }); say({ t: 'hello', role: 'tablet', page: 'sidequest', v: 2, version: '1.49', owe: false, busy: false, show: null }); say({ t: 'have', first: true, last: true, list: [{ id: deck.id, title: deck.title, mark, updated: 1, rev: 0, clean: false, base: null, files: [], miss: [] }], gone: [] }); let held = '';
   process.stdin.setEncoding('utf8').on('data', d => { const all = (held + d).split('\n'); held = all.pop(); for (const l of all) {
-    const m = JSON.parse(l); if (m.t === 'mine' && !m.held) { say({ t: 'doc', x: 'x1', total: size, mark, title: deck.title, keep: false, rev: 0, parts: [{ id: null, z: false, n: size, of: size }] }); say({ t: 'part', x: 'x1', s: Buffer.from(text).toString('base64') }); }
-    if (m.t === 'done') say(m.e ? { t: 'say', h: m.e } : { t: 'start', mark, at: 'one' }); if (m.t === 'again') { say({ t: 'at', id: 'one', hist: [], b: 0, tv: false }); setTimeout(() => say({ t: 'go', to: 'two', how: 'next', tr: { kind: 'slide', dir: { x: 1, y: 0 } } }), 900); }
-    if (m.t === 'go') { say({ t: 'say', h: 'Back to ' + m.to }); say({ t: 'stop' }); }
+    const m = JSON.parse(l); if (m.t === 'have' && m.first) setTimeout(() => say({ t: 'start', mark, id: deck.id, title: deck.title, demo: null, guest: false, at: 'one', updated: 1, rev: 0, clean: false, base: null, files: [] }), 600);
+    if (m.t === 'need') { say({ t: 'doc', x: 'x1', total: size, mark, title: deck.title, keep: false, rev: 0, parts: [{ id: null, z: false, n: size, of: size }] }); say({ t: 'part', x: 'x1', s: Buffer.from(text).toString('base64') }); }
+    if (m.t === 'showing') { say({ t: 'at', id: 'one', hist: [], b: 0, tv: false }); setTimeout(() => say({ t: 'go', to: 'two', how: 'next', tr: { kind: 'slide', dir: { x: 1, y: 0 } } }), 900); }
+    if (m.t === 'go') setTimeout(() => say({ t: 'go', to: 'two', how: 'next', tr: { kind: 'slide', dir: { x: 1, y: 0 } } }), 300); /* after control was turned off it still tries */
   } }).on('end', () => process.exit(0));
 }

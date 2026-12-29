@@ -1,36 +1,43 @@
-# Presenting from a tablet on a laptop
+# A tablet and a laptop together
 
-The laptop shows the slides on its whole screen. The tablet is the presenter's view, with notes, timing, the next slide
-and the points still to come in grey. Either can be used: the slide, the points, values, ink, the scratchpad, the map
-and 3D models stay the same on both. The two are linked by Bluetooth, so no network is needed.
+Connect the two by Bluetooth, see which presentations are the same on both, and present from either. The laptop shows the
+slides on its whole screen. The tablet is the presenter's view, with notes, timing, the next slide and the points still
+to come in grey, and it can move the slides and draw. No network is needed.
 
-## To use it
+## Connecting
 
-1. On the tablet, open a presentation in Side quest and choose **Present with a laptop…** from ▾ beside **Present**.
-2. On the laptop, open Side quest in the Windows app and choose **Show the tablet’s slides…** from ▾ beside **Present**.
+1. On the tablet, open Side quest and choose **Connect to laptop…** from ▾ beside **Present**.
+2. On the laptop, open Side quest in the Windows app and choose **Connect to tablet…** from ▾ beside **Present**.
 3. The first time, pair the two as the screens describe, then choose the tablet on the laptop. It is remembered.
-4. When both say **Ready**, press **Start presenting** on either.
 
-**Esc** on the tablet ends the talk for both. On the laptop it asks first. Notes, questions and timing stay on the
-tablet: their keys do nothing on the laptop. A hidden slide opened on the tablet is not shown on the laptop.
+The name of the other device then stands beside **Present** on both. Tap it to come back to the list. For twelve hours
+the two connect again by themselves, also after a change of app, until **Disconnect** is pressed.
 
-If the connection drops, both carry on. When it is back, the one that was used last is right, and the other follows.
-If the tablet's app was closed, connect again and choose **Carry on from there**.
+## The same on both
 
-## The same version on both
+The list shows each presentation: *Same on both*, *Only on the laptop*, *Newer on this tablet* or *Changed on both*.
+**Sync** brings one into step and **Sync all** every one that has a clear newest version, from either device.
 
-The two compare a fingerprint of the presentation. If they differ, the one that is behind asks the server. If it cannot
-get the new version there, both screens offer to
+- The device that is behind gets it from the server. If it cannot, it comes over Bluetooth.
+- What would take more than a minute over Bluetooth goes over Wi-Fi: the tablet starts a network of its own for as long
+  as it takes, and the laptop joins it and then goes back to its own. If that fails, Bluetooth is used.
+- When both have changed, **Choose…** asks which one both should have. The other is kept as a copy.
+- After a drop it goes on by itself, and attachments that arrived whole are not sent again.
 
-- send it from the other device, with the time it takes,
-- or use the older version on both for this talk. The newer one stays as it was.
+The server keeps up to 20 earlier versions of a document.
 
-When both have changed, neither is overwritten: choose which to use for this talk. If sending would take more than a
-minute over Bluetooth, Wi-Fi is offered first. The tablet starts a Wi-Fi network of its own for as long as it takes, and
-the laptop joins it and then goes back to its own. Bluetooth stays connected meanwhile. Attachments that arrived whole
-are not sent again after a drop.
+## Presenting
 
-The server keeps up to 20 earlier versions of a document, so that either device can also get the older one there.
+Press **Present** on either, as always. The other one joins. **Esc** on either ends it on both.
+
+- Whichever was touched last leads: the slide, points, values, ink, the scratchpad, the map and 3D models follow.
+- The version of the device that starts is shown. If the other one lacks it, a small one is sent at once. For a large one
+  the talk starts anyway, and a button says how long sending takes. Work of its own on the other device stays as it is.
+- On the laptop the usual bar comes when the mouse moves. **Turn off tablet** in it makes the laptop ignore the tablet
+  at once, and both go on by themselves. **Turn on tablet** brings the tablet to the slide the laptop is on.
+- If the connection drops, both carry on. When it is back, the one that was used last is right, and the other follows.
+  If either app was closed, it takes the talk up again once it is open.
+- Timing and the handout are kept on the tablet. A hidden slide opened on one is not shown on the other.
 
 ## How it works
 
@@ -45,6 +52,10 @@ The server keeps up to 20 earlier versions of a document, so that either device 
   everything `again`.
 - **The tablet works out values, dice and timers** while the two are connected. The laptop sends each input that was
   changed on it. An answer that was on its way before the last change does not undo that change.
+- **One calls, the other joins.** The device where Present was pressed sends `start` with the fingerprint of its version.
+  The other answers `showing` once it has the slides up, or `need` with what it lacks. Until then each is on its own.
+- **Both know both lists.** Each sends a line for every presentation: fingerprint, server version, attachments, and what
+  the two last had in common, which tells who has changed. The tablet keeps the queue of what is to be synced.
 - **States are not queued.** Of a slider, a camera or a laser dot only the latest is sent. Slides, points and ink are
   sent in order.
 

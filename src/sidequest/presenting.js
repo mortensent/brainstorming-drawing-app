@@ -3,7 +3,7 @@ const PR = { on: false, id: null, hist: [], t0: 0, arr: 0, run: null, pauseAt: 0
 const presentEl = $('#present'), player = $('#player');
 let pbox = null;
 function present(startId, opt = {}) {
-  if (TWIN.swap) startId = TWIN.swap(startId);
+  TWIN.starting?.();
   reA(); PR.on = true; PR.id = startId; PR.built = null; PR.hist = []; PR.qaMs = PR.qaStart = 0; PR.t0 = PR.arr = Date.now(); PR.pauseAt = 0; PR.panel = PR.panel && !AUDIENCE;
   PV.clear(); if (!AUDIENCE) { PZ.clear(); KV.clear(); }
   for (const s of deck.scenes) if (s.c.doc?.views?.length) DVV.delete(s.id);
@@ -15,11 +15,11 @@ function present(startId, opt = {}) {
   PR.back = null; PR.shown = visibleNext(startId)?.id || firstSlide(); if (!AUDIENCE && TWIN.sim) loadValues(); startDecisionSession(); if (TWIN.sim) arriveValues(S(startId)); startMeeting(); layoutPlayer(); showNow(); rehearseHud();
   bc?.postMessage({ t: 'state', id: AUDIENCE ? PR.id : PR.shown, deck }); stepDecisions(); if (!AUDIENCE) sendValues();
   TWIN.began?.();
-  if (!AUDIENCE && !TWIN.screen && document.documentElement.requestFullscreen && !VIEWER) document.documentElement.requestFullscreen().catch(() => {});
+  if (!AUDIENCE && !TWIN.full?.() && document.documentElement.requestFullscreen && !VIEWER) document.documentElement.requestFullscreen().catch(() => {});
 }
 function exitPresent() {
-  if (AUDIENCE || TWIN.leave?.() === false) return;
-  const run = TWIN.screen ? null : PR.run; if (TWIN.screen) PR.run = null; if (run) { logVisit(); PR.run = null; PR.pauseAt = 0; if (VAL.set.size) run.values = [...VAL.set]; }
+  if (AUDIENCE) return; const elsewhere = TWIN.on && TWIN.screen; TWIN.leave?.();   // the tablet keeps the times of a talk on both
+  const run = elsewhere ? null : PR.run; if (elsewhere) PR.run = null; if (run) { logVisit(); PR.run = null; PR.pauseAt = 0; if (VAL.set.size) run.values = [...VAL.set]; }
   stopDecisionSession(); resetLive(); PR.on = false; mountPlots(); closeTravel(); bc?.postMessage({ t: 'values', set: [], calc: [] }); presentEl.classList.remove('on', 'panel', 'black', 'rehearsing', 'paused'); closeOverlays(); rehearseHud();
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   $('#app').style.visibility = '';
@@ -61,7 +61,7 @@ const travelTo = id => TV.on ? (TV.busy ? null : diveTo(id)) : jump(id);
 /* `far` is set when the other device moved: the transition it chose. */
 async function go(toId, how, detour, focus, far) {
   if (PR.busy || !toId || !far && !routeAllowed(toId,how)) return;
-  const from = S(PR.id), to = S(toId); if (!to || TWIN.screen && to.hidden) return;
+  const from = S(PR.id), to = S(toId); if (!to || TWIN.on && TWIN.screen && !TWIN.lead && to.hidden) return;
   const last = how === 'back' ? PR.hist[PR.hist.length - 1]?.tr : null;
   const tr = far?.tr || pickTransition(from, to, how, detour, last);
   if (TV.on) closeTravel();
