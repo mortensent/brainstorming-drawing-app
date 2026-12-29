@@ -18,4 +18,5 @@
 #appsw [data-update-check]{border:0;border-radius:9px;background:var(--accent-soft);color:var(--accent-ink);font:inherit;font-weight:600;min-height:42px;padding:8px 12px;cursor:pointer}
 #appsw [data-update-check]:disabled{opacity:.6;cursor:wait}
 #appsw [role=status]:not(:empty){margin-top:6px;font-size:13px}
-#appsw a.tool{font-size:13px;font-weight:600;color:var(--accent-ink);min-height:42px}
+#appsw button.tool{padding:8px 10px;background:none;border:0;font-family:inherit;text-align:left;cursor:pointer}
+#appsw .tool{font-size:13px;font-weight:600;color:var(--accent-ink);min-height:42px}

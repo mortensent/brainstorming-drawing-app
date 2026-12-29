@@ -42,6 +42,15 @@ A line with a material but no mass gets one worked out from the volume of its pa
 
 The model stays in the browser that opened it. **Backup** carries it to another device.
 
+### On a second screen
+
+Press the window button beside the model's name, or double-click the name, to give the model a window of its own. Drag it
+to another screen; it opens there again next time. The list then has the whole of the first window. Picking a line
+lights its part there, and picking a part finds its line here. **OK**, **Question** and **Change needed** can be marked
+in both, and undo covers both. **Show it here**, or closing that window, puts the model back.
+
+With a tablet connected, the model or the list can be on that instead: see [TWO-DEVICES.md](TWO-DEVICES.md).
+
 ## Reviewing
 
 **OK**, **Question** and **Change needed** are kept on each line, with remarks, and the bar along the top shows how far the review is. **To check** lists what looks wrong:
@@ -73,6 +82,6 @@ The same part used in several assemblies becomes one line, with how many are nee
 
 ## Where it lives
 
-`src/partlist/` holds the page: the list and saving (`store.js`), the table (`table.js`), the 3D model (`model.js`), the review panel (`panel.js`), the other views (`views.js`), and files, menus and keys (`shell.js`). Reading, adding up, checking, matching to 3D and comparing are in `src/shared/bom-core.js`, which Side quest uses too. The STEP reader and viewer are the ones Side quest uses (`app/sidequest/step/`).
+`src/partlist/` holds the page: the list and saving (`store.js`), the table (`table.js`), the 3D model (`model.js`), the list and model on two screens (`screens.js`), the review panel (`panel.js`), the other views (`views.js`), and files, menus and keys (`shell.js`). Reading, adding up, checking, matching to 3D and comparing are in `src/shared/bom-core.js`, which Side quest uses too. The STEP reader and viewer are the ones Side quest uses (`app/sidequest/step/`).
 
 A list is stored as `partlist.bom.<id>`, with a list of them in `partlist.index`. 3D models go in the browser's file store.

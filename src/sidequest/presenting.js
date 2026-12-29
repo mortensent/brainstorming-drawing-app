@@ -62,7 +62,7 @@ const travelTo = id => TV.on ? (TV.busy ? null : diveTo(id)) : jump(id);
 async function go(toId, how, detour, focus, far) {
   if (PR.busy || !toId || !far && !routeAllowed(toId,how)) return;
   const from = S(PR.id), to = S(toId); if (!to || TWIN.on && TWIN.screen && !TWIN.lead && to.hidden) return;
-  const last = how === 'back' ? PR.hist[PR.hist.length - 1]?.tr : null;
+  if (!far) TWIN.going(); const last = how === 'back' ? PR.hist[PR.hist.length - 1]?.tr : null;
   const tr = far?.tr || pickTransition(from, to, how, detour, last);
   if (TV.on) closeTravel();
   resetLive(); PR.busy = true; closeOverlays(); PR.hl = PR.pin = null; applyHL();

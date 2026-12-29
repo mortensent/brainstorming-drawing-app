@@ -224,6 +224,7 @@ node tests/plot-links.cjs
 node tests/plot-fit-column.cjs
 node tests/bom-engine.cjs
 node tests/partlist.cjs
+node tests/partlist-screens.cjs
 node tests/engineering.cjs
 node tests/arrange-slides.cjs
 node tests/chance-engine.cjs

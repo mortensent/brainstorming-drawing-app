@@ -46,6 +46,7 @@ button{cursor:pointer}
 
 /* panels */
 /* @inline shared/ui.css */
+/* @inline shared/pair.css */
 aside.panel{top:72px;bottom:12px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 aside.panel{background:var(--surface);z-index:22}
 #right{display:none;right:12px;width:308px;top:72px;bottom:auto;max-height:calc(100dvh - 156px)}

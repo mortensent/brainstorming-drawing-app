@@ -8,6 +8,7 @@
 /* @inline shared/editor-theme.css */
 /* @inline shared/app-switcher.css */
 /* @inline shared/ui.css */
+/* @inline shared/pair.css */
 /* @inline shared/phone.css */
 /* @inline partlist/style.css */
 </style></head>
@@ -31,7 +32,7 @@
 <main id="work">
  <section id="main"><div id="sum"></div><div id="view" tabindex="-1"></div></section>
  <div id="split" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the side"></div>
- <aside id="side"><div id="model"></div><div id="panel"></div></aside>
+ <aside id="side"><div id="model"></div><div id="panel"></div><div id="solo" hidden></div></aside>
 </main>
 <nav id="tabs" class="narrow" aria-label="Part of the page"><button type="button" data-tab="main">List</button><button type="button" data-tab="model">3D</button><button type="button" data-tab="panel">Review</button></nav>
 <section id="gallery" hidden aria-label="All lists">
@@ -58,8 +59,13 @@
 /* @inline partlist/table.js */
 /* @inline partlist/panel.js */
 /* @inline partlist/views.js */
+/* @inline partlist/screens.js */
 /* @inline partlist/shell.js */
 /* @inline shared/places.js */
+/* @inline shared/link.js */
+/* @inline shared/link-join.js */
+/* @inline shared/device-files.js */
+/* @inline shared/pair.js */
 /* @inline partlist/places.js */
 /* @inline shared/app-switcher.js */
 installAppSwitcher('partlist', '../', () => saveNow());

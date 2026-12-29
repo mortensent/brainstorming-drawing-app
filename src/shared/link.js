@@ -6,13 +6,16 @@
 const LINK_BEAT = 2000, LINK_DEAD = 7000;
 const linkPorts = {
   tablet() {
-    const b = window.Capacitor.Plugins.BluetoothLink; let n = 0;
+    const b = window.Capacitor.Plugins.BluetoothLink; let n = 0, on = null;
     return {
       role: 'tablet',
-      async start(on) {
-        b.addListener('link', m => { if (m.what === 'connected') { n = m.n; on.up(m.name); } else if (m.what === 'stopped') { n = 0; on.down('off'); } else if (m.n === n) { n = 0; on.down('lost'); } });
+      async start(to) {
+        on = to;
+        b.addListener('link', m => { if (m.what === 'connected') { if (m.n !== n) { n = m.n; on.up(m.name); } } else if (m.what === 'stopped') { n = 0; on.down('off'); } else if (m.n === n) { n = 0; on.down('lost'); } });
         b.addListener('line', m => { if (m.n === n) on.line(m.text); });
       },
+      /* What an earlier page left connected, or waiting: a change of app does not end it. */
+      async resume() { const s = await b.resume().catch(() => ({})); if (s.n && s.n !== n) { n = s.n; on.up(s.name, true); } return !!s.open; },
       ready: () => b.state(), allow: () => b.allow(), turnOn: () => b.turnOn(), visible: () => b.showToOthers(), settings: () => b.settings(),
       async open() { n = 0; try { await b.open(); return null; } catch (e) { return e.code || 'FAILED'; } },
       send: text => b.send({ text }).then(() => true, () => false), drop: () => b.drop(), close: () => b.close()
@@ -24,6 +27,7 @@ const linkPorts = {
     return {
       role: 'laptop',
       async start(fns) { on = fns; t.on(take); },
+      async resume(device) { const got = await t.resume().catch(() => 0); if (got) { n = got; name = device.name; on.up(name, true); } return !!got; },
       ready: () => t.list(), settings: () => t.settings(),
       /* The first news can overtake the answer that says which connection it is about, so it is held until then. */
       async open(device) { name = device.name; n = -1; early = []; n = await t.connect(device.address).catch(() => 0); for (const m of early.splice(0)) take(m); return n ? null : 'FAILED'; },
@@ -31,20 +35,21 @@ const linkPorts = {
     };
   }
 };
-function makeLink(port, { hello, up, down, message }) {
-  let on = false, heard = 0, said = 0, quiet = 0, pings = 0, timer = 0, tail = Promise.resolve(true); const waiting = new Map();
+/* The other device may load another page without the connection ending. The new page says hello and asks for one back (`re`). */
+function makeLink(port, { hello, up, down, moved, message }) {
+  let on = false, met = false, heard = 0, said = 0, quiet = 0, pings = 0, timer = 0, tail = Promise.resolve(true); const waiting = new Map();
   const send = m => write(JSON.stringify(m)), write = text => { if (!on) return Promise.resolve(false); said = performance.now(); return tail = tail.then(() => on && port.send(text), () => false); };
-  const ended = (why, more) => { const was = on; on = false; clearInterval(timer); for (const done of waiting.values()) done(NaN); waiting.clear(); down(why, more, was); };
+  const ended = (why, more) => { const was = on; on = met = false; clearInterval(timer); for (const done of waiting.values()) done(NaN); waiting.clear(); down(why, more, was); };
   const beat = () => { const t = performance.now(); if (t < quiet) { heard = t; return; } if (t - heard > LINK_DEAD) { port.drop(); return; } if (t - said >= LINK_BEAT - 100) send({ t: 'beat' }); };
   const L = {
     get on() { return on; }, send, write,
     start: () => port.start({
-      up(name) { on = true; heard = said = performance.now(); quiet = 0; tail = Promise.resolve(true); clearInterval(timer); timer = setInterval(beat, LINK_BEAT); send({ t: 'hello', ...hello() }); L.name = name; },
+      up(name, again) { on = true; met = false; heard = said = performance.now(); quiet = 0; tail = Promise.resolve(true); clearInterval(timer); timer = setInterval(beat, LINK_BEAT); L.name = name; send({ t: 'hello', ...hello(), ...(again && { re: 1 }) }); },
       down: ended,
       line(text) {
         heard = performance.now(); let m; try { m = JSON.parse(text); } catch { return; }
         if (m.t === 'ping') send({ t: 'pong', n: m.n }); else if (m.t === 'pong') { waiting.get(m.n)?.(performance.now()); waiting.delete(m.n); }
-        else if (m.t === 'quiet') quiet = performance.now() + m.ms; else if (m.t === 'hello') up(m, L.name); else if (m.t !== 'beat') message(m);
+        else if (m.t === 'quiet') quiet = performance.now() + m.ms; else if (m.t === 'hello') { quiet = 0; if (met) moved?.(); met = true; if (m.re) send({ t: 'hello', ...hello() }); up(m, L.name); } else if (m.t !== 'beat') message(m);
       }
     }),
     /* there and back, in milliseconds. NaN when nothing came back. */

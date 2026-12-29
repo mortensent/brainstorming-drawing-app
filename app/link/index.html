@@ -50,7 +50,8 @@
 #appsw [data-update-check]{border:0;border-radius:9px;background:var(--accent-soft);color:var(--accent-ink);font:inherit;font-weight:600;min-height:42px;padding:8px 12px;cursor:pointer}
 #appsw [data-update-check]:disabled{opacity:.6;cursor:wait}
 #appsw [role=status]:not(:empty){margin-top:6px;font-size:13px}
-#appsw a.tool{font-size:13px;font-weight:600;color:var(--accent-ink);min-height:42px}
+#appsw button.tool{padding:8px 10px;background:none;border:0;font-family:inherit;text-align:left;cursor:pointer}
+#appsw .tool{font-size:13px;font-weight:600;color:var(--accent-ink);min-height:42px}
 
 *{box-sizing:border-box}[hidden]{display:none!important}
 :root{--good:light-dark(#15803d,#4ade80);--fair:light-dark(#b45309,#fbbf24);--poor:light-dark(#b42318,#fda29b)}
@@ -176,13 +177,16 @@ window.appBack = appBack;
 const LINK_BEAT = 2000, LINK_DEAD = 7000;
 const linkPorts = {
   tablet() {
-    const b = window.Capacitor.Plugins.BluetoothLink; let n = 0;
+    const b = window.Capacitor.Plugins.BluetoothLink; let n = 0, on = null;
     return {
       role: 'tablet',
-      async start(on) {
-        b.addListener('link', m => { if (m.what === 'connected') { n = m.n; on.up(m.name); } else if (m.what === 'stopped') { n = 0; on.down('off'); } else if (m.n === n) { n = 0; on.down('lost'); } });
+      async start(to) {
+        on = to;
+        b.addListener('link', m => { if (m.what === 'connected') { if (m.n !== n) { n = m.n; on.up(m.name); } } else if (m.what === 'stopped') { n = 0; on.down('off'); } else if (m.n === n) { n = 0; on.down('lost'); } });
         b.addListener('line', m => { if (m.n === n) on.line(m.text); });
       },
+      /* What an earlier page left connected, or waiting: a change of app does not end it. */
+      async resume() { const s = await b.resume().catch(() => ({})); if (s.n && s.n !== n) { n = s.n; on.up(s.name, true); } return !!s.open; },
       ready: () => b.state(), allow: () => b.allow(), turnOn: () => b.turnOn(), visible: () => b.showToOthers(), settings: () => b.settings(),
       async open() { n = 0; try { await b.open(); return null; } catch (e) { return e.code || 'FAILED'; } },
       send: text => b.send({ text }).then(() => true, () => false), drop: () => b.drop(), close: () => b.close()
@@ -194,6 +198,7 @@ const linkPorts = {
     return {
       role: 'laptop',
       async start(fns) { on = fns; t.on(take); },
+      async resume(device) { const got = await t.resume().catch(() => 0); if (got) { n = got; name = device.name; on.up(name, true); } return !!got; },
       ready: () => t.list(), settings: () => t.settings(),
       /* The first news can overtake the answer that says which connection it is about, so it is held until then. */
       async open(device) { name = device.name; n = -1; early = []; n = await t.connect(device.address).catch(() => 0); for (const m of early.splice(0)) take(m); return n ? null : 'FAILED'; },
@@ -201,20 +206,21 @@ const linkPorts = {
     };
   }
 };
-function makeLink(port, { hello, up, down, message }) {
-  let on = false, heard = 0, said = 0, quiet = 0, pings = 0, timer = 0, tail = Promise.resolve(true); const waiting = new Map();
+/* The other device may load another page without the connection ending. The new page says hello and asks for one back (`re`). */
+function makeLink(port, { hello, up, down, moved, message }) {
+  let on = false, met = false, heard = 0, said = 0, quiet = 0, pings = 0, timer = 0, tail = Promise.resolve(true); const waiting = new Map();
   const send = m => write(JSON.stringify(m)), write = text => { if (!on) return Promise.resolve(false); said = performance.now(); return tail = tail.then(() => on && port.send(text), () => false); };
-  const ended = (why, more) => { const was = on; on = false; clearInterval(timer); for (const done of waiting.values()) done(NaN); waiting.clear(); down(why, more, was); };
+  const ended = (why, more) => { const was = on; on = met = false; clearInterval(timer); for (const done of waiting.values()) done(NaN); waiting.clear(); down(why, more, was); };
   const beat = () => { const t = performance.now(); if (t < quiet) { heard = t; return; } if (t - heard > LINK_DEAD) { port.drop(); return; } if (t - said >= LINK_BEAT - 100) send({ t: 'beat' }); };
   const L = {
     get on() { return on; }, send, write,
     start: () => port.start({
-      up(name) { on = true; heard = said = performance.now(); quiet = 0; tail = Promise.resolve(true); clearInterval(timer); timer = setInterval(beat, LINK_BEAT); send({ t: 'hello', ...hello() }); L.name = name; },
+      up(name, again) { on = true; met = false; heard = said = performance.now(); quiet = 0; tail = Promise.resolve(true); clearInterval(timer); timer = setInterval(beat, LINK_BEAT); L.name = name; send({ t: 'hello', ...hello(), ...(again && { re: 1 }) }); },
       down: ended,
       line(text) {
         heard = performance.now(); let m; try { m = JSON.parse(text); } catch { return; }
         if (m.t === 'ping') send({ t: 'pong', n: m.n }); else if (m.t === 'pong') { waiting.get(m.n)?.(performance.now()); waiting.delete(m.n); }
-        else if (m.t === 'quiet') quiet = performance.now() + m.ms; else if (m.t === 'hello') up(m, L.name); else if (m.t !== 'beat') message(m);
+        else if (m.t === 'quiet') quiet = performance.now() + m.ms; else if (m.t === 'hello') { quiet = 0; if (met) moved?.(); met = true; if (m.re) send({ t: 'hello', ...hello() }); up(m, L.name); } else if (m.t !== 'beat') message(m);
       }
     }),
     /* there and back, in milliseconds. NaN when nothing came back. */
@@ -227,10 +233,10 @@ function makeLink(port, { hello, up, down, message }) {
 
 /* ------------------------------------------------------------------ getting two devices connected, and connected again
    The tablet waits; the laptop chooses a paired tablet once and from then on keeps trying it. Used by the Bluetooth
-   test and by a talk shown on two devices. `view` gives what to say and which buttons to show, `press` does what they say. */
+   test and by the connection between the apps (pair.js). `view` gives what to say and which buttons to show, `press` does what they say. */
 /* What Windows calls the ways a connection can fail. */
-const linkReason = page => ({ 10049: `The tablet answered, but ${page === 'the Bluetooth test' ? 'this test' : 'Side quest'} is not open on it.`, 10050: 'Bluetooth is off on this laptop.', 10047: 'This laptop has no Bluetooth that Windows can use.', 10060: 'The tablet did not answer. Is it on, near and waiting for the laptop?', 10064: 'The tablet did not answer. Is it on, near and waiting for the laptop?', 10061: 'The tablet refused the connection. Is it waiting for the laptop?', 10013: 'Windows did not allow the connection. Remove the tablet in Bluetooth settings and pair it again.' });
-function makeJoin(port, link, { kept, keep, changed, words }) {
+const linkReason = page => ({ 10049: `The tablet answered, but ${page === 'the Bluetooth test' ? 'this test' : 'Linkboard'} is not open on it.`, 10050: 'Bluetooth is off on this laptop.', 10047: 'This laptop has no Bluetooth that Windows can use.', 10060: 'The tablet did not answer. Is it on, near and waiting for the laptop?', 10064: 'The tablet did not answer. Is it on, near and waiting for the laptop?', 10061: 'The tablet refused the connection. Is it waiting for the laptop?', 10013: 'Windows did not allow the connection. Remove the tablet in Bluetooth settings and pair it again.' });
+function makeJoin(port, link, { kept, keep, changed, words, resume }) {
   const tablet = port.role === 'tablet', REASON = linkReason(words.page), B = (act, text, cls = '') => `<button type="button" data-act="${act}" class="${cls}">${text}</button>`;
   let device = kept.device || null, list = null, ready = null, refused = false, opened = false, why = null, retry = 0, looking = false, found = [], idle = true, fails = 0;
   const reason = () => why && (REASON[why.code] || `${why.text || 'It did not connect.'}${why.code ? ` (${why.code})` : ''}`);
@@ -245,7 +251,7 @@ function makeJoin(port, link, { kept, keep, changed, words }) {
   async function search() { list = null; changed(); try { list = await port.ready(); } catch (e) { list = { error: 'helper', text: e.message }; } changed(); }
   return {
     get device() { return device; }, get idle() { return idle; },
-    begin() { idle = false; if (tablet) look(); else if (device) to(device); else search(); },
+    async begin() { idle = false; if (resume && (tablet || device) && await port.resume(device)) { if (tablet) opened = true; else return; } if (idle) return; if (tablet) look(); else if (device) to(device); else search(); },
     async end() { idle = true; opened = false; why = null; clearTimeout(retry); await port.close(); },
     up() { fails = 0; if (!tablet) { kept.device = device; keep(); } why = null; },
     down(how, more) { if (how === 'failed') why = more; next(how); },
@@ -477,8 +483,8 @@ function installAppSwitcher(APP_ID, APP_ROOT, saveBeforeSwitch) {
     m.innerHTML = '<div class="ah">Apps</div>' + list.map(a => `<a role="menuitem" href="${esc(appHref(a))}" class="${a.id === APP_ID ? 'cur' : ''}" data-app="${esc(a.id)}"><span class="ai" style="background:${esc(a.bg || '#64748b')}">${a.icon || ''}</span><span class="at"><b>${esc(a.name)}</b><small>${esc(a.tagline || '')}</small></span>${a.id === APP_ID ? '<span class="ck">✓ open</span>' : ''}</a>`).join('')
       + (updates ? `<div class="ft"><div class="update-row"><span data-version>Version…</span>
         <button type="button" role="menuitem" data-update-check>Check for updates</button></div>
-        <div role="status" aria-live="polite"></div></div>${linkable ? `<a role="menuitem" class="tool" href="${appPage(APP_ROOT + 'link/')}" data-app="link">Bluetooth test: ${nativeApp ? 'drive a laptop from this tablet' : 'show slides driven by a tablet'}</a>` : ''}` : `<div class="ft">Ctrl-click to open an app in a new tab.</div>`);
-    if (updates) updateFooter(m);
+        <div role="status" aria-live="polite"></div></div>${linkable ? `${typeof Pair !== 'undefined' && Pair?.role ? `<button type="button" role="menuitem" class="tool" data-pair>${esc(Pair.label())}</button>` : ''}<a role="menuitem" class="tool" href="${appPage(APP_ROOT + 'link/')}" data-app="link">Bluetooth test</a>` : ''}` : `<div class="ft">Ctrl-click to open an app in a new tab.</div>`);
+    if (updates) updateFooter(m); const joint = m.querySelector('[data-pair]'); if (joint) joint.onclick = e => { e.stopPropagation(); closeApps(); Pair.openUp(); };
     const r = logo.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(r.left - 6, innerWidth - 338)) + 'px'; m.style.top = (r.bottom + 12) + 'px';
     m.classList.add('on'); logo.classList.add('open'); logo.setAttribute('aria-expanded', 'true'); (m.querySelector('a.cur') || m.querySelector('a'))?.focus();
   }

@@ -76,7 +76,21 @@ public class BluetoothLink extends Plugin {
     @PermissionCallback
     private void answered(PluginCall call) { state(call); }
 
-    /** Starts afresh, so a page that was reloaded is not left with a connection it knows nothing about. */
+    /** For a page that takes over from another one: the connection outlives the page, so changing app does not end it. */
+    @PluginMethod
+    public void resume(PluginCall call) {
+        JSObject r = new JSObject();
+        BluetoothSocket c;
+        synchronized (this) {
+            c = peer;
+            r.put("open", server != null);
+            if (c != null) r.put("n", count);
+        }
+        if (c != null) r.put("name", c.getRemoteDevice().getName());
+        call.resolve(r);
+    }
+
+    /** Starts afresh, whatever an earlier page left behind. */
     @PluginMethod
     public void open(PluginCall call) {
         BluetoothAdapter a = adapter();

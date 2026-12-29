@@ -13,7 +13,7 @@ if (location.protocol === 'app:' || location.href === 'about:blank') {
     server: ask('server'), setServer: ask('setServer'),
     prompt: (text, value) => ipcRenderer.sendSync('ask', text, value),
     onFlush: fn => { onFlush = fn; },
-    tablet: { list: ask('tabletList'), connect: ask('tabletConnect'), send: ask('tabletSend'), close: ask('tabletClose'), settings: ask('bluetoothSettings'), on: fn => { onTablet = fn; } },
+    tablet: { list: ask('tabletList'), connect: ask('tabletConnect'), send: ask('tabletSend'), close: ask('tabletClose'), resume: ask('tabletResume'), settings: ask('bluetoothSettings'), on: fn => { onTablet = fn; } },
     lane: { join: ask('laneJoin'), send: ask('laneSend'), leave: ask('laneLeave'), on: fn => { onLane = fn; } },
     stage: { screens: ask('screens'), show: ask('stageShow'), hide: ask('stageHide') },
     updates: { installed: ask('version'), check: ask('update') },

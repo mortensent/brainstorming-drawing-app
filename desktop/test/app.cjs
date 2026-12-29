@@ -97,6 +97,27 @@ parts.talk=async()=>{
   assert.match(got[0],/does not understand/);assert.deepEqual(got.slice(1),[{ok:true},{what:'line',text:'{"t":"hi"}'}]);assert.deepEqual(lines,['0123456789abcdef','hello']);tab.close();await close();
 };
 
+// ---- Partlist with the 3D model in a window of its own, for a second screen. The list is in a file, and only one window writes it.
+parts.screens=async()=>{
+  const {app,page,close}=await start('screens',{state:{server:''}}),X=path.join(TMP,'Two screens.partlist'),drawn=p=>p.frameLocator('iframe.step-view').locator('canvas').first().waitFor({timeout:40000});step.screens='list';await page.goto('app://linkboard/partlist/');await page.click('#gallery:not([hidden]) [data-open], [data-e=example]');await drawn(page);await answer(app,X);await act(page,'file');await is(page,'Two screens.partlist');
+  const size=()=>app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().map(w=>w.getBounds())),[big]=await size(),out=()=>Promise.all([app.waitForEvent('window'),page.click('.m-top [data-m=out]')]).then(([q])=>{q.setDefaultTimeout(15000);return q});step.screens='own window';const q=await out();await drawn(q);await page.waitForSelector('.m-away');assert.equal(await page.locator('iframe.step-view').count(),0);assert.ok(await q.evaluate(()=>!!window.desktop));
+  step.screens='chosen and judged';const row=page.locator('#view tr:has-text("Bearing block")');await row.locator('[data-k=name]').click();await q.waitForSelector('#solo b:has-text("Bearing block")');await q.click('#solo [data-st=ok]');await page.waitForSelector('#panel .judge .ok[aria-pressed=true]');const id=await row.getAttribute('data-id');await until(()=>read(X).rows.find(r=>r.id===id)?.st==='ok','the file has what was judged in the other window');await wait(1500);await is(page,'Two screens.partlist');
+  if(process.env.SHOTS)await q.screenshot({path:path.join(process.env.SHOTS,'desktop-screens.png')});
+  step.screens='moved';await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().find(w=>/screen=model/.test(w.webContents.getURL())).setBounds({x:300,y:120,width:700,height:560}));await wait(300);await Promise.all([q.waitForEvent('close'),page.click('.m-away [data-m=back]')]);await drawn(page);const q2=await out();await drawn(q2);const [a]=(await size()).filter(b=>b.width<big.width);assert.ok(Math.abs(a.x-300)<12&&Math.abs(a.width-700)<24,'where it was left: '+JSON.stringify(a));
+  step.screens='its screen is gone';await q2.close();await drawn(page);await page.evaluate(()=>localStorage.setItem('partlist.window','{"x":4000,"y":200,"w":700,"h":560}'));const q3=await out();await drawn(q3);const c=(await size()).find(b=>b.width<big.width);assert.ok(c.x>=0&&c.x<1920-600,'in view: '+JSON.stringify(c));
+  step.screens='closed with the list';const kept=()=>read(path.join(TMP,'screens/state.json')).bounds;await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().find(w=>/screen=model/.test(w.webContents.getURL())).close());await drawn(page);assert.ok(!kept()||kept().width!==700,'the main window keeps its own place');await out();await close();
+};
+
+// ---- the connection to a tablet goes on from app to app, and one window at a time has it
+parts.carry=async()=>{
+  if(process.env.LINKBOARD_EXE)return;process.env.LINKBOARD_LINK_HELPER=path.join(__dirname,'tablet.cjs');const {app,page,close}=await start('carry',{state:{server:''}}),chip=p=>p.waitForSelector('.tw-chip:has-text("Quiet tablet")'),same=p=>p.evaluate(()=>desktop.tablet.resume());
+  const ask=async p=>{await p.click('.logo');await p.click('#appsw [data-pair]')};step.carry='connect';await ask(page);await page.click('.dev:has-text("Quiet tablet")');await page.waitForSelector('#twindlg li:has-text("Tablet sketch"):has-text("Only on the tablet")');await page.click('#twindlg [data-act=close]');await chip(page);const n=await same(page);assert.ok(n>0);
+  for(const a of ['partlist','plotline','floorplan','sidequest']){step.carry=a;await page.goto(`app://linkboard/${a}/`);await chip(page);assert.equal(await same(page),n,'the same connection in '+a)}
+  step.carry='second window';const [q]=await Promise.all([app.waitForEvent('window'),page.evaluate(()=>{window.open('app://linkboard/floorplan/')})]);q.setDefaultTimeout(15000);await q.waitForSelector('.logo');await wait(1500);assert.equal(await q.locator('.tw-chip:visible').count(),0,'it does not take it by itself');await chip(page);
+  step.carry='asked for there';await ask(q);await chip(q);await q.waitForSelector('#twindlg li:has-text("Tablet sketch")');await page.waitForSelector('.tw-chip',{state:'hidden'});assert.equal(await same(page),0);
+  step.carry='back when that one is closed';await q.close();await chip(page);await close();
+};
+
 // ---- an installed copy finds a newer version, and installs it when it is closed. After the rest: it stops every copy.
 async function update(){
   const http=require('node:http'),{createHash}=require('node:crypto'),dist=path.join(ROOT,'dist/win'),setup=fs.readdirSync(dist).find(f=>/^Linkboard-Setup-.*\.exe$/.test(f)),body=fs.readFileSync(path.join(dist,setup)),home=path.dirname(process.env.LINKBOARD_EXE),feed=path.join(home,'resources/app-update.yml');

@@ -59,7 +59,7 @@ they are closed.
 
 ## Together with a tablet
 
-In Side quest, **Connect to tablet…** from ▾ beside **Present** links this computer to the Android app: it compares the presentations on the two, brings them into step, and lets the tablet drive the slides shown here. See [TWO-DEVICES.md](TWO-DEVICES.md).
+**Connect to tablet…** in the logo menu of any app links this computer to the Android app: it compares the documents on the two, brings them into step, opens one where the other left off, and lets the tablet drive the slides shown here. See [TWO-DEVICES.md](TWO-DEVICES.md).
 
 ## Bluetooth test
 

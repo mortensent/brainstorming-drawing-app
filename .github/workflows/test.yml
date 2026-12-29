@@ -23,7 +23,7 @@ jobs:
           - sidequest-meeting floorplan walls floor-shape decisions
           - scenarios back interface backdrops dropdown choose-slide
           - values plot-engine plots plotline plotline-layout plot-links plot-fit-column
-          - partlist engineering arrange-slides
+          - partlist partlist-screens engineering arrange-slides
           - chance ranges-engine ranges attack-engine attack
           - routing guidance live-examples places link
           - twin

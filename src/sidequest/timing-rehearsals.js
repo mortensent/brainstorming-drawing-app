@@ -66,7 +66,8 @@ function pace() {
 const fits = (q, p) => !p.B || questCost(q).add <= p.slack;
 
 /* ---- recording what happened: every visit, in order, with how long it lasted */
-function logVisit() { if (!PR.run) return; const now = PR.pauseAt || Date.now(); PR.run.visits.push({ id: PR.id, ms: now - PR.arr, qa:discussionMs(now) }); PR.qaMs = PR.qaStart = 0; PR.arr = now; }
+/* What the tablet looks at by itself during a talk on two devices is no visit; `told` says the laptop was on that slide. */
+function logVisit(id = PR.id, told) { if (!PR.run || TWIN.peek && !told) return; const now = PR.pauseAt || Date.now(); PR.run.visits.push({ id, ms: now - PR.arr, qa:discussionMs(now) }); PR.qaMs = PR.qaStart = 0; PR.arr = now; }
 const runKey = () => 'sidequest.run.' + (deck.demo ? 'demo:' + deck.demo : deck.id);
 const liveRuns = new Map();
 function saveRun(run) {

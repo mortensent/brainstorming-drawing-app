@@ -20,11 +20,11 @@ const Places = (() => {
   const able = (!!desk || web || !!droid) && window.parent === window;
   const APPS = /* @inline apps.json */;
   const KINDS = {
-    drawing: { app: 'linkboard', key: 'linkboard.doc.', noun: 'drawing', ext: 'linkboard', files: 'evidenceFiles', id: 'd' },
-    deck: { app: 'sidequest', key: 'sidequest.deck.', noun: 'presentation', ext: 'sidequest', files: '_files', id: 'k' },
+    drawing: { app: 'linkboard', key: 'linkboard.doc.', noun: 'drawing', ext: 'linkboard', files: 'evidenceFiles', id: 'd', index: 'linkboard.index', line: d => ({ updated: d.updated }) },
+    deck: { app: 'sidequest', key: 'sidequest.deck.', noun: 'presentation', ext: 'sidequest', files: '_files', id: 'k', index: 'sidequest.library', line: d => ({ theme: d.theme, updated: Date.now(), n: d.scenes.length, from: d.from }) },
     floorplan: { app: 'floorplan', key: 'floorplan.plan.', noun: 'floor plan', ext: 'floorplan', files: '_files', id: 'p' },
-    plotline: { app: 'plotline', key: 'plotline.doc.', noun: 'plot project', ext: 'plotline', files: 'files', id: 'g' },
-    partlist: { app: 'partlist', key: 'partlist.bom.', noun: 'parts list', ext: 'partlist', files: 'file', id: 'b' },
+    plotline: { app: 'plotline', key: 'plotline.doc.', noun: 'plot project', ext: 'plotline', files: 'files', id: 'g', index: 'plotline.index', line: d => ({ updated: d.updated, plots: d.plots.map(p => ({ id: p.id, name: p.name || p.cols.filter((_, i) => ['y', 'y2', 'z'].includes(p.roles[i])).slice(0, 2).join(', '), type: p.type })) }) },
+    partlist: { app: 'partlist', key: 'partlist.bom.', noun: 'parts list', ext: 'partlist', files: 'file', id: 'b', index: 'partlist.index', line: d => ({ rev: d.rev || '', updated: d.updated, lines: d.rows.length, ...(d.model && { model: true }) }) },
   };
   const appOf = kind => APPS.find(a => a.id === KINDS[kind].app) || { name: kind, path: '', bg: '#64748b', icon: '' };
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -128,17 +128,19 @@ const Places = (() => {
   /* A document from outside, checked and with its attachments put away. */
   async function ready(text, kind) {
     let d; try { d = JSON.parse(text); } catch { throw Error('This file is damaged, or not one of these documents'); } if (!KINDS[d?.schemaKind]) throw Error('This is not a document from one of these apps'); if (kind && d.schemaKind !== kind) throw Error(`This is a ${KINDS[d.schemaKind].noun}`);
-    if (typeof d.id !== 'string' || !/^[\w.:-]{1,120}$/.test(d.id)) d.id = fresh(kind || d.schemaKind); A.check(d); return unpack(d.schemaKind, d);
+    if (typeof d.id !== 'string' || !/^[\w.:-]{1,120}$/.test(d.id)) d.id = fresh(kind || d.schemaKind); if (d.schemaKind === A.kind) A.check(d); return unpack(d.schemaKind, d);
   }
   const fresh = kind => KINDS[kind].id + Array.from(crypto.getRandomValues(new Uint32Array(2)), n => n.toString(36)).join('');
-  function copy(d, word) { const q = JSON.parse(JSON.stringify(d)); q.id = fresh(A.kind); q.title = `${String(d.title || 'Untitled').slice(0, 160)} (${word})`; A.write(q); return q; }
+  /* Another app's document goes straight into its storage and its list; that app checks it when it opens it. */
+  function write(kind, d) { const K = KINDS[kind]; if (kind === A.kind) A.write(d); else if (K.index) saveIndexed(K.key + d.id, d, K.index, { id: d.id, title: d.title, ...K.line(d) }); else localStorage.setItem(K.key + d.id, JSON.stringify(d)); }
+  function copy(d, word, kind = A.kind) { const q = JSON.parse(JSON.stringify(d)); q.id = fresh(kind); q.title = `${String(d.title || 'Untitled').slice(0, 160)} (${word})`; write(kind, q); return q; }
 
   /* Opens a document from a place and keeps it tied to that place. Different work under the same id is kept as a copy. */
   async function take(text, place) {
     if (!(await A.flush())) throw Error('Save the open ' + KINDS[A.kind].noun + ' first'); const d = await ready(text, A.kind), id = d.id, mine = read(A.kind, id), r = rec(A.kind, id); let kept = null;
     if (mine) { const m = mark(A.kind, id); if (m !== markOf(d) && r?.mark !== m) kept = copy(mine, 'earlier, from this app'); } A.write(d); keep(A.kind, id, { ...place, mark: mark(A.kind, id), at: Date.now() }); await A.open(id); shown = id; sentRaw = raw(A.kind, id); setState('ok'); say(kept ? `Opened. Your other version is kept as “${kept.title}”` : `Opened “${d.title}”`);
   }
-  const goTo = (kind, ref) => { const a = appOf(kind); location.href = appPage((appOf(A.kind).path ? '../' : './') + a.path) + '?place=' + encodeURIComponent(ref); };
+  const pageOf = kind => appPage((appOf(A.kind).path ? '../' : './') + appOf(kind).path), goTo = (kind, ref) => { location.href = pageOf(kind) + '?place=' + encodeURIComponent(ref); };
   async function openServer(kind, id) { if (kind !== A.kind) { if (await A.flush()) goTo(kind, `server:${kind}:${id}`); return; } const r = await fetchFrom(kind, id, { type: 'server' }); await take(r.text, { type: 'server', ...r.place }); }
   async function openFile(path) {
     const f = await desk.read(path); if (f.error) throw Error(f.error); let kind; try { kind = JSON.parse(f.text).schemaKind; } catch {} if (KINDS[kind] && kind !== A.kind) { if (await A.flush()) goTo(kind, 'file:' + f.path); return; } await take(f.text, { type: 'file', path: f.path, name: f.name, stamp: f.stamp, size: f.text.length });
@@ -208,8 +210,10 @@ const Places = (() => {
     document.body.append(dlg); if (desk) recent = (await desk.recent()).filter(x => KINDS[x.kind]); draw(); dlg.showModal(); if (innerWidth > 700) dlg.querySelector('input').focus(); load();
   }
   const cut = s => { const i = s.indexOf(':'); return [s.slice(0, i), s.slice(i + 1)]; };
-  /* Work that is in this app only. Examples and the starting floor plans are not anybody's work. */
-  function unsent() { const out = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), kind = Object.keys(KINDS).find(n => k.startsWith(KINDS[n].key)); if (!kind) continue; const id = k.slice(KINDS[kind].key.length); if (!/^[\w.:-]{1,120}$/.test(id) || kind === 'floorplan' && !/^p/.test(id) || rec(kind, id)) continue; const d = read(kind, id); if (d && !d.example && !d.demo && d.id === id) out.push([kind, id]); } return out; }
+  /* Every document kept here, of all the apps. Examples and the starting floor plans are not anybody's work. */
+  function docs() { const out = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), kind = Object.keys(KINDS).find(n => k.startsWith(KINDS[n].key)), id = kind && k.slice(KINDS[kind].key.length); if (kind && /^[\w.:-]{1,120}$/.test(id) && !(kind === 'floorplan' && !/^p/.test(id))) out.push([kind, id]); } return out; }
+  /* Work that is in this app only. */
+  const unsent = () => docs().filter(([kind, id]) => { if (rec(kind, id)) return false; const d = read(kind, id); return d && !d.example && !d.demo && d.id === id; });
   async function sendEverything() {
     if (!(await A.flush())) return; let n = 0, bad = 0; for (const [kind, id] of unsent()) { keep(kind, id, { type: 'server', rev: 0, mark: '' }); const a = await push(kind, id); if (a.k === 'ok') n++; else { if (a.k === 'error') { forget(kind, id); bad++; } if (a.k === 'away') break; } }
     shown = null; say(`${n} saved to the server${bad ? `, ${bad} could not be sent because an attachment is missing` : ''}`); tick();
@@ -234,7 +238,7 @@ const Places = (() => {
   const greet = () => { if (!document.hidden && A) { look(); } };
 
   function start(adapter) {
-    if (!able) return; A = adapter; const anchor = A.anchor(); chip = document.createElement('button'); chip.type = 'button'; chip.hidden = true; chip.id = 'place'; chip.setAttribute('aria-haspopup', 'dialog'); chip.onclick = () => cur()?.r?.conflict ? settle() : panel(chip); anchor.after(chip);
+    A = adapter; if (!able) return; const anchor = A.anchor(); chip = document.createElement('button'); chip.type = 'button'; chip.hidden = true; chip.id = 'place'; chip.setAttribute('aria-haspopup', 'dialog'); chip.onclick = () => cur()?.r?.conflict ? settle() : panel(chip); anchor.after(chip);
     listAll().catch(() => {}).finally(() => { paint(); if (askedPlace) tell(() => askedPlace.startsWith('file:') ? desk ? openFile(askedPlace.slice(5)) : 0 : openServer(...cut(askedPlace.slice(7)))); sweep(); tick(); });
     setInterval(tick, 1200); setInterval(greet, 25000); addEventListener('focus', greet); addEventListener('online', () => { sweep(); send(); }); addEventListener('storage', e => { if (e.key?.startsWith('place.')) paint(); });
     if (!desk) { document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 's' && cur()?.r && !A.busy?.()) { e.preventDefault(); e.stopPropagation(); saveNow(); } }, true); return; }
@@ -245,15 +249,16 @@ const Places = (() => {
   async function saveNow() { if (!(await A.flush())) return; if (cur()?.r?.conflict) { settle(); return; } const a = await send(), r = cur()?.r; say(a.k === 'ok' ? `Saved ${r.type === 'file' ? 'in ' + r.name : 'on the server'}` : a.k === 'away' ? 'Saved here. The server gets it when it can be reached' : a.msg || words()[2]); }
   /* What the apps put in their own menus. */
   const menu = () => !usable() ? [] : [{ label: desk ? 'Open a file, or from the server…' : 'Open from the server…', d: desk ? 'Ctrl+O' : '', fn: openDialog }, desk && { label: 'Save to a file…', d: 'Ctrl+Shift+S', fn: () => tell(() => saveTo('file')) }, cur()?.r?.type !== 'server' && { label: 'Save to the server', fn: () => tell(() => saveTo('server')) }].filter(Boolean);
-  /* ---- what a talk on two devices needs (sidequest/two-devices.js) */
+  /* ---- what two connected devices need (shared/pair.js) */
   const versions = {
-    markOf, record: id => rec(A.kind, id), push: id => A.id() === id ? send() : push(A.kind, id),
-    /* One particular version from the server, as text or as its line in the list. Null when it is not to be had. */
-    async get(id, rev, line) { try { const a = await ask(`${at(A.kind, id)}?rev=${rev}${line ? '&meta=1' : ''}`, {}, line ? 5000 : 120000); if (!a.ok) return null; const j = line ? await a.json() : null; if ((line ? j.rev : +a.headers.get('X-Rev')) !== rev) return null; return j || await ready(await a.text(), A.kind); } catch { return null; } },
-    /* Puts a version in this app. Work here that is nowhere else is kept as a copy. */
-    async put(d, rev, show) {
-      await A.flush(); const { id } = d, kind = A.kind, mine = read(kind, id), r = rec(kind, id), m = mine && mark(kind, id), kept = mine && m !== markOf(d) && r?.mark !== m ? copy(mine, 'my version') : null;
-      A.write(d); if (rev) keep(kind, id, { type: 'server', rev, mark: mark(kind, id), at: Date.now() }); if (show) { await A.open(id); shown = id; sentRaw = raw(kind, id); } return kept?.title || null;
+    docs, raw, read, mark, markOf, pageOf, appOf, eachFile, files, noun: kind => KINDS[kind].noun, app: () => A, typing, record: rec, push: (kind, id) => A.kind === kind && A.id() === id ? send() : push(kind, id),
+    listed(kind) { try { return new Map(JSON.parse(store.get(KINDS[kind].index) || '[]').map(x => [x.id, x.updated])); } catch { return new Map(); } },
+    /* One particular version from the server. Null when it is not to be had. */
+    async get(kind, id, rev) { try { const a = await ask(`${at(kind, id)}?rev=${rev}`, {}, 120000); return !a.ok || +a.headers.get('X-Rev') !== rev ? null : await ready(await a.text(), kind); } catch { return null; } },
+    /* Puts a version in this app. Work here that is nowhere else is kept as a copy. `known`: what this version came from. */
+    async put(kind, d, rev, show, known) {
+      if (kind === A.kind) await A.flush(); const { id } = d, mine = read(kind, id), r = rec(kind, id), m = mine && mark(kind, id), kept = mine && m !== markOf(d) && r?.mark !== m && m !== known ? copy(mine, 'my version', kind) : null;
+      write(kind, d); if (rev) keep(kind, id, { type: 'server', rev, mark: mark(kind, id), at: Date.now() }); if (show) { await A.open(id); shown = id; sentRaw = raw(kind, id); } return kept?.title || null;
     }
   };
   return { start, menu, versions, open: openDialog, get on() { return usable(); } };

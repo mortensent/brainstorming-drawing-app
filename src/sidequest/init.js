@@ -40,8 +40,9 @@ const channel = session && 'BroadcastChannel' in window ? new BroadcastChannel('
      screen  this is the laptop, which shows no more than the audience should see
      lead    this device was touched last: what happens here is sent, and what arrives late is ignored
      sim     this device works out values, dice and timers. The tablet does while the two are connected
+     peek    the tablet looks at something else by itself, and `apart` on the laptop while it does
      guest   the presentation on show is not from this app's library, and is not saved */
-const TWIN = { on: false, screen: false, lead: true, sim: true, guest: false, out() {}, touch() {}, act() {}, settings() {} };
+const TWIN = { on: false, screen: false, lead: true, sim: true, guest: false, look: false, peek: false, apart: false, going() {}, out() {}, touch() {}, act() {}, settings() {} };
 /* What the presenter does goes out here: to an audience window on this computer, and to the other device. */
 const bc = session ? { postMessage(m) { channel?.postMessage(m); TWIN.out(m); } } : null;
 

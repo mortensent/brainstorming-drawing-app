@@ -372,7 +372,8 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 #appsw [data-update-check]{border:0;border-radius:9px;background:var(--accent-soft);color:var(--accent-ink);font:inherit;font-weight:600;min-height:42px;padding:8px 12px;cursor:pointer}
 #appsw [data-update-check]:disabled{opacity:.6;cursor:wait}
 #appsw [role=status]:not(:empty){margin-top:6px;font-size:13px}
-#appsw a.tool{font-size:13px;font-weight:600;color:var(--accent-ink);min-height:42px}
+#appsw button.tool{padding:8px 10px;background:none;border:0;font-family:inherit;text-align:left;cursor:pointer}
+#appsw .tool{font-size:13px;font-weight:600;color:var(--accent-ink);min-height:42px}
 
 .oli{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:9px;cursor:pointer;font-size:13px;position:relative}
 .oli:hover{background:var(--hover)}.oli.sel{background:var(--accent-soft);color:var(--accent-ink)}
@@ -1986,7 +1987,7 @@ svg.sq{position:absolute;inset:0;width:1600px;height:900px;font-family:var(--fon
 @media (max-width:640px){.le-row{flex-wrap:wrap}.le-row input[data-name]{flex:1 1 100%;min-height:44px;font-size:16px}.layers-edit button:not(.btn){min-height:44px}.fxe-row{grid-template-columns:1fr 1fr 1fr 1fr 1fr}.fxe textarea,:is(.fxe-x,.fxe-row) input,.reqs-edit textarea{font-size:16px;min-height:44px}.rq-line{min-height:46px}}
 @media (prefers-reduced-motion:reduce){.tr-row,.tr-cell>i,.sq-step{transition:none!important;animation:none!important}}
 
-/* A tablet and a laptop, connected: two-devices.js. */
+/* A tablet and a laptop, connected: pair.js. */
 #twindlg{width:min(600px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;overflow:hidden;font-size:15px}
 #twindlg[open]{display:flex;flex-direction:column}
 .tw-in{flex:1;min-height:0;overflow:auto;padding:22px 22px 14px}
@@ -1998,6 +1999,7 @@ svg.sq{position:absolute;inset:0;width:1600px;height:900px;font-family:var(--fon
 .tw-in ul{list-style:none;margin:14px 0 0;padding:0}
 .tw-in li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 12px;min-height:44px;padding:9px 0;border-top:1px solid var(--line2)}
 .tw-in li b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tw-in li small{display:block;font-size:13.5px;color:var(--muted)}
+.tw-do{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.tw-in li.tw-h{display:block;min-height:0;padding:16px 0 6px;font-weight:650;color:var(--ink2)}
 .tw-more{grid-column:2/-1}.tw-two{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
 .tw-say :is(ol,ul){list-style:decimal;margin:10px 0 0;padding-left:22px;color:var(--ink2)}.tw-say li{display:list-item;min-height:0;margin:4px 0;padding:0;border:0}
 .tw-say li b{display:inline;white-space:normal}
@@ -2009,15 +2011,29 @@ svg.sq{position:absolute;inset:0;width:1600px;height:900px;font-family:var(--fon
 #twindlg .tw-off{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--field)}
 #twindlg footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;padding:12px 22px;border-top:1px solid var(--line2)}
 #twindlg footer label{margin-right:auto;color:var(--ink2)}#twindlg footer select{min-height:38px;margin-left:6px;padding:0 8px;border:0;border-radius:8px;background:var(--field);color:var(--ink);font:500 14px var(--font)}
-.tw-dot{flex:none;display:inline-block;width:9px;height:9px;border-radius:50%;background:#94a3b8}.tw-dot.wait{background:#f59e0b}.tw-dot.good{background:#22c55e}.tw-dot.bad{background:#ef4444}
-.tb.tw-chip{display:inline-flex;align-items:center;gap:7px;max-width:230px}.tb.tw-chip[hidden]{display:none}.tw-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tw-dot{flex:none;display:inline-block;box-sizing:border-box;width:9px!important;height:9px!important;padding:0;border-radius:50%;background:#94a3b8}.tw-dot.wait{background:#f59e0b}.tw-dot.good{background:#22c55e}.tw-dot.bad{background:#ef4444}
+.tw-chip[hidden]{display:none!important}
+.tw-chip:not([hidden]){display:inline-flex;align-items:center;gap:7px;max-width:230px}.tw-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:760px){.tw-chip span{display:none}}
+@media (max-width:560px){.tw-do{grid-column:2/-1;justify-content:flex-start}.tw-in{padding:18px 16px 12px}#twindlg footer{padding:12px 16px}#twindlg button:not(.dev){min-height:44px}.tw-in header{flex-wrap:wrap}}
+
+/* One talk on a tablet and a laptop: two-devices.js. What is the same in every app is in shared/pair.css. */
 #meetingBar .tw-meet:not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:34px}
 #ppanel .tw-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 18px;font-weight:600}.tw-row>div{display:flex;align-items:center;gap:9px}
 .tw-row button{flex:none;border:0;border-radius:9px;min-height:36px;padding:0 12px;background:rgba(255,255,255,.12);color:inherit;font:600 13px var(--font);cursor:pointer}
 /* the laptop with the slides: the bar comes with the mouse, and then leaves the slides to themselves */
 .farscreen #prehearse{display:none!important}.farscreen #present .questbar{transition:opacity .2s}.farscreen #present.idle .questbar{opacity:0}.farscreen #present.idle{cursor:none}
-@media (max-width:760px){.tb.tw-chip span{display:none}}
-@media (max-width:560px){.tw-in{padding:18px 16px 12px}#twindlg footer{padding:12px 16px}#twindlg button:not(.dev){min-height:44px}.tw-in header{flex-wrap:wrap}}
+.tw-row button[aria-pressed=true]{background:#fbbf24;color:#1c1917}
+/* looking at something the laptop does not show */
+#present.peeking #pstage{box-shadow:inset 0 0 0 4px #fbbf24}
+#peekbar{position:absolute;z-index:60;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;gap:8px;max-width:calc(100% - 24px);padding:8px;border-radius:16px;background:rgba(15,18,24,.94);color:#e6e9ef;box-shadow:0 12px 34px rgba(0,0,0,.45)}
+#peekbar[hidden]{display:none}#present.panel #peekbar{left:calc(50% - 200px);max-width:calc(100% - 424px)}
+#peekbar button{border:0;border-radius:10px;min-height:54px;font:600 15px var(--font);color:inherit;cursor:pointer}
+.pk-there{display:flex;align-items:center;gap:10px;min-width:0;padding:0 14px 0 6px;background:none;text-align:left}.pk-there:hover{background:rgba(255,255,255,.1)}.pk-there>span:last-child{min-width:0}
+.pk-there small{display:block;font-weight:500;font-size:13px;color:#aab3c2}.pk-there b{display:block;font-weight:600;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk-th{flex:none;width:96px;height:54px;border-radius:6px;overflow:hidden;position:relative;background:#fff}.pk-th>.slide{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+#peekbar .pk-show{flex:none;padding:0 22px;background:#fbbf24;color:#1c1917}#peekbar .pk-show:disabled{opacity:.55;cursor:default}
+@media (max-width:640px){.pk-th{display:none}.pk-there{padding-left:12px}#peekbar .pk-show{padding:0 16px}}
 </style>
 </head>
 <body>
@@ -2266,8 +2282,9 @@ const channel = session && 'BroadcastChannel' in window ? new BroadcastChannel('
      screen  this is the laptop, which shows no more than the audience should see
      lead    this device was touched last: what happens here is sent, and what arrives late is ignored
      sim     this device works out values, dice and timers. The tablet does while the two are connected
+     peek    the tablet looks at something else by itself, and `apart` on the laptop while it does
      guest   the presentation on show is not from this app's library, and is not saved */
-const TWIN = { on: false, screen: false, lead: true, sim: true, guest: false, out() {}, touch() {}, act() {}, settings() {} };
+const TWIN = { on: false, screen: false, lead: true, sim: true, guest: false, look: false, peek: false, apart: false, going() {}, out() {}, touch() {}, act() {}, settings() {} };
 /* What the presenter does goes out here: to an audience window on this computer, and to the other device. */
 const bc = session ? { postMessage(m) { channel?.postMessage(m); TWIN.out(m); } } : null;
 
@@ -10033,7 +10050,8 @@ function pace() {
 const fits = (q, p) => !p.B || questCost(q).add <= p.slack;
 
 /* ---- recording what happened: every visit, in order, with how long it lasted */
-function logVisit() { if (!PR.run) return; const now = PR.pauseAt || Date.now(); PR.run.visits.push({ id: PR.id, ms: now - PR.arr, qa:discussionMs(now) }); PR.qaMs = PR.qaStart = 0; PR.arr = now; }
+/* What the tablet looks at by itself during a talk on two devices is no visit; `told` says the laptop was on that slide. */
+function logVisit(id = PR.id, told) { if (!PR.run || TWIN.peek && !told) return; const now = PR.pauseAt || Date.now(); PR.run.visits.push({ id, ms: now - PR.arr, qa:discussionMs(now) }); PR.qaMs = PR.qaStart = 0; PR.arr = now; }
 const runKey = () => 'sidequest.run.' + (deck.demo ? 'demo:' + deck.demo : deck.id);
 const liveRuns = new Map();
 function saveRun(run) {
@@ -11860,7 +11878,7 @@ const travelTo = id => TV.on ? (TV.busy ? null : diveTo(id)) : jump(id);
 async function go(toId, how, detour, focus, far) {
   if (PR.busy || !toId || !far && !routeAllowed(toId,how)) return;
   const from = S(PR.id), to = S(toId); if (!to || TWIN.on && TWIN.screen && !TWIN.lead && to.hidden) return;
-  const last = how === 'back' ? PR.hist[PR.hist.length - 1]?.tr : null;
+  if (!far) TWIN.going(); const last = how === 'back' ? PR.hist[PR.hist.length - 1]?.tr : null;
   const tr = far?.tr || pickTransition(from, to, how, detour, last);
   if (TV.on) closeTravel();
   resetLive(); PR.busy = true; closeOverlays(); PR.hl = PR.pin = null; applyHL();
@@ -11996,7 +12014,7 @@ async function tvAnim(to, ms) {
   await Promise.race([a.finished, new Promise(r => setTimeout(r, ms + 150))]).catch(() => {}); TV.cam = to; applyTv(false); a.cancel();
 }
 async function openTravel(remote) {
-  if (TV.on || PR.busy || !pbox || (AUDIENCE && !remote)) return;
+  if (TV.on || PR.busy || !pbox || (AUDIENCE && !remote)) return; if (!remote) TWIN.going();
   closeOverlays(); PR.pin = PR.hl = null; applyHL(); if (!AUDIENCE) bc?.postMessage({ t: 'hl', hl: null, inter: PR.inter });
   resetLive(); TV.on = true; TV.busy = true; presentEl.classList.add('traveling');
   mountTravel(); const s = S(PR.id); TV.cam = focusCam(s); TV.el.classList.add('opening'); applyTv(false); tvTarget(PR.id, false);
@@ -12009,7 +12027,7 @@ function tvRemote(m) { if (!TV.on) return; TV.cam = m.cam; applyTv(false); if (m
 function closeTravel() { TV.el?.remove(); TV.el = TV.world = null; TV.on = TV.busy = false; TV.pan = null; presentEl.classList.remove('traveling'); }
 /* Dive: the camera falls into the card until it fills the screen, and the card becomes the slide. */
 async function diveTo(id, remote) {
-  if (!TV.on || TV.busy || !remote && !routeAllowed(id,"jump")) return; const to = S(id); if (!to) return;
+  if (!TV.on || TV.busy || !remote && !routeAllowed(id,"jump")) return; const to = S(id); if (!to) return; if (!remote) TWIN.going();
   if (!AUDIENCE && !remote) bc?.postMessage({ t: 'tv', op: 'dive', id: to.hidden ? PR.shown : id });
   TV.busy = true; tvTarget(id, false); TV.el.classList.add('diving'); TV.el.classList.remove('follow');
   try {
@@ -16932,8 +16950,8 @@ function installAppSwitcher(APP_ID, APP_ROOT, saveBeforeSwitch) {
     m.innerHTML = '<div class="ah">Apps</div>' + list.map(a => `<a role="menuitem" href="${esc(appHref(a))}" class="${a.id === APP_ID ? 'cur' : ''}" data-app="${esc(a.id)}"><span class="ai" style="background:${esc(a.bg || '#64748b')}">${a.icon || ''}</span><span class="at"><b>${esc(a.name)}</b><small>${esc(a.tagline || '')}</small></span>${a.id === APP_ID ? '<span class="ck">✓ open</span>' : ''}</a>`).join('')
       + (updates ? `<div class="ft"><div class="update-row"><span data-version>Version…</span>
         <button type="button" role="menuitem" data-update-check>Check for updates</button></div>
-        <div role="status" aria-live="polite"></div></div>${linkable ? `<a role="menuitem" class="tool" href="${appPage(APP_ROOT + 'link/')}" data-app="link">Bluetooth test: ${nativeApp ? 'drive a laptop from this tablet' : 'show slides driven by a tablet'}</a>` : ''}` : `<div class="ft">Ctrl-click to open an app in a new tab.</div>`);
-    if (updates) updateFooter(m);
+        <div role="status" aria-live="polite"></div></div>${linkable ? `${typeof Pair !== 'undefined' && Pair?.role ? `<button type="button" role="menuitem" class="tool" data-pair>${esc(Pair.label())}</button>` : ''}<a role="menuitem" class="tool" href="${appPage(APP_ROOT + 'link/')}" data-app="link">Bluetooth test</a>` : ''}` : `<div class="ft">Ctrl-click to open an app in a new tab.</div>`);
+    if (updates) updateFooter(m); const joint = m.querySelector('[data-pair]'); if (joint) joint.onclick = e => { e.stopPropagation(); closeApps(); Pair.openUp(); };
     const r = logo.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(r.left - 6, innerWidth - 338)) + 'px'; m.style.top = (r.bottom + 12) + 'px';
     m.classList.add('on'); logo.classList.add('open'); logo.setAttribute('aria-expanded', 'true'); (m.querySelector('a.cur') || m.querySelector('a'))?.focus();
   }
@@ -17843,11 +17861,11 @@ const Places = (() => {
   const able = (!!desk || web || !!droid) && window.parent === window;
   const APPS = [{"id": "linkboard", "name": "Linkboard", "tagline": "Drawings: boxes, signals, buses and parts", "path": "", "bg": "linear-gradient(135deg,#34d399,#059669)", "icon": "\u003csvg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\">\u003crect x=\"2\" y=\"3\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003crect x=\"11\" y=\"12\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003cpath d=\"M5.5 8v4a2.5 2.5 0 0 0 2.5 2.5h3\"/>\u003c/svg>"}, {"id": "sidequest", "name": "Side quest", "tagline": "Presentations with side quests and a map", "path": "sidequest/", "bg": "linear-gradient(135deg,#818cf8,#4f46e5)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke-linecap=\"round\">\u003cpath d=\"M3 15h18\" stroke=\"#fff\" stroke-width=\"2.2\"/>\u003cpath d=\"M7.5 15c0-6 9-6 9 0\" stroke=\"#fbbf24\" stroke-width=\"2.2\"/>\u003ccircle cx=\"3.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003ccircle cx=\"20.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003c/svg>"}, {"id": "floorplan", "name": "Floorplan", "tagline": "Room layouts, walkways and service points", "path": "floorplan/", "bg": "linear-gradient(135deg,#2dd4bf,#0d9488)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"white\" stroke-width=\"2\">\u003cpath d=\"M3 3H21V21H3ZM3 14H11V3M15 14H21\"/>\u003c/svg>"}, {"id": "plotline", "name": "Plotline", "tagline": "Data and plots, ready for a presentation", "path": "plotline/", "bg": "linear-gradient(135deg,#fb923c,#db2777)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 4v16h16\"/>\u003cpath d=\"M7.5 15.5l4-5 3 2.5 5-7\"/>\u003c/svg>"}, {"id": "partlist", "name": "Partlist", "tagline": "Bills of materials, reviewed in 3D", "path": "partlist/", "bg": "linear-gradient(135deg,#60a5fa,#1d4ed8)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 5h9M8 10h9M8 15h4M4 5v10a5 5 0 0 0 4 0\"/>\u003cpath d=\"M17.5 13.5l3.5 2v4l-3.5 2-3.5-2v-4z\"/>\u003c/svg>"}];
   const KINDS = {
-    drawing: { app: 'linkboard', key: 'linkboard.doc.', noun: 'drawing', ext: 'linkboard', files: 'evidenceFiles', id: 'd' },
-    deck: { app: 'sidequest', key: 'sidequest.deck.', noun: 'presentation', ext: 'sidequest', files: '_files', id: 'k' },
+    drawing: { app: 'linkboard', key: 'linkboard.doc.', noun: 'drawing', ext: 'linkboard', files: 'evidenceFiles', id: 'd', index: 'linkboard.index', line: d => ({ updated: d.updated }) },
+    deck: { app: 'sidequest', key: 'sidequest.deck.', noun: 'presentation', ext: 'sidequest', files: '_files', id: 'k', index: 'sidequest.library', line: d => ({ theme: d.theme, updated: Date.now(), n: d.scenes.length, from: d.from }) },
     floorplan: { app: 'floorplan', key: 'floorplan.plan.', noun: 'floor plan', ext: 'floorplan', files: '_files', id: 'p' },
-    plotline: { app: 'plotline', key: 'plotline.doc.', noun: 'plot project', ext: 'plotline', files: 'files', id: 'g' },
-    partlist: { app: 'partlist', key: 'partlist.bom.', noun: 'parts list', ext: 'partlist', files: 'file', id: 'b' },
+    plotline: { app: 'plotline', key: 'plotline.doc.', noun: 'plot project', ext: 'plotline', files: 'files', id: 'g', index: 'plotline.index', line: d => ({ updated: d.updated, plots: d.plots.map(p => ({ id: p.id, name: p.name || p.cols.filter((_, i) => ['y', 'y2', 'z'].includes(p.roles[i])).slice(0, 2).join(', '), type: p.type })) }) },
+    partlist: { app: 'partlist', key: 'partlist.bom.', noun: 'parts list', ext: 'partlist', files: 'file', id: 'b', index: 'partlist.index', line: d => ({ rev: d.rev || '', updated: d.updated, lines: d.rows.length, ...(d.model && { model: true }) }) },
   };
   const appOf = kind => APPS.find(a => a.id === KINDS[kind].app) || { name: kind, path: '', bg: '#64748b', icon: '' };
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -17951,17 +17969,19 @@ const Places = (() => {
   /* A document from outside, checked and with its attachments put away. */
   async function ready(text, kind) {
     let d; try { d = JSON.parse(text); } catch { throw Error('This file is damaged, or not one of these documents'); } if (!KINDS[d?.schemaKind]) throw Error('This is not a document from one of these apps'); if (kind && d.schemaKind !== kind) throw Error(`This is a ${KINDS[d.schemaKind].noun}`);
-    if (typeof d.id !== 'string' || !/^[\w.:-]{1,120}$/.test(d.id)) d.id = fresh(kind || d.schemaKind); A.check(d); return unpack(d.schemaKind, d);
+    if (typeof d.id !== 'string' || !/^[\w.:-]{1,120}$/.test(d.id)) d.id = fresh(kind || d.schemaKind); if (d.schemaKind === A.kind) A.check(d); return unpack(d.schemaKind, d);
   }
   const fresh = kind => KINDS[kind].id + Array.from(crypto.getRandomValues(new Uint32Array(2)), n => n.toString(36)).join('');
-  function copy(d, word) { const q = JSON.parse(JSON.stringify(d)); q.id = fresh(A.kind); q.title = `${String(d.title || 'Untitled').slice(0, 160)} (${word})`; A.write(q); return q; }
+  /* Another app's document goes straight into its storage and its list; that app checks it when it opens it. */
+  function write(kind, d) { const K = KINDS[kind]; if (kind === A.kind) A.write(d); else if (K.index) saveIndexed(K.key + d.id, d, K.index, { id: d.id, title: d.title, ...K.line(d) }); else localStorage.setItem(K.key + d.id, JSON.stringify(d)); }
+  function copy(d, word, kind = A.kind) { const q = JSON.parse(JSON.stringify(d)); q.id = fresh(kind); q.title = `${String(d.title || 'Untitled').slice(0, 160)} (${word})`; write(kind, q); return q; }
 
   /* Opens a document from a place and keeps it tied to that place. Different work under the same id is kept as a copy. */
   async function take(text, place) {
     if (!(await A.flush())) throw Error('Save the open ' + KINDS[A.kind].noun + ' first'); const d = await ready(text, A.kind), id = d.id, mine = read(A.kind, id), r = rec(A.kind, id); let kept = null;
     if (mine) { const m = mark(A.kind, id); if (m !== markOf(d) && r?.mark !== m) kept = copy(mine, 'earlier, from this app'); } A.write(d); keep(A.kind, id, { ...place, mark: mark(A.kind, id), at: Date.now() }); await A.open(id); shown = id; sentRaw = raw(A.kind, id); setState('ok'); say(kept ? `Opened. Your other version is kept as “${kept.title}”` : `Opened “${d.title}”`);
   }
-  const goTo = (kind, ref) => { const a = appOf(kind); location.href = appPage((appOf(A.kind).path ? '../' : './') + a.path) + '?place=' + encodeURIComponent(ref); };
+  const pageOf = kind => appPage((appOf(A.kind).path ? '../' : './') + appOf(kind).path), goTo = (kind, ref) => { location.href = pageOf(kind) + '?place=' + encodeURIComponent(ref); };
   async function openServer(kind, id) { if (kind !== A.kind) { if (await A.flush()) goTo(kind, `server:${kind}:${id}`); return; } const r = await fetchFrom(kind, id, { type: 'server' }); await take(r.text, { type: 'server', ...r.place }); }
   async function openFile(path) {
     const f = await desk.read(path); if (f.error) throw Error(f.error); let kind; try { kind = JSON.parse(f.text).schemaKind; } catch {} if (KINDS[kind] && kind !== A.kind) { if (await A.flush()) goTo(kind, 'file:' + f.path); return; } await take(f.text, { type: 'file', path: f.path, name: f.name, stamp: f.stamp, size: f.text.length });
@@ -18031,8 +18051,10 @@ const Places = (() => {
     document.body.append(dlg); if (desk) recent = (await desk.recent()).filter(x => KINDS[x.kind]); draw(); dlg.showModal(); if (innerWidth > 700) dlg.querySelector('input').focus(); load();
   }
   const cut = s => { const i = s.indexOf(':'); return [s.slice(0, i), s.slice(i + 1)]; };
-  /* Work that is in this app only. Examples and the starting floor plans are not anybody's work. */
-  function unsent() { const out = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), kind = Object.keys(KINDS).find(n => k.startsWith(KINDS[n].key)); if (!kind) continue; const id = k.slice(KINDS[kind].key.length); if (!/^[\w.:-]{1,120}$/.test(id) || kind === 'floorplan' && !/^p/.test(id) || rec(kind, id)) continue; const d = read(kind, id); if (d && !d.example && !d.demo && d.id === id) out.push([kind, id]); } return out; }
+  /* Every document kept here, of all the apps. Examples and the starting floor plans are not anybody's work. */
+  function docs() { const out = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), kind = Object.keys(KINDS).find(n => k.startsWith(KINDS[n].key)), id = kind && k.slice(KINDS[kind].key.length); if (kind && /^[\w.:-]{1,120}$/.test(id) && !(kind === 'floorplan' && !/^p/.test(id))) out.push([kind, id]); } return out; }
+  /* Work that is in this app only. */
+  const unsent = () => docs().filter(([kind, id]) => { if (rec(kind, id)) return false; const d = read(kind, id); return d && !d.example && !d.demo && d.id === id; });
   async function sendEverything() {
     if (!(await A.flush())) return; let n = 0, bad = 0; for (const [kind, id] of unsent()) { keep(kind, id, { type: 'server', rev: 0, mark: '' }); const a = await push(kind, id); if (a.k === 'ok') n++; else { if (a.k === 'error') { forget(kind, id); bad++; } if (a.k === 'away') break; } }
     shown = null; say(`${n} saved to the server${bad ? `, ${bad} could not be sent because an attachment is missing` : ''}`); tick();
@@ -18057,7 +18079,7 @@ const Places = (() => {
   const greet = () => { if (!document.hidden && A) { look(); } };
 
   function start(adapter) {
-    if (!able) return; A = adapter; const anchor = A.anchor(); chip = document.createElement('button'); chip.type = 'button'; chip.hidden = true; chip.id = 'place'; chip.setAttribute('aria-haspopup', 'dialog'); chip.onclick = () => cur()?.r?.conflict ? settle() : panel(chip); anchor.after(chip);
+    A = adapter; if (!able) return; const anchor = A.anchor(); chip = document.createElement('button'); chip.type = 'button'; chip.hidden = true; chip.id = 'place'; chip.setAttribute('aria-haspopup', 'dialog'); chip.onclick = () => cur()?.r?.conflict ? settle() : panel(chip); anchor.after(chip);
     listAll().catch(() => {}).finally(() => { paint(); if (askedPlace) tell(() => askedPlace.startsWith('file:') ? desk ? openFile(askedPlace.slice(5)) : 0 : openServer(...cut(askedPlace.slice(7)))); sweep(); tick(); });
     setInterval(tick, 1200); setInterval(greet, 25000); addEventListener('focus', greet); addEventListener('online', () => { sweep(); send(); }); addEventListener('storage', e => { if (e.key?.startsWith('place.')) paint(); });
     if (!desk) { document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 's' && cur()?.r && !A.busy?.()) { e.preventDefault(); e.stopPropagation(); saveNow(); } }, true); return; }
@@ -18068,15 +18090,16 @@ const Places = (() => {
   async function saveNow() { if (!(await A.flush())) return; if (cur()?.r?.conflict) { settle(); return; } const a = await send(), r = cur()?.r; say(a.k === 'ok' ? `Saved ${r.type === 'file' ? 'in ' + r.name : 'on the server'}` : a.k === 'away' ? 'Saved here. The server gets it when it can be reached' : a.msg || words()[2]); }
   /* What the apps put in their own menus. */
   const menu = () => !usable() ? [] : [{ label: desk ? 'Open a file, or from the server…' : 'Open from the server…', d: desk ? 'Ctrl+O' : '', fn: openDialog }, desk && { label: 'Save to a file…', d: 'Ctrl+Shift+S', fn: () => tell(() => saveTo('file')) }, cur()?.r?.type !== 'server' && { label: 'Save to the server', fn: () => tell(() => saveTo('server')) }].filter(Boolean);
-  /* ---- what a talk on two devices needs (sidequest/two-devices.js) */
+  /* ---- what two connected devices need (shared/pair.js) */
   const versions = {
-    markOf, record: id => rec(A.kind, id), push: id => A.id() === id ? send() : push(A.kind, id),
-    /* One particular version from the server, as text or as its line in the list. Null when it is not to be had. */
-    async get(id, rev, line) { try { const a = await ask(`${at(A.kind, id)}?rev=${rev}${line ? '&meta=1' : ''}`, {}, line ? 5000 : 120000); if (!a.ok) return null; const j = line ? await a.json() : null; if ((line ? j.rev : +a.headers.get('X-Rev')) !== rev) return null; return j || await ready(await a.text(), A.kind); } catch { return null; } },
-    /* Puts a version in this app. Work here that is nowhere else is kept as a copy. */
-    async put(d, rev, show) {
-      await A.flush(); const { id } = d, kind = A.kind, mine = read(kind, id), r = rec(kind, id), m = mine && mark(kind, id), kept = mine && m !== markOf(d) && r?.mark !== m ? copy(mine, 'my version') : null;
-      A.write(d); if (rev) keep(kind, id, { type: 'server', rev, mark: mark(kind, id), at: Date.now() }); if (show) { await A.open(id); shown = id; sentRaw = raw(kind, id); } return kept?.title || null;
+    docs, raw, read, mark, markOf, pageOf, appOf, eachFile, files, noun: kind => KINDS[kind].noun, app: () => A, typing, record: rec, push: (kind, id) => A.kind === kind && A.id() === id ? send() : push(kind, id),
+    listed(kind) { try { return new Map(JSON.parse(store.get(KINDS[kind].index) || '[]').map(x => [x.id, x.updated])); } catch { return new Map(); } },
+    /* One particular version from the server. Null when it is not to be had. */
+    async get(kind, id, rev) { try { const a = await ask(`${at(kind, id)}?rev=${rev}`, {}, 120000); return !a.ok || +a.headers.get('X-Rev') !== rev ? null : await ready(await a.text(), kind); } catch { return null; } },
+    /* Puts a version in this app. Work here that is nowhere else is kept as a copy. `known`: what this version came from. */
+    async put(kind, d, rev, show, known) {
+      if (kind === A.kind) await A.flush(); const { id } = d, mine = read(kind, id), r = rec(kind, id), m = mine && mark(kind, id), kept = mine && m !== markOf(d) && r?.mark !== m && m !== known ? copy(mine, 'my version', kind) : null;
+      write(kind, d); if (rev) keep(kind, id, { type: 'server', rev, mark: mark(kind, id), at: Date.now() }); if (show) { await A.open(id); shown = id; sentRaw = raw(kind, id); } return kept?.title || null;
     }
   };
   return { start, menu, versions, open: openDialog, get on() { return usable(); } };
@@ -18103,13 +18126,16 @@ function startPlaces() {
 const LINK_BEAT = 2000, LINK_DEAD = 7000;
 const linkPorts = {
   tablet() {
-    const b = window.Capacitor.Plugins.BluetoothLink; let n = 0;
+    const b = window.Capacitor.Plugins.BluetoothLink; let n = 0, on = null;
     return {
       role: 'tablet',
-      async start(on) {
-        b.addListener('link', m => { if (m.what === 'connected') { n = m.n; on.up(m.name); } else if (m.what === 'stopped') { n = 0; on.down('off'); } else if (m.n === n) { n = 0; on.down('lost'); } });
+      async start(to) {
+        on = to;
+        b.addListener('link', m => { if (m.what === 'connected') { if (m.n !== n) { n = m.n; on.up(m.name); } } else if (m.what === 'stopped') { n = 0; on.down('off'); } else if (m.n === n) { n = 0; on.down('lost'); } });
         b.addListener('line', m => { if (m.n === n) on.line(m.text); });
       },
+      /* What an earlier page left connected, or waiting: a change of app does not end it. */
+      async resume() { const s = await b.resume().catch(() => ({})); if (s.n && s.n !== n) { n = s.n; on.up(s.name, true); } return !!s.open; },
       ready: () => b.state(), allow: () => b.allow(), turnOn: () => b.turnOn(), visible: () => b.showToOthers(), settings: () => b.settings(),
       async open() { n = 0; try { await b.open(); return null; } catch (e) { return e.code || 'FAILED'; } },
       send: text => b.send({ text }).then(() => true, () => false), drop: () => b.drop(), close: () => b.close()
@@ -18121,6 +18147,7 @@ const linkPorts = {
     return {
       role: 'laptop',
       async start(fns) { on = fns; t.on(take); },
+      async resume(device) { const got = await t.resume().catch(() => 0); if (got) { n = got; name = device.name; on.up(name, true); } return !!got; },
       ready: () => t.list(), settings: () => t.settings(),
       /* The first news can overtake the answer that says which connection it is about, so it is held until then. */
       async open(device) { name = device.name; n = -1; early = []; n = await t.connect(device.address).catch(() => 0); for (const m of early.splice(0)) take(m); return n ? null : 'FAILED'; },
@@ -18128,20 +18155,21 @@ const linkPorts = {
     };
   }
 };
-function makeLink(port, { hello, up, down, message }) {
-  let on = false, heard = 0, said = 0, quiet = 0, pings = 0, timer = 0, tail = Promise.resolve(true); const waiting = new Map();
+/* The other device may load another page without the connection ending. The new page says hello and asks for one back (`re`). */
+function makeLink(port, { hello, up, down, moved, message }) {
+  let on = false, met = false, heard = 0, said = 0, quiet = 0, pings = 0, timer = 0, tail = Promise.resolve(true); const waiting = new Map();
   const send = m => write(JSON.stringify(m)), write = text => { if (!on) return Promise.resolve(false); said = performance.now(); return tail = tail.then(() => on && port.send(text), () => false); };
-  const ended = (why, more) => { const was = on; on = false; clearInterval(timer); for (const done of waiting.values()) done(NaN); waiting.clear(); down(why, more, was); };
+  const ended = (why, more) => { const was = on; on = met = false; clearInterval(timer); for (const done of waiting.values()) done(NaN); waiting.clear(); down(why, more, was); };
   const beat = () => { const t = performance.now(); if (t < quiet) { heard = t; return; } if (t - heard > LINK_DEAD) { port.drop(); return; } if (t - said >= LINK_BEAT - 100) send({ t: 'beat' }); };
   const L = {
     get on() { return on; }, send, write,
     start: () => port.start({
-      up(name) { on = true; heard = said = performance.now(); quiet = 0; tail = Promise.resolve(true); clearInterval(timer); timer = setInterval(beat, LINK_BEAT); send({ t: 'hello', ...hello() }); L.name = name; },
+      up(name, again) { on = true; met = false; heard = said = performance.now(); quiet = 0; tail = Promise.resolve(true); clearInterval(timer); timer = setInterval(beat, LINK_BEAT); L.name = name; send({ t: 'hello', ...hello(), ...(again && { re: 1 }) }); },
       down: ended,
       line(text) {
         heard = performance.now(); let m; try { m = JSON.parse(text); } catch { return; }
         if (m.t === 'ping') send({ t: 'pong', n: m.n }); else if (m.t === 'pong') { waiting.get(m.n)?.(performance.now()); waiting.delete(m.n); }
-        else if (m.t === 'quiet') quiet = performance.now() + m.ms; else if (m.t === 'hello') up(m, L.name); else if (m.t !== 'beat') message(m);
+        else if (m.t === 'quiet') quiet = performance.now() + m.ms; else if (m.t === 'hello') { quiet = 0; if (met) moved?.(); met = true; if (m.re) send({ t: 'hello', ...hello() }); up(m, L.name); } else if (m.t !== 'beat') message(m);
       }
     }),
     /* there and back, in milliseconds. NaN when nothing came back. */
@@ -18154,10 +18182,10 @@ function makeLink(port, { hello, up, down, message }) {
 
 /* ------------------------------------------------------------------ getting two devices connected, and connected again
    The tablet waits; the laptop chooses a paired tablet once and from then on keeps trying it. Used by the Bluetooth
-   test and by a talk shown on two devices. `view` gives what to say and which buttons to show, `press` does what they say. */
+   test and by the connection between the apps (pair.js). `view` gives what to say and which buttons to show, `press` does what they say. */
 /* What Windows calls the ways a connection can fail. */
-const linkReason = page => ({ 10049: `The tablet answered, but ${page === 'the Bluetooth test' ? 'this test' : 'Side quest'} is not open on it.`, 10050: 'Bluetooth is off on this laptop.', 10047: 'This laptop has no Bluetooth that Windows can use.', 10060: 'The tablet did not answer. Is it on, near and waiting for the laptop?', 10064: 'The tablet did not answer. Is it on, near and waiting for the laptop?', 10061: 'The tablet refused the connection. Is it waiting for the laptop?', 10013: 'Windows did not allow the connection. Remove the tablet in Bluetooth settings and pair it again.' });
-function makeJoin(port, link, { kept, keep, changed, words }) {
+const linkReason = page => ({ 10049: `The tablet answered, but ${page === 'the Bluetooth test' ? 'this test' : 'Linkboard'} is not open on it.`, 10050: 'Bluetooth is off on this laptop.', 10047: 'This laptop has no Bluetooth that Windows can use.', 10060: 'The tablet did not answer. Is it on, near and waiting for the laptop?', 10064: 'The tablet did not answer. Is it on, near and waiting for the laptop?', 10061: 'The tablet refused the connection. Is it waiting for the laptop?', 10013: 'Windows did not allow the connection. Remove the tablet in Bluetooth settings and pair it again.' });
+function makeJoin(port, link, { kept, keep, changed, words, resume }) {
   const tablet = port.role === 'tablet', REASON = linkReason(words.page), B = (act, text, cls = '') => `<button type="button" data-act="${act}" class="${cls}">${text}</button>`;
   let device = kept.device || null, list = null, ready = null, refused = false, opened = false, why = null, retry = 0, looking = false, found = [], idle = true, fails = 0;
   const reason = () => why && (REASON[why.code] || `${why.text || 'It did not connect.'}${why.code ? ` (${why.code})` : ''}`);
@@ -18172,7 +18200,7 @@ function makeJoin(port, link, { kept, keep, changed, words }) {
   async function search() { list = null; changed(); try { list = await port.ready(); } catch (e) { list = { error: 'helper', text: e.message }; } changed(); }
   return {
     get device() { return device; }, get idle() { return idle; },
-    begin() { idle = false; if (tablet) look(); else if (device) to(device); else search(); },
+    async begin() { idle = false; if (resume && (tablet || device) && await port.resume(device)) { if (tablet) opened = true; else return; } if (idle) return; if (tablet) look(); else if (device) to(device); else search(); },
     async end() { idle = true; opened = false; why = null; clearTimeout(retry); await port.close(); },
     up() { fails = 0; if (!tablet) { kept.device = device; keep(); } why = null; },
     down(how, more) { if (how === 'failed') why = more; next(how); },
@@ -18200,7 +18228,7 @@ function makeJoin(port, link, { kept, keep, changed, words }) {
   };
 }
 
-/* ------------------------------------------------------------------ sending a presentation to the other device
+/* ------------------------------------------------------------------ sending a document to the other device
    In small pieces, so that everything else still gets through, and never far ahead of what has arrived. Only what the
    other side lacks goes, and an attachment that arrived whole is kept if the rest does not make it.
    `pipe` is { write(text), piece, ahead }: Bluetooth, or Wi-Fi for something large. */
@@ -18216,16 +18244,20 @@ const DeviceFiles = (() => {
   const from64 = s => { const t = atob(s), a = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) a[i] = t.charCodeAt(i); return a; };
   const docPart = (d, mark) => squeeze('doc ' + mark, new Blob([JSON.stringify(d)]));
   let n = 0, out = null, into = null;
+  /* Attachments are kept by the app they belong to. What code can make again is never sent. */
+  const V = () => Places.versions, made = id => typeof FILES === 'object' && !!FILES.made[id], get = async (kind, id) => { const b = await V().files(kind).get(id).catch(() => null); return b instanceof Blob ? b : null; };
+  function ids(d) { const out = new Set(); V().eachFile(d, (x, k) => { if (k !== 'asset') out.add(x[k]); }); return [...out].filter(id => !made(id)); }
 
-  async function list(d) { const files = []; for (const id of fileIds(d)) { const b = FILES.made[id] ? null : await FILES.get(id); if (b) files.push([id, b.size]); } return files; }
-  async function lacks(files) { const out = []; for (const [id, size] of files) if ((await FILES.get(id))?.size !== size) out.push(id); return out; }
+  async function list(kind, d) { const files = []; for (const id of ids(d)) { const b = await get(kind, id); if (b) files.push([id, b.size]); } return files; }
+  async function lacks(kind, files) { const out = []; for (const [id, size] of files) if ((await get(kind, id))?.size !== size) out.push(id); return out; }
   /* how much it is on the way */
-  async function weight(d, mark, ids) { let sum = (await docPart(d, mark)).blob.size; for (const id of ids) { const b = await FILES.get(id); if (b) sum += (await squeeze(id, b)).blob.size; } return sum; }
+  async function weight(kind, d, mark, some) { let sum = (await docPart(d, mark)).blob.size; for (const id of some) { const b = await get(kind, id); if (b) sum += (await squeeze(id, b)).blob.size; } return sum; }
 
-  async function send(pipe, d, info, ids, tell) {
+  /* `info` says what it is: { kind, mark, title, keep, rev, … }. The other side gets it back with the document. */
+  async function send(pipe, d, info, some, tell) {
     stop(); const x = ++n + '-' + Math.random().toString(36).slice(2, 6), me = out = { x, sent: 0, got: 0, wake: null, over: false };
     const done = new Promise((ok, no) => { me.end = e => { if (me.over) return; me.over = true; if (out === me) out = null; me.wake?.(); e ? no(Error(e)) : ok(); }; }); done.catch(() => {});
-    const parts = []; for (const id of ids) { const b = await FILES.get(id); if (!b) throw Error('An attachment is missing'); parts.push({ id, type: b.type, ...await squeeze(id, b) }); } parts.push({ id: null, ...await docPart(d, info.mark) });
+    const parts = []; for (const id of some) { const b = await get(info.kind, id); if (!b) throw Error('An attachment is missing'); parts.push({ id, type: b.type, ...await squeeze(id, b) }); } parts.push({ id: null, ...await docPart(d, info.mark) });
     const total = parts.reduce((a, p) => a + p.blob.size, 0), say = m => pipe.write(JSON.stringify(m)); me.tell = () => tell?.(me.got, total); me.tell();
     if (!me.over) await say({ t: 'doc', x, total, ...info, parts: parts.map(p => ({ id: p.id, type: p.type, z: p.z, n: p.blob.size, of: p.of })) });
     for (const p of parts) for (let at = 0; at < p.blob.size && !me.over; at += pipe.piece) {
@@ -18243,29 +18275,342 @@ const DeviceFiles = (() => {
     const raw = new Blob(w.bits, { type: p.type || '' }); w.bits = []; w.have = 0; w.i++; const last = w.i === w.parts.length; if (last) into = null;
     w.tail = w.tail.then(async () => {
       const blob = p.z ? new Blob([await through(raw, new DecompressionStream('gzip'))], { type: p.type || '' }) : raw; if (blob.size !== p.of) throw Error('A part arrived damaged'); if (!p.id) { w.doc = await blob.text(); return; }
-      FILES.mem.set(p.id, blob); const u = FILES.urls.get(p.id); if (u) { URL.revokeObjectURL(u); FILES.urls.delete(p.id); } if (w.keep) await FILES.store(p.id, blob);
+      if (w.kind !== 'drawing' && typeof FILES === 'object') { FILES.mem.set(p.id, blob); const u = FILES.urls.get(p.id); if (u) { URL.revokeObjectURL(u); FILES.urls.delete(p.id); } } if (w.keep) await V().files(w.kind).put(p.id, blob);
     });
     if (!last) { w.tail.catch(() => {}); return; }
-    try { await w.tail; const d = JSON.parse(w.doc); if (Places.versions.markOf(d) !== w.mark) throw Error('The presentation arrived damaged'); await arrived(d, w); say({ t: 'done', x: w.x }); } catch (e) { say({ t: 'done', x: w.x, e: e.message }); failed?.(e.message); }
+    try { await w.tail; const d = JSON.parse(w.doc); if (Places.versions.markOf(d) !== w.mark) throw Error('It arrived damaged'); await arrived(d, w); say({ t: 'done', x: w.x }); } catch (e) { say({ t: 'done', x: w.x, e: e.message }); failed?.(e.message); }
   }
   function stop(why = 'Stopped') { out?.end(why); into = null; }
-  return { list, lacks, weight, send, take, stop, get busy() { return !!(out || into); }, types: ['doc', 'part', 'got', 'done'] };
+  return { ids, list, lacks, weight, send, take, stop, get busy() { return !!(out || into); }, types: ['doc', 'part', 'got', 'done'] };
 })();
 
 /* ------------------------------------------------------------------ a tablet and a laptop, connected
-   Once the two are connected, each shows which presentations are the same on both, and can bring the others into step.
-   Presenting is the ordinary Present, on either: the other one joins. The laptop then shows the slides and the tablet the
-   presenter's view, and either can be used: whichever was touched last leads. Both run the whole presentation, so only
-   what changes goes across, and each can carry on alone. The laptop can turn the tablet's control off at any time.
+   The same in every app, and it stays connected when either one changes app. Each shows which documents are the same on
+   both and can bring the others into step, whichever app they belong to. What is open on one can be opened on the other,
+   at the same place, and while both have it open each change goes across by itself. A talk on both is in
+   sidequest/two-devices.js, a parts list on two screens in partlist/screens.js. See docs/TWO-DEVICES.md for the rules.
+
+   `app` says what the page can do, all of it optional but `page`:
+     page, off            which app this is, and whether there is nothing to connect here
+     chip(el)             puts the button that shows the connection in the title bar
+     at(), to(at, exact)  where a person is in the open document, and going there. `exact`: it is this same screen, so
+                          everything can be put back as it was
+     using()              somebody is typing where a change from the other device would get in the way
+     presenting(), taken()   a talk is on, or about to be
+     hello(), up(m, gone), fell(), down(was), message(m), H   its own part in the messages
+     state(), row(…), foot(), press(act, id)                  its own part in what is shown */
+function makePair(app) {
+  const K = window.Capacitor?.Plugins, role = app.off || window.parent !== window ? null : nativeApp && K?.BluetoothLink ? 'tablet' : window.desktop?.tablet ? 'laptop' : null, tablet = role === 'tablet', other = tablet ? 'laptop' : 'tablet';
+  if (!role) return { role: null, menu: () => [], label: () => null, say: () => false, on: false };
+  const V = Places.versions, box = { get(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } }, KEY = 'sidequest.twin';
+  const kept = box.get(KEY), keep = () => box.set(KEY, kept), nap = ms => new Promise(r => setTimeout(r, ms)), cap = s => s[0].toUpperCase() + s.slice(1), once = sessionStorage, presenting = () => !!app.presenting?.(), taken = () => !!app.taken?.();
+  if (!tablet && !kept.device) kept.device = box.get('bluetooth-test').device; kept.base ||= {};
+  const port = linkPorts[role](), held = new Map() /* the versions at hand, by fingerprint */;
+  let started = false, active = false, peer = null, version = '', control = once.getItem('pair.control') !== 'off' /* the laptop lets the tablet in */, lostAt = 0;
+  (tablet ? K.AppUpdates : window.desktop.updates)?.installed?.().then(r => { version = r.version; }, () => {});
+
+  /* ================================================================ which documents are the same on both
+     A version is known by a fingerprint of what is in it. Each device tells the other what it has, and both compare. */
+  const keyOf = (kind, id) => kind === 'deck' ? id : kind + '/' + id, open = () => { const A = V.app(), id = A?.id(); return id ? { kind: A.kind, id, key: keyOf(A.kind, id), title: A.title() } : null; };
+  const about = (kind, id) => { const r = V.record(kind, id), m = V.mark(kind, id), d = V.read(kind, id); return { updated: d?.updated || d?.updatedAt || V.listed(kind).get(id) || 0, rev: r?.type === 'server' ? r.rev || 0 : 0, clean: !!m && r?.type === 'server' && r.mark === m, base: kept.base[keyOf(kind, id)] || null }; };
+  const hold = (mark, kind, d) => { held.delete(mark); held.set(mark, { kind, d }); while (held.size > 6) held.delete(held.keys().next().value); };
+  const mine = new Map(), far = new Map(); let scanned = false, told = false, scanning = null, scanAgain = false, scanT = 0;
+  const line = ({ raw: _r, rec: _c, ...e }) => ({ ...e, base: kept.base[e.key] || null });
+  function scan(all) { if (scanning) { scanAgain ||= all ? 'all' : true; return scanning; } return scanning = look(all).catch(e => console.error('compare', e)).then(() => { scanning = null; if (scanAgain) { const a = scanAgain === 'all'; scanAgain = false; return scan(a); } }); }
+  const soon = ms => { clearTimeout(scanT); scanT = setTimeout(scan, ms); };
+  async function look(all) {
+    if (!link.on || presenting() && !all) return; const list = V.docs(), here = new Set(list.map(x => keyOf(...x))), out = [], gone = [...mine.keys()].filter(k => !here.has(k)); for (const k of gone) mine.delete(k);
+    for (const [kind, id] of list) {
+      const key = keyOf(kind, id), raw = V.raw(kind, id), rec = JSON.stringify(V.record(kind, id)), was = mine.get(key); if (was?.raw === raw && was.rec === rec) continue; const d = V.read(kind, id); if (!d || d.demo || d.example) continue; const files = await DeviceFiles.list(kind, d), has = new Set(files.map(f => f[0]));
+      mine.set(key, { raw, rec, key, kind, id, title: d.title, mark: V.mark(kind, id), ...about(kind, id), files, miss: DeviceFiles.ids(d).filter(f => !has.has(f)) }); out.push(key); await nap(0);
+    }
+    scanned = true; const send = all ? [...mine.keys()] : out; if (link.on && (all || out.length || gone.length)) {
+      agree(); for (let i = 0; i === 0 || i < send.length; i += 25) link.send({ t: 'have', first: !!all && !i, last: i + 25 >= send.length, list: send.slice(i, i + 25).map(k => line(mine.get(k))), gone: i ? [] : gone }); paint();
+    } settle();
+  }
+  function heardHave(m) { if (m.first) { far.clear(); told = false; } for (const e of m.list) far.set(e.key, e); for (const k of m.gone) far.delete(k); if (m.last) told = true; agree(); paint(); settle(); }
+  /* What both had the last time they were the same tells later which of them has changed. */
+  function agree() { let n = 0; for (const [k, a] of mine) if (far.get(k)?.mark === a.mark && kept.base[k] !== a.mark) { kept.base[k] = a.mark; n++; } if (n) { const all = Object.keys(kept.base); if (all.length > 400) for (const k of all) if (!mine.has(k) && !far.has(k)) delete kept.base[k]; keep(); } }
+  /* Seen from here: does the newer one go out or come in? Work on both sides since they last agreed is nobody's to overwrite. */
+  function newer(a, b) {
+    if (b.mark === a.base) return 'send'; if (a.mark === b.base) return 'get'; if (a.rev && b.rev) { if (a.rev > b.rev && b.clean || a.rev === b.rev && b.clean && !a.clean) return 'send'; if (b.rev > a.rev && a.clean || a.rev === b.rev && a.clean && !b.clean) return 'get'; } return 'both';
+  }
+  function stateOf(key) {
+    const a = mine.get(key), b = far.get(key); if (!b) return { k: 'send', only: true }; if (!a) return { k: 'get', only: true }; if (a.mark !== b.mark) return { k: newer(a, b) };
+    const has = (e, ids) => e.files.some(([f]) => ids.includes(f)); return has(a, b.miss) ? { k: 'send', files: true } : has(b, a.miss) ? { k: 'get', files: true } : { k: 'same' };
+  }
+  /* What is open here is told to the other one. While both have the same document open, a change goes across as soon as it is saved. */
+  const both = () => { const o = open(); return o && peer?.open?.key === o.key ? o.key : null; }; let toldOpen = '', lastRaw = null, ticks = 0;
+  function tellOpen() { const o = open(), t = JSON.stringify(o); if (t !== toldOpen && link.on) { toldOpen = t; link.send({ t: 'now', open: o }); lastRaw = null; paint(); app.pairOpen?.(); soon(60); } }
+  setInterval(() => {
+    if (!peer?.ok) return; tellOpen(); if (Date.now() - kept.on > 36e5) { kept.on = Date.now(); keep(); } if (presenting()) return;
+    if (both()) { const o = open(), raw = V.raw(o.kind, o.id); if (raw !== lastRaw) { lastRaw = raw; scan(); return; } } if (++ticks % 8 === 0 && !document.hidden) scan();
+  }, 500);
+
+  /* ================================================================ bringing them into step
+     The tablet keeps the list of what is still to be done, whichever device asked, and does one after the other. Each
+     goes by way of the server if it is there, and otherwise from device to device. */
+  let queue = [], running = false, job = null, jobs = { now: null, wait: [], notes: [] }, noWifi = false, toldAt = 0, askN = 0; const notes = new Map(), asks = new Map(), due = new Map(), rested = new Map();
+  const ask = (what, body, ms = 8000) => new Promise(ok => { const n = ++askN, end = v => { clearTimeout(late); asks.delete(n); ok(v); }, late = setTimeout(() => end(null), ms); asks.set(n, end); link.send({ t: 'ask', n, what, ...body }); });
+  const answers = {
+    lacks: async m => DeviceFiles.lacks(m.kind, m.files), async weigh(m) { const h = held.get(m.mark); return h ? DeviceFiles.weight(h.kind, h.d, m.mark, m.ids) : 0; },
+    async settle(m) { const a = m.quick ? about(m.kind, m.id) : await settled(m.kind, m.id), d = V.read(m.kind, m.id), mark = V.mark(m.kind, m.id); hold(mark, m.kind, d); return { ...a, mark, files: await DeviceFiles.list(m.kind, d) }; },
+    async fetch(m) { return fromServer(m.kind, m.id, m.rev, m.mark); }
+  };
+  const isOpen = (kind, id) => V.app().kind === kind && V.app().id() === id && !taken();
+  /* Work that is still on its way to the server goes first, so that the other device can get it there. */
+  const settled = async (kind, id) => { if (isOpen(kind, id)) await V.app().flush(); const a = about(kind, id); if (a.rev && !a.clean) await Promise.race([V.push(kind, id), nap(5000)]); return about(kind, id); };
+  async function fromServer(kind, id, rev, mark) { const d = await V.get(kind, id, rev); if (!d || V.markOf(d) !== mark) return false; await install(kind, d, { rev }); return true; }
+  /* A newer version goes where the app keeps its documents. Work here that is nowhere else is kept beside it. One that
+     comes by itself never replaces work the sender did not know of, and never comes in the middle of something. */
+  async function install(kind, d, w) {
+    const A = V.app(); if (w.auto) { for (let n = 0; isOpen(kind, d.id) && ((app.using ? app.using() : V.typing()) || A.busy?.()); n++) { if (n > 20) throw Error('In use'); await nap(150); } if (isOpen(kind, d.id)) await A.flush(); if ((V.mark(kind, d.id) || null) !== (w.was || null)) throw Error('Changed here too'); }
+    const show = isOpen(kind, d.id), at = show ? app.at?.() : null; app.passing?.(true); try { const copy = await V.put(kind, d, w.rev, show, kept.base[keyOf(kind, d.id)]); if (show) app.to?.(at, true); if (copy) toast(`Your other version is kept as “${copy}”`); } finally { app.passing?.(false); } await scan();
+  }
+  function enqueue(keys, to) { for (const key of keys) { const s = stateOf(key), where = to || (s.k === 'send' ? other : s.k === 'get' ? role : null); if (where && !queue.some(j => j.key === key && !j.auto)) { notes.delete(key); queue = queue.filter(j => j.key !== key || j === job); queue.push({ key, to: where }); } } tell(); work(); }
+  const pause = () => { if (!tablet) return; if (job) { job.no(Error('Paused')); DeviceFiles.stop(); link.send({ t: 'halt' }); } lane.close(); };
+  function halt() { queue = []; const j = job; job = null; j?.no(Error('Stopped')); DeviceFiles.stop(); lane.close(); link.send({ t: 'halt' }); tell(); }
+  async function work() {
+    if (!tablet || running) return; running = true;
+    try {
+      while (queue.length && link.on && !presenting() && !taken()) {
+        const j = job = queue[0], e = mine.get(j.key) || far.get(j.key); if (!e) { queue.shift(); continue; } Object.assign(j, { kind: e.kind, id: e.id, stage: 'server', n: 0, of: 0, t0: 0, wifi: false, note: '' }); const stopped = new Promise((_, no) => { j.no = no; }); stopped.catch(() => {}); tell();
+        try { await Promise.race([j.to === 'laptop' ? toLaptop(j) : toTablet(j), stopped]); notes.delete(j.key); if (queue[0] === j) queue.shift(); } catch (e) { if (job !== j) continue; if (!link.on || taken()) break; queue.shift(); if (j.auto) rested.set(j.key, { pair: pairOf(j.key), at: Date.now() }); else notes.set(j.key, e.message); }
+        lane.close(); job = null; await scan(); tell();
+      }
+    } finally { running = false; job = null; lane.close(); tell(); }
+  }
+  const pairOf = key => mine.get(key)?.mark + ' ' + far.get(key)?.mark, btPipe = { write: text => link.write(text), piece: 9000, ahead: 40000 };
+  async function toLaptop(j) {
+    const { kind, id } = j, a = j.auto ? about(kind, id) : await settled(kind, id), d = V.read(kind, id); if (!d) throw Error('It is no longer on this tablet'); const mark = V.mark(kind, id); hold(mark, kind, d); if (!j.auto && a.rev && a.clean && await ask('fetch', { kind, id, rev: a.rev, mark }, 130000)) return;
+    const ids = await ask('lacks', { kind, files: await DeviceFiles.list(kind, d) }); if (!ids) throw Error('The laptop did not answer'); const info = { kind, mark, keep: true, title: d.title, rev: a.clean ? a.rev : 0, ...(j.auto && { auto: 1, was: far.get(j.key)?.mark }) };
+    await carry(j, await DeviceFiles.weight(kind, d, mark, ids), pipe => DeviceFiles.send(pipe, d, info, ids, progress));
+  }
+  async function toTablet(j) {
+    const { kind, id } = j, was = V.mark(kind, id), e = await ask('settle', { kind, id, quick: j.auto }, 12000); if (!e?.mark) throw Error('The laptop did not answer'); if (!j.auto && e.rev && e.clean && await fromServer(kind, id, e.rev, e.mark)) return;
+    const lacks = () => DeviceFiles.lacks(kind, e.files); await carry(j, await ask('weigh', { mark: e.mark, ids: await lacks() }, 30000) || 0, async (_, wifi) => { const ids = await lacks(); return new Promise((ok, no) => { const n = ++askN; due.set(e.mark, { ok, no, n }); link.send({ t: 'give', n, mark: e.mark, ids, keep: true, rev: e.clean ? e.rev : 0, wifi, ...(j.auto && { auto: 1, was }) }); }); });
+  }
+  /* Over a minute by Bluetooth goes over Wi-Fi, and by Bluetooth all the same if that does not work. */
+  async function carry(j, size, go) {
+    if (size > 60000) await speed(); if (job !== j) throw Error('Stopped'); if (j.auto && secs(size) > 20) throw Error('Too much to send by itself');
+    if (secs(size) > 60 && K.WifiLane && peer?.lane && !noWifi) try { Object.assign(j, { wifi: true, stage: 'join' }); tell(); const pipe = await lane.open(); if (job !== j) throw Error('Stopped'); Object.assign(j, { stage: 'move', of: size, t0: performance.now() }); tell(); return await go(pipe, true); } catch (e) { due.clear(); lane.close(); DeviceFiles.stop(); if (job !== j || !link.on || taken()) throw e; noWifi = true; j.note = `${e.message.replace(/\.$/, '')}. Using Bluetooth.`; }
+    Object.assign(j, { wifi: false, stage: 'move', n: 0, of: size, t0: performance.now() }); tell(); await go(btPipe, false);
+  }
+  function progress(n, of) { if (tablet && job?.stage === 'move') { Object.assign(job, { n, of: of || job.of }); if (performance.now() - toldAt > 250 || n >= of) { toldAt = performance.now(); tell(); } } else app.progress?.(n, of); }
+  function tell() {
+    if (!tablet) return; const j = job?.auto ? null : job; jobs = { now: j && { key: j.key, to: j.to, stage: j.stage, wifi: j.wifi, note: j.note, part: j.of ? Math.min(1, j.n / j.of) : 0, left: j.stage === 'move' ? leftOf(j) : '' }, wait: queue.filter(x => x !== job && !x.auto).map(x => x.key), notes: [...notes] }; link.send({ t: 'jobs', jobs }); paint(); settle();
+  }
+  /* ---- how long it takes. The first message after a pause wakes the radio, so two go ahead of the ones that are timed. */
+  let rate = 0; const WIFI = 6e6, wire = n => n * 1.36 + 2000, secs = n => wire(n) / (rate || 60000), time = s => s < 8 ? 'a few seconds' : s < 55 ? `about ${Math.ceil(s / 10) * 10} seconds` : s < 90 ? 'about a minute' : `about ${Math.round(s / 60)} minutes`;
+  const leftOf = ({ n, of, t0, wifi }) => { const spent = (performance.now() - t0) / 1000; return time(n > of * .04 && spent > 1.5 ? (of - n) * spent / n : wifi ? wire(of - n) / WIFI : secs(of - n)); };
+  async function speed() { if (rate) return; await link.ping(); await link.ping(); let a = 1e9, b = 1e9; const pad = 'x'.repeat(24000); for (let i = 0; i < 2; i++) { a = Math.min(a, await link.ping() || 1e9); b = Math.min(b, await link.ping({ pad }) || 1e9); } if (b < 1e9) rate = Math.min(4e6, Math.max(4000, 24000 / Math.max(b - a, 4) * 1000)); }
+  /* A version has arrived whole. */
+  async function arrived(d, w) { hold(w.mark, w.kind, d); try { if (w.keep && !d.demo) await install(w.kind, d, w); } catch (e) { due.get(w.mark)?.no(e); due.delete(w.mark); throw e; } due.get(w.mark)?.ok(); due.delete(w.mark); app.arrived?.(w.mark, d); }
+  const failed = why => { for (const x of due.values()) x.no(Error(why)); due.clear(); };
+
+  /* ---- Wi-Fi between the two, for something large: the tablet makes a network of its own, and tells the laptop its
+     password over Bluetooth. It lasts as long as the transfer. */
+  const lane = tablet ? {
+    P: K.WifiLane, up: false, wait: null,
+    pipe: { write: text => lane.P.send({ text }).then(() => true, () => false), piece: 150000, ahead: 3e6 },
+    async open() {
+      if (!lane.heard) { lane.heard = true; lane.P.addListener('lane', m => { if (m.what === 'connected') lane.wait?.ok(lane.pipe); else if (lane.wait || lane.up) { lane.up = false; const why = 'The Wi-Fi connection was lost'; lane.wait?.no(Error(why)); DeviceFiles.stop(why); failed(why); } }); lane.P.addListener('line', m => hear(m.text, lane.pipe)); }
+      const key = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); let a; try { a = await lane.P.start({ key }); } catch (e) { throw Error(e.message || 'The tablet could not start a Wi-Fi network.'); } lane.up = true; let late;
+      const got = new Promise((ok, no) => { lane.wait = { ok, no }; late = setTimeout(() => no(Error('The laptop did not join the tablet’s Wi-Fi in time.')), 75000); }); link.send({ t: 'lane', ...a, key }); try { return await got; } finally { clearTimeout(late); lane.wait = null; }
+    },
+    close() { if (!lane.up) return; lane.up = false; lane.wait?.no(Error('Stopped')); lane.P.stop().catch(() => {}); link.send({ t: 'lanedown' }); }
+  } : {
+    P: window.desktop.lane, pipe: { write: text => lane.P.send(text), piece: 150000, ahead: 3e6 },
+    async join(m) { lane.P.on(e => { if (e.what === 'line') hear(e.text, lane.pipe); }); const r = await lane.P.join({ ssid: m.ssid, pass: m.pass, sae: m.sae, port: m.port, addresses: m.addresses, key: m.key }).catch(e => ({ error: e.message })); if (r.error) link.send({ t: 'nolane', why: r.error }); }, close() { lane.P?.leave(); }
+  };
+  const piece = (m, pipe) => DeviceFiles.take(m, pipe, { arrived, tell: progress, failed });
+  function hear(text, pipe) { let m; try { m = JSON.parse(text); } catch { return; } if (DeviceFiles.types.includes(m.t)) piece(m, pipe); }
+
+  /* ================================================================ going on with it on the other device
+     What is open here is opened there at the same place, once the other one has this version. */
+  let handing = null; const THERE = 'on the ' + other;
+  async function handOver(key, extra) {
+    const A = V.app(); if (!peer?.ok) return; let e = key && (mine.get(key) || far.get(key)); if (!key || key === open()?.key) { const id = await A.own(); if (!id || !await A.flush()) return; e = { key: keyOf(A.kind, id), kind: A.kind, id, at: { ...app.at?.(), ...extra } }; }
+    if (!e) return; handing = { key: e.key, kind: e.kind, id: e.id, at: e.at || null, asked: false }; if (dlg?.open) dlg.close(); await scan(); settle();
+  }
+  function settle() {
+    if (!scanned || !told || !peer?.ok) return; const h = handing, s = h && stateOf(h.key);
+    if (h && (s.k === 'same' || s.k === 'get')) { handing = null; link.send({ t: 'open', kind: h.kind, id: h.id, at: h.at }); }
+    else if (h && s.k === 'both') { handing = null; choosing = h.key; toast(`It was changed on both. Choose which one to go on with`); openUp(); }
+    else if (h && !h.asked) { h.asked = true; jobs.notes = jobs.notes.filter(n => n[0] !== h.key); syncUp([h.key]); }
+    else if (h) { const note = jobs.notes.find(n => n[0] === h.key); if (note && jobs.now?.key !== h.key && !jobs.wait.includes(h.key)) { handing = null; toast(note[1]); } }
+    const k = tablet && !presenting() && !taken() && both(), a = k && stateOf(k).k, r = k && rested.get(k); if ((a === 'send' || a === 'get') && !queue.some(j => j.key === k) && !(r && r.pair === pairOf(k) && Date.now() - r.at < 2500)) { queue.unshift(...(job ? [] : [{ key: k, to: a === 'send' ? other : role, auto: true }])); work(); }
+  }
+  /* Another app: this page saves and makes way, and the next one opens it. */
+  async function goTo(kind, then) { if (!await V.app().flush()) return false; if (then) once.setItem('pair.open', JSON.stringify(then)); location.href = V.pageOf(kind); return true; }
+  async function openHere(m) {
+    const A = V.app(); if (presenting() || taken()) throw Error('busy'); if (m.kind !== A.kind) { if (!await goTo(m.kind, m)) throw Error('unsaved'); return false; }
+    const same = A.id() === m.id; if (!same) { if (!await A.flush()) throw Error('unsaved'); await A.open(m.id); } if (m.at) app.to?.(m.at); window.focus(); tellOpen(); return true;
+  }
+  let answer = null; const opened = (ok, why) => { answer = { t: 'opened', ok, why }; if (peer?.ok) { link.send(answer); answer = null; } };
+  const WHY = { busy: `The ${other} is presenting`, unsaved: `The ${other} could not save what it has open`, gone: `It could not be opened ${THERE}` };
+
+  /* ================================================================ the link */
+  const PAGES = ['linkboard', 'sidequest', 'floorplan', 'plotline', 'partlist'];
+  function fell(why) { app.fell?.(); far.clear(); told = false; toldOpen = ''; for (const end of [...asks.values()]) end(null); job?.no(Error(why)); failed(why); DeviceFiles.stop(why); lane.close(); }
+  const link = makeLink(port, {
+    hello: () => ({ role, page: app.page, v: 3, version, lane: !!lane.P, control, open: open(), ...app.hello?.() }),
+    up(m, name) {
+      join.up(); kept.on = Date.now(); keep(); peer = { name: name || 'the ' + other, page: m.page, ok: PAGES.includes(m.page) && m.v === 3, version: m.version, lane: m.lane, open: m.open }; const gone = lostAt; lostAt = 0; rate = 0; noWifi = false; if (!peer.ok) return paint(); if (tablet) control = m.control !== false;
+      toldOpen = ''; tellOpen(); app.up?.(m, gone); app.pairOpen?.(); if (answer) opened(answer.ok, answer.why); scan(true); work(); paint();
+    },
+    moved: () => fell('The other device changed to another app'),
+    down(why, more, was) { join.down(why, more); fell('The connection was lost'); peer = null; if (was) lostAt = Date.now(); app.down?.(was); app.pairOpen?.(); paint(); },
+    message(m) { if (DeviceFiles.types.includes(m.t)) return piece(m, btPipe); const f = H[m.t]; f ? f(m) : app.message?.(m); }
+  });
+  const H = {
+    have: heardHave, jobs(m) { jobs = m.jobs; paint(); settle(); }, sync(m) { enqueue(m.keys, m.to); }, unsync: () => halt(), halt: () => DeviceFiles.stop(), now(m) { if (peer) { peer.open = m.open; lastRaw = null; paint(); app.pairOpen?.(); } },
+    async ask(m) { let a = null; try { a = await answers[m.what](m); } catch (e) { console.warn(m.what, e); } link.send({ t: 'ans', n: m.n, a }); }, ans: m => asks.get(m.n)?.(m.a),
+    async give(m) { try { const h = held.get(m.mark); if (!h) throw Error('The laptop no longer has that version'); await DeviceFiles.send(m.wifi ? lane.pipe : btPipe, h.d, { kind: h.kind, mark: m.mark, keep: m.keep, title: h.d.title, rev: m.rev, auto: m.auto, was: m.was }, m.ids); } catch (e) { link.send({ t: 'failed', n: m.n, why: e.message }); } }, failed(m) { if ([...due.values()].some(x => x.n === m.n)) failed(m.why); },
+    lane: m => lane.join(m), nolane: m => lane.wait?.no(Error(m.why)), lanedown: () => lane.close(),
+    open: m => openHere(m).then(done => { if (done) opened(true); }, e => opened(false, WHY[e.message] ? e.message : 'gone')), opened: m => toast(m.ok ? `Opened ${THERE}` : m.why === 'busy' ? WHY.busy : WHY[m.why] || WHY.gone), hand: () => handOver(),
+    /* A talk was started on the other one while this one is in another app. Side quest takes it from there. */
+    start: () => goTo('deck').then(ok => { if (!ok) link.send({ t: 'cannot', why: 'busy' }); }), app: m => app.hear?.(m.m), ...app.H
+  };
+  const CONNECT = tablet ? 'Connect to laptop' : 'Connect to tablet', CONNECT_THERE = tablet ? 'Connect to tablet' : 'Connect to laptop', HOW = `open Linkboard, press the logo at the top left and choose <b>${CONNECT_THERE}</b>`;
+  const join = makeJoin(port, link, { kept, keep, changed: () => paint(), resume: true, words: { page: 'Linkboard', open: HOW, alone: 'You can carry on from this laptop. The tablet catches up when it is back.', first: tablet ? `On the laptop, ${HOW}.` : '' } });
+
+  /* ================================================================ what is on the screen: one dialog, the same on both */
+  let dlg = null, shown = '', choosing = null; const B = (a, text, main, key) => `<button type="button" data-act="${a}"${key ? ` data-key="${esc(key)}"` : ''}${main ? ' class="primary"' : ''}>${esc(text)}</button>`;
+  const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : 'on ' + new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+  const all = () => [...new Set([...mine.keys(), ...far.keys()])], can = () => all().filter(k => ['send', 'get'].includes(stateOf(k).k)), of = k => mine.get(k) || far.get(k);
+  function row(key, talking) {
+    const e = of(key), s = stateOf(key), now = jobs.now?.key === key ? jobs.now : null, waits = jobs.wait.includes(key), here = open()?.key === key, there = peer.open?.key === key, own = e.kind === V.app().kind, note = new Map(jobs.notes).get(key); let text, cls = s.k === 'same' ? 'good' : s.k === 'both' ? 'bad' : 'wait', b = '', more = '';
+    if (now) { text = now.stage === 'server' ? 'Looking on the server' : now.stage === 'join' ? 'Connecting the two over Wi-Fi. The laptop leaves its own Wi-Fi until this is done' : `${now.to === role ? 'Getting' : 'Sending'} it over ${now.wifi ? 'Wi-Fi' : 'Bluetooth'}, <span data-left></span>`; more = (now.note ? `<p class="tw-note">${esc(now.note)}</p>` : '') + (now.stage === 'move' ? '<div class="tw-bar" role="progressbar"><i></i></div>' : ''); }
+    else if (waits) text = 'Waiting its turn';
+    else {
+      text = s.k === 'same' ? 'Same on both' : s.files ? `${s.k === 'get' ? 'An attachment is missing here' : `The ${other} lacks an attachment`}` : s.only ? `Only on ${s.k === 'send' ? 'this ' + role : 'the ' + other}` : s.k === 'both' ? 'Changed on both' : `Newer on ${s.k === 'send' ? 'this ' + role : 'the ' + other}`; if (note) more = `<p class="tw-note">${esc(note)}</p>`;
+      if (!talking) {
+        b = s.k === 'both' ? (choosing === key ? '' : B('choose', 'Choose…', 0, key)) : s.k !== 'same' ? B('sync', 'Sync', 0, key) : app.row?.(e) || ''; if (s.k !== 'both') { if (there && !here) b += B('take', 'Open here', 0, key); else if (!there && (here || !b)) b += B('hand', `Open ${THERE}`, 0, key); }
+        if (s.k === 'both' && choosing === key) { const [t, l] = tablet ? [mine.get(key), far.get(key)] : [far.get(key), mine.get(key)]; more += `<p>Which one should both have? The other is kept as a copy.</p><div class="tw-two">${B('usetablet', `The tablet’s, changed ${ago(t.updated)}`, 0, key)}${B('uselaptop', `The laptop’s, changed ${ago(l.updated)}`, 0, key)}</div>`; }
+      }
+    }
+    return `<li class="${here ? 'open' : ''}"><i class="tw-dot ${now || waits ? 'wait' : cls}"></i><div><b>${esc(e.title || 'Untitled')}</b><small>${own ? '' : cap(V.noun(e.kind)) + ' · '}${text}${now ? '' : here && there ? ' · open on both' : here ? ' · open here' : there ? ` · open ${THERE}` : ''}</small></div>${b ? `<div class="tw-do">${b}</div>` : ''}${more ? `<div class="tw-more">${more}</div>` : ''}</li>`;
+  }
+  function rows() {
+    const at = k => Math.max(mine.get(k)?.updated || 0, far.get(k)?.updated || 0), o = open()?.key, rank = k => k === o ? 0 : k === peer.open?.key ? 1 : stateOf(k).k !== 'same' ? 2 : 3, ids = all().sort((a, b) => rank(a) - rank(b) || at(b) - at(a)), first = k => of(k).kind === V.app().kind || k === peer.open?.key, own = ids.filter(first), rest = ids.filter(k => !first(k)), talking = presenting();
+    return (o ? '' : app.example?.(B) ?? (V.app().title?.() ? `<li class="open"><i class="tw-dot"></i><div><b>${esc(V.app().title())}</b><small>Open here, not among your own documents yet</small></div><div class="tw-do">${B('hand', `Open ${THERE}`)}</div></li>` : '')) + own.map(k => row(k, talking)).join('') + (rest.length ? `<li class="tw-h">From the other apps</li>` : '') + rest.map(k => row(k, talking)).join('');
+  }
+  const wrong = () => PAGES.includes(peer.page) ? '<h2>The two apps are different versions</h2><p>Update Linkboard on both, then connect again.</p>' : `<h2>The ${other} has the Bluetooth test open</h2><p>Open one of the apps there. It then connects by itself.</p>`;
+  function body() {
+    if (!peer) return `<div class="tw-say">${join.view(!!lostAt)[2]}</div>`; if (!peer.ok) return `<div class="tw-say">${wrong()}</div>`; const ready = scanned && told, n = ready ? can().filter(k => k !== jobs.now?.key && !jobs.wait.includes(k)).length : 0, busy = jobs.now || jobs.wait.length;
+    const clash = ready ? all().filter(k => stateOf(k).k === 'both').length : 0, N = ready ? all().length : 0, sum = !ready ? 'Comparing the documents…' : !N ? 'Neither device has a document of its own yet.' : n || busy ? 'Sync brings both to the newest version.' : clash ? 'Both were changed since they last agreed. Choose which version to keep.' : N === 1 ? 'Your document is the same on both.' : `All ${N} documents are the same on both.`;
+    return `<header><div><h2>Connected to ${esc(peer.name)}</h2><p>${sum}</p></div>${presenting() ? '' : busy ? B('unsync', 'Stop') : n > 1 ? B('syncall', `Sync all ${n}`, 1) : ''}</header>${app.top?.(B) || ''}${ready ? `<ul>${rows()}</ul>` : ''}`;
+  }
+  function paint() {
+    if (!active) return; if (dlg?.open) {
+      const foot = `${app.foot?.() || ''}${!tablet && peer ? B('other', 'Change tablet') : ''}${B('off', peer ? 'Disconnect' : tablet ? 'Stop waiting' : 'Stop')}${B('close', 'Close', 1)}`;
+      const html = `<div class="tw-in">${body()}</div><footer>${foot}</footer>`; if (html !== shown) { shown = html; const f = document.activeElement, sel = f?.dataset?.act && dlg.contains(f) ? `[data-act="${f.dataset.act}"]${f.dataset.key ? `[data-key="${CSS.escape(f.dataset.key)}"]` : ''}` : '', top = dlg.querySelector('.tw-in')?.scrollTop || 0; dlg.innerHTML = html; dlg.querySelector('.tw-in').scrollTop = top; if (sel) dlg.querySelector(sel)?.focus(); }
+    } gauge();
+  }
+  /* Only the numbers move while something is on its way, so that a button is never replaced under a finger. */
+  function gauge() { const j = jobs.now, i = dlg?.querySelector('.tw-bar i'), t = dlg?.querySelector('[data-left]'); if (j && i) i.style.width = (j.part * 100).toFixed(1) + '%'; if (j && t) t.textContent = j.left + ' left'; chips(); }
+  /* [colour, words, button] */
+  function stateNow() {
+    const own = app.state?.(peer, lostAt); if (own) return own; if (!peer) return ['wait', lostAt ? 'Reconnecting' : join.view()[0]]; if (!peer.ok) return ['bad', peer.name];
+    if (jobs.now) return ['wait', jobs.now.stage === 'move' ? `Syncing, ${Math.round(jobs.now.part * 100)}%` : 'Syncing']; if (scanned && told && both() && stateOf(both()).k === 'both') return ['bad', 'Changed on both']; return ['good', peer.name];
+  }
+  const spot = () => { const [c, text] = stateNow(); return `<i class="tw-dot ${c}"></i><span>${esc(text)}</span>`; };
+  let chip = null;
+  function chips() {
+    if (!chip) { chip = document.createElement('button'); chip.type = 'button'; chip.className = 'tw-chip'; chip.onclick = openUp; app.chip(chip); }
+    chip.hidden = !active; const h = spot(); if (chip.dataset.h !== h) { chip.dataset.h = h; chip.innerHTML = h; chip.title = stateNow()[1]; chip.setAttribute('aria-label', 'Connection: ' + stateNow()[1]); } app.painted?.(stateNow(), spot);
+  }
+  const syncUp = (keys, to) => tablet ? enqueue(keys, to) : link.send({ t: 'sync', keys, to });
+  async function press(e) {
+    const b = e.target.closest('button'); if (!b) return; if (b.dataset.act === 'other' && peer) await port.drop(); if (await join.press(b)) return; const { act, key } = b.dataset;
+    if (act === 'close') dlg.close(); else if (act === 'off') end(); else if (act === 'syncall') syncUp(can()); else if (act === 'sync') syncUp([key]); else if (act === 'unsync') tablet ? halt() : link.send({ t: 'unsync' });
+    else if (act === 'hand') handOver(key); else if (act === 'take') { dlg.close(); link.send({ t: 'hand' }); }
+    else if (act === 'choose') { choosing = key; paint(); } else if (act === 'usetablet' || act === 'uselaptop') { choosing = null; syncUp([key], act === 'usetablet' ? 'laptop' : 'tablet'); paint(); }
+    else app.press?.(act, key, dlg);
+  }
+
+  /* ---- one window at a time holds the connection. Another one takes it over when it is asked to connect there, and by
+     itself only once no window has had it for a while: between two pages of the same window it is free for a moment. */
+  const LOCK = 'linkboard-tablet', locks = tablet ? null : navigator.locks; let letGo = null, free = 0;
+  const grab = how => new Promise(ok => locks.request(LOCK, how, l => { ok(!!l); return l && new Promise(r => { letGo = r; }); }).catch(() => { ok(false); if (active) end(true).then(wait); }));
+  async function wanted() { if (Date.now() - (kept.on || 0) > 12 * 3600e3 || active) return; if (!locks || await grab({ ifAvailable: true })) return begin(); wait(); }
+  function wait() { setTimeout(async () => { if (active || !box.get(KEY).on) return; const { held: h } = await locks.query(); free = h.some(l => l.name === LOCK) ? 0 : free + 1; if (free > 2 && await grab({ ifAvailable: true })) { if (active) return; Object.assign(kept, box.get(KEY)); begin(); } else wait(); }, 3000); }
+
+  async function begin() { if (!started) { started = true; await link.start(); } if (active) return; active = true; await app.begin?.(); if (kept.device == null && !tablet) kept.device = box.get(KEY).device; join.begin(); paint(); }
+  async function openUp() {
+    if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'twindlg'; dlg.className = 'pl-dlg'; document.body.append(dlg); dlg.onclick = e => { if (e.target === dlg) dlg.close(); else press(e); }; dlg.addEventListener('keydown', e => e.stopPropagation()); dlg.onclose = () => { choosing = null; shown = ''; }; dlg.onchange = e => app.pick?.(e.target); }
+    if (!dlg.open) dlg.showModal(); if (!active && locks) await grab({ steal: true }); await begin(); paint();
+  }
+  /* `gave`: another window of this computer has it now. */
+  async function end(gave) { app.end?.(); active = false; queue = []; job?.no(Error('Stopped')); DeviceFiles.stop(); lane.close(); peer = null; lostAt = 0; handing = null; if (!gave) { delete kept.on; keep(); } if (dlg?.open) dlg.close(); chips(); app.ended?.(); app.pairOpen?.(); letGo?.(); letGo = null; await join.end(); }
+  /* The connection outlives this page. The other device is told to wait while the next one loads. */
+  addEventListener('pagehide', () => { if (link.on) link.send({ t: 'quiet', ms: 12000 }); });
+  function setControl(on) { control = on; if (tablet) return; on ? once.removeItem('pair.control') : once.setItem('pair.control', 'off'); }
+  /* Connected not long ago, and not disconnected since: it connects again by itself, also after a change of app. */
+  setTimeout(wanted, 250); { let m = null; try { m = JSON.parse(once.getItem('pair.open')); once.removeItem('pair.open'); } catch {} if (m) setTimeout(() => openHere(m).then(() => opened(true), () => opened(false, 'gone')), 300); }
+  const label = () => peer?.ok ? `Connected to ${peer.name}…` : CONNECT + '…';
+  return {
+    role, tablet, other, link, held, hold, kept, keep, about, newer, pause, work, scan, soon, speed, secs, time, paint, gauge, spot, stateNow, btPipe, openUp, setControl, end, handOver, settled, label, open: openUp, menu: () => [{ sep: true }, { label: label(), fn: openUp }],
+    /* a message for the same app on the other device, with the same document open */
+    say(m) { return !!both() && !!link.send({ t: 'app', m }); }, get on() { return !!peer?.ok; }, get both() { return peer?.ok ? both() : null; }, get peer() { return peer; }, get control() { return control; }, get active() { return active; }, get lostAt() { return lostAt; }, get dialog() { return dlg; },
+    get state() { return { active, peer, control, jobs, queue, mine, far, rate, stateOf, handing }; }
+  };
+}
+
+/* ------------------------------------------------------------------ one talk on a tablet and a laptop
+   Once the two are connected (shared/pair.js), presenting is the ordinary Present, on either: the other one joins. The
+   laptop then shows the slides and the tablet the presenter's view, and either can be used: whichever was touched last
+   leads. Both run the whole presentation, so only what changes goes across, and each can carry on alone. The laptop can
+   turn the tablet's control off at any time.
    See TWIN in init.js for what each device is doing, and docs/TWO-DEVICES.md for the rules. */
 const Twin = (() => {
-  const role = AUDIENCE || VIEWER || EMB || window.parent !== window ? null : nativeApp && window.Capacitor.Plugins?.BluetoothLink ? 'tablet' : window.desktop?.tablet ? 'laptop' : null, tablet = role === 'tablet', other = tablet ? 'laptop' : 'tablet';
-  if (!role) return { menu: () => [], more: () => [] };
-  const read = k => { try { return JSON.parse(ls.get(k)) || {}; } catch { return {}; } }, kept = read('sidequest.twin'), keep = () => ls.set('sidequest.twin', JSON.stringify(kept));
-  if (!tablet && !kept.device) kept.device = read('bluetooth-test').device; kept.base ||= {};
-  const stage = window.desktop?.stage, port = linkPorts[role](), decks = new Map() /* the versions at hand, by fingerprint */, nap = ms => new Promise(r => setTimeout(r, ms));
-  let started = false, active = false, peer = null, version = '', control = true /* the laptop lets the tablet in */, lostAt = 0, before = null, showing = null, moved = 0, myAgo = 0, heardAt = 0, quitting = false, owe = false, passing = false, screens = [], staged = false;
-  (tablet ? window.Capacitor.Plugins.AppUpdates : window.desktop.updates)?.installed?.().then(r => { version = r.version; }, () => {});
+  let calling = null /* { mark, … }: the other was asked to join */, want = null /* what this one was asked to show, and does not have yet */, flow = null;
+  let before = null, showing = null, moved = 0, myAgo = 0, heardAt = 0, quitting = false, owe = false, passing = false, screens = [], staged = false, unseen = false;
+  const seen0 = () => { const r = $('#map').getBoundingClientRect(), { x, y, k } = st.mt; return { x: (r.width / 2 - x) / k, y: (r.height / 2 - y) / k, w: r.width / k, h: r.height / k }; };
+  const V = Places.versions, stage = window.desktop?.stage, nap = ms => new Promise(r => setTimeout(r, ms)), OFF = 'Tablet control is turned off on the laptop, so this shows only here';
+  const P = makePair({
+    page: 'sidequest', off: AUDIENCE || VIEWER || !!EMB, chip(el) { el.classList.add('tb'); $('#actions').insertBefore(el, $('#actions [data-cmd=present-start]')); },
+    presenting: () => PR.on, taken: () => PR.on || !!want || !!calling, passing: on => { passing = on; },
+    at: () => ({ sel: st.sel, view: st.view, mt: { ...st.mt }, see: st.view === 'map' ? seen0() : null }),
+    to(at, exact) { if (S(at?.sel)) st.sel = at.sel; if (at?.view) st.view = at.view; if (exact) st.mt = { ...at.mt }; else if (at?.see) { const r = $('#map').getBoundingClientRect(), k = clamp(Math.min(r.width / at.see.w, r.height / at.see.h), .05, 4); if (r.width) st.mt = { k, x: r.width / 2 - at.see.x * k, y: r.height / 2 - at.see.y * k }; } render(); },
+    async begin() { screens = await stage?.screens().catch(() => []) || []; if (!screens.some(s => s.id === P.kept.screen)) delete P.kept.screen; },
+    hello() { myAgo = TWIN.peek ? 1e9 : Math.round(performance.now() - moved); return { owe, busy: PR.on, show: TWIN.on && PR.on ? { mark: showing.mark, ago: myAgo } : null }; },
+    up(m, gone) {
+      if (m.page !== 'sidequest') { if (TWIN.on && PR.on) part(); else if (PR.on && tablet && P.control) call(); return; } owe = false; const here = TWIN.on && PR.on; if (here && m.owe) quit();
+      else if (here && m.show?.mark === showing.mark) { fresh(); if (TWIN.peek) { roles({ lead: true, sim: true }); put(null, { t: 'peek', on: true }); } else { roles({ lead: myAgo < m.show.ago || myAgo === m.show.ago && tablet, sim: tablet }); snapshot(); } if (gone && tablet) toast('The laptop is back'); }
+      else { if (here) part(); if (PR.on && (tablet || !m.busy)) call(); }
+    },
+    fell() { want = calling = flow = null; },
+    down(was) { if (was && TWIN.on) { fresh(); roles({ lead: true, sim: true }); if (!tablet) { for (const r of decisionSession.runs.values()) r.alone(); stepDecisions(); } else toast('The laptop is out of reach. Carry on: it catches up when it is back'); } peekBar(); },
+    message(m) {
+      if (!TWIN.on || !PR.on) return; m = even(m); if (TWIN.peek) return track(m); if (TWIN.apart && m.t === 'black') return follow(m);
+      if (m.t === 'values' || m.t === 'decision') { if (!TWIN.sim) heardValues(m); return; } if (m.t === 'set' || m.t === 'act') { if (!TWIN.sim) return; if (m.t === 'set') heardInputs(m); else { const r = decisionSession.runs.get(m.id); if (r && ['fire', 'clear'].includes(m.k)) { r[m.k](...m.a); stepDecisions(); } } return; }
+      if (TWIN.lead) { if (!TWIN.apart) { clearTimeout(restate); restate = setTimeout(snapshot, 300); } return; } heardAt = performance.now(); inbox.push(m); drain();
+    },
+    H: {
+      lead(m) { if (!TWIN.on || TWIN.peek) return; if (m.n > turn || m.n === turn && TWIN.screen) { turn = m.n; heardAt = performance.now(); if (TWIN.lead) yieldTo(); } }, here: m => { if (TWIN.peek) track(m); else if (TWIN.on && PR.on) check(m); }, again: () => { if (TWIN.on) snapshot(); }, peek: heardPeek,
+      start: m => asked(m), need: m => needed(m), showing: m => joined(m), stop() { want = null; if (TWIN.on) { quit(); toast(`The talk was ended on the ${other}`); } paint(); setTimeout(P.work); },
+      cannot(m) { calling = null; if (m.why === 'off') P.setControl(false); if (tablet) toast(m.why === 'off' ? OFF : 'The laptop is showing something else'); paint(); }, control: m => heardControl(m)
+    },
+    arrived(mark, d) { if (want?.mark === mark) { flow = null; hold(mark, norm(d)); show(want, P.held.get(mark).d); } }, progress(n, of) { if (want) { flow = n >= of ? null : { n, of }; P.gauge(); } },
+    end() { if (TWIN.on) part(); want = calling = flow = null; }, ended() { if (PR.panel && PR.on) renderPanel(); },
+    /* ---- its part of what is shown */
+    state(peer, lostAt) {
+      if (!peer) return TWIN.on ? ['wait', `${tablet ? 'Laptop' : 'Tablet'} out of reach`] : null; if (!peer.ok) return null; if (!P.control) return ['', 'Tablet control off']; if (TWIN.on) return [TWIN.peek ? 'wait' : 'good', PR.on && tablet ? (TWIN.peek ? 'Only you see this' : 'Showing on ' + peer.name) : peer.name];
+      if (PR.on) { if (flow) return ['wait', `Sending the slides, ${pct(flow)}`]; if (calling?.slow) return ['bad', `Not on the ${other}`, ['supply', 'Send, ' + P.time(P.secs(calling.size))]]; return calling ? ['wait', `Starting the ${other}`] : ['', `Only shown here`, ['call', `Show on the ${other}`]]; }
+      return want ? ['wait', flow ? `Getting the slides, ${pct(flow)}` : 'Getting the slides'] : null;
+    },
+    row: e => e.kind === 'deck' ? `<button type="button" data-act="present" data-key="${esc(e.key)}">Present</button>` : '',
+    example: B => deck.demo && !TWIN.guest ? `<li class="open"><i class="tw-dot good"></i><div><b>${esc(deck.title)}</b><small>Example, open here. It is sent when you present it</small></div>${PR.on ? '' : `<div class="tw-do">${B('presentopen', 'Present')}</div>`}</li>` : '',
+    top: B => P.control ? '' : `<p class="tw-off">Tablet control is turned off${tablet ? ' on the laptop' : ''}. ${tablet ? 'Slides you present here do not show there.' : B('control', 'Turn it on')}</p>`,
+    foot: () => !tablet && screens.length > 1 ? `<label>Slides on <select data-screen>${screens.map(s => `<option value="${s.id}"${s.id === (P.kept.screen ?? screens.find(x => x.here)?.id) ? ' selected' : ''}>${esc(s.label)}</option>`).join('')}</select></label>` : '',
+    pick(el) { if (el.matches('[data-screen]')) { P.kept.screen = +el.value; P.keep(); } },
+    press(act, id, dlg) { if (act === 'control') setControl(!P.control); else if (act === 'present' || act === 'presentopen') { if (id && deck.id !== id && !openDeck(LIB.load(id))) return; dlg.close(); present(firstSlide()); } },
+    painted: chips
+  });
+  if (!P.role) return { pair: P, menu: () => [], more: () => [] };
+  const { tablet, other, link, paint } = P, kept = P.kept, pct = f => Math.round(100 * f.n / (f.of || 1)) + '%', norm = d => normalize(clone(d)), markOf = d => V.markOf(norm(d)), own = w => w.demo ? null : LIB.load(w.id), markNow = () => markOf(deck), hold = (mark, d) => P.hold(mark, 'deck', d);
 
   /* ================================================================ while presenting
      ---- what goes out: in order, except that only the latest of anything that is a state is worth sending */
@@ -18295,12 +18640,12 @@ const Twin = (() => {
   function unpack(p) { if (p.had && p.had !== live.pad.length) { link.send({ t: 'again' }); return live.pad.slice(); } const out = live.pad.slice(0, p.k); if (p.more && live.pad[p.k]) out.push({ ...live.pad[p.k], points: [...live.pad[p.k].points, ...p.more] }); return [...out, ...p.add]; }
 
   TWIN.out = m => {
-    if (m.t === 'deck') { if (link.on && !PR.on && !passing) { clearTimeout(scanT); scanT = setTimeout(scan, 700); } return; } if (!TWIN.on || !link.on || ['state', 'show', 'hello', 'bye', 'progress'].includes(m.t)) return;
-    if (m.t === 'values' || m.t === 'decision') { if (TWIN.sim) put(m.t === 'values' ? 'values' : 'decision:' + m.id, { ...m, n: gotN }); return; } if (!TWIN.lead) return;
+    if (m.t === 'deck') { if (link.on && !PR.on && !passing) P.soon(700); return; } if (!TWIN.on || !link.on || ['state', 'show', 'hello', 'bye', 'progress'].includes(m.t)) return;
+    if (TWIN.peek) { if (m.t === 'black') put(null, m); return; } if (m.t === 'values' || m.t === 'decision') { if (TWIN.sim) put(m.t === 'values' ? 'values' : 'decision:' + m.id, { ...m, n: gotN }); return; } if (!TWIN.lead) return;
     if (m.ink?.laser) return put('laser', m); if (m.ink?.pts) { const last = q.at(-1)?.m.ink; if (last?.pts && !last.end && !m.ink.start) { last.pts = [...last.pts, ...m.ink.pts]; last.end = m.ink.end; return; } } put(m.ink ? null : KEY[m.t]?.(m), m);
   };
   /* ---- whoever is touched leads. The other one hears it, and stops sending. */
-  TWIN.touch = () => { if (!TWIN.on) return; moved = performance.now(); if (TWIN.lead) return; TWIN.lead = true; seen.clear(); if (link.on) link.send({ t: 'lead', n: ++turn }); if (inbox.length) { inbox = []; clearTimeout(restate); restate = setTimeout(snapshot, 300); } /* what was still to be followed is overtaken */ };
+  TWIN.touch = () => { if (!TWIN.on || TWIN.peek) return; moved = performance.now(); if (TWIN.lead) return; TWIN.lead = true; seen.clear(); if (link.on) link.send({ t: 'lead', n: ++turn }); if (inbox.length) { inbox = []; clearTimeout(restate); restate = setTimeout(snapshot, 300); } /* what was still to be followed is overtaken */ };
   const yieldTo = () => { TWIN.lead = false; seen.clear(); if (document.activeElement?.tagName === 'IFRAME') document.activeElement.blur(); };
   for (const ev of ['pointerdown', 'wheel', 'keydown']) addEventListener(ev, e => { if (TWIN.on && PR.on && !e.target.closest?.('dialog,[data-tw]')) TWIN.touch(); }, { capture: true, passive: true });
   /* A pen that only hovers leads too, for its laser dot, but never against somebody who is using the other device. */
@@ -18341,273 +18686,116 @@ const Twin = (() => {
   /* The whole position at once: after joining, coming back, or getting out of step. */
   function place(m) {
     if (!S(m.id)) return; PR.hist = m.hist.filter(h => S(h.id)); if (TV.on && !m.tv) { closeTravel(); mountPlots(); }
-    if (PR.shown !== m.id || TWIN.screen && PR.id !== m.id) { if (TV.on) closeTravel(); resetLive(); logVisit(); PR.id = PR.shown = m.id; PR.built = null; PR.pin = PR.hl = null; showNow(); readAhead(S(m.id)); }
+    if (PR.shown !== m.id || TWIN.screen && PR.id !== m.id) { if (TV.on) closeTravel(); resetLive(); if (unseen) unseen = false; else logVisit(); PR.id = PR.shown = m.id; PR.built = null; PR.pin = PR.hl = null; showNow(); readAhead(S(m.id)); }
     if (m.b != null && PR.id === m.id && PR.buildStep !== m.b) { PR.buildStep = m.b; applyBuildState(); } if (m.tv && !TV.on) openTravel(true);
   }
   function snapshot() {
-    clearTimeout(restate); if (!TWIN.on || !link.on || !PR.on) return; seen.clear(); padHad = null; const hidden = S(PR.id).hidden;
+    clearTimeout(restate); if (!TWIN.on || TWIN.peek || !link.on || !PR.on) return; seen.clear(); padHad = null; const hidden = S(PR.id).hidden;
     if (TWIN.lead) put(null, { t: 'at', id: PR.shown, hist: PR.hist.filter(h => S(h.id) && !S(h.id).hidden).slice(-60), b: hidden ? null : PR.buildStep, tv: TV.on }); if (!TWIN.sim && TWIN.lead) { known = new Map(); TWIN.settings(true); } tellAll();
     if (TWIN.lead) { for (const f of pbox.querySelectorAll('iframe.step-view')) sendCam(f); const b = boardOn(); if (b) b.told = null; if (TV.on) tvSend(); }
   }
-  setInterval(() => { if (TWIN.on && TWIN.lead && link.on && PR.on && !PR.busy && !TV.busy && !q.length) link.send({ t: 'here', id: PR.shown, b: S(PR.id).hidden ? null : PR.buildStep, tv: TV.on }); }, 2000);
+  setInterval(() => { if (TWIN.on && TWIN.lead && !TWIN.peek && link.on && PR.on && !PR.busy && !TV.busy && !q.length) link.send({ t: 'here', id: PR.shown, b: S(PR.id).hidden ? null : PR.buildStep, tv: TV.on }); }, 2000);
   function check(m) { if (TWIN.lead || PR.busy || TV.busy || inbox.length) { missed = 0; return; } const same = m.id === PR.shown && (m.b == null || PR.id !== m.id || m.b === PR.buildStep) && m.tv === TV.on; missed = same ? 0 : missed + 1; if (missed > 1) { missed = 0; link.send({ t: 'again' }); } }
 
   /* ---- one talk on both. The one where Present was pressed starts at once and calls the other, which answers when it
      has the slides on show: until then each is on its own. */
-  let calling = null /* { mark, … }: the other was asked to join */, want = null /* what this one was asked to show, and does not have yet */, flow = null;
-  const roles = o => Object.assign(TWIN, o), fresh = () => { q = []; inbox = []; seen.clear(); later.clear(); padHad = null; mineN.clear(); turn = setN = gotN = missed = 0; known = null; };
-  const wide = () => innerWidth >= 1000 && innerWidth > innerHeight, together = lead => { fresh(); roles({ on: true, screen: !tablet, lead, sim: tablet }); showing = { mark: markNow(), id: deck.id, title: deck.title }; document.body.classList.toggle('farscreen', !tablet); };
+  const roles = o => Object.assign(TWIN, o), fresh = () => { q = []; inbox = []; seen.clear(); later.clear(); padHad = null; mineN.clear(); TWIN.apart = false; turn = setN = gotN = missed = 0; known = null; };
+  const wide = () => innerWidth >= 1000 && innerWidth > innerHeight, together = lead => { fresh(); roles({ on: true, screen: !tablet, lead, sim: tablet, peek: false, look: false }); showing = { mark: markNow(), id: deck.id, title: deck.title }; document.body.classList.toggle('farscreen', !tablet); };
   const wear = d => { before ||= { deck, sel: st.sel, view: st.view }; deck = normalize(clone(d)); syncStubs(); reA(); };
   const quit = () => { quitting = true; try { exitPresent(); } finally { quitting = false; } };
   /* From here on this device is on its own again, with the slide it is on. */
-  function part() { roles({ on: false, lead: true, sim: true }); showing = null; fresh(); for (const r of decisionSession.runs.values()) r.alone(); stepDecisions(); applyBuildState(); }
-  TWIN.starting = () => { if (tablet && !passing && peer?.ok && control && wide()) PR.panel = true; };
-  TWIN.began = () => { if (passing) return; moved = performance.now(); if (dlg?.open) dlg.close(); pause(); call(); paint(); };
-  TWIN.full = () => { if (tablet || !stage || !peer?.ok && !passing) return false; staged = true; stage.show(kept.screen ?? null).catch(() => {}); return true; };
+  function part() { roles({ on: false, lead: true, sim: true, peek: false, look: false }); showing = null; fresh(); peekBar(); for (const r of decisionSession.runs.values()) r.alone(); stepDecisions(); applyBuildState(); }
+  TWIN.starting = () => { if (tablet && !passing && P.on && P.control && wide()) PR.panel = true; };
+  TWIN.began = () => { if (passing) return; moved = performance.now(); if (P.dialog?.open) P.dialog.close(); P.pause(); call(); paint(); };
+  TWIN.full = () => { if (tablet || !stage || !P.on && !passing) return false; staged = true; stage.show(kept.screen ?? null).catch(() => {}); return true; };
   TWIN.leave = () => { if (!quitting && (TWIN.on || calling)) { if (link.on) link.send({ t: 'stop' }); else owe = TWIN.on; } calling = flow = null; TWIN.on = false; };
   TWIN.ended = () => {
-    roles({ on: false, screen: false, lead: true, sim: true, guest: false }); fresh(); showing = null; document.body.classList.remove('farscreen'); if (staged) { staged = false; stage.hide(); }
-    if (before) { deck = before.deck; st.sel = before.sel; st.view = before.view; before = null; syncStubs(); reA(); } paint(); scan(); setTimeout(work);
+    roles({ on: false, screen: false, lead: true, sim: true, guest: false, peek: false, look: false }); fresh(); peekBar(); showing = null; document.body.classList.remove('farscreen'); if (staged) { staged = false; stage.hide(); }
+    if (before) { deck = before.deck; st.sel = before.sel; st.view = before.view; before = null; syncStubs(); reA(); } paint(); P.scan(); setTimeout(P.work);
   };
   async function call() {
-    if (!PR.on || TWIN.on || !link.on || !peer?.ok) return; if (!control) { if (tablet) toast('Tablet control is turned off on the laptop, so this shows only here'); return; }
-    flushDeck(); const d = norm(deck), mark = markOf(d), me = calling = { mark }; hold(mark, d); const a = deck.demo || TWIN.guest ? { updated: 0, rev: 0, clean: false, base: null } : about(deck.id); a.files = await DeviceFiles.list(d);
+    if (!PR.on || TWIN.on || !link.on || !P.on) return; if (!P.control) { if (tablet) toast(OFF); return; }
+    flushDeck(); const d = norm(deck), mark = markOf(d), me = calling = { mark }; hold(mark, d); const a = deck.demo || TWIN.guest ? { updated: 0, rev: 0, clean: false, base: null } : P.about('deck', deck.id); a.files = await DeviceFiles.list('deck', d);
     if (calling !== me || !link.on) return; me.rev = a.clean ? a.rev : 0; link.send({ t: 'start', mark, id: deck.id, title: deck.title, demo: deck.demo || null, guest: TWIN.guest, at: PR.shown, ...a }); paint();
   }
   async function asked(m) {
-    if (!control) return link.send({ t: 'cannot', why: 'off' }); const raced = !!calling; if (raced && tablet) return; /* both were started at once: the laptop joins the tablet */ calling = null; pause();
+    if (!P.control) return link.send({ t: 'cannot', why: 'off' }); const raced = !!calling; if (raced && tablet) return; /* both were started at once: the laptop joins the tablet */ calling = null; P.pause();
     if (PR.on && !TWIN.on && !raced) { if (markNow() !== m.mark) return link.send({ t: 'cannot', why: 'busy' }); together(false); link.send({ t: 'showing', mark: m.mark }); applyBuildState(); return paint(); }
-    want = m; paint(); const mine0 = own(m); let d = decks.get(m.mark), lacks = await DeviceFiles.lacks(m.files); if (!d && mine0 && markOf(mine0) === m.mark) hold(m.mark, d = norm(mine0)); if (want !== m) return;
-    if (m.rev && m.clean && m.files.reduce((a, [id, n]) => a + (lacks.includes(id) ? n : 0), 0) > 1e6) { const s = await Places.versions.get(m.id, m.rev); if (want !== m) return; if (s && markOf(s) === m.mark) { hold(m.mark, d = norm(s)); lacks = await DeviceFiles.lacks(m.files); if (want !== m) return; } }
-    if (d && !lacks.length) return show(m, d); link.send({ t: 'need', mark: m.mark, lacks, keep: !m.demo && !m.guest && (!mine0 || newer({ ...about(m.id), mark: markOf(mine0) }, m) === 'get') }); /* saved here only when nothing of its own is lost */
+    want = m; paint(); const mine0 = own(m); let d = P.held.get(m.mark)?.d, lacks = await DeviceFiles.lacks('deck', m.files); if (!d && mine0 && markOf(mine0) === m.mark) hold(m.mark, d = norm(mine0)); if (want !== m) return;
+    if (m.rev && m.clean && m.files.reduce((a, [id, n]) => a + (lacks.includes(id) ? n : 0), 0) > 1e6) { const s = await V.get('deck', m.id, m.rev); if (want !== m) return; if (s && markOf(s) === m.mark) { hold(m.mark, d = norm(s)); lacks = await DeviceFiles.lacks('deck', m.files); if (want !== m) return; } }
+    if (d && !lacks.length) return show(m, d); link.send({ t: 'need', mark: m.mark, lacks, keep: !m.demo && !m.guest && (!mine0 || P.newer({ ...P.about('deck', m.id), mark: markOf(mine0) }, m) === 'get') }); /* saved here only when nothing of its own is lost */
   }
   /* Something the other one lacks. A little goes by itself; more is for the person to decide, as the talk has started. */
   async function needed(m) {
-    const me = calling; if (me?.mark !== m.mark) return; me.need = m; me.size = await DeviceFiles.weight(decks.get(m.mark), m.mark, m.lacks); if (me.size > 60000) await speed(); if (calling !== me) return;
-    if (secs(me.size) < 20) return supply(); me.slow = true; if (tablet && !PR.panel) toastAct(`The laptop does not have these slides. Sending them takes ${time(secs(me.size))}`, 'Send them', supply); paint();
+    const me = calling; if (me?.mark !== m.mark) return; me.need = m; me.size = await DeviceFiles.weight('deck', P.held.get(m.mark).d, m.mark, m.lacks); if (me.size > 60000) await P.speed(); if (calling !== me) return;
+    if (P.secs(me.size) < 20) return supply(); me.slow = true; if (tablet && !PR.panel) toastAct(`The laptop does not have these slides. Sending them takes ${P.time(P.secs(me.size))}`, 'Send them', supply); paint();
   }
   async function supply() {
     const me = calling; if (!me?.need || flow || !link.on) return; me.slow = false; flow = { n: 0, of: me.size }; paint();
-    try { await DeviceFiles.send(btPipe, decks.get(me.mark), { mark: me.mark, keep: me.need.keep, title: deck.title, rev: me.rev }, me.need.lacks, (n, of) => { if (flow) { Object.assign(flow, { n, of }); gauge(); } }); } catch (e) { if (calling === me) { me.slow = true; if (tablet && link.on) toast(e.message); } } flow = null; paint();
+    try { await DeviceFiles.send(P.btPipe, P.held.get(me.mark).d, { kind: 'deck', mark: me.mark, keep: me.need.keep, title: deck.title, rev: me.rev }, me.need.lacks, (n, of) => { if (flow) { Object.assign(flow, { n, of }); P.gauge(); } }); } catch (e) { if (calling === me) { me.slow = true; if (tablet && link.on) toast(e.message); } } flow = null; paint();
   }
   /* Asked by the other one: its presentation goes on show here, and the one that was open is put back afterwards. */
   async function show(m, d) {
     if (PR.on) quit(); flushDeck(); if (!tablet) { staged = true; await stage?.show(kept.screen ?? null).catch(() => {}); } if (want !== m || !link.on) { if (staged && !PR.on) { staged = false; stage?.hide(); } return; }
-    want = null; if (dlg?.open) dlg.close(); if (deck.id !== d.id || markNow() !== m.mark) { wear(d); TWIN.guest = true; } together(false); if (!tablet) { VAL.set.clear(); VAL.calc.clear(); PR.panel = false; } else PR.panel = wide();
+    want = null; if (P.dialog?.open) P.dialog.close(); if (deck.id !== d.id || markNow() !== m.mark) { wear(d); TWIN.guest = true; } together(false); if (!tablet) { VAL.set.clear(); VAL.calc.clear(); PR.panel = false; } else PR.panel = wide();
     passing = true; try { present(S(m.at) && !S(m.at).hidden ? m.at : firstSlide()); } finally { passing = false; } if (!tablet) presentEl.classList.add('idle'); else addEventListener('pointerup', () => { if (PR.on && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); }, { capture: true, once: true }); /* needs a touch */
     readAhead(S(PR.id)); link.send({ t: 'showing', mark: m.mark }); paint();
   }
   /* The other one has the slides on show. It is brought to where this one is by now. */
   function joined(m) { if (!PR.on || calling?.mark !== m.mark) { if (!TWIN.on) link.send({ t: 'stop' }); return; } calling = null; together(true); moved = performance.now(); snapshot(); applyBuildState(); paint(); }
-  function setControl(on) { control = on; link.send({ t: 'control', on, show: PR.on }); if (!on) { want = calling = flow = null; if (TWIN.on) part(); } else if (PR.on) call(); paint(); }
-  function heardControl(m) { control = m.on; if (!control) { want = calling = flow = null; if (TWIN.on) { part(); toast('Tablet control was turned off on the laptop. This tablet goes on by itself'); } } else if (PR.on && !m.show) call(); paint(); }
-
-  /* ================================================================ which presentations are the same on both
-     A version is known by a fingerprint of what is in it. Each device tells the other what it has, and both compare. */
-  const norm = d => normalize(clone(d)), markOf = d => Places.versions.markOf(norm(d)), own = w => w.demo ? null : LIB.load(w.id), markNow = () => markOf(deck);
-  const about = id => { const r = Places.versions.record(id), raw = LIB.load(id); return { updated: LIB.list().find(x => x.id === id)?.updated || 0, rev: r?.type === 'server' ? r.rev || 0 : 0, clean: !!raw && r?.type === 'server' && r.mark === Places.versions.markOf(raw), base: kept.base[id] || null }; };
-  const hold = (mark, d) => { decks.delete(mark); decks.set(mark, d); while (decks.size > 6) decks.delete(decks.keys().next().value); };
-  const mine = new Map(), far = new Map(); let scanned = false, told = false, scanning = null, scanAgain = false, scanT = 0;
-  const line = ({ key: _, ...e }) => ({ ...e, base: kept.base[e.id] || null });
-  function scan(all) { if (scanning) { scanAgain ||= all ? 'all' : true; return scanning; } return scanning = look(all).catch(e => console.error('compare', e)).then(() => { scanning = null; if (scanAgain) { const a = scanAgain === 'all'; scanAgain = false; return scan(a); } }); }
-  async function look(all) {
-    if (!link.on || PR.on && !all) return; const list = LIB.list(), ids = new Set(list.map(x => x.id)), out = [], gone = [...mine.keys()].filter(id => !ids.has(id)); for (const id of gone) mine.delete(id);
-    for (const { id, title, updated } of list) {
-      const key = updated + JSON.stringify(Places.versions.record(id)); if (mine.get(id)?.key === key) continue; const raw = LIB.load(id); if (!raw) continue; const d = norm(raw), files = await DeviceFiles.list(d), has = new Set(files.map(f => f[0]));
-      mine.set(id, { key, id, title: title || d.title, mark: markOf(d), ...about(id), files, miss: [...new Set(fileIds(d))].filter(f => !FILES.made[f] && !has.has(f)) }); out.push(id); await nap(0);
-    }
-    scanned = true; const send = all ? [...mine.keys()] : out; if (!link.on || !all && !out.length && !gone.length) return; agree();
-    for (let i = 0; i === 0 || i < send.length; i += 25) link.send({ t: 'have', first: !!all && !i, last: i + 25 >= send.length, list: send.slice(i, i + 25).map(id => line(mine.get(id))), gone: i ? [] : gone }); paint();
-  }
-  function heardHave(m) { if (m.first) { far.clear(); told = false; } for (const e of m.list) far.set(e.id, e); for (const id of m.gone) far.delete(id); if (m.last) told = true; agree(); paint(); }
-  /* What both had the last time they were the same tells later which of them has changed. */
-  function agree() { let n = 0; for (const [id, a] of mine) if (far.get(id)?.mark === a.mark && kept.base[id] !== a.mark) { kept.base[id] = a.mark; n++; } if (n) { const all = Object.keys(kept.base); if (all.length > 400) for (const id of all) if (!mine.has(id) && !far.has(id)) delete kept.base[id]; keep(); } }
-  /* Seen from here: does the newer one go out or come in? Work on both sides since they last agreed is nobody's to overwrite. */
-  function newer(a, b) {
-    if (b.mark === a.base) return 'send'; if (a.mark === b.base) return 'get'; if (a.rev && b.rev) { if (a.rev > b.rev && b.clean || a.rev === b.rev && b.clean && !a.clean) return 'send'; if (b.rev > a.rev && a.clean || a.rev === b.rev && a.clean && !b.clean) return 'get'; } return 'both';
-  }
-  function stateOf(id) {
-    const a = mine.get(id), b = far.get(id); if (!b) return { k: 'send', only: true }; if (!a) return { k: 'get', only: true }; if (a.mark !== b.mark) return { k: newer(a, b) };
-    const has = (e, ids) => e.files.some(([f]) => ids.includes(f)); return has(a, b.miss) ? { k: 'send', files: true } : has(b, a.miss) ? { k: 'get', files: true } : { k: 'same' };
-  }
-  setInterval(() => { if (peer?.ok && !PR.on && !document.hidden) scan(); }, 4000);
-
-  /* ================================================================ bringing them into step
-     The tablet keeps the list of what is still to be done, whichever device asked, and does one after the other. Each
-     goes by way of the server if it is there, and otherwise from device to device. */
-  let queue = [], running = false, job = null, jobs = { now: null, wait: [], notes: [] }, noWifi = false, toldAt = 0; const notes = new Map(), asks = new Map(), due = new Map(); let askN = 0;
-  const ask = (what, body, ms = 8000) => new Promise(ok => { const n = ++askN, end = v => { clearTimeout(late); asks.delete(n); ok(v); }, late = setTimeout(() => end(null), ms); asks.set(n, end); link.send({ t: 'ask', n, what, ...body }); });
-  const answers = {
-    lacks: async m => DeviceFiles.lacks(m.files), async weigh(m) { const d = decks.get(m.mark); return d ? DeviceFiles.weight(d, m.mark, m.ids) : 0; },
-    async settle(m) { const a = await settled(m.id), d = norm(LIB.load(m.id)), mark = markOf(d); hold(mark, d); return { ...a, mark, files: await DeviceFiles.list(d) }; },
-    async fetch(m) { return fromServer(m.id, m.rev, m.mark); }
+  function setControl(on) { P.setControl(on); link.send({ t: 'control', on, show: PR.on }); if (!on) { want = calling = flow = null; if (TWIN.on) part(); } else if (PR.on) call(); paint(); }
+  function heardControl(m) { P.setControl(m.on); if (!m.on) { want = calling = flow = null; if (TWIN.on) { part(); toast('Tablet control was turned off on the laptop. This tablet goes on by itself'); } } else if (PR.on && !m.show) call(); paint(); }
+  /* ================================================================ look first, then show
+     With this on, going to another slide or to the map on the tablet is private: the laptop keeps what it shows until
+     Show is pressed, and then gets the whole of what is here, zoom, points and values included. On the slide that is on
+     show everything goes across as usual. Meanwhile the laptop is on its own, and can go on by itself.
+     look  this is turned on     peek  the tablet is somewhere the laptop is not     apart  the same, seen from the laptop */
+  let there = null, trail = [];
+  const peekable = () => tablet && TWIN.on && PR.on;
+  TWIN.going = () => {
+    if (!peekable() || !TWIN.look || TWIN.peek) return; const pos = { id: PR.shown, b: PR.buildStep, tv: TV.on }; TWIN.touch(); there = pos; trail = PR.hist.slice(); logVisit(); TWIN.peek = true; clearTimeout(restate); put(null, { t: 'peek', on: true }); peekBar(); P.gauge();
   };
-  /* Work that is still on its way to the server goes first, so that the other device can get it there. */
-  const settled = async id => { if (deck.id === id) flushDeck(); const a = about(id); if (a.rev && !a.clean) await Promise.race([Places.versions.push(id), nap(5000)]); return about(id); };
-  async function fromServer(id, rev, mark) { const d = await Places.versions.get(id, rev); if (!d || markOf(d) !== mark) return false; await install(d, rev); return true; }
-  /* A newer version goes into the library. Work here that is nowhere else is kept beside it. */
-  async function install(d, rev) { passing = true; try { const copy = await Places.versions.put(d, rev, deck.id === d.id && !TWIN.guest && !PR.on); if (copy) toast(`Your other version is kept as “${copy}”`); } finally { passing = false; } await scan(); }
-  function enqueue(ids, to) { for (const id of ids) { const s = stateOf(id), where = to || (s.k === 'send' ? other : s.k === 'get' ? role : null); if (where && !queue.some(j => j.id === id)) { notes.delete(id); queue.push({ id, to: where }); } } tell(); work(); }
-  const taken = () => PR.on || want || calling;
-  function pause() { if (!tablet) return; if (job) { job.no(Error('Paused')); DeviceFiles.stop(); link.send({ t: 'halt' }); } lane.close(); }
-  function halt() { queue = []; const j = job; job = null; j?.no(Error('Stopped')); DeviceFiles.stop(); lane.close(); link.send({ t: 'halt' }); tell(); }
-  async function work() {
-    if (!tablet || running) return; running = true;
-    try {
-      while (queue.length && link.on && !taken()) {
-        const j = job = queue[0]; Object.assign(j, { stage: 'server', n: 0, of: 0, t0: 0, wifi: false, note: '' }); const stopped = new Promise((_, no) => { j.no = no; }); stopped.catch(() => {}); tell();
-        try { await Promise.race([j.to === 'laptop' ? toLaptop(j) : toTablet(j), stopped]); notes.delete(j.id); if (queue[0] === j) queue.shift(); } catch (e) { if (job !== j) continue; if (!link.on || taken()) break; queue.shift(); notes.set(j.id, e.message); }
-        lane.close(); job = null; await scan(); tell();
-      }
-    } finally { running = false; job = null; lane.close(); tell(); }
+  /* What the laptop does meanwhile. Its times are the ones that count. */
+  function track(m) {
+    const was = there.id; if (m.t === 'go') { if (m.how === 'back') trail.pop(); else trail.push({ id: was, tr: m.tr }); there = { id: m.to, b: 0, tv: false }; } else if (m.t === 'at' || m.t === 'here') there = { id: m.id, b: m.b, tv: m.tv }; else if (m.t === 'build') there.b = m.n; else if (m.t === 'tv' && m.op !== 'cam') there = { id: m.op === 'dive' ? m.id : was, b: m.op === 'dive' ? 0 : there.b, tv: m.op === 'open' }; else return;
+    if (there.id !== was) logVisit(was, true); peekBar();
   }
-  const btPipe = { write: text => link.write(text), piece: 9000, ahead: 40000 };
-  async function toLaptop(j) {
-    const a = await settled(j.id), raw = LIB.load(j.id); if (!raw) throw Error('It is no longer on this tablet'); const d = norm(raw), mark = markOf(d); hold(mark, d); if (a.rev && a.clean && await ask('fetch', { id: j.id, rev: a.rev, mark }, 130000)) return;
-    const ids = await ask('lacks', { files: await DeviceFiles.list(d) }); if (!ids) throw Error('The laptop did not answer'); const info = { mark, keep: true, title: d.title, rev: a.clean ? a.rev : 0 };
-    await carry(j, await DeviceFiles.weight(d, mark, ids), pipe => DeviceFiles.send(pipe, d, info, ids, progress));
+  function share() {
+    if (!TWIN.peek || S(PR.id).hidden || PR.busy || TV.busy) return; logVisit(there.id, true); if (there.id !== PR.id) PR.hist = [...trail, { id: there.id, tr: { kind: 'fade' } }]; TWIN.peek = false; moved = performance.now(); roles({ lead: true, sim: true }); syncBack();
+    if (link.on) { put(null, { t: 'peek', on: false, n: ++turn }); snapshot(); } peekBar(); P.gauge();
   }
-  async function toTablet(j) {
-    const e = await ask('settle', { id: j.id }, 12000); if (!e?.mark) throw Error('The laptop did not answer'); if (e.rev && e.clean && await fromServer(j.id, e.rev, e.mark)) return;
-    const lacks = () => DeviceFiles.lacks(e.files); await carry(j, await ask('weigh', { mark: e.mark, ids: await lacks() }, 30000) || 0, async (_, wifi) => { const ids = await lacks(); return new Promise((ok, no) => { const n = ++askN; due.set(e.mark, { ok, no, n }); link.send({ t: 'give', n, mark: e.mark, ids, keep: true, rev: e.clean ? e.rev : 0, wifi }); }); });
+  function rejoin() { if (!TWIN.peek || PR.busy || TV.busy) return; logVisit(there.id, true); unseen = there.id !== PR.shown; TWIN.peek = false; inbox = []; if (!link.on) { place({ ...there, hist: trail }); } else { roles({ lead: false, sim: true }); put(null, { t: 'peek', on: false, back: true }); } peekBar(); P.gauge(); }
+  function setLook(on) { if (!peekable()) return; TWIN.look = on; if (!on && TWIN.peek) rejoin(); peekBar(); rowWas = ''; P.gauge(); }
+  function heardPeek(m) {
+    if (!TWIN.on || tablet) return; if (m.on) { TWIN.apart = true; roles({ lead: true, sim: true }); for (const r of decisionSession.runs.values()) r.alone(); stepDecisions(); return; }
+    TWIN.apart = false; known = null; mineN.clear(); q = []; seen.clear(); roles({ lead: !!m.back, sim: false }); if (m.back) snapshot(); else { turn = m.n; heardAt = performance.now(); inbox = []; }
   }
-  /* Over a minute by Bluetooth goes over Wi-Fi, and by Bluetooth all the same if that does not work. */
-  async function carry(j, size, go) {
-    if (size > 60000) await speed(); if (job !== j) throw Error('Stopped');
-    if (secs(size) > 60 && window.Capacitor.Plugins.WifiLane && peer?.lane && !noWifi) try { Object.assign(j, { wifi: true, stage: 'join' }); tell(); const pipe = await lane.open(); if (job !== j) throw Error('Stopped'); Object.assign(j, { stage: 'move', of: size, t0: performance.now() }); tell(); return await go(pipe, true); } catch (e) { due.clear(); lane.close(); DeviceFiles.stop(); if (job !== j || !link.on || taken()) throw e; noWifi = true; j.note = `${e.message.replace(/\.$/, '')}. Using Bluetooth.`; }
-    Object.assign(j, { wifi: false, stage: 'move', n: 0, of: size, t0: performance.now() }); tell(); await go(btPipe, false);
+  let bar = null;
+  function peekBar() {
+    if (!tablet) return; const on = TWIN.on && TWIN.peek && PR.on; presentEl.classList.toggle('peeking', on); if (!bar) { bar = document.createElement('div'); bar.id = 'peekbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Only you see this slide'); presentEl.append(bar); }
+    bar.hidden = !on; if (!on) { bar.dataset.h = ''; return; } const s = S(there.id), hidden = S(PR.id).hidden, h = [there.id, there.tv, hidden, link.on].join(); if (bar.dataset.h === h) return; bar.dataset.h = h;
+    bar.innerHTML = `<button type="button" class="pk-there" data-tw="rejoin" title="Go back to it"><span class="pk-th">${thumb(s, 96)}</span><span><small>On the laptop</small><b>${there.tv ? 'The map' : esc(sceneName(s))}</b></span></button><button type="button" class="pk-show" data-tw="share"${hidden ? ' disabled title="A hidden slide is never shown"' : ''}>${hidden ? 'Hidden slide' : 'Show this'}</button>`;
   }
-  function progress(n, of) { if (tablet && job?.stage === 'move') { Object.assign(job, { n, of: of || job.of }); if (performance.now() - toldAt > 250 || n >= of) { toldAt = performance.now(); tell(); } } else if (want) { flow = n >= of ? null : { n, of }; gauge(); } }
-  function tell() {
-    if (!tablet) return; const j = job; jobs = { now: j && { id: j.id, to: j.to, stage: j.stage, wifi: j.wifi, note: j.note, part: j.of ? Math.min(1, j.n / j.of) : 0, left: j.stage === 'move' ? leftOf(j) : '' }, wait: queue.filter(x => x !== j).map(x => x.id), notes: [...notes] }; link.send({ t: 'jobs', jobs }); paint();
-  }
-  /* ---- how long it takes. The first message after a pause wakes the radio, so two go ahead of the ones that are timed. */
-  let rate = 0; const WIFI = 6e6, wire = n => n * 1.36 + 2000, secs = n => wire(n) / (rate || 60000), time = s => s < 8 ? 'a few seconds' : s < 55 ? `about ${Math.ceil(s / 10) * 10} seconds` : s < 90 ? 'about a minute' : `about ${Math.round(s / 60)} minutes`;
-  const leftOf = ({ n, of, t0, wifi }) => { const spent = (performance.now() - t0) / 1000; return time(n > of * .04 && spent > 1.5 ? (of - n) * spent / n : wifi ? wire(of - n) / WIFI : secs(of - n)); };
-  async function speed() { if (rate) return; await link.ping(); await link.ping(); let a = 1e9, b = 1e9; const pad = 'x'.repeat(24000); for (let i = 0; i < 2; i++) { a = Math.min(a, await link.ping() || 1e9); b = Math.min(b, await link.ping({ pad }) || 1e9); } if (b < 1e9) rate = clamp(24000 / Math.max(b - a, 4) * 1000, 4000, 4e6); }
-  /* A version has arrived whole. */
-  async function arrived(d, w) { hold(w.mark, norm(d)); if (w.keep && !d.demo) await install(d, w.rev); due.get(w.mark)?.ok(); due.delete(w.mark); if (want?.mark === w.mark) { flow = null; show(want, decks.get(w.mark)); } }
-  const failed = why => { for (const x of due.values()) x.no(Error(why)); due.clear(); };
 
-  /* ---- Wi-Fi between the two, for something large: the tablet makes a network of its own, and tells the laptop its
-     password over Bluetooth. It lasts as long as the transfer. */
-  const lane = tablet ? {
-    P: window.Capacitor.Plugins.WifiLane, up: false, wait: null,
-    pipe: { write: text => lane.P.send({ text }).then(() => true, () => false), piece: 150000, ahead: 3e6 },
-    async open() {
-      if (!lane.heard) { lane.heard = true; lane.P.addListener('lane', m => { if (m.what === 'connected') lane.wait?.ok(lane.pipe); else if (lane.wait || lane.up) { lane.up = false; const why = 'The Wi-Fi connection was lost'; lane.wait?.no(Error(why)); DeviceFiles.stop(why); failed(why); } }); lane.P.addListener('line', m => hear(m.text, lane.pipe)); }
-      const key = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); let a; try { a = await lane.P.start({ key }); } catch (e) { throw Error(e.message || 'The tablet could not start a Wi-Fi network.'); } lane.up = true; let late;
-      const got = new Promise((ok, no) => { lane.wait = { ok, no }; late = setTimeout(() => no(Error('The laptop did not join the tablet’s Wi-Fi in time.')), 75000); }); link.send({ t: 'lane', ...a, key }); try { return await got; } finally { clearTimeout(late); lane.wait = null; }
-    },
-    close() { if (!lane.up) return; lane.up = false; lane.wait?.no(Error('Stopped')); lane.P.stop().catch(() => {}); link.send({ t: 'lanedown' }); }
-  } : {
-    P: window.desktop.lane, pipe: { write: text => lane.P.send(text), piece: 150000, ahead: 3e6 },
-    async join(m) { lane.P.on(e => { if (e.what === 'line') hear(e.text, lane.pipe); }); const r = await lane.P.join({ ssid: m.ssid, pass: m.pass, sae: m.sae, port: m.port, addresses: m.addresses, key: m.key }).catch(e => ({ error: e.message })); if (r.error) link.send({ t: 'nolane', why: r.error }); }, close() { lane.P?.leave(); }
-  };
-  const piece = (m, pipe) => DeviceFiles.take(m, pipe, { arrived, tell: progress, failed });
-  function hear(text, pipe) { let m; try { m = JSON.parse(text); } catch { return; } if (DeviceFiles.types.includes(m.t)) piece(m, pipe); }
-
-  /* ================================================================ the link */
-  const link = makeLink(port, {
-    hello() { myAgo = Math.round(performance.now() - moved); return { role, page: 'sidequest', v: 2, version, lane: !!lane.P, ...(!tablet && { control }), owe, busy: PR.on, show: TWIN.on && PR.on ? { mark: showing.mark, ago: myAgo } : null }; },
-    up(m, name) {
-      join.up(); kept.on = Date.now(); keep(); peer = { name: name || 'the ' + other, page: m.page, ok: m.page === 'sidequest' && m.v === 2, version: m.version, lane: m.lane }; const gone = lostAt; lostAt = 0; rate = 0; noWifi = false; if (!peer.ok) return paint(); if (tablet) control = m.control !== false; owe = false;
-      const here = TWIN.on && PR.on; if (here && m.owe) quit(); else if (here && m.show?.mark === showing.mark) { fresh(); roles({ lead: myAgo < m.show.ago || myAgo === m.show.ago && tablet, sim: tablet }); snapshot(); if (gone && tablet) toast('The laptop is back'); }
-      else { if (here) part(); if (PR.on && (tablet || !m.busy)) call(); } scan(true); work(); paint();
-    },
-    down(why, more, was) {
-      join.down(why, more); peer = null; want = calling = flow = null; far.clear(); told = false; for (const end of [...asks.values()]) end(null); job?.no(Error('The connection was lost')); failed('The connection was lost'); DeviceFiles.stop('The connection was lost'); lane.close();
-      if (was && TWIN.on) { lostAt = Date.now(); fresh(); roles({ lead: true, sim: true }); if (!tablet) { for (const r of decisionSession.runs.values()) r.alone(); stepDecisions(); } else toast('The laptop is out of reach. Carry on: it catches up when it is back'); } paint();
-    },
-    message(m) {
-      if (DeviceFiles.types.includes(m.t)) return piece(m, btPipe); const f = H[m.t]; if (f) return f(m); if (!TWIN.on || !PR.on) return; m = even(m);
-      if (m.t === 'values' || m.t === 'decision') { if (!TWIN.sim) heardValues(m); return; } if (m.t === 'set' || m.t === 'act') { if (!TWIN.sim) return; if (m.t === 'set') heardInputs(m); else { const r = decisionSession.runs.get(m.id); if (r && ['fire', 'clear'].includes(m.k)) { r[m.k](...m.a); stepDecisions(); } } return; }
-      if (TWIN.lead) { clearTimeout(restate); restate = setTimeout(snapshot, 300); return; } heardAt = performance.now(); inbox.push(m); drain();
-    }
-  });
-  const H = {
-    lead(m) { if (!TWIN.on) return; if (m.n > turn || m.n === turn && TWIN.screen) { turn = m.n; heardAt = performance.now(); if (TWIN.lead) yieldTo(); } }, here: m => { if (TWIN.on && PR.on) check(m); }, again: () => { if (TWIN.on) snapshot(); },
-    start: asked, need: needed, showing: joined, stop() { want = null; if (TWIN.on) { quit(); toast(`The talk was ended on the ${other}`); } paint(); setTimeout(work); },
-    cannot(m) { calling = null; if (m.why === 'off') control = false; if (tablet) toast(m.why === 'off' ? 'Tablet control is turned off on the laptop, so this shows only here' : 'The laptop is showing something else'); paint(); }, control: heardControl,
-    have: heardHave, jobs(m) { jobs = m.jobs; paint(); }, sync(m) { enqueue(m.ids, m.to); }, unsync: () => halt(), halt: () => DeviceFiles.stop(),
-    async ask(m) { let a = null; try { a = await answers[m.what](m); } catch (e) { console.warn(m.what, e); } link.send({ t: 'ans', n: m.n, a }); }, ans: m => asks.get(m.n)?.(m.a),
-    async give(m) { try { const d = decks.get(m.mark); if (!d) throw Error('The laptop no longer has that version'); await DeviceFiles.send(m.wifi ? lane.pipe : btPipe, d, { mark: m.mark, keep: m.keep, title: d.title, rev: m.rev }, m.ids); } catch (e) { link.send({ t: 'failed', n: m.n, why: e.message }); } }, failed(m) { if ([...due.values()].some(x => x.n === m.n)) failed(m.why); },
-    lane: m => lane.join(m), nolane: m => lane.wait?.no(Error(m.why)), lanedown: () => lane.close()
-  };
-  const NAME = tablet ? 'Connect to laptop…' : 'Connect to tablet…', THERE = tablet ? 'Connect to tablet' : 'Connect to laptop';
-  const join = makeJoin(port, link, { kept, keep, changed: () => paint(), words: { page: 'Side quest', open: tablet ? `open Side quest in the Windows app, choose <b>${THERE}</b> from ▾ beside Present,` : `open Side quest, choose <b>${THERE}</b> from ▾ beside Present`, alone: 'You can carry on from this laptop. The tablet catches up when it is back.', first: tablet ? `On the laptop, open Side quest in the Windows app and choose <b>${THERE}</b> from ▾ beside Present.` : '' } });
-
-  /* ================================================================ what is on the screen: one dialog, the same on both */
-  let dlg = null, shown = '', choosing = null; const B = (a, text, main, id) => `<button type="button" data-act="${a}"${id ? ` data-id="${esc(id)}"` : ''}${main ? ' class="primary"' : ''}>${esc(text)}</button>`;
-  const cap = s => s[0].toUpperCase() + s.slice(1), can = () => [...new Set([...mine.keys(), ...far.keys()])].filter(id => ['send', 'get'].includes(stateOf(id).k));
-  function rows() {
-    const ids = [...new Set([...mine.keys(), ...far.keys()])], at = id => Math.max(mine.get(id)?.updated || 0, far.get(id)?.updated || 0), rank = id => id === deck.id ? 0 : stateOf(id).k !== 'same' ? 1 : 2; ids.sort((a, b) => rank(a) - rank(b) || at(b) - at(a));
-    const notesNow = new Map(jobs.notes), html = ids.map(id => {
-      const e = mine.get(id) || far.get(id), s = stateOf(id), now = jobs.now?.id === id ? jobs.now : null, waits = jobs.wait.includes(id); let text, cls = s.k === 'same' ? 'good' : s.k === 'both' ? 'bad' : '', b = '', more = '';
-      if (now) { text = now.stage === 'server' ? 'Looking on the server' : now.stage === 'join' ? 'Connecting the two over Wi-Fi. The laptop leaves its own Wi-Fi until this is done' : `${now.to === role ? 'Getting' : 'Sending'} it over ${now.wifi ? 'Wi-Fi' : 'Bluetooth'}, <span data-left></span>`; more = (now.note ? `<p class="tw-note">${esc(now.note)}</p>` : '') + (now.stage === 'move' ? '<div class="tw-bar" role="progressbar"><i></i></div>' : ''); }
-      else if (waits) text = 'Waiting its turn';
-      else {
-        text = s.k === 'same' ? 'Same on both' : s.files ? `${s.k === 'get' ? 'An attachment is missing here' : `The ${other} lacks an attachment`}` : s.only ? `Only on ${s.k === 'send' ? 'this ' + role : 'the ' + other}` : s.k === 'both' ? 'Changed on both' : `Newer on ${s.k === 'send' ? 'this ' + role : 'the ' + other}`;
-        b = PR.on ? '' : s.k === 'same' ? B('present', 'Present', 0, id) : s.k === 'both' ? (choosing === id ? '' : B('choose', 'Choose…', 0, id)) : B('sync', 'Sync', 0, id); if (notesNow.has(id)) more = `<p class="tw-note">${esc(notesNow.get(id))}</p>`;
-        if (s.k === 'both' && choosing === id && !PR.on) { const [t, l] = tablet ? [mine.get(id), far.get(id)] : [far.get(id), mine.get(id)]; more += `<p>Which one should both have? The other is kept as a copy.</p><div class="tw-two">${B('usetablet', `The tablet’s, changed ${ago(t.updated)}`, 0, id)}${B('uselaptop', `The laptop’s, changed ${ago(l.updated)}`, 0, id)}</div>`; }
-      }
-      return `<li class="${id === deck.id ? 'open' : ''}"><i class="tw-dot ${now || waits ? 'wait' : cls || 'wait'}"></i><div><b>${esc(e.title || 'Untitled')}</b><small>${text}${id === deck.id && !now ? ' · open here' : ''}</small></div>${b}${more ? `<div class="tw-more">${more}</div>` : ''}</li>`;
-    });
-    if (deck.demo && !TWIN.guest) html.unshift(`<li class="open"><i class="tw-dot good"></i><div><b>${esc(deck.title)}</b><small>Example, open here. It is sent when you present it</small></div>${PR.on ? '' : B('presentopen', 'Present')}</li>`); return html.join('');
-  }
-  const wrong = () => peer.page === 'sidequest' ? '<h2>The two apps are different versions</h2><p>Update Linkboard on both, then connect again.</p>' : `<h2>The ${other} has something else open</h2><p>Open Side quest there and choose <b>${THERE}</b>.</p>`;
-  function body() {
-    if (!peer) return `<div class="tw-say">${join.view(!!lostAt)[2]}</div>`; if (!peer.ok) return `<div class="tw-say">${wrong()}</div>`; const ready = scanned && told, n = ready ? can().filter(id => id !== jobs.now?.id && !jobs.wait.includes(id)).length : 0, busy = jobs.now || jobs.wait.length;
-    const clash = ready ? [...mine.keys()].filter(id => stateOf(id).k === 'both').length : 0, all = ready ? new Set([...mine.keys(), ...far.keys()]).size : 0, sum = !ready ? 'Comparing the presentations…' : !all ? 'Neither device has a presentation of its own yet.' : n || busy ? 'Sync brings both to the newest version.' : clash ? 'Both were changed since they last agreed. Choose which version to keep.' : all === 1 ? 'Your presentation is the same on both.' : `All ${all} presentations are the same on both.`;
-    return `<header><div><h2>Connected to ${esc(peer.name)}</h2><p>${sum}</p></div>${PR.on ? '' : busy ? B('unsync', 'Stop') : n > 1 ? B('syncall', `Sync all ${n}`, 1) : ''}</header>${!control ? `<p class="tw-off">Tablet control is turned off${tablet ? ' on the laptop' : ''}. ${tablet ? 'Slides you present here do not show there.' : B('control', 'Turn it on')}</p>` : ''}${ready ? `<ul>${rows()}</ul>` : ''}`;
-  }
-  function paint() {
-    if (!active) return; if (dlg?.open) {
-      const foot = `${!tablet && screens.length > 1 ? `<label>Slides on <select data-screen>${screens.map(s => `<option value="${s.id}"${s.id === (kept.screen ?? screens.find(x => x.here)?.id) ? ' selected' : ''}>${esc(s.label)}</option>`).join('')}</select></label>` : ''}${!tablet && peer ? B('other', 'Change tablet') : ''}${B('off', peer ? 'Disconnect' : tablet ? 'Stop waiting' : 'Stop')}${B('close', 'Close', 1)}`;
-      const all = `<div class="tw-in">${body()}</div><footer>${foot}</footer>`; if (all !== shown) { shown = all; const f = document.activeElement, sel = f?.dataset?.act && dlg.contains(f) ? `[data-act="${f.dataset.act}"]${f.dataset.id ? `[data-id="${CSS.escape(f.dataset.id)}"]` : ''}` : '', top = dlg.querySelector('.tw-in')?.scrollTop || 0; dlg.innerHTML = all; dlg.querySelector('.tw-in').scrollTop = top; if (sel) dlg.querySelector(sel)?.focus(); }
-    } gauge();
-  }
-  /* Only the numbers move while something is on its way, so that a button is never replaced under a finger. */
-  function gauge() { const j = jobs.now, i = dlg?.querySelector('.tw-bar i'), t = dlg?.querySelector('[data-left]'); if (j && i) i.style.width = (j.part * 100).toFixed(1) + '%'; if (j && t) t.textContent = j.left + ' left'; chips(); }
-  const pct = f => Math.round(100 * f.n / (f.of || 1)) + '%';
-  /* [colour, words, button] */
-  function stateNow() {
-    if (!peer) return ['wait', TWIN.on ? `${cap(other)} out of reach` : lostAt ? 'Reconnecting' : join.view()[0]]; if (!peer.ok) return ['bad', peer.name]; if (!control) return ['', 'Tablet control off']; if (TWIN.on) return ['good', PR.on && tablet ? 'Showing on ' + peer.name : peer.name];
-    if (PR.on) { if (flow) return ['wait', `Sending the slides, ${pct(flow)}`]; if (calling?.slow) return ['bad', `Not on the ${other}`, ['supply', 'Send, ' + time(secs(calling.size))]]; return calling ? ['wait', `Starting the ${other}`] : ['', `Only shown here`, ['call', `Show on the ${other}`]]; }
-    if (want) return ['wait', flow ? `Getting the slides, ${pct(flow)}` : 'Getting the slides']; if (jobs.now) return ['wait', jobs.now.stage === 'move' ? `Syncing, ${Math.round(jobs.now.part * 100)}%` : 'Syncing']; return ['good', peer.name];
-  }
-  const spot = () => { const [c, text] = stateNow(); return `<i class="tw-dot ${c}"></i><span>${esc(text)}</span>`; };
-  TWIN.row = () => { if (!tablet || !active) return ''; const b = stateNow()[2]; return `<div class="ps tw-row"><div>${spot()}</div>${b ? `<button type="button" data-tw="${b[0]}">${esc(b[1])}</button>` : ''}</div>`; };
+  /* ================================================================ what is on the screen */
+  let meet = null, rowWas = '';
+  TWIN.row = () => { if (!tablet || !P.active) return ''; const b = P.stateNow()[2]; return `<div class="ps tw-row"><div>${P.spot()}</div>${b ? `<button type="button" data-tw="${b[0]}">${esc(b[1])}</button>` : TWIN.on ? `<button type="button" data-tw="look" aria-pressed="${!!TWIN.look}" title="Other slides stay private until you press Show">Look first</button>` : ''}</div>`; };
   /* The laptop's own bar: the way to turn the tablet off, always one click away. */
-  function barNow() { if (tablet) return [stateNow()[1], '', `<i class="tw-dot ${stateNow()[0]}"></i>`]; const [c, , b] = stateNow(), [act, text] = !control ? ['control', 'Turn on tablet'] : b && peer?.ok ? b : ['control', 'Turn off tablet']; return [control ? 'The tablet can move the slides and draw. Turn that off if it gets in the way' : 'Let the tablet move the slides and draw again', act, `<i class="tw-dot ${c}"></i> ${esc(text)}`]; }
-  let chip = null, meet = null, rowWas = '';
+  function barNow() { const [c, text, b] = P.stateNow(); if (tablet) return [text, '', `<i class="tw-dot ${c}"></i>`]; const [act, face] = !P.control ? ['control', 'Turn on tablet'] : b && P.on ? b : ['control', 'Turn off tablet']; return [P.control ? 'The tablet can move the slides and draw. Turn that off if it gets in the way' : 'Let the tablet move the slides and draw again', act, `<i class="tw-dot ${c}"></i> ${esc(face)}`]; }
   function chips() {
-    if (!chip) { chip = document.createElement('button'); chip.className = 'tb tw-chip'; chip.type = 'button'; chip.onclick = openUp; $('#actions').insertBefore(chip, $('#actions [data-cmd=present-start]')); meet = document.createElement('button'); meet.type = 'button'; meet.className = 'tw-meet'; $('#meetingBar .meetRow').insertBefore(meet, $('#moreMeeting')); }
-    chip.hidden = !active; meet.hidden = !active || !tablet && !peer && !TWIN.on; const h = spot(); if (chip.dataset.h !== h) { chip.dataset.h = h; chip.innerHTML = h; chip.title = stateNow()[1]; } const [tip, act, face] = barNow(); if (meet.dataset.h !== act + face) { meet.dataset.h = act + face; meet.dataset.tw = act || 'open'; meet.innerHTML = face; meet.title = tip; if (tablet) meet.setAttribute('aria-label', tip); }
+    if (!meet) { meet = document.createElement('button'); meet.type = 'button'; meet.className = 'tw-meet'; $('#meetingBar .meetRow').insertBefore(meet, $('#moreMeeting')); }
+    meet.hidden = !P.active || !tablet && !P.peer && !TWIN.on; const [tip, act, face] = barNow(); if (meet.dataset.h !== act + face) { meet.dataset.h = act + face; meet.dataset.tw = act || 'open'; meet.innerHTML = face; meet.title = tip; if (tablet) meet.setAttribute('aria-label', tip); }
     const row = $('#ppanel .tw-row'), now = TWIN.row(); if (PR.on && now !== rowWas) { rowWas = now; if (row) row.outerHTML = now; else if (PR.panel && now) renderPanel(); }
   }
-  const PRESS = { open: () => openUp(), call: () => call(), supply: () => supply(), control: () => setControl(!control) };
+  const PRESS = { open: () => P.openUp(), call: () => call(), supply: () => supply(), control: () => setControl(!P.control), look: () => setLook(!TWIN.look), share, rejoin };
   presentEl.addEventListener('click', e => { const b = e.target.closest('[data-tw]'); if (b) { e.stopPropagation(); PRESS[b.dataset.tw]?.(); } }, true);
-
-  const syncUp = (ids, to) => tablet ? enqueue(ids, to) : link.send({ t: 'sync', ids, to });
-  async function press(e) {
-    const b = e.target.closest('button'); if (!b) return; if (b.dataset.act === 'other' && peer) await port.drop(); if (await join.press(b)) return; const { act, id } = b.dataset;
-    if (act === 'close') dlg.close(); else if (act === 'off') end(); else if (act === 'control') setControl(!control); else if (act === 'syncall') syncUp(can()); else if (act === 'sync') syncUp([id]); else if (act === 'unsync') tablet ? halt() : link.send({ t: 'unsync' });
-    else if (act === 'choose') { choosing = id; paint(); } else if (act === 'usetablet' || act === 'uselaptop') { choosing = null; syncUp([id], act === 'usetablet' ? 'laptop' : 'tablet'); paint(); }
-    else if (act === 'present' || act === 'presentopen') { if (id && deck.id !== id && !openDeck(LIB.load(id))) return; dlg.close(); present(firstSlide()); }
-  }
-  async function begin() { if (!started) { started = true; await link.start(); } if (active) return; active = true; screens = await stage?.screens().catch(() => []) || []; if (!screens.some(s => s.id === kept.screen)) delete kept.screen; join.begin(); paint(); }
-  async function openUp() {
-    if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'twindlg'; dlg.className = 'pl-dlg'; document.body.append(dlg); dlg.onclick = e => { if (e.target === dlg) dlg.close(); else press(e); }; dlg.onclose = () => { choosing = null; shown = ''; }; dlg.onchange = e => { if (e.target.matches('[data-screen]')) { kept.screen = +e.target.value; keep(); } }; }
-    if (!dlg.open) dlg.showModal(); await begin(); paint();
-  }
-  async function end() { if (TWIN.on) part(); active = false; queue = []; job?.no(Error('Stopped')); DeviceFiles.stop(); lane.close(); peer = null; want = calling = flow = null; lostAt = 0; delete kept.on; keep(); if (dlg?.open) dlg.close(); chips(); if (PR.panel && PR.on) renderPanel(); await join.end(); }
-  addEventListener('pagehide', () => { if (active) port.close(); });
-  /* Connected not long ago, and not disconnected since: it connects again by itself, also after a change of app. */
-  if (Date.now() - (kept.on || 0) < 12 * 3600e3) setTimeout(begin, 600);
-  const label = () => peer?.ok ? { label: `Connected to ${peer.name}…`, fn: openUp } : { label: NAME, fn: openUp };
-  return { menu: () => [{ sep: true }, label()], more: () => tablet ? [label()] : active && (peer || TWIN.on) ? [{ label: control ? 'Turn off tablet control' : 'Turn on tablet control', fn: () => setControl(!control) }] : [], open: openUp, link, control: setControl, get state() { return { active, peer, control, calling, want, flow, showing, jobs, queue, mine, far, lead: TWIN.lead, on: TWIN.on, sim: TWIN.sim, rate, stateOf }; } };
+  return {
+    pair: P, menu: P.menu, open: P.openUp, link, control: setControl, look: setLook, share, rejoin,
+    more: () => tablet ? [...(TWIN.on ? [{ label: 'Look first, then show', d: TWIN.look ? 'on' : '', fn: () => setLook(!TWIN.look) }] : []), { label: P.label(), fn: P.openUp }] : P.active && (P.peer || TWIN.on) ? [{ label: P.control ? 'Turn off tablet control' : 'Turn on tablet control', fn: () => setControl(!P.control) }] : [],
+    get state() { return { ...P.state, calling, want, flow, showing, there, lead: TWIN.lead, on: TWIN.on, sim: TWIN.sim }; }
+  };
 })();
+const Pair = Twin.pair;
 
 /* ------------------------------------------------------------------ toast + boot */
 let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.remove('act'); t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2800); }
