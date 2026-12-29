@@ -67,24 +67,24 @@ async function openTravel(remote) {
   closeOverlays(); PR.pin = PR.hl = null; applyHL(); if (!AUDIENCE) bc?.postMessage({ t: 'hl', hl: null, inter: PR.inter });
   resetLive(); TV.on = true; TV.busy = true; presentEl.classList.add('traveling');
   mountTravel(); const s = S(PR.id); TV.cam = focusCam(s); TV.el.classList.add('opening'); applyTv(false); tvTarget(PR.id, false);
-  if (!AUDIENCE) bc?.postMessage({ t: 'tv', op: 'open' });
+  if (!AUDIENCE && !remote) bc?.postMessage({ t: 'tv', op: 'open' });
   const wide = overviewCam(s); paintMotion(motionHost(), wide); wakeMotion();
   try { await tvAnim(wide, 950); } finally { TV.busy = false; TV.el?.classList.remove('opening'); if (TV.pend) { const m = TV.pend; TV.pend = null; tvRemote(m); } }
-  tvSend();
+  if (!remote) tvSend();
 }
 function tvRemote(m) { if (!TV.on) return; TV.cam = m.cam; applyTv(false); if (m.target !== TV.target) tvTarget(m.target, false); }
 function closeTravel() { TV.el?.remove(); TV.el = TV.world = null; TV.on = TV.busy = false; TV.pan = null; presentEl.classList.remove('traveling'); }
 /* Dive: the camera falls into the card until it fills the screen, and the card becomes the slide. */
 async function diveTo(id, remote) {
-  if (!TV.on || TV.busy || !routeAllowed(id,"jump")) return; const to = S(id); if (!to) return;
+  if (!TV.on || TV.busy || !remote && !routeAllowed(id,"jump")) return; const to = S(id); if (!to) return;
   if (!AUDIENCE && !remote) bc?.postMessage({ t: 'tv', op: 'dive', id: to.hidden ? PR.shown : id });
   TV.busy = true; tvTarget(id, false); TV.el.classList.add('diving'); TV.el.classList.remove('follow');
   try {
     await tvAnim(focusCam(to), id === PR.id ? 750 : 1000);
     if (id !== PR.id) {
-      PR.hist.push({ id: PR.id, tr: { kind: 'fly' } }); logVisit(); trackHidden(S(PR.id), to, 'jump'); if (!AUDIENCE && !to.hidden) { if (S(PR.id).hidden) bc?.postMessage({ t: 'go', to: id, tr: { kind: 'fade' }, from: PR.shown }); PR.shown = id; } PR.id = id; arriveValues(to, 'jump'); rehearseHud();
+      PR.hist.push({ id: PR.id, tr: { kind: 'fly' } }); logVisit(); trackHidden(S(PR.id), to, 'jump'); if (!AUDIENCE && !to.hidden) { if (S(PR.id).hidden) bc?.postMessage({ t: 'go', to: id, tr: { kind: 'fade' }, from: PR.shown }); PR.shown = id; } PR.id = PR.built = id; PR.buildStep = 0; if (TWIN.sim) arriveValues(to, 'jump'); rehearseHud();
       const cur = pbox.querySelector(':scope > .slide'), nx = makeSlide(to, { num: slideNum(to), at: to.id, present: true });
-      cur ? cur.replaceWith(nx) : pbox.prepend(nx); hud();
+      cur ? cur.replaceWith(nx) : pbox.prepend(nx); applyBuildState(nx); hud();
     }
     await TV.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 230, fill: 'forwards' }).finished;
   } finally { closeTravel(); mountPlots(); }

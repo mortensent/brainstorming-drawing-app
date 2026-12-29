@@ -102,8 +102,8 @@ function slideRoute(s) {
 }
 function paintNext() {
   const go = $('#meetingBar .go'), s = S(PR.id); if (!go || !s) return;
-  const next = nextScene(s), text = next ? 'Next: ' + sceneName(next) + ' ›' : 'End of talk';
-  if (go.textContent !== text) go.textContent = text; go.disabled = !next;
+  const next = nextScene(s), left = pointsLeft(), text = left ? (left === 1 ? 'Last point ›' : `Next point, ${left} to come ›`) : next ? 'Next: ' + sceneName(next) + ' ›' : 'End of talk';
+  if (go.textContent !== text) go.textContent = text; go.disabled = !next && !left;
   const p = s.route && $('#ppanel [data-pgo="next"]'); if (p && next && p.dataset.to !== next.id) renderPanel();
   phoneDesk();
 }

@@ -52,6 +52,16 @@ function readStep(file, fine) {
   if (stepModels.size > 3) stepModels.delete(stepModels.keys().next().value);
   return job;
 }
+/* A second device reads the models itself, so it starts on the ones that are close before they are asked for. */
+let stepAhead = Promise.resolve();
+function readAhead(s) {
+  if (!s) return; const n1 = nextScene(s), near = [s, n1, n1 && nextScene(n1), ...s.detours.map(d => S(d.to))].filter(Boolean), docs = near.flatMap(x => [x.template === 'document' && !x.c.doc?.useLink && DOCKIND(x.c.doc?.name || '') === 'step' && x.c.doc, x.template === 'bom' && deck.boms?.[x.c.bom?.id]?.model]).filter(g => g?.fileId).slice(0, 3);
+  for (const g of docs) stepAhead = stepAhead.then(async () => { const blob = await FILES.get(g.fileId); if (blob) await readStep({ id: g.fileId, name: g.name, blob }, false); }).catch(() => {});
+}
+/* ---- the same view of a model on two devices: where the camera is, and what is switched on */
+const CAMS = new Map(), camKey = frame => { const s = frame.closest('#pbox > .slide'); return s ? s.dataset.sid + '/' + frame.dataset.file : null; };
+function sendCam(frame) { const k = frame.stepViewer?.mirrored && camKey(frame); if (!k || AUDIENCE || !TWIN.on || !TWIN.lead) return; bc.postMessage({ t: 'cam', k, s: frame.stepViewer.mirrored() }); }
+function receiveCam(m) { CAMS.set(m.k, m.s); for (const f of pbox?.querySelectorAll('iframe.step-view') || []) if (f.stepViewer && camKey(f) === m.k) f.stepViewer.follow(m.s); }
 // Mirror the actual WebGL frame and its labels to the projector, including
 // snaps, section cuts and measurements, without a second CAD computation.
 function mirrorStep(frame, source) {
@@ -111,7 +121,7 @@ async function mountStep(frame, g, url) {
         if (!frame.isConnected) return;
         win.stepOptions = { file, compare, readModel:readStep, stage:doc.querySelector('section'), tools:doc.querySelector('header'),
           extra:() => doc.querySelector('aside'),
-          onPick:body=>frame.onBody ? frame.onBody(body) : matchReverse(frame.closest('.dv'),body==null?'':'body:'+body), onDraw:() => frame.dispatchEvent(new Event('stepdraw')) };
+          onPick:body=>frame.onBody ? frame.onBody(body) : matchReverse(frame.closest('.dv'),body==null?'':'body:'+body), onDraw:() => { frame.dispatchEvent(new Event('stepdraw')); sendCam(frame); } };
         win.stepReady = viewer => {
           if (!viewer) return;
           frame.stepViewer = viewer;
@@ -129,7 +139,9 @@ async function mountStep(frame, g, url) {
             document.dispatchEvent(key);
             if (key.defaultPrevented) e.preventDefault();
           });
+          for (const ev of ['pointerdown', 'wheel', 'keydown']) win.addEventListener(ev, () => TWIN.touch(), true);
           if (frame.onReady) frame.onReady(viewer); else restoreView(frame);
+          if (TWIN.on && !TWIN.lead && CAMS.has(camKey(frame))) viewer.follow(CAMS.get(camKey(frame)));
           viewer.render();
         };
         win.stepFailed = fail;

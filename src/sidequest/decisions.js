@@ -56,11 +56,17 @@ function stopDecisionSession(){
   decisionSession.views.clear();decisionSession.runs.clear();decisionSession.previous.clear();
   $('#routeBar')?.remove();phoneStack?.el.remove();phoneStack=null;$('#desk')?.remove();delete presentEl.dataset.fit;presentEl.classList.remove('stacked','desked');
 }
+// Buttons are pressed where the drawing is worked out, which can be the other device.
+function newRun(id,g,now){
+  const run=Decisions.create(g,now),own={fire:run.fire,clear:run.clear};
+  for(const k of ['fire','clear'])run[k]=(...a)=>TWIN.sim?own[k](...a):TWIN.act(id,k,a);
+  return run;
+}
 function startDecisionSession(){
   stopDecisionSession();
   const now=performance.now();
-  for(const [id,g] of decisionGraphs())decisionSession.runs.set(id,Decisions.create(g,now));
-  if(!AUDIENCE)stepValues(now);
+  for(const [id,g] of decisionGraphs())decisionSession.runs.set(id,newRun(id,g,now));
+  if(!AUDIENCE&&TWIN.sim)stepValues(now);
   if(!AUDIENCE&&decisionSession.runs.size)decisionSession.timer=setInterval(stepDecisions,100);
 }
 function mountDecisionSlide(el,s){
@@ -97,9 +103,9 @@ function paintDecisionSlides(){
   }
 }
 function sendDecisions(){
-  if(!bc||!audienceLive||AUDIENCE)return;
+  if(!bc||!(audienceLive||TWIN.on&&TWIN.sim)||AUDIENCE)return;
   const run=decisionSession.runs.get(S(PR.shown||PR.id)?.c.diagram?.logic?.id);
-  if(run)bc.postMessage({t:'decision',id:run.graph.id,values:run.values,errors:run.errors,thresholds:run.overrides,chance:run.shared()});
+  if(run)bc.postMessage({t:'decision',id:run.graph.id,values:run.values,errors:run.errors,thresholds:run.overrides,settings:run.settings,scenario:run.scenario??null,chance:run.shared()});
 }
 function receiveDecisions(m){
   const run=decisionSession.runs.get(m.id);
@@ -107,13 +113,16 @@ function receiveDecisions(m){
   run.clearThresholds();
   for(const [id,patch] of m.thresholds||[])run.setThreshold(id,patch);
   if(m.chance)run.receive(m.chance);
+  for(const [id,v] of m.settings||[])run.settings.set(id,v);
+  if('scenario' in m)run.scenario=m.scenario;
   run.values.clear();run.errors.clear();
   for(const [id,v] of m.values)run.values.set(id,v);
   for(const [id,v] of m.errors)run.errors.set(id,v);
-  paintDecisionSlides();
+  paintDecisionSlides();if(!AUDIENCE){updateDecisionRoutes();paintNext()}
 }
 function stepDecisions(){
   if(!PR.on||AUDIENCE)return;
+  if(!TWIN.sim){TWIN.settings();paintDecisionSlides();paintSharedValues();return}
   stepValues(performance.now());
   paintDecisionSlides();paintSharedValues();sendDecisions();updateDecisionRoutes();paintNext();
 }
@@ -141,7 +150,7 @@ function routeAllowed(id,how){
 // A slide can open with a scenario. Returning to it keeps any changes made since.
 function applySlideScenario(){
   const s=S(PR.id), id=s?.c.decisionScenario, run=decisionSession.runs.get(s?.c.diagram?.logic?.id);
-  if(!run||!id||run.scenario===id)return;
+  if(!run||!id||run.scenario===id||!TWIN.sim)return;
   const item=(run.graph.scenarios||[]).find(x=>x.id===id);
   if(!item)return;
   holdShared(run,item.values);loadScenario(run,item);
@@ -216,7 +225,7 @@ function updateDecisionRoutes(){
   }
   const detail=bar.querySelector('div'), html=[...new Set(reasons)].join('');
   if(bar.dataset.why!==html){bar.dataset.why=html;detail.innerHTML=html}
-  if(auto)go(auto,'jump');
+  if(auto&&TWIN.sim){TWIN.touch();go(auto,'jump')}
 }
 
 // Each drawing has one shared decision model in a deck. Slide edits belong

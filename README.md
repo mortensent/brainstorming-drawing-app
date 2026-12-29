@@ -4,7 +4,7 @@
 
 An interactive diagram mockup for brainstorming how the parts of a system connect: PCB components, mechanical assemblies, or project plans.
 
-See [Android installation, drawing and release builds](docs/ANDROID.md) for the phone and tablet app, and [Linkboard for Windows](docs/WINDOWS.md) for the computer program that also works without a network.
+See [Android installation, drawing and release builds](docs/ANDROID.md) for the phone and tablet app, and [Linkboard for Windows](docs/WINDOWS.md) for the computer program that also works without a network. [Presenting from a tablet on a laptop](docs/TWO-DEVICES.md) explains how the two work together.
 
 Open the generated [Linkboard page](app/index.html) directly or use the existing server. Side quest loads its optional STEP reader from [app/sidequest/step](app/sidequest/step) on demand. Exported HTML files are self-contained, apart from external links and hosted viewers.
 

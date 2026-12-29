@@ -87,6 +87,34 @@ class DocumentTests(unittest.TestCase):
             answers = [a[0] for a in pool.map(lambda n: self.save(self.doc(title=str(n)), rev), range(16))]
         self.assertEqual(sorted(answers), [200] + [409] * 15)
 
+    def test_earlier_versions(self):
+        path = '/api/files/partlist/b1'
+        revs = [self.save(self.doc(title='one'), X_Device='Tablet')[1]['rev']]
+        for title, device in (('two', 'Tablet'), ('three', 'Laptop'), ('four', 'Laptop'), ('five', 'Laptop')):
+            if title == 'five':
+                self.assertEqual(self.call('GET', path)[1]['title'], 'four')
+            revs.append(self.save(self.doc(title=title), revs[-1], X_Device=device)[1]['rev'])
+        got = {n: self.call('GET', f'{path}?rev={r}') for n, r in zip(('one', 'two', 'three', 'four', 'five'), revs)}
+        self.assertEqual(got['one'][0], 404)      # replaced at once by the same device
+        self.assertEqual(got['two'][1]['title'], 'two')      # the tablet may still have it
+        self.assertEqual(got['two'][2]['X-Rev'], str(revs[1]))
+        self.assertEqual(got['three'][0], 404)
+        self.assertEqual(got['four'][1]['title'], 'four')    # somebody opened it
+        self.assertEqual(got['five'][1]['title'], 'five')
+        line = self.call('GET', f'{path}?rev={revs[1]}&meta=1')[1]
+        self.assertEqual((line['title'], line['by']), ('two', 'Tablet'))
+        self.assertEqual(self.call('GET', path + '?rev=x')[0], 400)
+        self.assertEqual(len(self.docs.list()), 1)
+        self.call('DELETE', path)
+        self.assertEqual(self.call('GET', f'{path}?rev={revs[1]}')[0], 404)
+
+    def test_earlier_versions_do_not_pile_up(self):
+        rev = 0
+        for n in range(26):
+            rev = self.save(self.doc(title=str(n)), rev, X_Device=str(n))[1]['rev']
+        kept = self.docs.db.execute('SELECT title FROM versions ORDER BY rev').fetchall()
+        self.assertEqual([t for (t,) in kept], [str(n) for n in range(5, 25)])
+
     def test_refused(self):
         self.assertEqual(self.call('PUT', '/api/files/partlist/b1', self.doc())[0], 400)   # no version
         self.assertEqual(self.save(self.doc(id='b2') | {'schemaKind': 'deck'})[0], 400)

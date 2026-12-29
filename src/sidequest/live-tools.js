@@ -64,7 +64,7 @@ function mountLive() {
       origin = canvasPoint(c,e);
     });
     c.addEventListener('pointermove', e => {
-      if (live.tool !== 'spot' || (live.lock && !origin)) return;
+      if (live.tool !== 'spot' || TWIN.on && !TWIN.lead || (live.lock && !origin)) return;
       const [x,y] = canvasPoint(c,e);
       live.spot = origin ? [...origin,x-origin[0],y-origin[1]] : [x,y];
       paintLive();
@@ -109,13 +109,14 @@ function renderLive() {
 }
 function sendLive() {
   if (AUDIENCE || !PR.on) return;
-  const {tool,white,radius,spot,pin,expanded,scroll} = live;
-  bc?.postMessage({t:'live',tool,white,radius,spot,pin,expanded,scroll,pad:tool === 'pad' ? live.pad : []});
+  const {tool,white,radius,spot,pin,expanded,scroll,lock} = live;
+  bc?.postMessage({t:'live',tool,white,radius,spot,pin,expanded,scroll,lock,pad:tool === 'pad' ? live.pad : []});
 }
 function receiveLive(m) {
   if (m.ink) return receiveInk(m.ink);
   if (m.scrollOnly) { live.scroll = m.scrollOnly; restorePulloutScroll(); return; }
-  Object.assign(live,{tool:m.tool,white:m.white,radius:m.radius,spot:m.spot,pin:m.pin,expanded:m.expanded,scroll:m.scroll,pad:m.pad});
+  Object.assign(live,{tool:m.tool,white:m.white,radius:m.radius,spot:m.spot,pin:m.pin,expanded:m.expanded,scroll:m.scroll,lock:m.lock});
+  if (m.pad) live.pad.splice(0, live.pad.length, ...m.pad);   // the drawing canvas holds on to this very list
   renderLive(); showPullout();
 }
 let liveFrame;

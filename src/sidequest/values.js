@@ -227,7 +227,7 @@ function paintSharedValues() {
   const pack = JSON.stringify([[...VAL.set], [...VAL.calc].map(([k, x]) => [k, x ?? null])]);
   if (pack !== VAL.sent) { VAL.sent = pack; sendValues(); const n = $('#ppanel .notes'); if (n && !presentEl.contains(document.activeElement?.closest?.('#ppanel'))) n.textContent = fillText(S(PR.id).c.notes || '—'); }
 }
-const sendValues = () => { if (audienceLive) bc?.postMessage({ t: 'values', set: [...VAL.set], calc: [...VAL.calc] }); };
+const sendValues = () => { if (audienceLive || TWIN.on) bc?.postMessage({ t: 'values', set: [...VAL.set], calc: [...VAL.calc] }); };
 function receiveValues(m) { VAL.set = new Map(m.set); VAL.calc = new Map(m.calc); paintSharedValues(); }
 /* On an upright phone the slide is too small to operate, so its values and buttons go below it. */
 function valueStack(s) {
@@ -432,7 +432,7 @@ const outcomeOf = ref => ref.graph === 'values' ? valueOutcome(ref.node) : route
 function visibleNext(id) { const seen = new Set(); let n = S(id); while (n?.hidden && !seen.has(n.id)) { seen.add(n.id); n = S(n.next); } return n && !n.hidden ? n : null; }
 /* Leaving a hidden slide goes back to where it was opened from, and the audience never sees it. */
 function trackHidden(from, to, how) { PR.back = to.hidden && !from.hidden && (how === 'jump' || how === 'back') ? from.id : to.hidden && from.hidden ? PR.back : null; }
-const QUIET = ['hl', 'live', 'tv', 'plot', 'dv', 'pz', 'wipe', 'kind'];
+const QUIET = ['hl', 'live', 'tv', 'plot', 'dv', 'pz', 'wipe', 'kind', 'build', 'cam', 'board'];
 if (bc && !AUDIENCE) { const post = bc.postMessage.bind(bc); bc.postMessage = m => { if (!(PR.on && S(PR.id)?.hidden && QUIET.includes(m.t))) post(m); }; }
 const trunkNo = id => { const a = A || reA(), i = a.tIdx.get(id); return i === undefined ? 0 : a.T.slice(0, i + 1).filter(s => !s.hidden).length; };
 const trunkLen = () => (A || reA()).T.filter(s => !s.hidden).length;

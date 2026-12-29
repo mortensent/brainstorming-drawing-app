@@ -1,7 +1,8 @@
 // Linkboard for Windows. The five apps are packed inside and run from there, so nothing here needs a network.
 // What a server answers in the browser version (/api and the board importer) is passed on to the server the
 // person set. When it cannot be reached the pages are told so, and keep working.
-const { app, BrowserWindow, Menu, dialog, ipcMain, net, protocol, screen, session, shell } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, net, powerSaveBlocker, protocol, screen, session, shell } = require('electron');
+const { WifiLane } = require('./wifi-lane.js');
 const { execFile, spawn } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -154,6 +155,8 @@ function ipc() {
   });
   handle('version', () => ({ version: app.getVersion() })); handle('update', () => updates.check());
   handle('tabletList', () => tablet.list()); handle('tabletConnect', (win, a) => tablet.connect(win, String(a))); handle('tabletSend', (win, t) => tablet.send(win, t)); handle('tabletClose', win => tablet.close(win));
+  handle('laneJoin', (win, m) => laneFor(win).join(m)); handle('laneSend', (win, t) => lanes.get(win)?.send(t) ?? false); handle('laneLeave', win => lanes.get(win)?.leave());
+  handle('screens', win => stage.screens(win)); handle('stageShow', (win, id) => stage.show(win, id)); handle('stageHide', win => stage.hide(win));
   handle('bluetoothSettings', () => { if (process.platform === 'win32') shell.openExternal('ms-settings:bluetooth'); });
   ipcMain.on('flushed', (e, n) => { try { from(e); } catch { return; } flushes.get(n)?.(); });
   ipcMain.on('device', e => { e.returnValue = os.hostname(); });
@@ -211,6 +214,27 @@ const tablet = {
   },
   /* The program ends when its input does. If it is still trying to connect, it is stopped. */
   close(win) { const h = this.held.get(win); if (!h) return; this.held.delete(win); h.run.stdin.end(); setTimeout(() => h.run.kill(), 400); },
+};
+
+/* ---- Wi-Fi to the tablet for something large: wifi-lane.js. */
+const lanes = new Map();
+function laneFor(win) {
+  let l = lanes.get(win); if (l) return l; const page = win.webContents; l = new WifiLane({ dry: !app.isPackaged && !!process.env.LINKBOARD_LINK_HELPER, temp: app.getPath('temp'), tell: m => { if (!page.isDestroyed()) page.send('lane', m); } });
+  lanes.set(win, l); page.on('did-navigate', () => l.leave()); win.on('closed', () => { l.leave(); lanes.delete(win); }); return l;
+}
+
+/* ---- showing slides: the whole of one screen, which stays on. Afterwards the window is where it was. */
+const stage = {
+  held: new Map(),
+  screens(win) { const here = screen.getDisplayMatching(win.getBounds()).id; return screen.getAllDisplays().map((d, i) => ({ id: d.id, label: d.label || `Screen ${i + 1}`, here: d.id === here })); },
+  async show(win, id) {
+    if (!this.held.has(win)) { this.held.set(win, { awake: powerSaveBlocker.start('prevent-display-sleep'), full: win.isFullScreen(), max: win.isMaximized(), at: win.getNormalBounds() }); win.once('closed', () => this.end(win)); }
+    const d = screen.getAllDisplays().find(x => x.id === id); if (d && d.id !== screen.getDisplayMatching(win.getBounds()).id) { if (win.isFullScreen()) await this.full(win, false); if (win.isMaximized()) win.unmaximize(); win.setBounds(d.bounds); }
+    await this.full(win, true); win.focus();
+  },
+  full(win, on) { if (win.isFullScreen() === on) return; return new Promise(ok => { win.once(on ? 'enter-full-screen' : 'leave-full-screen', () => setTimeout(ok, 60)); setTimeout(ok, 1200); win.setFullScreen(on); }); },
+  end(win) { const h = this.held.get(win); this.held.delete(win); if (h) powerSaveBlocker.stop(h.awake); return h; },
+  async hide(win) { const h = this.end(win); if (!h || h.full) return; await this.full(win, false); if (win.isDestroyed()) return; win.setBounds(h.at); if (h.max) win.maximize(); },
 };
 
 function guard(ses) {

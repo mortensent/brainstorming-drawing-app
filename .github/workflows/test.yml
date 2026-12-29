@@ -26,6 +26,7 @@ jobs:
           - partlist engineering arrange-slides
           - chance ranges-engine ranges attack-engine attack
           - routing guidance live-examples places link
+          - twin
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -75,6 +76,9 @@ jobs:
       - run: python build.py --check
       - run: python build.py --desktop
       - run: node desktop/test/files.cjs
+      - run: node desktop/test/lane.cjs
+      - name: Show a tablet's slides on the whole screen
+        run: PART=talk node desktop/test/app.cjs
       - name: Build the installer and the portable app
         run: npm run dist
         working-directory: desktop

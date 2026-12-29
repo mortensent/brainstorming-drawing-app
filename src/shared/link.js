@@ -33,11 +33,11 @@ const linkPorts = {
 };
 function makeLink(port, { hello, up, down, message }) {
   let on = false, heard = 0, said = 0, quiet = 0, pings = 0, timer = 0, tail = Promise.resolve(true); const waiting = new Map();
-  const send = m => { if (!on) return Promise.resolve(false); said = performance.now(); const text = JSON.stringify(m); return tail = tail.then(() => on && port.send(text), () => false); };
+  const send = m => write(JSON.stringify(m)), write = text => { if (!on) return Promise.resolve(false); said = performance.now(); return tail = tail.then(() => on && port.send(text), () => false); };
   const ended = (why, more) => { const was = on; on = false; clearInterval(timer); for (const done of waiting.values()) done(NaN); waiting.clear(); down(why, more, was); };
   const beat = () => { const t = performance.now(); if (t < quiet) { heard = t; return; } if (t - heard > LINK_DEAD) { port.drop(); return; } if (t - said >= LINK_BEAT - 100) send({ t: 'beat' }); };
   const L = {
-    get on() { return on; }, send,
+    get on() { return on; }, send, write,
     start: () => port.start({
       up(name) { on = true; heard = said = performance.now(); quiet = 0; tail = Promise.resolve(true); clearInterval(timer); timer = setInterval(beat, LINK_BEAT); send({ t: 'hello', ...hello() }); L.name = name; },
       down: ended,

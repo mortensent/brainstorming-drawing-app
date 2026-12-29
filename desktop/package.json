@@ -1,7 +1,7 @@
 {
   "name": "linkboard-desktop",
   "productName": "Linkboard",
-  "version": "1.47.0",
+  "version": "1.48.0",
   "description": "Linkboard, Side quest, Floorplan, Plotline and Partlist for Windows",
   "author": "Linkboard",
   "private": true,
@@ -32,7 +32,7 @@
     "appId": "app.linkboard.desktop",
     "productName": "Linkboard",
     "directories": { "output": "../dist/win", "buildResources": "icons" },
-    "files": ["main.js", "files.js", "preload.js", "ask.html", "ask-preload.js", "package.json", "web/**", "icons/linkboard.png", "!**/node_modules/*/{README*,CHANGELOG*,test,tests}"],
+    "files": ["main.js", "files.js", "wifi-lane.js", "preload.js", "ask.html", "ask-preload.js", "package.json", "web/**", "icons/linkboard.png", "!**/node_modules/*/{README*,CHANGELOG*,test,tests}"],
     "extraResources": [{ "from": "helper/out", "to": "helper" }],
     "asar": true,
     "npmRebuild": false,

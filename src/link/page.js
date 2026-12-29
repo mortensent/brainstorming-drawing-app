@@ -27,10 +27,10 @@ addEventListener('keydown', e => { if (e.target.closest?.('input,button,a') && e
 const link = port && makeLink(port, {
   hello: () => ({ role, version, s: S, about: navigator.userAgent }),
   up(m, name) {
-    peer = { name: name || (tablet ? 'the laptop' : 'the tablet'), version: m.version, about: m.about }; about = peer; const now = Date.now();
-    if (lostAt) { drops[0].back = now - lostAt; lostAt = 0; } upAt = now; take(m.s); if (!tablet) { kept.device = device; keep(); } why = null; show();
+    peer = { name: name || (tablet ? 'the laptop' : 'the tablet'), version: m.version, about: m.about, other: m.page === 'sidequest' }; about = peer; const now = Date.now();
+    if (lostAt) { drops[0].back = now - lostAt; lostAt = 0; } upAt = now; take(m.s); join.up(); show();
   },
-  down(reason, more, was) { Measure.stop(); if (was && peer) { lostAt = Date.now(); drops.unshift({ at: lostAt, up: lostAt - upAt }); } peer = null; if (running && !tablet) { running = false; doing = ''; } if (reason === 'failed') why = more; next(reason); show(); },
+  down(reason, more, was) { Measure.stop(); if (was && peer) { lostAt = Date.now(); drops.unshift({ at: lostAt, up: lostAt - upAt }); } peer = null; if (running && !tablet) { running = false; doing = ''; } join.down(reason, more); show(); },
   message(m) {
     if (m.t === 'state') take(m.s); else if (m.t === 'ink' && Array.isArray(m.p)) addInk(m.id, m.p, m.end); else if (m.t === 'run' && tablet) measure();
     else if (m.t === 'blob') { if (tablet) Measure.got(m); else { heardBytes += m.s.length; if (m.end) { link.send({ t: 'count', n: heardBytes }); heardBytes = 0; } } } else if (m.t === 'count') Measure.counted?.(m.n); else if (m.t === 'want') Measure.pour(link);
@@ -39,43 +39,20 @@ const link = port && makeLink(port, {
 });
 let heardBytes = 0;
 
-/* ---- getting connected, and connected again. The tablet waits; the laptop keeps trying. */
-let device = kept.device || null, list = null, ready = null, refused = false, opened = false, why = null, retry = 0, looking = false;
-function next(reason) { clearTimeout(retry); if (tablet) { if (reason === 'off') opened = false; retry = setTimeout(look, 600); } else if (device) retry = setTimeout(() => join(device), reason === 'failed' ? 1500 : 500); }
-/* The tablet: what is still missing before it can wait. Asked again until the laptop is there. */
-async function look() {
-  clearTimeout(retry); if (looking || !link || link.on) return; looking = true;
-  try { ready = await port.ready(); if (ready.supported && ready.allowed && ready.on && (!opened || !ready.open)) { const e = await port.open(); opened = !e; why = e ? { text: 'Bluetooth did not start listening. Trying again.' } : null; } else if (!ready.on) opened = false; } catch (e) { why = { text: String(e.message || e) }; }
-  looking = false; show(); if (!link.on) retry = setTimeout(look, 2500);
-}
-async function join(d) { clearTimeout(retry); device = d; show(); const e = await port.open(d); if (e) { why = { code: 0, text: 'The Bluetooth part of the app did not start' }; next('failed'); show(); } }
-async function search() { list = null; show(); try { list = await port.ready(); } catch (e) { list = { error: 'helper', text: e.message }; } show(); }
-/* What Windows calls the ways a connection can fail. */
-const REASON = { 10049: 'The tablet answered, but this test is not open on it.', 10050: 'Bluetooth is off on this laptop.', 10047: 'This laptop has no Bluetooth that Windows can use.', 10060: 'The tablet did not answer. Is it on, near and running this test?', 10064: 'The tablet did not answer. Is it on, near and running this test?', 10061: 'The tablet refused the connection. Is this test open on it?', 10013: 'Windows did not allow the connection. Remove the tablet in Bluetooth settings and pair it again.' };
-const reason = () => why && (REASON[why.code] || `${why.text || 'It did not connect.'}${why.code ? ` (${why.code})` : ''}`);
-
 /* ---- the words around the slide */
 const secs = ms => ms < 9950 ? (ms / 1000).toFixed(1) + ' s' : ms < 60000 ? Math.round(ms / 1000) + ' s' : `${Math.floor(ms / 60000)} min ${Math.round(ms % 60000 / 1000)} s`, clock = t => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const B = (act, text, cls = '') => `<button type="button" data-act="${act}" class="${cls}">${text}</button>`;
+/* Getting connected, and connected again: shared/link-join.js. */
+const join = link && makeJoin(port, link, { kept, keep, changed: () => show(), words: { page: 'the Bluetooth test', open: 'open the Bluetooth test', alone: 'You can carry on from this laptop. The tablet catches up when it is back.' } });
 function joinHTML() {
   if (!role) return ['Not connected', '', '<h2>Open this in the apps</h2><p>The test uses Bluetooth, which a browser page cannot. Open it in the Android app on the tablet and in the Windows app on the laptop: press the logo at the top left, then <b>Bluetooth test</b>.</p>'];
+  if (peer?.other) return ['Not the test', '', `<h2>Side quest is open on the other device</h2><p>Open the Bluetooth test there too, or use Side quest on both.</p>`];
   if (peer) return [`Connected to ${esc(peer.name)}`, 'up', `<h2>Connected</h2><p>Change slides, move the current on slide 2 and draw on slide 3. Both screens should follow.</p>${tablet ? '' : B('other', 'Use another tablet')}`];
-  if (tablet) {
-    if (!ready) return ['Starting', 'busy', why ? `<h2>Bluetooth did not start</h2><p>${esc(reason())}</p>` : '<h2>Starting Bluetooth</h2>']; if (!ready.supported) return ['No Bluetooth', '', '<h2>This device has no Bluetooth</h2>'];
-    if (!ready.allowed) return ['Permission needed', 'busy', `<h2>Allow Bluetooth</h2><p>${refused ? 'Android did not give permission. In Android settings, open Apps → Linkboard → Permissions → Nearby devices, and choose Allow.' : 'Android asks whether Linkboard may use nearby devices. That is how the laptop connects.'}</p>${B('allow', 'Allow', 'primary')}`];
-    if (!ready.on) return ['Bluetooth is off', 'busy', `<h2>Bluetooth is off</h2>${B('turnOn', 'Turn on Bluetooth', 'primary')}`];
-    return ['Waiting for the laptop', 'busy', `<h2>Waiting for the laptop</h2>${why ? `<p>${esc(reason())}</p>` : ''}<p>This tablet is called <b>${esc(ready.name || 'unknown')}</b>.</p><p>The first time, pair the two:</p><ol><li>On the laptop, open the Bluetooth test and press <b>Bluetooth settings</b>, then <b>Add device</b>.</li><li>Press <b>Make visible</b> here, then choose this tablet on the laptop. Accept the same code on both.</li><li>Back in the test on the laptop, choose this tablet.</li></ol>${B('visible', 'Make visible for 3 minutes', 'primary')}${B('settings', 'Bluetooth settings')}`];
-  }
-  if (device) return [lostAt ? 'Reconnecting' : 'Connecting', 'busy', `<h2>${lostAt ? 'Lost the tablet. Reconnecting' : `Connecting to ${esc(device.name)}`}</h2><p>${esc(reason() || (lostAt ? 'You can carry on from this laptop. The tablet catches up when it is back.' : 'This can take a few seconds.'))}</p>${B('other', 'Choose another tablet')}${B('settings', 'Bluetooth settings')}`];
-  if (!list) return ['Looking', 'busy', '<h2>Looking for paired devices</h2>'];
-  if (list.error) return ['Not available', '', list.error === 'windows' ? '<h2>This needs Windows</h2><p>The laptop side of the test only works in the Windows app.</p>' : `<h2>The Bluetooth part did not start</h2><p>Windows or its virus scanner may have stopped LinkboardBluetooth.exe. (${esc(list.text)})</p>${B('search', 'Try again', 'primary')}`];
-  if (!list.on) return ['Bluetooth is off', '', `<h2>Bluetooth is off or missing</h2><p>Turn it on for this laptop, then look again.</p>${B('settings', 'Bluetooth settings', 'primary')}${B('search', 'Look again')}`];
-  const found = [...list.devices].sort((a, b) => (a.kind === 4) - (b.kind === 4)); /* headphones and speakers last */
-  return ['Not connected', '', `<h2>${found.length ? 'Choose the tablet' : 'No paired devices yet'}</h2>${found.map((d, i) => `<button type="button" class="dev" data-dev="${i}"><span>${esc(d.name || d.address)}</span>${d.connected ? '<small>nearby</small>' : ''}</button>`).join('')}<p style="margin-top:14px">${found.length ? 'Not in the list? Pair it first:' : 'Pair the tablet first:'}</p><ol><li>On the tablet, open the Bluetooth test and press <b>Make visible</b>.</li><li>Press <b>Bluetooth settings</b> below, then <b>Add device</b>, and choose the tablet. In Windows 11, if it is not shown, set <b>Bluetooth devices discovery</b> to <b>Advanced</b>.</li><li>Come back and press <b>Look again</b>.</li></ol>${B('settings', 'Bluetooth settings')}${B('search', 'Look again')}`, found];
+  return join.view(!!lostAt);
 }
-let found = [], shownJoin = '';
+let shownJoin = '';
 function show() {
-  const [text, cls, html, devs] = joinHTML(); found = devs || []; const s = $('#state'); if (s.textContent !== text) s.textContent = text; s.className = cls; if (html !== shownJoin) { shownJoin = html; $('#join').innerHTML = html; }
+  const [text, cls, html] = joinHTML(), s = $('#state'); if (s.textContent !== text) s.textContent = text; s.className = cls; if (html !== shownJoin) { shownJoin = html; $('#join').innerHTML = html; }
   document.body.classList.toggle('alone', !peer); $('#talk').hidden = !role; $('#test').hidden = !peer && !rows; $('#run').disabled = !peer || running; $('#run').textContent = running ? doing || 'Measuring' : rows ? 'Measure again' : 'Start, 40 seconds'; $('#how').textContent = running ? 'Leave both devices alone until it is done.' : 'Measures how fast slides and pen strokes arrive.';
   $('#results').innerHTML = !rows ? '' : (running ? '' : `<p class="sum">${rows.length === 5 ? verdict(rows) : 'The connection was lost before the end.'}</p>`) + rows.map(r => `<div class="row ${['good', 'fair'].includes(r.g) ? r.g : 'poor'}"><div><span>${esc(r.name)}</span><b>${esc(r.value)}</b></div><small>${esc(r.note)}</small></div>`).join(''); $('#copy').hidden = running || !rows;
   $('#drops').hidden = !peer && !drops.length; $('#drops ol').innerHTML = drops.slice(0, 8).map(d => `<li>${clock(d.at)}, after ${secs(d.up)}. ${d.back ? `Back in ${secs(d.back)}` : 'Not back yet'}</li>`).join('');
@@ -91,10 +68,8 @@ function report() {
 }
 $('#copy').onclick = async () => { const text = report(), b = $('#copy'); let ok = true; try { await navigator.clipboard.writeText(text); } catch { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); ok = document.execCommand('copy'); t.remove(); } b.textContent = ok ? 'Copied' : 'Could not copy'; setTimeout(() => { b.textContent = 'Copy the results'; }, 2200); };
 $('#join').onclick = async e => {
-  const b = e.target.closest('button'); if (!b) return; if (b.dataset.dev) { why = null; join(found[+b.dataset.dev]); return; } const act = b.dataset.act;
-  if (act === 'allow') { ready = await port.allow().catch(() => ready); refused = !ready?.allowed; show(); look(); } else if (act === 'turnOn') { await port.turnOn().catch(() => {}); look(); } else if (act === 'visible') port.visible().catch(() => {}); else if (act === 'settings') port.settings(); else if (act === 'search') search();
-  else if (act === 'other') { clearTimeout(retry); device = null; why = null; delete kept.device; keep(); const n = drops.length; if (link.on) await port.drop(); else await port.close(); drops = drops.slice(drops.length - n); lostAt = 0; search(); }
+  const b = e.target.closest('button'); if (!b) return; const n = drops.length, act = b.dataset.act; await join.press(b); if (act === 'other') { drops = drops.slice(drops.length - n); lostAt = 0; show(); }
 };
 addEventListener('pagehide', () => { port?.close(); });
 paint(); show();
-if (link) link.start().then(() => { if (tablet) look(); else if (device) join(device); else search(); });
+if (link) link.start().then(() => join.begin());

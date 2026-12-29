@@ -2,12 +2,16 @@
 
 GET    /api/files                 the list, newest first: kind, id, title, updated, rev, size, by, mark
 GET    /api/files/<kind>/<id>     the document, as the app packed it. ?meta=1 gives only its line in the list
+                                  ?rev=<n> asks for that version, while it is still kept
 PUT    /api/files/<kind>/<id>     saves it. If-Match says which version it was made from (0 for a new one);
                                   a different version on the server answers 409 with that version's line
 DELETE /api/files/<kind>/<id>     removes it
 
 A version is a number that goes up with every save. `mark` is a fingerprint worked out by the app, so a
 device whose answer got lost can see that its save did arrive.
+
+Earlier versions that another device may still have are kept, so that device and a newer one can be brought
+to the same version. A run of saves from one device within ten minutes leaves only the last of them.
 """
 import json
 import re
@@ -20,6 +24,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 KINDS = ('drawing', 'deck', 'floorplan', 'plotline', 'partlist')
 ID = re.compile(r'[\w.:-]{1,120}', re.ASCII)
 LIMIT = 200 * 1024 ** 2
+KEEP, KEEP_BYTES = 20, 300 * 1024 ** 2  # earlier versions of one document
 FIELDS = 'kind, id, title, updated, rev, size, device, mark'
 
 
@@ -32,6 +37,12 @@ class Documents:
             kind TEXT NOT NULL, id TEXT NOT NULL, title TEXT NOT NULL, updated INTEGER NOT NULL,
             rev INTEGER NOT NULL, size INTEGER NOT NULL, device TEXT NOT NULL, mark TEXT NOT NULL,
             data BLOB NOT NULL, PRIMARY KEY (kind, id))''')
+        self.db.execute('''CREATE TABLE IF NOT EXISTS versions (
+            kind TEXT NOT NULL, id TEXT NOT NULL, title TEXT NOT NULL, updated INTEGER NOT NULL,
+            rev INTEGER NOT NULL, size INTEGER NOT NULL, device TEXT NOT NULL, mark TEXT NOT NULL,
+            data BLOB NOT NULL, PRIMARY KEY (kind, id, rev))''')
+        # Which versions were handed out: some device has those.
+        self.db.execute('CREATE TABLE IF NOT EXISTS taken (kind TEXT, id TEXT, rev INTEGER, PRIMARY KEY (kind, id, rev))')
         self.db.commit()
 
     @staticmethod
@@ -43,17 +54,29 @@ class Documents:
             rows = self.db.execute(f'SELECT {FIELDS} FROM documents ORDER BY updated DESC').fetchall()
         return [self.line(r) for r in rows]
 
-    def meta(self, kind, id):
+    def meta(self, kind, id, rev=None):
         with self.lock:
-            return self._meta(kind, id)
+            return self._meta(kind, id) if rev is None else self.line(self._find(FIELDS, kind, id, rev))
 
     def _meta(self, kind, id):
         return self.line(self.db.execute(f'SELECT {FIELDS} FROM documents WHERE kind=? AND id=?', (kind, id)).fetchone())
 
-    def get(self, kind, id):
+    def _find(self, fields, kind, id, rev):
+        for table in ('documents', 'versions'):
+            row = self.db.execute(f'SELECT {fields} FROM {table} WHERE kind=? AND id=? AND rev=?', (kind, id, rev)).fetchone()
+            if row:
+                return row
+
+    def get(self, kind, id, rev=None):
         """The line and the document it belongs to, read together."""
         with self.lock:
-            row = self.db.execute(f'SELECT {FIELDS}, data FROM documents WHERE kind=? AND id=?', (kind, id)).fetchone()
+            if rev is None:
+                row = self.db.execute(f'SELECT {FIELDS}, data FROM documents WHERE kind=? AND id=?', (kind, id)).fetchone()
+            else:
+                row = self._find(FIELDS + ', data', kind, id, rev)
+            if row:
+                with self.db:
+                    self.db.execute('INSERT OR IGNORE INTO taken VALUES(?,?,?)', (kind, id, row[4]))
         return (self.line(row[:-1]), zlib.decompress(row[-1])) if row else (None, None)
 
     def put(self, kind, id, body, title, base, device='', mark=''):
@@ -66,15 +89,34 @@ class Documents:
             # A document that was removed and is saved again must not repeat a version number.
             rev = max(base + 1, int(time.time()))
             with self.db:
+                if now:
+                    self._keep(kind, id, now, device)
                 self.db.execute(
                     'INSERT OR REPLACE INTO documents(kind, id, title, updated, rev, size, device, mark, data) '
                     'VALUES(?,?,?,?,?,?,?,?,?)',
                     (kind, id, title, int(time.time() * 1000), rev, len(body), device, mark, packed))
             return True, self._meta(kind, id)
 
+    def _keep(self, kind, id, now, device):
+        """Puts the version that is about to be replaced aside, if a device may still have it."""
+        key = (kind, id, now['rev'])
+        taken = self.db.execute('SELECT 1 FROM taken WHERE kind=? AND id=? AND rev=?', key).fetchone()
+        if not taken and now['by'] == device and time.time() * 1000 - now['updated'] < 600_000:
+            return
+        self.db.execute(f'INSERT OR REPLACE INTO versions({FIELDS}, data) '
+                        f'SELECT {FIELDS}, data FROM documents WHERE kind=? AND id=? AND rev=?', key)
+        total = 0
+        rows = self.db.execute('SELECT rev, length(data) FROM versions WHERE kind=? AND id=? ORDER BY rev DESC', key[:2]).fetchall()
+        for n, (rev, size) in enumerate(rows):
+            total += size
+            if n >= KEEP or n and total > KEEP_BYTES:
+                self.db.execute('DELETE FROM versions WHERE kind=? AND id=? AND rev=?', (kind, id, rev))
+        self.db.execute('DELETE FROM taken WHERE kind=? AND id=? AND rev<=?', key)
+
     def remove(self, kind, id):
         with self.lock, self.db:
-            self.db.execute('DELETE FROM documents WHERE kind=? AND id=?', (kind, id))
+            for table in ('documents', 'versions', 'taken'):
+                self.db.execute(f'DELETE FROM {table} WHERE kind=? AND id=?', (kind, id))
 
     def serve(self, handler, method):
         """Answers a request under /api/files. False when it is for somebody else."""
@@ -94,11 +136,17 @@ class Documents:
             return True
         kind, id = where
         if method == 'GET':
-            if parse_qs(url.query).get('meta'):
-                line = self.meta(kind, id)
+            asked = parse_qs(url.query)
+            rev = asked.get('rev', [None])[0]
+            if rev is not None and not re.fullmatch(r'\d{1,15}', rev, re.ASCII):
+                self._json(handler, 400, {'error': 'A version is a number'})
+                return True
+            rev = None if rev is None else int(rev)
+            if asked.get('meta'):
+                line = self.meta(kind, id, rev)
                 self._json(handler, 200 if line else 404, line or {'error': 'Not found'})
                 return True
-            line, body = self.get(kind, id)
+            line, body = self.get(kind, id, rev)
             if not line:
                 self._json(handler, 404, {'error': 'Not found'})
             else:

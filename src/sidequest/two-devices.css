@@ -1,0 +1,30 @@
+/* One talk on a tablet and a laptop: two-devices.js. */
+#twindlg{width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+#twin{position:fixed;inset:0;z-index:70;display:grid;overflow:auto;background:var(--surface);color:var(--ink);font:16px/1.55 var(--font);padding:24px}
+#twin[hidden]{display:none}
+#twin .tw-in{margin:auto;width:min(560px,100%)}
+#twin h2{font-size:30px;line-height:1.2;margin:0;letter-spacing:-.01em}
+#twin p{font-size:17px;color:var(--ink2);margin:10px 0 0}
+.tw-who{display:block;margin-bottom:6px;color:var(--muted);font-weight:600}
+.tw-say :is(ol,ul){margin:10px 0 0;padding-left:22px;color:var(--ink2)}.tw-say li{margin:4px 0}
+.tw-say>button,.tw-b button,:is(#twin,#twindlg) footer button{min-height:44px;padding:0 16px;margin:14px 8px 0 0;border:0;border-radius:10px;background:var(--field);color:var(--ink);font:600 15px var(--font);cursor:pointer}
+:is(#twin,#twindlg) button:hover{background:var(--hover)}
+:is(#twin,#twindlg) button.primary{background:var(--accent);color:#fff}
+.tw-say>button.dev{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:10px 0 0;text-align:left}
+.tw-say>button.dev small{color:var(--muted);font-weight:500}
+.tw-b{display:flex;flex-direction:column;gap:8px;margin-top:16px}.tw-b button{margin:0}
+.tw-bar{height:8px;margin-top:14px;border-radius:9px;background:var(--field);overflow:hidden}.tw-bar i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.tw-note{color:light-dark(#b45309,#fdba74)!important}
+:is(#twin,#twindlg) footer{display:flex;flex-wrap:wrap;align-items:center;margin-top:22px;padding-top:4px;border-top:1px solid var(--line2)}
+:is(#twin,#twindlg) footer button{background:none;color:var(--ink2);padding:0 10px;margin:8px 8px 0 -10px}
+#twin footer label{margin:8px 18px 0 0;color:var(--ink2)}#twin footer select{min-height:38px;margin-left:6px;padding:0 8px;border:0;border-radius:8px;background:var(--field);color:var(--ink);font:500 15px var(--font)}
+.tw-dot{flex:none;display:inline-block;width:9px;height:9px;border-radius:50%;background:#f59e0b}.tw-dot.good{background:#22c55e}.tw-dot.bad{background:#ef4444}
+.tb.tw-chip{display:inline-flex;align-items:center;gap:7px;max-width:230px}.tb.tw-chip[hidden]{display:none}.tw-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#meetingBar .tw-meet{display:inline-grid;place-items:center;min-width:34px}
+#ppanel .tw-row{display:flex;align-items:center;justify-content:space-between;padding:11px 18px;font-weight:600}.tw-row>div{display:flex;align-items:center;gap:9px}
+.tw-row button{border:0;border-radius:9px;padding:7px 12px;background:rgba(255,255,255,.1);color:inherit;font:600 13px var(--font)}
+.tw-pill{display:none;position:absolute;right:16px;top:14px;z-index:6;align-items:center;gap:8px;padding:7px 13px;border-radius:99px;background:rgba(10,12,20,.72);color:#fff;font:600 13px var(--font);pointer-events:none;transition:opacity .2s}
+/* the laptop shows the slides and nothing of the presenter's */
+.farscreen .tw-pill{display:flex}.farscreen #present.idle .tw-pill{opacity:0}.farscreen #present.idle{cursor:none}
+.farscreen :is(#meetingBar,#routeBar,#ppanel,#prehearse,.questbar,.live-stack){display:none!important}
+@media (max-width:760px){.tb.tw-chip span{display:none}}

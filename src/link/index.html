@@ -23,6 +23,7 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /* @inline shared/platform.js */
 /* @inline shared/link.js */
+/* @inline shared/link-join.js */
 /* @inline link/deck.js */
 /* @inline link/measure.js */
 /* @inline link/page.js */

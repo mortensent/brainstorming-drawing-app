@@ -4,7 +4,7 @@ function mutate(fn) { remember(); fn(); changed(); }
 let saveT, dirty = false;
 function flushDeck() {
   clearTimeout(saveT); saveT = null;
-  if (!dirty || VIEWER || AUDIENCE || !deck || deck.demo) return true;
+  if (!dirty || VIEWER || AUDIENCE || !deck || deck.demo || TWIN.guest) return true;
   dirty = !LIB.save(deck);
   return !dirty;
 }
@@ -13,7 +13,7 @@ async function retryDeck() {
   dirty = true; flushDeck();
 }
 function changed(soft) {
-  if (deck.demo && !VIEWER && !AUDIENCE) forkDemo();
+  if (deck.demo && !VIEWER && !AUDIENCE && !TWIN.guest) forkDemo();
   syncStubs(); reA(); if (!soft) render(); clearTimeout(saveT);
   dirty = !VIEWER && !AUDIENCE;
   saveT = setTimeout(() => { flushDeck(); bc?.postMessage({ t:'deck', deck }); }, 250);

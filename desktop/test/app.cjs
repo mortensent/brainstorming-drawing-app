@@ -82,6 +82,19 @@ parts.tablet=async()=>{
   await close();
 };
 
+// ---- the tablet's slides on this computer's whole screen, used from here too, and the window back afterwards
+parts.talk=async()=>{
+  if(process.env.LINKBOARD_EXE)return;process.env.LINKBOARD_LINK_HELPER=path.join(__dirname,'tablet.cjs');const {app,page,close}=await start('talk',{state:{server:''}}),full=()=>app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].isFullScreen()),head=t=>page.waitForFunction(t=>document.querySelector('#twin:not([hidden]) h2')?.textContent===t,t),slide=t=>page.waitForFunction(t=>document.querySelector('#pbox > .slide:last-of-type')?.textContent.includes(t),t);
+  /* without a screen there is no full screen either, so the window only says that it is */
+  if(!WIN)await app.evaluate(({BrowserWindow})=>{const w=BrowserWindow.getAllWindows()[0];let on=false;w.isFullScreen=()=>on;w.setFullScreen=x=>{on=x;setTimeout(()=>w.emit(x?'enter-full-screen':'leave-full-screen'),50)}});
+  step.talk='open';await page.goto('app://linkboard/sidequest/');await page.click('[data-cmd=menu-present]');await page.click('#menu .mi:has-text("Show the tablet’s slides")');await page.click('.dev:has-text("Talk tablet")');
+  step.talk='first slide';await slide('First slide');await until(full,'the whole screen');step.talk='second slide';await slide('Second slide');await wait(900);await shot(app,'talk');
+  step.talk='used from here';await page.keyboard.press('ArrowLeft');await head('The talk has ended');assert.ok(await full(),'the desktop is not shown to the room');await page.keyboard.press('Escape');await until(async()=>!await full(),'the window');await page.waitForSelector('#twin:not([hidden])');await page.keyboard.press('Escape');await page.waitForSelector('#twin',{state:'detached'});
+  step.talk='wifi';const lines=[],tab=net.createServer(s=>{s.setEncoding('utf8').on('data',d=>{lines.push(...d.split('\n').filter(Boolean));if(lines.length===2)s.write('{"t":"hi"}\n')})});await new Promise(r=>tab.listen(0,'127.0.0.1',r));
+  const got=await page.evaluate(async port=>{const heard=new Promise(ok=>desktop.lane.on(ok)),m={ssid:'AndroidShare',pass:'secret12',sae:false,port,addresses:['127.0.0.1'],key:'0123456789abcdef'},bad=await desktop.lane.join({...m,pass:'x'}),r=await desktop.lane.join(m);await desktop.lane.send('hello');const h=await heard;await desktop.lane.leave();return[bad.error,r,h]},tab.address().port);
+  assert.match(got[0],/does not understand/);assert.deepEqual(got.slice(1),[{ok:true},{what:'line',text:'{"t":"hi"}'}]);assert.deepEqual(lines,['0123456789abcdef','hello']);tab.close();await close();
+};
+
 // ---- an installed copy finds a newer version, and installs it when it is closed. After the rest: it stops every copy.
 async function update(){
   const http=require('node:http'),{createHash}=require('node:crypto'),dist=path.join(ROOT,'dist/win'),setup=fs.readdirSync(dist).find(f=>/^Linkboard-Setup-.*\.exe$/.test(f)),body=fs.readFileSync(path.join(dist,setup)),home=path.dirname(process.env.LINKBOARD_EXE),feed=path.join(home,'resources/app-update.yml');

@@ -64,8 +64,8 @@ function applyHL() {
   tip.style.left = best.x + 'px'; tip.style.top = best.y + 'px';
 }
 const pstage = $('#pstage');
-pstage.addEventListener('pointermove', e => { if (!PR.inter || TV.on || AUDIENCE || e.pointerType === 'touch' || PR.pin || PR.busy) return; const k = hlKeyOf(e.target); if (!sameHL(k, PR.hl)) setHL(k); });
-pstage.addEventListener('pointerleave', () => { if (PR.inter && !PR.pin && PR.hl) setHL(null); });
+pstage.addEventListener('pointermove', e => { if (!PR.inter || TV.on || AUDIENCE || TWIN.on && !TWIN.lead || e.pointerType === 'touch' || PR.pin || PR.busy) return; const k = hlKeyOf(e.target); if (!sameHL(k, PR.hl)) setHL(k); });
+pstage.addEventListener('pointerleave', () => { if (PR.inter && !PR.pin && PR.hl && !(TWIN.on && !TWIN.lead)) setHL(null); });
 /* Fingers and pens: swipe to move on or back, long-press for the side quests. */
 let noClickUntil = 0, sw = null;
 pstage.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && e.button === 0 && !TV.on && !e.target.closest('.splot,.kc,.vals')) sw = { x: e.clientX, y: e.clientY, t: Date.now() }; });
@@ -126,7 +126,7 @@ function presenterCmd(c) {
   else if (c === 'search') openPalette();
   else if (c === 'black') { presentEl.classList.toggle('black'); bc?.postMessage({ t: 'black', on: presentEl.classList.contains('black') }); }
   else if (c === 'audience') {
-    if (!bc) { toast('This browser cannot synchronise the audience window.'); return; }
+    if (!channel) { toast('This browser cannot synchronise the audience window.'); return; }
     const url = new URL(location.href);
     url.search = new URLSearchParams({audience:'1',session});
     if (!window.open(url.href, 'sq-' + session, 'popup,width=1280,height=760')) { toast('Allow pop-ups to open the audience window.'); return; }
@@ -229,7 +229,32 @@ addEventListener('resize', () => { if ($('#library').classList.contains('on')) f
 let audienceLive = false, audienceShown = null;
 if (AUDIENCE) addEventListener('pagehide', () => bc?.postMessage({ t: 'bye' }));
 function audienceFollow() { if (!audienceLive || PR.on || AUDIENCE || !S(st.sel) || audienceShown === st.sel) return; audienceShown = st.sel; bc?.postMessage({ t: 'show', id: st.sel }); }
-if (bc) bc.onmessage = ev => {
+/* Everything about the moment besides the slide itself, for a window or a device that has just joined. */
+function tellAll() {
+  const s = S(PR.shown || PR.id); sendValues(); sendLive(); sendDecisions(); sendPlots(); for (const id of KV.keys()) sendKind(id); for (const id of PZ.keys()) pzSend(id); if (DVV.has(s?.id)) dvSend(s.id);
+  bc.postMessage({ t: 'progress', pct: PR.progress }); bc.postMessage({ t: 'hl', hl: PR.hl, inter: PR.inter }); bc.postMessage({ t: 'black', on: presentEl.classList.contains('black') });
+  if (!S(PR.id).hidden) bc.postMessage({ t: 'build', n: PR.buildStep }); if (s?.c.wipe?.pos != null) bc.postMessage({ t: 'wipe', sid: s.id, pos: s.c.wipe.pos });
+}
+/* What the presenter did, shown here: in the audience window, and on the other device. */
+function follow(m) {
+  if (m.t === 'live') receiveLive(m);
+  else if (m.t === 'tv') {
+    if (m.op === 'open') openTravel(true);
+    else if (m.op === 'dive') diveTo(m.id, true);
+    else if (m.op === 'cam' && TV.on) { if (TV.busy) TV.pend = m; else tvRemote(m); }   /* arriving mid-move, it is applied when the move ends */
+  }
+  else if (m.t === 'hl') { PR.inter = !!m.inter; presentEl.classList.toggle('inter', PR.inter); PR.hl = m.hl; if (!AUDIENCE) PR.pin = m.hl?.locked ? m.hl : null; applyHL(); }
+  else if (m.t === 'black') presentEl.classList.toggle('black', m.on);
+  else if (m.t === 'build') { PR.buildStep = m.n; applyBuildState(); }
+  else if (m.t === 'dv') { m.view ? DVV.set(m.sid, m.view) : DVV.delete(m.sid); const el = pbox?.querySelector(`.dv[data-sid="${m.sid}"]`); if (el) dvDraw(el, false); }
+  else if (m.t === 'pz') { m.z ? PZ.set(m.sid, m.z) : PZ.delete(m.sid); const sl = pbox?.querySelector(`:scope > .slide[data-sid="${m.sid}"]`); if (sl) pzDraw(sl); }
+  else if (m.t === 'plot') receivePlot(m);
+  else if (m.t === 'kind') { receiveKind(m); if (!AUDIENCE) syncBack(); }
+  else if (m.t === 'cam') receiveCam(m);
+  else if (m.t === 'board') receiveBoard(m);
+  else if (m.t === 'wipe') { const w = pbox?.querySelector(`.wipe-wrap[data-wipe-sid="${m.sid}"]`); if (w) setWipePos(w, m.pos, false); }
+}
+if (channel) channel.onmessage = ev => {
   const m = ev.data || {};
   if (AUDIENCE) {
     if (m.t === 'progress') {
@@ -237,30 +262,16 @@ if (bc) bc.onmessage = ev => {
       $('#phud .prog i').style.width = (100 - m.pct) + '%';
     }
     if (m.t === 'decision') receiveDecisions(m);
-    if (m.t === 'live') receiveLive(m);
     if (m.t === 'values') receiveValues(m);
     if (m.t === 'deck' || m.t === 'state') { deck = m.deck || deck; reA(); if(PR.on)startDecisionSession(); }
     if (m.t === 'state') { if (!PR.on) present(m.id); else { PR.id = m.id; showNow(); } }
-    if (m.t === 'tv' && PR.on) {
-      if (m.op === 'open') openTravel(true);
-      else if (m.op === 'dive') diveTo(m.id, true);
-      else if (m.op === 'cam' && TV.on) { if (TV.busy) TV.pend = m; else tvRemote(m); }   /* arriving mid-move, it is applied when the move ends */
-    }
-    if (m.t === 'go' && PR.on) { if (TV.on) closeTravel(); const from = S(m.from), to = S(m.to); DVV.delete(m.to); forgetViews(m.to); if(m.focus) DVV.set(m.to,m.focus); PR.hl = null; applyHL(); const cur = pbox.querySelector(':scope > .slide'), nxt = makeSlide(to, { num: slideNum(to), at: to.id, present: true }); PR.id = m.to; hud(); runTransition(pbox, cur, nxt, m.tr, from, to).then(mountPlots); }
-    if (m.t === 'hl' && PR.on) { PR.inter = !!m.inter; presentEl.classList.toggle('inter', PR.inter); PR.hl = m.hl; applyHL(); }
-    if (m.t === 'black') presentEl.classList.toggle('black', m.on);
-    if (m.t === 'dv') { m.view ? DVV.set(m.sid, m.view) : DVV.delete(m.sid); const el = pbox?.querySelector(`.dv[data-sid="${m.sid}"]`); if (el) dvDraw(el, false); }
-    if (m.t === 'pz') { m.z ? PZ.set(m.sid, m.z) : PZ.delete(m.sid); const sl = pbox?.querySelector(`:scope > .slide[data-sid="${m.sid}"]`); if (sl) pzDraw(sl); }
-    if (m.t === 'plot') receivePlot(m);
-    if (m.t === 'kind') receiveKind(m);
-    if (m.t === 'wipe') { const w = pbox?.querySelector(`.wipe-wrap[data-wipe-sid="${m.sid}"]`); if (w) setWipePos(w, m.pos, false); }
+    if (PR.on) follow(m);
+    if (m.t === 'go' && PR.on) { if (TV.on) closeTravel(); const from = S(m.from), to = S(m.to); DVV.delete(m.to); forgetViews(m.to); if(m.focus) DVV.set(m.to,m.focus); PR.hl = null; applyHL(); const cur = pbox.querySelector(':scope > .slide'), nxt = makeSlide(to, { num: slideNum(to), at: to.id, present: true }); PR.id = PR.built = m.to; PR.buildStep = 0; hud(); applyBuildState(nxt); runTransition(pbox, cur, nxt, m.tr, from, to).then(() => { applyBuildState(); mountPlots(); }); }
     if (m.t === 'deck' && PR.on && !PR.busy && !TV.on && S(PR.id)) showNow();
     if (m.t === 'show' && PR.on && !PR.busy && S(m.id)) { if (TV.on) closeTravel(); PR.id = m.id; showNow(); }
   } else if (m.t === 'hello' && PR.on) {
     audienceLive = true;
-    bc.postMessage({t:'state',id:PR.shown,deck}); sendValues();sendLive();sendDecisions();sendPlots();for(const id of KV.keys())sendKind(id);
-    bc.postMessage({t:'progress',pct:PR.progress});
-    bc.postMessage({t:'hl',hl:PR.hl,inter:PR.inter});
+    channel.postMessage({ t: 'state', id: PR.shown, deck }); tellAll(); applyBuildState();
   } else if (m.t === 'hello') {
     /* opened while editing: it shows the selected slide, follows edits, and plays previews */
     audienceLive = true; audienceShown = st.sel;

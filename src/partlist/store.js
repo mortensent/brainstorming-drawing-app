@@ -1,6 +1,6 @@
 /* ------------------------------------------------------------------ the open list: changing it, going back, saving it */
 window.STEP_DIR = '../sidequest/step/';
-const QS = new URLSearchParams(location.search), AUDIENCE = false, PR = { on: false }, session = null, restoreView = () => {}, matchReverse = () => {};   /* what the 3D viewer asks of Side quest */
+const QS = new URLSearchParams(location.search), AUDIENCE = false, PR = { on: false }, session = null, TWIN = { on: false, touch() {} }, restoreView = () => {}, matchReverse = () => {};   /* what the 3D viewer asks of Side quest */
 let doc = null, C = null, sel = null, view = 'list', from = null, dirty = false, saveT = 0, stored = null;
 const shut = new Set(), past = [], ahead = [], KEEP = ['title', 'pn', 'rev', 'build', 'spare', 'cur', 'leadMax', 'cols', 'extra', 'rows', 'model', 'revs'];
 const rowAt = id => doc.rows.findIndex(r => r.id === id), row = id => doc.rows.find(r => r.id === id), snap = () => JSON.stringify(Object.fromEntries(KEEP.map(k => [k, doc[k]])));

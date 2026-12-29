@@ -209,6 +209,7 @@ window.addEventListener('message', e => {
     frame.probes=!!e.data.probes;
     frame.pcbReady = true;
     restoreView(frame);
+    const sid = frame.closest('#pbox > .slide')?.dataset.sid; if ((AUDIENCE || TWIN.on && !TWIN.lead) && BOARDS.has(sid)) receiveBoard({ sid, s: BOARDS.get(sid) });
   } else if (e.data.type==='pcb-picked') {
     matchReverse(frame.closest('.dv'),e.data.key);
   } else if(frame.pendingProbe) {
@@ -218,5 +219,13 @@ window.addEventListener('message', e => {
   } else if (frame.savingView) {
     frame.savingView = false;
     recordView(frame,e.data.state);
+  } else if (frame.telling) {
+    frame.telling = false; const text = JSON.stringify(e.data.state), sid = frame.closest('#pbox > .slide')?.dataset.sid;
+    if (sid && text !== frame.told && watched()) { frame.told = text; bc.postMessage({ t: 'board', sid, s: e.data.state }); }
   }
 });
+/* A board viewer keeps to itself, so it is asked now and then what it shows, while somebody follows. */
+const BOARDS = new Map(), watched = () => PR.on && !AUDIENCE && (audienceLive || TWIN.on && TWIN.lead), boardOn = () => pbox?.querySelector('iframe.pcb-review');
+if (!AUDIENCE && !VIEWER) setInterval(() => { const f = watched() && boardOn(); if (f?.pcbReady && !f.savingView && !f.pendingProbe) { f.telling = true; f.contentWindow.postMessage({ type: 'snapshot' }, '*'); } }, 250);
+function receiveBoard(m) { BOARDS.set(m.sid, m.s); const f = boardOn(); if (f?.pcbReady && f.closest('.slide').dataset.sid === m.sid) { f.told = JSON.stringify(m.s); f.contentWindow.postMessage({ type: 'restore', state: m.s }, '*'); } }
+addEventListener('blur', () => setTimeout(() => { if (document.activeElement?.matches?.('iframe.pcb-review')) TWIN.touch(); }));

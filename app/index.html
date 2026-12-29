@@ -2296,7 +2296,7 @@ const Decisions = (() => {
       return [n.name+suffix+' · '+(errors.get(id)||show(id)),...inputs.get(id).map(k=>explain(k,seen))].filter(Boolean).join('\n');
     }
     reset(start);
-    const api={probes:false,faces,share,byChance,word,wordOf,fire:id=>{if(makers.includes(nodes.get(id)?.logic.op))asked.add(id)},made,chart,clear,band,bandText,wired,setting,shared,receive:m=>{remote=m;api.probes=!!m.probes;for(const [id,v] of m.on)settings.set(id,v)},
+    const api={probes:false,faces,share,byChance,word,wordOf,fire:id=>{if(makers.includes(nodes.get(id)?.logic.op))asked.add(id)},made,chart,clear,band,bandText,wired,setting,shared,alone:()=>{remote=null},receive:m=>{remote=m;api.probes=!!m.probes;for(const [id,v] of m.on)settings.set(id,v)},
       limits,limitFrom,rowsOf,row,number,follows,show,label,matched,graph,nodes,inputs,settings,values,errors,levels,history,tick,reset,explain,overrides,setThreshold,clearThresholds};
     return api;
   }
@@ -17063,7 +17063,15 @@ function setupApps() {
 
    What is written is the document with its attachments inside, the same as each app's own backup. */
 const Places = (() => {
-  const desk = window.desktop || null, web = /^https?:$/.test(location.protocol), able = !nativeApp && (!!desk || web) && window.parent === window;
+  const desk = window.desktop || null, web = !nativeApp && /^https?:$/.test(location.protocol);
+  /* The Android app has the server too, through a small part of its own (ServerLink.java): its pages come from inside the app. */
+  const droid = nativeApp && window.Capacitor.Plugins?.ServerLink || null, dial = desk || droid && { server: async () => (await droid.info()).address, setServer: url => droid.setAddress({ url }).catch(e => ({ error: e.message })) };
+  /* What goes over the app's bridge goes in pieces: a presentation with its attachments can be very long. */
+  const PIECE = 500000, call = !droid ? fetch : (path, { method = 'GET', headers = {}, body = null, signal }) => Promise.race([new Promise((_, no) => signal?.addEventListener('abort', () => no(Error('late')))), (async () => {
+    let upload = null; if (body?.length > PIECE) { upload = Math.random().toString(36).slice(2, 12); for (let i = 0; i < body.length;) { let n = Math.min(i + PIECE, body.length); if (/[\uD800-\uDBFF]/.test(body[n - 1])) n--; await droid.part({ id: upload, text: body.slice(i, n) }); i = n; } }
+    const a = await droid.request({ path, method, headers, ...(upload ? { upload } : { body }) }), bits = [a.body || '']; for (let more = a.more; more;) { const r = await droid.more({ id: more }); bits.push(r.text); if (r.end) more = null; } return new Response(a.status === 204 ? null : new Blob(bits), { status: a.status, headers: a.headers });
+  })()]);
+  const able = (!!desk || web || !!droid) && window.parent === window;
   const APPS = [{"id": "linkboard", "name": "Linkboard", "tagline": "Drawings: boxes, signals, buses and parts", "path": "", "bg": "linear-gradient(135deg,#34d399,#059669)", "icon": "\u003csvg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\">\u003crect x=\"2\" y=\"3\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003crect x=\"11\" y=\"12\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003cpath d=\"M5.5 8v4a2.5 2.5 0 0 0 2.5 2.5h3\"/>\u003c/svg>"}, {"id": "sidequest", "name": "Side quest", "tagline": "Presentations with side quests and a map", "path": "sidequest/", "bg": "linear-gradient(135deg,#818cf8,#4f46e5)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke-linecap=\"round\">\u003cpath d=\"M3 15h18\" stroke=\"#fff\" stroke-width=\"2.2\"/>\u003cpath d=\"M7.5 15c0-6 9-6 9 0\" stroke=\"#fbbf24\" stroke-width=\"2.2\"/>\u003ccircle cx=\"3.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003ccircle cx=\"20.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003c/svg>"}, {"id": "floorplan", "name": "Floorplan", "tagline": "Room layouts, walkways and service points", "path": "floorplan/", "bg": "linear-gradient(135deg,#2dd4bf,#0d9488)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"white\" stroke-width=\"2\">\u003cpath d=\"M3 3H21V21H3ZM3 14H11V3M15 14H21\"/>\u003c/svg>"}, {"id": "plotline", "name": "Plotline", "tagline": "Data and plots, ready for a presentation", "path": "plotline/", "bg": "linear-gradient(135deg,#fb923c,#db2777)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 4v16h16\"/>\u003cpath d=\"M7.5 15.5l4-5 3 2.5 5-7\"/>\u003c/svg>"}, {"id": "partlist", "name": "Partlist", "tagline": "Bills of materials, reviewed in 3D", "path": "partlist/", "bg": "linear-gradient(135deg,#60a5fa,#1d4ed8)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 5h9M8 10h9M8 15h4M4 5v10a5 5 0 0 0 4 0\"/>\u003cpath d=\"M17.5 13.5l3.5 2v4l-3.5 2-3.5-2v-4z\"/>\u003c/svg>"}];
   const KINDS = {
     drawing: { app: 'linkboard', key: 'linkboard.doc.', noun: 'drawing', ext: 'linkboard', files: 'evidenceFiles', id: 'd' },
@@ -17076,7 +17084,7 @@ const Places = (() => {
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } }, del(k) { try { localStorage.removeItem(k); } catch {} } };
   const cap = s => s[0].toUpperCase() + s.slice(1), say = m => toast(m);
-  let A = null, server = web || desk ? 'unknown' : 'none', shown = null, sentRaw = null, state = { k: '' }, retryT = 0, sendT = 0, chip = null;
+  let A = null, server = web || dial ? 'unknown' : 'none', shown = null, sentRaw = null, state = { k: '' }, retryT = 0, sendT = 0, chip = null;
 
   /* ---- records and fingerprints */
   const recKey = (kind, id) => `place.${kind}.${id}`;
@@ -17123,12 +17131,13 @@ const Places = (() => {
   class Away extends Error {}
   async function ask(path = '', opt = {}, ms = 12000) {
     const stop = new AbortController(), t = setTimeout(() => stop.abort(), ms); let r;
-    try { r = await fetch('/api/files' + path, { cache: 'no-store', signal: stop.signal, ...opt }); } catch { server = 'off'; throw new Away('The server did not answer'); } finally { clearTimeout(t); }
+    try { r = await call('/api/files' + path, { cache: 'no-store', signal: stop.signal, ...opt }); } catch { server = 'off'; throw new Away('The server did not answer'); } finally { clearTimeout(t); }
     if (r.status === 503 && r.headers.get('X-Linkboard') === 'away' || [502, 504].includes(r.status)) { server = r.headers.get('X-Why') === 'none' ? 'none' : 'off'; throw new Away('The server did not answer'); }
     if (!/json/.test(r.headers.get('Content-Type') || '') && r.status !== 204) { server = 'none'; throw new Away('There is no document store at this address'); } server = 'on'; return r;
   }
   const at = (kind, id) => `/${kind}/${encodeURIComponent(id)}`;
-  const DEVICE = desk?.device || (() => { const u = navigator.userAgent; return 'Browser on ' + (/Android/.test(u) ? 'Android' : /iPhone|iPad/.test(u) ? 'iOS' : /Windows/.test(u) ? 'Windows' : /Mac OS/.test(u) ? 'a Mac' : 'Linux'); })();
+  let DEVICE = desk?.device || (() => { const u = navigator.userAgent; return 'Browser on ' + (/Android/.test(u) ? 'Android' : /iPhone|iPad/.test(u) ? 'iOS' : /Windows/.test(u) ? 'Windows' : /Mac OS/.test(u) ? 'a Mac' : 'Linux'); })();
+  droid?.info().then(i => { DEVICE = i.device || DEVICE; }, () => {});
   async function listAll() { const j = await (await ask()).json(); return Array.isArray(j.files) ? j.files.filter(f => KINDS[f?.kind] && typeof f.id === 'string') : []; }
 
   /* ---- sending one document to its place. One at a time for each. */
@@ -17189,7 +17198,7 @@ const Places = (() => {
     const f = await desk.read(path); if (f.error) throw Error(f.error); let kind; try { kind = JSON.parse(f.text).schemaKind; } catch {} if (KINDS[kind] && kind !== A.kind) { if (await A.flush()) goTo(kind, 'file:' + f.path); return; } await take(f.text, { type: 'file', path: f.path, name: f.name, stamp: f.stamp, size: f.text.length });
   }
   const tell = async fn => { try { return await fn(); } catch (e) { say(e instanceof Away ? 'The server cannot be reached. ' + why() : e.message); } };
-  const why = () => desk ? 'Check the network, Tailscale and the server address.' : 'Check the network and Tailscale.';
+  const why = () => dial ? 'Check the network, Tailscale and the server address.' : 'Check the network and Tailscale.';
 
   async function saveTo(type) {
     const id = await A.own(); if (!id) return; if (!(await A.flush())) return; const d = read(A.kind, id); if (!d) { say('There is nothing to save yet'); return; } let r = { type: 'server', rev: 0 };
@@ -17220,12 +17229,12 @@ const Places = (() => {
     const r = cur()?.r; if (!r) return ['', 'Save to…', `This ${KINDS[A.kind].noun} is saved in this app only`]; const file = r.type === 'file', name = file ? r.name : 'Server', k = r.conflict ? 'conflict' : r.gone ? 'gone' : state.k;
     return [r.type, name + ({ conflict: ': changed there too', gone: file ? ': file is missing' : ': removed there', away: ': waiting', error: ': not sent' }[k] || ''), { conflict: 'Changed here and there. Click to choose', gone: file ? `${r.path} was moved or deleted` : 'It was removed from the server', away: 'The server cannot be reached. Changes are kept here and sent when it can', error: state.msg, busy: 'Sending…' }[k] || `Saved ${file ? 'in ' + r.path : 'on the server'}`, k];
   }
-  const usable = () => able && !!A && (!!desk || server === 'on' || server === 'off' && !!cur()?.r);
+  const usable = () => able && !!A && (!!dial || server === 'on' || server === 'off' && !!cur()?.r);
   function paint() { if (!chip) return; chip.hidden = !usable(); if (chip.hidden) return; const [t, label, title, k] = words(), html = svg(t) + `<span>${h(label)}</span>`; if (chip.innerHTML !== html) chip.innerHTML = html; chip.title = title; chip.className = 'pl-chip' + (['conflict', 'gone', 'error'].includes(k) ? ' bad' : k === 'away' ? ' wait' : t ? '' : ' none') + (t === 'server' ? ' server' : ''); chip.setAttribute('aria-label', label + '. ' + title); }
   function panel(anchor) {
     const c = cur(), r = c?.r, [, , title] = words(), b = (k, l, d = '') => `<button type="button" data-p="${k}"><span>${h(l)}</span>${d ? `<small>${h(d)}</small>` : ''}</button>`, el = document.createElement('div'); el.className = 'pl-pop';
     el.innerHTML = `<p>${h(title)}${r?.at && !r.conflict && !r.gone && !['away', 'error'].includes(state.k) ? `, ${when(r.at)}` : ''}.</p><div class="ui-hits">` + (r?.conflict ? b('settle', 'Choose a version…') : '') + (r && (r.gone || ['away', 'error'].includes(state.k)) ? b(r.gone && r.type === 'file' ? 'file' : r.gone ? 'server' : 'again', r.gone ? 'Save it there again' : 'Try now') : '')
-      + b('open', 'Open…', desk ? 'Ctrl+O' : 'from the server') + (desk ? b('file', r?.type === 'file' ? 'Save as another file…' : 'Save to a file…', 'Ctrl+Shift+S') : '') + (r?.type === 'server' ? '' : b('server', 'Save to the server', server === 'off' ? 'when it can be reached' : '')) + (r?.type === 'file' ? b('show', 'Show the file in its folder') : '') + (r ? b('stop', r.type === 'file' ? 'Stop saving to this file' : 'Stop saving to the server', 'stays in this app') : '') + (desk ? b('address', 'Server address…', { on: 'connected', off: 'not connected', none: 'not set' }[server] || '') : '') + '</div>';
+      + b('open', 'Open…', desk ? 'Ctrl+O' : 'from the server') + (desk ? b('file', r?.type === 'file' ? 'Save as another file…' : 'Save to a file…', 'Ctrl+Shift+S') : '') + (r?.type === 'server' ? '' : b('server', 'Save to the server', server === 'off' ? 'when it can be reached' : '')) + (r?.type === 'file' ? b('show', 'Show the file in its folder') : '') + (r ? b('stop', r.type === 'file' ? 'Stop saving to this file' : 'Stop saving to the server', 'stays in this app') : '') + (dial ? b('address', 'Server address…', { on: 'connected', off: 'not connected', none: 'not set' }[server] || '') : '') + '</div>';
     el.onclick = e => { const k = e.target.closest('[data-p]')?.dataset.p; if (!k) return; UI.close(); ({ open: openDialog, file: () => tell(() => saveTo('file')), server: () => tell(() => saveTo('server')), settle, again: () => send(), show: () => desk.show(r.path), stop: () => { forget(A.kind, c.id); setState(''); say(r.type === 'file' ? 'The file stays as it is. Changes are saved in this app only' : 'The server keeps its version. Changes are saved in this app only'); }, address })[k](); };
     UI.open(anchor, el, { width: 330, label: 'Where this is saved' });
   }
@@ -17243,7 +17252,7 @@ const Places = (() => {
         + `<h3>On the server</h3>${there === null ? `<p class="pl-none">${h(msg)}</p>` : lines(own) + (rest.length ? (own.length ? '<h4>From the other apps</h4>' : '') + lines(rest) : '') || `<p class="pl-none">${q ? 'Nothing on the server has that in its name.' : 'Nothing is saved on the server yet.'}</p>`}`;
       const n = unsent().length; dlg.querySelector('footer').innerHTML = there && n ? `<button type="button" data-o="all">Save everything in this app to the server (${n})</button>` : '';
     };
-    const load = async () => { try { there = await listAll(); } catch (e) { there = null; msg = !desk ? 'The server cannot be reached. ' + why() : server === 'none' ? 'No server address is set. Add one from the button beside the name of your work.' : 'The server cannot be reached. ' + why() + ' Your files here still open.'; } if (dlg.open) draw(); paint(); };
+    const load = async () => { try { there = await listAll(); } catch (e) { there = null; msg = server === 'none' && dial ? 'No server address is set. Add one from the button beside the name of your work.' : 'The server cannot be reached. ' + why() + (desk ? ' Your files here still open.' : ''); } if (dlg.open) draw(); paint(); };
     dlg.querySelector('input').oninput = e => { q = e.target.value.trim().toLowerCase(); draw(); }; dlg.addEventListener('keydown', e => e.stopPropagation()); dlg.onclose = () => dlg.remove();
     dlg.onclick = async e => {
       const b = e.target.closest('button'); if (e.target === dlg || b?.dataset.o === 'close') { dlg.close(); return; } if (!b) return; const { o, file, server: s, del } = b.dataset;
@@ -17262,9 +17271,9 @@ const Places = (() => {
 
   /* ---- the address of the server, in the Windows app */
   async function address() {
-    const now = await desk.server(), d = document.createElement('dialog'); d.className = 'pl-dlg pl-ask'; d.innerHTML = `<form><h2>Server address</h2><p>The computer that runs Linkboard for your devices. Leave it empty to work on this computer only.</p><input class="ui-search" name="url" value="${h(now)}" placeholder="http://my-server:4200" aria-label="Server address" spellcheck="false" autocomplete="off"><p class="pl-say" role="status"></p><div class="pl-btns"><button type="submit" class="primary">Connect</button><button type="button" data-k>Cancel</button></div></form>`;
+    const now = await dial.server(), d = document.createElement('dialog'); d.className = 'pl-dlg pl-ask'; d.innerHTML = `<form><h2>Server address</h2><p>The computer that runs Linkboard for your devices. Leave it empty to work on this computer only.</p><input class="ui-search" name="url" value="${h(now)}" placeholder="http://my-server:4200" aria-label="Server address" spellcheck="false" autocomplete="off"><p class="pl-say" role="status"></p><div class="pl-btns"><button type="submit" class="primary">Connect</button><button type="button" data-k>Cancel</button></div></form>`;
     const out = d.querySelector('.pl-say'), form = d.querySelector('form'); d.querySelector('[data-k]').onclick = () => d.close(); d.addEventListener('keydown', e => e.stopPropagation()); d.onclose = () => { d.remove(); paint(); };
-    form.onsubmit = async e => { e.preventDefault(); out.textContent = 'Connecting…'; const a = await desk.setServer(form.url.value.trim()); if (a.error) { out.textContent = a.error; return; } server = 'unknown'; if (!a.url) { server = 'none'; d.close(); return; } try { const n = (await listAll()).length; d.close(); say(`Connected. ${n} document${n === 1 ? '' : 's'} on the server`); sweep(); send(); } catch { out.textContent = 'Saved, but the server did not answer. ' + why(); } }; document.body.append(d); d.showModal();
+    form.onsubmit = async e => { e.preventDefault(); out.textContent = 'Connecting…'; const a = await dial.setServer(form.url.value.trim()); if (a.error) { out.textContent = a.error; return; } server = 'unknown'; if (!a.url) { server = 'none'; d.close(); return; } try { const n = (await listAll()).length; d.close(); say(`Connected. ${n} document${n === 1 ? '' : 's'} on the server`); sweep(); send(); } catch { out.textContent = 'Saved, but the server did not answer. ' + why(); } }; document.body.append(d); d.showModal();
   }
 
   /* ---- keeping up. The document is compared with what was last sent, so the apps need not say when they save. */
@@ -17290,7 +17299,18 @@ const Places = (() => {
   async function saveNow() { if (!(await A.flush())) return; if (cur()?.r?.conflict) { settle(); return; } const a = await send(), r = cur()?.r; say(a.k === 'ok' ? `Saved ${r.type === 'file' ? 'in ' + r.name : 'on the server'}` : a.k === 'away' ? 'Saved here. The server gets it when it can be reached' : a.msg || words()[2]); }
   /* What the apps put in their own menus. */
   const menu = () => !usable() ? [] : [{ label: desk ? 'Open a file, or from the server…' : 'Open from the server…', d: desk ? 'Ctrl+O' : '', fn: openDialog }, desk && { label: 'Save to a file…', d: 'Ctrl+Shift+S', fn: () => tell(() => saveTo('file')) }, cur()?.r?.type !== 'server' && { label: 'Save to the server', fn: () => tell(() => saveTo('server')) }].filter(Boolean);
-  return { start, menu, open: openDialog, get on() { return usable(); } };
+  /* ---- what a talk on two devices needs (sidequest/two-devices.js) */
+  const versions = {
+    markOf, record: id => rec(A.kind, id), push: id => A.id() === id ? send() : push(A.kind, id),
+    /* One particular version from the server, as text or as its line in the list. Null when it is not to be had. */
+    async get(id, rev, line) { try { const a = await ask(`${at(A.kind, id)}?rev=${rev}${line ? '&meta=1' : ''}`, {}, line ? 5000 : 120000); if (!a.ok) return null; const j = line ? await a.json() : null; if ((line ? j.rev : +a.headers.get('X-Rev')) !== rev) return null; return j || await ready(await a.text(), A.kind); } catch { return null; } },
+    /* Puts a version in this app. Work here that is nowhere else is kept as a copy. */
+    async put(d, rev, show) {
+      await A.flush(); const { id } = d, kind = A.kind, mine = read(kind, id), r = rec(kind, id), m = mine && mark(kind, id), kept = mine && m !== markOf(d) && r?.mark !== m ? copy(mine, 'my version') : null;
+      A.write(d); if (rev) keep(kind, id, { type: 'server', rev, mark: mark(kind, id), at: Date.now() }); if (show) { await A.open(id); shown = id; sentRaw = raw(kind, id); } return kept?.title || null;
+    }
+  };
+  return { start, menu, versions, open: openDialog, get on() { return usable(); } };
 })();
 if (window.desktop) window.prompt = (text, value) => window.desktop.prompt(String(text ?? ''), String(value ?? ''));
 

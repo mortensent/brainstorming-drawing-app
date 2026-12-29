@@ -1985,6 +1985,37 @@ body.plotting #toast{bottom:150px}
 .src-pop input:not([type=checkbox]){width:100%;box-sizing:border-box}
 @media (max-width:640px){.le-row{flex-wrap:wrap}.le-row input[data-name]{flex:1 1 100%;min-height:44px;font-size:16px}.layers-edit button:not(.btn){min-height:44px}.fxe-row{grid-template-columns:1fr 1fr 1fr 1fr 1fr}.fxe textarea,:is(.fxe-x,.fxe-row) input,.reqs-edit textarea{font-size:16px;min-height:44px}.rq-line{min-height:46px}}
 @media (prefers-reduced-motion:reduce){.tr-row,.tr-cell>i,.sq-step{transition:none!important;animation:none!important}}
+
+/* One talk on a tablet and a laptop: two-devices.js. */
+#twindlg{width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+#twin{position:fixed;inset:0;z-index:70;display:grid;overflow:auto;background:var(--surface);color:var(--ink);font:16px/1.55 var(--font);padding:24px}
+#twin[hidden]{display:none}
+#twin .tw-in{margin:auto;width:min(560px,100%)}
+#twin h2{font-size:30px;line-height:1.2;margin:0;letter-spacing:-.01em}
+#twin p{font-size:17px;color:var(--ink2);margin:10px 0 0}
+.tw-who{display:block;margin-bottom:6px;color:var(--muted);font-weight:600}
+.tw-say :is(ol,ul){margin:10px 0 0;padding-left:22px;color:var(--ink2)}.tw-say li{margin:4px 0}
+.tw-say>button,.tw-b button,:is(#twin,#twindlg) footer button{min-height:44px;padding:0 16px;margin:14px 8px 0 0;border:0;border-radius:10px;background:var(--field);color:var(--ink);font:600 15px var(--font);cursor:pointer}
+:is(#twin,#twindlg) button:hover{background:var(--hover)}
+:is(#twin,#twindlg) button.primary{background:var(--accent);color:#fff}
+.tw-say>button.dev{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:10px 0 0;text-align:left}
+.tw-say>button.dev small{color:var(--muted);font-weight:500}
+.tw-b{display:flex;flex-direction:column;gap:8px;margin-top:16px}.tw-b button{margin:0}
+.tw-bar{height:8px;margin-top:14px;border-radius:9px;background:var(--field);overflow:hidden}.tw-bar i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.tw-note{color:light-dark(#b45309,#fdba74)!important}
+:is(#twin,#twindlg) footer{display:flex;flex-wrap:wrap;align-items:center;margin-top:22px;padding-top:4px;border-top:1px solid var(--line2)}
+:is(#twin,#twindlg) footer button{background:none;color:var(--ink2);padding:0 10px;margin:8px 8px 0 -10px}
+#twin footer label{margin:8px 18px 0 0;color:var(--ink2)}#twin footer select{min-height:38px;margin-left:6px;padding:0 8px;border:0;border-radius:8px;background:var(--field);color:var(--ink);font:500 15px var(--font)}
+.tw-dot{flex:none;display:inline-block;width:9px;height:9px;border-radius:50%;background:#f59e0b}.tw-dot.good{background:#22c55e}.tw-dot.bad{background:#ef4444}
+.tb.tw-chip{display:inline-flex;align-items:center;gap:7px;max-width:230px}.tb.tw-chip[hidden]{display:none}.tw-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#meetingBar .tw-meet{display:inline-grid;place-items:center;min-width:34px}
+#ppanel .tw-row{display:flex;align-items:center;justify-content:space-between;padding:11px 18px;font-weight:600}.tw-row>div{display:flex;align-items:center;gap:9px}
+.tw-row button{border:0;border-radius:9px;padding:7px 12px;background:rgba(255,255,255,.1);color:inherit;font:600 13px var(--font)}
+.tw-pill{display:none;position:absolute;right:16px;top:14px;z-index:6;align-items:center;gap:8px;padding:7px 13px;border-radius:99px;background:rgba(10,12,20,.72);color:#fff;font:600 13px var(--font);pointer-events:none;transition:opacity .2s}
+/* the laptop shows the slides and nothing of the presenter's */
+.farscreen .tw-pill{display:flex}.farscreen #present.idle .tw-pill{opacity:0}.farscreen #present.idle{cursor:none}
+.farscreen :is(#meetingBar,#routeBar,#ppanel,#prehearse,.questbar,.live-stack){display:none!important}
+@media (max-width:760px){.tb.tw-chip span{display:none}}
 </style>
 </head>
 <body>
@@ -2227,7 +2258,16 @@ async function recoverCopies(kind, restore) {
 }
 
 const session = AUDIENCE ? QS.get('session') : Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
-const bc = session && 'BroadcastChannel' in window ? new BroadcastChannel('sidequest-' + session) : null;
+const channel = session && 'BroadcastChannel' in window ? new BroadcastChannel('sidequest-' + session) : null;
+/* A talk shown by two devices (two-devices.js). Both run the presenter; what one does, the other follows.
+     on      the other device is showing this talk too
+     screen  this is the laptop, which shows only the slides
+     lead    this device was touched last: what happens here is sent, and what arrives late is ignored
+     sim     this device works out values, dice and timers. The tablet does while the two are connected
+     guest   the presentation on show is not from this app's library, and is not saved */
+const TWIN = { on: false, screen: false, lead: true, sim: true, guest: false, out() {}, touch() {}, act() {}, settings() {} };
+/* What the presenter does goes out here: to an audience window on this computer, and to the other device. */
+const bc = session ? { postMessage(m) { channel?.postMessage(m); TWIN.out(m); } } : null;
 
 
 // The same pages run in standalone exports, browsers and the bundled Android WebView.
@@ -3061,7 +3101,7 @@ const Decisions = (() => {
       return [n.name+suffix+' · '+(errors.get(id)||show(id)),...inputs.get(id).map(k=>explain(k,seen))].filter(Boolean).join('\n');
     }
     reset(start);
-    const api={probes:false,faces,share,byChance,word,wordOf,fire:id=>{if(makers.includes(nodes.get(id)?.logic.op))asked.add(id)},made,chart,clear,band,bandText,wired,setting,shared,receive:m=>{remote=m;api.probes=!!m.probes;for(const [id,v] of m.on)settings.set(id,v)},
+    const api={probes:false,faces,share,byChance,word,wordOf,fire:id=>{if(makers.includes(nodes.get(id)?.logic.op))asked.add(id)},made,chart,clear,band,bandText,wired,setting,shared,alone:()=>{remote=null},receive:m=>{remote=m;api.probes=!!m.probes;for(const [id,v] of m.on)settings.set(id,v)},
       limits,limitFrom,rowsOf,row,number,follows,show,label,matched,graph,nodes,inputs,settings,values,errors,levels,history,tick,reset,explain,overrides,setThreshold,clearThresholds};
     return api;
   }
@@ -6798,6 +6838,16 @@ function readStep(file, fine) {
   if (stepModels.size > 3) stepModels.delete(stepModels.keys().next().value);
   return job;
 }
+/* A second device reads the models itself, so it starts on the ones that are close before they are asked for. */
+let stepAhead = Promise.resolve();
+function readAhead(s) {
+  if (!s) return; const n1 = nextScene(s), near = [s, n1, n1 && nextScene(n1), ...s.detours.map(d => S(d.to))].filter(Boolean), docs = near.flatMap(x => [x.template === 'document' && !x.c.doc?.useLink && DOCKIND(x.c.doc?.name || '') === 'step' && x.c.doc, x.template === 'bom' && deck.boms?.[x.c.bom?.id]?.model]).filter(g => g?.fileId).slice(0, 3);
+  for (const g of docs) stepAhead = stepAhead.then(async () => { const blob = await FILES.get(g.fileId); if (blob) await readStep({ id: g.fileId, name: g.name, blob }, false); }).catch(() => {});
+}
+/* ---- the same view of a model on two devices: where the camera is, and what is switched on */
+const CAMS = new Map(), camKey = frame => { const s = frame.closest('#pbox > .slide'); return s ? s.dataset.sid + '/' + frame.dataset.file : null; };
+function sendCam(frame) { const k = frame.stepViewer?.mirrored && camKey(frame); if (!k || AUDIENCE || !TWIN.on || !TWIN.lead) return; bc.postMessage({ t: 'cam', k, s: frame.stepViewer.mirrored() }); }
+function receiveCam(m) { CAMS.set(m.k, m.s); for (const f of pbox?.querySelectorAll('iframe.step-view') || []) if (f.stepViewer && camKey(f) === m.k) f.stepViewer.follow(m.s); }
 // Mirror the actual WebGL frame and its labels to the projector, including
 // snaps, section cuts and measurements, without a second CAD computation.
 function mirrorStep(frame, source) {
@@ -6857,7 +6907,7 @@ async function mountStep(frame, g, url) {
         if (!frame.isConnected) return;
         win.stepOptions = { file, compare, readModel:readStep, stage:doc.querySelector('section'), tools:doc.querySelector('header'),
           extra:() => doc.querySelector('aside'),
-          onPick:body=>frame.onBody ? frame.onBody(body) : matchReverse(frame.closest('.dv'),body==null?'':'body:'+body), onDraw:() => frame.dispatchEvent(new Event('stepdraw')) };
+          onPick:body=>frame.onBody ? frame.onBody(body) : matchReverse(frame.closest('.dv'),body==null?'':'body:'+body), onDraw:() => { frame.dispatchEvent(new Event('stepdraw')); sendCam(frame); } };
         win.stepReady = viewer => {
           if (!viewer) return;
           frame.stepViewer = viewer;
@@ -6875,7 +6925,9 @@ async function mountStep(frame, g, url) {
             document.dispatchEvent(key);
             if (key.defaultPrevented) e.preventDefault();
           });
+          for (const ev of ['pointerdown', 'wheel', 'keydown']) win.addEventListener(ev, () => TWIN.touch(), true);
           if (frame.onReady) frame.onReady(viewer); else restoreView(frame);
+          if (TWIN.on && !TWIN.lead && CAMS.has(camKey(frame))) viewer.follow(CAMS.get(camKey(frame)));
           viewer.render();
         };
         win.stepFailed = fail;
@@ -7207,6 +7259,7 @@ window.addEventListener('message', e => {
     frame.probes=!!e.data.probes;
     frame.pcbReady = true;
     restoreView(frame);
+    const sid = frame.closest('#pbox > .slide')?.dataset.sid; if ((AUDIENCE || TWIN.on && !TWIN.lead) && BOARDS.has(sid)) receiveBoard({ sid, s: BOARDS.get(sid) });
   } else if (e.data.type==='pcb-picked') {
     matchReverse(frame.closest('.dv'),e.data.key);
   } else if(frame.pendingProbe) {
@@ -7216,8 +7269,16 @@ window.addEventListener('message', e => {
   } else if (frame.savingView) {
     frame.savingView = false;
     recordView(frame,e.data.state);
+  } else if (frame.telling) {
+    frame.telling = false; const text = JSON.stringify(e.data.state), sid = frame.closest('#pbox > .slide')?.dataset.sid;
+    if (sid && text !== frame.told && watched()) { frame.told = text; bc.postMessage({ t: 'board', sid, s: e.data.state }); }
   }
 });
+/* A board viewer keeps to itself, so it is asked now and then what it shows, while somebody follows. */
+const BOARDS = new Map(), watched = () => PR.on && !AUDIENCE && (audienceLive || TWIN.on && TWIN.lead), boardOn = () => pbox?.querySelector('iframe.pcb-review');
+if (!AUDIENCE && !VIEWER) setInterval(() => { const f = watched() && boardOn(); if (f?.pcbReady && !f.savingView && !f.pendingProbe) { f.telling = true; f.contentWindow.postMessage({ type: 'snapshot' }, '*'); } }, 250);
+function receiveBoard(m) { BOARDS.set(m.sid, m.s); const f = boardOn(); if (f?.pcbReady && f.closest('.slide').dataset.sid === m.sid) { f.told = JSON.stringify(m.s); f.contentWindow.postMessage({ type: 'restore', state: m.s }, '*'); } }
+addEventListener('blur', () => setTimeout(() => { if (document.activeElement?.matches?.('iframe.pcb-review')) TWIN.touch(); }));
 
 /* ------------------------------------------------------------------ the stage: a 1600×900 box fitted into a host */
 function fitStage(host, box, maxW, maxH) {
@@ -8347,7 +8408,7 @@ function mutate(fn) { remember(); fn(); changed(); }
 let saveT, dirty = false;
 function flushDeck() {
   clearTimeout(saveT); saveT = null;
-  if (!dirty || VIEWER || AUDIENCE || !deck || deck.demo) return true;
+  if (!dirty || VIEWER || AUDIENCE || !deck || deck.demo || TWIN.guest) return true;
   dirty = !LIB.save(deck);
   return !dirty;
 }
@@ -8356,7 +8417,7 @@ async function retryDeck() {
   dirty = true; flushDeck();
 }
 function changed(soft) {
-  if (deck.demo && !VIEWER && !AUDIENCE) forkDemo();
+  if (deck.demo && !VIEWER && !AUDIENCE && !TWIN.guest) forkDemo();
   syncStubs(); reA(); if (!soft) render(); clearTimeout(saveT);
   dirty = !VIEWER && !AUDIENCE;
   saveT = setTimeout(() => { flushDeck(); bc?.postMessage({ t:'deck', deck }); }, 250);
@@ -10194,11 +10255,17 @@ function stopDecisionSession(){
   decisionSession.views.clear();decisionSession.runs.clear();decisionSession.previous.clear();
   $('#routeBar')?.remove();phoneStack?.el.remove();phoneStack=null;$('#desk')?.remove();delete presentEl.dataset.fit;presentEl.classList.remove('stacked','desked');
 }
+// Buttons are pressed where the drawing is worked out, which can be the other device.
+function newRun(id,g,now){
+  const run=Decisions.create(g,now),own={fire:run.fire,clear:run.clear};
+  for(const k of ['fire','clear'])run[k]=(...a)=>TWIN.sim?own[k](...a):TWIN.act(id,k,a);
+  return run;
+}
 function startDecisionSession(){
   stopDecisionSession();
   const now=performance.now();
-  for(const [id,g] of decisionGraphs())decisionSession.runs.set(id,Decisions.create(g,now));
-  if(!AUDIENCE)stepValues(now);
+  for(const [id,g] of decisionGraphs())decisionSession.runs.set(id,newRun(id,g,now));
+  if(!AUDIENCE&&TWIN.sim)stepValues(now);
   if(!AUDIENCE&&decisionSession.runs.size)decisionSession.timer=setInterval(stepDecisions,100);
 }
 function mountDecisionSlide(el,s){
@@ -10235,9 +10302,9 @@ function paintDecisionSlides(){
   }
 }
 function sendDecisions(){
-  if(!bc||!audienceLive||AUDIENCE)return;
+  if(!bc||!(audienceLive||TWIN.on&&TWIN.sim)||AUDIENCE)return;
   const run=decisionSession.runs.get(S(PR.shown||PR.id)?.c.diagram?.logic?.id);
-  if(run)bc.postMessage({t:'decision',id:run.graph.id,values:run.values,errors:run.errors,thresholds:run.overrides,chance:run.shared()});
+  if(run)bc.postMessage({t:'decision',id:run.graph.id,values:run.values,errors:run.errors,thresholds:run.overrides,settings:run.settings,scenario:run.scenario??null,chance:run.shared()});
 }
 function receiveDecisions(m){
   const run=decisionSession.runs.get(m.id);
@@ -10245,13 +10312,16 @@ function receiveDecisions(m){
   run.clearThresholds();
   for(const [id,patch] of m.thresholds||[])run.setThreshold(id,patch);
   if(m.chance)run.receive(m.chance);
+  for(const [id,v] of m.settings||[])run.settings.set(id,v);
+  if('scenario' in m)run.scenario=m.scenario;
   run.values.clear();run.errors.clear();
   for(const [id,v] of m.values)run.values.set(id,v);
   for(const [id,v] of m.errors)run.errors.set(id,v);
-  paintDecisionSlides();
+  paintDecisionSlides();if(!AUDIENCE){updateDecisionRoutes();paintNext()}
 }
 function stepDecisions(){
   if(!PR.on||AUDIENCE)return;
+  if(!TWIN.sim){TWIN.settings();paintDecisionSlides();paintSharedValues();return}
   stepValues(performance.now());
   paintDecisionSlides();paintSharedValues();sendDecisions();updateDecisionRoutes();paintNext();
 }
@@ -10279,7 +10349,7 @@ function routeAllowed(id,how){
 // A slide can open with a scenario. Returning to it keeps any changes made since.
 function applySlideScenario(){
   const s=S(PR.id), id=s?.c.decisionScenario, run=decisionSession.runs.get(s?.c.diagram?.logic?.id);
-  if(!run||!id||run.scenario===id)return;
+  if(!run||!id||run.scenario===id||!TWIN.sim)return;
   const item=(run.graph.scenarios||[]).find(x=>x.id===id);
   if(!item)return;
   holdShared(run,item.values);loadScenario(run,item);
@@ -10354,7 +10424,7 @@ function updateDecisionRoutes(){
   }
   const detail=bar.querySelector('div'), html=[...new Set(reasons)].join('');
   if(bar.dataset.why!==html){bar.dataset.why=html;detail.innerHTML=html}
-  if(auto)go(auto,'jump');
+  if(auto&&TWIN.sim){TWIN.touch();go(auto,'jump')}
 }
 
 // Each drawing has one shared decision model in a deck. Slide edits belong
@@ -10685,8 +10755,8 @@ function slideRoute(s) {
 }
 function paintNext() {
   const go = $('#meetingBar .go'), s = S(PR.id); if (!go || !s) return;
-  const next = nextScene(s), text = next ? 'Next: ' + sceneName(next) + ' ›' : 'End of talk';
-  if (go.textContent !== text) go.textContent = text; go.disabled = !next;
+  const next = nextScene(s), left = pointsLeft(), text = left ? (left === 1 ? 'Last point ›' : `Next point, ${left} to come ›`) : next ? 'Next: ' + sceneName(next) + ' ›' : 'End of talk';
+  if (go.textContent !== text) go.textContent = text; go.disabled = !next && !left;
   const p = s.route && $('#ppanel [data-pgo="next"]'); if (p && next && p.dataset.to !== next.id) renderPanel();
   phoneDesk();
 }
@@ -10920,7 +10990,7 @@ function paintSharedValues() {
   const pack = JSON.stringify([[...VAL.set], [...VAL.calc].map(([k, x]) => [k, x ?? null])]);
   if (pack !== VAL.sent) { VAL.sent = pack; sendValues(); const n = $('#ppanel .notes'); if (n && !presentEl.contains(document.activeElement?.closest?.('#ppanel'))) n.textContent = fillText(S(PR.id).c.notes || '—'); }
 }
-const sendValues = () => { if (audienceLive) bc?.postMessage({ t: 'values', set: [...VAL.set], calc: [...VAL.calc] }); };
+const sendValues = () => { if (audienceLive || TWIN.on) bc?.postMessage({ t: 'values', set: [...VAL.set], calc: [...VAL.calc] }); };
 function receiveValues(m) { VAL.set = new Map(m.set); VAL.calc = new Map(m.calc); paintSharedValues(); }
 /* On an upright phone the slide is too small to operate, so its values and buttons go below it. */
 function valueStack(s) {
@@ -11125,7 +11195,7 @@ const outcomeOf = ref => ref.graph === 'values' ? valueOutcome(ref.node) : route
 function visibleNext(id) { const seen = new Set(); let n = S(id); while (n?.hidden && !seen.has(n.id)) { seen.add(n.id); n = S(n.next); } return n && !n.hidden ? n : null; }
 /* Leaving a hidden slide goes back to where it was opened from, and the audience never sees it. */
 function trackHidden(from, to, how) { PR.back = to.hidden && !from.hidden && (how === 'jump' || how === 'back') ? from.id : to.hidden && from.hidden ? PR.back : null; }
-const QUIET = ['hl', 'live', 'tv', 'plot', 'dv', 'pz', 'wipe', 'kind'];
+const QUIET = ['hl', 'live', 'tv', 'plot', 'dv', 'pz', 'wipe', 'kind', 'build', 'cam', 'board'];
 if (bc && !AUDIENCE) { const post = bc.postMessage.bind(bc); bc.postMessage = m => { if (!(PR.on && S(PR.id)?.hidden && QUIET.includes(m.t))) post(m); }; }
 const trunkNo = id => { const a = A || reA(), i = a.tIdx.get(id); return i === undefined ? 0 : a.T.slice(0, i + 1).filter(s => !s.hidden).length; };
 const trunkLen = () => (A || reA()).T.filter(s => !s.hidden).length;
@@ -11666,7 +11736,7 @@ function shellCommand(cmd, el) {
     case 'slide-path': st.edSel = null; openSlideProperties('Path'); return true;
     case 'menu-file': openMenu(el, [...(Phone.on ? [{ label: 'Find a slide or command', fn: () => shellCommand('find') }, { label: 'Share', d: '›', fn: () => command('export-menu', el) }, { label: 'More ways to present', d: '›', fn: () => shellCommand('menu-present', el) }, { sep: true }] : []), { label: 'Open or create…', fn: openLibrary }, ...Places.menu(), ...(Places.on ? [{ sep: true }] : []), { label: 'Presentation settings', fn: () => command('deck-settings') }, { label: 'Timing and rehearsal', fn: () => command('deck-timing') }, { label: 'Map backdrop', fn: () => command('deck-map') }, { sep: true }, { label: 'Attachments and storage', fn: showAssets }, { label: 'Recovery copies', fn: () => recoverCopies('deck', loadDeck) }, { label: 'Light or dark app', fn: () => command('app-theme') }]); return true;
     case 'deck-settings': case 'deck-timing': case 'deck-map': st.view = 'map'; st.sel = null; render(); requestAnimationFrame(fitMap); openSlideProperties({ 'deck-settings': 'Presentation', 'deck-timing': 'Timing', 'deck-map': 'Map' }[cmd]); return true;
-    case 'menu-present': openMenu(el, [{ label: 'From this slide', d: 'P', fn: () => present(s?.id || firstSlide()) }, { label: 'From the start', d: 'Shift+P', fn: () => present(firstSlide()) }, { label: 'Rehearse with a timer', d: 'R', fn: () => rehearse(firstSlide()) }, { label: 'Audience window', d: 'W', fn: () => presenterCmd('audience') }]); return true;
+    case 'menu-present': openMenu(el, [{ label: 'From this slide', d: 'P', fn: () => present(s?.id || firstSlide()) }, { label: 'From the start', d: 'Shift+P', fn: () => present(firstSlide()) }, { label: 'Rehearse with a timer', d: 'R', fn: () => rehearse(firstSlide()) }, { label: 'Audience window', d: 'W', fn: () => presenterCmd('audience') }, ...Twin.menu()]); return true;
     case 'strip': ls.set('sidequest.strip', stripOn() ? '0' : '1'); syncShell(); renderEditor(); return true;
     case 'overview': fitMap(true); return true;
     case 'keys': document.dispatchEvent(new KeyboardEvent('keydown', { key: '?', bubbles: true })); return true;
@@ -11725,11 +11795,12 @@ function phoneDesk() {
 }
 
 /* ------------------------------------------------------------------ presenting */
-const PR = { on: false, id: null, hist: [], t0: 0, arr: 0, run: null, pauseAt: 0, busy: false, panel: false, inter: false, hl: null, pin: null, buildStep: 0, mt: { k: 1, x: 0, y: 0 } };
+const PR = { on: false, id: null, hist: [], t0: 0, arr: 0, run: null, pauseAt: 0, busy: false, panel: false, inter: false, hl: null, pin: null, buildStep: 0, built: null, mt: { k: 1, x: 0, y: 0 } };
 const presentEl = $('#present'), player = $('#player');
 let pbox = null;
 function present(startId, opt = {}) {
-  reA(); PR.on = true; PR.id = startId; PR.hist = []; PR.qaMs = PR.qaStart = 0; PR.t0 = PR.arr = Date.now(); PR.pauseAt = 0; PR.panel = PR.panel && !AUDIENCE;
+  if (TWIN.swap) startId = TWIN.swap(startId);
+  reA(); PR.on = true; PR.id = startId; PR.built = null; PR.hist = []; PR.qaMs = PR.qaStart = 0; PR.t0 = PR.arr = Date.now(); PR.pauseAt = 0; PR.panel = PR.panel && !AUDIENCE;
   PV.clear(); if (!AUDIENCE) { PZ.clear(); KV.clear(); }
   for (const s of deck.scenes) if (s.c.doc?.views?.length) DVV.delete(s.id);
   PR.run = AUDIENCE ? null : { rehearse: !!opt.rehearse, at: Date.now(), budget: deck.budget || 0, visits: [] };
@@ -11737,17 +11808,18 @@ function present(startId, opt = {}) {
   PR.inter = deck.interactive === 'on'; PR.hl = PR.pin = null; hidePeek(); $('#menu').style.display = 'none';
   UI.close(); UI.select(''); $('#app').style.visibility = 'hidden';   // nothing behind the slide needs drawing
   presentEl.classList.add('on'); presentEl.classList.toggle('panel', PR.panel); presentEl.classList.toggle('inter', PR.inter);
-  PR.back = null; PR.shown = visibleNext(startId)?.id || firstSlide(); if (!AUDIENCE) loadValues(); startDecisionSession(); arriveValues(S(startId)); startMeeting(); layoutPlayer(); showNow(); rehearseHud();
+  PR.back = null; PR.shown = visibleNext(startId)?.id || firstSlide(); if (!AUDIENCE && TWIN.sim) loadValues(); startDecisionSession(); if (TWIN.sim) arriveValues(S(startId)); startMeeting(); layoutPlayer(); showNow(); rehearseHud();
   bc?.postMessage({ t: 'state', id: AUDIENCE ? PR.id : PR.shown, deck }); stepDecisions(); if (!AUDIENCE) sendValues();
-  if (!AUDIENCE && document.documentElement.requestFullscreen && !VIEWER) document.documentElement.requestFullscreen().catch(() => {});
+  TWIN.began?.();
+  if (!AUDIENCE && !TWIN.screen && document.documentElement.requestFullscreen && !VIEWER) document.documentElement.requestFullscreen().catch(() => {});
 }
 function exitPresent() {
-  if (AUDIENCE) return;
-  const run = PR.run; if (run) { logVisit(); PR.run = null; PR.pauseAt = 0; if (VAL.set.size) run.values = [...VAL.set]; }
+  if (AUDIENCE || TWIN.leave?.() === false) return;
+  const run = TWIN.screen ? null : PR.run; if (TWIN.screen) PR.run = null; if (run) { logVisit(); PR.run = null; PR.pauseAt = 0; if (VAL.set.size) run.values = [...VAL.set]; }
   stopDecisionSession(); resetLive(); PR.on = false; mountPlots(); closeTravel(); bc?.postMessage({ t: 'values', set: [], calc: [] }); presentEl.classList.remove('on', 'panel', 'black', 'rehearsing', 'paused'); closeOverlays(); rehearseHud();
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   $('#app').style.visibility = '';
-  st.sel = PR.id; render();
+  st.sel = PR.id; TWIN.ended?.(); render();
   /* what was shown, and for how long, is kept for the handout; a rehearsal asks whether to keep its times */
   if (run && run.visits.length) {
     const n = new Set(run.visits.map(v => v.id)).size;
@@ -11763,34 +11835,39 @@ function layoutPlayer() {
   player.innerHTML = '<div class="stagebox" id="pbox"></div>'; pbox = $('#pbox');
   fitStage(player, pbox, r.width, r.height); mountLive();
 }
-function applyBuildState() {
-  const s = S(PR.id), slide = pbox?.querySelector(':scope > .slide');
-  if (!s || !slide || !s.c?.builds) return;
-  syncBack();
-  const items = [...slide.querySelectorAll('.pts li, .cards > div, .cols > div')];
-  items.forEach((el, i) => { el.style.opacity = i <= PR.buildStep ? '' : '0.08'; el.style.transition = 'opacity .25s'; });
+/* Points that appear one at a time. Those still to come are left out for the audience, and grey for a presenter who has
+   a view of their own. */
+const buildItems = slide => [...slide?.querySelectorAll('.pts li, .cards > div, .cols > div') || []];
+function applyBuildState(slide = pbox?.querySelector(':scope > .slide:last-of-type')) {
+  const s = S(PR.id); if (!s || !slide || !s.c?.builds) return;
+  syncBack(); if (!AUDIENCE) paintNext(); const own = !AUDIENCE && !TWIN.screen && (TWIN.on || audienceLive);
+  buildItems(slide).forEach((el, i) => { const later = i > PR.buildStep; el.style.opacity = !later ? '' : AUDIENCE || TWIN.screen ? '0' : own ? '.4' : '0.08'; el.style.filter = later && own ? 'grayscale(1)' : ''; el.style.transition = 'opacity .25s'; });
 }
+/* How many points are still to come on this slide. */
+const pointsLeft = () => S(PR.id)?.c?.builds ? Math.max(0, buildItems(pbox?.querySelector(':scope > .slide:last-of-type')).length - 1 - PR.buildStep) : 0;
+function setBuild(n) { PR.buildStep = n; applyBuildState(); bc?.postMessage({ t: 'build', n }); }
 function showNow() {
-  PR.buildStep = 0;
+  if (PR.built !== PR.id) { PR.built = PR.id; PR.buildStep = 0; }
   if (live.pin != null) showPullout();
   pbox.innerHTML = ''; const s = S(PR.id); pbox.appendChild(makeSlide(s, { num: slideNum(s), at: s.id, present: true })); hud(); applyHL(); applyBuildState(); mountPlots();
   if (TV.on) { mountTravel(); TV.busy = false; TV.cam = clampTv(TV.cam); applyTv(false); tvTarget(TV.target || PR.id, false); }
 }
 /* From search or the presenter's minimap: dive if the map is out, otherwise fly. */
 const travelTo = id => TV.on ? (TV.busy ? null : diveTo(id)) : jump(id);
-async function go(toId, how, detour, focus) {
-  if (PR.busy || !toId || !routeAllowed(toId,how)) return;
-  const from = S(PR.id), to = S(toId); if (!to) return;
+/* `far` is set when the other device moved: the transition it chose. */
+async function go(toId, how, detour, focus, far) {
+  if (PR.busy || !toId || !far && !routeAllowed(toId,how)) return;
+  const from = S(PR.id), to = S(toId); if (!to || TWIN.screen && to.hidden) return;
   const last = how === 'back' ? PR.hist[PR.hist.length - 1]?.tr : null;
-  const tr = pickTransition(from, to, how, detour, last);
+  const tr = far?.tr || pickTransition(from, to, how, detour, last);
   if (TV.on) closeTravel();
   resetLive(); PR.busy = true; closeOverlays(); PR.hl = PR.pin = null; applyHL();
-  if (!AUDIENCE) { trackHidden(from, to, how); if (!to.hidden) { bc?.postMessage({ t: 'go', to: toId, tr: from.hidden ? { kind: 'fade' } : tr, from: PR.shown || from.id, focus }); PR.shown = toId; } arriveValues(to, how); }
+  if (!AUDIENCE) { trackHidden(from, to, how); if (!to.hidden) { bc?.postMessage({ t: 'go', to: toId, tr: from.hidden ? { kind: 'fade' } : tr, from: PR.shown || from.id, focus, how }); PR.shown = toId; } if (TWIN.sim) arriveValues(to, how); }
   forgetViews(to.id); DVV.delete(to.id);
   if(focus) DVV.set(to.id,{...focus});
   const cur = pbox.querySelector(':scope > .slide'), nxt = makeSlide(to, { num: slideNum(to), at: to.id, present: true });
   if (how === 'back') PR.hist.pop(); else PR.hist.push({ id: from.id, tr });
-  logVisit(); PR.id = toId; PR.buildStep = 0; hud(); rehearseHud();
+  logVisit(); PR.id = PR.built = toId; PR.buildStep = 0; hud(); rehearseHud(); applyBuildState(nxt);
   try { await runTransition(pbox, cur, nxt, tr, from, to); } finally {
     PR.busy = false;
     applyBuildState(); mountPlots();
@@ -11800,8 +11877,8 @@ async function go(toId, how, detour, focus) {
 const goNext = () => {
   const s = S(PR.id);
   if (s?.c?.builds) {
-    const items = pbox?.querySelectorAll(':scope > .slide .pts li, :scope > .slide .cards > div, :scope > .slide .cols > div') || [];
-    if (PR.buildStep < items.length - 1) { PR.buildStep++; applyBuildState(); return; }
+    if (PR.busy) return;
+    if (PR.buildStep < buildItems(pbox?.querySelector(':scope > .slide')).length - 1) { setBuild(PR.buildStep + 1); return; }
   }
   if (kindStep(1) || plotStep(1)) return;
   const next = nextScene(s); if (next) go(next.id, s.hidden && PR.back === next.id ? 'return' : 'next'); else toast('End of the presentation');
@@ -11809,7 +11886,7 @@ const goNext = () => {
 const goDetour = i => { const d = S(PR.id).detours[i]; if (d && S(d.to)) go(d.to, 'detour', d); };
 const goBack = () => {
   const s = S(PR.id); if (plotStep(-1) || kindStep(-1)) return;
-  if (s?.c?.builds && PR.buildStep > 0) { PR.buildStep--; applyBuildState(); return; }
+  if (s?.c?.builds && PR.buildStep > 0) { if (!PR.busy) setBuild(PR.buildStep - 1); return; }
   const h = PR.hist[PR.hist.length - 1]; if (h) go(h.id, 'back');
 };
 function openRadialKeys() {
@@ -11835,16 +11912,16 @@ function hud() {
   if (!AUDIENCE) updateMeeting();
   if (PR.panel) renderPanel();
 }
-function thumb(s, w = 112) { const el = makeSlide(s, { at: s.id }); el.style.transform = `scale(${w / W})`; return el.outerHTML; }
+function thumb(s, w = 112) { const el = makeSlide(s, { at: s.id }); el.style.transform = `scale(${w / W})`; return el.outerHTML.replace(/<(\/?)button\b/g, '<$1span'); /* it goes inside a button, and those cannot be nested */ }
 function renderPanel() {
   const s = S(PR.id), q = A.quest.get(s.id), next = nextScene(s), p = pace();
-  $('#ppanel').innerHTML = `<div class="ps" id="ptime"><h5>Elapsed <span>${slideNum(s)} · ${esc(sceneName(s))} · ${fmtM(slideT(s))}</span></h5><div class="timer">${fmtM(p.el)}</div><div class="pfin">${finishLine(p)}</div></div>
+  $('#ppanel').innerHTML = `${TWIN.row?.() || ''}<div class="ps" id="ptime"><h5>Elapsed <span>${slideNum(s)} · ${esc(sceneName(s))} · ${fmtM(slideT(s))}</span></h5><div class="timer">${fmtM(p.el)}</div><div class="pfin">${finishLine(p)}</div></div>
     <div class="ps"><h5>Paths from here</h5>
       ${next ? `<button class="pgo" data-pgo="next" data-to="${next.id}" style="--qc:${A.quest.get(next.id)?.color || '#818cf8'}"><div class="pth">${thumb(next)}</div><div><span class="pk">→</span><b>${esc(sceneName(next))}</b><small>${q && A.tIdx.has(next.id) ? 'Rejoin the main path' : 'Continue'}</small></div></button>` : '<p style="color:#8d96a7;margin:0">End of the talk.</p>'}
       ${s.detours.map((d, i) => { const t = S(d.to), qi = A.quest.get(d.to); return t ? `<button class="pgo" data-pgo="${i}" style="--qc:${qi?.color || '#818cf8'}"><div class="pth">${thumb(t)}</div><div><span class="pk">${i + 1}</span><b>${esc(d.label || sceneName(t))}</b><small>${qi ? esc(kindName(qi) + ' · ' + questNote(qi)) : 'Detour'}</small>${costNote(qi, p)}</div></button>` : ''; }).join('')}</div>
     <div class="ps"><h5>Notes</h5><div class="notes">${esc(fillText(s.c.notes) || '—')}</div></div>
     <div class="ps"><h5>Map <span>click to fly</span></h5><div class="minimap" id="minimap"></div></div>
-    <div class="ps"><div class="pbtns"><button data-pcmd="map">Pull back to map (G)</button><button data-pcmd="search">Search (/)</button><button data-pcmd="black">Black (B)</button><button data-pcmd="audience">Audience window</button><button data-pcmd="exit">Exit (Esc)</button></div></div>`;
+    <div class="ps"><div class="pbtns"><button data-pcmd="map">Pull back to map (G)</button><button data-pcmd="search">Search (/)</button><button data-pcmd="black">Black (B)</button>${TWIN.on ? '' : '<button data-pcmd="audience">Audience window</button>'}<button data-pcmd="exit">Exit (Esc)</button></div></div>`;
   const mm = $('#minimap'), r = mm.getBoundingClientRect(), xs = deck.scenes.map(x => x.x), ys = deck.scenes.map(x => x.y);
   const x0 = Math.min(...xs), y0 = Math.min(...ys), k = Math.min((r.width - 16) / (Math.max(...xs) + CW - x0), (r.height - 16) / (Math.max(...ys) + CH - y0));
   const walked = new Set(PR.hist.map(h => h.id));
@@ -11921,24 +11998,24 @@ async function openTravel(remote) {
   closeOverlays(); PR.pin = PR.hl = null; applyHL(); if (!AUDIENCE) bc?.postMessage({ t: 'hl', hl: null, inter: PR.inter });
   resetLive(); TV.on = true; TV.busy = true; presentEl.classList.add('traveling');
   mountTravel(); const s = S(PR.id); TV.cam = focusCam(s); TV.el.classList.add('opening'); applyTv(false); tvTarget(PR.id, false);
-  if (!AUDIENCE) bc?.postMessage({ t: 'tv', op: 'open' });
+  if (!AUDIENCE && !remote) bc?.postMessage({ t: 'tv', op: 'open' });
   const wide = overviewCam(s); paintMotion(motionHost(), wide); wakeMotion();
   try { await tvAnim(wide, 950); } finally { TV.busy = false; TV.el?.classList.remove('opening'); if (TV.pend) { const m = TV.pend; TV.pend = null; tvRemote(m); } }
-  tvSend();
+  if (!remote) tvSend();
 }
 function tvRemote(m) { if (!TV.on) return; TV.cam = m.cam; applyTv(false); if (m.target !== TV.target) tvTarget(m.target, false); }
 function closeTravel() { TV.el?.remove(); TV.el = TV.world = null; TV.on = TV.busy = false; TV.pan = null; presentEl.classList.remove('traveling'); }
 /* Dive: the camera falls into the card until it fills the screen, and the card becomes the slide. */
 async function diveTo(id, remote) {
-  if (!TV.on || TV.busy || !routeAllowed(id,"jump")) return; const to = S(id); if (!to) return;
+  if (!TV.on || TV.busy || !remote && !routeAllowed(id,"jump")) return; const to = S(id); if (!to) return;
   if (!AUDIENCE && !remote) bc?.postMessage({ t: 'tv', op: 'dive', id: to.hidden ? PR.shown : id });
   TV.busy = true; tvTarget(id, false); TV.el.classList.add('diving'); TV.el.classList.remove('follow');
   try {
     await tvAnim(focusCam(to), id === PR.id ? 750 : 1000);
     if (id !== PR.id) {
-      PR.hist.push({ id: PR.id, tr: { kind: 'fly' } }); logVisit(); trackHidden(S(PR.id), to, 'jump'); if (!AUDIENCE && !to.hidden) { if (S(PR.id).hidden) bc?.postMessage({ t: 'go', to: id, tr: { kind: 'fade' }, from: PR.shown }); PR.shown = id; } PR.id = id; arriveValues(to, 'jump'); rehearseHud();
+      PR.hist.push({ id: PR.id, tr: { kind: 'fly' } }); logVisit(); trackHidden(S(PR.id), to, 'jump'); if (!AUDIENCE && !to.hidden) { if (S(PR.id).hidden) bc?.postMessage({ t: 'go', to: id, tr: { kind: 'fade' }, from: PR.shown }); PR.shown = id; } PR.id = PR.built = id; PR.buildStep = 0; if (TWIN.sim) arriveValues(to, 'jump'); rehearseHud();
       const cur = pbox.querySelector(':scope > .slide'), nx = makeSlide(to, { num: slideNum(to), at: to.id, present: true });
-      cur ? cur.replaceWith(nx) : pbox.prepend(nx); hud();
+      cur ? cur.replaceWith(nx) : pbox.prepend(nx); applyBuildState(nx); hud();
     }
     await TV.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 230, fill: 'forwards' }).finished;
   } finally { closeTravel(); mountPlots(); }
@@ -12576,8 +12653,8 @@ function applyHL() {
   tip.style.left = best.x + 'px'; tip.style.top = best.y + 'px';
 }
 const pstage = $('#pstage');
-pstage.addEventListener('pointermove', e => { if (!PR.inter || TV.on || AUDIENCE || e.pointerType === 'touch' || PR.pin || PR.busy) return; const k = hlKeyOf(e.target); if (!sameHL(k, PR.hl)) setHL(k); });
-pstage.addEventListener('pointerleave', () => { if (PR.inter && !PR.pin && PR.hl) setHL(null); });
+pstage.addEventListener('pointermove', e => { if (!PR.inter || TV.on || AUDIENCE || TWIN.on && !TWIN.lead || e.pointerType === 'touch' || PR.pin || PR.busy) return; const k = hlKeyOf(e.target); if (!sameHL(k, PR.hl)) setHL(k); });
+pstage.addEventListener('pointerleave', () => { if (PR.inter && !PR.pin && PR.hl && !(TWIN.on && !TWIN.lead)) setHL(null); });
 /* Fingers and pens: swipe to move on or back, long-press for the side quests. */
 let noClickUntil = 0, sw = null;
 pstage.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && e.button === 0 && !TV.on && !e.target.closest('.splot,.kc,.vals')) sw = { x: e.clientX, y: e.clientY, t: Date.now() }; });
@@ -12638,7 +12715,7 @@ function presenterCmd(c) {
   else if (c === 'search') openPalette();
   else if (c === 'black') { presentEl.classList.toggle('black'); bc?.postMessage({ t: 'black', on: presentEl.classList.contains('black') }); }
   else if (c === 'audience') {
-    if (!bc) { toast('This browser cannot synchronise the audience window.'); return; }
+    if (!channel) { toast('This browser cannot synchronise the audience window.'); return; }
     const url = new URL(location.href);
     url.search = new URLSearchParams({audience:'1',session});
     if (!window.open(url.href, 'sq-' + session, 'popup,width=1280,height=760')) { toast('Allow pop-ups to open the audience window.'); return; }
@@ -12741,7 +12818,32 @@ addEventListener('resize', () => { if ($('#library').classList.contains('on')) f
 let audienceLive = false, audienceShown = null;
 if (AUDIENCE) addEventListener('pagehide', () => bc?.postMessage({ t: 'bye' }));
 function audienceFollow() { if (!audienceLive || PR.on || AUDIENCE || !S(st.sel) || audienceShown === st.sel) return; audienceShown = st.sel; bc?.postMessage({ t: 'show', id: st.sel }); }
-if (bc) bc.onmessage = ev => {
+/* Everything about the moment besides the slide itself, for a window or a device that has just joined. */
+function tellAll() {
+  const s = S(PR.shown || PR.id); sendValues(); sendLive(); sendDecisions(); sendPlots(); for (const id of KV.keys()) sendKind(id); for (const id of PZ.keys()) pzSend(id); if (DVV.has(s?.id)) dvSend(s.id);
+  bc.postMessage({ t: 'progress', pct: PR.progress }); bc.postMessage({ t: 'hl', hl: PR.hl, inter: PR.inter }); bc.postMessage({ t: 'black', on: presentEl.classList.contains('black') });
+  if (!S(PR.id).hidden) bc.postMessage({ t: 'build', n: PR.buildStep }); if (s?.c.wipe?.pos != null) bc.postMessage({ t: 'wipe', sid: s.id, pos: s.c.wipe.pos });
+}
+/* What the presenter did, shown here: in the audience window, and on the other device. */
+function follow(m) {
+  if (m.t === 'live') receiveLive(m);
+  else if (m.t === 'tv') {
+    if (m.op === 'open') openTravel(true);
+    else if (m.op === 'dive') diveTo(m.id, true);
+    else if (m.op === 'cam' && TV.on) { if (TV.busy) TV.pend = m; else tvRemote(m); }   /* arriving mid-move, it is applied when the move ends */
+  }
+  else if (m.t === 'hl') { PR.inter = !!m.inter; presentEl.classList.toggle('inter', PR.inter); PR.hl = m.hl; if (!AUDIENCE) PR.pin = m.hl?.locked ? m.hl : null; applyHL(); }
+  else if (m.t === 'black') presentEl.classList.toggle('black', m.on);
+  else if (m.t === 'build') { PR.buildStep = m.n; applyBuildState(); }
+  else if (m.t === 'dv') { m.view ? DVV.set(m.sid, m.view) : DVV.delete(m.sid); const el = pbox?.querySelector(`.dv[data-sid="${m.sid}"]`); if (el) dvDraw(el, false); }
+  else if (m.t === 'pz') { m.z ? PZ.set(m.sid, m.z) : PZ.delete(m.sid); const sl = pbox?.querySelector(`:scope > .slide[data-sid="${m.sid}"]`); if (sl) pzDraw(sl); }
+  else if (m.t === 'plot') receivePlot(m);
+  else if (m.t === 'kind') { receiveKind(m); if (!AUDIENCE) syncBack(); }
+  else if (m.t === 'cam') receiveCam(m);
+  else if (m.t === 'board') receiveBoard(m);
+  else if (m.t === 'wipe') { const w = pbox?.querySelector(`.wipe-wrap[data-wipe-sid="${m.sid}"]`); if (w) setWipePos(w, m.pos, false); }
+}
+if (channel) channel.onmessage = ev => {
   const m = ev.data || {};
   if (AUDIENCE) {
     if (m.t === 'progress') {
@@ -12749,30 +12851,16 @@ if (bc) bc.onmessage = ev => {
       $('#phud .prog i').style.width = (100 - m.pct) + '%';
     }
     if (m.t === 'decision') receiveDecisions(m);
-    if (m.t === 'live') receiveLive(m);
     if (m.t === 'values') receiveValues(m);
     if (m.t === 'deck' || m.t === 'state') { deck = m.deck || deck; reA(); if(PR.on)startDecisionSession(); }
     if (m.t === 'state') { if (!PR.on) present(m.id); else { PR.id = m.id; showNow(); } }
-    if (m.t === 'tv' && PR.on) {
-      if (m.op === 'open') openTravel(true);
-      else if (m.op === 'dive') diveTo(m.id, true);
-      else if (m.op === 'cam' && TV.on) { if (TV.busy) TV.pend = m; else tvRemote(m); }   /* arriving mid-move, it is applied when the move ends */
-    }
-    if (m.t === 'go' && PR.on) { if (TV.on) closeTravel(); const from = S(m.from), to = S(m.to); DVV.delete(m.to); forgetViews(m.to); if(m.focus) DVV.set(m.to,m.focus); PR.hl = null; applyHL(); const cur = pbox.querySelector(':scope > .slide'), nxt = makeSlide(to, { num: slideNum(to), at: to.id, present: true }); PR.id = m.to; hud(); runTransition(pbox, cur, nxt, m.tr, from, to).then(mountPlots); }
-    if (m.t === 'hl' && PR.on) { PR.inter = !!m.inter; presentEl.classList.toggle('inter', PR.inter); PR.hl = m.hl; applyHL(); }
-    if (m.t === 'black') presentEl.classList.toggle('black', m.on);
-    if (m.t === 'dv') { m.view ? DVV.set(m.sid, m.view) : DVV.delete(m.sid); const el = pbox?.querySelector(`.dv[data-sid="${m.sid}"]`); if (el) dvDraw(el, false); }
-    if (m.t === 'pz') { m.z ? PZ.set(m.sid, m.z) : PZ.delete(m.sid); const sl = pbox?.querySelector(`:scope > .slide[data-sid="${m.sid}"]`); if (sl) pzDraw(sl); }
-    if (m.t === 'plot') receivePlot(m);
-    if (m.t === 'kind') receiveKind(m);
-    if (m.t === 'wipe') { const w = pbox?.querySelector(`.wipe-wrap[data-wipe-sid="${m.sid}"]`); if (w) setWipePos(w, m.pos, false); }
+    if (PR.on) follow(m);
+    if (m.t === 'go' && PR.on) { if (TV.on) closeTravel(); const from = S(m.from), to = S(m.to); DVV.delete(m.to); forgetViews(m.to); if(m.focus) DVV.set(m.to,m.focus); PR.hl = null; applyHL(); const cur = pbox.querySelector(':scope > .slide'), nxt = makeSlide(to, { num: slideNum(to), at: to.id, present: true }); PR.id = PR.built = m.to; PR.buildStep = 0; hud(); applyBuildState(nxt); runTransition(pbox, cur, nxt, m.tr, from, to).then(() => { applyBuildState(); mountPlots(); }); }
     if (m.t === 'deck' && PR.on && !PR.busy && !TV.on && S(PR.id)) showNow();
     if (m.t === 'show' && PR.on && !PR.busy && S(m.id)) { if (TV.on) closeTravel(); PR.id = m.id; showNow(); }
   } else if (m.t === 'hello' && PR.on) {
     audienceLive = true;
-    bc.postMessage({t:'state',id:PR.shown,deck}); sendValues();sendLive();sendDecisions();sendPlots();for(const id of KV.keys())sendKind(id);
-    bc.postMessage({t:'progress',pct:PR.progress});
-    bc.postMessage({t:'hl',hl:PR.hl,inter:PR.inter});
+    channel.postMessage({ t: 'state', id: PR.shown, deck }); tellAll(); applyBuildState();
   } else if (m.t === 'hello') {
     /* opened while editing: it shows the selected slide, follows edits, and plays previews */
     audienceLive = true; audienceShown = st.sel;
@@ -17173,7 +17261,7 @@ async function receiveReview(id) {
    A hovering pen shows a laser dot. Drawing with the pen leaves ink that fades a few seconds
    after the pen lifts, so you can circle a point without changing the slide. A pen tap still
    moves on, and the side button still takes a side quest. */
-const PINK = { canvas: null, strokes: [], cur: null, start: null, laser: null, laserT: 0, raf: 0 };
+const PINK = { canvas: null, strokes: [], cur: null, far: null /* one that is arriving */, start: null, laser: null, laserT: 0, raf: 0 };
 const PINK_HOLD = 2600, PINK_FADE = 1000;
 const pinkPresenting = () => presentEl.classList.contains('on') && !AUDIENCE;
 const pinkSkip = t => t.closest?.('.splot,.dv,.kc,.vals,.pzon .dbox,.pzbar,.ovl,#minimap,button,a,input,textarea,select,[data-probe],[data-choice],[data-pchoice],[data-pgo],[data-pjump],.wipe-wrap');
@@ -17257,7 +17345,7 @@ function sendInk(end = false) {
 }
 function receiveInk(m) {
   if (m.clear) {
-    PINK.strokes = []; PINK.cur = PINK.laser = null;
+    PINK.strokes = []; PINK.cur = PINK.far = PINK.laser = null;
     if (PINK.canvas) pinkKick();
     return;
   }
@@ -17266,11 +17354,11 @@ function receiveInk(m) {
   if (m.laser) { PINK.laser = project(m.laser); PINK.laserT = performance.now(); }
   else {
     PINK.laser = null;
-    if (m.start || !PINK.cur) {
-      PINK.cur = {pts:[],end:0}; PINK.strokes.push(PINK.cur);
+    if (m.start || !PINK.far) {
+      PINK.far = {pts:[],end:0}; PINK.strokes.push(PINK.far);
     }
-    PINK.cur.pts.push(...m.pts.map(project));
-    if (m.end) { PINK.cur.end = performance.now(); PINK.cur = null; }
+    PINK.far.pts.push(...m.pts.map(project));
+    if (m.end) { PINK.far.end = performance.now(); PINK.far = null; }
   }
   pinkKick();
 }
@@ -17500,7 +17588,7 @@ function mountLive() {
       origin = canvasPoint(c,e);
     });
     c.addEventListener('pointermove', e => {
-      if (live.tool !== 'spot' || (live.lock && !origin)) return;
+      if (live.tool !== 'spot' || TWIN.on && !TWIN.lead || (live.lock && !origin)) return;
       const [x,y] = canvasPoint(c,e);
       live.spot = origin ? [...origin,x-origin[0],y-origin[1]] : [x,y];
       paintLive();
@@ -17545,13 +17633,14 @@ function renderLive() {
 }
 function sendLive() {
   if (AUDIENCE || !PR.on) return;
-  const {tool,white,radius,spot,pin,expanded,scroll} = live;
-  bc?.postMessage({t:'live',tool,white,radius,spot,pin,expanded,scroll,pad:tool === 'pad' ? live.pad : []});
+  const {tool,white,radius,spot,pin,expanded,scroll,lock} = live;
+  bc?.postMessage({t:'live',tool,white,radius,spot,pin,expanded,scroll,lock,pad:tool === 'pad' ? live.pad : []});
 }
 function receiveLive(m) {
   if (m.ink) return receiveInk(m.ink);
   if (m.scrollOnly) { live.scroll = m.scrollOnly; restorePulloutScroll(); return; }
-  Object.assign(live,{tool:m.tool,white:m.white,radius:m.radius,spot:m.spot,pin:m.pin,expanded:m.expanded,scroll:m.scroll,pad:m.pad});
+  Object.assign(live,{tool:m.tool,white:m.white,radius:m.radius,spot:m.spot,pin:m.pin,expanded:m.expanded,scroll:m.scroll,lock:m.lock});
+  if (m.pad) live.pad.splice(0, live.pad.length, ...m.pad);   // the drawing canvas holds on to this very list
   renderLive(); showPullout();
 }
 let liveFrame;
@@ -17741,7 +17830,15 @@ function restorePulloutScroll() {
 
    What is written is the document with its attachments inside, the same as each app's own backup. */
 const Places = (() => {
-  const desk = window.desktop || null, web = /^https?:$/.test(location.protocol), able = !nativeApp && (!!desk || web) && window.parent === window;
+  const desk = window.desktop || null, web = !nativeApp && /^https?:$/.test(location.protocol);
+  /* The Android app has the server too, through a small part of its own (ServerLink.java): its pages come from inside the app. */
+  const droid = nativeApp && window.Capacitor.Plugins?.ServerLink || null, dial = desk || droid && { server: async () => (await droid.info()).address, setServer: url => droid.setAddress({ url }).catch(e => ({ error: e.message })) };
+  /* What goes over the app's bridge goes in pieces: a presentation with its attachments can be very long. */
+  const PIECE = 500000, call = !droid ? fetch : (path, { method = 'GET', headers = {}, body = null, signal }) => Promise.race([new Promise((_, no) => signal?.addEventListener('abort', () => no(Error('late')))), (async () => {
+    let upload = null; if (body?.length > PIECE) { upload = Math.random().toString(36).slice(2, 12); for (let i = 0; i < body.length;) { let n = Math.min(i + PIECE, body.length); if (/[\uD800-\uDBFF]/.test(body[n - 1])) n--; await droid.part({ id: upload, text: body.slice(i, n) }); i = n; } }
+    const a = await droid.request({ path, method, headers, ...(upload ? { upload } : { body }) }), bits = [a.body || '']; for (let more = a.more; more;) { const r = await droid.more({ id: more }); bits.push(r.text); if (r.end) more = null; } return new Response(a.status === 204 ? null : new Blob(bits), { status: a.status, headers: a.headers });
+  })()]);
+  const able = (!!desk || web || !!droid) && window.parent === window;
   const APPS = [{"id": "linkboard", "name": "Linkboard", "tagline": "Drawings: boxes, signals, buses and parts", "path": "", "bg": "linear-gradient(135deg,#34d399,#059669)", "icon": "\u003csvg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\">\u003crect x=\"2\" y=\"3\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003crect x=\"11\" y=\"12\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003cpath d=\"M5.5 8v4a2.5 2.5 0 0 0 2.5 2.5h3\"/>\u003c/svg>"}, {"id": "sidequest", "name": "Side quest", "tagline": "Presentations with side quests and a map", "path": "sidequest/", "bg": "linear-gradient(135deg,#818cf8,#4f46e5)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke-linecap=\"round\">\u003cpath d=\"M3 15h18\" stroke=\"#fff\" stroke-width=\"2.2\"/>\u003cpath d=\"M7.5 15c0-6 9-6 9 0\" stroke=\"#fbbf24\" stroke-width=\"2.2\"/>\u003ccircle cx=\"3.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003ccircle cx=\"20.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003c/svg>"}, {"id": "floorplan", "name": "Floorplan", "tagline": "Room layouts, walkways and service points", "path": "floorplan/", "bg": "linear-gradient(135deg,#2dd4bf,#0d9488)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"white\" stroke-width=\"2\">\u003cpath d=\"M3 3H21V21H3ZM3 14H11V3M15 14H21\"/>\u003c/svg>"}, {"id": "plotline", "name": "Plotline", "tagline": "Data and plots, ready for a presentation", "path": "plotline/", "bg": "linear-gradient(135deg,#fb923c,#db2777)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 4v16h16\"/>\u003cpath d=\"M7.5 15.5l4-5 3 2.5 5-7\"/>\u003c/svg>"}, {"id": "partlist", "name": "Partlist", "tagline": "Bills of materials, reviewed in 3D", "path": "partlist/", "bg": "linear-gradient(135deg,#60a5fa,#1d4ed8)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 5h9M8 10h9M8 15h4M4 5v10a5 5 0 0 0 4 0\"/>\u003cpath d=\"M17.5 13.5l3.5 2v4l-3.5 2-3.5-2v-4z\"/>\u003c/svg>"}];
   const KINDS = {
     drawing: { app: 'linkboard', key: 'linkboard.doc.', noun: 'drawing', ext: 'linkboard', files: 'evidenceFiles', id: 'd' },
@@ -17754,7 +17851,7 @@ const Places = (() => {
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } }, del(k) { try { localStorage.removeItem(k); } catch {} } };
   const cap = s => s[0].toUpperCase() + s.slice(1), say = m => toast(m);
-  let A = null, server = web || desk ? 'unknown' : 'none', shown = null, sentRaw = null, state = { k: '' }, retryT = 0, sendT = 0, chip = null;
+  let A = null, server = web || dial ? 'unknown' : 'none', shown = null, sentRaw = null, state = { k: '' }, retryT = 0, sendT = 0, chip = null;
 
   /* ---- records and fingerprints */
   const recKey = (kind, id) => `place.${kind}.${id}`;
@@ -17801,12 +17898,13 @@ const Places = (() => {
   class Away extends Error {}
   async function ask(path = '', opt = {}, ms = 12000) {
     const stop = new AbortController(), t = setTimeout(() => stop.abort(), ms); let r;
-    try { r = await fetch('/api/files' + path, { cache: 'no-store', signal: stop.signal, ...opt }); } catch { server = 'off'; throw new Away('The server did not answer'); } finally { clearTimeout(t); }
+    try { r = await call('/api/files' + path, { cache: 'no-store', signal: stop.signal, ...opt }); } catch { server = 'off'; throw new Away('The server did not answer'); } finally { clearTimeout(t); }
     if (r.status === 503 && r.headers.get('X-Linkboard') === 'away' || [502, 504].includes(r.status)) { server = r.headers.get('X-Why') === 'none' ? 'none' : 'off'; throw new Away('The server did not answer'); }
     if (!/json/.test(r.headers.get('Content-Type') || '') && r.status !== 204) { server = 'none'; throw new Away('There is no document store at this address'); } server = 'on'; return r;
   }
   const at = (kind, id) => `/${kind}/${encodeURIComponent(id)}`;
-  const DEVICE = desk?.device || (() => { const u = navigator.userAgent; return 'Browser on ' + (/Android/.test(u) ? 'Android' : /iPhone|iPad/.test(u) ? 'iOS' : /Windows/.test(u) ? 'Windows' : /Mac OS/.test(u) ? 'a Mac' : 'Linux'); })();
+  let DEVICE = desk?.device || (() => { const u = navigator.userAgent; return 'Browser on ' + (/Android/.test(u) ? 'Android' : /iPhone|iPad/.test(u) ? 'iOS' : /Windows/.test(u) ? 'Windows' : /Mac OS/.test(u) ? 'a Mac' : 'Linux'); })();
+  droid?.info().then(i => { DEVICE = i.device || DEVICE; }, () => {});
   async function listAll() { const j = await (await ask()).json(); return Array.isArray(j.files) ? j.files.filter(f => KINDS[f?.kind] && typeof f.id === 'string') : []; }
 
   /* ---- sending one document to its place. One at a time for each. */
@@ -17867,7 +17965,7 @@ const Places = (() => {
     const f = await desk.read(path); if (f.error) throw Error(f.error); let kind; try { kind = JSON.parse(f.text).schemaKind; } catch {} if (KINDS[kind] && kind !== A.kind) { if (await A.flush()) goTo(kind, 'file:' + f.path); return; } await take(f.text, { type: 'file', path: f.path, name: f.name, stamp: f.stamp, size: f.text.length });
   }
   const tell = async fn => { try { return await fn(); } catch (e) { say(e instanceof Away ? 'The server cannot be reached. ' + why() : e.message); } };
-  const why = () => desk ? 'Check the network, Tailscale and the server address.' : 'Check the network and Tailscale.';
+  const why = () => dial ? 'Check the network, Tailscale and the server address.' : 'Check the network and Tailscale.';
 
   async function saveTo(type) {
     const id = await A.own(); if (!id) return; if (!(await A.flush())) return; const d = read(A.kind, id); if (!d) { say('There is nothing to save yet'); return; } let r = { type: 'server', rev: 0 };
@@ -17898,12 +17996,12 @@ const Places = (() => {
     const r = cur()?.r; if (!r) return ['', 'Save to…', `This ${KINDS[A.kind].noun} is saved in this app only`]; const file = r.type === 'file', name = file ? r.name : 'Server', k = r.conflict ? 'conflict' : r.gone ? 'gone' : state.k;
     return [r.type, name + ({ conflict: ': changed there too', gone: file ? ': file is missing' : ': removed there', away: ': waiting', error: ': not sent' }[k] || ''), { conflict: 'Changed here and there. Click to choose', gone: file ? `${r.path} was moved or deleted` : 'It was removed from the server', away: 'The server cannot be reached. Changes are kept here and sent when it can', error: state.msg, busy: 'Sending…' }[k] || `Saved ${file ? 'in ' + r.path : 'on the server'}`, k];
   }
-  const usable = () => able && !!A && (!!desk || server === 'on' || server === 'off' && !!cur()?.r);
+  const usable = () => able && !!A && (!!dial || server === 'on' || server === 'off' && !!cur()?.r);
   function paint() { if (!chip) return; chip.hidden = !usable(); if (chip.hidden) return; const [t, label, title, k] = words(), html = svg(t) + `<span>${h(label)}</span>`; if (chip.innerHTML !== html) chip.innerHTML = html; chip.title = title; chip.className = 'pl-chip' + (['conflict', 'gone', 'error'].includes(k) ? ' bad' : k === 'away' ? ' wait' : t ? '' : ' none') + (t === 'server' ? ' server' : ''); chip.setAttribute('aria-label', label + '. ' + title); }
   function panel(anchor) {
     const c = cur(), r = c?.r, [, , title] = words(), b = (k, l, d = '') => `<button type="button" data-p="${k}"><span>${h(l)}</span>${d ? `<small>${h(d)}</small>` : ''}</button>`, el = document.createElement('div'); el.className = 'pl-pop';
     el.innerHTML = `<p>${h(title)}${r?.at && !r.conflict && !r.gone && !['away', 'error'].includes(state.k) ? `, ${when(r.at)}` : ''}.</p><div class="ui-hits">` + (r?.conflict ? b('settle', 'Choose a version…') : '') + (r && (r.gone || ['away', 'error'].includes(state.k)) ? b(r.gone && r.type === 'file' ? 'file' : r.gone ? 'server' : 'again', r.gone ? 'Save it there again' : 'Try now') : '')
-      + b('open', 'Open…', desk ? 'Ctrl+O' : 'from the server') + (desk ? b('file', r?.type === 'file' ? 'Save as another file…' : 'Save to a file…', 'Ctrl+Shift+S') : '') + (r?.type === 'server' ? '' : b('server', 'Save to the server', server === 'off' ? 'when it can be reached' : '')) + (r?.type === 'file' ? b('show', 'Show the file in its folder') : '') + (r ? b('stop', r.type === 'file' ? 'Stop saving to this file' : 'Stop saving to the server', 'stays in this app') : '') + (desk ? b('address', 'Server address…', { on: 'connected', off: 'not connected', none: 'not set' }[server] || '') : '') + '</div>';
+      + b('open', 'Open…', desk ? 'Ctrl+O' : 'from the server') + (desk ? b('file', r?.type === 'file' ? 'Save as another file…' : 'Save to a file…', 'Ctrl+Shift+S') : '') + (r?.type === 'server' ? '' : b('server', 'Save to the server', server === 'off' ? 'when it can be reached' : '')) + (r?.type === 'file' ? b('show', 'Show the file in its folder') : '') + (r ? b('stop', r.type === 'file' ? 'Stop saving to this file' : 'Stop saving to the server', 'stays in this app') : '') + (dial ? b('address', 'Server address…', { on: 'connected', off: 'not connected', none: 'not set' }[server] || '') : '') + '</div>';
     el.onclick = e => { const k = e.target.closest('[data-p]')?.dataset.p; if (!k) return; UI.close(); ({ open: openDialog, file: () => tell(() => saveTo('file')), server: () => tell(() => saveTo('server')), settle, again: () => send(), show: () => desk.show(r.path), stop: () => { forget(A.kind, c.id); setState(''); say(r.type === 'file' ? 'The file stays as it is. Changes are saved in this app only' : 'The server keeps its version. Changes are saved in this app only'); }, address })[k](); };
     UI.open(anchor, el, { width: 330, label: 'Where this is saved' });
   }
@@ -17921,7 +18019,7 @@ const Places = (() => {
         + `<h3>On the server</h3>${there === null ? `<p class="pl-none">${h(msg)}</p>` : lines(own) + (rest.length ? (own.length ? '<h4>From the other apps</h4>' : '') + lines(rest) : '') || `<p class="pl-none">${q ? 'Nothing on the server has that in its name.' : 'Nothing is saved on the server yet.'}</p>`}`;
       const n = unsent().length; dlg.querySelector('footer').innerHTML = there && n ? `<button type="button" data-o="all">Save everything in this app to the server (${n})</button>` : '';
     };
-    const load = async () => { try { there = await listAll(); } catch (e) { there = null; msg = !desk ? 'The server cannot be reached. ' + why() : server === 'none' ? 'No server address is set. Add one from the button beside the name of your work.' : 'The server cannot be reached. ' + why() + ' Your files here still open.'; } if (dlg.open) draw(); paint(); };
+    const load = async () => { try { there = await listAll(); } catch (e) { there = null; msg = server === 'none' && dial ? 'No server address is set. Add one from the button beside the name of your work.' : 'The server cannot be reached. ' + why() + (desk ? ' Your files here still open.' : ''); } if (dlg.open) draw(); paint(); };
     dlg.querySelector('input').oninput = e => { q = e.target.value.trim().toLowerCase(); draw(); }; dlg.addEventListener('keydown', e => e.stopPropagation()); dlg.onclose = () => dlg.remove();
     dlg.onclick = async e => {
       const b = e.target.closest('button'); if (e.target === dlg || b?.dataset.o === 'close') { dlg.close(); return; } if (!b) return; const { o, file, server: s, del } = b.dataset;
@@ -17940,9 +18038,9 @@ const Places = (() => {
 
   /* ---- the address of the server, in the Windows app */
   async function address() {
-    const now = await desk.server(), d = document.createElement('dialog'); d.className = 'pl-dlg pl-ask'; d.innerHTML = `<form><h2>Server address</h2><p>The computer that runs Linkboard for your devices. Leave it empty to work on this computer only.</p><input class="ui-search" name="url" value="${h(now)}" placeholder="http://my-server:4200" aria-label="Server address" spellcheck="false" autocomplete="off"><p class="pl-say" role="status"></p><div class="pl-btns"><button type="submit" class="primary">Connect</button><button type="button" data-k>Cancel</button></div></form>`;
+    const now = await dial.server(), d = document.createElement('dialog'); d.className = 'pl-dlg pl-ask'; d.innerHTML = `<form><h2>Server address</h2><p>The computer that runs Linkboard for your devices. Leave it empty to work on this computer only.</p><input class="ui-search" name="url" value="${h(now)}" placeholder="http://my-server:4200" aria-label="Server address" spellcheck="false" autocomplete="off"><p class="pl-say" role="status"></p><div class="pl-btns"><button type="submit" class="primary">Connect</button><button type="button" data-k>Cancel</button></div></form>`;
     const out = d.querySelector('.pl-say'), form = d.querySelector('form'); d.querySelector('[data-k]').onclick = () => d.close(); d.addEventListener('keydown', e => e.stopPropagation()); d.onclose = () => { d.remove(); paint(); };
-    form.onsubmit = async e => { e.preventDefault(); out.textContent = 'Connecting…'; const a = await desk.setServer(form.url.value.trim()); if (a.error) { out.textContent = a.error; return; } server = 'unknown'; if (!a.url) { server = 'none'; d.close(); return; } try { const n = (await listAll()).length; d.close(); say(`Connected. ${n} document${n === 1 ? '' : 's'} on the server`); sweep(); send(); } catch { out.textContent = 'Saved, but the server did not answer. ' + why(); } }; document.body.append(d); d.showModal();
+    form.onsubmit = async e => { e.preventDefault(); out.textContent = 'Connecting…'; const a = await dial.setServer(form.url.value.trim()); if (a.error) { out.textContent = a.error; return; } server = 'unknown'; if (!a.url) { server = 'none'; d.close(); return; } try { const n = (await listAll()).length; d.close(); say(`Connected. ${n} document${n === 1 ? '' : 's'} on the server`); sweep(); send(); } catch { out.textContent = 'Saved, but the server did not answer. ' + why(); } }; document.body.append(d); d.showModal();
   }
 
   /* ---- keeping up. The document is compared with what was last sent, so the apps need not say when they save. */
@@ -17968,7 +18066,18 @@ const Places = (() => {
   async function saveNow() { if (!(await A.flush())) return; if (cur()?.r?.conflict) { settle(); return; } const a = await send(), r = cur()?.r; say(a.k === 'ok' ? `Saved ${r.type === 'file' ? 'in ' + r.name : 'on the server'}` : a.k === 'away' ? 'Saved here. The server gets it when it can be reached' : a.msg || words()[2]); }
   /* What the apps put in their own menus. */
   const menu = () => !usable() ? [] : [{ label: desk ? 'Open a file, or from the server…' : 'Open from the server…', d: desk ? 'Ctrl+O' : '', fn: openDialog }, desk && { label: 'Save to a file…', d: 'Ctrl+Shift+S', fn: () => tell(() => saveTo('file')) }, cur()?.r?.type !== 'server' && { label: 'Save to the server', fn: () => tell(() => saveTo('server')) }].filter(Boolean);
-  return { start, menu, open: openDialog, get on() { return usable(); } };
+  /* ---- what a talk on two devices needs (sidequest/two-devices.js) */
+  const versions = {
+    markOf, record: id => rec(A.kind, id), push: id => A.id() === id ? send() : push(A.kind, id),
+    /* One particular version from the server, as text or as its line in the list. Null when it is not to be had. */
+    async get(id, rev, line) { try { const a = await ask(`${at(A.kind, id)}?rev=${rev}${line ? '&meta=1' : ''}`, {}, line ? 5000 : 120000); if (!a.ok) return null; const j = line ? await a.json() : null; if ((line ? j.rev : +a.headers.get('X-Rev')) !== rev) return null; return j || await ready(await a.text(), A.kind); } catch { return null; } },
+    /* Puts a version in this app. Work here that is nowhere else is kept as a copy. */
+    async put(d, rev, show) {
+      await A.flush(); const { id } = d, kind = A.kind, mine = read(kind, id), r = rec(kind, id), m = mine && mark(kind, id), kept = mine && m !== markOf(d) && r?.mark !== m ? copy(mine, 'my version') : null;
+      A.write(d); if (rev) keep(kind, id, { type: 'server', rev, mark: mark(kind, id), at: Date.now() }); if (show) { await A.open(id); shown = id; sentRaw = raw(kind, id); } return kept?.title || null;
+    }
+  };
+  return { start, menu, versions, open: openDialog, get on() { return usable(); } };
 })();
 if (window.desktop) window.prompt = (text, value) => window.desktop.prompt(String(text ?? ''), String(value ?? ''));
 
@@ -17976,13 +18085,493 @@ if (window.desktop) window.prompt = (text, value) => window.desktop.prompt(Strin
 function startPlaces() {
   if (EMB || AUDIENCE || VIEWER) return;
   Places.start({
-    kind: 'deck', anchor: () => $('#titlebar [data-cmd=menu-file]'), id: () => deck.demo ? null : deck.id, title: () => deck.title, busy: () => PR.on || Plotter.on || !!edDrag,
+    kind: 'deck', anchor: () => $('#titlebar [data-cmd=menu-file]'), id: () => deck.demo || TWIN.guest ? null : deck.id, title: () => deck.title, busy: () => PR.on || Plotter.on || !!edDrag,
     own: () => { if (deck.demo) copyDeck(deck, true); dirty = true; return flushDeck() && deck.id; },
     flush: () => flushDeck(), check: d => { migrate(d, 'deck'); delete d.demo; normalize(clone({ ...d, _files: undefined })); },
     write: d => { const was = ls.get('sidequest.current'); if (!LIB.save(d)) throw Error('This app has no room left. Delete a presentation you no longer need'); if (was) ls.set('sidequest.current', was); },
     open: id => { const { sel, view } = st, same = deck.id === id; if (!openDeck(LIB.load(id))) throw Error('It could not be opened'); closeLibrary(); if (same && S(sel)) { st.sel = sel; st.view = view; render(); } },
   });
 }
+
+/* ------------------------------------------------------------------ two devices, one talk
+   A link carries messages between a tablet and a laptop. What carries them is a port: Bluetooth in the
+   Android app (the tablet waits) or in the Windows app (the laptop connects). Messages are JSON, one to a line.
+   Bluetooth can take a long time to say that the other device is gone, so both sides send a beat every two
+   seconds, and a link that has been silent for seven is dropped and made again. */
+const LINK_BEAT = 2000, LINK_DEAD = 7000;
+const linkPorts = {
+  tablet() {
+    const b = window.Capacitor.Plugins.BluetoothLink; let n = 0;
+    return {
+      role: 'tablet',
+      async start(on) {
+        b.addListener('link', m => { if (m.what === 'connected') { n = m.n; on.up(m.name); } else if (m.what === 'stopped') { n = 0; on.down('off'); } else if (m.n === n) { n = 0; on.down('lost'); } });
+        b.addListener('line', m => { if (m.n === n) on.line(m.text); });
+      },
+      ready: () => b.state(), allow: () => b.allow(), turnOn: () => b.turnOn(), visible: () => b.showToOthers(), settings: () => b.settings(),
+      async open() { n = 0; try { await b.open(); return null; } catch (e) { return e.code || 'FAILED'; } },
+      send: text => b.send({ text }).then(() => true, () => false), drop: () => b.drop(), close: () => b.close()
+    };
+  },
+  laptop() {
+    const t = window.desktop.tablet; let n = 0, on = null, name = '', early = [];
+    const take = m => { if (n < 0) { early.push(m); return; } if (m.n !== n) return; if (m.what === 'line') on.line(m.text); else if (m.what === 'connected') on.up(name); else { n = 0; on.down(m.what, m); } };
+    return {
+      role: 'laptop',
+      async start(fns) { on = fns; t.on(take); },
+      ready: () => t.list(), settings: () => t.settings(),
+      /* The first news can overtake the answer that says which connection it is about, so it is held until then. */
+      async open(device) { name = device.name; n = -1; early = []; n = await t.connect(device.address).catch(() => 0); for (const m of early.splice(0)) take(m); return n ? null : 'FAILED'; },
+      send: text => t.send(text), drop: async () => { n = 0; await t.close(); on.down('lost'); }, close: async () => { n = 0; await t.close(); }
+    };
+  }
+};
+function makeLink(port, { hello, up, down, message }) {
+  let on = false, heard = 0, said = 0, quiet = 0, pings = 0, timer = 0, tail = Promise.resolve(true); const waiting = new Map();
+  const send = m => write(JSON.stringify(m)), write = text => { if (!on) return Promise.resolve(false); said = performance.now(); return tail = tail.then(() => on && port.send(text), () => false); };
+  const ended = (why, more) => { const was = on; on = false; clearInterval(timer); for (const done of waiting.values()) done(NaN); waiting.clear(); down(why, more, was); };
+  const beat = () => { const t = performance.now(); if (t < quiet) { heard = t; return; } if (t - heard > LINK_DEAD) { port.drop(); return; } if (t - said >= LINK_BEAT - 100) send({ t: 'beat' }); };
+  const L = {
+    get on() { return on; }, send, write,
+    start: () => port.start({
+      up(name) { on = true; heard = said = performance.now(); quiet = 0; tail = Promise.resolve(true); clearInterval(timer); timer = setInterval(beat, LINK_BEAT); send({ t: 'hello', ...hello() }); L.name = name; },
+      down: ended,
+      line(text) {
+        heard = performance.now(); let m; try { m = JSON.parse(text); } catch { return; }
+        if (m.t === 'ping') send({ t: 'pong', n: m.n }); else if (m.t === 'pong') { waiting.get(m.n)?.(performance.now()); waiting.delete(m.n); }
+        else if (m.t === 'quiet') quiet = performance.now() + m.ms; else if (m.t === 'hello') up(m, L.name); else if (m.t !== 'beat') message(m);
+      }
+    }),
+    /* there and back, in milliseconds. NaN when nothing came back. */
+    ping(extra) { if (!on) return Promise.resolve(NaN); const n = ++pings, t = performance.now(); return new Promise(ok => { const late = setTimeout(() => { waiting.delete(n); ok(NaN); }, 6000); waiting.set(n, at => { clearTimeout(late); ok(at - t); }); send({ t: 'ping', n, ...extra }); }); },
+    /* No beats for a while, on either side: Bluetooth goes to sleep then, and waking it takes time. */
+    hush(ms) { send({ t: 'quiet', ms }); quiet = performance.now() + ms; }
+  };
+  return L;
+}
+
+/* ------------------------------------------------------------------ getting two devices connected, and connected again
+   The tablet waits; the laptop chooses a paired tablet once and from then on keeps trying it. Used by the Bluetooth
+   test and by a talk shown on two devices. `view` gives what to say and which buttons to show, `press` does what they say. */
+/* What Windows calls the ways a connection can fail. */
+const linkReason = page => ({ 10049: `The tablet answered, but ${page === 'the Bluetooth test' ? 'this test' : 'Side quest'} is not open on it.`, 10050: 'Bluetooth is off on this laptop.', 10047: 'This laptop has no Bluetooth that Windows can use.', 10060: 'The tablet did not answer. Is it on, near and waiting for the laptop?', 10064: 'The tablet did not answer. Is it on, near and waiting for the laptop?', 10061: 'The tablet refused the connection. Is it waiting for the laptop?', 10013: 'Windows did not allow the connection. Remove the tablet in Bluetooth settings and pair it again.' });
+function makeJoin(port, link, { kept, keep, changed, words }) {
+  const tablet = port.role === 'tablet', REASON = linkReason(words.page), B = (act, text, cls = '') => `<button type="button" data-act="${act}" class="${cls}">${text}</button>`;
+  let device = kept.device || null, list = null, ready = null, refused = false, opened = false, why = null, retry = 0, looking = false, found = [], idle = true;
+  const reason = () => why && (REASON[why.code] || `${why.text || 'It did not connect.'}${why.code ? ` (${why.code})` : ''}`);
+  function next(how) { clearTimeout(retry); if (idle) return; if (tablet) { if (how === 'off') opened = false; retry = setTimeout(look, 600); } else if (device) retry = setTimeout(() => to(device), how === 'failed' ? 1500 : 500); }
+  /* The tablet: what is still missing before it can wait. Asked again until the laptop is there. */
+  async function look() {
+    clearTimeout(retry); if (looking || link.on || idle) return; looking = true;
+    try { ready = await port.ready(); if (ready.supported && ready.allowed && ready.on && (!opened || !ready.open) && !idle) { const e = await port.open(); opened = !e; why = e ? { text: 'Bluetooth did not start listening. Trying again.' } : null; } else if (!ready.on) opened = false; } catch (e) { why = { text: String(e.message || e) }; }
+    looking = false; changed(); if (!link.on && !idle) retry = setTimeout(look, 2500);
+  }
+  async function to(d) { clearTimeout(retry); device = d; changed(); const e = await port.open(d); if (e) { why = { code: 0, text: 'The Bluetooth part of the app did not start' }; next('failed'); changed(); } }
+  async function search() { list = null; changed(); try { list = await port.ready(); } catch (e) { list = { error: 'helper', text: e.message }; } changed(); }
+  return {
+    get device() { return device; }, get idle() { return idle; },
+    begin() { idle = false; if (tablet) look(); else if (device) to(device); else search(); },
+    async end() { idle = true; opened = false; why = null; clearTimeout(retry); await port.close(); },
+    up() { if (!tablet) { kept.device = device; keep(); } why = null; },
+    down(how, more) { if (how === 'failed') why = more; next(how); },
+    async press(b) {
+      if (b.dataset.dev) { why = null; to(found[+b.dataset.dev]); return true; } const act = b.dataset.act;
+      if (act === 'allow') { ready = await port.allow().catch(() => ready); refused = !ready?.allowed; changed(); look(); } else if (act === 'turnOn') { await port.turnOn().catch(() => {}); look(); } else if (act === 'visible') port.visible().catch(() => {}); else if (act === 'settings') port.settings(); else if (act === 'search') search();
+      else if (act === 'other') { clearTimeout(retry); device = null; why = null; delete kept.device; keep(); if (link.on) await port.drop(); else await port.close(); search(); } else return false; return true;
+    },
+    /* [a few words, how it is going, what to show] */
+    view(lost) {
+      found = [];
+      if (tablet) {
+        if (!ready) return ['Starting', 'busy', why ? `<h2>Bluetooth did not start</h2><p>${esc(reason())}</p>` : '<h2>Starting Bluetooth</h2>']; if (!ready.supported) return ['No Bluetooth', '', '<h2>This device has no Bluetooth</h2>'];
+        if (!ready.allowed) return ['Permission needed', 'busy', `<h2>Allow Bluetooth</h2><p>${refused ? 'Android did not give permission. In Android settings, open Apps → Linkboard → Permissions → Nearby devices, and choose Allow.' : 'Android asks whether Linkboard may use nearby devices. That is how the laptop connects.'}</p>${B('allow', 'Allow', 'primary')}`];
+        if (!ready.on) return ['Bluetooth is off', 'busy', `<h2>Bluetooth is off</h2>${B('turnOn', 'Turn on Bluetooth', 'primary')}`];
+        return ['Waiting for the laptop', 'busy', `<h2>Waiting for the laptop</h2>${why ? `<p>${esc(reason())}</p>` : ''}${words.first ? `<p>${words.first}</p>` : ''}<p>This tablet is called <b>${esc(ready.name || 'unknown')}</b>.</p><p>The first time, pair the two:</p><ol><li>On the laptop, ${words.open} and press <b>Bluetooth settings</b>, then <b>Add device</b>.</li><li>Press <b>Make visible</b> here, then choose this tablet on the laptop. Accept the same code on both.</li><li>Back in the app on the laptop, choose this tablet.</li></ol>${B('visible', 'Make visible for 3 minutes', words.first ? '' : 'primary')}${B('settings', 'Bluetooth settings')}`];
+      }
+      if (device) return [lost ? 'Reconnecting' : 'Connecting', 'busy', `<h2>${lost ? 'Lost the tablet. Reconnecting' : `Connecting to ${esc(device.name)}`}</h2><p>${esc(reason() || (lost ? words.alone : 'This can take a few seconds.'))}</p>${B('other', 'Choose another tablet')}${B('settings', 'Bluetooth settings')}`];
+      if (!list) return ['Looking', 'busy', '<h2>Looking for paired devices</h2>'];
+      if (list.error) return ['Not available', '', list.error === 'windows' ? '<h2>This needs Windows</h2><p>The laptop side only works in the Windows app.</p>' : `<h2>The Bluetooth part did not start</h2><p>Windows or its virus scanner may have stopped LinkboardBluetooth.exe. (${esc(list.text)})</p>${B('search', 'Try again', 'primary')}`];
+      if (!list.on) return ['Bluetooth is off', '', `<h2>Bluetooth is off or missing</h2><p>Turn it on for this laptop, then look again.</p>${B('settings', 'Bluetooth settings', 'primary')}${B('search', 'Look again')}`];
+      found = [...list.devices].sort((a, b) => (a.kind === 4) - (b.kind === 4)); /* headphones and speakers last */
+      return ['Not connected', '', `<h2>${found.length ? 'Choose the tablet' : 'No paired devices yet'}</h2>${found.map((d, i) => `<button type="button" class="dev" data-dev="${i}"><span>${esc(d.name || d.address)}</span>${d.connected ? '<small>nearby</small>' : ''}</button>`).join('')}<p style="margin-top:14px">${found.length ? 'Not in the list? Pair it first:' : 'Pair the tablet first:'}</p><ol><li>On the tablet, ${words.open} and press <b>Make visible</b>.</li><li>Press <b>Bluetooth settings</b> below, then <b>Add device</b>, and choose the tablet. In Windows 11, if it is not shown, set <b>Bluetooth devices discovery</b> to <b>Advanced</b>.</li><li>Come back and press <b>Look again</b>.</li></ol>${B('settings', 'Bluetooth settings')}${B('search', 'Look again')}`];
+    }
+  };
+}
+
+/* ------------------------------------------------------------------ sending a presentation to the other device
+   In small pieces, so that everything else still gets through, and never far ahead of what has arrived. Only what the
+   other side lacks goes, and an attachment that arrived whole is kept if the rest does not make it.
+   `pipe` is { write(text), piece, ahead }: Bluetooth, or Wi-Fi for something large. */
+const DeviceFiles = (() => {
+  const squeezed = new Map(), through = (blob, how) => new Response(blob.stream().pipeThrough(how)).blob();
+  /* smaller when that helps; remembered, because the size is needed before the person chooses */
+  async function squeeze(key, blob) {
+    const was = squeezed.get(key); if (was?.of === blob.size) return was;
+    const z = await through(blob, new CompressionStream('gzip')), r = z.size < blob.size * .95 ? { of: blob.size, blob: z, z: true } : { of: blob.size, blob, z: false };
+    squeezed.set(key, r); if (squeezed.size > 40) squeezed.delete(squeezed.keys().next().value); return r;
+  }
+  const text64 = async blob => { const a = new Uint8Array(await blob.arrayBuffer()), out = []; for (let i = 0; i < a.length; i += 8192) out.push(String.fromCharCode(...a.subarray(i, i + 8192))); return btoa(out.join('')); };
+  const from64 = s => { const t = atob(s), a = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) a[i] = t.charCodeAt(i); return a; };
+  const docPart = (d, mark) => squeeze('doc ' + mark, new Blob([JSON.stringify(d)]));
+  let n = 0, out = null, into = null;
+
+  async function list(d) { const files = []; for (const id of fileIds(d)) { const b = FILES.made[id] ? null : await FILES.get(id); if (b) files.push([id, b.size]); } return files; }
+  async function lacks(files) { const out = []; for (const [id, size] of files) if ((await FILES.get(id))?.size !== size) out.push(id); return out; }
+  /* how much it is on the way */
+  async function weight(d, mark, ids) { let sum = (await docPart(d, mark)).blob.size; for (const id of ids) { const b = await FILES.get(id); if (b) sum += (await squeeze(id, b)).blob.size; } return sum; }
+
+  async function send(pipe, d, info, ids, tell) {
+    stop(); const x = ++n + '-' + Math.random().toString(36).slice(2, 6), me = out = { x, sent: 0, got: 0, wake: null, over: false };
+    const done = new Promise((ok, no) => { me.end = e => { if (me.over) return; me.over = true; if (out === me) out = null; me.wake?.(); e ? no(Error(e)) : ok(); }; }); done.catch(() => {});
+    const parts = []; for (const id of ids) { const b = await FILES.get(id); if (!b) throw Error('An attachment is missing'); parts.push({ id, type: b.type, ...await squeeze(id, b) }); } parts.push({ id: null, ...await docPart(d, info.mark) });
+    const total = parts.reduce((a, p) => a + p.blob.size, 0), say = m => pipe.write(JSON.stringify(m)); me.tell = () => tell?.(me.got, total); me.tell();
+    if (!me.over) await say({ t: 'doc', x, total, ...info, parts: parts.map(p => ({ id: p.id, type: p.type, z: p.z, n: p.blob.size, of: p.of })) });
+    for (const p of parts) for (let at = 0; at < p.blob.size && !me.over; at += pipe.piece) {
+      while (me.sent - me.got > pipe.ahead && !me.over) await new Promise(r => { me.wake = r; });
+      if (me.over) break; const cut = p.blob.slice(at, at + pipe.piece); if (!await say({ t: 'part', x, s: await text64(cut) })) me.end('The connection was lost'); me.sent += cut.size;
+    }
+    return done;
+  }
+  async function take(m, pipe, { arrived, tell, failed }) {
+    if (m.t === 'got') { if (out?.x === m.x) { out.got = m.n; out.tell(); out.wake?.(); } return; }
+    if (m.t === 'done') { if (out?.x === m.x) out.end(m.e || null); return; }
+    if (m.t === 'doc') { into = { ...m, i: 0, have: 0, n: 0, bits: [], tail: Promise.resolve(), doc: null }; tell?.(0, m.total); return; }
+    if (m.t !== 'part' || into?.x !== m.x) return;
+    const w = into, bit = from64(m.s), p = w.parts[w.i], say = a => pipe.write(JSON.stringify(a)); w.bits.push(bit); w.have += bit.length; w.n += bit.length; tell?.(w.n, w.total); say({ t: 'got', x: m.x, n: w.n }); if (w.have < p.n) return;
+    const raw = new Blob(w.bits, { type: p.type || '' }); w.bits = []; w.have = 0; w.i++; const last = w.i === w.parts.length; if (last) into = null;
+    w.tail = w.tail.then(async () => {
+      const blob = p.z ? new Blob([await through(raw, new DecompressionStream('gzip'))], { type: p.type || '' }) : raw; if (blob.size !== p.of) throw Error('A part arrived damaged'); if (!p.id) { w.doc = await blob.text(); return; }
+      FILES.mem.set(p.id, blob); const u = FILES.urls.get(p.id); if (u) { URL.revokeObjectURL(u); FILES.urls.delete(p.id); } if (w.keep) await FILES.store(p.id, blob);
+    });
+    if (!last) { w.tail.catch(() => {}); return; }
+    try { await w.tail; const d = JSON.parse(w.doc); if (Places.versions.markOf(d) !== w.mark) throw Error('The presentation arrived damaged'); await arrived(d, w); say({ t: 'done', x: w.x }); } catch (e) { say({ t: 'done', x: w.x, e: e.message }); failed?.(e.message); }
+  }
+  function stop(why = 'Stopped') { out?.end(why); into = null; }
+  return { list, lacks, weight, send, take, stop, get busy() { return !!(out || into); }, types: ['doc', 'part', 'got', 'done'] };
+})();
+
+/* ------------------------------------------------------------------ one talk on a tablet and a laptop
+   The laptop shows the slides on its whole screen, the tablet is the presenter's view, and either can be used: whichever
+   was touched last leads. Both run the whole presentation, so only what changes goes across, and each can carry on alone
+   when the connection is away. See TWIN in init.js for what each device is doing, and docs/TWO-DEVICES.md for the rules.
+
+   Before it starts, the tablet makes sure that both have the same version, and says what it is doing on both screens. */
+const Twin = (() => {
+  const role = AUDIENCE || VIEWER || EMB || window.parent !== window ? null : nativeApp && window.Capacitor.Plugins?.BluetoothLink ? 'tablet' : window.desktop?.tablet ? 'laptop' : null, tablet = role === 'tablet';
+  if (!role) return { menu: () => [] };
+  const read = k => { try { return JSON.parse(ls.get(k)) || {}; } catch { return {}; } }, kept = read('sidequest.twin'), keep = () => ls.set('sidequest.twin', JSON.stringify(kept));
+  if (!tablet && !kept.device) kept.device = read('bluetooth-test').device; kept.base ||= {};
+  const stage = window.desktop?.stage, port = linkPorts[role](), decks = new Map() /* the versions at hand, by fingerprint */, nap = ms => new Promise(r => setTimeout(r, ms));
+  let started = false, active = false, peer = null, version = '', lostAt = 0, before = null, showing = null, moved = 0, myAgo = 0, heardAt = 0, quitting = false, owe = false, still = null, left = false, passing = false, screens = [], finished = false;
+  (tablet ? window.Capacitor.Plugins.AppUpdates : window.desktop.updates)?.installed?.().then(r => { version = r.version; }, () => {});
+
+  /* ================================================================ while presenting
+     ---- what goes out: in order, except that only the latest of anything that is a state is worth sending */
+  let q = [], pumping = false, turn = 0, known = null /* the inputs as the other device has them */, setN = 0, gotN = 0, restate = 0, padHad = null; const seen = new Map(), later = new Map(), mineN = new Map();
+  const odd = (_, v) => v instanceof Map ? { $m: [...v] } : v instanceof Set ? { $s: [...v] } : typeof v === 'number' && !Number.isFinite(v) ? { $n: String(v) } : v;
+  const even = v => { if (!v || typeof v !== 'object') return v; if ('$m' in v) return new Map(even(v.$m)); if ('$s' in v) return new Set(even(v.$s)); if ('$n' in v) return Number(v.$n); for (const k of Object.keys(v)) v[k] = even(v[k]); return v; };
+  const KEY = { live: m => m.scrollOnly ? 'scroll' : 'live', plot: m => 'plot:' + m.k, kind: m => 'kind:' + m.sid, dv: m => 'dv:' + m.sid, pz: m => 'pz:' + m.sid, wipe: m => 'wipe:' + m.sid, cam: m => 'cam:' + m.k, board: m => 'board:' + m.sid, hl: () => 'hl', tv: m => m.op === 'cam' ? 'tv' : null };
+  const round = p => p.map((x, i) => +(x || 0).toFixed(i === 2 ? 2 : 4));
+  function put(k, m) { if (k) for (let i = q.length - 1; i >= 0 && q[i].k; i--) if (q[i].k === k) { q[i].m = m; return pump(); } q.push({ k, m }); pump(); }
+  async function pump() {
+    if (pumping) return; pumping = true;
+    try {
+      while (q.length && link.on) {
+        const now = performance.now(), i = q.findIndex(x => !(later.get(x.k) > now)); if (i < 0) { await nap(30); continue; } const [{ k, m }] = q.splice(i, 1), text = JSON.stringify(pack(m), odd);
+        if (k) { if (seen.get(k) === text) continue; seen.set(k, text); if (/^(values|decision)/.test(k) && text.length > 1500) later.set(k, now + text.length / 40); /* a long graph must not hold up the slides */ } await link.write(text);
+      }
+    } finally { pumping = false; }
+  }
+  /* The scratchpad grows with every point drawn, so only what is new goes. */
+  const padNow = () => live.pad.map(m => ({ m, n: m.points.length, s: m.type === 'pen' ? '' : JSON.stringify(m) }));
+  function pack(m) {
+    if (m.t !== 'live' || m.scrollOnly) return m; if (m.ink) return { ...m, ink: { ...m.ink, ...(m.ink.pts && { pts: m.ink.pts.map(round) }), ...(m.ink.laser && { laser: round(m.ink.laser) }) } };
+    const had = padHad || [], now = padNow(); let k = 0; while (k < had.length && k < now.length && had[k].m === now[k].m && had[k].n === now[k].n && had[k].s === now[k].s) k++;
+    const more = had[k] && now[k] && had[k].m === now[k].m && now[k].m.type === 'pen' && now[k].n > had[k].n ? now[k].m.points.slice(had[k].n) : null; padHad = now; const { pad, ...rest } = m;
+    return { ...rest, pad: { had: had.length, k, more, add: live.pad.slice(more ? k + 1 : k) } };
+  }
+  function unpack(p) { if (p.had && p.had !== live.pad.length) { link.send({ t: 'again' }); return live.pad.slice(); } const out = live.pad.slice(0, p.k); if (p.more && live.pad[p.k]) out.push({ ...live.pad[p.k], points: [...live.pad[p.k].points, ...p.more] }); return [...out, ...p.add]; }
+
+  TWIN.out = m => {
+    if (m.t === 'deck') { if (!PR.on && !passing) retalk(); return; } if (!TWIN.on || !link.on || ['state', 'show', 'hello', 'bye', 'progress'].includes(m.t)) return;
+    if (m.t === 'values' || m.t === 'decision') { if (TWIN.sim) put(m.t === 'values' ? 'values' : 'decision:' + m.id, { ...m, n: gotN }); return; } if (!TWIN.lead) return;
+    if (m.ink?.laser) return put('laser', m); if (m.ink?.pts) { const last = q.at(-1)?.m.ink; if (last?.pts && !last.end && !m.ink.start) { last.pts = [...last.pts, ...m.ink.pts]; last.end = m.ink.end; return; } } put(m.ink ? null : KEY[m.t]?.(m), m);
+  };
+  /* ---- whoever is touched leads. The other one hears it, and stops sending. */
+  TWIN.touch = () => { if (!TWIN.on) return; moved = performance.now(); if (TWIN.lead) return; TWIN.lead = true; seen.clear(); if (link.on) link.send({ t: 'lead', n: ++turn }); if (inbox.length) { inbox = []; clearTimeout(restate); restate = setTimeout(snapshot, 300); } /* what was still to be followed is overtaken */ };
+  const yieldTo = () => { TWIN.lead = false; seen.clear(); if (document.activeElement?.tagName === 'IFRAME') document.activeElement.blur(); };
+  const PRIVATE = /^[nqwph]$/i;
+  for (const ev of ['pointerdown', 'wheel', 'keydown']) addEventListener(ev, e => {
+    if (!TWIN.on || !PR.on) return; if (TWIN.screen && ev === 'keydown' && PRIVATE.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest?.('input,textarea,select')) { e.stopImmediatePropagation(); return; } /* notes and timing are the presenter's own */ TWIN.touch();
+  }, { capture: true, passive: true });
+  /* A pen that only hovers leads too, for its laser dot, but never against somebody who is using the other device. */
+  addEventListener('pointermove', e => { if (TWIN.on && !TWIN.lead && PR.on && e.pointerType === 'pen' && performance.now() - heardAt > 2500) TWIN.touch(); }, { capture: true, passive: true });
+
+  /* ---- values are worked out on one device. The other sends each thing that was set on it, and which button was
+     pressed. An answer can be older than the last change made here; it does not undo that change. */
+  const sameAs = (a, b) => Object.is(a, b) || typeof a === 'object' && JSON.stringify(a) === JSON.stringify(b), key = (...a) => a.join('\n');
+  function inputs() { const m = new Map(); for (const [id, v] of VAL.set) m.set(key('v', id), v); for (const [id, r] of decisionSession.runs) { for (const [k, v] of r.settings) m.set(key('s', id, k), v); m.set(key('o', id), JSON.stringify([...r.overrides])); m.set(key('c', id), r.scenario ?? null); } return m; }
+  TWIN.act = (id, k, a) => { TWIN.touch(); if (link.on) put(null, { t: 'act', id, k, a }); };
+  TWIN.settings = () => {
+    if (!link.on) return; const now = inputs(), d = []; if (!known) { known = now; return; } for (const [k, v] of now) if (!known.has(k) || !sameAs(known.get(k), v)) d.push([k, v]); for (const k of known.keys()) if (!now.has(k)) d.push([k]);
+    known = now; if (!d.length) return; setN++; for (const [k] of d) mineN.set(k, setN); put(null, { t: 'set', n: setN, d });
+  };
+  function heardValues(m) {
+    TWIN.settings(); const newer = (...a) => mineN.get(key(...a)) > (m.n || 0);
+    if (m.t === 'values') {
+      const set = new Map(m.set); for (const id of new Set([...set.keys(), ...VAL.set.keys()])) if (newer('v', id)) VAL.set.has(id) ? set.set(id, VAL.set.get(id)) : set.delete(id); receiveValues({ ...m, set });
+      for (const [id, r] of decisionSession.runs) for (const n of linkedNodes(r)) if (VALUE_INPUTS[n.logic.op] && !newer('s', id, n.id)) putSetting(r, n.id, valueNow(valueById(n.logic.shared)));
+    } else {
+      const r = decisionSession.runs.get(m.id); if (!r) return; const set = new Map(m.settings), vals = new Map(m.values); for (const [k, v] of r.settings) if (newer('s', m.id, k)) { set.set(k, v); if (vals.has(k)) vals.set(k, v); }
+      receiveDecisions({ ...m, settings: set, values: vals, thresholds: newer('o', m.id) ? [...r.overrides] : m.thresholds, scenario: newer('c', m.id) ? r.scenario ?? null : m.scenario });
+    } known = inputs();
+  }
+  function heardInputs(m) {
+    gotN = m.n; const all = m.d.map(([k, ...v]) => [...k.split('\n'), v]), runs = decisionSession.runs, freed = (r, id) => { for (const n of linkedNodes(r)) if (n.logic.shared === id) r.agreed?.delete(n.id); };
+    for (const [t, id, ...x] of all) { const v = x.at(-1)[0], r = t !== 'v' && runs.get(id); if (!r) continue; if (t === 'c') { r.scenario = v; holdShared(r, (r.graph.scenarios || []).find(s => s.id === v)?.values); } else if (t === 'o') { r.clearThresholds(); for (const [k, p] of JSON.parse(v)) r.setThreshold(k, p); } else r.settings.set(x[0], v); }
+    for (const [t, id, v] of all) if (t === 'v') { v.length ? VAL.set.set(id, v[0]) : VAL.set.delete(id); for (const r of runs.values()) freed(r, id); } stepDecisions();
+  }
+
+  /* ---- what comes in: applied in order, each once the last movement has ended */
+  let inbox = [], draining = false, missed = 0;
+  async function drain() { if (draining) return; draining = true; try { while (inbox.length) { if ((PR.busy || TV.busy) && !(inbox[0].t === 'tv' && inbox[0].op === 'cam')) { await nap(25); continue; } const m = inbox.shift(); if (PR.on && TWIN.on) try { apply(m); } catch (e) { console.error(m.t, e); } } } finally { draining = false; } }
+  function apply(m) {
+    if (m.t === 'go') { if (m.to !== PR.id && S(m.to)) { go(m.to, m.how, null, m.focus, { tr: m.tr }); readAhead(S(m.to)); } return; } if (m.t === 'at') return place(m);
+    if (m.t === 'live' && m.pad) { receiveLive({ ...m, pad: unpack(m.pad) }); padHad = padNow(); return; } follow(m);
+  }
+  /* The whole position at once: after joining, coming back, or getting out of step. */
+  function place(m) {
+    if (!S(m.id)) return; PR.hist = m.hist.filter(h => S(h.id)); if (TV.on && !m.tv) { closeTravel(); mountPlots(); }
+    if (PR.shown !== m.id || TWIN.screen && PR.id !== m.id) { if (TV.on) closeTravel(); resetLive(); logVisit(); PR.id = PR.shown = m.id; PR.built = null; PR.pin = PR.hl = null; showNow(); readAhead(S(m.id)); }
+    if (m.b != null && PR.id === m.id && PR.buildStep !== m.b) { PR.buildStep = m.b; applyBuildState(); } if (m.tv && !TV.on) openTravel(true);
+  }
+  function snapshot() {
+    clearTimeout(restate); if (!TWIN.on || !link.on || !PR.on) return; seen.clear(); padHad = null; const hidden = S(PR.id).hidden;
+    if (TWIN.lead) put(null, { t: 'at', id: PR.shown, hist: PR.hist.filter(h => S(h.id) && !S(h.id).hidden).slice(-60), b: hidden ? null : PR.buildStep, tv: TV.on }); if (!TWIN.sim && TWIN.lead) { known = new Map(); TWIN.settings(); } tellAll();
+    if (TWIN.lead) { for (const f of pbox.querySelectorAll('iframe.step-view')) sendCam(f); const b = boardOn(); if (b) b.told = null; if (TV.on) tvSend(); }
+  }
+  setInterval(() => { if (TWIN.on && TWIN.lead && link.on && PR.on && !PR.busy && !TV.busy && !q.length) link.send({ t: 'here', id: PR.shown, b: S(PR.id).hidden ? null : PR.buildStep, tv: TV.on }); }, 2000);
+  function check(m) { if (TWIN.lead || PR.busy || TV.busy || inbox.length) { missed = 0; return; } const same = m.id === PR.shown && (m.b == null || PR.id !== m.id || m.b === PR.buildStep) && m.tv === TV.on; missed = same ? 0 : missed + 1; if (missed > 1) { missed = 0; link.send({ t: 'again' }); } }
+
+  /* ---- starting and stopping */
+  const roles = o => Object.assign(TWIN, o), fresh = () => { q = []; inbox = []; seen.clear(); later.clear(); padHad = null; mineN.clear(); turn = setN = gotN = missed = 0; known = null; };
+  const alone = () => roles({ on: false, screen: false, lead: true, sim: true, guest: false });
+  const wear = d => { before ||= { deck, sel: st.sel, view: st.view }; deck = normalize(clone(d)); syncStubs(); reA(); };
+  TWIN.swap = id => {
+    if (passing || !tablet) return id; left = false; if (!link.on || sync?.k !== 'ready') return id;
+    if (use !== talk.mark) { flushDeck(); wear(decks.get(use)); TWIN.guest = true; if (!S(id)) id = firstSlide(); } else if (markNow() !== talk.mark) { retalk(); return id; }
+    fresh(); roles({ on: true, lead: true, sim: true }); showing = { mark: use, id: deck.id, title: deck.title }; if (innerWidth >= 1000 && innerWidth > innerHeight) PR.panel = true; return id;
+  };
+  TWIN.began = () => { if (!tablet || !TWIN.on || passing) return; moved = performance.now(); link.send({ t: 'start', mark: showing.mark, at: PR.shown }); dlg?.close(); paint(); };
+  /* The tablet was presenting already when the laptop became ready. */
+  function join2() { fresh(); roles({ on: true, lead: true, sim: true }); showing = { mark: use, id: deck.id, title: deck.title }; moved = performance.now(); link.send({ t: 'start', mark: use, at: PR.shown }); applyBuildState(); paint(); }
+  TWIN.leave = () => {
+    if (!TWIN.on) return; if (tablet) { if (link.on) link.send({ t: 'stop' }); else owe = true; TWIN.on = false; return; }
+    if (!quitting) { toastAct(link.on ? 'The tablet is showing its slides here' : 'The tablet may still come back', 'Stop showing them', () => { link.send({ t: 'left' }); quit(); }); return false; } TWIN.on = false;
+  };
+  const quit = () => { quitting = true; try { exitPresent(); } finally { quitting = false; } };
+  TWIN.ended = () => { alone(); fresh(); showing = null; document.body.classList.remove('farscreen'); if (before) { deck = before.deck; st.sel = before.sel; st.view = before.view; before = null; syncStubs(); reA(); } if (!tablet) finished = true; paint(); };
+  /* The laptop: the tablet's presentation takes the whole screen. The one that was open here is put back afterwards. */
+  async function show(m) {
+    const d = decks.get(m.mark); if (!d) { link.send({ t: 'left' }); return; } const files = await DeviceFiles.list(d); if (PR.on) quit(); flushDeck(); await stage?.show(kept.screen ?? null).catch(() => {}); if (!link.on) return;
+    TWIN.guest = true; wear(d); fresh(); roles({ on: true, screen: true, lead: false, sim: false }); showing = { mark: m.mark, id: deck.id, title: deck.title, files }; finished = false;
+    VAL.set.clear(); VAL.calc.clear(); PR.panel = false; document.body.classList.add('farscreen'); present(S(m.at) && !S(m.at).hidden ? m.at : firstSlide()); readAhead(S(PR.id)); link.send({ t: 'again' }); paint();
+  }
+  /* The tablet's app was closed and opened again while the laptop went on: take the talk up from there. If the tablet
+     no longer has that very version, the laptop gives it back. */
+  async function carryOn() {
+    const w = still, has = decks.get(w.mark) || own(w), d = has && markOf(has) === w.mark ? has : null; if (!d) { sync = { k: 'moving', dir: 'get', n: 0, of: 0 }; paint(); link.send({ t: 'give', mark: w.mark, keep: false, ids: await DeviceFiles.lacks(w.files) }); return; }
+    if (deck.id !== w.id || markNow() !== w.mark) { flushDeck(); wear(d); TWIN.guest = true; } still = null; fresh(); roles({ on: true, lead: false, sim: true }); showing = w; PR.panel = innerWidth >= 1000 && innerWidth > innerHeight; passing = true; try { present(S(w.sid) ? w.sid : firstSlide()); } finally { passing = false; } link.send({ t: 'carry' }); dlg?.close(); paint();
+  }
+
+  /* ================================================================ the same version on both
+     A version is known by a fingerprint of what is in it. The tablet compares, decides and asks. */
+  let sync = null, talk = null, far = null, use = null, tried = {}, checks = 0, talkT = 0, note = '', rate = 0, chosen = '' /* these two differ, and the person said which to use */;
+  const norm = d => normalize(clone(d)), markOf = d => Places.versions.markOf(norm(d)), own = w => w.demo ? (DEMOS.some(x => x.key === w.demo) ? demoDeck(w.demo) : null) : LIB.load(w.id), markNow = () => markOf(deck);
+  const about = id => { const e = LIB.list().find(x => x.id === id), r = Places.versions.record(id), raw = LIB.load(id); return { updated: e?.updated || 0, rev: r?.type === 'server' ? r.rev || 0 : 0, clean: !!raw && r?.type === 'server' && r.mark === Places.versions.markOf(raw), base: kept.base[id] || null }; };
+  /* Work that is still on its way to the server goes first, so that the other device can get it there. */
+  const settled = async id => { const a = about(id); if (a.rev && !a.clean) await Promise.race([Places.versions.push(id), nap(5000)]); return about(id); };
+  const hold = (mark, d) => { decks.delete(mark); decks.set(mark, d); while (decks.size > 6) decks.delete(decks.keys().next().value); };
+  const retalk = () => { if (!tablet || !peer?.ok) return; clearTimeout(talkT); talkT = setTimeout(() => { if (!PR.on && !passing) check2(); }, 700); };
+  async function check2(quiet) {
+    const n = ++checks; if (!quiet) tried = {}; note = ''; sync = { k: 'checking' }; paint(); flushDeck(); const d = norm(deck), mark = markOf(d); hold(mark, d); use = mark;
+    const t = { t: 'talk', mark, id: d.id, title: d.title, demo: deck.demo || null, ...(deck.demo ? { updated: 0, rev: 0, clean: false, base: null } : await settled(d.id)), files: await DeviceFiles.list(d) }; if (n !== checks || !link.on) return; talk = t; far = null; link.send(t);
+  }
+  /* The laptop says what it has. */
+  async function mine(t) {
+    talk = t; finished = false; const d0 = own(t); let has = null, files = []; if (d0) { const d = norm(d0), mark = markOf(d); hold(mark, d); has = { mark, ...(t.demo ? {} : await settled(t.id)) }; files = await DeviceFiles.list(d); if (t.demo && mark !== t.mark) has = null; /* an example is made afresh each time */ }
+    link.send({ t: 'mine', mark: t.mark, has, held: decks.has(t.mark), lacks: await DeviceFiles.lacks(t.files), files });
+  }
+  /* Which of the two is behind. Work on both sides since they last agreed is nobody's to overwrite. */
+  function behind(a, b) {
+    if (!b) return 'laptop'; if (b.mark === a.base) return 'laptop'; if (a.mark === b.base) return 'tablet'; if (a.demo) return 'laptop';
+    if (a.rev && b.rev) { if (a.rev > b.rev && b.clean || a.rev === b.rev && b.clean && !a.clean) return 'laptop'; if (b.rev > a.rev && a.clean || a.rev === b.rev && a.clean && !b.clean) return 'tablet'; } return 'both';
+  }
+  const pairNow = () => talk.mark + ' ' + far?.has?.mark;
+  async function decide(m) {
+    if (!talk || m.mark !== talk.mark) return; far = m; const agree = !m.has || m.has.mark === m.mark || chosen === pairNow(); if (agree && m.held && !m.lacks.length) return ready(talk.mark); const who = agree && m.held ? 'files' : behind(talk, m.has), n = checks;
+    if (who === 'laptop' && talk.rev && talk.clean && !tried.laptop) { tried.laptop = true; sync = { k: 'server', who }; paint(); link.send({ t: 'server', id: talk.id, rev: talk.rev, mark: talk.mark, keep: true }); return; }
+    if (who === 'tablet' && m.has.rev && m.has.clean && !tried.tablet) {
+      tried.tablet = true; sync = { k: 'server', who }; paint(); const d = await Places.versions.get(talk.id, m.has.rev); if (n !== checks) return;
+      if (d && markOf(d) === m.has.mark) { try { await install(d, m.has.rev); return check2(true); } catch (e) { note = e.message; } }
+    }
+    offer(who);
+  }
+  function ready(mark) { use = mark; sync = { k: 'ready' }; note = ''; const both = mark === talk.mark && far?.has?.mark === mark; if (both) agreed(talk.id, mark); link.send({ t: 'ready', id: talk.id, mark, both }); if (PR.on && !TWIN.on && !left && markNow() === mark) join2(); paint(); }
+  function agreed(id, mark) { delete kept.base[id]; kept.base[id] = mark; const all = Object.keys(kept.base); if (all.length > 60) delete kept.base[all[0]]; keep(); }
+  /* A newer version goes into the library. Work here that is nowhere else is kept beside it. */
+  async function install(d, rev) { passing = true; try { const copy = await Places.versions.put(d, rev, deck.id === d.id && !TWIN.guest); if (copy) toast(`Your other version is kept as “${copy}”`); } finally { passing = false; } }
+
+  /* ---- what can be done about a difference, and how long it takes */
+  const WIFI = 6e6, SETUP = 12, wire = n => n * 1.36 + 2000, secs = n => wire(n) / (rate || 60000), wifiSecs = n => SETUP + wire(n) / WIFI, lanes = () => !!window.Capacitor?.Plugins?.WifiLane && peer?.lane && !kept.nolane;
+  const time = s => s < 8 ? 'a few seconds' : s < 55 ? `about ${Math.ceil(s / 10) * 10} seconds` : s < 90 ? 'about a minute' : `about ${Math.round(s / 60)} minutes`;
+  /* The first message after a pause wakes the radio, so two go ahead of the ones that are timed. */
+  async function speed() { if (rate) return; await link.ping(); await link.ping(); let a = 1e9, b = 1e9; const pad = 'x'.repeat(24000); for (let i = 0; i < 2; i++) { a = Math.min(a, await link.ping() || 1e9); b = Math.min(b, await link.ping({ pad }) || 1e9); } if (b < 1e9) rate = clamp(24000 / Math.max(b - a, 4) * 1000, 4000, 4e6); }
+  const asked = new Map(), weigh = (mark, ids) => new Promise(ok => { const n = asked.size + 1; asked.set(n, ok); link.send({ t: 'weigh', n, mark, ids }); });
+  async function offer(who) {
+    const n = checks; sync = { k: 'checking' }; paint(); await speed(); const need = far.has ? await DeviceFiles.lacks(far.files) : [], w1 = await DeviceFiles.weight(decks.get(talk.mark), talk.mark, far.lacks), w2 = far.has && who !== 'files' ? await weigh(far.has.mark, need) : 0; if (n !== checks || !link.on) return;
+    rate ||= 60000; sync = { k: 'offer', who, need, w1, w2 }; if ((who === 'files' || !far.has) && secs(w1) < 12 && !note) return move('send', talk.mark, !talk.demo, w1); /* nothing to decide */ paint();
+  }
+  const btPipe = { write: text => link.write(text), piece: 9000, ahead: 40000 };
+  async function move(dir, mark, keepIt, size, wifi) {
+    const n = ++checks; note = ''; sync = { k: 'moving', dir, n: 0, of: size, wifi, joining: !!wifi }; paint(); const was = sync, info = { mark, keep: keepIt };
+    try {
+      const pipe = wifi ? await lane.open() : btPipe; if (n !== checks) return; was.joining = false; was.t0 = performance.now(); paint(); sync = was;
+      if (dir === 'send') { const d = decks.get(mark); await DeviceFiles.send(pipe, d, { ...info, title: d.title, rev: talk.clean ? talk.rev : 0 }, far.lacks, moving); if (n === checks) { lane.close(); link.send({ t: 'check' }); } }
+      else link.send({ t: 'give', ...info, ids: await DeviceFiles.lacks(far.files), wifi: !!wifi, rev: far.has.clean ? far.has.rev : 0 });
+    } catch (e) { if (n === checks) fell(e.message); }
+  }
+  let toldAt = 0;
+  function moving(n, of) { if (sync?.k !== 'moving') return; sync.n = n; sync.of = of || sync.of; const now = performance.now(); if (now - toldAt > 250 || n >= of) { toldAt = now; paint(); } }
+  function fell(why) { lane.close(); DeviceFiles.stop(); if (!link.on || !far) { sync = null; paint(); return; } note = why === 'Stopped' ? '' : why; checks++; offer(far.held && (!far.has || far.has.mark === talk.mark || chosen === pairNow()) ? 'files' : behind(talk, far.has)); }
+  /* The older version on both, for this talk only: the device that is ahead gets it, and keeps its own. */
+  async function older(which) {
+    if (which === 'tablet') chosen = pairNow();
+    if (which === 'tablet') { if (talk.rev && talk.clean && !tried.old) { tried.old = true; sync = { k: 'server', who: 'laptop' }; paint(); link.send({ t: 'server', id: talk.id, rev: talk.rev, mark: talk.mark, keep: false }); return; } return move('send', talk.mark, false, sync.w1); }
+    const h = far.has, n = checks, size = sync.w2; if (h.rev && h.clean) { sync = { k: 'server', who: 'tablet' }; paint(); const d = await Places.versions.get(talk.id, h.rev); if (n !== checks) return; if (d && markOf(d) === h.mark) { hold(h.mark, norm(d)); return ready(h.mark); } } move('get', h.mark, false, size);
+  }
+  /* A version has arrived whole. */
+  async function arrived(d, w) { hold(w.mark, d); if (w.keep && !d.demo) await install(d, w.rev); if (!tablet) return; lane.close(); if (still) { sync = null; carryOn(); return; } if (w.keep) check2(true); else ready(w.mark); }
+
+  /* ---- Wi-Fi between the two, for something large: the tablet makes a network of its own, and tells the laptop its
+     password over Bluetooth. It lasts as long as the transfer. */
+  const lane = tablet ? {
+    P: window.Capacitor.Plugins.WifiLane, up: false, wait: null,
+    pipe: { write: text => lane.P.send({ text }).then(() => true, () => false), piece: 150000, ahead: 3e6 },
+    async open() {
+      if (!lane.heard) { lane.heard = true; lane.P.addListener('lane', m => { if (m.what === 'connected') lane.wait?.ok(lane.pipe); else if (lane.wait || lane.up) { lane.up = false; lane.wait?.no(Error('The Wi-Fi connection was lost')); if (sync?.k === 'moving' && sync.wifi) fell('The Wi-Fi connection was lost.'); } }); lane.P.addListener('line', m => hear(m.text, lane.pipe)); }
+      const key = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); let a; try { a = await lane.P.start({ key }); } catch (e) { throw Error(e.message || 'The tablet could not start a Wi-Fi network.'); } lane.up = true; let late;
+      const got = new Promise((ok, no) => { lane.wait = { ok, no }; late = setTimeout(() => no(Error('The laptop did not join the tablet’s Wi-Fi in time.')), 75000); }); link.send({ t: 'lane', ...a, key }); try { return await got; } finally { clearTimeout(late); lane.wait = null; }
+    },
+    close() { if (!lane.up) return; lane.up = false; lane.wait?.no(Error('Stopped')); lane.P.stop().catch(() => {}); link.send({ t: 'lanedown' }); }
+  } : {
+    P: window.desktop.lane, pipe: { write: text => lane.P.send(text), piece: 150000, ahead: 3e6 },
+    async join(m) { lane.P.on(e => { if (e.what === 'line') hear(e.text, lane.pipe); }); const r = await lane.P.join({ ssid: m.ssid, pass: m.pass, sae: m.sae, port: m.port, addresses: m.addresses, key: m.key }).catch(e => ({ error: e.message })); if (r.error) link.send({ t: 'nolane', why: r.error }); }, close() { lane.P?.leave(); }
+  };
+  const part = (m, pipe) => DeviceFiles.take(m, pipe, { arrived, tell: tablet ? moving : null, failed: tablet ? why => fell(why) : null });
+  function hear(text, pipe) { let m; try { m = JSON.parse(text); } catch { return; } if (DeviceFiles.types.includes(m.t)) part(m, pipe); }
+
+  /* ================================================================ the link */
+  const link = makeLink(port, {
+    hello() { myAgo = Math.round(performance.now() - moved); return { role, page: 'sidequest', v: 1, version, lane: !!lane.P, show: TWIN.on && PR.on ? { ...showing, demo: deck.demo || null, sid: PR.shown, ago: myAgo } : null }; },
+    up(m, name) {
+      join.up(); peer = { name: name || (tablet ? 'the laptop' : 'the tablet'), page: m.page, ok: m.page === 'sidequest' && m.v === 1, version: m.version, lane: m.lane }; const gone = lostAt; lostAt = 0; fresh(); still = null; rate = 0; sync = null; if (!peer.ok) return paint();
+      const there = m.show, here = TWIN.on && PR.on;
+      if (here && there?.mark === showing.mark) { roles({ lead: myAgo < there.ago || myAgo === there.ago && tablet, sim: tablet }); snapshot(); if (gone && tablet) toast('The laptop is back'); }
+      else if (tablet) { if (here) TWIN.on = false; if (there && !owe && !here) still = there; else { if (there) link.send({ t: 'stop' }); check2(); } } owe = false; paint();
+    },
+    down(why, more, was) {
+      join.down(why, more); peer = null; sync = null; still = null; checks++; DeviceFiles.stop('The connection was lost'); lane.close(); asked.clear();
+      if (was && TWIN.on) { lostAt = Date.now(); fresh(); roles({ lead: true, sim: true }); if (!tablet) { for (const r of decisionSession.runs.values()) r.alone(); stepDecisions(); } else toast('The laptop is out of reach. Carry on: it catches up when it is back'); } paint();
+    },
+    message(m) {
+      if (DeviceFiles.types.includes(m.t)) return part(m, btPipe); const f = (tablet ? T : L)[m.t] || B[m.t]; if (f) return f(m); if (!TWIN.on || !PR.on) return; m = even(m);
+      if (m.t === 'values' || m.t === 'decision') { if (!TWIN.sim) heardValues(m); return; } if (m.t === 'set' || m.t === 'act') { if (!TWIN.sim) return; if (m.t === 'set') heardInputs(m); else { const r = decisionSession.runs.get(m.id); if (r && ['fire', 'clear'].includes(m.k)) { r[m.k](...m.a); stepDecisions(); } } return; }
+      if (TWIN.lead) { clearTimeout(restate); restate = setTimeout(snapshot, 300); return; } heardAt = performance.now(); inbox.push(m); drain();
+    }
+  });
+  const B = {   /* both */
+    lead(m) { if (!TWIN.on) return; if (m.n > turn || m.n === turn && TWIN.screen) { turn = m.n; heardAt = performance.now(); if (TWIN.lead) yieldTo(); } }, here: m => { if (TWIN.on && PR.on) check(m); }, again: () => { if (TWIN.on) snapshot(); },
+    async weigh(m) { const d = decks.get(m.mark); link.send({ t: 'weight', n: m.n, size: d ? await DeviceFiles.weight(d, m.mark, m.ids) : 0 }); }, weight(m) { asked.get(m.n)?.(m.size); asked.delete(m.n); }
+  };
+  const T = {   /* what the tablet hears */
+    mine: decide, press: m => act(m.act), nolane: m => lane.wait?.no(Error(m.why)), failed: m => { if (sync?.k === 'moving') fell(m.why); }, left() { if (!TWIN.on) return; TWIN.on = false; left = true; showing = null; if (PR.on) { applyBuildState(); toast('The laptop has stopped showing the slides'); } sync = { k: 'ready' }; paint(); }
+  };
+  const L = {   /* what the laptop hears */
+    talk: mine, check: () => talk && mine(talk), ready(m) { if (m.both) agreed(m.id, m.mark); }, say(m) { said = m; paint(); }, start: show, stop() { if (TWIN.on) quit(); }, lane: m => lane.join(m), lanedown: () => lane.close(), halt: () => DeviceFiles.stop(), carry() { if (TWIN.on) { fresh(); roles({ lead: true, sim: false }); snapshot(); } },
+    async server(m) { const d = await Places.versions.get(m.id, m.rev); if (d && markOf(d) === m.mark) { hold(m.mark, norm(d)); if (m.keep) try { await install(d, m.rev); } catch (e) { toast(e.message); } } if (talk) mine(talk); },
+    async give(m) { try { const d = decks.get(m.mark); if (!d) throw Error('The laptop no longer has that version'); await DeviceFiles.send(m.wifi ? lane.pipe : btPipe, d, { mark: m.mark, keep: m.keep, title: d.title, rev: m.rev }, m.ids); } catch (e) { link.send({ t: 'failed', why: e.message }); } }
+  };
+  const join = makeJoin(port, link, { kept, keep, changed: () => paint(), words: { page: 'Side quest', open: tablet ? 'open Side quest in the Windows app, choose <b>Show the tablet’s slides</b> from ▾ beside Present,' : 'open Side quest, choose <b>Present with a laptop</b> from ▾ beside Present', alone: 'You can carry on from this laptop. The tablet catches up when it is back.', first: tablet ? 'On the laptop, open Side quest in the Windows app and choose <b>Show the tablet’s slides</b> from ▾ beside Present.' : '' } });
+
+  /* ================================================================ what is on the screen
+     The tablet has a dialog, the laptop a page of its own. While connected both show what the tablet says. */
+  let dlg = null, page = null, said = null, shown = '', saidWas = '';
+  const btn = ([a, text, main]) => `<button type="button" data-act="${a}"${main ? ' class="primary"' : ''}>${esc(text)}</button>`, mb = n => n < 1e6 ? Math.max(1, Math.round(n / 1000)) + ' kB' : (n / 1e6).toFixed(1) + ' MB';
+  const when = t => t ? ago(t) : 'earlier';
+  function message() {   /* { h, p, note, bar, b } */
+    const title = `“${talk?.title || deck.title}”`; if (still && sync?.k !== 'moving') return { h: 'The laptop is still showing slides', p: `“${still.title}” went on there while this tablet was away.`, b: [['carry', 'Carry on from there', 1], ['stopit', 'Stop it']] };
+    if (!sync || sync.k === 'checking') return { h: 'Checking the version', p: 'Making sure both devices have the same slides.' };
+    if (sync.k === 'server') return { h: `The ${sync.who} is getting it from the server`, p: title + '.' };
+    if (sync.k === 'moving') {
+      const { n, of, t0, wifi, dir, joining } = sync, spent = t0 ? (performance.now() - t0) / 1000 : 0, leftS = n > of * .04 && spent > 1.5 ? (of - n) * spent / n : wifi ? wire(of - n) / WIFI : secs(of - n);
+      return { h: joining ? 'Connecting the two over Wi-Fi' : dir === 'send' ? 'Sending it to the laptop' : 'Getting it from the laptop', p: joining ? 'The laptop leaves its own Wi-Fi for a moment, and goes back afterwards.' : `${mb(n)} of ${mb(of)}, ${time(leftS)} left`, bar: joining ? null : of ? n / of : 0, b: [['halt', 'Cancel']] };
+    }
+    if (sync.k === 'offer') {
+      const { who, w1, w2 } = sync, H = far.has, both = who === 'both', b = [], ways = (a, text, w, main) => { const s = secs(w); if (s > 60 && lanes()) { b.push([a + 'wifi', `${text} over Wi-Fi, ${time(wifiSecs(w))}`, main], [a, `Over Bluetooth, ${time(s)}`]); } else b.push([a, s < 8 ? text : `${text}, ${time(s)}`, main]); };
+      if (who === 'files') { ways('files', 'Send them', w1, 1); return { h: `The laptop lacks ${far.lacks.length === 1 ? 'an attachment' : far.lacks.length + ' attachments'}`, p: `The slides of ${title} are the same.`, note, b }; }
+      if (both) { ways('minetoo', 'Use the tablet’s on both', w1, talk.updated >= H.updated); ways('theirstoo', 'Use the laptop’s on both', w2, talk.updated < H.updated); return { h: 'The two versions are different', p: `The tablet’s was changed ${when(talk.updated)}, the laptop’s ${when(H.updated)}. For this talk both use the one you choose, and each keeps its own.`, note, b }; }
+      const no = tried[who] ? ` The ${who} could not get the new one from the server.` : '';
+      if (who === 'laptop') { ways('send', H ? 'Send the new one' : 'Send it', w1, 1); if (H) ways('theirstoo', 'Use the older one on both', w2); } else { ways('get', 'Get the new one', w2, 1); ways('minetoo', 'Use the older one on both', w1); } if (no) b.push(['retry', 'Try the server again']);
+      return { h: H ? `The ${who} has an older version` : 'The laptop does not have this presentation', p: (H ? `${title} is newer on the ${who === 'laptop' ? 'tablet' : 'laptop'}.` : title + '.') + no, note, b };
+    }
+    const sel = !PR.on && S(st.sel), guest = use !== talk.mark; return { h: 'Ready', p: guest ? `Both use the ${behind(talk, far.has) === 'both' ? '' : 'older '}version of ${title} from the laptop for this talk. Yours stays as it is.` : far?.has && far.has.mark !== use ? `Both use ${title} as it is on the tablet for this talk. The laptop keeps its own version.` : `${title} is the same on both.`, b: PR.on ? [['joinin', 'Show it on the laptop', 1]] : [['start', 'Start presenting', 1], ...(!guest && sel && sel.id !== firstSlide() && !sel.hidden ? [['from', 'From the selected slide']] : [])] };
+  }
+  const html = m => `<h2>${esc(m.h)}</h2>${m.note ? `<p class="tw-note">${esc(m.note)}</p>` : ''}${m.p ? `<p>${esc(m.p)}</p>` : ''}${m.bar != null ? `<div class="tw-bar" role="progressbar" aria-valuenow="${Math.round(m.bar * 100)}"><i style="width:${(m.bar * 100).toFixed(1)}%"></i></div>` : ''}${m.b?.length ? `<div class="tw-b">${m.b.map(btn).join('')}</div>` : ''}`;
+  const wrong = () => peer.page === 'sidequest' ? '<h2>The two apps are different versions</h2><p>Update Linkboard on both, then connect again.</p>' : `<h2>The ${tablet ? 'laptop' : 'tablet'} has something else open</h2><p>Open Side quest there and choose <b>${tablet ? 'Show the tablet’s slides' : 'Present with a laptop'}</b>.</p>`;
+  function words() {
+    if (!peer) return join.view(!!lostAt)[2]; if (!peer.ok) return wrong(); if (tablet) return html(message());
+    return finished && !DeviceFiles.busy ? '<h2>The talk has ended</h2><p>The tablet can start again at any time.</p>' : said ? html(said) : '<h2>Connected</h2>';
+  }
+  function paint() {
+    if (!active) return; if (tablet && peer?.ok && !TWIN.on) { const m = message(), text = JSON.stringify(m); if (text !== saidWas) { saidWas = text; link.send({ t: 'say', ...m }); } } else saidWas = '';
+    const who = peer ? `Connected to ${esc(peer.name)}` : '', body = words(), foot = tablet ? `${btn(['off', peer ? 'Disconnect' : 'Stop waiting'])}${btn(['close', 'Close'])}` : `${screens.length > 1 ? `<label>Show on <select data-screen>${screens.map(s => `<option value="${s.id}"${s.id === (kept.screen ?? screens.find(x => x.here)?.id) ? ' selected' : ''}>${esc(s.label)}</option>`).join('')}</select></label>` : ''}${peer ? btn(['other', 'Use another tablet']) : ''}${btn(['off', 'Close'])}`;
+    const all = `<div class="tw-in"><small class="tw-who"${peer ? '' : ' hidden'}>${who}</small><div class="tw-say">${body}</div><footer>${foot}</footer></div>`, el = tablet ? dlg : page; if (el && all !== shown) { shown = all; const f = document.activeElement?.dataset?.act; el.innerHTML = all; if (f && el.contains(el.querySelector(`[data-act="${f}"]`))) el.querySelector(`[data-act="${f}"]`).focus(); }
+    if (page) page.hidden = PR.on; chips();
+  }
+  /* In the presenter's view, the bar and beside Present: whether the laptop is there. */
+  const stateNow = () => !peer ? ['wait', TWIN.on ? 'Laptop out of reach' : tablet ? 'Waiting for the laptop' : ''] : TWIN.on ? ['good', 'Showing on ' + peer.name] : sync?.k === 'moving' ? ['wait', `Sending, ${Math.round(100 * sync.n / (sync.of || 1))}%`] : sync?.k === 'ready' ? ['good', 'Laptop ready'] : sync?.k === 'offer' ? ['bad', 'Laptop needs an answer'] : ['wait', peer.name];
+  const spot = () => { const [c, text] = stateNow(); return `<i class="tw-dot ${c}"></i><span>${esc(text)}</span>`; };
+  TWIN.row = () => tablet && active ? `<div class="ps tw-row"><div>${spot()}</div>${TWIN.on ? '' : '<button type="button" data-tw="open">Open</button>'}</div>` : '';
+  let chip = null, meet = null, rowWas = '';
+  function chips() {
+    if (!tablet) { pill.innerHTML = `<i class="tw-dot ${peer ? 'good' : 'wait'}"></i><span>${peer ? 'Shown by ' + esc(peer.name) : 'Tablet out of reach. Carry on here'}</span>`; return; }
+    if (!chip) { chip = document.createElement('button'); chip.className = 'tb tw-chip'; chip.type = 'button'; chip.onclick = openUp; $('#actions').insertBefore(chip, $('#actions [data-cmd=present-start]')); meet = document.createElement('button'); meet.type = 'button'; meet.className = 'tw-meet'; meet.dataset.tw = 'open'; $('#meetingBar .meetRow').insertBefore(meet, $('#moreMeeting')); }
+    chip.hidden = !active; meet.hidden = !active; const h = spot(); if (chip.dataset.h !== h) { chip.dataset.h = h; chip.innerHTML = h; meet.innerHTML = h.replace(/<span>.*/, ''); meet.title = chip.title = stateNow()[1]; meet.setAttribute('aria-label', stateNow()[1]); }
+    const row = $('#ppanel .tw-row'), now = TWIN.row(); if (PR.on && now !== rowWas) { rowWas = now; if (row) row.outerHTML = now; else if (PR.panel && now) renderPanel(); }
+  }
+  const pill = document.createElement('div'); pill.className = 'tw-pill'; if (!tablet) presentEl.append(pill);
+  presentEl.addEventListener('click', e => { if (e.target.closest('[data-tw=open]')) { e.stopPropagation(); if (!TWIN.on) openUp(); else toast(stateNow()[1]); } }, true);
+
+  const moves = { send: () => move('send', talk.mark, !talk.demo, sync.w1), files: () => move('send', talk.mark, !talk.demo, sync.w1), get: () => move('get', far.has.mark, true, sync.w2), minetoo: () => older('tablet'), theirstoo: () => older('laptop') };
+  async function act(a) {
+    if (a === 'close') return shut(); if (a === 'off') return end(); const at = sync?.k; if (a === 'halt') { if (at === 'moving') { link.send({ t: 'halt' }); fell('Stopped'); } return; } if (a === 'carry') { if (still) carryOn(); return; } if (a === 'stopit') { if (still) { still = null; link.send({ t: 'stop' }); check2(); } return; }
+    if (a === 'start' || a === 'from') { if (at === 'ready' && !PR.on) { dlg?.close(); present(a === 'from' ? st.sel : firstSlide()); } return; } if (a === 'joinin') { if (at === 'ready' && PR.on && !TWIN.on) { left = false; if (markNow() === use) { dlg?.close(); join2(); } else { check2(); toast('The laptop is getting the slides on show here'); } } return; } if (at !== 'offer') return;
+    if (a === 'retry') return check2(); if (moves[a]) return moves[a](); if (a.endsWith('wifi')) { const k = a.slice(0, -4), from = k === 'get' || k === 'theirstoo'; if (k === 'minetoo') chosen = pairNow(); move(from ? 'get' : 'send', from ? far.has.mark : talk.mark, k === 'send' || k === 'get' || k === 'files' && !talk.demo, from ? sync.w2 : sync.w1, true); }
+  }
+  async function press(e) { const b = e.target.closest('button'); if (!b) return; if (b.dataset.act === 'other' && peer) await port.drop(); if (await join.press(b)) return; const a = b.dataset.act; if (!a) return; if (tablet || ['off', 'close'].includes(a)) act(a); else link.send({ t: 'press', act: a }); }
+  async function openUp() {
+    if (!started) { started = true; await link.start(); } const first = !active; active = true; shown = '';
+    if (tablet) { if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'twindlg'; dlg.className = 'pl-dlg'; document.body.append(dlg); dlg.onclick = e => { if (e.target === dlg) shut(); else press(e); }; } paint(); if (!dlg.open) dlg.showModal(); }
+    else { finished = false; if (!page) { page = document.createElement('section'); page.id = 'twin'; document.body.append(page); page.onclick = press; page.onchange = e => { if (e.target.matches('[data-screen]')) { kept.screen = +e.target.value; keep(); } }; } screens = await stage?.screens().catch(() => []) || []; if (!screens.some(s => s.id === kept.screen)) delete kept.screen; paint(); }
+    if (first) join.begin(); else if (tablet && peer?.ok && !TWIN.on && !sync) check2();
+  }
+  const shut = () => { if (tablet) dlg.close(); else end(); };
+  async function end() { if (TWIN.on) return; active = false; checks++; DeviceFiles.stop(); lane.close(); peer = null; sync = still = said = null; if (dlg?.open) dlg.close(); page?.remove(); page = null; if (chip) chip.hidden = meet.hidden = true; if (PR.panel && PR.on) renderPanel(); if (!tablet) stage?.hide(); await join.end(); }
+  if (!tablet) document.addEventListener('keydown', e => { if (e.key === 'Escape' && page && !PR.on) { e.stopImmediatePropagation(); if (finished) { finished = false; stage?.hide(); paint(); } else end(); } }, true);
+  addEventListener('pagehide', () => { if (active) port.close(); });
+  return { menu: () => [{ sep: true }, tablet ? { label: 'Present with a laptop…', fn: openUp } : { label: 'Show the tablet’s slides…', fn: openUp }], open: openUp, link, get state() { return { active, peer, sync, use, talk, far, showing, still, lead: TWIN.lead, on: TWIN.on, sim: TWIN.sim, q: q.length, rate }; } };
+})();
 
 /* ------------------------------------------------------------------ toast + boot */
 let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.remove('act'); t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2800); }
