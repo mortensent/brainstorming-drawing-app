@@ -56,3 +56,16 @@ The Windows job in `.github/workflows/test.yml` builds both downloads, installs 
 installed copy. To release: raise `version` in `desktop/package.json`, push, wait for the run, then
 `bash desktop/publish.sh`. Installed copies look for a newer version at start and every six hours, and install it when
 they are closed.
+
+## Bluetooth test
+
+The logo menu has a **Bluetooth test** in the Windows and Android apps. It links a tablet to a laptop without a network,
+keeps four sample slides together on both screens, and measures how fast the link is and how it recovers from a drop.
+
+Pages cannot open this kind of Bluetooth connection, so a small program holds it: `desktop/helper/Bluetooth.cs`, built
+into `LinkboardBluetooth.exe` by `desktop/helper/build.cjs` with the C# compiler that is part of Windows. `main.js`
+starts it and passes lines of JSON through its pipes. On the tablet the same is done by `BluetoothLink.java`. Both use
+the service `9ae6350d-ff5e-4ade-b04f-3350c2e5d2e4`. The messages themselves are in `src/shared/link.js`.
+
+`node tests/link.cjs` runs both ends against a simulated radio, and the `tablet` part of `desktop/test/app.cjs` runs the
+app against a stand-in for the helper. The build machine has no radio: there the installed app only has to say so.

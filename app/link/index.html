@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bluetooth test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --canvas:#f3f4f6;--dot:#d3d7de;--panel:rgba(255,255,255,.88);--surface:#ffffff;--field:#f2f3f6;--field-h:#e9ebf0;
+  --line:rgba(15,23,42,.08);--line2:rgba(15,23,42,.13);--ink:#0f172a;--ink2:#334155;--muted:#56647a;--faint:#6b7688;
+  --accent:#6366f1;--accent-soft:rgba(99,102,241,.12);--accent-ink:#4f46e5;--accent-fill:#4f46e5;--hover:rgba(15,23,42,.05);
+  --shadow:0 0 0 1px rgba(15,23,42,.05),0 2px 4px rgba(15,23,42,.04),0 12px 32px -8px rgba(15,23,42,.16);
+  --node-shadow:drop-shadow(0 1px 1px rgba(15,23,42,.06)) drop-shadow(0 3px 8px rgba(15,23,42,.07));
+  --font:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --st-todo:#94a3b8;--st-doing:#3b82f6;--st-done:#10b981;--st-blocked:#ef4444;color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --canvas:#0b0d11;--dot:#232831;--panel:rgba(21,24,30,.88);--surface:#171b22;--field:#20252d;--field-h:#272d36;
+  --line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--ink:#e9ecf2;--ink2:#c5cbd6;--muted:#a3acbc;--faint:#8a94a6;
+  --accent:#818cf8;--accent-soft:rgba(129,140,248,.16);--accent-ink:#a5b4fc;--accent-fill:#5b52ea;--hover:rgba(255,255,255,.06);
+  --shadow:0 0 0 1px rgba(255,255,255,.05),0 12px 32px -8px rgba(0,0,0,.65);
+  --node-shadow:drop-shadow(0 1px 2px rgba(0,0,0,.45)) drop-shadow(0 4px 12px rgba(0,0,0,.3));
+  --st-doing:#60a5fa;--st-done:#34d399;--st-blocked:#f87171;color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --canvas:#0b0d11;--dot:#232831;--panel:rgba(21,24,30,.88);--surface:#171b22;--field:#20252d;--field-h:#272d36;
+  --line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--ink:#e9ecf2;--ink2:#c5cbd6;--muted:#a3acbc;--faint:#8a94a6;
+  --accent:#818cf8;--accent-soft:rgba(129,140,248,.16);--accent-ink:#a5b4fc;--accent-fill:#5b52ea;--hover:rgba(255,255,255,.06);
+  --shadow:0 0 0 1px rgba(255,255,255,.05),0 12px 32px -8px rgba(0,0,0,.65);
+  --node-shadow:drop-shadow(0 1px 2px rgba(0,0,0,.45)) drop-shadow(0 4px 12px rgba(0,0,0,.3));
+  --st-doing:#60a5fa;--st-done:#34d399;--st-blocked:#f87171;color-scheme:dark;}
+
+.logo.apps{cursor:pointer;position:relative;transition:box-shadow .12s,transform .12s}
+.logo.apps:hover,.logo.apps:focus-visible,.logo.apps.open{box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 0 0 3px var(--accent-soft);outline:0}
+.logo.apps::after{content:"";position:absolute;right:-5px;bottom:-4px;width:11px;height:11px;border-radius:50%;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2.5 4l2.5 2.5L7.5 4' fill='none' stroke='%2364748b' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center/9px no-repeat;box-shadow:0 0 0 1px var(--line2)}
+#appsw{position:fixed;z-index:120;width:min(330px, calc(100vw - 16px));max-height:calc(100dvh - 80px);overflow:auto;padding:6px;border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow),0 18px 40px -12px rgba(0,0,0,.35);display:none;font-family:var(--font)}
+#appsw.on{display:block}
+#appsw .ah{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 10px 6px}
+#appsw a{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px;color:inherit;text-decoration:none}
+#appsw a:hover,#appsw a:focus-visible{background:var(--hover);outline:0}
+#appsw a.cur{background:var(--accent-soft)}
+#appsw .ai{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+#appsw .ai svg{width:21px;height:21px}
+#appsw .at{flex:1;min-width:0}
+#appsw b{display:block;font-size:14px;font-weight:650}
+#appsw small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+#appsw .ck{color:var(--accent-ink);font-weight:700;font-size:12px}
+#appsw .ft{font-size:11.5px;line-height:1.45;color:var(--muted);padding:9px 10px 6px;margin-top:4px;border-top:1px solid var(--line)}
+#appsw .update-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px}
+#appsw [data-update-check]{border:0;border-radius:9px;background:var(--accent-soft);color:var(--accent-ink);font:inherit;font-weight:600;min-height:42px;padding:8px 12px;cursor:pointer}
+#appsw [data-update-check]:disabled{opacity:.6;cursor:wait}
+#appsw [role=status]:not(:empty){margin-top:6px;font-size:13px}
+#appsw a.tool{font-size:13px;font-weight:600;color:var(--accent-ink);min-height:42px}
+
+*{box-sizing:border-box}[hidden]{display:none!important}
+:root{--good:light-dark(#15803d,#4ade80);--fair:light-dark(#b45309,#fbbf24);--poor:light-dark(#b42318,#fda29b)}
+html,body{height:100%;margin:0;background:var(--canvas);color:var(--ink);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;border-radius:10px;background:var(--field);min-height:44px;padding:8px 16px;font-weight:600}button:hover{background:var(--field-h)}button:disabled{opacity:.5;cursor:default}
+button.primary,#next{background:var(--accent-fill);color:#fff}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#titlebar{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--surface);border-bottom:1px solid var(--line2);flex:none}
+.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#60a5fa,#1d4ed8);display:grid;place-items:center;flex:none;margin-right:6px}.logo svg{width:19px;height:19px}
+h1{font-size:15px;font-weight:650;margin:0;flex:1;white-space:nowrap}h2{font-size:16px;margin:0 0 6px;line-height:1.3;text-wrap:balance}
+#state{display:flex;align-items:center;gap:8px;font-weight:600;min-width:0;text-align:right}#state::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--faint);flex:none}#state.up::before{background:var(--good)}#state.busy::before{background:var(--fair)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;padding:16px;overflow:auto}
+#talk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-width:0;min-height:0}
+#stage{position:relative;width:100%;aspect-ratio:16/9;max-width:calc((100dvh - 175px)*16/9);border-radius:10px;overflow:hidden;background:#0b1020;box-shadow:0 0 0 1px var(--line2);touch-action:none;user-select:none;-webkit-user-select:none}
+#slides,#slides svg,#ink{position:absolute;inset:0;width:100%;height:100%;display:block}#ink{pointer-events:none}
+#stage:fullscreen{max-width:none;border-radius:0}
+#drive{display:flex;gap:10px;width:100%;max-width:calc((100dvh - 175px)*16/9);align-items:center;flex-wrap:wrap}#next{flex:1 1 130px;min-height:56px;font-size:18px}#back{min-height:56px;min-width:64px;font-size:18px}
+#load{flex:2 1 220px;display:flex;flex-direction:column;font-size:14px;color:var(--ink2)}#load input{width:100%;height:30px;accent-color:var(--accent-fill)}
+aside{display:flex;flex-direction:column;gap:12px;min-width:0}aside section{background:var(--surface);border-radius:14px;box-shadow:0 0 0 1px var(--line2);padding:16px}aside p{margin:0 0 12px;color:var(--ink2)}aside p:last-child{margin:0}
+aside section button{width:100%;margin-top:8px}ol{margin:0;padding-left:20px;color:var(--ink2)}#join ol li{margin-bottom:8px}#join ol+button{margin-top:4px}
+.dev{display:flex;justify-content:space-between;gap:10px;text-align:left;align-items:center}.dev small{font-weight:400;color:var(--muted)}
+#results:not(:empty){margin-top:14px}.row{padding:9px 0;border-top:1px solid var(--line2)}.row>div{display:flex;justify-content:space-between;gap:10px;font-weight:600}.row b{white-space:nowrap}.row small{display:block;color:var(--muted);font-size:13px;line-height:1.4}
+.good b{color:var(--good)}.fair b{color:var(--fair)}.poor b{color:var(--poor)}#results .sum{font-weight:600;padding-bottom:10px;margin:0;color:var(--ink)}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start}#talk{justify-content:start;min-height:auto}#state{line-height:1.25}body.alone aside{order:-1}}
+
+</style></head>
+<body>
+<header id="titlebar"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 7.5l11 9L12 21V3l5.5 4.500-11 9"/></svg></div><h1>Bluetooth test</h1><span id="state" role="status"></span></header>
+<main>
+ <section id="talk"><div id="stage"><div id="slides"></div><canvas id="ink"></canvas></div>
+  <div id="drive"><button type="button" id="back" aria-label="Back">←</button><button type="button" id="next">Next →</button><label id="load"><span></span><input type="range" min="0" max="16" step="0.5" aria-label="Motor current"></label><button type="button" id="full">Full screen</button></div>
+ </section>
+ <aside><section id="join"></section><section id="test" hidden><h2>Measure the link</h2><p id="how"></p><button type="button" id="run" class="primary"></button><div id="results"></div><button type="button" id="copy" hidden>Copy the results</button></section><section id="drops" hidden><h2>Dropped connections</h2><p>Switch Bluetooth off and on, or walk out of range, and see how long it takes to come back.</p><ol></ol></section></aside>
+</main>
+<script>(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// The same pages run in standalone exports, browsers and the bundled Android WebView.
+const nativeApp = window.Capacitor?.isNativePlatform?.() === true;
+// Served by a computer that answers /api, directly or through the Windows app.
+const hosted = /^https?:$|^app:$/.test(location.protocol) && !nativeApp;
+// The address may ask for a document kept elsewhere (places.js). It is taken out before an app reads the rest.
+const askedPlace = (() => {
+  try {
+    const url = new URL(location.href), place = url.searchParams.get('place');
+    if (place) { url.searchParams.delete('place'); history.replaceState(null, '', url); }
+    return place;
+  } catch { return null; }
+})();
+function appPage(path) {
+  return nativeApp && path.endsWith('/') ? path + 'index.html' : path;
+}
+function presentationTarget() {
+  return nativeApp ? window : window.open('about:blank', '_blank');
+}
+function downloadBlob(name, blob) {
+  if (nativeApp) {
+    saveDocument(name, blob).catch(e => toast('Could not save file. ' + e.message));
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+}
+function download(name, text, type) {
+  downloadBlob(name, new Blob([text], { type }));
+}
+async function saveDocument(name, blob) {
+  const files = window.Capacitor.Plugins.Documents;
+  const result = await files.create({ name, type: blob.type.split(';')[0] });
+  if (result?.cancelled) return;
+  try {
+    // Bound each bridge message even for presentations with large attachments.
+    const size = 384 * 1024;
+    for (let offset = 0; offset < blob.size; offset += size) {
+      const data = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(reader.error);
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.readAsDataURL(blob.slice(offset, offset + size));
+      });
+      await files.write({ data });
+    }
+  } finally {
+    await files.finish();
+  }
+  toast('Saved ' + name);
+}
+// Android back closes the top layer first: a menu, then a dialog, then whatever
+// each app registers in order (presentations, drawers, views). The app is left
+// only when nothing remains open. Handlers return true when they closed something.
+const backLayers = [];
+function appBack() {
+  try {
+    const menu = document.getElementById('menu');
+    if (menu && getComputedStyle(menu).display !== 'none') { menu.style.display = 'none'; return true; }
+    if (typeof closeApps === 'function' && document.querySelector('#appsw.on')) { closeApps(); return true; }
+    const dialog = [...document.querySelectorAll('dialog[open]')].pop();
+    if (dialog) {
+      const cancel = new Event('cancel', { cancelable: true });
+      dialog.dispatchEvent(cancel);
+      if (!cancel.defaultPrevented && dialog.open) dialog.close();
+      return true;
+    }
+    if (typeof UI !== 'undefined' && UI.close()) return true;
+    const editing = document.activeElement;
+    if (editing?.isContentEditable) { editing.blur(); return true; }
+    for (const layer of backLayers) if (layer()) return true;
+  } catch (e) { console.error(e); }
+  return false;
+}
+window.appBack = appBack;
+
+/* ------------------------------------------------------------------ two devices, one talk
+   A link carries messages between a tablet and a laptop. What carries them is a port: Bluetooth in the
+   Android app (the tablet waits) or in the Windows app (the laptop connects). Messages are JSON, one to a line.
+   Bluetooth can take a long time to say that the other device is gone, so both sides send a beat every two
+   seconds, and a link that has been silent for seven is dropped and made again. */
+const LINK_BEAT = 2000, LINK_DEAD = 7000;
+const linkPorts = {
+  tablet() {
+    const b = window.Capacitor.Plugins.BluetoothLink; let n = 0;
+    return {
+      role: 'tablet',
+      async start(on) {
+        b.addListener('link', m => { if (m.what === 'connected') { n = m.n; on.up(m.name); } else if (m.what === 'stopped') { n = 0; on.down('off'); } else if (m.n === n) { n = 0; on.down('lost'); } });
+        b.addListener('line', m => { if (m.n === n) on.line(m.text); });
+      },
+      ready: () => b.state(), allow: () => b.allow(), turnOn: () => b.turnOn(), visible: () => b.showToOthers(), settings: () => b.settings(),
+      async open() { n = 0; try { await b.open(); return null; } catch (e) { return e.code || 'FAILED'; } },
+      send: text => b.send({ text }).then(() => true, () => false), drop: () => b.drop(), close: () => b.close()
+    };
+  },
+  laptop() {
+    const t = window.desktop.tablet; let n = 0, on = null, name = '', early = [];
+    const take = m => { if (n < 0) { early.push(m); return; } if (m.n !== n) return; if (m.what === 'line') on.line(m.text); else if (m.what === 'connected') on.up(name); else { n = 0; on.down(m.what, m); } };
+    return {
+      role: 'laptop',
+      async start(fns) { on = fns; t.on(take); },
+      ready: () => t.list(), settings: () => t.settings(),
+      /* The first news can overtake the answer that says which connection it is about, so it is held until then. */
+      async open(device) { name = device.name; n = -1; early = []; n = await t.connect(device.address).catch(() => 0); for (const m of early.splice(0)) take(m); return n ? null : 'FAILED'; },
+      send: text => t.send(text), drop: async () => { n = 0; await t.close(); on.down('lost'); }, close: async () => { n = 0; await t.close(); }
+    };
+  }
+};
+function makeLink(port, { hello, up, down, message }) {
+  let on = false, heard = 0, said = 0, quiet = 0, pings = 0, timer = 0, tail = Promise.resolve(true); const waiting = new Map();
+  const send = m => { if (!on) return Promise.resolve(false); said = performance.now(); const text = JSON.stringify(m); return tail = tail.then(() => on && port.send(text), () => false); };
+  const ended = (why, more) => { const was = on; on = false; clearInterval(timer); for (const done of waiting.values()) done(NaN); waiting.clear(); down(why, more, was); };
+  const beat = () => { const t = performance.now(); if (t < quiet) { heard = t; return; } if (t - heard > LINK_DEAD) { port.drop(); return; } if (t - said >= LINK_BEAT - 100) send({ t: 'beat' }); };
+  const L = {
+    get on() { return on; }, send,
+    start: () => port.start({
+      up(name) { on = true; heard = said = performance.now(); quiet = 0; tail = Promise.resolve(true); clearInterval(timer); timer = setInterval(beat, LINK_BEAT); send({ t: 'hello', ...hello() }); L.name = name; },
+      down: ended,
+      line(text) {
+        heard = performance.now(); let m; try { m = JSON.parse(text); } catch { return; }
+        if (m.t === 'ping') send({ t: 'pong', n: m.n }); else if (m.t === 'pong') { waiting.get(m.n)?.(performance.now()); waiting.delete(m.n); }
+        else if (m.t === 'quiet') quiet = performance.now() + m.ms; else if (m.t === 'hello') up(m, L.name); else if (m.t !== 'beat') message(m);
+      }
+    }),
+    /* there and back, in milliseconds. NaN when nothing came back. */
+    ping(extra) { if (!on) return Promise.resolve(NaN); const n = ++pings, t = performance.now(); return new Promise(ok => { const late = setTimeout(() => { waiting.delete(n); ok(NaN); }, 6000); waiting.set(n, at => { clearTimeout(late); ok(at - t); }); send({ t: 'ping', n, ...extra }); }); },
+    /* No beats for a while, on either side: Bluetooth goes to sleep then, and waking it takes time. */
+    hush(ms) { send({ t: 'quiet', ms }); quiet = performance.now() + ms; }
+  };
+  return L;
+}
+
+/* ------------------------------------------------------------------ four slides to drive, and ink that fades
+   Both devices draw the slides themselves. Only what changed is sent: which slide, the current, the pen. */
+const X = (x, y, s, size, o = '') => `<text x="${x}" y="${y}" font-size="${size}" fill="#eef2ff" ${o}>${s}</text>`, MUTED = 'fill="#9aa6c7"';
+const heat = (i, t) => 35 + i * i * .672 * (1 - Math.exp(-t / 7));
+function curveSlide(amps) {
+  const x = t => 180 + t / 30 * 1240, y = v => 760 - (v - 20) / 200 * 500, end = heat(amps, 30), hot = end >= 120, col = hot ? '#fb7185' : '#2dd4bf'; let d = '';
+  for (let t = 0; t <= 30; t += .5) d += (d ? 'L' : 'M') + x(t).toFixed(1) + ' ' + y(heat(amps, t)).toFixed(1);
+  return X(110, 140, 'How hot the motor gets', 62, 'font-weight="700"') + X(110, 200, `${amps} A for half an hour`, 34, MUTED) + [40, 80, 120, 160, 200].map(v => `<path d="M180 ${y(v)}H1420" stroke="${v === 120 ? '#fb7185' : '#ffffff'}" stroke-opacity="${v === 120 ? .8 : .14}" stroke-width="2"${v === 120 ? ' stroke-dasharray="12 9"' : ''}/>` + X(160, y(v) + 10, v + ' °C', 26, MUTED + ' text-anchor="end"')).join('')
+    + X(190, y(120) - 14, 'Limit', 26, 'style="fill:#fb7185"') + [0, 10, 20, 30].map(t => X(x(t), 810, t + ' min', 26, MUTED + ' text-anchor="middle"')).join('') + `<path d="${d}" fill="none" stroke="${col}" stroke-width="8" stroke-linejoin="round"/><circle cx="${x(30)}" cy="${y(end)}" r="13" fill="${col}"/>` + X(x(30), y(end) - 32, Math.round(end) + ' °C', 48, `font-weight="700" text-anchor="middle" style="fill:${col}"`);
+}
+const box = (x, name, note, col) => `<rect x="${x}" y="370" width="360" height="190" rx="22" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-width="4"/>` + X(x + 180, 462, name, 44, 'font-weight="650" text-anchor="middle"') + X(x + 180, 512, note, 26, MUTED + ' text-anchor="middle"');
+const SLIDES = [
+  () => X(110, 430, 'Driven from the tablet', 104, 'font-weight="750" letter-spacing="-2"') + X(110, 510, 'Press Next, or swipe across the slide', 42, MUTED),
+  v => curveSlide(v),
+  () => X(110, 140, 'Draw on this slide', 62, 'font-weight="700"') + X(110, 200, 'The pen on the tablet, or the mouse on the laptop', 34, MUTED) + box(110, 'Tablet', 'Runs the talk', '#818cf8') + box(620, 'Laptop', 'Shows the slides', '#2dd4bf') + box(1130, 'Projector', 'or a Teams call', '#fbbf24') + `<path d="M480 465H610M990 465H1120" stroke="#eef2ff" stroke-width="5"/>` + X(545, 445, 'Bluetooth', 24, MUTED + ' text-anchor="middle"') + X(1055, 445, 'Cable', 24, MUTED + ' text-anchor="middle"'),
+  () => X(110, 430, 'That is the last slide', 104, 'font-weight="750" letter-spacing="-2"') + X(110, 510, 'Now measure the link, then try dropping it', 42, MUTED)
+];
+const slideSVG = (i, v) => `<svg viewBox="0 0 1600 900" font-family="var(--font)" role="img" aria-label="Slide ${i + 1} of ${SLIDES.length}"><rect width="1600" height="900" fill="#0b1020"/>${SLIDES[i](v)}${X(1510, 850, `${i + 1} / ${SLIDES.length}`, 26, MUTED + ' text-anchor="end"')}</svg>`;
+let drawn = null;
+function drawSlide(i, v) {
+  const at = $('#slides'), old = at.lastElementChild; at.insertAdjacentHTML('beforeend', slideSVG(i, v)); const now = at.lastElementChild, dir = drawn == null ? 0 : Math.sign(i - drawn); drawn = i; $$('svg', at).forEach(e => { if (e !== now && e !== old) e.remove(); });
+  if (!old) return; if (!dir || matchMedia('(prefers-reduced-motion:reduce)').matches) { old.remove(); return; } const o = { duration: 420, easing: 'cubic-bezier(.65,0,.25,1)' };
+  old.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-dir * 30}%)`, opacity: 0 }], o).finished.then(() => old.remove(), () => old.remove()); now.animate([{ transform: `translateX(${dir * 100}%)` }, { transform: 'none' }], o);
+}
+
+/* ---- ink: strokes by name, in fractions of the slide. It fades three seconds after the pen lifts. */
+const strokes = new Map(); let inkFrame = 0;
+function addInk(id, pts, end) { let s = strokes.get(id); if (!s) strokes.set(id, s = { pts: [], end: 0 }); s.pts.push(...pts); s.last = performance.now(); if (end) s.end = s.last; inkFrame ||= requestAnimationFrame(drawInk); }
+function drawInk() {
+  inkFrame = 0; const c = $('#ink'), r = c.getBoundingClientRect(), k = devicePixelRatio || 1, g = c.getContext('2d'), now = performance.now(); c.width = r.width * k; c.height = r.height * k; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#ff3b4f'; g.lineWidth = Math.max(2, c.width / 260);
+  for (const [id, s] of strokes) { const t = now - (s.end || s.last + 4000); if (t > 4000) { strokes.delete(id); continue; } g.globalAlpha = Math.min(1, Math.max(0, 4 - t / 1000)); g.beginPath(); s.pts.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x * c.width, y * c.height)); if (s.pts.length === 1) g.lineTo(s.pts[0][0] * c.width + .1, s.pts[0][1] * c.height); g.stroke(); }
+  if (strokes.size) inkFrame = requestAnimationFrame(drawInk);
+}
+
+/* ------------------------------------------------------------------ measuring the link, from the tablet
+   Times are there and back, halved: the two devices have no clock in common. */
+const wait = ms => new Promise(r => setTimeout(r, ms)), byRank = (a, k) => a.length ? a[Math.min(a.length - 1, Math.floor(a.length * k))] : NaN;
+const PIECE = 8000, PIECES = 32, KB = PIECE * PIECES / 1000, noise = () => { let s = ''; while (s.length < PIECE) s += Math.random().toString(36).slice(2); return s.slice(0, PIECE); };
+const LIMITS = { tap: [100, 250], pen: [80, 200], wake: [300, 800] }, grade = (k, ms, lost) => lost || !(ms <= LIMITS[k][1]) ? 'poor' : ms <= LIMITS[k][0] ? 'good' : 'fair';
+const inMs = v => Number.isFinite(v) ? Math.round(v) + ' ms' : 'no answer';
+const Measure = {
+  bytes: null, /* what is waiting for a pile of data to arrive */
+  got(m) { if (this.bytes) { this.bytes.n += m.s.length; if (m.end) { const b = this.bytes; this.bytes = null; b.ok(b.n); } } },
+  arrived() { return new Promise(ok => { const late = setTimeout(() => { this.bytes = null; ok(0); }, 60000); this.bytes = { n: 0, ok: n => { clearTimeout(late); ok(n); } }; }); },
+  async pour(link) { const s = noise(); for (let i = 1; i <= PIECES; i++) if (!await link.send({ t: 'blob', s, ...(i === PIECES && { end: 1 }) })) return false; return true; },
+  async run(link, step) {
+    const rows = [], add = (k, name, value, note, g) => { rows.push({ k, name, value, note, g }); step(null, rows); }, alive = () => { if (!link.on) throw Error('lost'); };
+    step('Pressing Next 40 times'); const taps = []; for (let i = 0; i < 40 && link.on; i++) { taps.push(await link.ping()); await wait(60); } alive();
+    { const ok = taps.filter(Number.isFinite).sort((a, b) => a - b), lost = taps.length - ok.length, mid = byRank(ok, .5) / 2; add('tap', 'Changing slide', inMs(mid), `Slowest of 40: ${inMs(ok.at(-1) / 2)}${lost ? `. ${lost} lost` : ''}`, grade('tap', mid, lost)); }
+    step('Drawing for four seconds'); const pen = []; for (let i = 0; i < 240 && link.on; i++) { pen.push(link.ping({ p: [[.123, .456, .5], [.124, .457, .5], [.125, .458, .5], [.126, .459, .5]] })); await wait(1000 / 60); }
+    { const all = await Promise.all(pen); alive(); const ok = all.filter(Number.isFinite).sort((a, b) => a - b), lost = all.length - ok.length, high = byRank(ok, .95) / 2; add('pen', 'Drawing with the pen', inMs(high), `Typical ${inMs(byRank(ok, .5) / 2)}, and 95% are quicker than the figure above${lost ? `. ${lost} lost` : ''}`, grade('pen', high, lost)); }
+    const woke = []; for (let i = 1; i <= 3; i++) { step(`Sitting still, ${i} of 3`); link.hush(7500); await wait(7000); woke.push(await link.ping()); alive(); }
+    { const bad = woke.filter(v => !Number.isFinite(v)).length, high = Math.max(...woke.filter(Number.isFinite)) / 2; add('wake', 'First press after a pause', inMs(high), `After seven quiet seconds: ${woke.map(v => inMs(v / 2)).join(', ')}`, grade('wake', high, bad)); }
+    const speed = async (k, name, go) => { const t = performance.now(), n = await go(), rate = n / 1000 / ((performance.now() - t) / 1000); alive(); add(k, name, n ? Math.round(rate) + ' kB/s' : 'no answer', n ? `A 5 MB presentation would take about ${rate > 80 ? Math.round(5000 / rate) + ' seconds' : Math.round(5000 / rate / 60) + ' minutes'}` : 'The data did not arrive', !(rate >= 15) ? 'poor' : rate >= 60 ? 'good' : 'fair'); };
+    step(`Sending ${KB} kB to the laptop`); await speed('down', 'Tablet to laptop', async () => { const back = this.count(); await this.pour(link); return back; });
+    step(`Sending ${KB} kB to the tablet`); await speed('up', 'Laptop to tablet', async () => { const all = this.arrived(); await link.send({ t: 'want' }); return all; });
+    return rows;
+  },
+  /* the laptop says how much came */
+  count() { return new Promise(ok => { const late = setTimeout(() => { this.counted = null; ok(0); }, 60000); this.counted = n => { clearTimeout(late); this.counted = null; ok(n); }; }); },
+  /* the connection went away in the middle */
+  stop() { this.counted?.(0); if (this.bytes) { const b = this.bytes; this.bytes = null; b.ok(0); } }
+};
+const verdict = rows => { const by = k => rows.find(r => r.k === k)?.g; return by('tap') === 'poor' ? 'Too slow to present with.' : by('pen') === 'poor' || by('wake') === 'poor' ? 'Good for changing slides. Drawing or the first press may lag.' : 'Good enough to present with.'; };
+
+/* ------------------------------------------------------------------ the test page. The same page runs on both devices. */
+const role = nativeApp && window.Capacitor.Plugins?.BluetoothLink ? 'tablet' : window.desktop?.tablet ? 'laptop' : null, port = role && linkPorts[role](), tablet = role === 'tablet';
+const kept = (() => { try { return JSON.parse(localStorage.getItem('bluetooth-test') || '{}'); } catch { return {}; } })(), keep = () => { try { localStorage.setItem('bluetooth-test', JSON.stringify(kept)); } catch { /* full */ } };
+let S = { i: 0, v: 8, rev: 0 }, peer = null, version = '', running = false, rows = null, doing = '', lostAt = 0, upAt = 0, drops = [], about = null;
+const updates = tablet ? window.Capacitor.Plugins.AppUpdates : window.desktop?.updates; updates?.installed?.().then(r => { version = r.version; }, () => {});
+
+/* ---- the slides */
+function paint(what = 'both') { drawSlide(S.i, S.v); $('#load span').textContent = `Motor current: ${S.v} A`; if (what === 'both') $('#load input').value = S.v; $('#load').style.visibility = S.i === 1 ? '' : 'hidden'; $('#back').disabled = !S.i; $('#next').disabled = S.i === SLIDES.length - 1; }
+let telling = false;
+/* Whoever changes something numbers it. After a dropped connection the higher number wins, so the laptop can carry on alone. */
+function change(patch, what) { S = { ...S, ...patch, rev: S.rev + 1 }; paint(what); if (!telling) { telling = true; requestAnimationFrame(() => { telling = false; link?.send({ t: 'state', s: S }); }); } }
+function take(s) { if (!s || !SLIDES[s.i] || !(s.rev > S.rev || s.rev === S.rev && !tablet)) return; S = { i: s.i, v: +s.v || 0, rev: s.rev }; paint(); }
+const step = d => { const i = S.i + d; if (SLIDES[i]) change({ i }); };
+$('#next').onclick = () => step(1); $('#back').onclick = () => step(-1); $('#load input').oninput = e => change({ v: +e.target.value }, 'slide'); $('#full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('#stage').requestFullscreen?.().catch(() => {});
+addEventListener('keydown', e => { if (e.target.closest?.('input,button,a') && e.key === ' ' || e.target.matches?.('input') || e.ctrlKey || e.altKey || e.metaKey) return; if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); step(1); } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); step(-1); } });
+{
+  const stage = $('#stage'), at = e => { const r = stage.getBoundingClientRect(); return [+((e.clientX - r.left) / r.width).toFixed(4), +((e.clientY - r.top) / r.height).toFixed(4)]; }; let pen = null, finger = null, n = 0;
+  const flush = end => { if (!pen) return; if (pen.pts.length || end) link?.send({ t: 'ink', id: pen.id, p: pen.pts, ...(end && { end: 1 }) }); pen.pts = []; pen.due = 0; };
+  stage.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') { finger = { x: e.clientX, y: e.clientY }; return; } if (e.button) return; e.preventDefault(); try { stage.setPointerCapture(e.pointerId); } catch { /* gone already */ } pen = { id: role + ++n + Math.random().toString(36).slice(2, 6), pts: [at(e)], due: 0 }; addInk(pen.id, pen.pts); pen.due = requestAnimationFrame(() => flush()); });
+  stage.addEventListener('pointermove', e => { if (!pen || e.pointerType === 'touch') return; const pts = (e.getCoalescedEvents?.() || []).map(at); if (!pts.length) pts.push(at(e)); pen.pts.push(...pts); addInk(pen.id, pts); pen.due ||= requestAnimationFrame(() => flush()); });
+  const lift = () => { if (!pen) return; cancelAnimationFrame(pen.due); addInk(pen.id, [], true); flush(true); pen = null; };
+  stage.addEventListener('pointerup', e => { if (e.pointerType !== 'touch') return lift(); const f = finger; finger = null; if (!f) return; const dx = e.clientX - f.x; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - f.y) * 1.5) step(dx < 0 ? 1 : -1); });
+  stage.addEventListener('pointercancel', () => { finger = null; lift(); });
+}
+
+/* ---- what the other device says */
+const link = port && makeLink(port, {
+  hello: () => ({ role, version, s: S, about: navigator.userAgent }),
+  up(m, name) {
+    peer = { name: name || (tablet ? 'the laptop' : 'the tablet'), version: m.version, about: m.about }; about = peer; const now = Date.now();
+    if (lostAt) { drops[0].back = now - lostAt; lostAt = 0; } upAt = now; take(m.s); if (!tablet) { kept.device = device; keep(); } why = null; show();
+  },
+  down(reason, more, was) { Measure.stop(); if (was && peer) { lostAt = Date.now(); drops.unshift({ at: lostAt, up: lostAt - upAt }); } peer = null; if (running && !tablet) { running = false; doing = ''; } if (reason === 'failed') why = more; next(reason); show(); },
+  message(m) {
+    if (m.t === 'state') take(m.s); else if (m.t === 'ink' && Array.isArray(m.p)) addInk(m.id, m.p, m.end); else if (m.t === 'run' && tablet) measure();
+    else if (m.t === 'blob') { if (tablet) Measure.got(m); else { heardBytes += m.s.length; if (m.end) { link.send({ t: 'count', n: heardBytes }); heardBytes = 0; } } } else if (m.t === 'count') Measure.counted?.(m.n); else if (m.t === 'want') Measure.pour(link);
+    else if (m.t === 'results') { rows = m.rows; doing = m.doing || ''; running = !!m.doing; show(); }
+  }
+});
+let heardBytes = 0;
+
+/* ---- getting connected, and connected again. The tablet waits; the laptop keeps trying. */
+let device = kept.device || null, list = null, ready = null, refused = false, opened = false, why = null, retry = 0, looking = false;
+function next(reason) { clearTimeout(retry); if (tablet) { if (reason === 'off') opened = false; retry = setTimeout(look, 600); } else if (device) retry = setTimeout(() => join(device), reason === 'failed' ? 1500 : 500); }
+/* The tablet: what is still missing before it can wait. Asked again until the laptop is there. */
+async function look() {
+  clearTimeout(retry); if (looking || !link || link.on) return; looking = true;
+  try { ready = await port.ready(); if (ready.supported && ready.allowed && ready.on && (!opened || !ready.open)) { const e = await port.open(); opened = !e; why = e ? { text: 'Bluetooth did not start listening. Trying again.' } : null; } else if (!ready.on) opened = false; } catch (e) { why = { text: String(e.message || e) }; }
+  looking = false; show(); if (!link.on) retry = setTimeout(look, 2500);
+}
+async function join(d) { clearTimeout(retry); device = d; show(); const e = await port.open(d); if (e) { why = { code: 0, text: 'The Bluetooth part of the app did not start' }; next('failed'); show(); } }
+async function search() { list = null; show(); try { list = await port.ready(); } catch (e) { list = { error: 'helper', text: e.message }; } show(); }
+/* What Windows calls the ways a connection can fail. */
+const REASON = { 10049: 'The tablet answered, but this test is not open on it.', 10050: 'Bluetooth is off on this laptop.', 10047: 'This laptop has no Bluetooth that Windows can use.', 10060: 'The tablet did not answer. Is it on, near and running this test?', 10064: 'The tablet did not answer. Is it on, near and running this test?', 10061: 'The tablet refused the connection. Is this test open on it?', 10013: 'Windows did not allow the connection. Remove the tablet in Bluetooth settings and pair it again.' };
+const reason = () => why && (REASON[why.code] || `${why.text || 'It did not connect.'}${why.code ? ` (${why.code})` : ''}`);
+
+/* ---- the words around the slide */
+const secs = ms => ms < 9950 ? (ms / 1000).toFixed(1) + ' s' : ms < 60000 ? Math.round(ms / 1000) + ' s' : `${Math.floor(ms / 60000)} min ${Math.round(ms % 60000 / 1000)} s`, clock = t => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const B = (act, text, cls = '') => `<button type="button" data-act="${act}" class="${cls}">${text}</button>`;
+function joinHTML() {
+  if (!role) return ['Not connected', '', '<h2>Open this in the apps</h2><p>The test uses Bluetooth, which a browser page cannot. Open it in the Android app on the tablet and in the Windows app on the laptop: press the logo at the top left, then <b>Bluetooth test</b>.</p>'];
+  if (peer) return [`Connected to ${esc(peer.name)}`, 'up', `<h2>Connected</h2><p>Change slides, move the current on slide 2 and draw on slide 3. Both screens should follow.</p>${tablet ? '' : B('other', 'Use another tablet')}`];
+  if (tablet) {
+    if (!ready) return ['Starting', 'busy', why ? `<h2>Bluetooth did not start</h2><p>${esc(reason())}</p>` : '<h2>Starting Bluetooth</h2>']; if (!ready.supported) return ['No Bluetooth', '', '<h2>This device has no Bluetooth</h2>'];
+    if (!ready.allowed) return ['Permission needed', 'busy', `<h2>Allow Bluetooth</h2><p>${refused ? 'Android did not give permission. In Android settings, open Apps → Linkboard → Permissions → Nearby devices, and choose Allow.' : 'Android asks whether Linkboard may use nearby devices. That is how the laptop connects.'}</p>${B('allow', 'Allow', 'primary')}`];
+    if (!ready.on) return ['Bluetooth is off', 'busy', `<h2>Bluetooth is off</h2>${B('turnOn', 'Turn on Bluetooth', 'primary')}`];
+    return ['Waiting for the laptop', 'busy', `<h2>Waiting for the laptop</h2>${why ? `<p>${esc(reason())}</p>` : ''}<p>This tablet is called <b>${esc(ready.name || 'unknown')}</b>.</p><p>The first time, pair the two:</p><ol><li>On the laptop, open the Bluetooth test and press <b>Bluetooth settings</b>, then <b>Add device</b>.</li><li>Press <b>Make visible</b> here, then choose this tablet on the laptop. Accept the same code on both.</li><li>Back in the test on the laptop, choose this tablet.</li></ol>${B('visible', 'Make visible for 3 minutes', 'primary')}${B('settings', 'Bluetooth settings')}`];
+  }
+  if (device) return [lostAt ? 'Reconnecting' : 'Connecting', 'busy', `<h2>${lostAt ? 'Lost the tablet. Reconnecting' : `Connecting to ${esc(device.name)}`}</h2><p>${esc(reason() || (lostAt ? 'You can carry on from this laptop. The tablet catches up when it is back.' : 'This can take a few seconds.'))}</p>${B('other', 'Choose another tablet')}${B('settings', 'Bluetooth settings')}`];
+  if (!list) return ['Looking', 'busy', '<h2>Looking for paired devices</h2>'];
+  if (list.error) return ['Not available', '', list.error === 'windows' ? '<h2>This needs Windows</h2><p>The laptop side of the test only works in the Windows app.</p>' : `<h2>The Bluetooth part did not start</h2><p>Windows or its virus scanner may have stopped LinkboardBluetooth.exe. (${esc(list.text)})</p>${B('search', 'Try again', 'primary')}`];
+  if (!list.on) return ['Bluetooth is off', '', `<h2>Bluetooth is off or missing</h2><p>Turn it on for this laptop, then look again.</p>${B('settings', 'Bluetooth settings', 'primary')}${B('search', 'Look again')}`];
+  const found = [...list.devices].sort((a, b) => (a.kind === 4) - (b.kind === 4)); /* headphones and speakers last */
+  return ['Not connected', '', `<h2>${found.length ? 'Choose the tablet' : 'No paired devices yet'}</h2>${found.map((d, i) => `<button type="button" class="dev" data-dev="${i}"><span>${esc(d.name || d.address)}</span>${d.connected ? '<small>nearby</small>' : ''}</button>`).join('')}<p style="margin-top:14px">${found.length ? 'Not in the list? Pair it first:' : 'Pair the tablet first:'}</p><ol><li>On the tablet, open the Bluetooth test and press <b>Make visible</b>.</li><li>Press <b>Bluetooth settings</b> below, then <b>Add device</b>, and choose the tablet. In Windows 11, if it is not shown, set <b>Bluetooth devices discovery</b> to <b>Advanced</b>.</li><li>Come back and press <b>Look again</b>.</li></ol>${B('settings', 'Bluetooth settings')}${B('search', 'Look again')}`, found];
+}
+let found = [], shownJoin = '';
+function show() {
+  const [text, cls, html, devs] = joinHTML(); found = devs || []; const s = $('#state'); if (s.textContent !== text) s.textContent = text; s.className = cls; if (html !== shownJoin) { shownJoin = html; $('#join').innerHTML = html; }
+  document.body.classList.toggle('alone', !peer); $('#talk').hidden = !role; $('#test').hidden = !peer && !rows; $('#run').disabled = !peer || running; $('#run').textContent = running ? doing || 'Measuring' : rows ? 'Measure again' : 'Start, 40 seconds'; $('#how').textContent = running ? 'Leave both devices alone until it is done.' : 'Measures how fast slides and pen strokes arrive.';
+  $('#results').innerHTML = !rows ? '' : (running ? '' : `<p class="sum">${rows.length === 5 ? verdict(rows) : 'The connection was lost before the end.'}</p>`) + rows.map(r => `<div class="row ${['good', 'fair'].includes(r.g) ? r.g : 'poor'}"><div><span>${esc(r.name)}</span><b>${esc(r.value)}</b></div><small>${esc(r.note)}</small></div>`).join(''); $('#copy').hidden = running || !rows;
+  $('#drops').hidden = !peer && !drops.length; $('#drops ol').innerHTML = drops.slice(0, 8).map(d => `<li>${clock(d.at)}, after ${secs(d.up)}. ${d.back ? `Back in ${secs(d.back)}` : 'Not back yet'}</li>`).join('');
+}
+async function measure() {
+  if (running || !link.on) return; running = true; rows = []; const tell = () => { link.send({ t: 'results', rows, doing }); show(); }, step = (d, r) => { if (d) doing = d; if (r) rows = r; tell(); };
+  try { await Measure.run(link, step); } catch { /* the rows that were done stay */ } running = false; doing = ''; tell();
+}
+$('#run').onclick = () => tablet ? measure() : link.send({ t: 'run' });
+function report() {
+  const other = tablet ? 'Laptop' : 'Tablet', me = tablet ? 'Tablet' : 'Laptop';
+  return [`Linkboard Bluetooth test, ${new Date().toLocaleString()}`, rows.length === 5 ? verdict(rows) : 'Stopped before the end', '', ...rows.map(r => `${r.name}: ${r.value} (${r.g}). ${r.note}`), '', drops.length ? 'Dropped: ' + drops.map(d => `${clock(d.at)} after ${secs(d.up)}, ${d.back ? 'back in ' + secs(d.back) : 'not back'}`).join('; ') : 'No dropped connections', `${me}: ${version || '?'}, ${navigator.userAgent}`, ...(about ? [`${other}: ${about.version || '?'}, ${about.about}`] : [])].join('\n');
+}
+$('#copy').onclick = async () => { const text = report(), b = $('#copy'); let ok = true; try { await navigator.clipboard.writeText(text); } catch { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); ok = document.execCommand('copy'); t.remove(); } b.textContent = ok ? 'Copied' : 'Could not copy'; setTimeout(() => { b.textContent = 'Copy the results'; }, 2200); };
+$('#join').onclick = async e => {
+  const b = e.target.closest('button'); if (!b) return; if (b.dataset.dev) { why = null; join(found[+b.dataset.dev]); return; } const act = b.dataset.act;
+  if (act === 'allow') { ready = await port.allow().catch(() => ready); refused = !ready?.allowed; show(); look(); } else if (act === 'turnOn') { await port.turnOn().catch(() => {}); look(); } else if (act === 'visible') port.visible().catch(() => {}); else if (act === 'settings') port.settings(); else if (act === 'search') search();
+  else if (act === 'other') { clearTimeout(retry); device = null; why = null; delete kept.device; keep(); const n = drops.length; if (link.on) await port.drop(); else await port.close(); drops = drops.slice(drops.length - n); lostAt = 0; search(); }
+};
+addEventListener('pagehide', () => { port?.close(); });
+paint(); show();
+if (link) link.start().then(() => { if (tablet) look(); else if (device) join(device); else search(); });
+
+const appsMenu = () => document.getElementById('appsw'), appsLogo = () => document.querySelector('#titlebar .logo');
+function closeApps() { appsMenu()?.classList.remove('on'); appsLogo()?.classList.remove('open'); appsLogo()?.setAttribute('aria-expanded', 'false'); }
+
+// Use the bundled manifest when apps.json is unavailable, including local files.
+function installAppSwitcher(APP_ID, APP_ROOT, saveBeforeSwitch) {
+  const APPS_BUILTIN = [{"id": "linkboard", "name": "Linkboard", "tagline": "Drawings: boxes, signals, buses and parts", "path": "", "bg": "linear-gradient(135deg,#34d399,#059669)", "icon": "\u003csvg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\">\u003crect x=\"2\" y=\"3\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003crect x=\"11\" y=\"12\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003cpath d=\"M5.5 8v4a2.5 2.5 0 0 0 2.5 2.5h3\"/>\u003c/svg>"}, {"id": "sidequest", "name": "Side quest", "tagline": "Presentations with side quests and a map", "path": "sidequest/", "bg": "linear-gradient(135deg,#818cf8,#4f46e5)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke-linecap=\"round\">\u003cpath d=\"M3 15h18\" stroke=\"#fff\" stroke-width=\"2.2\"/>\u003cpath d=\"M7.5 15c0-6 9-6 9 0\" stroke=\"#fbbf24\" stroke-width=\"2.2\"/>\u003ccircle cx=\"3.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003ccircle cx=\"20.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003c/svg>"}, {"id": "floorplan", "name": "Floorplan", "tagline": "Room layouts, walkways and service points", "path": "floorplan/", "bg": "linear-gradient(135deg,#2dd4bf,#0d9488)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"white\" stroke-width=\"2\">\u003cpath d=\"M3 3H21V21H3ZM3 14H11V3M15 14H21\"/>\u003c/svg>"}, {"id": "plotline", "name": "Plotline", "tagline": "Data and plots, ready for a presentation", "path": "plotline/", "bg": "linear-gradient(135deg,#fb923c,#db2777)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 4v16h16\"/>\u003cpath d=\"M7.5 15.5l4-5 3 2.5 5-7\"/>\u003c/svg>"}, {"id": "partlist", "name": "Partlist", "tagline": "Bills of materials, reviewed in 3D", "path": "partlist/", "bg": "linear-gradient(135deg,#60a5fa,#1d4ed8)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 5h9M8 10h9M8 15h4M4 5v10a5 5 0 0 0 4 0\"/>\u003cpath d=\"M17.5 13.5l3.5 2v4l-3.5 2-3.5-2v-4z\"/>\u003c/svg>"}];
+  let appsList = null;
+  const updates = nativeApp ? window.Capacitor?.Plugins?.AppUpdates : window.desktop?.updates;
+  const linkable = nativeApp ? window.Capacitor?.Plugins?.BluetoothLink : window.desktop?.tablet;
+  let checkPending = false, status = '';
+  function updateFooter(m) {
+    const button = m.querySelector('[data-update-check]');
+    const version = m.querySelector('[data-version]');
+    const paint = () => {
+      const check = m.querySelector('[data-update-check]');
+      if (!check) return;
+      check.disabled = checkPending;
+      m.querySelector('[role=status]').textContent = status;
+    };
+    updates.installed().then(info => version.textContent = 'Version ' + info.version)
+      .catch(() => version.textContent = 'Version unavailable');
+    paint();
+    button.onclick = async e => {
+      e.stopPropagation();
+      if (checkPending) return;
+      checkPending = true;
+      status = 'Checking for updates…';
+      paint();
+      try {
+        const result = await updates.check();
+        const messages = {
+          current: 'You’re up to date.',
+          installing: 'Installing update…',
+          portable: 'Version ' + result.version + ' is out: ' + result.url,
+          ready: 'Version ' + result.version + ' is ready. Leave the app to install it.',
+          confirm: 'Version ' + result.version + ' is ready. Follow the Android prompts to update.'
+        };
+        status = messages[result.state] || 'Couldn’t check for updates. Check Tailscale and try again.';
+      } catch {
+        status = 'Couldn’t check for updates. Try again.';
+      } finally {
+        checkPending = false;
+        paint();
+      }
+    };
+  }
+  async function loadApps() {
+    if (appsList) return appsList;
+    if (location.protocol === 'file:') return APPS_BUILTIN;
+    try { const r = await fetch(APP_ROOT + 'apps.json', { cache: 'no-cache' }); if (r.ok) { const j = await r.json(); if (Array.isArray(j.apps) && j.apps.length) appsList = j.apps; } } catch (_) {}
+    return (appsList = appsList || APPS_BUILTIN);
+  }
+  function appHref(app) {
+    const path = APP_ROOT + (app.path || '');
+    return location.protocol === 'file:' ? path + 'index.html' : appPage(path);
+  }
+  async function openApps() {
+    const m = appsMenu(), logo = appsLogo(); if (!m || !logo) return;
+    if (m.classList.contains('on')) { closeApps(); return; }
+    const list = await loadApps();
+    m.innerHTML = '<div class="ah">Apps</div>' + list.map(a => `<a role="menuitem" href="${esc(appHref(a))}" class="${a.id === APP_ID ? 'cur' : ''}" data-app="${esc(a.id)}"><span class="ai" style="background:${esc(a.bg || '#64748b')}">${a.icon || ''}</span><span class="at"><b>${esc(a.name)}</b><small>${esc(a.tagline || '')}</small></span>${a.id === APP_ID ? '<span class="ck">✓ open</span>' : ''}</a>`).join('')
+      + (updates ? `<div class="ft"><div class="update-row"><span data-version>Version…</span>
+        <button type="button" role="menuitem" data-update-check>Check for updates</button></div>
+        <div role="status" aria-live="polite"></div></div>${linkable ? `<a role="menuitem" class="tool" href="${appPage(APP_ROOT + 'link/')}" data-app="link">Bluetooth test: ${nativeApp ? 'drive a laptop from this tablet' : 'show slides driven by a tablet'}</a>` : ''}` : `<div class="ft">Ctrl-click to open an app in a new tab.</div>`);
+    if (updates) updateFooter(m);
+    const r = logo.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(r.left - 6, innerWidth - 338)) + 'px'; m.style.top = (r.bottom + 12) + 'px';
+    m.classList.add('on'); logo.classList.add('open'); logo.setAttribute('aria-expanded', 'true'); (m.querySelector('a.cur') || m.querySelector('a'))?.focus();
+  }
+  const logo = appsLogo();
+  if (!logo || logo.classList.contains('apps')) return;
+  if (location.protocol === 'file:' && !location.pathname.endsWith('/index.html')) return;
+  if (!appsMenu()) document.body.insertAdjacentHTML('beforeend', '<div id="appsw" role="menu" aria-label="Apps"></div>');
+  logo.classList.add('apps'); logo.setAttribute('role', 'button'); logo.tabIndex = 0; logo.title = 'Switch app';
+  logo.setAttribute('aria-label', 'Switch app');
+  logo.setAttribute('aria-haspopup', 'menu');
+  logo.setAttribute('aria-controls', 'appsw');
+  logo.setAttribute('aria-expanded', 'false');
+  logo.addEventListener('click', e => { e.stopPropagation(); openApps(); });
+  logo.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); openApps(); } });
+  appsMenu().addEventListener('click', async e => {
+    const a = e.target.closest('a[data-app]'); if (!a) return; e.stopPropagation();
+    if (a.dataset.app === APP_ID) { e.preventDefault(); closeApps(); return; }
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) { closeApps(); return; }   /* a new tab: let the browser open it */
+    e.preventDefault(); closeApps(); if (await saveBeforeSwitch()) location.href = a.href;
+  });
+  appsMenu().addEventListener('keydown', e => {
+    const items = [...appsMenu().querySelectorAll('a,button:enabled')], i = items.indexOf(document.activeElement);
+    if (e.key === 'Escape') { closeApps(); logo.focus(); } else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length]?.focus(); } else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length]?.focus(); }
+    e.stopPropagation();
+  });
+  document.addEventListener('pointerdown', e => { if (appsMenu()?.classList.contains('on') && !e.target.closest('#appsw,#titlebar .logo')) closeApps(); }, true);
+}
+
+installAppSwitcher('link', '../', () => true);
+})();</script></body></html>

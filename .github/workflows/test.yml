@@ -25,7 +25,7 @@ jobs:
           - values plot-engine plots plotline plotline-layout plot-links plot-fit-column
           - partlist engineering arrange-slides
           - chance ranges-engine ranges attack-engine attack
-          - routing guidance live-examples places
+          - routing guidance live-examples places link
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -55,7 +55,7 @@ jobs:
       - name: Verify bundled editors
         run: |
           apk=android/app/build/outputs/apk/debug/app-debug.apk
-          for page in index.html sidequest/index.html floorplan/index.html plotline/index.html partlist/index.html; do
+          for page in index.html sidequest/index.html floorplan/index.html plotline/index.html partlist/index.html link/index.html; do
             unzip -p "$apk" "assets/public/$page" | cmp - "app/$page"
           done
   windows:

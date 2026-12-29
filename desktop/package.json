@@ -1,7 +1,7 @@
 {
   "name": "linkboard-desktop",
   "productName": "Linkboard",
-  "version": "1.46.0",
+  "version": "1.47.0",
   "description": "Linkboard, Side quest, Floorplan, Plotline and Partlist for Windows",
   "author": "Linkboard",
   "private": true,
@@ -15,7 +15,8 @@
     "start": "electron .",
     "icons": "node icons.cjs",
     "test": "node test/files.cjs && node test/app.cjs",
-    "dist": "electron-builder --win --publish never"
+    "helper": "node helper/build.cjs",
+    "dist": "node helper/build.cjs && electron-builder --win --publish never"
   },
   "dependencies": {
     "electron-updater": "6.8.11"
@@ -32,6 +33,7 @@
     "productName": "Linkboard",
     "directories": { "output": "../dist/win", "buildResources": "icons" },
     "files": ["main.js", "files.js", "preload.js", "ask.html", "ask-preload.js", "package.json", "web/**", "icons/linkboard.png", "!**/node_modules/*/{README*,CHANGELOG*,test,tests}"],
+    "extraResources": [{ "from": "helper/out", "to": "helper" }],
     "asar": true,
     "npmRebuild": false,
     "electronLanguages": ["en-US", "en-GB"],

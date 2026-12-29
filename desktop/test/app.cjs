@@ -65,6 +65,23 @@ parts.windows=async()=>{
   step.windows='cannot save';await app.evaluate(({dialog})=>{globalThis.warned=0;dialog.showMessageBoxSync=()=>{warned++;return warned>1?1:0}});await page.evaluate(()=>addEventListener('beforeunload',e=>e.preventDefault()));const main=await app.browserWindow(page);await page.click('body',{position:{x:5,y:300}}).catch(()=>{});await main.evaluate(w=>w.close());await until(()=>app.evaluate(()=>warned===1),'the warning');await wait(200);assert.ok(!page.isClosed(),'Stay keeps it');await main.evaluate(w=>w.close());await until(()=>page.isClosed(),'Close anyway');await close();
 };
 
+// ---- a tablet over Bluetooth. The packed app has the real helper: a build machine has no radio, so it has to say so.
+parts.tablet=async()=>{
+  if(!process.env.LINKBOARD_EXE)process.env.LINKBOARD_LINK_HELPER=path.join(__dirname,'tablet.cjs');const {app,page,close}=await start('tablet',{state:{server:''}});const says=t=>page.waitForFunction(t=>document.querySelector('#state')?.textContent===t,t);
+  step.tablet='menu';await page.click('.logo');await page.click('#appsw [data-app=link]');await page.waitForURL('app://linkboard/link/');
+  if(process.env.LINKBOARD_EXE){
+    step.tablet='helper';await says('Bluetooth is off');const list=await page.evaluate(()=>desktop.tablet.list());assert.deepEqual(list,{on:false,devices:[]});
+    step.tablet='helper connects';const m=await page.evaluate(()=>new Promise(ok=>{desktop.tablet.on(ok);desktop.tablet.connect('001122334455')}));assert.equal(m.what,'failed');assert.ok(m.code>10000,JSON.stringify(m));
+  }else{
+    step.tablet='connect';await page.click('.dev:has-text("Tab “S9”")');await says('Connected to Tab “S9”');const slide=n=>page.waitForFunction(n=>document.querySelector('#slides svg:last-child').getAttribute('aria-label')===`Slide ${n} of 4`,n);await slide(2);
+    step.tablet='drive';await page.keyboard.press('ArrowRight');await page.waitForFunction(()=>document.querySelector('#load span').textContent==='Motor current: 5 A');await shot(app,'tablet');
+    step.tablet='lost and back';await page.keyboard.press('ArrowRight');await page.waitForFunction(()=>/Back in/.test(document.querySelector('#drops ol').textContent));await slide(4);
+    step.tablet='refused';await page.click('text=Use another tablet');await page.click('.dev:has-text("Far away")');await page.waitForFunction(()=>/did not answer/.test(document.querySelector('#join').textContent));
+    assert.deepEqual(await page.evaluate(async()=>[await desktop.tablet.connect('nonsense'),await desktop.tablet.send('two\nlines')]),[0,false]);
+  }
+  await close();
+};
+
 // ---- an installed copy finds a newer version, and installs it when it is closed. After the rest: it stops every copy.
 async function update(){
   const http=require('node:http'),{createHash}=require('node:crypto'),dist=path.join(ROOT,'dist/win'),setup=fs.readdirSync(dist).find(f=>/^Linkboard-Setup-.*\.exe$/.test(f)),body=fs.readFileSync(path.join(dist,setup)),home=path.dirname(process.env.LINKBOARD_EXE),feed=path.join(home,'resources/app-update.yml');

@@ -6,6 +6,7 @@ function installAppSwitcher(APP_ID, APP_ROOT, saveBeforeSwitch) {
   const APPS_BUILTIN = /* @inline apps.json */;
   let appsList = null;
   const updates = nativeApp ? window.Capacitor?.Plugins?.AppUpdates : window.desktop?.updates;
+  const linkable = nativeApp ? window.Capacitor?.Plugins?.BluetoothLink : window.desktop?.tablet;
   let checkPending = false, status = '';
   function updateFooter(m) {
     const button = m.querySelector('[data-update-check]');
@@ -60,7 +61,7 @@ function installAppSwitcher(APP_ID, APP_ROOT, saveBeforeSwitch) {
     m.innerHTML = '<div class="ah">Apps</div>' + list.map(a => `<a role="menuitem" href="${esc(appHref(a))}" class="${a.id === APP_ID ? 'cur' : ''}" data-app="${esc(a.id)}"><span class="ai" style="background:${esc(a.bg || '#64748b')}">${a.icon || ''}</span><span class="at"><b>${esc(a.name)}</b><small>${esc(a.tagline || '')}</small></span>${a.id === APP_ID ? '<span class="ck">✓ open</span>' : ''}</a>`).join('')
       + (updates ? `<div class="ft"><div class="update-row"><span data-version>Version…</span>
         <button type="button" role="menuitem" data-update-check>Check for updates</button></div>
-        <div role="status" aria-live="polite"></div></div>` : `<div class="ft">Ctrl-click to open an app in a new tab.</div>`);
+        <div role="status" aria-live="polite"></div></div>${linkable ? `<a role="menuitem" class="tool" href="${appPage(APP_ROOT + 'link/')}" data-app="link">Bluetooth test: ${nativeApp ? 'drive a laptop from this tablet' : 'show slides driven by a tablet'}</a>` : ''}` : `<div class="ft">Ctrl-click to open an app in a new tab.</div>`);
     if (updates) updateFooter(m);
     const r = logo.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(r.left - 6, innerWidth - 338)) + 'px'; m.style.top = (r.bottom + 12) + 'px';
     m.classList.add('on'); logo.classList.add('open'); logo.setAttribute('aria-expanded', 'true'); (m.querySelector('a.cur') || m.querySelector('a'))?.focus();

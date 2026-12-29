@@ -2,6 +2,7 @@
 // What a server answers in the browser version (/api and the board importer) is passed on to the server the
 // person set. When it cannot be reached the pages are told so, and keep working.
 const { app, BrowserWindow, Menu, dialog, ipcMain, net, protocol, screen, session, shell } = require('electron');
+const { execFile, spawn } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -152,6 +153,8 @@ function ipc() {
     if (!/^https?:$/.test(u.protocol) || !u.hostname || u.username || u.password) return { error: 'That is not an address. It looks like http://my-server:4200' }; state.server = u.origin; saveState(); return { url: u.origin };
   });
   handle('version', () => ({ version: app.getVersion() })); handle('update', () => updates.check());
+  handle('tabletList', () => tablet.list()); handle('tabletConnect', (win, a) => tablet.connect(win, String(a))); handle('tabletSend', (win, t) => tablet.send(win, t)); handle('tabletClose', win => tablet.close(win));
+  handle('bluetoothSettings', () => { if (process.platform === 'win32') shell.openExternal('ms-settings:bluetooth'); });
   ipcMain.on('flushed', (e, n) => { try { from(e); } catch { return; } flushes.get(n)?.(); });
   ipcMain.on('device', e => { e.returnValue = os.hostname(); });
   // window.prompt does not exist here, and the pages wait for its answer: a small window gives it.
@@ -180,6 +183,34 @@ const updates = {
     }
     const r = await this.tool.checkForUpdates(); if (!r?.isUpdateAvailable) return { state: 'current' }; await r.downloadPromise; return { state: 'ready', version: r.updateInfo.version };
   },
+};
+
+/* ---- a tablet over Bluetooth. A small program of ours holds the connection (helper/Bluetooth.cs); this passes lines of
+   text between it and the page that asked. One tablet per window. */
+const tablet = {
+  service: '9ae6350d-ff5e-4ade-b04f-3350c2e5d2e4' /* the same number is in BluetoothLink.java */, held: new Map(), count: 0,
+  program() { const dev = !app.isPackaged && process.env.LINKBOARD_LINK_HELPER; return dev ? ['node', dev] : process.platform === 'win32' ? [path.join(app.isPackaged ? process.resourcesPath : __dirname, app.isPackaged ? 'helper' : 'helper/out', 'LinkboardBluetooth.exe')] : null; },
+  list() {
+    const p = this.program(); if (!p) return { error: 'windows' };
+    return new Promise(ok => execFile(p[0], [...p.slice(1), 'list'], { timeout: 15000, windowsHide: true }, (e, out) => { try { ok(JSON.parse(out)); } catch { ok({ error: 'helper', text: String(e?.code || e?.message || 'no answer') }); } }));
+  },
+  connect(win, address) {
+    const p = this.program(); if (!p || !/^[0-9A-F]{12}$/.test(address)) return 0;
+    this.close(win); const n = ++this.count, page = win.webContents, tell = m => { if (!page.isDestroyed() && this.held.get(win)?.n === n) page.send('tablet', { n, ...m }); };
+    const run = spawn(p[0], [...p.slice(1), 'connect', address, this.service], { windowsHide: true, stdio: 'pipe' }); let told = false;
+    const lines = (from, fn) => { let held = ''; from.setEncoding('utf8'); from.on('data', d => { const all = (held + d).split('\n'); held = all.pop(); for (const l of all) fn(l); }); };
+    lines(run.stdout, text => tell({ what: 'line', text })); lines(run.stderr, l => { try { const m = JSON.parse(l); told = m.what !== 'connected'; tell(m); } catch { /* not ours */ } });
+    run.stdin.on('error', () => {}); run.on('error', e => { if (!told) { told = true; tell({ what: 'failed', code: 0, text: e.message }); } }); run.on('close', () => { if (!told) tell({ what: 'lost', code: 0 }); if (this.held.get(win)?.n === n) this.held.delete(win); });
+    this.held.set(win, { n, run }); page.setBackgroundThrottling(false);
+    if (!win.watched) { win.watched = true; page.on('did-navigate', () => this.close(win)); win.on('closed', () => this.close(win)); }
+    return n;
+  },
+  send(win, text) {
+    const run = this.held.get(win)?.run; if (!run || typeof text !== 'string' || text.includes('\n')) return false;
+    return new Promise(ok => run.stdin.write(text + '\n', e => ok(!e)));
+  },
+  /* The program ends when its input does. If it is still trying to connect, it is stopped. */
+  close(win) { const h = this.held.get(win); if (!h) return; this.held.delete(win); h.run.stdin.end(); setTimeout(() => h.run.kill(), 400); },
 };
 
 function guard(ses) {

@@ -22,6 +22,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AppUpdates.class);
         registerPlugin(NotesPen.class);
         registerPlugin(Handwriting.class);
+        registerPlugin(BluetoothLink.class);
         super.onCreate(state);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             // The page closes its top layer first (menus, dialogs, presentations,

@@ -23,7 +23,7 @@ if not match:
     sys.exit('Unexpected package or version')
 code, version = match.groups()
 with zipfile.ZipFile(apk) as z:
-    for asset in ('index.html','sidequest/index.html','floorplan/index.html','plotline/index.html','partlist/index.html','apps.json'):
+    for asset in ('index.html','sidequest/index.html','floorplan/index.html','plotline/index.html','partlist/index.html','link/index.html','apps.json'):
         if z.read('assets/public/'+asset) != (Path('app')/asset).read_bytes():
             sys.exit('Stale asset: '+asset)
 manifest = feed/'latest.json'
