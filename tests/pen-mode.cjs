@@ -115,6 +115,19 @@ const { chromium } = require('playwright');
     assert.equal(made.shape, 'rect');
     assert.ok(Math.abs(made.w - 220 / k) < 25 && Math.abs(made.h - 108 / k) < 25, `drawn size ${made.w}x${made.h} k=${k}`);
 
+    // Circles are drawn with ends that miss or overlap. Both add a round box; a small one counts too.
+    for (const [turn, size] of [[.88, 60], [1.2, 60], [1.05, 16]]) {
+      await fresh();
+      await page.evaluate(([turn, size]) => { const a = box('a'), n = 40;
+        stroke(Array.from({ length: n + 1 }, (_, i) => { const t = i / n * turn * 2 * Math.PI, r = size * (1 + .06 * Math.sin(t * .7));
+          return [a.cx + 60 + r * Math.cos(t), a.y + a.h + 130 + r * .95 * Math.sin(t)]; })); }, [turn, size]);
+      await page.keyboard.press('Escape');
+      d = await doc();
+      assert.equal(d.nodes.length, 3, `circle drawn ${turn} of the way round`);
+      assert.equal(d.nodes[2].shape, 'ellipse');
+      assert.equal(d.nodes[2].w, d.nodes[2].h, 'a nearly round shape is a circle');
+    }
+
     // Side button: a tap opens the menu (browser and Android routes), a drag lassoes.
     await fresh();
     await page.evaluate(() => { const a = box('a'); stroke([[a.cx, a.cy]], { buttons: 2 }); });

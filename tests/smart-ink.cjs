@@ -9,11 +9,17 @@ const geometry = vm.runInNewContext(['shared/diagram-strokes','linkboard/diagram
 const stroke = (...points) => ({color:'#e3404c', points:points.map(([x,y])=>[x,y,2])});
 const rect = (x,y,w,h)=>stroke([x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]);
 const outline = (kind,x,y,w,h) => stroke(...geometry.outline(kind,{x,y,w,h}));
-for(const kind of ['rect','rounded','ellipse','diamond','triangle','hexagon']) {
-  const shape=outline(kind,40,80,140,100);
+for(const kind of ['rect','rounded','ellipse','diamond','triangle','hexagon','parallelogram','pill']) {
+  const shape=outline(kind,40,80,kind==='pill'?240:140,100);
   assert.equal(geometry.analyse([shape],1).nodes[0].shape,kind);
   assert.ok(geometry.snapped(shape,1));
 }
+// Handwriting and U-shaped wires are open. They are not shapes.
+const turn=(cx,cy,rx,ry,from,to)=>Array.from({length:40},(_,i)=>{const t=(from+(to-from)*i/39)*Math.PI/180;return [cx+rx*Math.cos(t),cy+ry*Math.sin(t)];});
+for(const [name,points] of Object.entries({
+  C:turn(25,35,22,32,-50,-310), e:[[5,35],[42,32],...turn(25,35,20,30,-10,-320)], 6:[[38,0],[15,20],...turn(22,48,18,20,190,-180)],
+  G:[...turn(25,35,22,32,-50,-350),[47,35],[28,35]], wire:[[0,0],[200,0],[200,70],[0,70]]
+})) assert.equal(geometry.classify(points,1),undefined,name+' is not a closed shape');
 const boxA=rect(60,100,150,100), boxB=outline('ellipse',350,100,140,100);
 const sideBox=boxA.points.slice(1).map((p,i)=>stroke(boxA.points[i],p));
 assert.equal(geometry.analyse([sideBox[1],sideBox[3],sideBox[0],sideBox[2]],1).nodes[0].shape,'rect');

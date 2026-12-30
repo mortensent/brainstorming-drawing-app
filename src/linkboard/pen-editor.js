@@ -132,13 +132,11 @@ function scribbledNode(d) {
   return true;
 }
 function boxFromShape(pts) {
-  const plan = SmartGeometry.analyse([{ color: '#000000', points: pts.map(([x, y]) => [x, y, 2]) }], view.k);
-  const s = plan.nodes.find(n => !n.word); if (!s) return false;
-  const shape = ['rect', 'rounded', 'ellipse', 'diamond', 'triangle', 'hexagon'].includes(s.shape) ? s.shape : 'rect';
-  placeBox({ x: s.x + s.w / 2, y: s.y + s.h / 2 }, shape, { part: null });
+  const s = SmartGeometry.classify(pts, view.k, 24); if (!s) return false;
+  placeBox({ x: s.x + s.w / 2, y: s.y + s.h / 2 }, s.shape, { part: null });
   const n = byId([...view.sel][0]);
   if (n && n.name === 'New box') {
-    n.w = Math.max(48, snap(s.w)); n.h = Math.max(32, snap(s.h));
+    n.w = Math.max(48, snap(s.w)); n.h = Math.max(s.w === s.h ? 48 : 32, snap(s.h));
     n.x = snap(s.x + s.w / 2 - n.w / 2); n.y = snap(s.y + s.h / 2 - n.h / 2);
     if (n.parent) growToFit(n);
     changed(); inlineRename(n.id, true);
@@ -197,7 +195,7 @@ function penGesture(d, e) {
   if (g.kind === 'loop') {
     if (lassoSelect(g.poly)) return;
     if (boxFromShape(d.pts)) return;
-    toast('Loop around boxes to select them, or draw a rectangle, ellipse or diamond to add a box');
+    toast('Loop around boxes to select them, or draw a closed shape, such as a circle or rectangle, to add a box');
     return;
   }
   if (g.kind === 'vee' && arrowFromVee(g)) return;
