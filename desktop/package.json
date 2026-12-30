@@ -1,7 +1,7 @@
 {
   "name": "linkboard-desktop",
   "productName": "Linkboard",
-  "version": "1.52.0",
+  "version": "1.53.0",
   "description": "Linkboard, Side quest, Floorplan, Plotline, Partlist and Guidebook for Windows",
   "author": "Linkboard",
   "private": true,
