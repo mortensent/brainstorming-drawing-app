@@ -19,7 +19,7 @@ jobs:
       matrix:
         tests:
           - regression chance-engine bom-engine
-          - mobile smart-ink pen-mode shell
+          - mobile smart-ink pen-mode shell venn
           - sidequest-meeting floorplan walls floor-shape decisions
           - scenarios back interface backdrops dropdown choose-slide
           - values plot-engine plots plotline plotline-layout plot-links plot-fit-column

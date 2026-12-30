@@ -77,6 +77,7 @@ function pasteData(c, at, asIs, system=null) {
       delete o._parent; o.ports = Array.isArray(o.ports) ? o.ports : []; o.props = o.props || [];
       if (o.sigs) { o.sigs = o.sigs.filter(a => smap.has(a.signal)).map(a => ({ ...a, signal: smap.get(a.signal) })); if (!o.sigs.length) delete o.sigs; }
       if (!map.has(n.parent)) roots.push(o.id); return o; });
+    newVennIds(copies);
     doc.nodes.push(...copies);
     for (const e0 of c.edges || []) {
       const e = JSON.parse(JSON.stringify(e0)), H = e.bus ? (e.bus.axis || lastRoutes.get(e0.id)?.bl?.axis || 'h') === 'h' : true;

@@ -77,9 +77,12 @@ function drawPenTrail(d) {
   overlay.innerHTML = `<polyline class="pen-trail${d.type === 'barrel' ? ' lasso' : ''}" points="${pts}" style="stroke-width:${r1(2.2 / k)}"/>`;
 }
 const visibleBoxes = () => doc.nodes.filter(n => !isHidden(n) && !(view.drillId && !inDrillScope(n))).map(n => ({ ...box(n), id: n.id }));
-function lassoSelect(poly, add) {
+/* A loop drawn with the plain pen selects a box only when most of it is inside. Otherwise the loop
+   is a new shape that overlaps the box, as in a Venn diagram. */
+const mostlyInside = (b, poly) => { let hits = 0; for (let i = 0; i < 25; i++) if (SmartGeometry.insidePoly([b.x + b.w * (.1 + .2 * (i % 5)), b.y + b.h * (.1 + .2 * Math.floor(i / 5))], poly)) hits++; return hits >= 18; };
+function lassoSelect(poly, add, whole) {
   if (poly.length < 3) { render(); return 0; }
-  const ids = visibleBoxes().filter(b => SmartGeometry.insidePoly([b.x + b.w / 2, b.y + b.h / 2], poly)).map(b => b.id);
+  const ids = visibleBoxes().filter(b => whole ? mostlyInside(b, poly) : SmartGeometry.insidePoly([b.x + b.w / 2, b.y + b.h / 2], poly)).map(b => b.id);
   view.sel = new Set([...(add ? view.sel : []), ...ids]);
   render();
   if (ids.length) toast(`Selected ${ids.length} box${ids.length > 1 ? 'es' : ''} · side-button tap for actions`);
@@ -212,7 +215,7 @@ function closeWithWaiting(pts) {
   const hit = SmartGeometry.closeShape([...penWaiting.map(w => w.pts), pts], view.k);
   if (!hit) return false;
   dropPenWaiting();
-  return !!lassoSelect(hit.path) || boxFromShape(hit.path);
+  return !!lassoSelect(hit.path, false, true) || boxFromShape(hit.path);
 }
 function penGesture(d, e) {
   if (closeWithWaiting(d.pts)) return;
@@ -224,7 +227,7 @@ function penGesture(d, e) {
   }
   if (g.kind === 'scribble') { scribbleOut(d.pts); return; }
   if (g.kind === 'loop') {
-    if (lassoSelect(g.poly)) return;
+    if (lassoSelect(g.poly, false, true)) return;
     if (boxFromShape(d.pts)) return;
     toast('Loop around boxes to select them, or draw a closed shape, such as a circle or rectangle, to add a box');
     return;

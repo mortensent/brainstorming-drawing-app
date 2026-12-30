@@ -278,6 +278,7 @@ Named revisions live in IndexedDB for this browser and origin, separately from r
 
 - **Boxes**: 16 shapes (rectangle, rounded, pill, ellipse, diamond, hexagon, parallelogram, triangle, cylinder, document, note, IC/chip, connector, gear, person, breakout) in 12 colours. You can name them, add notes and key/value properties, and resize them.
 - **Nesting**: drag a box fully inside another to nest it, or use the inspector's *Inside* field. Containers can be collapsed. Connections to hidden children re-route to the collapsed box, and several of them merge into one "N links" line.
+- **Venn diagrams**: select two to eight shapes and choose **Convert to Venn** beside the selection, in the right-click menu or in Find. Colours mix where the shapes overlap. Click **＋** in an overlap to name it, and double-click a name to change it. Shapes that lie apart are brought together. Members still move and resize one by one, and the names follow. **Separate Venn** in the right-click menu turns them back into ordinary boxes.
 - **Connections**: solid, dashed or dotted lines, with no arrow, a one-way arrow or a two-way arrow.
 - **Bus lines**: a straight backbone with boxes hanging off it on either side, like a CAN bus, power rail or timeline.
   - Draw one with the Bus line tool (`L`), then click ＋ beside it to drop a new box right next to the line.
