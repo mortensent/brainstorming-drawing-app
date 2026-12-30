@@ -11,7 +11,7 @@ function talk() {
   const scene = (id, title, next) => ({ id, x: next ? 0 : 400, y: 0, template: 'title', next, detours: [], c: { title } }), deck = { id: 'ktalk', title: 'From the tablet', theme: 'midnight', start: 'one', scenes: [scene('one', 'First slide', 'two'), scene('two', 'Second slide', null)] };
   const text = JSON.stringify(deck); let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < text.length; i++) { const c = text.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
   a = Math.imul(a ^ a >>> 16, 2246822507) ^ Math.imul(b ^ b >>> 13, 3266489909); b = Math.imul(b ^ b >>> 16, 2246822507) ^ Math.imul(a ^ a >>> 13, 3266489909); const mark = (4294967296 * (2097151 & b) + (a >>> 0)).toString(36) + '.' + text.length.toString(36), size = Buffer.byteLength(text);
-  tell({ what: 'connected' }); say({ t: 'hello', role: 'tablet', page: 'sidequest', v: 4, version: '1.53', owe: false, busy: false, show: null, open: null }); say({ t: 'have', first: true, last: true, list: [{ key: deck.id, kind: 'deck', id: deck.id, title: deck.title, mark, updated: 1, rev: 0, clean: false, base: null, files: [], miss: [] }], gone: [] }); let held = '';
+  tell({ what: 'connected' }); say({ t: 'hello', role: 'tablet', page: 'sidequest', v: 4, version: '1.54', owe: false, busy: false, show: null, open: null }); say({ t: 'have', first: true, last: true, list: [{ key: deck.id, kind: 'deck', id: deck.id, title: deck.title, mark, updated: 1, rev: 0, clean: false, base: null, files: [], miss: [] }], gone: [] }); let held = '';
   process.stdin.setEncoding('utf8').on('data', d => { const all = (held + d).split('\n'); held = all.pop(); for (const l of all) {
     const m = JSON.parse(l); if (m.t === 'have' && m.first) setTimeout(() => say({ t: 'start', mark, id: deck.id, title: deck.title, demo: null, guest: false, at: 'one', updated: 1, rev: 0, clean: false, base: null, files: [] }), 600);
     if (m.t === 'need') { say({ t: 'doc', x: 'x1', total: size, mark, title: deck.title, keep: false, rev: 0, parts: [{ id: null, z: false, n: size, of: size }] }); say({ t: 'part', x: 'x1', s: Buffer.from(text).toString('base64') }); }
@@ -22,6 +22,6 @@ function talk() {
 
 /* A tablet with one drawing, which only answers. Each page of the window says hello to it. */
 function quiet() {
-  const hello = () => { say({ t: 'hello', role: 'tablet', page: 'linkboard', v: 4, version: '1.53', open: null }); say({ t: 'have', first: true, last: true, list: [{ key: 'drawing/kq', kind: 'drawing', id: 'kq', title: 'Tablet sketch', mark: 'q.1', updated: 1, rev: 0, clean: false, base: null, files: [], miss: [] }], gone: [] }); };
+  const hello = () => { say({ t: 'hello', role: 'tablet', page: 'linkboard', v: 4, version: '1.54', open: null }); say({ t: 'have', first: true, last: true, list: [{ key: 'drawing/kq', kind: 'drawing', id: 'kq', title: 'Tablet sketch', mark: 'q.1', updated: 1, rev: 0, clean: false, base: null, files: [], miss: [] }], gone: [] }); };
   tell({ what: 'connected' }); hello(); let held = ''; process.stdin.setEncoding('utf8').on('data', d => { const all = (held + d).split('\n'); held = all.pop(); for (const l of all) { const m = JSON.parse(l); if (m.re) hello(); if (m.t === 'hang up') { tell({ what: 'lost', code: 10054 }); process.exit(0); } } }).on('end', () => process.exit(0));
 }
