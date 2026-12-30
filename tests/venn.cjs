@@ -125,6 +125,42 @@ const SHOTS = process.env.SHOTS;
     d = await doc();
     assert.equal(d.nodes.length, 3); assert.equal(d.nodes[2].shape, 'ellipse');
     assert.deepEqual(errors, []);
-    console.log('PASS Venn: colours, regions, names, copy, export, bringing shapes together, joining, separating, pen circles');
+    // On a slide: the same regions, names and mixed colours, and names can be changed there.
+    await load([circle('a', 'Sensors', 0, 0), circle('b', 'Radio', 160, 0), circle('c', 'Power', 80, 140, { shape: 'hexagon' })]);
+    await convert(); await say('abc', 'Smart node'); await say('ab', 'Telemetry');
+    const drawing = await doc(), html = require('node:fs').readFileSync('app/sidequest/index.html', 'utf8').replace(/\}\)\(\);\s*<\/script>\s*<\/body>/, () => 'window.hooks={build,loadDeck,importLinkboard,st,render,present,PR,S,diagramToLb,lbToDiagram,goNext,pasteBoxes,clone,get deck(){return deck}};})();</script></body>');
+    const slides = await browser.newPage({ hasTouch: true, viewport: { width: 1280, height: 860 } }); slides.setDefaultTimeout(5000); slides.on('pageerror', e => errors.push('slides: ' + e.message));
+    await slides.route('**/*', route => { const url = new URL(route.request().url()); if (url.origin !== 'https://localhost') return route.abort();
+      return (url.pathname === '/sidequest/index.html' ? route.fulfill({ contentType: 'text/html', body: html }) : route.fulfill({ path: 'app' + url.pathname })).catch(() => route.fulfill({ status: 404, body: '' })); });
+    await slides.goto('https://localhost/sidequest/index.html'); await slides.waitForFunction(() => window.hooks?.deck);
+    await slides.evaluate(d => {
+      localStorage.setItem('linkboard.doc.' + d.id, JSON.stringify(d));
+      const deck = hooks.build('Venn', 'paper', [{ k: 'one', t: 'diagram', next: 'two', c: { title: 'What makes a node smart' } }, { k: 'two', t: 'bullets', c: { title: 'Next' } }]);
+      hooks.loadDeck(deck); hooks.st.sel = hooks.deck.scenes[0].id; hooks.st.view = 'scene'; hooks.importLinkboard(d.id); hooks.render();
+    }, drawing);
+    const slideNames = root => slides.locator(root + ' .dvenn:not(.none):not(.ask)').allTextContents();
+    assert.deepEqual((await slideNames('#edbox')).sort(), ['Smart node', 'Telemetry']);
+    assert.equal(await slides.locator('#edbox .dbox.venn').count(), 3);
+    const mid = await slides.locator('#edbox .dvenn', { hasText: 'Smart node' }).boundingBox(), px = mid.x + mid.width / 2, py = mid.y + mid.height / 2;
+    await slides.mouse.dblclick(px, py);
+    await slides.locator('.dvenn.naming span').waitFor(); await slides.keyboard.type('Edge AI'); await slides.keyboard.press('Enter');
+    assert.ok((await slideNames('#edbox')).includes('Edge AI'));
+    // With a box selected, an unnamed overlap offers ＋.
+    await slides.locator('#edbox .dvenn.ask span').first().click();
+    await slides.keyboard.type('Range'); await slides.keyboard.press('Enter');
+    assert.equal((await slideNames('#edbox')).length, 3);
+    if (SHOTS) await slides.screenshot({ path: `${SHOTS}/venn-slide-edit.png` });
+    // Back to Linkboard and again onto a slide, nothing is lost. A second copy on the slide is a diagram of its own.
+    const trip = await slides.evaluate(() => { const s = hooks.S(hooks.st.sel), b = s.c.diagram.boxes, back = hooks.diagramToLb(s), again = hooks.lbToDiagram(back, 'diagram');
+      const out = { same: JSON.stringify(b.map(x => x.venn)) === JSON.stringify(again.boxes.map(x => x.venn)), shapes: back.nodes.map(n => n.shape) }; hooks.pasteBoxes(hooks.clone({ boxes: b, links: [] }), s); out.groups = new Set(s.c.diagram.boxes.map(x => x.venn.id)).size; return out; });
+    assert.deepEqual(trip, { same: true, shapes: ['ellipse', 'ellipse', 'hexagon'], groups: 2 });
+    await slides.keyboard.press('Control+z');
+    // Presenting shows the names and no prompts.
+    await slides.evaluate(() => hooks.present(hooks.deck.scenes[0].id)); await slides.waitForFunction(() => hooks.PR.on && !hooks.PR.busy);
+    assert.equal((await slideNames('#present')).length, 3);
+    assert.equal(await slides.locator('#present .dvenn.ask, #present .dvenn.none').count(), 0);
+    await slides.waitForTimeout(400); if (SHOTS) await slides.screenshot({ path: `${SHOTS}/venn-slide.png` });
+    assert.deepEqual(errors, []);
+    console.log('PASS Venn: colours, regions, names, copy, export, bringing shapes together, joining, separating, pen circles, slides');
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

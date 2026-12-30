@@ -20,27 +20,7 @@ const SmartGeometry = (() => {
     }
     return split ? [...simplify(p.slice(0,split+1),tol,depth+1).slice(0,-1),...simplify(p.slice(split),tol,depth+1)] : ends(p);
   }
-  function outline(shape,b) {
-    let corners;
-    switch(shape) {
-      case 'ellipse': corners=Array.from({length:40},(_,i)=>[.5+.5*Math.cos(i*Math.PI/20),.5+.5*Math.sin(i*Math.PI/20)]); break;
-      case 'diamond': corners=[[.5,0],[1,.5],[.5,1],[0,.5]]; break;
-      case 'triangle': corners=[[.5,0],[1,1],[0,1]]; break;
-      case 'parallelogram': corners=[[.18,0],[1,0],[.82,1],[0,1]]; break;
-      case 'pill': {
-        const r=Math.min(b.w,b.h)/2, arc=(cx,cy,from)=>Array.from({length:9},(_,i)=>{
-          const t=(from+i*22.5)*Math.PI/180;
-          return [(cx+r*Math.cos(t))/b.w,(cy+r*Math.sin(t))/b.h];
-        });
-        corners=b.w>b.h?[...arc(b.w-r,r,-90),...arc(r,r,90)]:[...arc(r,r,180),...arc(r,b.h-r,0)];
-        break;
-      }
-      case 'hexagon': corners=[[.2,0],[.8,0],[1,.5],[.8,1],[.2,1],[0,.5]]; break;
-      case 'rounded': corners=[[.13,0],[.87,0],[.96,.04],[1,.13],[1,.87],[.96,.96],[.87,1],[.13,1],[.04,.96],[0,.87],[0,.13],[.04,.04]]; break;
-      default: corners=[[0,0],[1,0],[1,1],[0,1]];
-    }
-    return [...corners,corners[0]].map(([x,y])=>[b.x+b.w*x,b.y+b.h*y]);
-  }
+  const outline=shapeOutline, insidePoly=insidePolygon;
   // People rarely stop exactly where they started. If the end of a stroke runs
   // on over its own beginning, keep one turn. The surplus has to follow the
   // outline, so letters such as e and 6 are not cut down to their loop.
@@ -291,14 +271,6 @@ const SmartGeometry = (() => {
     const c=connector(points,scale);
     return c?{kind:'line',...c}:null;
   }
-  const insidePoly=([x,y],poly)=>{
-    let hit=false;
-    for(let i=0,j=poly.length-1;i<poly.length;j=i++) {
-      const [xi,yi]=poly[i],[xj,yj]=poly[j];
-      if((yi>y)!==(yj>y) && x<(xj-xi)*(y-yi)/(yj-yi||1e-9)+xi) hit=!hit;
-    }
-    return hit;
-  };
   function snapped(stroke,scale) {
     const p=stroke.points, shape=classify(p,scale), l=shape?null:line(p,scale);
     const path=shape?outline(shape.shape,shape):l && !l.start && !l.end && l.len*scale>35?[l.a,l.b]:null;

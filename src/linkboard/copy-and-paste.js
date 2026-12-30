@@ -34,7 +34,7 @@ async function readClip() {
 function fromSideQuest(c) {
   const bs = (c.boxes || []).filter(b => !['bar', 'term'].includes(b.shape)), k = .55, ids = new Set(bs.map(b => b.id));
   const inside = (b, g) => b !== g && b.x >= g.x && b.y >= g.y && b.x + b.w <= g.x + g.w && b.y + b.h <= g.y + g.h;
-  const nodes = bs.map(b => ({ id: b.id, name: b.label || 'Box', shape: b.shape === 'circle' ? 'ellipse' : b.shape === 'pill' ? 'pill' : b.shape === 'sticky' ? 'note' : 'rounded', color: COLOR_DEF[b.color] ? b.color : 'slate',
+  const nodes = bs.map(b => ({ id: b.id, name: b.label || 'Box', ...(b.venn ? { venn: b.venn } : {}), shape: b.venn && b.lbShape ? b.lbShape : b.shape === 'circle' ? 'ellipse' : b.shape === 'pill' ? 'pill' : b.shape === 'sticky' ? 'note' : 'rounded', color: COLOR_DEF[b.color] ? b.color : 'slate',
     x: snap(b.x * k), y: snap(b.y * k), w: snap(Math.max(100, b.w * k)), h: snap(Math.max(50, b.h * k)), parent: bs.find(g => g.shape === 'group' && inside(b, g))?.id || null, props: b.sub ? [['Detail', b.sub]] : [], notes: b.info || '', ports: [] }));
   const edges = (c.links || []).filter(l => ids.has(l.from) && ids.has(l.to)).map(l => ({ id: l.id || uid('e'), from: l.from, to: l.to, tag: null, label: l.label || '', style: l.style === 'dashed' ? 'dashed' : 'solid', arrow: l.arrow === false ? 'none' : 'end', note: l.detail || '' }));
   return { linkboard: 1, kind: 'boxes', nodes, edges, tags: [] };

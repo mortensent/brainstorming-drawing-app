@@ -592,6 +592,13 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 .dbox.sh-group .dl1{font-size:24px;color:color-mix(in srgb,var(--c) 70%,var(--s-ink))}
 .dbox.sh-bar{border-radius:8px;padding:0;background:var(--c);border:0;box-shadow:none}
 .dbox.sh-bar .dl1{position:absolute;right:6px;top:22px;font-size:22px;color:var(--c);white-space:nowrap}
+.dbox.venn{background:color-mix(in srgb,var(--c) 32%,transparent);border-color:var(--c);box-shadow:none!important}
+.dbox.venn.native-shape{background:none;border-color:transparent}.dbox.venn .shape{fill:var(--c);fill-opacity:.32}
+.dbox.venn .dl1{position:absolute;transform:translateY(-50%)}
+.dvenn{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;font:700 30px/1.15 var(--font);letter-spacing:-.01em;color:var(--s-ink);pointer-events:none;transition:opacity .25s}
+.dvenn.none{visibility:hidden}.dvenn.ghost{opacity:.16}
+.edit .dvenn.ask>span{pointer-events:auto;cursor:text;padding:.1em .5em;border-radius:99px;color:var(--s-muted)}.edit .dvenn.ask>span:hover{background:var(--s-box)}
+.dvenn.naming>span{pointer-events:auto;min-width:3em}
 .dbox.sh-term{border-radius:6px;padding:0;background:#f59e0b;border:0}
 .dpill{position:absolute;transform:translate(-50%,-50%);font:700 calc(20px * max(var(--ts,1),.55)) var(--font);padding:calc(5px * max(var(--ts,1),.55)) calc(16px * max(var(--ts,1),.55)) calc(5px * max(var(--ts,1),.55)) calc(30px * max(var(--ts,1),.55));border-radius:99px;background:color-mix(in srgb,var(--c) 18%,var(--s-box));color:color-mix(in srgb,var(--c) 80%,var(--s-ink));border:2px solid color-mix(in srgb,var(--c) 45%,var(--s-bg));white-space:nowrap}
 .dpill::before{content:"";position:absolute;left:calc(12px * max(var(--ts,1),.55));top:50%;width:calc(9px * max(var(--ts,1),.55));height:calc(9px * max(var(--ts,1),.55));transform:translateY(-50%);border-radius:50%;background:var(--c)}
@@ -796,7 +803,7 @@ kbd{font:11px var(--mono);border-radius:5px;padding:1px 5px;background:var(--fie
 /* exploring a diagram: I while presenting */
 .dlink-hit{fill:none;stroke:transparent;stroke-width:26;pointer-events:none}
 .dg .dbox,.dg .dlinks g,.dg .dpill{transition:opacity .25s}
-.dg.dim .dbox:not(.hl),.dg.dim .dlinks g:not(.hl),.dg.dim .dpill:not(.hl){opacity:.16}
+.dg.dim .dvenn:not(.hl),.dg.dim .dbox:not(.hl),.dg.dim .dlinks g:not(.hl),.dg.dim .dpill:not(.hl){opacity:.16}
 .dlinks g.hl .dl{stroke-width:8}
 #present.inter .dbox,#present.inter .dpill{cursor:pointer}
 #present.inter .dlink-hit{pointer-events:stroke;cursor:pointer}
@@ -4808,6 +4815,114 @@ function blankScene(template = 'bullets', c = {}) {
 }
 
 
+/* ------------------------------------------------------------------ outlines and the regions of a Venn diagram
+   Used by Linkboard and by the slides in Side quest, so both put a name in the same place. */
+function shapeOutline(shape,b) {
+  let corners;
+  switch(shape) {
+    case 'ellipse': corners=Array.from({length:40},(_,i)=>[.5+.5*Math.cos(i*Math.PI/20),.5+.5*Math.sin(i*Math.PI/20)]); break;
+    case 'diamond': corners=[[.5,0],[1,.5],[.5,1],[0,.5]]; break;
+    case 'triangle': corners=[[.5,0],[1,1],[0,1]]; break;
+    case 'parallelogram': corners=[[.18,0],[1,0],[.82,1],[0,1]]; break;
+    case 'pill': {
+      const r=Math.min(b.w,b.h)/2, arc=(cx,cy,from)=>Array.from({length:9},(_,i)=>{
+        const t=(from+i*22.5)*Math.PI/180;
+        return [(cx+r*Math.cos(t))/b.w,(cy+r*Math.sin(t))/b.h];
+      });
+      corners=b.w>b.h?[...arc(b.w-r,r,-90),...arc(r,r,90)]:[...arc(r,r,180),...arc(r,b.h-r,0)];
+      break;
+    }
+    case 'hexagon': corners=[[.2,0],[.8,0],[1,.5],[.8,1],[.2,1],[0,.5]]; break;
+    case 'rounded': corners=[[.13,0],[.87,0],[.96,.04],[1,.13],[1,.87],[.96,.96],[.87,1],[.13,1],[.04,.96],[0,.87],[0,.13],[.04,.04]]; break;
+    default: corners=[[0,0],[1,0],[1,1],[0,1]];
+  }
+  return [...corners,corners[0]].map(([x,y])=>[b.x+b.w*x,b.y+b.h*y]);
+}
+const insidePolygon=([x,y],poly)=>{
+  let hit=false;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++) {
+    const [xi,yi]=poly[i],[xj,yj]=poly[j];
+    if((yi>y)!==(yj>y) && x<(xj-xi)*(y-yi)/(yj-yi||1e-9)+xi) hit=!hit;
+  }
+  return hit;
+};
+/* Whether a point is on a shape: { shape, x, y, w, h }. */
+function shapeCover(b) {
+  if (b.shape === 'ellipse' || b.shape === 'gear') return ([x, y]) => ((x - b.x) / b.w * 2 - 1) ** 2 + ((y - b.y) / b.h * 2 - 1) ** 2 <= 1;
+  const poly = shapeOutline(['diamond', 'triangle', 'hexagon', 'parallelogram', 'pill', 'rounded'].includes(b.shape) ? b.shape : 'rect', b);
+  return p => insidePolygon(p, poly);
+}
+/* Every region of a diagram: which members cover it, the roomiest point in it and how wide it is there.
+   Members are { id, key, shape, x, y, w, h }. Found on a grid, so any mix of shapes works, and kept
+   until something moves. */
+const vennCache = new Map();
+function vennRegionsOf(members) {
+  const sig = members.map(b => [b.id, b.key, b.shape, b.x, b.y, b.w, b.h].join()).join('|'), kept = vennCache.get(sig); if (kept) return kept;
+  const x0 = Math.min(...members.map(b => b.x)), y0 = Math.min(...members.map(b => b.y));
+  const W = Math.max(...members.map(b => b.x + b.w)) - x0, H = Math.max(...members.map(b => b.y + b.h)) - y0;
+  const step = Math.max(W, H) / 72, cols = Math.ceil(W / step) + 2, rows = Math.ceil(H / step) + 2, at = (c, r) => [x0 + (c - .5) * step, y0 + (r - .5) * step];
+  const covers = members.map(shapeCover), mask = new Uint16Array(cols * rows), room = new Float32Array(cols * rows);
+  for (let r = 1; r < rows - 1; r++) for (let c = 1; c < cols - 1; c++) { const p = at(c, r); let m = 0; covers.forEach((f, i) => { if (f(p)) m |= 1 << i; }); mask[r * cols + c] = m; }
+  // Distance to the nearest other region, in two sweeps.
+  const near = (i, j, d) => { room[i] = Math.min(room[i], mask[j] === mask[i] ? room[j] + d : d / 2); };
+  for (let r = 1; r < rows - 1; r++) for (let c = 1; c < cols - 1; c++) { const i = r * cols + c; room[i] = 1e6; near(i, i - 1, 1); near(i, i - cols, 1); near(i, i - cols - 1, 1.41); near(i, i - cols + 1, 1.41); }
+  for (let r = rows - 2; r > 0; r--) for (let c = cols - 2; c > 0; c--) { const i = r * cols + c; near(i, i + 1, 1); near(i, i + cols, 1); near(i, i + cols + 1, 1.41); near(i, i + cols - 1, 1.41); }
+  const cells = new Map();
+  mask.forEach((m, i) => { if (m) (cells.get(m) || cells.set(m, []).get(m)).push(i); });
+  const regions = [...cells].map(([m, list]) => {
+    const most = list.reduce((v, i) => Math.max(v, room[i]), 0), best = list.filter(i => room[i] > most - .8);
+    const mid = best.reduce((s, i) => [s[0] + i % cols / best.length, s[1] + Math.floor(i / cols) / best.length], [0, 0]);
+    const off = i => Math.hypot(i % cols - mid[0], Math.floor(i / cols) - mid[1]), i = best.reduce((a, b) => off(b) < off(a) ? b : a);
+    let l = i, r = i; while (mask[l - 1] === m) l--; while (mask[r + 1] === m) r++;
+    const [x, y] = at(i % cols, Math.floor(i / cols)), inside = members.filter((_, k) => m >> k & 1);
+    return { key: inside.map(b => b.key).sort().join(''), members: inside, x, y, w: (Math.min(i - l, r - i) + .5) * 2 * step, room: most * step };
+  }).filter(g => g.room > 4);
+  if (vennCache.size > 60) vennCache.clear();
+  vennCache.set(sig, regions);
+  return regions;
+}
+/* The overlap under a point, or nothing where fewer than two shapes meet. */
+function vennOverlapOf(members, p) {
+  const key = members.filter(b => shapeCover(b)([p.x, p.y])).map(b => b.key).sort().join('');
+  return key.length > 1 ? vennRegionsOf(members).find(g => g.key === key) : null;
+}
+
+/* ------------------------------------------------------------------ Venn diagrams on slides
+   Made in Linkboard. A box keeps the same note of its diagram: venn: { id, key, names }. */
+const vennBoxes = (dg, id) => dg.boxes.filter(b => b.venn?.id === id && b.shape !== 'group').map(b => ({ id: b.id, key: b.venn.key, x: +b.x, y: +b.y, w: +b.w, h: +b.h,
+  shape: b.lbShape || ({ circle: 'ellipse', pill: 'pill', sticky: 'rect' })[b.shape] || 'rounded' }));
+const vennOf = (dg, b) => { if (!b?.venn || b.shape === 'group') return null; const list = vennBoxes(dg, b.venn.id); return list.length > 1 ? list : null; };
+const vennHolder = (dg, id, key) => dg.boxes.find(b => b.venn?.id === id && b.venn.key === key[0]);
+const vennFit = (text, g, target) => fitFont(text, g.w * .92, g.room * 1.9, target);
+/* Where a member's own name goes: the part no other shape covers. */
+function vennLabel(dg, b, target) {
+  const list = vennOf(dg, b); if (!list) return null;
+  const g = vennRegionsOf(list).find(g => g.key === b.venn.key) || { x: b.x + b.w / 2, y: b.y + b.h / 2, w: b.w * .7, room: b.h / 3 }, f = vennFit(b.label, g, target);
+  return { f, style: `left:${r1(g.x - b.x - g.w / 2)}px;top:${r1(g.y - b.y)}px;width:${r1(g.w)}px;font-size:${f.toFixed(1)}px` };
+}
+/* The overlap names. While one of its boxes is selected in the editor, an unnamed overlap shows ＋. */
+function vennNamesHTML(dg, edit, target) {
+  let h = '';
+  for (const id of new Set(dg.boxes.map(b => b.venn?.id).filter(Boolean))) {
+    const list = vennBoxes(dg, id); if (list.length < 2) continue;
+    const asking = edit && list.some(b => st.edSel === 'b:' + b.id);
+    for (const g of vennRegionsOf(list)) {
+      if (g.key.length < 2) continue;
+      const name = String(vennHolder(dg, id, g.key)?.venn.names?.[g.key] || ''); if (!name && !edit) continue;
+      const ghost = g.members.some(m => dg.boxes.find(b => b.id === m.id)?.ghost), tall = Math.max(24, g.room * 1.9);
+      h += `<div class="dvenn${name ? '' : asking ? ' ask' : ' none'}${ghost ? ' ghost' : ''}" data-mid="v:${esc(id)}|${g.key}" data-vn="${esc(id)}|${g.key}" data-of="${esc(g.members.map(m => m.id).join(' '))}" style="left:${r1(g.x - g.w / 2)}px;top:${r1(g.y - tall / 2)}px;width:${r1(g.w)}px;height:${r1(tall)}px;font-size:${vennFit(name || '+', g, target).toFixed(1)}px"><span>${name ? esc(name) : '＋'}</span></div>`;
+    }
+  }
+  return h;
+}
+function editVennName(s, at) {
+  const el = $(`#edbox [data-vn="${CSS.escape(at)}"]`), i = at.lastIndexOf('|'), id = at.slice(0, i), key = at.slice(i + 1), own = vennHolder(s.c.diagram, id, key); if (!el || !own) return;
+  el.classList.remove('ask', 'none'); el.classList.add('naming');
+  inlineEdit(el.firstElementChild, own.venn.names?.[key] || '', v => mutate(() => { const names = { ...own.venn.names, [key]: v }; if (!v) delete names[key]; own.venn = { ...own.venn, names }; }), { ph: 'Name' });
+}
+/* The overlap a double-tap landed on. */
+function vennAt(dg, b, p) { const list = vennOf(dg, b), g = list && vennOverlapOf(list, p); return g ? b.venn.id + '|' + g.key : null; }
+
 /* ------------------------------------------------------------------ slide rendering */
 const lines = t => String(t || '').split('\n').map(x => x.trim()).filter(Boolean);
 const hd = (c, noSub) => `<header class="hd">${c.kicker ? `<div class="kick stext" data-mid="kicker" data-field="kicker">${esc(c.kicker)}</div><br>` : ''}<h2 class="stext" data-mid="title" data-field="title">${esc(c.title || 'Untitled')}</h2>${c.sub && !noSub ? `<br><p class="hsub stext" data-mid="hsub" data-field="sub">${esc(c.sub)}</p>` : ''}</header>`;
@@ -5422,11 +5537,12 @@ function diagramHTML(dg, edit, marks) {
     else if(op==='ranges')b={...b,label:'',sub:''};
     else if(rule)b={...b,sub:rule};
     const pad = [10 * ts, 16 * ts], bw = Math.max(1.5, 3 * ts), target = clamp(30 * ts * 1.3, 11, 30);
-    const f = isG(b) ? clamp(24 * ts * 1.3, 11, 24) : b.shape === 'bar' ? clamp(22 * ts * 1.2, 11, 22) : fitFont(b.label, b.w - 2 * (pad[1] + bw), (b.h - 2 * (pad[0] + bw)) * (b.sub ? .66 : 1), still ? Math.min(target, 24) : target);
+    const venn = !own && vennLabel(dg, b, target);
+    const f = venn ? venn.f : isG(b) ? clamp(24 * ts * 1.3, 11, 24) : b.shape === 'bar' ? clamp(22 * ts * 1.2, 11, 22) : fitFont(b.label, b.w - 2 * (pad[1] + bw), (b.h - 2 * (pad[0] + bw)) * (b.sub ? .66 : 1), still ? Math.min(target, 24) : target);
     const sty = ts < .999 ? `;--ts:${ts.toFixed(3)};padding:${pad[0].toFixed(1)}px ${pad[1].toFixed(1)}px;border-width:${bw.toFixed(1)}px;border-radius:${b.shape === 'pill' || b.shape === 'circle' ? '' : (22 * ts).toFixed(1) + 'px'}` : '';
     const native = b.lbShape && !isG(b) && !['rounded','pill','ellipse','note'].includes(b.lbShape);
     const silhouette = native ? `<svg viewBox="0 0 ${+b.w} ${+b.h}" preserveAspectRatio="none">${shapeSVG(b.lbShape,clamp(+b.w,1,5000),clamp(+b.h,1,5000))}</svg>` : '';
-    return `<div class="dbox${native ? ' native-shape' : ''} sh-${b.shape || 'rounded'}${b.ghost ? ' ghost' : ''}${isG(b) && tab ? ' tabbed' : ''}${edit && st.edSel === 'b:' + b.id ? ' sel' : ''}${m ? ' sq-anchor' : ''}${still ? ' has-still' : ''}" data-mid="b:${b.id}" data-bid="${b.id}"${title} style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;--c:${PAL[b.color] || PAL.slate}${m ? `;--qc:${m.color}` : ''}${sty}">${silhouette}${still}${b.shape === 'term' ? '' : `<div class="dl1"${f !== 30 ? ` style="font-size:${f.toFixed(1)}px"` : ''}>${esc(b.label)}</div>`}${b.sub ? `<div class="ds"${f !== 30 ? ` style="font-size:${Math.max(9, f * .66).toFixed(1)}px"` : ''}>${esc(b.sub)}</div>` : ''}${m ? `<div class="sqb" data-choice="${m.i}" title="Side quest ${m.i + 1}: ${esc(m.label)}">${m.i + 1}</div>` : ''}${edit ? '<div class="dhandle" title="Drag to another box to connect"></div>' : ''}</div>`; }).join('');
+    return `<div class="dbox${native ? ' native-shape' : ''}${venn ? ' venn' : ''} sh-${b.shape || 'rounded'}${b.ghost ? ' ghost' : ''}${isG(b) && tab ? ' tabbed' : ''}${edit && st.edSel === 'b:' + b.id ? ' sel' : ''}${m ? ' sq-anchor' : ''}${still ? ' has-still' : ''}" data-mid="b:${b.id}" data-bid="${b.id}"${title} style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;--c:${PAL[b.color] || PAL.slate}${m ? `;--qc:${m.color}` : ''}${sty}">${silhouette}${still}${b.shape === 'term' ? '' : `<div class="dl1"${venn ? ` style="${venn.style}"` : f !== 30 ? ` style="font-size:${f.toFixed(1)}px"` : ''}>${esc(b.label)}</div>`}${b.sub && !venn ? `<div class="ds"${f !== 30 ? ` style="font-size:${Math.max(9, f * .66).toFixed(1)}px"` : ''}>${esc(b.sub)}</div>` : ''}${m ? `<div class="sqb" data-choice="${m.i}" title="Side quest ${m.i + 1}: ${esc(m.label)}">${m.i + 1}</div>` : ''}${edit ? '<div class="dhandle" title="Drag to another box to connect"></div>' : ''}</div>`; }).join('');
   if(dg.diagramInk?.length)svg+=`<g class="slide-ink" fill="none" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">${diagramStrokesSVG(dg.diagramInk.filter(validInkStroke))}</g>`;
   const groups = boxes; // groups sorted first so they sit underneath
   /* In the editor the whole diagram has a frame: click empty space inside it (or its tab) to pick
@@ -5434,7 +5550,7 @@ function diagramHTML(dg, edit, marks) {
   let frame = '';
   if (edit && dg.boxes.length) { const f = dgBounds(dg), on = st.edSel === 'dg', P = 16;
     frame = `<div class="dgframe${on ? ' sel' : ''}" data-dgframe style="left:${f.x - P}px;top:${f.y - P}px;width:${f.w + 2 * P}px;height:${f.h + 2 * P}px"><div class="dgtab" data-dgframe title="Select the whole diagram (Ctrl+A)">Diagram · ${dg.boxes.length} box${dg.boxes.length === 1 ? '' : 'es'}</div>${on ? ['nw', 'ne', 'sw', 'se'].map(c => `<div class="dgh ${c}" data-dgh="${c}" title="Drag to resize the whole diagram"></div>`).join('') : ''}</div>`; }
-  return `<div class="dg"${ts < .999 ? ` style="--ts:${ts.toFixed(3)}"` : ''}>${frame}${svg}</svg>${groups}${pills}</div>`;
+  return `<div class="dg"${ts < .999 ? ` style="--ts:${ts.toFixed(3)}"` : ''}>${frame}${svg}</svg>${groups}${vennNamesHTML(dg, edit, clamp(30 * ts * 1.3, 11, 30))}${pills}</div>`;
 }
 /* Signposts: a side quest that explains a box on the slide marks that box with its number;
    the others are numbered tabs at the slide's edge. The number is the key that takes it. */
@@ -8768,13 +8884,14 @@ document.addEventListener('pointerdown', e => {
   if (qmark) { e.preventDefault(); const i = qmark.dataset.choice; i === 'next' ? focusField('[data-f="next"]') : focusField(`[data-f="dlabel"][data-i="${i}"]`); return; }
   const pill = e.target.closest('.dpill');
   if (pill) { const id = pill.dataset.pl, now = Date.now(); if (edTap && edTap.id === 'l' + id && now - edTap.t < 420) { edTap = null; const el = $(`#edbox [data-pl="${id}"]`); if (el) startTextEdit(el); e.preventDefault(); return; } edTap = { id: 'l' + id, t: now }; st.edSel = 'l:' + id; renderEditor(); renderInspector(); e.preventDefault(); return; }
+  const vn = e.target.closest('.dvenn'); if (vn) { if (!e.target.isContentEditable) { e.preventDefault(); editVennName(s, vn.dataset.vn); } return; }
   const bEl = edBoxAt(e);
   if (bEl && st.lbPick && s.c.lb) { e.preventDefault(); setLbView(s, { mode: 'part', nodes: toggleIn(s.c.lbView?.nodes, bEl.dataset.bid) }); return; }
   if (bEl) {
     const b = dg.boxes.find(x => x.id === bEl.dataset.bid), now = Date.now();
     /* Double-tap is told apart here: the box is redrawn on the first tap, and pens and fingers
        rarely produce a browser double-click. */
-    if (edTap && edTap.id === b.id && now - edTap.t < 420) { edTap = null; const lab = $(`#edbox [data-bid="${b.id}"] .dl1`); if (lab) startTextEdit(lab, b.id); e.preventDefault(); return; }
+    if (edTap && edTap.id === b.id && now - edTap.t < 420) { edTap = null; e.preventDefault(); const vat = vennAt(dg, b, p); if (vat) { editVennName(s, vat); return; } const lab = $(`#edbox [data-bid="${b.id}"] .dl1`); if (lab) startTextEdit(lab, b.id); return; }
     edTap = { id: b.id, t: now };
     st.edSel = 'b:' + b.id; edDrag = { type: 'move', b, x0: b.x, y0: b.y, p, moved: false, sx: e.clientX, sy: e.clientY, pt: e.pointerType }; renderEditor(); renderInspector();
     e.preventDefault(); return;
@@ -9675,8 +9792,9 @@ function pasteBoxes(c, s, placed) {
   const dg = s.c.diagram, have = new Set(dg.boxes.map(b => b.id)), idm = new Map(); let first = null;
   mutate(() => {
     if (!['diagram', 'diagram-notes'].includes(s.template)) s.template = 'diagram';
+    const venns = new Map(dg.boxes.filter(b => b.venn).map(b => [b.venn.id, uid('v')]));   // a pasted Venn stays apart from the one it was copied from
     const clash = c.boxes.some(b => have.has(b.id)), off = clash && !placed ? 40 : 0;
-    for (const b0 of c.boxes) { const b = clone(b0); b.id = have.has(b.id) ? uid('b') : b.id; idm.set(b0.id, b.id); b.x = clamp(b.x + off, 0, W - b.w); b.y = clamp(b.y + off, 0, H - b.h); dg.boxes.push(b); first = first || b; }
+    for (const b0 of c.boxes) { const b = clone(b0); b.id = have.has(b.id) ? uid('b') : b.id; idm.set(b0.id, b.id); if (b.venn && venns.has(b.venn.id)) b.venn.id = venns.get(b.venn.id); b.x = clamp(b.x + off, 0, W - b.w); b.y = clamp(b.y + off, 0, H - b.h); dg.boxes.push(b); first = first || b; }
     const nets = new Map();
     for (const l of c.links || []) if (idm.has(l.from) && idm.has(l.to)) {
       const copy = {...clone(l), id:uid('l'), from:idm.get(l.from), to:idm.get(l.to)};
@@ -9835,7 +9953,7 @@ function lbToDiagram(d, tpl, frame, view) {
   const tags = new Map((d.tags || []).map(t => [t.id, t]));
   const info = n => [n.notes, ...(n.props || []).filter(p => p && p[0]).map(p => `${p[0]}: ${p[1] || ''}`), ...(n.ports || []).map(p => `${p.name}${p.volts ? ' · ' + p.volts + ' V' : ''}`).slice(0, 8).map((x, i) => (i ? '' : 'Ports: ') + x)].filter(Boolean).join('\n');
   const diagramInk=ink.map(({color,points})=>({color,points:points.map(([x,y,w])=>[ox+(x-x0)*k,oy+(y-y0)*k,w*k])}));
-  return { ...(diagramInk.length?{diagramInk}:{}), ...(d.nodes.some(n=>n.logic) ? {logic:slideDecisionModel(d)} : {}), boxes: ns.map(n => ({ id: n.id, label: n.name, ports: n.ports || [], lbShape:n.sqShape ? null : n.shape, sub: n.sqSub || '', info: info(n), color: n.color || 'slate', shape: kids.has(n.id) ? 'group' : SQS.includes(n.sqShape) ? n.sqShape : n.shape === 'pill' ? 'pill' : n.shape === 'ellipse' || n.shape === 'gear' ? 'circle' : n.shape === 'note' ? 'sticky' : 'rounded',
+  return { ...(diagramInk.length?{diagramInk}:{}), ...(d.nodes.some(n=>n.logic) ? {logic:slideDecisionModel(d)} : {}), boxes: ns.map(n => ({ id: n.id, label: n.name, ports: n.ports || [], lbShape:n.sqShape ? null : n.shape, ...(n.venn?.id && n.venn.key && !kids.has(n.id) ? { venn: clone(n.venn) } : {}), sub: n.sqSub || '', info: info(n), color: n.color || 'slate', shape: kids.has(n.id) ? 'group' : SQS.includes(n.sqShape) ? n.sqShape : n.shape === 'pill' ? 'pill' : n.shape === 'ellipse' || n.shape === 'gear' ? 'circle' : n.shape === 'note' ? 'sticky' : 'rounded',
       x: Math.round(ox + (n.x - x0) * k), y: Math.round(oy + (n.y - y0) * k), w: Math.round(n.w * k), h: Math.round(n.h * k), ...(ghost(n.id) ? { ghost: true } : {}) })),
     links: (d.edges || []).flatMap(e => { const handles = endsOf(e); const ends = [e.from, e.to, ...(e.taps || []).map(t => t.node)].filter(x => x && ids.has(x)), t = tags.get(e.tag);
       /* Linkboard's routed paths for this connection, in slide coordinates; each goes to the end it reaches, and any left over (a bus backbone, a tee) rides with the first */
@@ -9898,7 +10016,8 @@ function diagramToLb(s) {
   const dg = s.c.diagram, groups = dg.boxes.filter(b => b.shape === 'group'), tags = new Map();
   const inside = (b, g) => b !== g && b.x >= g.x && b.y >= g.y && b.x + b.w <= g.x + g.w && b.y + b.h <= g.y + g.h;
   const nodes = dg.boxes.map(b => { const host = groups.filter(g => inside(b, g)).sort((p, q) => p.w * p.h - q.w * q.h)[0];
-    return { id: b.id, name: b.label || '', x: b.x, y: b.y, w: b.w, h: b.h, color: b.color || 'slate', shape: b.shape === 'pill' ? 'pill' : b.shape === 'circle' ? 'ellipse' : b.shape === 'sticky' ? 'note' : 'rounded', parent: host?.id || null, notes: b.info || '', props: [], ports: b.ports || [], sqShape: b.shape || 'rounded', sqSub: b.sub || '' }; });
+    const own = b.venn && b.lbShape;   // a Venn keeps shapes that slides do not have themselves
+    return { ...(b.venn ? { venn: clone(b.venn) } : {}), id: b.id, name: b.label || '', x: b.x, y: b.y, w: b.w, h: b.h, color: b.color || 'slate', shape: own || (b.shape === 'pill' ? 'pill' : b.shape === 'circle' ? 'ellipse' : b.shape === 'sticky' ? 'note' : 'rounded'), parent: host?.id || null, notes: b.info || '', props: [], ports: b.ports || [], ...(own ? {} : { sqShape: b.shape || 'rounded' }), sqSub: b.sub || '' }; });
   const edges = dg.links.map(l => {
     let tag = null;
     if (l.signals?.length) {
@@ -12643,7 +12762,7 @@ function applyHL() {
   if (h.k === 'b') {
     const b = bx.get(h.id); if (!b) return;
     const ls = D.links.filter(l => !l.ghost && (l.from === b.id || l.to === b.id)), det = s.detours.findIndex(d => d.anchor === b.id && S(d.to));
-    mark(`[data-bid="${b.id}"]`); ls.forEach(l => { mark(`[data-lid="${l.id}"]`); mark(`[data-pl="${l.id}"]`); mark(`[data-bid="${l.from === b.id ? l.to : l.from}"]`); });
+    mark(`[data-bid="${b.id}"]`); mark(`[data-of~="${CSS.escape(b.id)}"]`); ls.forEach(l => { mark(`[data-lid="${l.id}"]`); mark(`[data-pl="${l.id}"]`); mark(`[data-bid="${l.from === b.id ? l.to : l.from}"]`); });
     qc = PAL[b.color] || PAL.slate; R = b;
     html = `<div class="k">${b.shape === 'group' ? 'Group' : b.shape === 'bar' ? 'Bus' : 'Block'}</div><h4>${esc(b.label || '—')}</h4>${b.sub ? `<div class="sub">${esc(b.sub)}</div>` : ''}${b.info ? `<div class="info">${esc(b.info)}</div>` : ''}
       ${ls.length ? `<ul>${ls.map(l => { const o = bx.get(l.from === b.id ? l.to : l.from); return `<li><b>${esc(l.label || '—')}</b><span>${l.from === b.id ? '→' : '←'} ${esc(o?.label || '')}</span></li>`; }).join('')}</ul>` : ''}
@@ -15369,6 +15488,7 @@ function applyLayers(el, s, opt) {
   for (const l of L) { const v = layerOn(s, l, opt); for (const b of l.boxes || []) put('b' + b, v); for (const k of l.links || []) put('l' + k, v); if (l.plan) put('p' + l.plan.item + '/' + l.plan.name, v); }
   const off = k => on.get(k) === false, cls = (q, v) => { for (const x of el.querySelectorAll(q)) x.classList.toggle('lay-off', v); }, E = CSS.escape;
   for (const b of s.c.diagram.boxes) cls(`[data-bid="${E(b.id)}"]`, off('b' + b.id));
+  for (const v of el.querySelectorAll('.dvenn')) v.classList.toggle('lay-off', v.dataset.of.split(' ').some(b => off('b' + b)));
   for (const l of s.c.diagram.links) cls(`[data-lid="${E(l.id)}"],[data-pl="${E(l.id)}"]`, off('l' + l.id) || off('b' + l.from) || off('b' + l.to));
   for (const it of itemsOf(s)) if (it.kind === 'plan') for (const l of it.pic?.layers || []) cls(`[data-kid="${E(it.id)}"] [data-plan-layer="${E(l.name)}"]`, off('p' + it.id + '/' + l.name));
   el.querySelector('.dg')?.classList.toggle('lay-fade', s.c.layerOff === 'fade');

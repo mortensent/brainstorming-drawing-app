@@ -34,7 +34,7 @@ function applyHL() {
   if (h.k === 'b') {
     const b = bx.get(h.id); if (!b) return;
     const ls = D.links.filter(l => !l.ghost && (l.from === b.id || l.to === b.id)), det = s.detours.findIndex(d => d.anchor === b.id && S(d.to));
-    mark(`[data-bid="${b.id}"]`); ls.forEach(l => { mark(`[data-lid="${l.id}"]`); mark(`[data-pl="${l.id}"]`); mark(`[data-bid="${l.from === b.id ? l.to : l.from}"]`); });
+    mark(`[data-bid="${b.id}"]`); mark(`[data-of~="${CSS.escape(b.id)}"]`); ls.forEach(l => { mark(`[data-lid="${l.id}"]`); mark(`[data-pl="${l.id}"]`); mark(`[data-bid="${l.from === b.id ? l.to : l.from}"]`); });
     qc = PAL[b.color] || PAL.slate; R = b;
     html = `<div class="k">${b.shape === 'group' ? 'Group' : b.shape === 'bar' ? 'Bus' : 'Block'}</div><h4>${esc(b.label || '—')}</h4>${b.sub ? `<div class="sub">${esc(b.sub)}</div>` : ''}${b.info ? `<div class="info">${esc(b.info)}</div>` : ''}
       ${ls.length ? `<ul>${ls.map(l => { const o = bx.get(l.from === b.id ? l.to : l.from); return `<li><b>${esc(l.label || '—')}</b><span>${l.from === b.id ? '→' : '←'} ${esc(o?.label || '')}</span></li>`; }).join('')}</ul>` : ''}

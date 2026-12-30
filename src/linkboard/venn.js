@@ -10,51 +10,14 @@ const canVenn = n => !!n && !n.logic && n.shape !== 'breakout' && !isContainer(n
 const vennPicked = () => [...view.sel].map(byId).filter(canVenn);
 const vennOffered = () => { const ns = vennPicked(); return ns.length > 1 && ns.length <= VENN_MOST && !(inVenn(ns[0]) && ns.every(n => n.venn?.id === ns[0].venn.id) && ns.length === vennMembers(ns[0].venn.id).length); };
 
-function vennOutline(n) {
-  const b = box(n);
-  if (n.shape === 'ellipse' || n.shape === 'gear') { const c = ctr(b); return ([x, y]) => ((x - c.x) / b.w * 2) ** 2 + ((y - c.y) / b.h * 2) ** 2 <= 1; }
-  const kind = ['diamond', 'triangle', 'hexagon', 'parallelogram', 'pill', 'rounded'].includes(n.shape) ? n.shape : 'rect';
-  const poly = SmartGeometry.outline(kind, b);
-  return p => SmartGeometry.insidePoly(p, poly);
-}
-/* Every region of a diagram: which members cover it, the roomiest point in it and how wide it is there.
-   Found on a grid, so any mix of shapes works. The result is kept until something moves. */
-const vennCache = new Map();
-function vennRegions(id) {
-  const members = vennMembers(id), sig = members.map(n => { const b = box(n); return [n.id, n.venn.key, n.shape, b.x, b.y, b.w, b.h].join(); }).join('|');
-  const kept = vennCache.get(id); if (kept?.sig === sig) return kept.regions;
-  const bs = members.map(box), x0 = Math.min(...bs.map(b => b.x)), y0 = Math.min(...bs.map(b => b.y));
-  const W = Math.max(...bs.map(b => b.x + b.w)) - x0, H = Math.max(...bs.map(b => b.y + b.h)) - y0;
-  const step = Math.max(W, H) / 72, cols = Math.ceil(W / step) + 2, rows = Math.ceil(H / step) + 2, at = (c, r) => [x0 + (c - .5) * step, y0 + (r - .5) * step];
-  const covers = members.map(vennOutline), mask = new Uint16Array(cols * rows), room = new Float32Array(cols * rows);
-  for (let r = 1; r < rows - 1; r++) for (let c = 1; c < cols - 1; c++) { const p = at(c, r); let m = 0; covers.forEach((f, i) => { if (f(p)) m |= 1 << i; }); mask[r * cols + c] = m; }
-  // Distance to the nearest other region, in two sweeps.
-  const near = (i, j, d) => { room[i] = Math.min(room[i], mask[j] === mask[i] ? room[j] + d : d / 2); };
-  for (let r = 1; r < rows - 1; r++) for (let c = 1; c < cols - 1; c++) { const i = r * cols + c; room[i] = 1e6; near(i, i - 1, 1); near(i, i - cols, 1); near(i, i - cols - 1, 1.41); near(i, i - cols + 1, 1.41); }
-  for (let r = rows - 2; r > 0; r--) for (let c = cols - 2; c > 0; c--) { const i = r * cols + c; near(i, i + 1, 1); near(i, i + cols, 1); near(i, i + cols + 1, 1.41); near(i, i + cols - 1, 1.41); }
-  const cells = new Map();
-  mask.forEach((m, i) => { if (m) (cells.get(m) || cells.set(m, []).get(m)).push(i); });
-  const regions = [...cells].map(([m, list]) => {
-    const most = list.reduce((v, i) => Math.max(v, room[i]), 0), best = list.filter(i => room[i] > most - .8);
-    const mid = best.reduce((s, i) => [s[0] + i % cols / best.length, s[1] + Math.floor(i / cols) / best.length], [0, 0]);
-    const off = i => Math.hypot(i % cols - mid[0], Math.floor(i / cols) - mid[1]), i = best.reduce((a, b) => off(b) < off(a) ? b : a);
-    let l = i, r = i; while (mask[l - 1] === m) l--; while (mask[r + 1] === m) r++;
-    const [, y] = at(0, Math.floor(i / cols)), inside = members.filter((_, k) => m >> k & 1);
-    const half = Math.min(i - l, r - i) + .5;
-    return { key: inside.map(n => n.venn.key).sort().join(''), members: inside, x: at(i % cols, 0)[0], y, w: half * 2 * step, room: most * step };
-  }).filter(g => g.room > 4);
-  if (vennCache.size > 40) vennCache.clear();
-  vennCache.set(id, { sig, regions });
-  return regions;
-}
+/* The regions with the boxes themselves in them, for this drawing. */
+const vennShapes = id => vennMembers(id).map(n => ({ id: n.id, key: n.venn.key, shape: n.shape, ...box(n) }));
+const withBoxes = g => g && { ...g, members: g.members.map(m => byId(m.id)) };
+const vennRegions = id => vennRegionsOf(vennShapes(id)).map(withBoxes);
 const vennRegion = (id, key) => vennRegions(id).find(g => g.key === key);
 const vennHolder = (id, key) => vennMembers(id).find(n => n.venn.key === key[0]);
 const vennName = (id, key) => vennHolder(id, key)?.venn.names?.[key] || '';
-/* The overlap under a point, or nothing where only one shape is. */
-function vennOverlapAt(id, p) {
-  const key = vennMembers(id).filter(n => vennOutline(n)([p.x, p.y])).map(n => n.venn.key).sort().join('');
-  return key.length > 1 ? vennRegion(id, key) : null;
-}
+const vennOverlapAt = (id, p) => withBoxes(vennOverlapOf(vennShapes(id), p));
 function vennTextSVG(text, g, cls = '') {
   const tall = Math.max(16, g.room * 1.9), far = farK ? 10.5 / farK : 13;
   let size = Math.min(26, Math.max(13, far)), lines;

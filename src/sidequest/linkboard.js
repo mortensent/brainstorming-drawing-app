@@ -34,7 +34,7 @@ function lbToDiagram(d, tpl, frame, view) {
   const tags = new Map((d.tags || []).map(t => [t.id, t]));
   const info = n => [n.notes, ...(n.props || []).filter(p => p && p[0]).map(p => `${p[0]}: ${p[1] || ''}`), ...(n.ports || []).map(p => `${p.name}${p.volts ? ' · ' + p.volts + ' V' : ''}`).slice(0, 8).map((x, i) => (i ? '' : 'Ports: ') + x)].filter(Boolean).join('\n');
   const diagramInk=ink.map(({color,points})=>({color,points:points.map(([x,y,w])=>[ox+(x-x0)*k,oy+(y-y0)*k,w*k])}));
-  return { ...(diagramInk.length?{diagramInk}:{}), ...(d.nodes.some(n=>n.logic) ? {logic:slideDecisionModel(d)} : {}), boxes: ns.map(n => ({ id: n.id, label: n.name, ports: n.ports || [], lbShape:n.sqShape ? null : n.shape, sub: n.sqSub || '', info: info(n), color: n.color || 'slate', shape: kids.has(n.id) ? 'group' : SQS.includes(n.sqShape) ? n.sqShape : n.shape === 'pill' ? 'pill' : n.shape === 'ellipse' || n.shape === 'gear' ? 'circle' : n.shape === 'note' ? 'sticky' : 'rounded',
+  return { ...(diagramInk.length?{diagramInk}:{}), ...(d.nodes.some(n=>n.logic) ? {logic:slideDecisionModel(d)} : {}), boxes: ns.map(n => ({ id: n.id, label: n.name, ports: n.ports || [], lbShape:n.sqShape ? null : n.shape, ...(n.venn?.id && n.venn.key && !kids.has(n.id) ? { venn: clone(n.venn) } : {}), sub: n.sqSub || '', info: info(n), color: n.color || 'slate', shape: kids.has(n.id) ? 'group' : SQS.includes(n.sqShape) ? n.sqShape : n.shape === 'pill' ? 'pill' : n.shape === 'ellipse' || n.shape === 'gear' ? 'circle' : n.shape === 'note' ? 'sticky' : 'rounded',
       x: Math.round(ox + (n.x - x0) * k), y: Math.round(oy + (n.y - y0) * k), w: Math.round(n.w * k), h: Math.round(n.h * k), ...(ghost(n.id) ? { ghost: true } : {}) })),
     links: (d.edges || []).flatMap(e => { const handles = endsOf(e); const ends = [e.from, e.to, ...(e.taps || []).map(t => t.node)].filter(x => x && ids.has(x)), t = tags.get(e.tag);
       /* Linkboard's routed paths for this connection, in slide coordinates; each goes to the end it reaches, and any left over (a bus backbone, a tee) rides with the first */
@@ -97,7 +97,8 @@ function diagramToLb(s) {
   const dg = s.c.diagram, groups = dg.boxes.filter(b => b.shape === 'group'), tags = new Map();
   const inside = (b, g) => b !== g && b.x >= g.x && b.y >= g.y && b.x + b.w <= g.x + g.w && b.y + b.h <= g.y + g.h;
   const nodes = dg.boxes.map(b => { const host = groups.filter(g => inside(b, g)).sort((p, q) => p.w * p.h - q.w * q.h)[0];
-    return { id: b.id, name: b.label || '', x: b.x, y: b.y, w: b.w, h: b.h, color: b.color || 'slate', shape: b.shape === 'pill' ? 'pill' : b.shape === 'circle' ? 'ellipse' : b.shape === 'sticky' ? 'note' : 'rounded', parent: host?.id || null, notes: b.info || '', props: [], ports: b.ports || [], sqShape: b.shape || 'rounded', sqSub: b.sub || '' }; });
+    const own = b.venn && b.lbShape;   // a Venn keeps shapes that slides do not have themselves
+    return { ...(b.venn ? { venn: clone(b.venn) } : {}), id: b.id, name: b.label || '', x: b.x, y: b.y, w: b.w, h: b.h, color: b.color || 'slate', shape: own || (b.shape === 'pill' ? 'pill' : b.shape === 'circle' ? 'ellipse' : b.shape === 'sticky' ? 'note' : 'rounded'), parent: host?.id || null, notes: b.info || '', props: [], ports: b.ports || [], ...(own ? {} : { sqShape: b.shape || 'rounded' }), sqSub: b.sub || '' }; });
   const edges = dg.links.map(l => {
     let tag = null;
     if (l.signals?.length) {

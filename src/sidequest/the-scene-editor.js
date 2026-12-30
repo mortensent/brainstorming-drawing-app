@@ -68,13 +68,14 @@ document.addEventListener('pointerdown', e => {
   if (qmark) { e.preventDefault(); const i = qmark.dataset.choice; i === 'next' ? focusField('[data-f="next"]') : focusField(`[data-f="dlabel"][data-i="${i}"]`); return; }
   const pill = e.target.closest('.dpill');
   if (pill) { const id = pill.dataset.pl, now = Date.now(); if (edTap && edTap.id === 'l' + id && now - edTap.t < 420) { edTap = null; const el = $(`#edbox [data-pl="${id}"]`); if (el) startTextEdit(el); e.preventDefault(); return; } edTap = { id: 'l' + id, t: now }; st.edSel = 'l:' + id; renderEditor(); renderInspector(); e.preventDefault(); return; }
+  const vn = e.target.closest('.dvenn'); if (vn) { if (!e.target.isContentEditable) { e.preventDefault(); editVennName(s, vn.dataset.vn); } return; }
   const bEl = edBoxAt(e);
   if (bEl && st.lbPick && s.c.lb) { e.preventDefault(); setLbView(s, { mode: 'part', nodes: toggleIn(s.c.lbView?.nodes, bEl.dataset.bid) }); return; }
   if (bEl) {
     const b = dg.boxes.find(x => x.id === bEl.dataset.bid), now = Date.now();
     /* Double-tap is told apart here: the box is redrawn on the first tap, and pens and fingers
        rarely produce a browser double-click. */
-    if (edTap && edTap.id === b.id && now - edTap.t < 420) { edTap = null; const lab = $(`#edbox [data-bid="${b.id}"] .dl1`); if (lab) startTextEdit(lab, b.id); e.preventDefault(); return; }
+    if (edTap && edTap.id === b.id && now - edTap.t < 420) { edTap = null; e.preventDefault(); const vat = vennAt(dg, b, p); if (vat) { editVennName(s, vat); return; } const lab = $(`#edbox [data-bid="${b.id}"] .dl1`); if (lab) startTextEdit(lab, b.id); return; }
     edTap = { id: b.id, t: now };
     st.edSel = 'b:' + b.id; edDrag = { type: 'move', b, x0: b.x, y0: b.y, p, moved: false, sx: e.clientX, sy: e.clientY, pt: e.pointerType }; renderEditor(); renderInspector();
     e.preventDefault(); return;

@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const {chromium} = require('playwright');
-const geometry = vm.runInNewContext(['shared/diagram-strokes','linkboard/diagram-ink','linkboard/smart-geometry'].map(file =>
+const geometry = vm.runInNewContext(['shared/diagram-strokes','linkboard/diagram-ink','shared/venn','linkboard/smart-geometry'].map(file =>
   fs.readFileSync('src/'+file+'.js','utf8')).join('\n') + '\nSmartGeometry');
 const stroke = (...points) => ({color:'#e3404c', points:points.map(([x,y])=>[x,y,2])});
 const rect = (x,y,w,h)=>stroke([x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]);

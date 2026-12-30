@@ -5223,35 +5223,53 @@ function wrap(text, maxW, maxLines, fs = 13) {
 const textFactor = { diamond: .55, ellipse: .75, gear: .6, hexagon: .72, triangle: .5, parallelogram: .78 };
 
 
-/* ------------------------------------------------------------------ Venn diagrams
-   Members stay ordinary boxes that can be moved, resized and wired. Each has
-   venn: { id, key, names }: the diagram it belongs to, its letter there and, on the first letter of a
-   region, the names of the overlaps ("ab" is where a and b meet and nothing else does).
-   A diagram is whatever members are left, so deleting, copying and undo need nothing special. */
-const VENN_MOST = 8, VENN_COLOURS = ['blue', 'amber', 'pink', 'green', 'violet', 'orange', 'teal', 'red'];
-const vennMembers = id => doc.nodes.filter(n => n.venn?.id === id);
-const inVenn = n => !!n?.venn && !isContainer(n) && vennMembers(n.venn.id).length > 1;
-const canVenn = n => !!n && !n.logic && n.shape !== 'breakout' && !isContainer(n);
-const vennPicked = () => [...view.sel].map(byId).filter(canVenn);
-const vennOffered = () => { const ns = vennPicked(); return ns.length > 1 && ns.length <= VENN_MOST && !(inVenn(ns[0]) && ns.every(n => n.venn?.id === ns[0].venn.id) && ns.length === vennMembers(ns[0].venn.id).length); };
-
-function vennOutline(n) {
-  const b = box(n);
-  if (n.shape === 'ellipse' || n.shape === 'gear') { const c = ctr(b); return ([x, y]) => ((x - c.x) / b.w * 2) ** 2 + ((y - c.y) / b.h * 2) ** 2 <= 1; }
-  const kind = ['diamond', 'triangle', 'hexagon', 'parallelogram', 'pill', 'rounded'].includes(n.shape) ? n.shape : 'rect';
-  const poly = SmartGeometry.outline(kind, b);
-  return p => SmartGeometry.insidePoly(p, poly);
+/* ------------------------------------------------------------------ outlines and the regions of a Venn diagram
+   Used by Linkboard and by the slides in Side quest, so both put a name in the same place. */
+function shapeOutline(shape,b) {
+  let corners;
+  switch(shape) {
+    case 'ellipse': corners=Array.from({length:40},(_,i)=>[.5+.5*Math.cos(i*Math.PI/20),.5+.5*Math.sin(i*Math.PI/20)]); break;
+    case 'diamond': corners=[[.5,0],[1,.5],[.5,1],[0,.5]]; break;
+    case 'triangle': corners=[[.5,0],[1,1],[0,1]]; break;
+    case 'parallelogram': corners=[[.18,0],[1,0],[.82,1],[0,1]]; break;
+    case 'pill': {
+      const r=Math.min(b.w,b.h)/2, arc=(cx,cy,from)=>Array.from({length:9},(_,i)=>{
+        const t=(from+i*22.5)*Math.PI/180;
+        return [(cx+r*Math.cos(t))/b.w,(cy+r*Math.sin(t))/b.h];
+      });
+      corners=b.w>b.h?[...arc(b.w-r,r,-90),...arc(r,r,90)]:[...arc(r,r,180),...arc(r,b.h-r,0)];
+      break;
+    }
+    case 'hexagon': corners=[[.2,0],[.8,0],[1,.5],[.8,1],[.2,1],[0,.5]]; break;
+    case 'rounded': corners=[[.13,0],[.87,0],[.96,.04],[1,.13],[1,.87],[.96,.96],[.87,1],[.13,1],[.04,.96],[0,.87],[0,.13],[.04,.04]]; break;
+    default: corners=[[0,0],[1,0],[1,1],[0,1]];
+  }
+  return [...corners,corners[0]].map(([x,y])=>[b.x+b.w*x,b.y+b.h*y]);
+}
+const insidePolygon=([x,y],poly)=>{
+  let hit=false;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++) {
+    const [xi,yi]=poly[i],[xj,yj]=poly[j];
+    if((yi>y)!==(yj>y) && x<(xj-xi)*(y-yi)/(yj-yi||1e-9)+xi) hit=!hit;
+  }
+  return hit;
+};
+/* Whether a point is on a shape: { shape, x, y, w, h }. */
+function shapeCover(b) {
+  if (b.shape === 'ellipse' || b.shape === 'gear') return ([x, y]) => ((x - b.x) / b.w * 2 - 1) ** 2 + ((y - b.y) / b.h * 2 - 1) ** 2 <= 1;
+  const poly = shapeOutline(['diamond', 'triangle', 'hexagon', 'parallelogram', 'pill', 'rounded'].includes(b.shape) ? b.shape : 'rect', b);
+  return p => insidePolygon(p, poly);
 }
 /* Every region of a diagram: which members cover it, the roomiest point in it and how wide it is there.
-   Found on a grid, so any mix of shapes works. The result is kept until something moves. */
+   Members are { id, key, shape, x, y, w, h }. Found on a grid, so any mix of shapes works, and kept
+   until something moves. */
 const vennCache = new Map();
-function vennRegions(id) {
-  const members = vennMembers(id), sig = members.map(n => { const b = box(n); return [n.id, n.venn.key, n.shape, b.x, b.y, b.w, b.h].join(); }).join('|');
-  const kept = vennCache.get(id); if (kept?.sig === sig) return kept.regions;
-  const bs = members.map(box), x0 = Math.min(...bs.map(b => b.x)), y0 = Math.min(...bs.map(b => b.y));
-  const W = Math.max(...bs.map(b => b.x + b.w)) - x0, H = Math.max(...bs.map(b => b.y + b.h)) - y0;
+function vennRegionsOf(members) {
+  const sig = members.map(b => [b.id, b.key, b.shape, b.x, b.y, b.w, b.h].join()).join('|'), kept = vennCache.get(sig); if (kept) return kept;
+  const x0 = Math.min(...members.map(b => b.x)), y0 = Math.min(...members.map(b => b.y));
+  const W = Math.max(...members.map(b => b.x + b.w)) - x0, H = Math.max(...members.map(b => b.y + b.h)) - y0;
   const step = Math.max(W, H) / 72, cols = Math.ceil(W / step) + 2, rows = Math.ceil(H / step) + 2, at = (c, r) => [x0 + (c - .5) * step, y0 + (r - .5) * step];
-  const covers = members.map(vennOutline), mask = new Uint16Array(cols * rows), room = new Float32Array(cols * rows);
+  const covers = members.map(shapeCover), mask = new Uint16Array(cols * rows), room = new Float32Array(cols * rows);
   for (let r = 1; r < rows - 1; r++) for (let c = 1; c < cols - 1; c++) { const p = at(c, r); let m = 0; covers.forEach((f, i) => { if (f(p)) m |= 1 << i; }); mask[r * cols + c] = m; }
   // Distance to the nearest other region, in two sweeps.
   const near = (i, j, d) => { room[i] = Math.min(room[i], mask[j] === mask[i] ? room[j] + d : d / 2); };
@@ -5264,22 +5282,39 @@ function vennRegions(id) {
     const mid = best.reduce((s, i) => [s[0] + i % cols / best.length, s[1] + Math.floor(i / cols) / best.length], [0, 0]);
     const off = i => Math.hypot(i % cols - mid[0], Math.floor(i / cols) - mid[1]), i = best.reduce((a, b) => off(b) < off(a) ? b : a);
     let l = i, r = i; while (mask[l - 1] === m) l--; while (mask[r + 1] === m) r++;
-    const [, y] = at(0, Math.floor(i / cols)), inside = members.filter((_, k) => m >> k & 1);
-    const half = Math.min(i - l, r - i) + .5;
-    return { key: inside.map(n => n.venn.key).sort().join(''), members: inside, x: at(i % cols, 0)[0], y, w: half * 2 * step, room: most * step };
+    const [x, y] = at(i % cols, Math.floor(i / cols)), inside = members.filter((_, k) => m >> k & 1);
+    return { key: inside.map(b => b.key).sort().join(''), members: inside, x, y, w: (Math.min(i - l, r - i) + .5) * 2 * step, room: most * step };
   }).filter(g => g.room > 4);
-  if (vennCache.size > 40) vennCache.clear();
-  vennCache.set(id, { sig, regions });
+  if (vennCache.size > 60) vennCache.clear();
+  vennCache.set(sig, regions);
   return regions;
 }
+/* The overlap under a point, or nothing where fewer than two shapes meet. */
+function vennOverlapOf(members, p) {
+  const key = members.filter(b => shapeCover(b)([p.x, p.y])).map(b => b.key).sort().join('');
+  return key.length > 1 ? vennRegionsOf(members).find(g => g.key === key) : null;
+}
+
+/* ------------------------------------------------------------------ Venn diagrams
+   Members stay ordinary boxes that can be moved, resized and wired. Each has
+   venn: { id, key, names }: the diagram it belongs to, its letter there and, on the first letter of a
+   region, the names of the overlaps ("ab" is where a and b meet and nothing else does).
+   A diagram is whatever members are left, so deleting, copying and undo need nothing special. */
+const VENN_MOST = 8, VENN_COLOURS = ['blue', 'amber', 'pink', 'green', 'violet', 'orange', 'teal', 'red'];
+const vennMembers = id => doc.nodes.filter(n => n.venn?.id === id);
+const inVenn = n => !!n?.venn && !isContainer(n) && vennMembers(n.venn.id).length > 1;
+const canVenn = n => !!n && !n.logic && n.shape !== 'breakout' && !isContainer(n);
+const vennPicked = () => [...view.sel].map(byId).filter(canVenn);
+const vennOffered = () => { const ns = vennPicked(); return ns.length > 1 && ns.length <= VENN_MOST && !(inVenn(ns[0]) && ns.every(n => n.venn?.id === ns[0].venn.id) && ns.length === vennMembers(ns[0].venn.id).length); };
+
+/* The regions with the boxes themselves in them, for this drawing. */
+const vennShapes = id => vennMembers(id).map(n => ({ id: n.id, key: n.venn.key, shape: n.shape, ...box(n) }));
+const withBoxes = g => g && { ...g, members: g.members.map(m => byId(m.id)) };
+const vennRegions = id => vennRegionsOf(vennShapes(id)).map(withBoxes);
 const vennRegion = (id, key) => vennRegions(id).find(g => g.key === key);
 const vennHolder = (id, key) => vennMembers(id).find(n => n.venn.key === key[0]);
 const vennName = (id, key) => vennHolder(id, key)?.venn.names?.[key] || '';
-/* The overlap under a point, or nothing where only one shape is. */
-function vennOverlapAt(id, p) {
-  const key = vennMembers(id).filter(n => vennOutline(n)([p.x, p.y])).map(n => n.venn.key).sort().join('');
-  return key.length > 1 ? vennRegion(id, key) : null;
-}
+const vennOverlapAt = (id, p) => withBoxes(vennOverlapOf(vennShapes(id), p));
 function vennTextSVG(text, g, cls = '') {
   const tall = Math.max(16, g.room * 1.9), far = farK ? 10.5 / farK : 13;
   let size = Math.min(26, Math.max(13, far)), lines;
@@ -11681,27 +11716,7 @@ const SmartGeometry = (() => {
     }
     return split ? [...simplify(p.slice(0,split+1),tol,depth+1).slice(0,-1),...simplify(p.slice(split),tol,depth+1)] : ends(p);
   }
-  function outline(shape,b) {
-    let corners;
-    switch(shape) {
-      case 'ellipse': corners=Array.from({length:40},(_,i)=>[.5+.5*Math.cos(i*Math.PI/20),.5+.5*Math.sin(i*Math.PI/20)]); break;
-      case 'diamond': corners=[[.5,0],[1,.5],[.5,1],[0,.5]]; break;
-      case 'triangle': corners=[[.5,0],[1,1],[0,1]]; break;
-      case 'parallelogram': corners=[[.18,0],[1,0],[.82,1],[0,1]]; break;
-      case 'pill': {
-        const r=Math.min(b.w,b.h)/2, arc=(cx,cy,from)=>Array.from({length:9},(_,i)=>{
-          const t=(from+i*22.5)*Math.PI/180;
-          return [(cx+r*Math.cos(t))/b.w,(cy+r*Math.sin(t))/b.h];
-        });
-        corners=b.w>b.h?[...arc(b.w-r,r,-90),...arc(r,r,90)]:[...arc(r,r,180),...arc(r,b.h-r,0)];
-        break;
-      }
-      case 'hexagon': corners=[[.2,0],[.8,0],[1,.5],[.8,1],[.2,1],[0,.5]]; break;
-      case 'rounded': corners=[[.13,0],[.87,0],[.96,.04],[1,.13],[1,.87],[.96,.96],[.87,1],[.13,1],[.04,.96],[0,.87],[0,.13],[.04,.04]]; break;
-      default: corners=[[0,0],[1,0],[1,1],[0,1]];
-    }
-    return [...corners,corners[0]].map(([x,y])=>[b.x+b.w*x,b.y+b.h*y]);
-  }
+  const outline=shapeOutline, insidePoly=insidePolygon;
   // People rarely stop exactly where they started. If the end of a stroke runs
   // on over its own beginning, keep one turn. The surplus has to follow the
   // outline, so letters such as e and 6 are not cut down to their loop.
@@ -11952,14 +11967,6 @@ const SmartGeometry = (() => {
     const c=connector(points,scale);
     return c?{kind:'line',...c}:null;
   }
-  const insidePoly=([x,y],poly)=>{
-    let hit=false;
-    for(let i=0,j=poly.length-1;i<poly.length;j=i++) {
-      const [xi,yi]=poly[i],[xj,yj]=poly[j];
-      if((yi>y)!==(yj>y) && x<(xj-xi)*(y-yi)/(yj-yi||1e-9)+xi) hit=!hit;
-    }
-    return hit;
-  };
   function snapped(stroke,scale) {
     const p=stroke.points, shape=classify(p,scale), l=shape?null:line(p,scale);
     const path=shape?outline(shape.shape,shape):l && !l.start && !l.end && l.len*scale>35?[l.a,l.b]:null;
@@ -12956,7 +12963,7 @@ async function readClip() {
 function fromSideQuest(c) {
   const bs = (c.boxes || []).filter(b => !['bar', 'term'].includes(b.shape)), k = .55, ids = new Set(bs.map(b => b.id));
   const inside = (b, g) => b !== g && b.x >= g.x && b.y >= g.y && b.x + b.w <= g.x + g.w && b.y + b.h <= g.y + g.h;
-  const nodes = bs.map(b => ({ id: b.id, name: b.label || 'Box', shape: b.shape === 'circle' ? 'ellipse' : b.shape === 'pill' ? 'pill' : b.shape === 'sticky' ? 'note' : 'rounded', color: COLOR_DEF[b.color] ? b.color : 'slate',
+  const nodes = bs.map(b => ({ id: b.id, name: b.label || 'Box', ...(b.venn ? { venn: b.venn } : {}), shape: b.venn && b.lbShape ? b.lbShape : b.shape === 'circle' ? 'ellipse' : b.shape === 'pill' ? 'pill' : b.shape === 'sticky' ? 'note' : 'rounded', color: COLOR_DEF[b.color] ? b.color : 'slate',
     x: snap(b.x * k), y: snap(b.y * k), w: snap(Math.max(100, b.w * k)), h: snap(Math.max(50, b.h * k)), parent: bs.find(g => g.shape === 'group' && inside(b, g))?.id || null, props: b.sub ? [['Detail', b.sub]] : [], notes: b.info || '', ports: [] }));
   const edges = (c.links || []).filter(l => ids.has(l.from) && ids.has(l.to)).map(l => ({ id: l.id || uid('e'), from: l.from, to: l.to, tag: null, label: l.label || '', style: l.style === 'dashed' ? 'dashed' : 'solid', arrow: l.arrow === false ? 'none' : 'end', note: l.detail || '' }));
   return { linkboard: 1, kind: 'boxes', nodes, edges, tags: [] };

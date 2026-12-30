@@ -201,11 +201,12 @@ function diagramHTML(dg, edit, marks) {
     else if(op==='ranges')b={...b,label:'',sub:''};
     else if(rule)b={...b,sub:rule};
     const pad = [10 * ts, 16 * ts], bw = Math.max(1.5, 3 * ts), target = clamp(30 * ts * 1.3, 11, 30);
-    const f = isG(b) ? clamp(24 * ts * 1.3, 11, 24) : b.shape === 'bar' ? clamp(22 * ts * 1.2, 11, 22) : fitFont(b.label, b.w - 2 * (pad[1] + bw), (b.h - 2 * (pad[0] + bw)) * (b.sub ? .66 : 1), still ? Math.min(target, 24) : target);
+    const venn = !own && vennLabel(dg, b, target);
+    const f = venn ? venn.f : isG(b) ? clamp(24 * ts * 1.3, 11, 24) : b.shape === 'bar' ? clamp(22 * ts * 1.2, 11, 22) : fitFont(b.label, b.w - 2 * (pad[1] + bw), (b.h - 2 * (pad[0] + bw)) * (b.sub ? .66 : 1), still ? Math.min(target, 24) : target);
     const sty = ts < .999 ? `;--ts:${ts.toFixed(3)};padding:${pad[0].toFixed(1)}px ${pad[1].toFixed(1)}px;border-width:${bw.toFixed(1)}px;border-radius:${b.shape === 'pill' || b.shape === 'circle' ? '' : (22 * ts).toFixed(1) + 'px'}` : '';
     const native = b.lbShape && !isG(b) && !['rounded','pill','ellipse','note'].includes(b.lbShape);
     const silhouette = native ? `<svg viewBox="0 0 ${+b.w} ${+b.h}" preserveAspectRatio="none">${shapeSVG(b.lbShape,clamp(+b.w,1,5000),clamp(+b.h,1,5000))}</svg>` : '';
-    return `<div class="dbox${native ? ' native-shape' : ''} sh-${b.shape || 'rounded'}${b.ghost ? ' ghost' : ''}${isG(b) && tab ? ' tabbed' : ''}${edit && st.edSel === 'b:' + b.id ? ' sel' : ''}${m ? ' sq-anchor' : ''}${still ? ' has-still' : ''}" data-mid="b:${b.id}" data-bid="${b.id}"${title} style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;--c:${PAL[b.color] || PAL.slate}${m ? `;--qc:${m.color}` : ''}${sty}">${silhouette}${still}${b.shape === 'term' ? '' : `<div class="dl1"${f !== 30 ? ` style="font-size:${f.toFixed(1)}px"` : ''}>${esc(b.label)}</div>`}${b.sub ? `<div class="ds"${f !== 30 ? ` style="font-size:${Math.max(9, f * .66).toFixed(1)}px"` : ''}>${esc(b.sub)}</div>` : ''}${m ? `<div class="sqb" data-choice="${m.i}" title="Side quest ${m.i + 1}: ${esc(m.label)}">${m.i + 1}</div>` : ''}${edit ? '<div class="dhandle" title="Drag to another box to connect"></div>' : ''}</div>`; }).join('');
+    return `<div class="dbox${native ? ' native-shape' : ''}${venn ? ' venn' : ''} sh-${b.shape || 'rounded'}${b.ghost ? ' ghost' : ''}${isG(b) && tab ? ' tabbed' : ''}${edit && st.edSel === 'b:' + b.id ? ' sel' : ''}${m ? ' sq-anchor' : ''}${still ? ' has-still' : ''}" data-mid="b:${b.id}" data-bid="${b.id}"${title} style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;--c:${PAL[b.color] || PAL.slate}${m ? `;--qc:${m.color}` : ''}${sty}">${silhouette}${still}${b.shape === 'term' ? '' : `<div class="dl1"${venn ? ` style="${venn.style}"` : f !== 30 ? ` style="font-size:${f.toFixed(1)}px"` : ''}>${esc(b.label)}</div>`}${b.sub && !venn ? `<div class="ds"${f !== 30 ? ` style="font-size:${Math.max(9, f * .66).toFixed(1)}px"` : ''}>${esc(b.sub)}</div>` : ''}${m ? `<div class="sqb" data-choice="${m.i}" title="Side quest ${m.i + 1}: ${esc(m.label)}">${m.i + 1}</div>` : ''}${edit ? '<div class="dhandle" title="Drag to another box to connect"></div>' : ''}</div>`; }).join('');
   if(dg.diagramInk?.length)svg+=`<g class="slide-ink" fill="none" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">${diagramStrokesSVG(dg.diagramInk.filter(validInkStroke))}</g>`;
   const groups = boxes; // groups sorted first so they sit underneath
   /* In the editor the whole diagram has a frame: click empty space inside it (or its tab) to pick
@@ -213,7 +214,7 @@ function diagramHTML(dg, edit, marks) {
   let frame = '';
   if (edit && dg.boxes.length) { const f = dgBounds(dg), on = st.edSel === 'dg', P = 16;
     frame = `<div class="dgframe${on ? ' sel' : ''}" data-dgframe style="left:${f.x - P}px;top:${f.y - P}px;width:${f.w + 2 * P}px;height:${f.h + 2 * P}px"><div class="dgtab" data-dgframe title="Select the whole diagram (Ctrl+A)">Diagram · ${dg.boxes.length} box${dg.boxes.length === 1 ? '' : 'es'}</div>${on ? ['nw', 'ne', 'sw', 'se'].map(c => `<div class="dgh ${c}" data-dgh="${c}" title="Drag to resize the whole diagram"></div>`).join('') : ''}</div>`; }
-  return `<div class="dg"${ts < .999 ? ` style="--ts:${ts.toFixed(3)}"` : ''}>${frame}${svg}</svg>${groups}${pills}</div>`;
+  return `<div class="dg"${ts < .999 ? ` style="--ts:${ts.toFixed(3)}"` : ''}>${frame}${svg}</svg>${groups}${vennNamesHTML(dg, edit, clamp(30 * ts * 1.3, 11, 30))}${pills}</div>`;
 }
 /* Signposts: a side quest that explains a box on the slide marks that box with its number;
    the others are numbered tabs at the slide's edge. The number is the key that takes it. */

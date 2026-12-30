@@ -19,6 +19,7 @@ function applyLayers(el, s, opt) {
   for (const l of L) { const v = layerOn(s, l, opt); for (const b of l.boxes || []) put('b' + b, v); for (const k of l.links || []) put('l' + k, v); if (l.plan) put('p' + l.plan.item + '/' + l.plan.name, v); }
   const off = k => on.get(k) === false, cls = (q, v) => { for (const x of el.querySelectorAll(q)) x.classList.toggle('lay-off', v); }, E = CSS.escape;
   for (const b of s.c.diagram.boxes) cls(`[data-bid="${E(b.id)}"]`, off('b' + b.id));
+  for (const v of el.querySelectorAll('.dvenn')) v.classList.toggle('lay-off', v.dataset.of.split(' ').some(b => off('b' + b)));
   for (const l of s.c.diagram.links) cls(`[data-lid="${E(l.id)}"],[data-pl="${E(l.id)}"]`, off('l' + l.id) || off('b' + l.from) || off('b' + l.to));
   for (const it of itemsOf(s)) if (it.kind === 'plan') for (const l of it.pic?.layers || []) cls(`[data-kid="${E(it.id)}"] [data-plan-layer="${E(l.name)}"]`, off('p' + it.id + '/' + l.name));
   el.querySelector('.dg')?.classList.toggle('lay-fade', s.c.layerOff === 'fade');
