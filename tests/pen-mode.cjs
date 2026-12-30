@@ -115,6 +115,37 @@ const { chromium } = require('playwright');
     assert.equal(made.shape, 'rect');
     assert.ok(Math.abs(made.w - 220 / k) < 25 && Math.abs(made.h - 108 / k) < 25, `drawn size ${made.w}x${made.h} k=${k}`);
 
+    // Circles are drawn with ends that miss or overlap. Both add a round box; a small one counts too.
+    for (const [turn, size] of [[.88, 60], [1.2, 60], [1.05, 16]]) {
+      await fresh();
+      await page.evaluate(([turn, size]) => { const a = box('a'), n = 40;
+        stroke(Array.from({ length: n + 1 }, (_, i) => { const t = i / n * turn * 2 * Math.PI, r = size * (1 + .06 * Math.sin(t * .7));
+          return [a.cx + 60 + r * Math.cos(t), a.y + a.h + 130 + r * .95 * Math.sin(t)]; })); }, [turn, size]);
+      await page.keyboard.press('Escape');
+      d = await doc();
+      assert.equal(d.nodes.length, 3, `circle drawn ${turn} of the way round`);
+      assert.equal(d.nodes[2].shape, 'ellipse');
+      assert.equal(d.nodes[2].w, d.nodes[2].h, 'a nearly round shape is a circle');
+    }
+
+    // A shape can take several strokes. They stay visible while waiting and go away if nothing closes them.
+    await fresh();
+    const at = await page.evaluate(() => { const a = box('a'); return [a.cx, a.y + a.h + 100]; });
+    // One call for all strokes: a slow machine must not use up the wait. Returns boxes and waiting strokes after each.
+    const draw = (...lines) => page.evaluate(([at, lines]) => lines.map(([p, q]) => {
+      stroke(line([at[0] + p[0], at[1] + p[1]], [at[0] + q[0], at[1] + q[1]]));
+      return [Linkboard.doc.nodes.length, document.querySelectorAll('#pen-ink polyline').length];
+    }), [at, lines]);
+    assert.deepEqual(await draw([[0, 0], [160, 5]], [[155, 104], [5, 98]], [[-4, 2], [3, 105]], [[163, -6], [157, 110]]), [[2, 1], [2, 2], [2, 3], [3, 0]]);
+    await page.keyboard.press('Escape');
+    d = await doc();
+    assert.deepEqual([d.nodes.length, d.nodes[2]?.shape, d.edges.length], [3, 'rect', 0], 'box drawn in four strokes');
+    await page.locator('#dock [data-cmd=undo]').click();
+    assert.equal((await doc()).nodes.length, 2, 'one undo removes it');
+    assert.deepEqual(await draw([[0, 0], [160, 5]]), [[2, 1]]);
+    await page.waitForFunction(() => !document.querySelector('#pen-ink polyline'));
+    assert.equal((await doc()).nodes.length, 2);
+
     // Side button: a tap opens the menu (browser and Android routes), a drag lassoes.
     await fresh();
     await page.evaluate(() => { const a = box('a'); stroke([[a.cx, a.cy]], { buttons: 2 }); });

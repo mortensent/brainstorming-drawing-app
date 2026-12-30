@@ -26,6 +26,7 @@ svg.addEventListener('pointerdown', e => {
   const c = t.closest('[data-collapse]'); if (c) { drag = { type: 'tap-collapse', id: c.dataset.collapse, ...st }; return; }
   const sfl = t.closest('[data-sigflag]'); if (sfl) { drag = { type: 'tap-sigflag', id: sfl.dataset.sigflag, ...st }; return; }
   const sgl = t.closest('[data-sig]'); if (sgl) { drag = { type: 'tap-sig', id: sgl.dataset.sig, ...st }; return; }
+  const vn = t.closest('[data-venn-name]'); if (vn && EDIT) { drag = { type: 'tap-venn', id: vn.dataset.vennName, ...st }; return; }
   const pill = t.closest('[data-pill]'); if (pill) { drag = { type: 'tap-pill', id: pill.dataset.pill, ...st }; return; }
   const agg = t.closest('[data-agg]'); if (agg) { drag = { type: 'tap-agg', id: agg.dataset.agg, ...st }; return; }
   if (EDIT) {
@@ -75,8 +76,8 @@ svg.addEventListener('pointermove', e => {
   // Pen mode: fingers only pan; the pen draws gestures where it would have panned.
   if (penOn() && drag.pt === 'touch' && drag.type !== 'pan') drag = { ...drag, type: 'pan', tx0: view.tx - dx, ty0: view.ty - dy };
   // The pen moves only boxes that are already selected, so lines, loops and scribbles can start on a box.
-  else if (penOn() && drag.pt === 'pen' && !drag.barrel && (['pan', 'tap-edge', 'tap-pill', 'tap-agg', 'place'].includes(drag.type) || (drag.type === 'node' && !view.sel.has(drag.id) && !view.exploded))) drag = { ...drag, type: 'gesture', pts: [[drag.w.x, drag.w.y]] };
-  else if (['tap-edge', 'tap-pill', 'tap-agg', 'tap-collapse', 'place'].includes(drag.type) || (drag.type === 'node' && (!EDIT || view.exploded))) {
+  else if (penOn() && drag.pt === 'pen' && !drag.barrel && (['pan', 'tap-edge', 'tap-pill', 'tap-agg', 'tap-venn', 'place'].includes(drag.type) || (drag.type === 'node' && !view.sel.has(drag.id) && !view.exploded))) drag = { ...drag, type: 'gesture', pts: [[drag.w.x, drag.w.y]] };
+  else if (['tap-edge', 'tap-pill', 'tap-agg', 'tap-collapse', 'tap-venn', 'place'].includes(drag.type) || (drag.type === 'node' && (!EDIT || view.exploded))) {
     drag = { ...drag, type: 'pan', tx0: view.tx - dx, ty0: view.ty - dy };
   }
   switch (drag.type) {
@@ -90,7 +91,7 @@ svg.addEventListener('pointermove', e => {
       if (!e.altKey) { const sn = snapMove(drag, raw); ddx = sn.x; ddy = sn.y; drag.guides = sn.guides; }
       for (const it of drag.items) { it.n.x = it.x0 + ddx; it.n.y = it.y0 + ddy; }
       const pb = box(drag.primary);
-      const cand = [...doc.nodes].filter(n => !drag.moveSet.has(n.id) && !isHidden(n) && !n.collapsed).filter(n => { const b = box(n); return pb.x >= b.x && pb.y >= b.y && pb.x + pb.w <= b.x + b.w && pb.y + pb.h <= b.y + b.h; });
+      const cand = [...doc.nodes].filter(n => !drag.moveSet.has(n.id) && !isHidden(n) && !n.collapsed && !inVenn(n)).filter(n => { const b = box(n); return pb.x >= b.x && pb.y >= b.y && pb.x + pb.w <= b.x + b.w && pb.y + pb.h <= b.y + b.h; });
       cand.sort((a, b) => depth(b) - depth(a) || box(a).w * box(a).h - box(b).w * box(b).h);
       drag.target = cand[0]?.id || null;
       dropTarget = drag.target !== (drag.primary.parent || null) ? drag.target : null;
@@ -196,7 +197,7 @@ function endPointer(e) {
     case 'node':
       if (!d.moved) {
         if (view.armSig && EDIT && !d.shift) { lastTap = null; assignSignal(d.id, view.armSig); return; }
-        if (dbl) { lastTap = null; const bn = byId(d.id); if (isBreakout(d.id) && EDIT) openBreakoutWiring(d.id); else if (bn?.ref && (bn.facts || bn.folded)) openReleaseBox(d.id); else if (EDIT) inlineRename(d.id, true); return; }
+        if (dbl) { lastTap = null; const bn = byId(d.id); if (isBreakout(d.id) && EDIT) openBreakoutWiring(d.id); else if (bn?.ref && (bn.facts || bn.folded)) openReleaseBox(d.id); else if (EDIT && inVenn(bn) && vennOverlapAt(bn.venn.id, d.w)) nameOverlap(bn.venn.id, vennOverlapAt(bn.venn.id, d.w)); else if (EDIT) inlineRename(d.id, true); return; }
         if (d.shift) { view.sel.has(d.id) ? view.sel.delete(d.id) : view.sel.add(d.id); } else view.sel = new Set([d.id]);
         render();
         if(!EDIT)showPanel('right');
@@ -252,6 +253,11 @@ function endPointer(e) {
       if (r && r.w >= 30 && r.h >= 20) mutate(() => { const z = { id: uid('z'), kind: view.zoneKind || 'channel', ...r }; doc.zones.push(z); view.sel = new Set([z.id]); });
       else render();
       break;
+    }
+    case 'tap-venn': {   // an empty overlap asks for a name on one tap; a named one on two, like a box
+      const [vid, key] = d.id.split('|');
+      if (dbl || !vennName(vid, key)) { lastTap = null; nameOverlap(vid, vennRegion(vid, key)); break; }
+      view.sel = new Set(vennMembers(vid).map(n => n.id)); render(); break;
     }
     case 'tap-edge':
       if (dbl) { lastTap = null; toggleExpand(d.id); return; }
@@ -348,6 +354,7 @@ function canvasMenu(e) {
     const boxes=[...view.sel].map(byId).filter(Boolean);
     if(boxes.every(n=>!isContainer(n))) items.push({label:'Power rail',d:'›',fn:()=>boxRailMenu(boxes,{x:e.clientX,y:e.clientY})});
   }
+  { const vn = t.closest?.('[data-venn-name]'), of = vn ? vennMembers(vn.dataset.vennName.split('|')[0])[0] : nd && byId(nd.dataset.node); if (of) items.push(...vennMenuItems(of, w)); }
   if (nodes === 1 && nd && isContainer(byId(nd.dataset.node))) {
     const inside = [];
     inside.push({ label: view.exploded?.rootId === nd.dataset.node ? 'Collapse exploded view' : 'Explode view', fn: () => toggleExplodeView(nd.dataset.node) });
@@ -374,7 +381,7 @@ function boxMenu(items, n, at) {
   const take = (...names) => names.flatMap(l => { const i = items.findIndex(x => x.label === l); return i < 0 ? [] : items.splice(i, 1); }), later = f => () => setTimeout(f, 0);
   const paste = take('Paste here').map(x => ({ ...x, label: 'Paste' })), note = take('Handwritten review note…').map(x => ({ label: x.label, fn: x.fn }));
   const top = [...take('Rename'), { label: 'Change type', d: '›', fn: later(() => pickBoxType(at, n)) }, { label: 'Colour', d: '›', fn: later(() => colourPop(at, n.color, c => { view.newColor = c; mutate(() => { n.color = c; }); })) }, ...take('Details'), ...(penOn() ? note.splice(0) : [])];   // with the pen in hand, writing a note comes first
-  const own = take('Container', 'Wiring…', 'Parts folded in…', 'Add linked dropdown'), clip = [...take('Copy', 'Cut'), ...paste, ...take('Duplicate')], gone = take('Delete');
+  const own = take('Name this overlap', 'Select whole Venn', 'Separate Venn', 'Container', 'Wiring…', 'Parts folded in…', 'Add linked dropdown'), clip = [...take('Copy', 'Cut'), ...paste, ...take('Duplicate')], gone = take('Delete');
   const rest = [...items.filter(x => !x.sep), ...note];
   return [...top, { sep: true }, ...(own.length ? [...own, { sep: true }] : []), ...clip, { sep: true }, ...(rest.length > 1 ? [{ label: 'Signals, power and notes', d: '›', fn: later(() => openMenu(at, rest)) }] : rest), { sep: true }, ...gone];
 }

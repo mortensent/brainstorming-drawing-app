@@ -2,7 +2,7 @@
    A hovering pen shows a laser dot. Drawing with the pen leaves ink that fades a few seconds
    after the pen lifts, so you can circle a point without changing the slide. A pen tap still
    moves on, and the side button still takes a side quest. */
-const PINK = { canvas: null, strokes: [], cur: null, start: null, laser: null, laserT: 0, raf: 0 };
+const PINK = { canvas: null, strokes: [], cur: null, far: null /* one that is arriving */, start: null, laser: null, laserT: 0, raf: 0 };
 const PINK_HOLD = 2600, PINK_FADE = 1000;
 const pinkPresenting = () => presentEl.classList.contains('on') && !AUDIENCE;
 const pinkSkip = t => t.closest?.('.splot,.dv,.kc,.vals,.pzon .dbox,.pzbar,.ovl,#minimap,button,a,input,textarea,select,[data-probe],[data-choice],[data-pchoice],[data-pgo],[data-pjump],.wipe-wrap');
@@ -86,7 +86,7 @@ function sendInk(end = false) {
 }
 function receiveInk(m) {
   if (m.clear) {
-    PINK.strokes = []; PINK.cur = PINK.laser = null;
+    PINK.strokes = []; PINK.cur = PINK.far = PINK.laser = null;
     if (PINK.canvas) pinkKick();
     return;
   }
@@ -95,11 +95,11 @@ function receiveInk(m) {
   if (m.laser) { PINK.laser = project(m.laser); PINK.laserT = performance.now(); }
   else {
     PINK.laser = null;
-    if (m.start || !PINK.cur) {
-      PINK.cur = {pts:[],end:0}; PINK.strokes.push(PINK.cur);
+    if (m.start || !PINK.far) {
+      PINK.far = {pts:[],end:0}; PINK.strokes.push(PINK.far);
     }
-    PINK.cur.pts.push(...m.pts.map(project));
-    if (m.end) { PINK.cur.end = performance.now(); PINK.cur = null; }
+    PINK.far.pts.push(...m.pts.map(project));
+    if (m.end) { PINK.far.end = performance.now(); PINK.far = null; }
   }
   pinkKick();
 }

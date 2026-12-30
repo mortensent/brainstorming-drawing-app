@@ -15,6 +15,9 @@ __pycache__/
 /app/ui-review/
 /app/data-plots/
 /app/plotline-layouts/
+/app/talk-styles/
+/app/doc-concepts/
 /desktop/web/
+/desktop/helper/out/
 /dist/win/
 /dist/web/

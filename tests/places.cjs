@@ -66,9 +66,9 @@ parts.apps=async w=>{const {U,list,get,device,is,act,said,docs,rename,until,mark
     // ---- the other apps. Each saves, and opens on the other device from the app that is open there
     mark('the other apps. Each saves, and opens on the other device fr');
     await a.goto(U);await act(a,'server');await is(a,'Server');await a.goto(U+'sidequest/');await act(a,'server');await is(a,'Server');await a.goto(U+'floorplan/');await act(a,'server');await is(a,'Server');
-    await a.goto(U+'plotline/');await a.locator('#gallery [data-open]').last().click();await act(a,'server');await is(a,'Server');l=await list();assert.deepEqual(l.map(x=>x.kind).sort(),['deck','drawing','floorplan','partlist','plotline']);
+    await a.goto(U+'plotline/');await a.locator('#gallery [data-open]').last().click();await act(a,'server');await is(a,'Server');await a.goto(U+'guidebook/');await a.click('.g-pic');await act(a,'server');await is(a,'Server');l=await list();assert.deepEqual(l.map(x=>x.kind).sort(),['deck','drawing','floorplan','guide','partlist','plotline']);
     for(const x of l){await b.goto(U+(x.kind==='drawing'?'partlist/':''));await b.waitForSelector('#place:not([hidden])');await b.click('#place');await b.click('.pl-pop [data-p=open]');await b.click(`.pl-open [data-server="${x.kind}:${x.id}"]`);
-      await b.waitForURL(u=>u.pathname==='/'+({drawing:'',deck:'sidequest/',floorplan:'floorplan/',plotline:'plotline/',partlist:'partlist/'}[x.kind]));await is(b,'Server');await said(b,'Opened')}
+      await b.waitForURL(u=>u.pathname==='/'+({drawing:'',deck:'sidequest/',floorplan:'floorplan/',plotline:'plotline/',partlist:'partlist/',guide:'guidebook/'}[x.kind]));await is(b,'Server');await said(b,'Opened')}
     if(process.env.SHOTS){await b.goto(U);await b.setViewportSize({width:390,height:800});await b.waitForSelector('#place:not([hidden])');await b.screenshot({path:process.env.SHOTS+'/places-phone.png'});await b.setViewportSize({width:1500,height:950})}
 
     // ---- a presentation that carries a newer parts list or plot than this device has keeps the newer one

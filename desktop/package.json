@@ -1,8 +1,8 @@
 {
   "name": "linkboard-desktop",
   "productName": "Linkboard",
-  "version": "1.45.0",
-  "description": "Linkboard, Side quest, Floorplan, Plotline and Partlist for Windows",
+  "version": "1.56.0",
+  "description": "Linkboard, Side quest, Floorplan, Plotline, Partlist and Guidebook for Windows",
   "author": "Linkboard",
   "private": true,
   "main": "main.js",
@@ -15,7 +15,8 @@
     "start": "electron .",
     "icons": "node icons.cjs",
     "test": "node test/files.cjs && node test/app.cjs",
-    "dist": "electron-builder --win --publish never"
+    "helper": "node helper/build.cjs",
+    "dist": "node helper/build.cjs && electron-builder --win --publish never"
   },
   "dependencies": {
     "electron-updater": "6.8.11"
@@ -31,7 +32,8 @@
     "appId": "app.linkboard.desktop",
     "productName": "Linkboard",
     "directories": { "output": "../dist/win", "buildResources": "icons" },
-    "files": ["main.js", "files.js", "preload.js", "ask.html", "ask-preload.js", "package.json", "web/**", "icons/linkboard.png", "!**/node_modules/*/{README*,CHANGELOG*,test,tests}"],
+    "files": ["main.js", "files.js", "wifi-lane.js", "preload.js", "ask.html", "ask-preload.js", "package.json", "web/**", "icons/linkboard.png", "!**/node_modules/*/{README*,CHANGELOG*,test,tests}"],
+    "extraResources": [{ "from": "helper/out", "to": "helper" }],
     "asar": true,
     "npmRebuild": false,
     "electronLanguages": ["en-US", "en-GB"],
@@ -40,7 +42,8 @@
       { "ext": "sidequest", "name": "Side quest presentation", "description": "Side quest presentation", "icon": "sidequest.ico", "role": "Editor" },
       { "ext": "floorplan", "name": "Floorplan plan", "description": "Floorplan plan", "icon": "floorplan.ico", "role": "Editor" },
       { "ext": "plotline", "name": "Plotline project", "description": "Plotline project", "icon": "plotline.ico", "role": "Editor" },
-      { "ext": "partlist", "name": "Partlist parts list", "description": "Partlist parts list", "icon": "partlist.ico", "role": "Editor" }
+      { "ext": "partlist", "name": "Partlist parts list", "description": "Partlist parts list", "icon": "partlist.ico", "role": "Editor" },
+      { "ext": "guidebook", "name": "Guidebook guide", "description": "Guidebook guide", "icon": "guidebook.ico", "role": "Editor" }
     ],
     "win": {
       "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }],

@@ -54,7 +54,7 @@
 
 /* ---- sequence and timing */
 .sqw{position:absolute;inset:0;pointer-events:none}
-.sq{position:absolute;inset:0;width:1600px;height:900px;font-family:var(--font);overflow:visible}
+svg.sq{position:absolute;inset:0;width:1600px;height:900px;font-family:var(--font);overflow:visible}
 .sqw.can .sq [data-q]{pointer-events:auto;cursor:pointer}
 .sqw .sq [data-hx]{pointer-events:auto}
 .sq-step,.sq-lane{transition:opacity .2s}

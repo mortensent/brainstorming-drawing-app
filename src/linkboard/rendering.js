@@ -53,6 +53,7 @@ function renderCanvas() {
   h += explodeBackdropSVG();
   const logic=doc.nodes.some(n=>n.logic)?Decisions.create(Decisions.model(doc)):null;
   for (const n of nodes) h += nodeSVG(n, focusNodes,logic,reach);
+  h += vennNamesSVG();
   h += edgesSVG(buildRoutes(), focusEdges, reach);
   h += annotationsOverlaySVG();
   h += eventOverlaySVG();
@@ -68,11 +69,11 @@ function renderCanvas() {
 
 function nodeSVG(n, focusNodes,logic,reach) {
   if (typePreview?.id === n.id) n = { ...n, shape: typePreview.shape, logic: null };
-  const b = box(n), { w, h } = b, cont = isContainer(n), explodedHull = view.exploded?.rootId === n.id;
+  const b = box(n), { w, h } = b, cont = isContainer(n), venn = inVenn(n), explodedHull = view.exploded?.rootId === n.id;
   const col = n.collapsed && cont && !explodedHull && !isExplodedMember(n.id);
   const sel = view.sel.has(n.id);
   const bExt = typeof isBoundaryExternal === 'function' && isBoundaryExternal(n);
-  const cls = `node f-${n.color}${cont ? ' container' : ''}${col ? ' folded' : ''}${explodedHull ? ' exploded-hull' : ''}${bExt ? ' boundary-ext' : ''}${sel ? ' sel' : ''}${view.pendingFrom === n.id ? ' pending' : ''}${focusNodes && !focusNodes.has(n.id) ? ' dim' : reach && !reach.nodes.has(n.id) ? ' faint' : ''}`;
+  const cls = `node f-${n.color}${cont ? ' container' : ''}${venn ? ' venn' : ''}${col ? ' folded' : ''}${explodedHull ? ' exploded-hull' : ''}${bExt ? ' boundary-ext' : ''}${sel ? ' sel' : ''}${view.pendingFrom === n.id ? ' pending' : ''}${focusNodes && !focusNodes.has(n.id) ? ' dim' : reach && !reach.nodes.has(n.id) ? ' faint' : ''}`;
   let s = `<g class="${cls}" data-node="${n.id}" transform="translate(${r1(b.x)},${r1(b.y)})"><g class="body">${shapeSVG(n.shape, w, h)}</g>`;
   const hasPM = n.owner || n.hours || n.status || n.due;
   const totalH = cont ? hours(n) : 0;
@@ -90,6 +91,8 @@ function nodeSVG(n, focusNodes,logic,reach) {
       if (hasPM) s += `<text class="badge" x="14" y="30">${badgeText(n)}</text>`;
     }
     s += `<g class="cbtn-g" data-collapse="${n.id}" transform="translate(${w - 30},8)"><rect class="cbtn" width="22" height="22" rx="7"/><path class="cbtn-i" d="${col ? 'M7,11H15M11,7V15' : 'M7,11H15'}"/></g>`;
+  } else if (venn) {
+    s += vennOwnName(n);
   } else if (n.logic?.op==='add') {
     s+=`<title>${esc(n.name)}</title><text class="lbl" style="font-size:${Math.min(26,w*.6,h*.6)}px" x="${w/2}" y="${h/2}" dominant-baseline="central" text-anchor="middle">Σ</text>`;
   } else if (logic && n.logic?.op==='ranges') {

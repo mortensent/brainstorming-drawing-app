@@ -9,20 +9,29 @@
 
    What is written is the document with its attachments inside, the same as each app's own backup. */
 const Places = (() => {
-  const desk = window.desktop || null, web = /^https?:$/.test(location.protocol), able = !nativeApp && (!!desk || web) && window.parent === window;
+  const desk = window.desktop || null, web = !nativeApp && /^https?:$/.test(location.protocol);
+  /* The Android app has the server too, through a small part of its own (ServerLink.java): its pages come from inside the app. */
+  const droid = nativeApp && window.Capacitor.Plugins?.ServerLink || null, dial = desk || droid && { server: async () => (await droid.info()).address, setServer: url => droid.setAddress({ url }).catch(e => ({ error: e.message })) };
+  /* What goes over the app's bridge goes in pieces: a presentation with its attachments can be very long. */
+  const PIECE = 500000, call = !droid ? fetch : (path, { method = 'GET', headers = {}, body = null, signal }) => Promise.race([new Promise((_, no) => signal?.addEventListener('abort', () => no(Error('late')))), (async () => {
+    let upload = null; if (body?.length > PIECE) { upload = Math.random().toString(36).slice(2, 12); for (let i = 0; i < body.length;) { let n = Math.min(i + PIECE, body.length); if (/[\uD800-\uDBFF]/.test(body[n - 1])) n--; await droid.part({ id: upload, text: body.slice(i, n) }); i = n; } }
+    const a = await droid.request({ path, method, headers, ...(upload ? { upload } : { body }) }), bits = [a.body || '']; for (let more = a.more; more;) { const r = await droid.more({ id: more }); bits.push(r.text); if (r.end) more = null; } return new Response(a.status === 204 ? null : new Blob(bits), { status: a.status, headers: a.headers });
+  })()]);
+  const able = (!!desk || web || !!droid) && window.parent === window;
   const APPS = /* @inline apps.json */;
   const KINDS = {
-    drawing: { app: 'linkboard', key: 'linkboard.doc.', noun: 'drawing', ext: 'linkboard', files: 'evidenceFiles', id: 'd' },
-    deck: { app: 'sidequest', key: 'sidequest.deck.', noun: 'presentation', ext: 'sidequest', files: '_files', id: 'k' },
+    drawing: { app: 'linkboard', key: 'linkboard.doc.', noun: 'drawing', ext: 'linkboard', files: 'evidenceFiles', id: 'd', index: 'linkboard.index', line: d => ({ updated: d.updated }) },
+    deck: { app: 'sidequest', key: 'sidequest.deck.', noun: 'presentation', ext: 'sidequest', files: '_files', id: 'k', index: 'sidequest.library', line: d => ({ theme: d.theme, updated: Date.now(), n: d.scenes.length, from: d.from }) },
     floorplan: { app: 'floorplan', key: 'floorplan.plan.', noun: 'floor plan', ext: 'floorplan', files: '_files', id: 'p' },
-    plotline: { app: 'plotline', key: 'plotline.doc.', noun: 'plot project', ext: 'plotline', files: 'files', id: 'g' },
-    partlist: { app: 'partlist', key: 'partlist.bom.', noun: 'parts list', ext: 'partlist', files: 'file', id: 'b' },
+    plotline: { app: 'plotline', key: 'plotline.doc.', noun: 'plot project', ext: 'plotline', files: 'files', id: 'g', index: 'plotline.index', line: d => ({ updated: d.updated, plots: d.plots.map(p => ({ id: p.id, name: p.name || p.cols.filter((_, i) => ['y', 'y2', 'z'].includes(p.roles[i])).slice(0, 2).join(', '), type: p.type })) }) },
+    partlist: { app: 'partlist', key: 'partlist.bom.', noun: 'parts list', ext: 'partlist', files: 'file', id: 'b', index: 'partlist.index', line: d => ({ rev: d.rev || '', updated: d.updated, lines: d.rows.length, ...(d.model && { model: true }) }) },
+    guide: { app: 'guidebook', key: 'guidebook.doc.', noun: 'guide', ext: 'guidebook', files: 'files', id: 'w', index: 'guidebook.index', line: d => ({ updated: d.updated, boxes: d.list.length }) },
   };
   const appOf = kind => APPS.find(a => a.id === KINDS[kind].app) || { name: kind, path: '', bg: '#64748b', icon: '' };
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } }, del(k) { try { localStorage.removeItem(k); } catch {} } };
   const cap = s => s[0].toUpperCase() + s.slice(1), say = m => toast(m);
-  let A = null, server = web || desk ? 'unknown' : 'none', shown = null, sentRaw = null, state = { k: '' }, retryT = 0, sendT = 0, chip = null;
+  let A = null, server = web || dial ? 'unknown' : 'none', shown = null, sentRaw = null, state = { k: '' }, retryT = 0, sendT = 0, chip = null;
 
   /* ---- records and fingerprints */
   const recKey = (kind, id) => `place.${kind}.${id}`;
@@ -69,12 +78,13 @@ const Places = (() => {
   class Away extends Error {}
   async function ask(path = '', opt = {}, ms = 12000) {
     const stop = new AbortController(), t = setTimeout(() => stop.abort(), ms); let r;
-    try { r = await fetch('/api/files' + path, { cache: 'no-store', signal: stop.signal, ...opt }); } catch { server = 'off'; throw new Away('The server did not answer'); } finally { clearTimeout(t); }
+    try { r = await call('/api/files' + path, { cache: 'no-store', signal: stop.signal, ...opt }); } catch { server = 'off'; throw new Away('The server did not answer'); } finally { clearTimeout(t); }
     if (r.status === 503 && r.headers.get('X-Linkboard') === 'away' || [502, 504].includes(r.status)) { server = r.headers.get('X-Why') === 'none' ? 'none' : 'off'; throw new Away('The server did not answer'); }
     if (!/json/.test(r.headers.get('Content-Type') || '') && r.status !== 204) { server = 'none'; throw new Away('There is no document store at this address'); } server = 'on'; return r;
   }
   const at = (kind, id) => `/${kind}/${encodeURIComponent(id)}`;
-  const DEVICE = desk?.device || (() => { const u = navigator.userAgent; return 'Browser on ' + (/Android/.test(u) ? 'Android' : /iPhone|iPad/.test(u) ? 'iOS' : /Windows/.test(u) ? 'Windows' : /Mac OS/.test(u) ? 'a Mac' : 'Linux'); })();
+  let DEVICE = desk?.device || (() => { const u = navigator.userAgent; return 'Browser on ' + (/Android/.test(u) ? 'Android' : /iPhone|iPad/.test(u) ? 'iOS' : /Windows/.test(u) ? 'Windows' : /Mac OS/.test(u) ? 'a Mac' : 'Linux'); })();
+  droid?.info().then(i => { DEVICE = i.device || DEVICE; }, () => {});
   async function listAll() { const j = await (await ask()).json(); return Array.isArray(j.files) ? j.files.filter(f => KINDS[f?.kind] && typeof f.id === 'string') : []; }
 
   /* ---- sending one document to its place. One at a time for each. */
@@ -119,23 +129,25 @@ const Places = (() => {
   /* A document from outside, checked and with its attachments put away. */
   async function ready(text, kind) {
     let d; try { d = JSON.parse(text); } catch { throw Error('This file is damaged, or not one of these documents'); } if (!KINDS[d?.schemaKind]) throw Error('This is not a document from one of these apps'); if (kind && d.schemaKind !== kind) throw Error(`This is a ${KINDS[d.schemaKind].noun}`);
-    if (typeof d.id !== 'string' || !/^[\w.:-]{1,120}$/.test(d.id)) d.id = fresh(kind || d.schemaKind); A.check(d); return unpack(d.schemaKind, d);
+    if (typeof d.id !== 'string' || !/^[\w.:-]{1,120}$/.test(d.id)) d.id = fresh(kind || d.schemaKind); if (d.schemaKind === A.kind) A.check(d); return unpack(d.schemaKind, d);
   }
   const fresh = kind => KINDS[kind].id + Array.from(crypto.getRandomValues(new Uint32Array(2)), n => n.toString(36)).join('');
-  function copy(d, word) { const q = JSON.parse(JSON.stringify(d)); q.id = fresh(A.kind); q.title = `${String(d.title || 'Untitled').slice(0, 160)} (${word})`; A.write(q); return q; }
+  /* Another app's document goes straight into its storage and its list; that app checks it when it opens it. */
+  function write(kind, d) { const K = KINDS[kind]; if (kind === A.kind) A.write(d); else if (K.index) saveIndexed(K.key + d.id, d, K.index, { id: d.id, title: d.title, ...K.line(d) }); else localStorage.setItem(K.key + d.id, JSON.stringify(d)); }
+  function copy(d, word, kind = A.kind) { const q = JSON.parse(JSON.stringify(d)); q.id = fresh(kind); q.title = `${String(d.title || 'Untitled').slice(0, 160)} (${word})`; write(kind, q); return q; }
 
   /* Opens a document from a place and keeps it tied to that place. Different work under the same id is kept as a copy. */
   async function take(text, place) {
     if (!(await A.flush())) throw Error('Save the open ' + KINDS[A.kind].noun + ' first'); const d = await ready(text, A.kind), id = d.id, mine = read(A.kind, id), r = rec(A.kind, id); let kept = null;
     if (mine) { const m = mark(A.kind, id); if (m !== markOf(d) && r?.mark !== m) kept = copy(mine, 'earlier, from this app'); } A.write(d); keep(A.kind, id, { ...place, mark: mark(A.kind, id), at: Date.now() }); await A.open(id); shown = id; sentRaw = raw(A.kind, id); setState('ok'); say(kept ? `Opened. Your other version is kept as “${kept.title}”` : `Opened “${d.title}”`);
   }
-  const goTo = (kind, ref) => { const a = appOf(kind); location.href = appPage((appOf(A.kind).path ? '../' : './') + a.path) + '?place=' + encodeURIComponent(ref); };
+  const pageOf = kind => appPage((appOf(A.kind).path ? '../' : './') + appOf(kind).path), goTo = (kind, ref) => { location.href = pageOf(kind) + '?place=' + encodeURIComponent(ref); };
   async function openServer(kind, id) { if (kind !== A.kind) { if (await A.flush()) goTo(kind, `server:${kind}:${id}`); return; } const r = await fetchFrom(kind, id, { type: 'server' }); await take(r.text, { type: 'server', ...r.place }); }
   async function openFile(path) {
     const f = await desk.read(path); if (f.error) throw Error(f.error); let kind; try { kind = JSON.parse(f.text).schemaKind; } catch {} if (KINDS[kind] && kind !== A.kind) { if (await A.flush()) goTo(kind, 'file:' + f.path); return; } await take(f.text, { type: 'file', path: f.path, name: f.name, stamp: f.stamp, size: f.text.length });
   }
   const tell = async fn => { try { return await fn(); } catch (e) { say(e instanceof Away ? 'The server cannot be reached. ' + why() : e.message); } };
-  const why = () => desk ? 'Check the network, Tailscale and the server address.' : 'Check the network and Tailscale.';
+  const why = () => dial ? 'Check the network, Tailscale and the server address.' : 'Check the network and Tailscale.';
 
   async function saveTo(type) {
     const id = await A.own(); if (!id) return; if (!(await A.flush())) return; const d = read(A.kind, id); if (!d) { say('There is nothing to save yet'); return; } let r = { type: 'server', rev: 0 };
@@ -166,12 +178,12 @@ const Places = (() => {
     const r = cur()?.r; if (!r) return ['', 'Save to…', `This ${KINDS[A.kind].noun} is saved in this app only`]; const file = r.type === 'file', name = file ? r.name : 'Server', k = r.conflict ? 'conflict' : r.gone ? 'gone' : state.k;
     return [r.type, name + ({ conflict: ': changed there too', gone: file ? ': file is missing' : ': removed there', away: ': waiting', error: ': not sent' }[k] || ''), { conflict: 'Changed here and there. Click to choose', gone: file ? `${r.path} was moved or deleted` : 'It was removed from the server', away: 'The server cannot be reached. Changes are kept here and sent when it can', error: state.msg, busy: 'Sending…' }[k] || `Saved ${file ? 'in ' + r.path : 'on the server'}`, k];
   }
-  const usable = () => able && !!A && (!!desk || server === 'on' || server === 'off' && !!cur()?.r);
+  const usable = () => able && !!A && (!!dial || server === 'on' || server === 'off' && !!cur()?.r);
   function paint() { if (!chip) return; chip.hidden = !usable(); if (chip.hidden) return; const [t, label, title, k] = words(), html = svg(t) + `<span>${h(label)}</span>`; if (chip.innerHTML !== html) chip.innerHTML = html; chip.title = title; chip.className = 'pl-chip' + (['conflict', 'gone', 'error'].includes(k) ? ' bad' : k === 'away' ? ' wait' : t ? '' : ' none') + (t === 'server' ? ' server' : ''); chip.setAttribute('aria-label', label + '. ' + title); }
   function panel(anchor) {
     const c = cur(), r = c?.r, [, , title] = words(), b = (k, l, d = '') => `<button type="button" data-p="${k}"><span>${h(l)}</span>${d ? `<small>${h(d)}</small>` : ''}</button>`, el = document.createElement('div'); el.className = 'pl-pop';
     el.innerHTML = `<p>${h(title)}${r?.at && !r.conflict && !r.gone && !['away', 'error'].includes(state.k) ? `, ${when(r.at)}` : ''}.</p><div class="ui-hits">` + (r?.conflict ? b('settle', 'Choose a version…') : '') + (r && (r.gone || ['away', 'error'].includes(state.k)) ? b(r.gone && r.type === 'file' ? 'file' : r.gone ? 'server' : 'again', r.gone ? 'Save it there again' : 'Try now') : '')
-      + b('open', 'Open…', desk ? 'Ctrl+O' : 'from the server') + (desk ? b('file', r?.type === 'file' ? 'Save as another file…' : 'Save to a file…', 'Ctrl+Shift+S') : '') + (r?.type === 'server' ? '' : b('server', 'Save to the server', server === 'off' ? 'when it can be reached' : '')) + (r?.type === 'file' ? b('show', 'Show the file in its folder') : '') + (r ? b('stop', r.type === 'file' ? 'Stop saving to this file' : 'Stop saving to the server', 'stays in this app') : '') + (desk ? b('address', 'Server address…', { on: 'connected', off: 'not connected', none: 'not set' }[server] || '') : '') + '</div>';
+      + b('open', 'Open…', desk ? 'Ctrl+O' : 'from the server') + (desk ? b('file', r?.type === 'file' ? 'Save as another file…' : 'Save to a file…', 'Ctrl+Shift+S') : '') + (r?.type === 'server' ? '' : b('server', 'Save to the server', server === 'off' ? 'when it can be reached' : '')) + (r?.type === 'file' ? b('show', 'Show the file in its folder') : '') + (r ? b('stop', r.type === 'file' ? 'Stop saving to this file' : 'Stop saving to the server', 'stays in this app') : '') + (dial ? b('address', 'Server address…', { on: 'connected', off: 'not connected', none: 'not set' }[server] || '') : '') + '</div>';
     el.onclick = e => { const k = e.target.closest('[data-p]')?.dataset.p; if (!k) return; UI.close(); ({ open: openDialog, file: () => tell(() => saveTo('file')), server: () => tell(() => saveTo('server')), settle, again: () => send(), show: () => desk.show(r.path), stop: () => { forget(A.kind, c.id); setState(''); say(r.type === 'file' ? 'The file stays as it is. Changes are saved in this app only' : 'The server keeps its version. Changes are saved in this app only'); }, address })[k](); };
     UI.open(anchor, el, { width: 330, label: 'Where this is saved' });
   }
@@ -189,7 +201,7 @@ const Places = (() => {
         + `<h3>On the server</h3>${there === null ? `<p class="pl-none">${h(msg)}</p>` : lines(own) + (rest.length ? (own.length ? '<h4>From the other apps</h4>' : '') + lines(rest) : '') || `<p class="pl-none">${q ? 'Nothing on the server has that in its name.' : 'Nothing is saved on the server yet.'}</p>`}`;
       const n = unsent().length; dlg.querySelector('footer').innerHTML = there && n ? `<button type="button" data-o="all">Save everything in this app to the server (${n})</button>` : '';
     };
-    const load = async () => { try { there = await listAll(); } catch (e) { there = null; msg = !desk ? 'The server cannot be reached. ' + why() : server === 'none' ? 'No server address is set. Add one from the button beside the name of your work.' : 'The server cannot be reached. ' + why() + ' Your files here still open.'; } if (dlg.open) draw(); paint(); };
+    const load = async () => { try { there = await listAll(); } catch (e) { there = null; msg = server === 'none' && dial ? 'No server address is set. Add one from the button beside the name of your work.' : 'The server cannot be reached. ' + why() + (desk ? ' Your files here still open.' : ''); } if (dlg.open) draw(); paint(); };
     dlg.querySelector('input').oninput = e => { q = e.target.value.trim().toLowerCase(); draw(); }; dlg.addEventListener('keydown', e => e.stopPropagation()); dlg.onclose = () => dlg.remove();
     dlg.onclick = async e => {
       const b = e.target.closest('button'); if (e.target === dlg || b?.dataset.o === 'close') { dlg.close(); return; } if (!b) return; const { o, file, server: s, del } = b.dataset;
@@ -199,8 +211,10 @@ const Places = (() => {
     document.body.append(dlg); if (desk) recent = (await desk.recent()).filter(x => KINDS[x.kind]); draw(); dlg.showModal(); if (innerWidth > 700) dlg.querySelector('input').focus(); load();
   }
   const cut = s => { const i = s.indexOf(':'); return [s.slice(0, i), s.slice(i + 1)]; };
-  /* Work that is in this app only. Examples and the starting floor plans are not anybody's work. */
-  function unsent() { const out = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), kind = Object.keys(KINDS).find(n => k.startsWith(KINDS[n].key)); if (!kind) continue; const id = k.slice(KINDS[kind].key.length); if (!/^[\w.:-]{1,120}$/.test(id) || kind === 'floorplan' && !/^p/.test(id) || rec(kind, id)) continue; const d = read(kind, id); if (d && !d.example && !d.demo && d.id === id) out.push([kind, id]); } return out; }
+  /* Every document kept here, of all the apps. Examples and the starting floor plans are not anybody's work. */
+  function docs() { const out = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), kind = Object.keys(KINDS).find(n => k.startsWith(KINDS[n].key)), id = kind && k.slice(KINDS[kind].key.length); if (kind && /^[\w.:-]{1,120}$/.test(id) && !(kind === 'floorplan' && !/^p/.test(id))) out.push([kind, id]); } return out; }
+  /* Work that is in this app only. */
+  const unsent = () => docs().filter(([kind, id]) => { if (rec(kind, id)) return false; const d = read(kind, id); return d && !d.example && !d.demo && d.id === id; });
   async function sendEverything() {
     if (!(await A.flush())) return; let n = 0, bad = 0; for (const [kind, id] of unsent()) { keep(kind, id, { type: 'server', rev: 0, mark: '' }); const a = await push(kind, id); if (a.k === 'ok') n++; else { if (a.k === 'error') { forget(kind, id); bad++; } if (a.k === 'away') break; } }
     shown = null; say(`${n} saved to the server${bad ? `, ${bad} could not be sent because an attachment is missing` : ''}`); tick();
@@ -208,9 +222,9 @@ const Places = (() => {
 
   /* ---- the address of the server, in the Windows app */
   async function address() {
-    const now = await desk.server(), d = document.createElement('dialog'); d.className = 'pl-dlg pl-ask'; d.innerHTML = `<form><h2>Server address</h2><p>The computer that runs Linkboard for your devices. Leave it empty to work on this computer only.</p><input class="ui-search" name="url" value="${h(now)}" placeholder="http://my-server:4200" aria-label="Server address" spellcheck="false" autocomplete="off"><p class="pl-say" role="status"></p><div class="pl-btns"><button type="submit" class="primary">Connect</button><button type="button" data-k>Cancel</button></div></form>`;
+    const now = await dial.server(), d = document.createElement('dialog'); d.className = 'pl-dlg pl-ask'; d.innerHTML = `<form><h2>Server address</h2><p>The computer that runs Linkboard for your devices. Leave it empty to work on this computer only.</p><input class="ui-search" name="url" value="${h(now)}" placeholder="http://my-server:4200" aria-label="Server address" spellcheck="false" autocomplete="off"><p class="pl-say" role="status"></p><div class="pl-btns"><button type="submit" class="primary">Connect</button><button type="button" data-k>Cancel</button></div></form>`;
     const out = d.querySelector('.pl-say'), form = d.querySelector('form'); d.querySelector('[data-k]').onclick = () => d.close(); d.addEventListener('keydown', e => e.stopPropagation()); d.onclose = () => { d.remove(); paint(); };
-    form.onsubmit = async e => { e.preventDefault(); out.textContent = 'Connecting…'; const a = await desk.setServer(form.url.value.trim()); if (a.error) { out.textContent = a.error; return; } server = 'unknown'; if (!a.url) { server = 'none'; d.close(); return; } try { const n = (await listAll()).length; d.close(); say(`Connected. ${n} document${n === 1 ? '' : 's'} on the server`); sweep(); send(); } catch { out.textContent = 'Saved, but the server did not answer. ' + why(); } }; document.body.append(d); d.showModal();
+    form.onsubmit = async e => { e.preventDefault(); out.textContent = 'Connecting…'; const a = await dial.setServer(form.url.value.trim()); if (a.error) { out.textContent = a.error; return; } server = 'unknown'; if (!a.url) { server = 'none'; d.close(); return; } try { const n = (await listAll()).length; d.close(); say(`Connected. ${n} document${n === 1 ? '' : 's'} on the server`); sweep(); send(); } catch { out.textContent = 'Saved, but the server did not answer. ' + why(); } }; document.body.append(d); d.showModal();
   }
 
   /* ---- keeping up. The document is compared with what was last sent, so the apps need not say when they save. */
@@ -225,7 +239,7 @@ const Places = (() => {
   const greet = () => { if (!document.hidden && A) { look(); } };
 
   function start(adapter) {
-    if (!able) return; A = adapter; const anchor = A.anchor(); chip = document.createElement('button'); chip.type = 'button'; chip.hidden = true; chip.id = 'place'; chip.setAttribute('aria-haspopup', 'dialog'); chip.onclick = () => cur()?.r?.conflict ? settle() : panel(chip); anchor.after(chip);
+    A = adapter; if (!able) return; const anchor = A.anchor(); chip = document.createElement('button'); chip.type = 'button'; chip.hidden = true; chip.id = 'place'; chip.setAttribute('aria-haspopup', 'dialog'); chip.onclick = () => cur()?.r?.conflict ? settle() : panel(chip); anchor.after(chip);
     listAll().catch(() => {}).finally(() => { paint(); if (askedPlace) tell(() => askedPlace.startsWith('file:') ? desk ? openFile(askedPlace.slice(5)) : 0 : openServer(...cut(askedPlace.slice(7)))); sweep(); tick(); });
     setInterval(tick, 1200); setInterval(greet, 25000); addEventListener('focus', greet); addEventListener('online', () => { sweep(); send(); }); addEventListener('storage', e => { if (e.key?.startsWith('place.')) paint(); });
     if (!desk) { document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 's' && cur()?.r && !A.busy?.()) { e.preventDefault(); e.stopPropagation(); saveNow(); } }, true); return; }
@@ -236,6 +250,18 @@ const Places = (() => {
   async function saveNow() { if (!(await A.flush())) return; if (cur()?.r?.conflict) { settle(); return; } const a = await send(), r = cur()?.r; say(a.k === 'ok' ? `Saved ${r.type === 'file' ? 'in ' + r.name : 'on the server'}` : a.k === 'away' ? 'Saved here. The server gets it when it can be reached' : a.msg || words()[2]); }
   /* What the apps put in their own menus. */
   const menu = () => !usable() ? [] : [{ label: desk ? 'Open a file, or from the server…' : 'Open from the server…', d: desk ? 'Ctrl+O' : '', fn: openDialog }, desk && { label: 'Save to a file…', d: 'Ctrl+Shift+S', fn: () => tell(() => saveTo('file')) }, cur()?.r?.type !== 'server' && { label: 'Save to the server', fn: () => tell(() => saveTo('server')) }].filter(Boolean);
-  return { start, menu, open: openDialog, get on() { return usable(); } };
+  /* ---- what two connected devices need (shared/pair.js) */
+  const versions = {
+    docs, raw, read, mark, markOf, pageOf, appOf, eachFile, files, noun: kind => KINDS[kind].noun, app: () => A, typing, record: rec, push: (kind, id) => A.kind === kind && A.id() === id ? send() : push(kind, id),
+    listed(kind) { try { return new Map(JSON.parse(store.get(KINDS[kind].index) || '[]').map(x => [x.id, x.updated])); } catch { return new Map(); } },
+    /* One particular version from the server. Null when it is not to be had. */
+    async get(kind, id, rev) { try { const a = await ask(`${at(kind, id)}?rev=${rev}`, {}, 120000); return !a.ok || +a.headers.get('X-Rev') !== rev ? null : await ready(await a.text(), kind); } catch { return null; } },
+    /* Puts a version in this app. Work here that is nowhere else is kept as a copy. `known`: what this version came from. */
+    async put(kind, d, rev, show, known) {
+      if (kind === A.kind) await A.flush(); const { id } = d, mine = read(kind, id), r = rec(kind, id), m = mine && mark(kind, id), kept = mine && m !== markOf(d) && r?.mark !== m && m !== known ? copy(mine, 'my version', kind) : null;
+      write(kind, d); if (rev) keep(kind, id, { type: 'server', rev, mark: mark(kind, id), at: Date.now() }); if (show) { await A.open(id); shown = id; sentRaw = raw(kind, id); } return kept?.title || null;
+    }
+  };
+  return { start, menu, versions, open: openDialog, get on() { return usable(); } };
 })();
 if (window.desktop) window.prompt = (text, value) => window.desktop.prompt(String(text ?? ''), String(value ?? ''));

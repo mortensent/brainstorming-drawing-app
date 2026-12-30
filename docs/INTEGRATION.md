@@ -84,7 +84,7 @@ create index on linkboard_drafts using gin ((doc -> 'tags'));
 
 ## Documents on the server
 
-`serve.py` keeps whole documents from all five apps in the same database as `/api`, for saving from one device and opening on another. `src/shared/places.js` uses it, in the browser and in the Windows app. `kind` is `drawing`, `deck`, `floorplan`, `plotline` or `partlist`.
+`serve.py` keeps whole documents from all six apps in the same database as `/api`, for saving from one device and opening on another. `src/shared/places.js` uses it, in the browser and in the Windows app. `kind` is `drawing`, `deck`, `floorplan`, `plotline`, `partlist` or `guide`.
 
 | Method | Path | Body / response |
 | --- | --- | --- |

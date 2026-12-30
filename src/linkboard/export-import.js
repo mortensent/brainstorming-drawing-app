@@ -14,7 +14,7 @@ function downloadJSON() { download(fileBase() + '.json', JSON.stringify(doc, nul
 function exportSVG() {
   const cs = getComputedStyle(document.documentElement);
   const clone = asExport(() => svg.cloneNode(true));
-  clone.querySelectorAll('.handle,.rz,.rz-hit,.selbox,.selc,.cbtn-g,.hit,.wp,.wpadd,.segh,.jhit,.zone').forEach(x => x.remove());
+  clone.querySelectorAll('#pen-ink,.handle,.rz,.rz-hit,.selbox,.selc,.cbtn-g,.hit,.wp,.wpadd,.segh,.jhit,.zone').forEach(x => x.remove());
   const bs = doc.nodes.filter(n => !isHidden(n)).map(box).concat(diagramInkBoxes());
   if (!bs.length) { toast('Nothing visible to export.'); return; }
   const x0 = Math.min(...bs.map(b => b.x)) - 40, y0 = Math.min(...bs.map(b => b.y)) - 40;

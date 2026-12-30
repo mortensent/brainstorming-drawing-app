@@ -20,35 +20,52 @@ const SmartGeometry = (() => {
     }
     return split ? [...simplify(p.slice(0,split+1),tol,depth+1).slice(0,-1),...simplify(p.slice(split),tol,depth+1)] : ends(p);
   }
-  function outline(shape,b) {
-    let corners;
-    switch(shape) {
-      case 'ellipse': corners=Array.from({length:40},(_,i)=>[.5+.5*Math.cos(i*Math.PI/20),.5+.5*Math.sin(i*Math.PI/20)]); break;
-      case 'diamond': corners=[[.5,0],[1,.5],[.5,1],[0,.5]]; break;
-      case 'triangle': corners=[[.5,0],[1,1],[0,1]]; break;
-      case 'hexagon': corners=[[.2,0],[.8,0],[1,.5],[.8,1],[.2,1],[0,.5]]; break;
-      case 'rounded': corners=[[.13,0],[.87,0],[.96,.04],[1,.13],[1,.87],[.96,.96],[.87,1],[.13,1],[.04,.96],[0,.87],[0,.13],[.04,.04]]; break;
-      default: corners=[[0,0],[1,0],[1,1],[0,1]];
+  const outline=shapeOutline, insidePoly=insidePolygon;
+  // People rarely stop exactly where they started. If the end of a stroke runs
+  // on over its own beginning, keep one turn. The surplus has to follow the
+  // outline, so letters such as e and 6 are not cut down to their loop.
+  function oneTurn(points) {
+    const total=length(points), raw=dist(...ends(points));
+    const at=[0];
+    for(let i=1;i<points.length;i++) at.push(at[i-1]+dist(points[i-1],points[i]));
+    let cut=null, best=raw*.6;
+    const consider=(i,j)=>{
+      const d=dist(points[i],points[j]);
+      if(d<best) { best=d; cut=[i,j]; }
+    };
+    for(let i=1;i<points.length-1;i++) {
+      if(at[i]<total*.35) consider(i,points.length-1);
+      if(at[i]>total*.65) consider(0,i);
     }
-    return [...corners,corners[0]].map(([x,y])=>[b.x+b.w*x,b.y+b.h*y]);
+    if(!cut) return points;
+    const kept=points.slice(cut[0],cut[1]+1), b=inkBounds([{points:kept.map(([x,y])=>[x,y,0])}]);
+    const near=Math.min(b.w,b.h)*.25;
+    const surplus=[...points.slice(0,cut[0]),...points.slice(cut[1]+1)];
+    return surplus.every(p=>kept.some((q,i)=>i && segment(p,kept[i-1],q)<near)) ? kept : points;
   }
-  function classify(points,scale) {
+  function classify(points,scale,minimum=39) {
     if(points.length<4) return;
+    points=oneTurn(points);
     // Ink thickness should not change the classification of sharp corners.
     const b=inkBounds([{points:points.map(([x,y])=>[x,y,0])}]), small=Math.min(b.w,b.h), large=Math.max(b.w,b.h);
-    if(small*scale<24 || large*scale<39 || dist(...ends(points))>Math.max(13/scale,small*.32)) return;
+    if(small*scale<Math.min(24,minimum) || large*scale<minimum) return;
     // Normalise aspect ratio and sample along edges, not by pen event count.
     const unit=points.map(([x,y])=>[(x-b.x)/b.w,(y-b.y)/b.h]);
+    // A gap may be up to half a side. More than that is a U, a C or a wire.
+    const open=dist(...ends(unit)), loose=open>.3 && dist(...ends(points))>13/scale;
+    if(loose && open>.5) return;
     unit.push(unit[0]);
     const perimeter=length(unit);
     if(perimeter<2.4 || perimeter>5.7) return;
-    const samples=[];
+    const samples=[], step=perimeter/Math.ceil(perimeter*40);
+    let next=0, along=0;
     for(let i=1;i<unit.length;i++) {
-      const a=unit[i-1], z=unit[i], n=Math.ceil(dist(a,z)*24);
-      for(let j=0;j<n;j++) samples.push([a[0]+(z[0]-a[0])*j/n,a[1]+(z[1]-a[1])*j/n]);
+      const a=unit[i-1], z=unit[i], d=dist(a,z);
+      for(;next<along+d;next+=step) samples.push([a[0]+(z[0]-a[0])*(next-along)/d,a[1]+(z[1]-a[1])*(next-along)/d]);
+      along+=d;
     }
-    const scores=['rect','rounded','ellipse','diamond','triangle','hexagon'].map(shape=>{
-      const path=outline(shape,{x:0,y:0,w:1,h:1});
+    const scores=['rect','rounded','ellipse','diamond','triangle','hexagon','parallelogram',...(large>small*1.6?['pill']:[])].map(shape=>{
+      const path=outline(shape,{x:0,y:0,w:b.w,h:b.h}).map(([x,y])=>[x/b.w,y/b.h]);
       let sum=0;
       for(const p of samples) {
         let d=Infinity;
@@ -56,14 +73,75 @@ const SmartGeometry = (() => {
         sum+=d*d;
       }
       const miss=Math.max(...path.map(q=>samples.reduce((d,p)=>Math.min(d,dist(q,p)),Infinity)));
-      return {shape,score:Math.sqrt(sum/samples.length)+.24*miss};
+      // A skewed box is far more often meant as a box than as a parallelogram.
+      const rare=shape==='parallelogram' ? .015 : 0;
+      return {shape,score:Math.sqrt(sum/samples.length)+.24*miss+rare};
     }).sort((a,b)=>a.score-b.score);
-    if(scores[0].score>.16) return;
-    if(scores[0].shape==='rounded') {
-      const corners=[[0,0],[1,0],[1,1],[0,1]].map(c=>samples.reduce((m,p)=>Math.min(m,dist(p,c)),Infinity));
-      if(corners.sort((a,b)=>a-b)[2]<.048) scores[0].shape='rect';
+    if(scores[0].score>(loose?.11:.16)) return;
+    if(['rect','rounded'].includes(scores[0].shape)) {
+      // How far each corner stands out from the path just before and after it.
+      // A right angle stands out by about .11 and an arc by about half that.
+      const n=samples.length, reach=6;
+      const sharp=[[0,0],[1,0],[1,1],[0,1]].map(c=>{
+        const at=samples.reduce((m,p,i)=>dist(p,c)<dist(samples[m],c)?i:m,0);
+        return segment(samples[at],samples[(at-reach+n)%n],samples[(at+reach)%n]);
+      }).sort((a,b)=>a-b);
+      scores[0].shape=(sharp[1]+sharp[2])/2>.075?'rect':'rounded';
+    }
+    // Nearly round means a circle.
+    if(scores[0].shape==='ellipse' && small>large*.8) {
+      const d=(small+large)/2;
+      return {...scores[0],x:b.x+(b.w-d)/2,y:b.y+(b.h-d)/2,w:d,h:d};
     }
     return {...scores[0],...b};
+  }
+  // Continue p along q. Where two strokes run over each other, drop the overlap.
+  function extend(p,q) {
+    const raw=dist(p.at(-1),q[0]);
+    let best=raw*.6, a=p.length, b=0;
+    const P=length(p)*.3, Q=length(q)*.3;
+    for(let i=p.length-2,run=0;i>0;i--) {
+      run+=dist(p[i],p[i+1]); if(run>P) break;
+      const d=dist(p[i],q[0]); if(d<best) {best=d; a=i+1; b=0;}
+    }
+    for(let i=1,run=0;i<q.length-1;i++) {
+      run+=dist(q[i-1],q[i]); if(run>Q) break;
+      const d=dist(q[i],p.at(-1)); if(d<best) {best=d; a=p.length; b=i;}
+    }
+    const cut=a<p.length || b>0;
+    return {d:cut?best:raw,path:[...p.slice(0,a),...q.slice(b)]};
+  }
+  // Join separately drawn sides in either direction, with bounded search at
+  // junctions so text and dense sketches cannot create unbounded recursion.
+  // The result always includes the first stroke.
+  function chain(first,sides,scale,reach,minimum) {
+    let attempts=0;
+    function join(p,parts) {
+      if(++attempts>32) return null;
+      if(parts.length>1 && dist(...ends(oneTurn(p)))<reach*1.25) {
+        const shape=classify(p,scale,minimum);
+        if(shape) return {shape,parts,path:p};
+      }
+      if(parts.length>=6) return null;
+      const candidates=[];
+      for(const i of sides) if(!parts.includes(i)) for(const q of [i.p,[...i.p].reverse()]) {
+        const c=extend(p,q);
+        if(c.d<reach) candidates.push({i,...c});
+      }
+      for(const c of candidates.sort((a,b)=>a.d-b.d).slice(0,3)) {
+        const hit=join(c.path,parts.concat(c.i));
+        if(hit) return hit;
+      }
+      return null;
+    }
+    return join(first.p,[first]);
+  }
+  // Pen mode: does the newest stroke close a shape with the ones before it?
+  // People leave wider gaps at the corners of a large shape.
+  function closeShape(strokes,scale) {
+    const items=strokes.map(p=>({p})), b=inkBounds(strokes.map(p=>({points:p.map(([x,y])=>[x,y,0])})));
+    const hit=chain(items.at(-1),items.slice(0,-1),scale,Math.max(24/scale,Math.min(60/scale,Math.hypot(b.w,b.h)*.12)),24);
+    return hit && {path:hit.path,used:hit.parts.map(i=>i.p)};
   }
   function line(points,scale) {
     if(points.length<2) return;
@@ -177,8 +255,10 @@ const SmartGeometry = (() => {
     let sharp=0;
     for(let i=1;i<path.length-1;i++) if(turn(i)<-.5) sharp++;
     if(sharp>=3 && total>D*2.5) return {kind:'scribble',box:b};
-    const gapEnds=dist(...ends(points));
-    if(total*scale>80 && gapEnds<Math.max(25/scale,D*.2) && total>Math.max(b.w,b.h)*2.2) return {kind:'loop',poly:points,box:b};
+    if(total*scale>80 && total>Math.max(b.w,b.h)*1.85) {
+      const poly=oneTurn(points), closed=dist(...ends(poly))<Math.max(25/scale,D*.2);
+      if(closed && total>Math.max(b.w,b.h)*2.2 || classify(points,scale,24)) return {kind:'loop',poly,box:b};
+    }
     if(path.length===3 && D*scale<90) {
       const arms=[dist(path[0],path[1]),dist(path[2],path[1])];
       const ratio=arms[0]/(arms[1]||1);
@@ -191,14 +271,6 @@ const SmartGeometry = (() => {
     const c=connector(points,scale);
     return c?{kind:'line',...c}:null;
   }
-  const insidePoly=([x,y],poly)=>{
-    let hit=false;
-    for(let i=0,j=poly.length-1;i<poly.length;j=i++) {
-      const [xi,yi]=poly[i],[xj,yj]=poly[j];
-      if((yi>y)!==(yj>y) && x<(xj-xi)*(y-yi)/(yj-yi||1e-9)+xi) hit=!hit;
-    }
-    return hit;
-  };
   function snapped(stroke,scale) {
     const p=stroke.points, shape=classify(p,scale), l=shape?null:line(p,scale);
     const path=shape?outline(shape.shape,shape):l && !l.start && !l.end && l.len*scale>35?[l.a,l.b]:null;
@@ -218,30 +290,11 @@ const SmartGeometry = (() => {
       const shape=classify(i.p,scale);
       if(shape) addShape(shape,[i]);
     }
-    // Join separately drawn sides in either direction, with bounded search at
-    // junctions so text and dense sketches cannot create unbounded recursion.
     const sides=items.filter(i=>!used.has(i) && dist(...ends(i.p))>21*unit);
     for(const first of sides) {
       if(used.has(first)) continue;
-      let attempts=0;
-      function join(p,parts) {
-        if(++attempts>32) return false;
-        if(parts.length>1 && dist(...ends(p))<16*unit) {
-          const shape=classify(p,scale);
-          if(shape) {addShape(shape,parts); return true;}
-        }
-        if(parts.length>=6) return false;
-        const candidates=[];
-        for(const i of sides) if(!used.has(i) && !parts.includes(i)) {
-          const d=dist(p.at(-1),i.p[0]), r=dist(p.at(-1),i.p.at(-1));
-          if(Math.min(d,r)<13*unit) candidates.push({i,rev:r<d,d:Math.min(d,r)});
-        }
-        for(const c of candidates.sort((a,b)=>a.d-b.d).slice(0,3)) {
-          if(join(p.concat(c.rev?[...c.i.p].reverse():c.i.p),parts.concat(c.i))) return true;
-        }
-        return false;
-      }
-      join(first.p,[first]);
+      const hit=chain(first,sides.filter(i=>!used.has(i)),scale,13*unit);
+      if(hit) addShape(hit.shape,hit.parts);
     }
     nodes.sort((a,b)=>area(a)-area(b));
     for(const n of nodes) n.parent=nodes.find(o=>area(o)>area(n)*1.12 && contains(o,n,3*unit));
@@ -320,5 +373,5 @@ const SmartGeometry = (() => {
     }
     return {nodes:[...nodes,...words],links,existing,strokes};
   }
-  return {analyse, snapped, outline, center, asLink, gesture, connector, attach, insidePoly, segment};
+  return {classify, closeShape, analyse, snapped, outline, center, asLink, gesture, connector, attach, insidePoly, segment};
 })();

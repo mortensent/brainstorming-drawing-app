@@ -4,19 +4,34 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const {chromium} = require('playwright');
-const geometry = vm.runInNewContext(['shared/diagram-strokes','linkboard/diagram-ink','linkboard/smart-geometry'].map(file =>
+const geometry = vm.runInNewContext(['shared/diagram-strokes','linkboard/diagram-ink','shared/venn','linkboard/smart-geometry'].map(file =>
   fs.readFileSync('src/'+file+'.js','utf8')).join('\n') + '\nSmartGeometry');
 const stroke = (...points) => ({color:'#e3404c', points:points.map(([x,y])=>[x,y,2])});
 const rect = (x,y,w,h)=>stroke([x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]);
 const outline = (kind,x,y,w,h) => stroke(...geometry.outline(kind,{x,y,w,h}));
-for(const kind of ['rect','rounded','ellipse','diamond','triangle','hexagon']) {
-  const shape=outline(kind,40,80,140,100);
+for(const kind of ['rect','rounded','ellipse','diamond','triangle','hexagon','parallelogram','pill']) {
+  const shape=outline(kind,40,80,kind==='pill'?240:140,100);
   assert.equal(geometry.analyse([shape],1).nodes[0].shape,kind);
   assert.ok(geometry.snapped(shape,1));
 }
+// Handwriting and U-shaped wires are open. They are not shapes.
+const turn=(cx,cy,rx,ry,from,to)=>Array.from({length:40},(_,i)=>{const t=(from+(to-from)*i/39)*Math.PI/180;return [cx+rx*Math.cos(t),cy+ry*Math.sin(t)];});
+for(const [name,points] of Object.entries({
+  C:turn(25,35,22,32,-50,-310), e:[[5,35],[42,32],...turn(25,35,20,30,-10,-320)], 6:[[38,0],[15,20],...turn(22,48,18,20,190,-180)],
+  G:[...turn(25,35,22,32,-50,-350),[47,35],[28,35]], wire:[[0,0],[200,0],[200,70],[0,70]]
+})) assert.equal(geometry.classify(points,1),undefined,name+' is not a closed shape');
 const boxA=rect(60,100,150,100), boxB=outline('ellipse',350,100,140,100);
 const sideBox=boxA.points.slice(1).map((p,i)=>stroke(boxA.points[i],p));
 assert.equal(geometry.analyse([sideBox[1],sideBox[3],sideBox[0],sideBox[2]],1).nodes[0].shape,'rect');
+// Pen mode joins strokes with missed, crossed or overlapping ends. Three sides stay open.
+const side=(a,b)=>Array.from({length:12},(_,i)=>[a[0]+(b[0]-a[0])*i/11,a[1]+(b[1]-a[1])*i/11]);
+const sides=[side([0,8],[150,-4]),side([143,96],[4,104]),side([-6,-8],[2,92]),side([158,6],[149,112])];
+const kindOf=strokes=>{const hit=geometry.closeShape(strokes,1); return hit && geometry.classify(hit.path,1,24)?.shape;};
+assert.equal(kindOf(sides),'rect');
+assert.equal(kindOf(sides.slice(0,3)),null);
+assert.equal(kindOf([turn(60,60,50,50,80,280),turn(60,60,50,50,-100,110)]),'ellipse','two overlapping arcs');
+assert.equal(kindOf([[...side([0,0],[0,100]),...side([0,100],[150,100]),...side([150,100],[150,0])],side([150,-6],[8,4])]),'rect','three sides and a lid');
+assert.equal(kindOf([side([60,0],[0,100]),side([62,4],[120,100]),side([0,104],[118,98])]),'triangle');
 const wire=stroke([211,150],[348,150]);
 const arrow=stroke([331,141],[348,150],[331,160]);
 const reverse=stroke([228,141],[211,150],[228,160]);

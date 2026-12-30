@@ -1,6 +1,6 @@
 # Linkboard for Windows
 
-One program with all five apps inside: Linkboard, Side quest, Floorplan, Plotline and Partlist. Nothing it needs is
+One program with all six apps inside: Linkboard, Side quest, Floorplan, Plotline, Partlist and Guidebook. Nothing it needs is
 fetched from the internet, so it works the same on a computer that is never online.
 
 ## Install
@@ -19,7 +19,7 @@ The program is not signed, so Windows SmartScreen says "Windows protected your P
 
 Everything is saved inside the app as you work. The button beside the name says where else it goes, and changes it:
 
-- **A file** (`.linkboard`, `.sidequest`, `.floorplan`, `.plotline`, `.partlist`). `Ctrl+Shift+S` picks one. From then
+- **A file** (`.linkboard`, `.sidequest`, `.floorplan`, `.plotline`, `.partlist`, `.guidebook`). `Ctrl+Shift+S` picks one. From then
   on every change is written to it; `Ctrl+S` writes at once. Pictures and 3D models are inside the file, so it can be
   copied, mailed or kept in a shared folder.
 - **The server**. Every change is sent there, and the same document can be opened on other computers and in the
@@ -56,3 +56,15 @@ The Windows job in `.github/workflows/test.yml` builds both downloads, installs 
 installed copy. To release: raise `version` in `desktop/package.json`, push, wait for the run, then
 `bash desktop/publish.sh`. Installed copies look for a newer version at start and every six hours, and install it when
 they are closed.
+
+## Together with a tablet
+
+**Connect to tablet…** in the logo menu of any app links this computer to the Android app: it compares the documents on the two, brings them into step, opens one where the other left off, and lets the tablet drive the slides shown here. See [TWO-DEVICES.md](TWO-DEVICES.md).
+
+Pages cannot open this kind of Bluetooth connection, so a small program holds it: `desktop/helper/Bluetooth.cs`, built
+into `LinkboardBluetooth.exe` by `desktop/helper/build.cjs` with the C# compiler that is part of Windows. `main.js`
+starts it and passes lines of JSON through its pipes. On the tablet the same is done by `BluetoothLink.java`. Both use
+the service `9ae6350d-ff5e-4ade-b04f-3350c2e5d2e4`. The messages themselves are in `src/shared/link.js`.
+
+`node tests/twin.cjs` runs both ends against a simulated radio, and the `tablet` part of `desktop/test/app.cjs` runs the
+app against a stand-in for the helper. The build machine has no radio: there the installed app only has to say so.

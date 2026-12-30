@@ -19,13 +19,14 @@ jobs:
       matrix:
         tests:
           - regression chance-engine bom-engine
-          - mobile smart-ink pen-mode shell
+          - mobile smart-ink pen-mode shell venn
           - sidequest-meeting floorplan walls floor-shape decisions
           - scenarios back interface backdrops dropdown choose-slide
-          - values plot-engine plots plotline plotline-layout plot-links
-          - partlist engineering arrange-slides
+          - values plot-engine plots plotline plotline-layout plot-links plot-fit-column
+          - partlist partlist-screens guidebook engineering arrange-slides
           - chance ranges-engine ranges attack-engine attack
           - routing guidance live-examples places
+          - twin
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -55,7 +56,7 @@ jobs:
       - name: Verify bundled editors
         run: |
           apk=android/app/build/outputs/apk/debug/app-debug.apk
-          for page in index.html sidequest/index.html floorplan/index.html plotline/index.html partlist/index.html; do
+          for page in index.html sidequest/index.html floorplan/index.html plotline/index.html partlist/index.html guidebook/index.html; do
             unzip -p "$apk" "assets/public/$page" | cmp - "app/$page"
           done
   windows:
@@ -75,6 +76,9 @@ jobs:
       - run: python build.py --check
       - run: python build.py --desktop
       - run: node desktop/test/files.cjs
+      - run: node desktop/test/lane.cjs
+      - name: Show a tablet's slides on the whole screen
+        run: PART=talk node desktop/test/app.cjs
       - name: Build the installer and the portable app
         run: npm run dist
         working-directory: desktop
@@ -86,7 +90,7 @@ jobs:
           Get-Process Linkboard -ErrorAction SilentlyContinue | Stop-Process -Force
           $exe = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter Linkboard.exe | Select-Object -First 1
           if (-not $exe) { throw 'Not installed' }
-          foreach ($x in 'linkboard','sidequest','floorplan','plotline','partlist') {
+          foreach ($x in 'linkboard','sidequest','floorplan','plotline','partlist','guidebook') {
             $id = (Get-ItemProperty "HKCU:/Software/Classes/.$x").'(default)'; $open = (Get-ItemProperty "HKCU:/Software/Classes/$id/shell/open/command").'(default)'
             if ($open -notlike "*Linkboard.exe*") { throw "$x files do not open with it" }; "$x -> $open"
           }

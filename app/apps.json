@@ -40,6 +40,14 @@
       "path": "partlist/",
       "bg": "linear-gradient(135deg,#60a5fa,#1d4ed8)",
       "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 5h9M8 10h9M8 15h4M4 5v10a5 5 0 0 0 4 0\"/><path d=\"M17.5 13.5l3.5 2v4l-3.5 2-3.5-2v-4z\"/></svg>"
+    },
+    {
+      "id": "guidebook",
+      "name": "Guidebook",
+      "tagline": "Guides with side quests, drawn as a map",
+      "path": "guidebook/",
+      "bg": "linear-gradient(135deg,#fbbf24,#c2570c)",
+      "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 6.8C9.8 5.2 7 4.8 3.8 5.2v13c3.2-.4 6 0 8.2 1.6 2.2-1.6 5-2 8.2-1.6v-13C17 4.8 14.2 5.2 12 6.8z\"/><path d=\"M12 6.8v13\"/></svg>"
     }
   ]
 }

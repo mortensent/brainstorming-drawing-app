@@ -91,7 +91,7 @@ function selectionBar() {
     html = `<span class="ui-name">${esc(t?.name || 'Connection')}</span>` + btn('tag', `<i class="ui-dot" style="--c:var(--c-${t?.color || 'slate'})"></i> ${esc(t?.name || 'Connection type')} ▾`, 'What this connection carries') + btn('line', 'Line ▾', 'Line, arrows and route')
       + ((e.taps || []).length || routeOf(e) === 'bus' ? btn('branch', 'Add box', 'Then tap the box to add') : btn('swap', '⇄', 'Reverse direction')) + btn('note', 'Note') + tail;
   } else if (z) html = `<span class="ui-name">Routing area</span>` + btn('zone', z.kind === 'channel' ? 'Channel' : 'Keep-out', 'Switch between channel and keep-out') + btn('delete', 'Delete');
-  else html = `<span class="ui-name">${ids.length} selected</span>` + (ns.length ? dot(view.newColor) : '') + (ns.length > 1 ? btn('align', 'Align ▾') + btn('bus', 'Join on a bus') : '') + (ns.length < ids.length ? btn('line', 'Line ▾') : '') + (ns.length ? btn('dup', 'Duplicate') : '') + btn('delete', 'Delete') + btn('more', '⋯', 'More actions');
+  else html = `<span class="ui-name">${ids.length} selected</span>` + (ns.length ? dot(view.newColor) : '') + (ns.length > 1 ? btn('align', 'Align ▾') + btn('bus', 'Join on a bus') : '') + (vennOffered() ? btn('venn', 'Convert to Venn', 'Mix the colours where the shapes overlap, and name the overlaps') : '') + (ns.length < ids.length ? btn('line', 'Line ▾') : '') + (ns.length ? btn('dup', 'Duplicate') : '') + btn('delete', 'Delete') + btn('more', '⋯', 'More actions');
   UI.select(ids.join(), html, root => {
     quick?.bind(root, logic => setDrawingLogic(n.id, logic, false));
     root.onclick = ev => { const b = ev.target.closest('[data-bar]'); if (b) barAction(b.dataset.bar, b, { ids, n, e, z, ns }); };
@@ -119,6 +119,7 @@ function barAction(k, b, { ids, n, e, z, ns }) {
         <div class="fld"><span>Route</span>${seg('route', s.route || '', [...(bus ? [] : [['', 'Default']]), ...ROUTE_OPTS, BUS_OPT])}</div>`, 'Line'); break; }
     case 'align': actPop(b, `<div class="fld"><span>Align and arrange</span>${alignButtons()}</div>`, 'Align'); break;
     case 'bus': makeBus(ns); break;
+    case 'venn': toVenn(); break;
     case 'zone': mutate(() => { z.kind = z.kind === 'channel' ? 'keepout' : 'channel'; }); break;
     case 'dup': duplicateSel(); break;
     case 'delete': deleteSel(); break;
@@ -181,7 +182,7 @@ $('#left').addEventListener('click', e => {
 
 /* ---- Find: everything on the drawing and every command */
 const COMMANDS = [
-  ['Insert a shape, part or logic box', 'insert'], ['Edit the drawing title, routes and plan', 'drawing', 'Details'], ['Scenarios', 'scenarios', 'Details'],
+  ['Insert a shape, part or logic box', 'insert'], ['Edit the drawing title, routes and plan', 'drawing', 'Details'], ['Scenarios', 'scenarios', 'Details'], ['Convert to Venn diagram', 'venn', 'Selection'],
   ['Checks', 'checks', 'Tools'], ['Review notes', 'annotations', 'Tools'], ['Engineering budgets', 'budget', 'Tools'], ['Plan, hours and timeline', 'summary', 'Tools'], ['Event walkthrough', 'events', 'Tools'], ['Interface library', 'iface-mgr', 'Tools'], ['Save selection as a part', 'system-save', 'Tools'],
   ['Show or hide power connections', 'power-visibility', 'View'], ['Show individual signals', 'detail', 'View'], ['Connection types', 'types', 'View'], ['Signals', 'signals', 'View'], ['Minimap', 'minimap', 'View'], ['Filter layers', 'menu-filter', 'View'], ['Fit to screen', 'fit', 'View'], ['Light or dark theme', 'theme', 'View'],
   ['Tidy routes and arrange automatically', 'menu-route', 'Tools'], ['New drawing', 'menu-new', 'File'], ['Open a saved drawing', 'menu-drafts', 'File'], ['Compare revisions', 'revisions', 'File'], ['Recovery copies', 'recover', 'File'], ['Import from Altium, KiCad or Mermaid', 'menu-import', 'File'],

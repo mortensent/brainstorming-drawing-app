@@ -2,7 +2,7 @@
    With a pen, fingers pan and zoom and the pen edits. A pen tap selects and the pen drags only
    selected boxes. Anywhere else, including on an unselected box, the pen draws a gesture: a line from a box to a box wires them (an arrowhead in the stroke sets direction), a
    line from a box onto a wire branches it, a scribble deletes, a loop around boxes selects them,
-   a closed shape on empty canvas adds a box, and a V at a wire's end sets its arrow. The side
+   a closed shape on empty canvas adds a box, also when it is drawn in several strokes, and a V at a wire's end sets its arrow. The side
    button opens the menu on a tap, lassoes on a drag, and moves selected boxes at quarter speed. */
 const PEN_KEY = 'linkboard.penMode';
 let penPref = ls.get(PEN_KEY) || 'auto', penActive = penPref === 'on', inkPanelOpen = false;
@@ -77,9 +77,12 @@ function drawPenTrail(d) {
   overlay.innerHTML = `<polyline class="pen-trail${d.type === 'barrel' ? ' lasso' : ''}" points="${pts}" style="stroke-width:${r1(2.2 / k)}"/>`;
 }
 const visibleBoxes = () => doc.nodes.filter(n => !isHidden(n) && !(view.drillId && !inDrillScope(n))).map(n => ({ ...box(n), id: n.id }));
-function lassoSelect(poly, add) {
+/* A loop drawn with the plain pen selects a box only when most of it is inside. Otherwise the loop
+   is a new shape that overlaps the box, as in a Venn diagram. */
+const mostlyInside = (b, poly) => { let hits = 0; for (let i = 0; i < 25; i++) if (SmartGeometry.insidePoly([b.x + b.w * (.1 + .2 * (i % 5)), b.y + b.h * (.1 + .2 * Math.floor(i / 5))], poly)) hits++; return hits >= 18; };
+function lassoSelect(poly, add, whole) {
   if (poly.length < 3) { render(); return 0; }
-  const ids = visibleBoxes().filter(b => SmartGeometry.insidePoly([b.x + b.w / 2, b.y + b.h / 2], poly)).map(b => b.id);
+  const ids = visibleBoxes().filter(b => whole ? mostlyInside(b, poly) : SmartGeometry.insidePoly([b.x + b.w / 2, b.y + b.h / 2], poly)).map(b => b.id);
   view.sel = new Set([...(add ? view.sel : []), ...ids]);
   render();
   if (ids.length) toast(`Selected ${ids.length} box${ids.length > 1 ? 'es' : ''} · side-button tap for actions`);
@@ -132,13 +135,11 @@ function scribbledNode(d) {
   return true;
 }
 function boxFromShape(pts) {
-  const plan = SmartGeometry.analyse([{ color: '#000000', points: pts.map(([x, y]) => [x, y, 2]) }], view.k);
-  const s = plan.nodes.find(n => !n.word); if (!s) return false;
-  const shape = ['rect', 'rounded', 'ellipse', 'diamond', 'triangle', 'hexagon'].includes(s.shape) ? s.shape : 'rect';
-  placeBox({ x: s.x + s.w / 2, y: s.y + s.h / 2 }, shape, { part: null });
+  const s = SmartGeometry.classify(pts, view.k, 24); if (!s) return false;
+  placeBox({ x: s.x + s.w / 2, y: s.y + s.h / 2 }, s.shape, { part: null });
   const n = byId([...view.sel][0]);
   if (n && n.name === 'New box') {
-    n.w = Math.max(48, snap(s.w)); n.h = Math.max(32, snap(s.h));
+    n.w = Math.max(48, snap(s.w)); n.h = Math.max(s.w === s.h ? 48 : 32, snap(s.h));
     n.x = snap(s.x + s.w / 2 - n.w / 2); n.y = snap(s.y + s.h / 2 - n.h / 2);
     if (n.parent) growToFit(n);
     changed(); inlineRename(n.id, true);
@@ -180,7 +181,7 @@ function wireFromLine(l, e) {
     if (onWire) { addTap(onWire, from.id); return true; }
     if (l.len > 45 * unit) to = SmartGeometry.attach(l.b, rest, 90 * unit, unit);
   }
-  if (!to) { toast('End the line on or next to another box'); render(); return true; }
+  if (!to) return false;
   const [a, b] = l.start && !l.end ? [to, from] : [from, to];
   penEdgeArrow = { arrow: l.start && l.end ? 'both' : l.start || l.end || (byId(a.id)?.logic && byId(b.id)?.logic) ? 'end' : 'none', until: Date.now() + 20000 };
   createEdge(a.id, b.id, { x: e.clientX, y: e.clientY });
@@ -190,18 +191,51 @@ function takePenEdgeArrow() {
   const p = penEdgeArrow; penEdgeArrow = null;
   return p && Date.now() < p.until ? p.arrow : null;
 }
+/* Strokes that mean nothing by themselves wait a moment, in case more strokes close them into a shape. */
+const PEN_WAIT = 2000;
+let penWaiting = [], penWaitTimer = null;
+function showPenWaiting() {
+  $('#pen-ink').innerHTML = penWaiting.map(w => `<polyline class="pen-trail waiting" points="${w.pts.map(p => r1(p[0]) + ',' + r1(p[1])).join(' ')}" style="stroke-width:${r1(2.2 / view.k)}"/>`).join('');
+}
+function dropPenWaiting() { clearTimeout(penWaitTimer); penWaiting = []; showPenWaiting(); }
+function waitForMore(pts, hint) {
+  penWaiting.push({ pts, hint }); if (penWaiting.length > 8) penWaiting.shift();
+  showPenWaiting(); penWaitAgain();
+}
+function penWaitAgain() {
+  clearTimeout(penWaitTimer);
+  penWaitTimer = setTimeout(() => {
+    if (drag?.pt === 'pen') { penWaitAgain(); return; }   // still drawing the next stroke
+    const hint = penWaiting.at(-1)?.hint;
+    dropPenWaiting(); if (hint) toast(hint);
+  }, PEN_WAIT);
+}
+function closeWithWaiting(pts) {
+  if (!penWaiting.length) return false;
+  const hit = SmartGeometry.closeShape([...penWaiting.map(w => w.pts), pts], view.k);
+  if (!hit) return false;
+  dropPenWaiting();
+  return !!lassoSelect(hit.path, false, true) || boxFromShape(hit.path);
+}
 function penGesture(d, e) {
+  if (closeWithWaiting(d.pts)) return;
   const g = SmartGeometry.gesture(d.pts, view.k);
-  if (!g) { render(); return; }
+  if (!g) {   // too bent for a wire, such as three sides of a box
+    const xs = d.pts.map(p => p[0]), ys = d.pts.map(p => p[1]);
+    if (Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * view.k > 12) waitForMore(d.pts);
+    render(); return;
+  }
   if (g.kind === 'scribble') { scribbleOut(d.pts); return; }
   if (g.kind === 'loop') {
-    if (lassoSelect(g.poly)) return;
+    if (lassoSelect(g.poly, false, true)) return;
     if (boxFromShape(d.pts)) return;
-    toast('Loop around boxes to select them, or draw a rectangle, ellipse or diamond to add a box');
+    toast('Loop around boxes to select them, or draw a closed shape, such as a circle or rectangle, to add a box');
     return;
   }
   if (g.kind === 'vee' && arrowFromVee(g)) return;
-  if (wireFromLine(g.kind === 'vee' ? g.line : g, e)) return;
-  toast('Pen gestures: line between boxes, scribble to delete, loop to select');
+  const line = g.kind === 'vee' ? g.line : g;
+  if (wireFromLine(line, e)) return;
+  const fromBox = line && SmartGeometry.attach(line.a, visibleBoxes(), 40 / view.k, 1 / view.k);
+  waitForMore(d.pts, fromBox ? 'End the line on or next to another box' : 'Pen gestures: line between boxes, scribble to delete, loop to select');
   render();
 }

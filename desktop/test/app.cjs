@@ -65,6 +65,58 @@ parts.windows=async()=>{
   step.windows='cannot save';await app.evaluate(({dialog})=>{globalThis.warned=0;dialog.showMessageBoxSync=()=>{warned++;return warned>1?1:0}});await page.evaluate(()=>addEventListener('beforeunload',e=>e.preventDefault()));const main=await app.browserWindow(page);await page.click('body',{position:{x:5,y:300}}).catch(()=>{});await main.evaluate(w=>w.close());await until(()=>app.evaluate(()=>warned===1),'the warning');await wait(200);assert.ok(!page.isClosed(),'Stay keeps it');await main.evaluate(w=>w.close());await until(()=>page.isClosed(),'Close anyway');await close();
 };
 
+// ---- a tablet over Bluetooth. The packed app has the real helper: a build machine has no radio, so it has to say so.
+parts.tablet=async()=>{
+  if(!process.env.LINKBOARD_EXE)process.env.LINKBOARD_LINK_HELPER=path.join(__dirname,'tablet.cjs');const {app,page,close}=await start('tablet',{state:{server:''}}),says=t=>page.waitForFunction(t=>document.querySelector('#twindlg[open]')?.textContent.includes(t),t);
+  step.tablet='menu';await page.click('.logo');await page.click('#appsw [data-pair]');
+  if(process.env.LINKBOARD_EXE){
+    step.tablet='helper';await says('Bluetooth is off or missing');const list=await page.evaluate(()=>desktop.tablet.list());assert.deepEqual(list,{on:false,devices:[]});
+    step.tablet='helper connects';const m=await page.evaluate(()=>new Promise(ok=>{desktop.tablet.on(ok);desktop.tablet.connect('001122334455')}));assert.equal(m.what,'failed');assert.ok(m.code>10000,JSON.stringify(m));
+  }else{
+    step.tablet='refused';await page.click('.dev:has-text("Far away")');await says('did not answer');await page.click('#twindlg [data-act=other]');
+    step.tablet='connect';await page.click('.dev:has-text("Tab “S9”")');await says('Connected to Tab “S9”');await shot(app,'tablet');
+    step.tablet='lost and back';const n=await page.evaluate(()=>desktop.tablet.resume());assert.ok(n>0);await page.evaluate(()=>desktop.tablet.send('{"t":"hang up"}'));await until(()=>page.evaluate(n=>desktop.tablet.resume().then(m=>m>n),n),'a new connection');await says('Connected to Tab “S9”');
+    assert.deepEqual(await page.evaluate(async()=>[await desktop.tablet.connect('nonsense'),await desktop.tablet.send('two\nlines')]),[0,false]);
+  }
+  await close();
+};
+
+// ---- the tablet's slides on this computer's whole screen, used from here too, and the window back afterwards
+parts.talk=async()=>{
+  if(process.env.LINKBOARD_EXE)return;process.env.LINKBOARD_LINK_HELPER=path.join(__dirname,'tablet.cjs');const {app,page,close}=await start('talk',{state:{server:''}}),full=()=>app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].isFullScreen()),head=t=>page.waitForFunction(t=>document.querySelector('#twindlg[open] h2')?.textContent===t,t),slide=t=>page.waitForFunction(t=>document.querySelector('#pbox > .slide:last-of-type')?.textContent.includes(t),t);
+  /* without a screen there is no full screen either, so the window only says that it is */
+  if(!WIN)await app.evaluate(({BrowserWindow})=>{const w=BrowserWindow.getAllWindows()[0];let on=false;w.isFullScreen=()=>on;w.setFullScreen=x=>{on=x;setTimeout(()=>w.emit(x?'enter-full-screen':'leave-full-screen'),50)}});
+  step.talk='open';await page.goto('app://linkboard/sidequest/');await page.click('[data-cmd=menu-present]');await page.click('#menu .mi:has-text("Connect to tablet")');await page.click('.dev:has-text("Talk tablet")');await head('Connected to Talk tablet');await page.waitForSelector('#twindlg li:has-text("From the tablet"):has-text("Only on the tablet")');
+  step.talk='first slide';await slide('First slide');await until(full,'the whole screen');step.talk='second slide';await slide('Second slide');await wait(900);await shot(app,'talk');
+  step.talk='used from here';await page.keyboard.press('ArrowLeft');await slide('First slide');await slide('Second slide');await wait(900);
+  step.talk='tablet off';await page.mouse.move(400,300);await page.click('#meetingBar [data-tw=control]:has-text("Turn off tablet")');await page.keyboard.press('ArrowLeft');await slide('First slide');await wait(700);await slide('First slide');assert.ok(await full(),'the slides stay on the whole screen');
+  step.talk='ended';await page.keyboard.press('Escape');await until(async()=>!await full(),'the window');await page.waitForSelector('#present:not(.on)',{state:'attached'});await page.click('.tw-chip');await page.click('#twindlg [data-act=off]');await page.waitForSelector('.tw-chip',{state:'hidden'});
+  step.talk='wifi';const lines=[],tab=net.createServer(s=>{s.setEncoding('utf8').on('data',d=>{lines.push(...d.split('\n').filter(Boolean));if(lines.length===2)s.write('{"t":"hi"}\n')})});await new Promise(r=>tab.listen(0,'127.0.0.1',r));
+  const got=await page.evaluate(async port=>{const heard=new Promise(ok=>desktop.lane.on(ok)),m={ssid:'AndroidShare',pass:'secret12',sae:false,port,addresses:['127.0.0.1'],key:'0123456789abcdef'},bad=await desktop.lane.join({...m,pass:'x'}),r=await desktop.lane.join(m);await desktop.lane.send('hello');const h=await heard;await desktop.lane.leave();return[bad.error,r,h]},tab.address().port);
+  assert.match(got[0],/does not understand/);assert.deepEqual(got.slice(1),[{ok:true},{what:'line',text:'{"t":"hi"}'}]);assert.deepEqual(lines,['0123456789abcdef','hello']);tab.close();await close();
+};
+
+// ---- Partlist with the 3D model in a window of its own, for a second screen. The list is in a file, and only one window writes it.
+parts.screens=async()=>{
+  const {app,page,close}=await start('screens',{state:{server:''}}),X=path.join(TMP,'Two screens.partlist'),drawn=p=>p.frameLocator('iframe.step-view').locator('canvas').first().waitFor({timeout:40000});step.screens='list';await page.goto('app://linkboard/partlist/');await page.click('#gallery:not([hidden]) [data-open], [data-e=example]');await drawn(page);await answer(app,X);await act(page,'file');await is(page,'Two screens.partlist');
+  const size=()=>app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().map(w=>w.getBounds())),[big]=await size(),out=()=>Promise.all([app.waitForEvent('window'),page.click('.m-top [data-m=out]')]).then(([q])=>{q.setDefaultTimeout(15000);return q});step.screens='own window';const q=await out();await drawn(q);await page.waitForSelector('.m-away');assert.equal(await page.locator('iframe.step-view').count(),0);assert.ok(await q.evaluate(()=>!!window.desktop));
+  step.screens='chosen and judged';const row=page.locator('#view tr:has-text("Bearing block")');await row.locator('[data-k=name]').click();await q.waitForSelector('#solo b:has-text("Bearing block")');await q.click('#solo [data-st=ok]');await page.waitForSelector('#panel .judge .ok[aria-pressed=true]');const id=await row.getAttribute('data-id');await until(()=>read(X).rows.find(r=>r.id===id)?.st==='ok','the file has what was judged in the other window');await wait(1500);await is(page,'Two screens.partlist');
+  if(process.env.SHOTS)await q.screenshot({path:path.join(process.env.SHOTS,'desktop-screens.png')});
+  step.screens='moved';await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().find(w=>/screen=model/.test(w.webContents.getURL())).setBounds({x:300,y:120,width:700,height:560}));await wait(300);await Promise.all([q.waitForEvent('close'),page.click('.m-away [data-m=back]')]);await drawn(page);const q2=await out();await drawn(q2);const [a]=(await size()).filter(b=>b.width<big.width);assert.ok(Math.abs(a.x-300)<12&&Math.abs(a.width-700)<24,'where it was left: '+JSON.stringify(a));
+  step.screens='its screen is gone';await q2.close();await drawn(page);await page.evaluate(()=>localStorage.setItem('partlist.window','{"x":4000,"y":200,"w":700,"h":560}'));const q3=await out();await drawn(q3);const c=(await size()).find(b=>b.width<big.width);assert.ok(c.x>=0&&c.x<1920-600,'in view: '+JSON.stringify(c));
+  step.screens='closed with the list';const kept=()=>read(path.join(TMP,'screens/state.json')).bounds;await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().find(w=>/screen=model/.test(w.webContents.getURL())).close());await drawn(page);assert.ok(!kept()||kept().width!==700,'the main window keeps its own place');await out();await close();
+};
+
+// ---- the connection to a tablet goes on from app to app, and one window at a time has it
+parts.carry=async()=>{
+  if(process.env.LINKBOARD_EXE)return;process.env.LINKBOARD_LINK_HELPER=path.join(__dirname,'tablet.cjs');const {app,page,close}=await start('carry',{state:{server:''}}),chip=p=>p.waitForSelector('.tw-chip:has-text("Quiet tablet")'),same=p=>p.evaluate(()=>desktop.tablet.resume());
+  const ask=async p=>{await p.click('.logo');await p.click('#appsw [data-pair]')};step.carry='connect';await ask(page);await page.click('.dev:has-text("Quiet tablet")');await page.waitForSelector('#twindlg li:has-text("Tablet sketch"):has-text("Only on the tablet")');await page.click('#twindlg [data-act=close]');await chip(page);const n=await same(page);assert.ok(n>0);
+  for(const a of ['partlist','plotline','floorplan','sidequest']){step.carry=a;await page.goto(`app://linkboard/${a}/`);await chip(page);assert.equal(await same(page),n,'the same connection in '+a)}
+  step.carry='second window';const [q]=await Promise.all([app.waitForEvent('window'),page.evaluate(()=>{window.open('app://linkboard/floorplan/')})]);q.setDefaultTimeout(15000);await q.waitForSelector('.logo');await wait(1500);assert.equal(await q.locator('.tw-chip:visible').count(),0,'it does not take it by itself');await chip(page);
+  step.carry='asked for there';await ask(q);await chip(q);await q.waitForSelector('#twindlg li:has-text("Tablet sketch")');await page.waitForSelector('.tw-chip',{state:'hidden'});assert.equal(await same(page),0);
+  step.carry='back when that one is closed';await q.close();await chip(page);await close();
+};
+
 // ---- an installed copy finds a newer version, and installs it when it is closed. After the rest: it stops every copy.
 async function update(){
   const http=require('node:http'),{createHash}=require('node:crypto'),dist=path.join(ROOT,'dist/win'),setup=fs.readdirSync(dist).find(f=>/^Linkboard-Setup-.*\.exe$/.test(f)),body=fs.readFileSync(path.join(dist,setup)),home=path.dirname(process.env.LINKBOARD_EXE),feed=path.join(home,'resources/app-update.yml');

@@ -452,7 +452,7 @@ const Decisions = (() => {
       return [n.name+suffix+' · '+(errors.get(id)||show(id)),...inputs.get(id).map(k=>explain(k,seen))].filter(Boolean).join('\n');
     }
     reset(start);
-    const api={probes:false,faces,share,byChance,word,wordOf,fire:id=>{if(makers.includes(nodes.get(id)?.logic.op))asked.add(id)},made,chart,clear,band,bandText,wired,setting,shared,receive:m=>{remote=m;api.probes=!!m.probes;for(const [id,v] of m.on)settings.set(id,v)},
+    const api={probes:false,faces,share,byChance,word,wordOf,fire:id=>{if(makers.includes(nodes.get(id)?.logic.op))asked.add(id)},made,chart,clear,band,bandText,wired,setting,shared,alone:()=>{remote=null},receive:m=>{remote=m;api.probes=!!m.probes;for(const [id,v] of m.on)settings.set(id,v)},
       limits,limitFrom,rowsOf,row,number,follows,show,label,matched,graph,nodes,inputs,settings,values,errors,levels,history,tick,reset,explain,overrides,setThreshold,clearThresholds};
     return api;
   }

@@ -17,7 +17,7 @@ function applySmartInk(plan, {diagram, keep, layout, pageSize}) {
         {id:uid('n'),shape:n.shape,color:n.shape==='note'?'amber':view.newColor,ports:[],props:[],notes:''};
       node.name=n.name || part?.name || (n.word?'Note':'New box');
       node.w=Math.max(n.w,node.w||0,n.word?150:48);
-      node.h=Math.max(n.h,node.h||0,n.word?60:32);
+      node.h=Math.max(n.h,node.h||0,n.word?60:n.shape==='ellipse' && n.w===n.h?48:32);
       node.x=n.x+offset.x+(n.w-node.w)/2;
       node.y=n.y+offset.y+(n.h-node.h)/2;
       doc.nodes.push(node);
@@ -212,7 +212,7 @@ function reviewSmartInk(panel, strokes, scale, diagram, pageSize) {
   function renderRow(r,old) {
     const el=document.createElement('section');
     r.el=el;
-    const shapeOptions=SHAPES.filter(([k])=>['rect','rounded','ellipse','diamond','triangle','hexagon','note'].includes(k));
+    const shapeOptions=SHAPES.filter(([k])=>['rect','rounded','ellipse','diamond','triangle','hexagon','parallelogram','pill','note'].includes(k));
     const pick=r.shape?parts.map(p=>[p.id,p.name]):bundles.map(t=>[t.id,t.name]);
     const ends=r.shape || r.bus ? '' : options(targets.map((n,i)=>[i,targetName(n)]));
     const parents=r.shape?plan.nodes.filter(n=>!n.word && n!==r && n.w*n.h>r.w*r.h*1.12):[];

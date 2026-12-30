@@ -49,8 +49,8 @@ The first S Pen contact in the diagram editor turns on pen mode. **Pen → Edit 
 | Line from a box onto a wire | Branches the wire to that box |
 | V at the end of a wire | Adds an arrow at that end |
 | Scribble over a box or wire | Deletes it. Undo restores it |
-| Loop around boxes | Selects them |
-| Closed rectangle, ellipse or diamond on empty canvas | New box of that shape and size |
+| Loop around boxes | Selects them. A loop that covers only part of a box adds a new shape over it, for Venn diagrams |
+| Closed shape on empty canvas: circle, ellipse, rectangle, rounded rectangle, pill, diamond, triangle, hexagon or parallelogram | New box of that shape and size. The ends can miss each other or overlap a little. A nearly round shape becomes a circle. You can use several strokes, with up to two seconds between them |
 | Drag any corner handle of a selected box | Resizes it. The opposite corner stays fixed, and the handle accepts touches a little outside the dot |
 | Side button + tap | Context menu |
 | Side button + drag | Lasso selection |
@@ -71,6 +71,10 @@ When presenting in Side quest, a hovering pen shows a laser dot. Drawing with th
 Drafts are local to this app on this device. To transfer a drawing, use **Share → Download JSON**, save with Android's document picker and open the file on the other device with **New (+) → Open file**. Use **Download with evidence** for linked evidence. Back up your work before uninstalling or clearing app storage. Local revisions remain on the originating device.
 
 The editors and STEP resources ship in the APK. Online services, hosted viewers and collaboration require their own connectivity and server configuration. The local app origin is independent of a desktop server. Separate browser windows, printing and connected hardware depend on WebView support.
+
+## Presenting with a laptop, and the server, in 1.48
+
+Side quest can show its slides on a laptop with the Windows app and be the presenter's view: see [TWO-DEVICES.md](TWO-DEVICES.md). All six apps can now save to and open from the document server, as in the browser. The button beside the name of your work says where it is kept, and its menu has the server address. Android allows plain http only to Tailscale names (`.ts.net`); any other server needs https.
 
 ## One source for all platforms
 

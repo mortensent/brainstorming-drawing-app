@@ -34,5 +34,15 @@ const QS = new URLSearchParams(location.search), AUDIENCE = QS.has('audience'), 
 const ls = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch (_) { return false; } }, del(k) { try { localStorage.removeItem(k); } catch (_) {} } };
 /* @inline shared/storage.js */
 const session = AUDIENCE ? QS.get('session') : Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
-const bc = session && 'BroadcastChannel' in window ? new BroadcastChannel('sidequest-' + session) : null;
+const channel = session && 'BroadcastChannel' in window ? new BroadcastChannel('sidequest-' + session) : null;
+/* A talk shown by two devices (two-devices.js). Both run the presenter; what one does, the other follows.
+     on      the other device is showing this talk too
+     screen  this is the laptop, which shows no more than the audience should see
+     lead    this device was touched last: what happens here is sent, and what arrives late is ignored
+     sim     this device works out values, dice and timers. The tablet does while the two are connected
+     peek    the tablet looks at something else by itself, and `apart` on the laptop while it does
+     guest   the presentation on show is not from this app's library, and is not saved */
+const TWIN = { on: false, screen: false, lead: true, sim: true, guest: false, look: false, peek: false, apart: false, going() {}, out() {}, touch() {}, act() {}, settings() {} };
+/* What the presenter does goes out here: to an audience window on this computer, and to the other device. */
+const bc = session ? { postMessage(m) { channel?.postMessage(m); TWIN.out(m); } } : null;
 

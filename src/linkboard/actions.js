@@ -28,6 +28,7 @@ function duplicateSel() {
     for (const n of all) map.set(n.id, uid('n'));
     const copies = all.map(n => ({ ...JSON.parse(JSON.stringify(n)), id: map.get(n.id), x: n.x + 30, y: n.y + 30, parent: map.get(n.parent) || n.parent }));
     copies.forEach(c => { if (roots.some(r => map.get(r.id) === c.id)) c.name = c.name + ' copy'; });
+    newVennIds(copies);
     doc.nodes.push(...copies);
     const sh = p => ({ x: p.x + 30, y: p.y + 30 });
     const sv = v => v == null ? v : v + 30;
@@ -103,7 +104,7 @@ function connectToNew(from, fromPort, w) {
 function containerAt(pt, exclude = new Set()) {
   let best = null;
   for (const n of doc.nodes) {
-    if (exclude.has(n.id) || isHidden(n)) continue;
+    if (exclude.has(n.id) || isHidden(n) || inVenn(n)) continue;
     const b = box(n);
     if (pt.x >= b.x && pt.x <= b.x + b.w && pt.y >= b.y && pt.y <= b.y + b.h) {
       if (!best || depth(n) > depth(best) || (depth(n) === depth(best) && b.w * b.h < best.w * best.h)) best = n;

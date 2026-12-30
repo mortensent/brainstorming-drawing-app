@@ -1,0 +1,29 @@
+/* A tablet and a laptop, connected: pair.js. */
+#twindlg{width:min(600px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;overflow:hidden;font-size:15px}
+#twindlg[open]{display:flex;flex-direction:column}
+.tw-in{flex:1;min-height:0;overflow:auto;padding:22px 22px 14px}
+#twindlg h2{font-size:20px;line-height:1.25}
+#twindlg p{margin:6px 0 0;color:var(--ink2)}
+.tw-in header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+#twindlg button:not(.dev){flex:none;min-height:40px;padding:0 15px;border:0;border-radius:10px;background:var(--field);color:var(--ink);font:600 14px var(--font);cursor:pointer}
+#twindlg button:hover{background:var(--hover)}#twindlg button.primary{background:var(--accent-fill);color:#fff}#twindlg button.primary:hover{filter:brightness(1.1)}
+.tw-in ul{list-style:none;margin:14px 0 0;padding:0}
+.tw-in li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 12px;min-height:44px;padding:9px 0;border-top:1px solid var(--line2)}
+.tw-in li b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tw-in li small{display:block;font-size:13.5px;color:var(--muted)}
+.tw-do{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.tw-in li.tw-h{display:block;min-height:0;padding:16px 0 6px;font-weight:650;color:var(--ink2)}
+.tw-more{grid-column:2/-1}.tw-two{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.tw-say :is(ol,ul){list-style:decimal;margin:10px 0 0;padding-left:22px;color:var(--ink2)}.tw-say li{display:list-item;min-height:0;margin:4px 0;padding:0;border:0}
+.tw-say li b{display:inline;white-space:normal}
+#twindlg .tw-say>button{margin:14px 8px 0 0}
+#twindlg button.dev{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;margin:10px 0 0;padding:0 15px;border:0;border-radius:10px;background:var(--field);color:var(--ink);font:600 15px var(--font);text-align:left;cursor:pointer}
+.dev small{color:var(--muted);font-weight:500}
+.tw-bar{height:6px;margin:8px 0 4px;border-radius:9px;background:var(--field);overflow:hidden}.tw-bar i{display:block;width:0;height:100%;background:var(--accent);transition:width .25s}
+#twindlg .tw-note{color:light-dark(#b45309,#fdba74)}
+#twindlg .tw-off{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--field)}
+#twindlg footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;padding:12px 22px;border-top:1px solid var(--line2)}
+#twindlg footer label{margin-right:auto;color:var(--ink2)}#twindlg footer select{min-height:38px;margin-left:6px;padding:0 8px;border:0;border-radius:8px;background:var(--field);color:var(--ink);font:500 14px var(--font)}
+.tw-dot{flex:none;display:inline-block;box-sizing:border-box;width:9px!important;height:9px!important;padding:0;border-radius:50%;background:#94a3b8}.tw-dot.wait{background:#f59e0b}.tw-dot.good{background:#22c55e}.tw-dot.bad{background:#ef4444}
+.tw-chip[hidden]{display:none!important}
+.tw-chip:not([hidden]){display:inline-flex;align-items:center;gap:7px;max-width:230px}.tw-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:760px){.tw-chip span{display:none}}
+@media (max-width:560px){.tw-do{grid-column:2/-1;justify-content:flex-start}.tw-in{padding:18px 16px 12px}#twindlg footer{padding:12px 16px}#twindlg button:not(.dev){min-height:44px}.tw-in header{flex-wrap:wrap}}

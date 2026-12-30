@@ -78,8 +78,9 @@ function pasteBoxes(c, s, placed) {
   const dg = s.c.diagram, have = new Set(dg.boxes.map(b => b.id)), idm = new Map(); let first = null;
   mutate(() => {
     if (!['diagram', 'diagram-notes'].includes(s.template)) s.template = 'diagram';
+    const venns = new Map(dg.boxes.filter(b => b.venn).map(b => [b.venn.id, uid('v')]));   // a pasted Venn stays apart from the one it was copied from
     const clash = c.boxes.some(b => have.has(b.id)), off = clash && !placed ? 40 : 0;
-    for (const b0 of c.boxes) { const b = clone(b0); b.id = have.has(b.id) ? uid('b') : b.id; idm.set(b0.id, b.id); b.x = clamp(b.x + off, 0, W - b.w); b.y = clamp(b.y + off, 0, H - b.h); dg.boxes.push(b); first = first || b; }
+    for (const b0 of c.boxes) { const b = clone(b0); b.id = have.has(b.id) ? uid('b') : b.id; idm.set(b0.id, b.id); if (b.venn && venns.has(b.venn.id)) b.venn.id = venns.get(b.venn.id); b.x = clamp(b.x + off, 0, W - b.w); b.y = clamp(b.y + off, 0, H - b.h); dg.boxes.push(b); first = first || b; }
     const nets = new Map();
     for (const l of c.links || []) if (idm.has(l.from) && idm.has(l.to)) {
       const copy = {...clone(l), id:uid('l'), from:idm.get(l.from), to:idm.get(l.to)};

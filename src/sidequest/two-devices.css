@@ -1,0 +1,17 @@
+/* One talk on a tablet and a laptop: two-devices.js. What is the same in every app is in shared/pair.css. */
+#meetingBar .tw-meet:not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:34px}
+#ppanel .tw-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 18px;font-weight:600}.tw-row>div{display:flex;align-items:center;gap:9px}
+.tw-row button{flex:none;border:0;border-radius:9px;min-height:36px;padding:0 12px;background:rgba(255,255,255,.12);color:inherit;font:600 13px var(--font);cursor:pointer}
+/* the laptop with the slides: the bar comes with the mouse, and then leaves the slides to themselves */
+.farscreen #prehearse{display:none!important}.farscreen #present .questbar{transition:opacity .2s}.farscreen #present.idle .questbar{opacity:0}.farscreen #present.idle{cursor:none}
+.tw-row button[aria-pressed=true]{background:#fbbf24;color:#1c1917}
+/* looking at something the laptop does not show */
+#present.peeking #pstage{box-shadow:inset 0 0 0 4px #fbbf24}
+#peekbar{position:absolute;z-index:60;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;gap:8px;max-width:calc(100% - 24px);padding:8px;border-radius:16px;background:rgba(15,18,24,.94);color:#e6e9ef;box-shadow:0 12px 34px rgba(0,0,0,.45)}
+#peekbar[hidden]{display:none}#present.panel #peekbar{left:calc(50% - 200px);max-width:calc(100% - 424px)}
+#peekbar button{border:0;border-radius:10px;min-height:54px;font:600 15px var(--font);color:inherit;cursor:pointer}
+.pk-there{display:flex;align-items:center;gap:10px;min-width:0;padding:0 14px 0 6px;background:none;text-align:left}.pk-there:hover{background:rgba(255,255,255,.1)}.pk-there>span:last-child{min-width:0}
+.pk-there small{display:block;font-weight:500;font-size:13px;color:#aab3c2}.pk-there b{display:block;font-weight:600;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk-th{flex:none;width:96px;height:54px;border-radius:6px;overflow:hidden;position:relative;background:#fff}.pk-th>.slide{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+#peekbar .pk-show{flex:none;padding:0 22px;background:#fbbf24;color:#1c1917}#peekbar .pk-show:disabled{opacity:.55;cursor:default}
+@media (max-width:640px){.pk-th{display:none}.pk-there{padding-left:12px}#peekbar .pk-show{padding:0 16px}}

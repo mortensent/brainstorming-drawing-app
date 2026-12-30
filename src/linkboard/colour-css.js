@@ -5,6 +5,7 @@ function injectColorCSS() {
     L += `--c-${k}:${l};`; D += `--c-${k}:${d};`;
     const c = `var(--c-${k})`, mix = (p, base) => `color-mix(in srgb,${c} ${p}%,var(--${base}))`;
     cls += `.f-${k} .shape{fill:${mix(10, 'surface')};stroke:${mix(72, 'surface')}}
+.f-${k}.venn .shape{fill:${c};stroke:${c}}
 .f-${k}.container .shape{fill:${mix(4, 'canvas')};stroke:${mix(38, 'canvas')}}
 .f-${k} .pins{stroke:${mix(72, 'surface')}}
 .f-${k} .tab{fill:${mix(16, 'surface')};stroke:${mix(45, 'surface')}}

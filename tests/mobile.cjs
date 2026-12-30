@@ -260,7 +260,7 @@ const { chromium } = require('playwright');
     await page.locator('#titlebar .logo.apps').tap();
     await page.waitForSelector('#appsw.on');
     assert.deepEqual(await page.locator('#appsw a').evaluateAll(links => links.map(a => a.dataset.app)),
-      ['linkboard', 'sidequest', 'floorplan', 'plotline', 'partlist']);
+      ['linkboard', 'sidequest', 'floorplan', 'plotline', 'partlist', 'guidebook']);
     assert.equal(await page.locator('#appsw .cur').getAttribute('data-app'), 'floorplan');
     await page.locator('#appsw [data-version]').filter({hasText:'Version 1.16'}).waitFor({timeout:3000});
     await page.evaluate(() => window.updateState = 'ready');

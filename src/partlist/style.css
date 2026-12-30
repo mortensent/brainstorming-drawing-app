@@ -218,7 +218,7 @@ td.edit{overflow:visible!important;z-index:3}
 @media (max-width:1040px){#bar kbd{display:none}#bar>#all{display:none!important}}
 @media (max-width:859px){
   .wide{display:none!important}.narrow{display:inline-flex!important}
-  #bar{padding:6px 8px;gap:3px;flex-wrap:wrap}#bar>button{min-height:42px;padding:0 11px}#title{font-size:16px;min-height:42px}#file{height:42px;width:36px}#titlebar{flex:0 1 auto}#back span{display:none}#bar>.icon{padding:0 9px}#redo{display:none!important}#title{max-width:calc(100vw - 268px)}
+  #bar{padding:6px 8px;gap:3px;flex-wrap:wrap}#bar>button{min-height:42px;padding:0 11px}#title{font-size:16px;min-height:42px}#file{height:42px;width:36px}#titlebar{flex:0 1 auto}#back span{display:none}#bar>.icon{padding:0 9px}#redo{display:none!important}#title{max-width:calc(100vw - 268px)}#bar:has(>.tw-chip:not([hidden])) #title{max-width:calc(100vw - 320px)}
   .views{order:9;flex:1 0 100%;margin:4px 0 0}.views button{flex:1;min-height:38px}
   #work{display:flex}#split{display:none}#main,#side{flex:1}
   #work[data-tab=main] #side,#work:not([data-tab=main]) #main,#work[data-tab=model] #panel,#work[data-tab=panel] #model{display:none}#work[data-tab=panel] #panel,#work[data-tab=model] #model{flex:1}
@@ -232,3 +232,13 @@ td.edit{overflow:visible!important;z-index:3}
   .g-top{flex-wrap:wrap;padding:8px 12px}.g-top h1{flex:1;margin:0}.g-top .ui-search{order:5;flex:1 0 100%;max-width:none}.g-top>button{min-height:42px;padding:0 10px}#gal-body{padding:14px 12px 40px}.g-more{min-width:42px;min-height:42px}.g-hit{min-height:42px}.g-card{max-width:none}
   #menu .mi{min-height:44px;font-size:15px}#toast{bottom:76px}.askcols label{grid-template-columns:1fr;gap:4px}
 }
+/* the list on one screen, the model on another */
+.m-away{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;color:var(--ink2)}.m-away span{flex:1}.m-away button{border:0;border-radius:9px;min-height:36px;padding:0 13px;background:var(--field);font-weight:600}.m-away button:hover{background:var(--field-h)}
+#model:has(.m-away){flex:none}
+.m-top svg{display:block;width:17px;height:17px;margin:auto;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.only-model :is(#bar,#main,#split,#tabs,#panel){display:none!important}.only-model #work{grid-template-columns:minmax(0,1fr)!important}.only-model #side{display:flex!important}.only-model #model{display:flex!important;flex:1;border:0}
+#solo{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:11px 16px;border-top:1px solid var(--line2);background:var(--surface)}
+.s-what{flex:1 1 220px;min-width:0}.s-what b{display:block;font-size:17px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.s-what small{display:block;font-size:13.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#solo .judge{margin:0}#solo .judge button,.s-both{min-height:44px;font-size:14.5px}.s-both{border:0;border-radius:9px;padding:0 13px;background:none;color:var(--accent-ink);font-weight:600}.s-both:hover{background:var(--accent-soft)}
+#solo form{flex:1 0 100%;display:flex;align-items:center;gap:8px}#solo form input{flex:0 1 460px;min-width:0;min-height:42px;padding:0 12px;border:0;border-radius:9px;background:var(--field)}#solo form button{border:0;border-radius:9px;min-height:42px;padding:0 14px;background:var(--field);font-weight:600}#solo form small{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+

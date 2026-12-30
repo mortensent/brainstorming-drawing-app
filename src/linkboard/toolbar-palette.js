@@ -68,6 +68,7 @@ function command(cmd, el) {
     case 'sq-back': backToSlide(); break;
     case 'undo': undo(); break;
     case 'redo': redo(); break;
+    case 'venn': if (EDIT) { if (vennOffered()) toVenn(); else toast('Select two or more shapes first'); } break;
     case 'delete': deleteSel(); break;
     case 'zoom-in': zoomCenter(1.2); break;
     case 'zoom-out': zoomCenter(1 / 1.2); break;

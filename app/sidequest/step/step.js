@@ -541,8 +541,10 @@ export async function mount({ stage, tools, file, extra, readModel, compare, onD
       return;
     }
     const t = target(e);
-    if (!t) return;
-    const pk = toPick(t);
+    if (t) measureAt(t);
+  }
+  function measureAt(t) {
+    const pk = toPick(t); pk.from = t;
     if (!pending) {
       clearDrawn(); last = null; mode = 'centre';
       pending = pk;
@@ -786,7 +788,32 @@ export async function mount({ stage, tools, file, extra, readModel, compare, onD
     if (!out.length) out.push({ key: 'model', kind: 'changed', label: 'The model as a whole', detail: 'Every body matches in size: look with "Taken away" and "Added".' });
     return out;
   };
+  /* Everything a second screen needs to show the same: some numbers, not a picture. A measurement is what was picked,
+     by number, and is worked out again there. */
+  const round = a => a.map(n => +n.toPrecision(7));
+  const pickOut = pk => { const t = pk?.from, old = t && oldSet.has(t.mesh); return t ? { k: t.kind, p: round(t.p), e: t.edge?.id ?? null, m: (old ? oldMeshes : meshes).indexOf(t.mesh), o: old, f: t.fid } : null; };
+  const pickIn = q => { const mesh = (q.o ? oldMeshes : meshes)[q.m]; if (!mesh) return null; const edge = q.e === null ? undefined : featuresOf(mesh).edges[q.e]; return { kind: q.k, p: q.p, edge, mesh, fid: q.f, ...(q.k === 'face' && { info: faceInfo(mesh, q.f) }) }; };
+  const boxes = () => ['edges', 'xray', 'secon', 'flip'].map(k => tools.querySelector(`[data-${k}]`).checked);
+  const mirrored = () => ({
+    c: [camera.position, camera.up, controls.target].map(x => round(x.toArray())), e: +explodeAmt.toFixed(3), b: selectedBody, cm: cmpMode, x: boxes(), s: [sectionAxis, +tools.querySelector('[data-sec]').value],
+    h: meshes.flatMap((m, i) => m.visible ? [] : [i]), t: tool, q: last ? [pickOut(last.a), pickOut(last.b)] : pending ? [pickOut(pending)] : [], w: mode,
+  });
+  function follow(s) {
+    const was = mirrored(), same = k => JSON.stringify(was[k]) === JSON.stringify(s[k]), set = (k, value, prop, ev) => { const n = tools.querySelector(`[data-${k}]`); if (n && n[prop] !== value) { n[prop] = value; n.dispatchEvent(new Event(ev)); } };
+    if (!same('cm')) tools.querySelector(`[data-cm="${s.cm}"]`)?.click();
+    if (!same('t') && s.t !== tool) tools.querySelector(`[data-t="${s.t}"]`)?.click();
+    ['edges', 'xray', 'secon', 'flip'].forEach((k, i) => set(k, s.x[i], 'checked', 'change')); set('axis', String(s.s[0]), 'value', 'change'); set('sec', String(s.s[1]), 'value', 'input');
+    if (!same('e')) setExplode(s.e);
+    if (!same('b') && JSON.stringify(s.b) !== JSON.stringify(selectedBody)) focusBody(s.b, false);
+    if (!same('h')) { const gone = new Set(s.h); meshes.forEach((m, i) => { m.visible = !gone.has(i); }); drawPanel(); }
+    if (!same('q') || !same('w')) {
+      clearDrawn(); pending = last = null; results.length = 0; if (s.t === 'measure') say(HINT); else if (!s.q.length) drawPanel();
+      const picks = s.q.map(q => q && pickIn(q)); if (picks.length && picks.every(Boolean)) { for (const t of picks) measureAt(t); if (last && mode !== s.w) { mode = s.w; showMeasure(); } }
+    }
+    camera.position.fromArray(s.c[0]); camera.up.fromArray(s.c[1]); controls.target.fromArray(s.c[2]); camera.lookAt(controls.target); controls.update(); render();
+  }
   return {
+    mirrored, follow,
     render,
     focusBody, light, view: name => view(...VIEWS[name] || VIEWS.iso), explode: v => setExplode(v), picture: () => { render(); return renderer.domElement; },
     snapshot: () => ({body:selectedBody,explode:explodeAmt,position:camera.position.toArray(), up:camera.up.toArray(), target:controls.target.toArray()}),

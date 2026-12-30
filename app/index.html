@@ -73,6 +73,8 @@ button{cursor:pointer}
 #appsw [data-update-check]{border:0;border-radius:9px;background:var(--accent-soft);color:var(--accent-ink);font:inherit;font-weight:600;min-height:42px;padding:8px 12px;cursor:pointer}
 #appsw [data-update-check]:disabled{opacity:.6;cursor:wait}
 #appsw [role=status]:not(:empty){margin-top:6px;font-size:13px}
+#appsw button.tool{padding:8px 10px;background:none;border:0;font-family:inherit;text-align:left;cursor:pointer}
+#appsw .tool{font-size:13px;font-weight:600;color:var(--accent-ink);min-height:42px}
 
 .logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#34d399,#059669);display:grid;place-items:center;flex:none;margin:0 6px 0 4px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
 .logo svg{width:17px;height:17px}
@@ -240,6 +242,36 @@ button{cursor:pointer}
 .pl-open footer:empty{display:none}
 @media (max-width:640px){.pl-chip span{display:none}.pl-open header{flex-wrap:wrap;padding:12px}.pl-open header h2{flex:1}.pl-open header .ui-search{order:3;flex:1 0 100%}.pl-dlg :is(header,footer,.pl-btns) button{min-height:44px}}
 
+/* A tablet and a laptop, connected: pair.js. */
+#twindlg{width:min(600px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;overflow:hidden;font-size:15px}
+#twindlg[open]{display:flex;flex-direction:column}
+.tw-in{flex:1;min-height:0;overflow:auto;padding:22px 22px 14px}
+#twindlg h2{font-size:20px;line-height:1.25}
+#twindlg p{margin:6px 0 0;color:var(--ink2)}
+.tw-in header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+#twindlg button:not(.dev){flex:none;min-height:40px;padding:0 15px;border:0;border-radius:10px;background:var(--field);color:var(--ink);font:600 14px var(--font);cursor:pointer}
+#twindlg button:hover{background:var(--hover)}#twindlg button.primary{background:var(--accent-fill);color:#fff}#twindlg button.primary:hover{filter:brightness(1.1)}
+.tw-in ul{list-style:none;margin:14px 0 0;padding:0}
+.tw-in li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 12px;min-height:44px;padding:9px 0;border-top:1px solid var(--line2)}
+.tw-in li b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tw-in li small{display:block;font-size:13.5px;color:var(--muted)}
+.tw-do{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.tw-in li.tw-h{display:block;min-height:0;padding:16px 0 6px;font-weight:650;color:var(--ink2)}
+.tw-more{grid-column:2/-1}.tw-two{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.tw-say :is(ol,ul){list-style:decimal;margin:10px 0 0;padding-left:22px;color:var(--ink2)}.tw-say li{display:list-item;min-height:0;margin:4px 0;padding:0;border:0}
+.tw-say li b{display:inline;white-space:normal}
+#twindlg .tw-say>button{margin:14px 8px 0 0}
+#twindlg button.dev{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;margin:10px 0 0;padding:0 15px;border:0;border-radius:10px;background:var(--field);color:var(--ink);font:600 15px var(--font);text-align:left;cursor:pointer}
+.dev small{color:var(--muted);font-weight:500}
+.tw-bar{height:6px;margin:8px 0 4px;border-radius:9px;background:var(--field);overflow:hidden}.tw-bar i{display:block;width:0;height:100%;background:var(--accent);transition:width .25s}
+#twindlg .tw-note{color:light-dark(#b45309,#fdba74)}
+#twindlg .tw-off{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--field)}
+#twindlg footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;padding:12px 22px;border-top:1px solid var(--line2)}
+#twindlg footer label{margin-right:auto;color:var(--ink2)}#twindlg footer select{min-height:38px;margin-left:6px;padding:0 8px;border:0;border-radius:8px;background:var(--field);color:var(--ink);font:500 14px var(--font)}
+.tw-dot{flex:none;display:inline-block;box-sizing:border-box;width:9px!important;height:9px!important;padding:0;border-radius:50%;background:#94a3b8}.tw-dot.wait{background:#f59e0b}.tw-dot.good{background:#22c55e}.tw-dot.bad{background:#ef4444}
+.tw-chip[hidden]{display:none!important}
+.tw-chip:not([hidden]){display:inline-flex;align-items:center;gap:7px;max-width:230px}.tw-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:760px){.tw-chip span{display:none}}
+@media (max-width:560px){.tw-do{grid-column:2/-1;justify-content:flex-start}.tw-in{padding:18px 16px 12px}#twindlg footer{padding:12px 16px}#twindlg button:not(.dev){min-height:44px}.tw-in header{flex-wrap:wrap}}
+
 aside.panel{top:72px;bottom:12px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 aside.panel{background:var(--surface);z-index:22}
 #right{display:none;right:12px;width:308px;top:72px;bottom:auto;max-height:calc(100dvh - 156px)}
@@ -343,8 +375,14 @@ table.sigs .dirg{color:var(--muted);font-weight:500}
 .node .body{filter:var(--node-shadow)}
 .node.container .body{filter:none}
 .node.container:not(.folded) .shape{fill:transparent}
+.node.venn .body{filter:none}
+.node.venn .shape{fill-opacity:.3}
+.venn-hit{fill:transparent}
+.venn-name{cursor:text}
+.venn-name.ask .lbl{fill:var(--muted)}
+.venn-name.ask:hover .venn-hit{fill:var(--surface);fill-opacity:.6}
 .node .pins{stroke-width:1.5;fill:none}
-.node .lbl{fill:var(--ink);font:600 13px var(--font);letter-spacing:-.01em;pointer-events:none}
+.node .lbl,.venn-name .lbl{fill:var(--ink);font:600 13px var(--font);letter-spacing:-.01em;pointer-events:none}
 .node .ctitle{font:600 13px var(--font);letter-spacing:.005em;pointer-events:none;paint-order:stroke;stroke:var(--canvas);stroke-width:4px;stroke-linejoin:round}
 .node .lbl.far{font-weight:500;letter-spacing:0}
 .node .tab,.node.container .tab{fill:var(--canvas);stroke:none}
@@ -1011,6 +1049,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 }
 /* pen mode */
 .pen-trail{fill:none;stroke:#2563eb;stroke-linecap:round;stroke-linejoin:round;opacity:.75;pointer-events:none}
+.pen-trail.waiting{opacity:.45}
 .pen-trail.lasso{stroke:#7c3aed;stroke-dasharray:6 5;fill:rgba(124,58,237,.06)}
 .pen-hover{filter:drop-shadow(0 0 3px #2563eb) drop-shadow(0 0 1px #2563eb)}
 #app.pen-mode #canvas{touch-action:none}
@@ -1397,7 +1436,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
         <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" style="fill:color-mix(in srgb,var(--st-blocked) 5%,transparent)"/><rect width="2" height="9" style="fill:color-mix(in srgb,var(--st-blocked) 22%,transparent)"/></pattern>
       </defs>
       <rect width="100%" height="100%" fill="url(#grid)"/>
-      <g id="viewport"><g id="layer"></g><g id="diagram-ink" fill="none" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"></g><g id="overlay"></g></g>
+      <g id="viewport"><g id="layer"></g><g id="diagram-ink" fill="none" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"></g><g id="pen-ink"></g><g id="overlay"></g></g>
     </svg>
     <input id="rename" spellcheck="false">
     <div id="explode-bar" class="float" hidden></div>
@@ -2295,7 +2334,7 @@ const Decisions = (() => {
       return [n.name+suffix+' · '+(errors.get(id)||show(id)),...inputs.get(id).map(k=>explain(k,seen))].filter(Boolean).join('\n');
     }
     reset(start);
-    const api={probes:false,faces,share,byChance,word,wordOf,fire:id=>{if(makers.includes(nodes.get(id)?.logic.op))asked.add(id)},made,chart,clear,band,bandText,wired,setting,shared,receive:m=>{remote=m;api.probes=!!m.probes;for(const [id,v] of m.on)settings.set(id,v)},
+    const api={probes:false,faces,share,byChance,word,wordOf,fire:id=>{if(makers.includes(nodes.get(id)?.logic.op))asked.add(id)},made,chart,clear,band,bandText,wired,setting,shared,alone:()=>{remote=null},receive:m=>{remote=m;api.probes=!!m.probes;for(const [id,v] of m.on)settings.set(id,v)},
       limits,limitFrom,rowsOf,row,number,follows,show,label,matched,graph,nodes,inputs,settings,values,errors,levels,history,tick,reset,explain,overrides,setThreshold,clearThresholds};
     return api;
   }
@@ -5184,6 +5223,202 @@ function wrap(text, maxW, maxLines, fs = 13) {
 const textFactor = { diamond: .55, ellipse: .75, gear: .6, hexagon: .72, triangle: .5, parallelogram: .78 };
 
 
+/* ------------------------------------------------------------------ outlines and the regions of a Venn diagram
+   Used by Linkboard and by the slides in Side quest, so both put a name in the same place. */
+function shapeOutline(shape,b) {
+  let corners;
+  switch(shape) {
+    case 'ellipse': corners=Array.from({length:40},(_,i)=>[.5+.5*Math.cos(i*Math.PI/20),.5+.5*Math.sin(i*Math.PI/20)]); break;
+    case 'diamond': corners=[[.5,0],[1,.5],[.5,1],[0,.5]]; break;
+    case 'triangle': corners=[[.5,0],[1,1],[0,1]]; break;
+    case 'parallelogram': corners=[[.18,0],[1,0],[.82,1],[0,1]]; break;
+    case 'pill': {
+      const r=Math.min(b.w,b.h)/2, arc=(cx,cy,from)=>Array.from({length:9},(_,i)=>{
+        const t=(from+i*22.5)*Math.PI/180;
+        return [(cx+r*Math.cos(t))/b.w,(cy+r*Math.sin(t))/b.h];
+      });
+      corners=b.w>b.h?[...arc(b.w-r,r,-90),...arc(r,r,90)]:[...arc(r,r,180),...arc(r,b.h-r,0)];
+      break;
+    }
+    case 'hexagon': corners=[[.2,0],[.8,0],[1,.5],[.8,1],[.2,1],[0,.5]]; break;
+    case 'rounded': corners=[[.13,0],[.87,0],[.96,.04],[1,.13],[1,.87],[.96,.96],[.87,1],[.13,1],[.04,.96],[0,.87],[0,.13],[.04,.04]]; break;
+    default: corners=[[0,0],[1,0],[1,1],[0,1]];
+  }
+  return [...corners,corners[0]].map(([x,y])=>[b.x+b.w*x,b.y+b.h*y]);
+}
+const insidePolygon=([x,y],poly)=>{
+  let hit=false;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++) {
+    const [xi,yi]=poly[i],[xj,yj]=poly[j];
+    if((yi>y)!==(yj>y) && x<(xj-xi)*(y-yi)/(yj-yi||1e-9)+xi) hit=!hit;
+  }
+  return hit;
+};
+/* Whether a point is on a shape: { shape, x, y, w, h }. */
+function shapeCover(b) {
+  if (b.shape === 'ellipse' || b.shape === 'gear') return ([x, y]) => ((x - b.x) / b.w * 2 - 1) ** 2 + ((y - b.y) / b.h * 2 - 1) ** 2 <= 1;
+  const poly = shapeOutline(['diamond', 'triangle', 'hexagon', 'parallelogram', 'pill', 'rounded'].includes(b.shape) ? b.shape : 'rect', b);
+  return p => insidePolygon(p, poly);
+}
+/* Every region of a diagram: which members cover it, the roomiest point in it and how wide it is there.
+   Members are { id, key, shape, x, y, w, h }. Found on a grid, so any mix of shapes works, and kept
+   until something moves. */
+const vennCache = new Map();
+function vennRegionsOf(members) {
+  const sig = members.map(b => [b.id, b.key, b.shape, b.x, b.y, b.w, b.h].join()).join('|'), kept = vennCache.get(sig); if (kept) return kept;
+  const x0 = Math.min(...members.map(b => b.x)), y0 = Math.min(...members.map(b => b.y));
+  const W = Math.max(...members.map(b => b.x + b.w)) - x0, H = Math.max(...members.map(b => b.y + b.h)) - y0;
+  const step = Math.max(W, H) / 72, cols = Math.ceil(W / step) + 2, rows = Math.ceil(H / step) + 2, at = (c, r) => [x0 + (c - .5) * step, y0 + (r - .5) * step];
+  const covers = members.map(shapeCover), mask = new Uint16Array(cols * rows), room = new Float32Array(cols * rows);
+  for (let r = 1; r < rows - 1; r++) for (let c = 1; c < cols - 1; c++) { const p = at(c, r); let m = 0; covers.forEach((f, i) => { if (f(p)) m |= 1 << i; }); mask[r * cols + c] = m; }
+  // Distance to the nearest other region, in two sweeps.
+  const near = (i, j, d) => { room[i] = Math.min(room[i], mask[j] === mask[i] ? room[j] + d : d / 2); };
+  for (let r = 1; r < rows - 1; r++) for (let c = 1; c < cols - 1; c++) { const i = r * cols + c; room[i] = 1e6; near(i, i - 1, 1); near(i, i - cols, 1); near(i, i - cols - 1, 1.41); near(i, i - cols + 1, 1.41); }
+  for (let r = rows - 2; r > 0; r--) for (let c = cols - 2; c > 0; c--) { const i = r * cols + c; near(i, i + 1, 1); near(i, i + cols, 1); near(i, i + cols + 1, 1.41); near(i, i + cols - 1, 1.41); }
+  const cells = new Map();
+  mask.forEach((m, i) => { if (m) (cells.get(m) || cells.set(m, []).get(m)).push(i); });
+  const regions = [...cells].map(([m, list]) => {
+    const most = list.reduce((v, i) => Math.max(v, room[i]), 0), best = list.filter(i => room[i] > most - .8);
+    const mid = best.reduce((s, i) => [s[0] + i % cols / best.length, s[1] + Math.floor(i / cols) / best.length], [0, 0]);
+    const off = i => Math.hypot(i % cols - mid[0], Math.floor(i / cols) - mid[1]), i = best.reduce((a, b) => off(b) < off(a) ? b : a);
+    let l = i, r = i; while (mask[l - 1] === m) l--; while (mask[r + 1] === m) r++;
+    const [x, y] = at(i % cols, Math.floor(i / cols)), inside = members.filter((_, k) => m >> k & 1);
+    return { key: inside.map(b => b.key).sort().join(''), members: inside, x, y, w: (Math.min(i - l, r - i) + .5) * 2 * step, room: most * step };
+  }).filter(g => g.room > 4);
+  if (vennCache.size > 60) vennCache.clear();
+  vennCache.set(sig, regions);
+  return regions;
+}
+/* The overlap under a point, or nothing where fewer than two shapes meet. */
+function vennOverlapOf(members, p) {
+  const key = members.filter(b => shapeCover(b)([p.x, p.y])).map(b => b.key).sort().join('');
+  return key.length > 1 ? vennRegionsOf(members).find(g => g.key === key) : null;
+}
+
+/* ------------------------------------------------------------------ Venn diagrams
+   Members stay ordinary boxes that can be moved, resized and wired. Each has
+   venn: { id, key, names }: the diagram it belongs to, its letter there and, on the first letter of a
+   region, the names of the overlaps ("ab" is where a and b meet and nothing else does).
+   A diagram is whatever members are left, so deleting, copying and undo need nothing special. */
+const VENN_MOST = 8, VENN_COLOURS = ['blue', 'amber', 'pink', 'green', 'violet', 'orange', 'teal', 'red'];
+const vennMembers = id => doc.nodes.filter(n => n.venn?.id === id);
+const inVenn = n => !!n?.venn && !isContainer(n) && vennMembers(n.venn.id).length > 1;
+const canVenn = n => !!n && !n.logic && n.shape !== 'breakout' && !isContainer(n);
+const vennPicked = () => [...view.sel].map(byId).filter(canVenn);
+const vennOffered = () => { const ns = vennPicked(); return ns.length > 1 && ns.length <= VENN_MOST && !(inVenn(ns[0]) && ns.every(n => n.venn?.id === ns[0].venn.id) && ns.length === vennMembers(ns[0].venn.id).length); };
+
+/* The regions with the boxes themselves in them, for this drawing. */
+const vennShapes = id => vennMembers(id).map(n => ({ id: n.id, key: n.venn.key, shape: n.shape, ...box(n) }));
+const withBoxes = g => g && { ...g, members: g.members.map(m => byId(m.id)) };
+const vennRegions = id => vennRegionsOf(vennShapes(id)).map(withBoxes);
+const vennRegion = (id, key) => vennRegions(id).find(g => g.key === key);
+const vennHolder = (id, key) => vennMembers(id).find(n => n.venn.key === key[0]);
+const vennName = (id, key) => vennHolder(id, key)?.venn.names?.[key] || '';
+const vennOverlapAt = (id, p) => withBoxes(vennOverlapOf(vennShapes(id), p));
+function vennTextSVG(text, g, cls = '') {
+  const tall = Math.max(16, g.room * 1.9), far = farK ? 10.5 / farK : 13;
+  let size = Math.min(26, Math.max(13, far)), lines;
+  for (;; size *= .92) { lines = wrap(text, g.w * .9, Math.max(1, Math.floor(tall / (size * 1.2))), size); if (size < 9.5 || !lines.at(-1)?.endsWith('…') && lines.join(' ') === text.trim().replace(/\s+/g, ' ')) break; }
+  return lines.map((l, i) => `<text class="lbl${cls}" style="font-size:${r1(size)}px" x="${r1(g.x)}" y="${r1(g.y + size * .35 + (i - (lines.length - 1) / 2) * size * 1.2)}" text-anchor="middle">${esc(l)}</text>`).join('');
+}
+/* A member's own name goes where no other shape covers it. */
+function vennOwnName(n) {
+  const b = box(n), g = vennRegion(n.venn.id, n.venn.key) || { x: b.x + b.w / 2, y: b.y + b.h / 2, w: b.w * .7, room: b.h / 3 };
+  return vennTextSVG(n.name, { ...g, x: g.x - b.x, y: g.y - b.y });
+}
+/* Overlap names, above all the shapes. While the diagram is selected, unnamed overlaps ask for one. */
+function vennNamesSVG() {
+  let h = '';
+  for (const id of new Set(doc.nodes.filter(n => inVenn(n) && !isHidden(n)).map(n => n.venn.id))) {
+    const asking = EDIT && !exporting && !(drag?.moved) && vennMembers(id).some(n => view.sel.has(n.id));
+    for (const g of vennRegions(id)) {
+      if (g.key.length < 2) continue;
+      const name = vennName(id, g.key);
+      if (name || asking) h += `<g class="venn-name${name ? '' : ' ask'}" data-venn-name="${esc(id)}|${g.key}">${EDIT && !exporting ? `<circle class="venn-hit" cx="${r1(g.x)}" cy="${r1(g.y)}" r="${r1(Math.min(g.room, 26))}"/>` : ''}${vennTextSVG(name || '＋', g)}</g>`;
+    }
+  }
+  return h;
+}
+function nameOverlap(id, g) {
+  if (!EDIT || !g) return;
+  const r = stageRect(), at = { x: view.tx + r.left + g.x * view.k - 110, y: view.ty + r.top + g.y * view.k - 20 };
+  floatInput(at, vennName(id, g.key), g.members.map(n => n.name).join(' + '), v => {
+    const text = v.trim(), holder = vennHolder(id, g.key);
+    if (!holder || text === vennName(id, g.key)) return;
+    mutate(() => { const names = { ...holder.venn.names, [g.key]: text }; if (!text) delete names[g.key]; holder.venn = { ...holder.venn, names }; });
+  });
+}
+function toVenn(picked = vennPicked()) {
+  // Adding a shape to an existing diagram brings the whole diagram along.
+  const groups = [...new Set(picked.filter(inVenn).map(n => n.venn.id))];
+  const ns = doc.nodes.filter(n => picked.includes(n) || groups.includes(n.venn?.id) && canVenn(n));
+  if (ns.length < 2) return;
+  if (ns.length > VENN_MOST) { toast(`A Venn diagram can have up to ${VENN_MOST} shapes`); return; }
+  const names = groups.flatMap(id => vennMembers(id).flatMap(n => Object.entries(n.venn.names || {}).map(([key, text]) => [[...key].map(k => vennMembers(id).find(m => m.venn.key === k)?.id), text]))).filter(([ids]) => ids.every(Boolean));
+  const id = groups[0] || uid('v'), before = ns.filter(inVenn);
+  mutate(() => {
+    ns.forEach((n, i) => { n.venn = { id, key: 'abcdefgh'[i], names: {} }; });
+    for (const [ids, text] of names) { const key = ns.filter(n => ids.includes(n.id)).map(n => n.venn.key).sort().join(''), at = ns.find(n => n.venn.key === key[0]); at.venn.names[key] = text; }
+    // Two shapes of one colour cannot show a mix. Shapes that were in the diagram already keep theirs.
+    const used = new Set(before.map(n => n.color));
+    for (const n of ns) if (!before.includes(n)) { if (used.has(n.color)) n.color = VENN_COLOURS.find(c => !used.has(c) && !ns.some(m => m.color === c)) || n.color; used.add(n.color); }
+    bringTogether(id, ns);
+    ns.forEach(n => { if (n.parent) growToFit(n); });
+    view.sel = new Set(ns.map(n => n.id)); view.tool = 'select';
+  });
+  toast('Venn diagram made · tap ＋ in an overlap to name it');
+}
+/* Shapes that already overlap stay where they were put. The others move until they do. */
+function bringTogether(id, ns) {
+  const joined = () => new Set(vennRegions(id).filter(g => g.members.length > 1).flatMap(g => g.members));
+  const still = joined();
+  if (!still.size) {
+    for (const n of ns) {   // room for a name in each part
+      if (n.shape === 'ellipse' && Math.max(n.w, n.h) < 2 * Math.min(n.w, n.h)) n.w = n.h = Math.max(200, n.w, n.h);
+      else { n.w = Math.max(220, n.w); n.h = Math.max(160, n.h); }
+    }
+    const cs = ns.map(n => ctr(box(n))), mean = f => ns.reduce((s, _, i) => s + f(i), 0) / ns.length;
+    const cx = mean(i => cs[i].x), cy = mean(i => cs[i].y), rx = mean(i => ns[i].w), ry = mean(i => ns[i].h), n = ns.length;
+    const order = ns.map((_, i) => i).sort((a, b) => n === 2 ? cs[a].x - cs[b].x : Math.atan2(cs[a].y - cy, cs[a].x - cx) - Math.atan2(cs[b].y - cy, cs[b].x - cx));
+    order.forEach((i, k) => {
+      const t = n === 2 ? Math.PI * (1 - k) : -Math.PI / 2 + k * 2 * Math.PI / n, f = n === 2 ? .31 : .36;
+      ns[i].x = snap(cx + Math.cos(t) * rx * f - ns[i].w / 2); ns[i].y = snap(cy + Math.sin(t) * ry * f - ns[i].h / 2);
+    });
+    return;
+  }
+  for (const n of ns) {
+    if (still.has(n)) continue;
+    const others = [...still], to = others.map(o => ctr(box(o))).reduce((s, c) => ({ x: s.x + c.x / others.length, y: s.y + c.y / others.length }), { x: 0, y: 0 });
+    const from = ctr(box(n)), size = Math.min(n.w, n.h);
+    // Go on until the overlap has room for a name.
+    for (let k = 1; k <= 40; k++) {
+      n.x = snap(from.x + (to.x - from.x) * k / 40 - n.w / 2); n.y = snap(from.y + (to.y - from.y) * k / 40 - n.h / 2);
+      if (vennRegions(id).some(g => g.members.length > 1 && g.members.includes(n) && g.room > size * .15)) break;
+    }
+    still.add(n);
+  }
+}
+function splitVenn(id) {
+  mutate(() => vennMembers(id).forEach(n => { delete n.venn; }));
+  toast('Separate shapes again · their overlap names are gone, Undo brings them back');
+}
+function vennMenuItems(n, w) {
+  if (!EDIT) return [];
+  const out = [];
+  if (vennOffered()) out.push({ label: 'Convert to Venn', d: 'mix colours where they overlap', fn: () => toVenn() });
+  if (!inVenn(n)) return out;
+  const id = n.venn.id, g = vennOverlapAt(id, w);
+  if (g) out.push({ label: 'Name this overlap', d: 'double-click', fn: () => setTimeout(() => nameOverlap(id, g), 0) });
+  if (view.sel.size < vennMembers(id).length) out.push({ label: 'Select whole Venn', d: 'to move it together', fn: () => { view.sel = new Set(vennMembers(id).map(m => m.id)); render(); } });
+  out.push({ label: 'Separate Venn', fn: () => splitVenn(id) });
+  return out;
+}
+/* Copies form a diagram of their own. */
+function newVennIds(copies) {
+  const ids = new Map();
+  for (const n of copies) if (n.venn) { if (!ids.has(n.venn.id)) ids.set(n.venn.id, uid('v')); n.venn = { ...n.venn, id: ids.get(n.venn.id) }; }
+}
+
 /* ------------------------------------------------------------------ rendering */
 function render() { renderCanvas(); renderLegend(); renderPalette(); renderInspector(); renderTop(); renderBreakoutPop(); selectionBar(); if (Phone.pinned) showPanel('right'); }
 
@@ -5239,6 +5474,7 @@ function renderCanvas() {
   h += explodeBackdropSVG();
   const logic=doc.nodes.some(n=>n.logic)?Decisions.create(Decisions.model(doc)):null;
   for (const n of nodes) h += nodeSVG(n, focusNodes,logic,reach);
+  h += vennNamesSVG();
   h += edgesSVG(buildRoutes(), focusEdges, reach);
   h += annotationsOverlaySVG();
   h += eventOverlaySVG();
@@ -5254,11 +5490,11 @@ function renderCanvas() {
 
 function nodeSVG(n, focusNodes,logic,reach) {
   if (typePreview?.id === n.id) n = { ...n, shape: typePreview.shape, logic: null };
-  const b = box(n), { w, h } = b, cont = isContainer(n), explodedHull = view.exploded?.rootId === n.id;
+  const b = box(n), { w, h } = b, cont = isContainer(n), venn = inVenn(n), explodedHull = view.exploded?.rootId === n.id;
   const col = n.collapsed && cont && !explodedHull && !isExplodedMember(n.id);
   const sel = view.sel.has(n.id);
   const bExt = typeof isBoundaryExternal === 'function' && isBoundaryExternal(n);
-  const cls = `node f-${n.color}${cont ? ' container' : ''}${col ? ' folded' : ''}${explodedHull ? ' exploded-hull' : ''}${bExt ? ' boundary-ext' : ''}${sel ? ' sel' : ''}${view.pendingFrom === n.id ? ' pending' : ''}${focusNodes && !focusNodes.has(n.id) ? ' dim' : reach && !reach.nodes.has(n.id) ? ' faint' : ''}`;
+  const cls = `node f-${n.color}${cont ? ' container' : ''}${venn ? ' venn' : ''}${col ? ' folded' : ''}${explodedHull ? ' exploded-hull' : ''}${bExt ? ' boundary-ext' : ''}${sel ? ' sel' : ''}${view.pendingFrom === n.id ? ' pending' : ''}${focusNodes && !focusNodes.has(n.id) ? ' dim' : reach && !reach.nodes.has(n.id) ? ' faint' : ''}`;
   let s = `<g class="${cls}" data-node="${n.id}" transform="translate(${r1(b.x)},${r1(b.y)})"><g class="body">${shapeSVG(n.shape, w, h)}</g>`;
   const hasPM = n.owner || n.hours || n.status || n.due;
   const totalH = cont ? hours(n) : 0;
@@ -5276,6 +5512,8 @@ function nodeSVG(n, focusNodes,logic,reach) {
       if (hasPM) s += `<text class="badge" x="14" y="30">${badgeText(n)}</text>`;
     }
     s += `<g class="cbtn-g" data-collapse="${n.id}" transform="translate(${w - 30},8)"><rect class="cbtn" width="22" height="22" rx="7"/><path class="cbtn-i" d="${col ? 'M7,11H15M11,7V15' : 'M7,11H15'}"/></g>`;
+  } else if (venn) {
+    s += vennOwnName(n);
   } else if (n.logic?.op==='add') {
     s+=`<title>${esc(n.name)}</title><text class="lbl" style="font-size:${Math.min(26,w*.6,h*.6)}px" x="${w/2}" y="${h/2}" dominant-baseline="central" text-anchor="middle">Σ</text>`;
   } else if (logic && n.logic?.op==='ranges') {
@@ -10441,7 +10679,7 @@ function selectionBar() {
     html = `<span class="ui-name">${esc(t?.name || 'Connection')}</span>` + btn('tag', `<i class="ui-dot" style="--c:var(--c-${t?.color || 'slate'})"></i> ${esc(t?.name || 'Connection type')} ▾`, 'What this connection carries') + btn('line', 'Line ▾', 'Line, arrows and route')
       + ((e.taps || []).length || routeOf(e) === 'bus' ? btn('branch', 'Add box', 'Then tap the box to add') : btn('swap', '⇄', 'Reverse direction')) + btn('note', 'Note') + tail;
   } else if (z) html = `<span class="ui-name">Routing area</span>` + btn('zone', z.kind === 'channel' ? 'Channel' : 'Keep-out', 'Switch between channel and keep-out') + btn('delete', 'Delete');
-  else html = `<span class="ui-name">${ids.length} selected</span>` + (ns.length ? dot(view.newColor) : '') + (ns.length > 1 ? btn('align', 'Align ▾') + btn('bus', 'Join on a bus') : '') + (ns.length < ids.length ? btn('line', 'Line ▾') : '') + (ns.length ? btn('dup', 'Duplicate') : '') + btn('delete', 'Delete') + btn('more', '⋯', 'More actions');
+  else html = `<span class="ui-name">${ids.length} selected</span>` + (ns.length ? dot(view.newColor) : '') + (ns.length > 1 ? btn('align', 'Align ▾') + btn('bus', 'Join on a bus') : '') + (vennOffered() ? btn('venn', 'Convert to Venn', 'Mix the colours where the shapes overlap, and name the overlaps') : '') + (ns.length < ids.length ? btn('line', 'Line ▾') : '') + (ns.length ? btn('dup', 'Duplicate') : '') + btn('delete', 'Delete') + btn('more', '⋯', 'More actions');
   UI.select(ids.join(), html, root => {
     quick?.bind(root, logic => setDrawingLogic(n.id, logic, false));
     root.onclick = ev => { const b = ev.target.closest('[data-bar]'); if (b) barAction(b.dataset.bar, b, { ids, n, e, z, ns }); };
@@ -10469,6 +10707,7 @@ function barAction(k, b, { ids, n, e, z, ns }) {
         <div class="fld"><span>Route</span>${seg('route', s.route || '', [...(bus ? [] : [['', 'Default']]), ...ROUTE_OPTS, BUS_OPT])}</div>`, 'Line'); break; }
     case 'align': actPop(b, `<div class="fld"><span>Align and arrange</span>${alignButtons()}</div>`, 'Align'); break;
     case 'bus': makeBus(ns); break;
+    case 'venn': toVenn(); break;
     case 'zone': mutate(() => { z.kind = z.kind === 'channel' ? 'keepout' : 'channel'; }); break;
     case 'dup': duplicateSel(); break;
     case 'delete': deleteSel(); break;
@@ -10531,7 +10770,7 @@ $('#left').addEventListener('click', e => {
 
 /* ---- Find: everything on the drawing and every command */
 const COMMANDS = [
-  ['Insert a shape, part or logic box', 'insert'], ['Edit the drawing title, routes and plan', 'drawing', 'Details'], ['Scenarios', 'scenarios', 'Details'],
+  ['Insert a shape, part or logic box', 'insert'], ['Edit the drawing title, routes and plan', 'drawing', 'Details'], ['Scenarios', 'scenarios', 'Details'], ['Convert to Venn diagram', 'venn', 'Selection'],
   ['Checks', 'checks', 'Tools'], ['Review notes', 'annotations', 'Tools'], ['Engineering budgets', 'budget', 'Tools'], ['Plan, hours and timeline', 'summary', 'Tools'], ['Event walkthrough', 'events', 'Tools'], ['Interface library', 'iface-mgr', 'Tools'], ['Save selection as a part', 'system-save', 'Tools'],
   ['Show or hide power connections', 'power-visibility', 'View'], ['Show individual signals', 'detail', 'View'], ['Connection types', 'types', 'View'], ['Signals', 'signals', 'View'], ['Minimap', 'minimap', 'View'], ['Filter layers', 'menu-filter', 'View'], ['Fit to screen', 'fit', 'View'], ['Light or dark theme', 'theme', 'View'],
   ['Tidy routes and arrange automatically', 'menu-route', 'Tools'], ['New drawing', 'menu-new', 'File'], ['Open a saved drawing', 'menu-drafts', 'File'], ['Compare revisions', 'revisions', 'File'], ['Recovery copies', 'recover', 'File'], ['Import from Altium, KiCad or Mermaid', 'menu-import', 'File'],
@@ -10578,6 +10817,7 @@ function duplicateSel() {
     for (const n of all) map.set(n.id, uid('n'));
     const copies = all.map(n => ({ ...JSON.parse(JSON.stringify(n)), id: map.get(n.id), x: n.x + 30, y: n.y + 30, parent: map.get(n.parent) || n.parent }));
     copies.forEach(c => { if (roots.some(r => map.get(r.id) === c.id)) c.name = c.name + ' copy'; });
+    newVennIds(copies);
     doc.nodes.push(...copies);
     const sh = p => ({ x: p.x + 30, y: p.y + 30 });
     const sv = v => v == null ? v : v + 30;
@@ -10653,7 +10893,7 @@ function connectToNew(from, fromPort, w) {
 function containerAt(pt, exclude = new Set()) {
   let best = null;
   for (const n of doc.nodes) {
-    if (exclude.has(n.id) || isHidden(n)) continue;
+    if (exclude.has(n.id) || isHidden(n) || inVenn(n)) continue;
     const b = box(n);
     if (pt.x >= b.x && pt.x <= b.x + b.w && pt.y >= b.y && pt.y <= b.y + b.h) {
       if (!best || depth(n) > depth(best) || (depth(n) === depth(best) && b.w * b.h < best.w * best.h)) best = n;
@@ -10764,6 +11004,7 @@ svg.addEventListener('pointerdown', e => {
   const c = t.closest('[data-collapse]'); if (c) { drag = { type: 'tap-collapse', id: c.dataset.collapse, ...st }; return; }
   const sfl = t.closest('[data-sigflag]'); if (sfl) { drag = { type: 'tap-sigflag', id: sfl.dataset.sigflag, ...st }; return; }
   const sgl = t.closest('[data-sig]'); if (sgl) { drag = { type: 'tap-sig', id: sgl.dataset.sig, ...st }; return; }
+  const vn = t.closest('[data-venn-name]'); if (vn && EDIT) { drag = { type: 'tap-venn', id: vn.dataset.vennName, ...st }; return; }
   const pill = t.closest('[data-pill]'); if (pill) { drag = { type: 'tap-pill', id: pill.dataset.pill, ...st }; return; }
   const agg = t.closest('[data-agg]'); if (agg) { drag = { type: 'tap-agg', id: agg.dataset.agg, ...st }; return; }
   if (EDIT) {
@@ -10813,8 +11054,8 @@ svg.addEventListener('pointermove', e => {
   // Pen mode: fingers only pan; the pen draws gestures where it would have panned.
   if (penOn() && drag.pt === 'touch' && drag.type !== 'pan') drag = { ...drag, type: 'pan', tx0: view.tx - dx, ty0: view.ty - dy };
   // The pen moves only boxes that are already selected, so lines, loops and scribbles can start on a box.
-  else if (penOn() && drag.pt === 'pen' && !drag.barrel && (['pan', 'tap-edge', 'tap-pill', 'tap-agg', 'place'].includes(drag.type) || (drag.type === 'node' && !view.sel.has(drag.id) && !view.exploded))) drag = { ...drag, type: 'gesture', pts: [[drag.w.x, drag.w.y]] };
-  else if (['tap-edge', 'tap-pill', 'tap-agg', 'tap-collapse', 'place'].includes(drag.type) || (drag.type === 'node' && (!EDIT || view.exploded))) {
+  else if (penOn() && drag.pt === 'pen' && !drag.barrel && (['pan', 'tap-edge', 'tap-pill', 'tap-agg', 'tap-venn', 'place'].includes(drag.type) || (drag.type === 'node' && !view.sel.has(drag.id) && !view.exploded))) drag = { ...drag, type: 'gesture', pts: [[drag.w.x, drag.w.y]] };
+  else if (['tap-edge', 'tap-pill', 'tap-agg', 'tap-collapse', 'tap-venn', 'place'].includes(drag.type) || (drag.type === 'node' && (!EDIT || view.exploded))) {
     drag = { ...drag, type: 'pan', tx0: view.tx - dx, ty0: view.ty - dy };
   }
   switch (drag.type) {
@@ -10828,7 +11069,7 @@ svg.addEventListener('pointermove', e => {
       if (!e.altKey) { const sn = snapMove(drag, raw); ddx = sn.x; ddy = sn.y; drag.guides = sn.guides; }
       for (const it of drag.items) { it.n.x = it.x0 + ddx; it.n.y = it.y0 + ddy; }
       const pb = box(drag.primary);
-      const cand = [...doc.nodes].filter(n => !drag.moveSet.has(n.id) && !isHidden(n) && !n.collapsed).filter(n => { const b = box(n); return pb.x >= b.x && pb.y >= b.y && pb.x + pb.w <= b.x + b.w && pb.y + pb.h <= b.y + b.h; });
+      const cand = [...doc.nodes].filter(n => !drag.moveSet.has(n.id) && !isHidden(n) && !n.collapsed && !inVenn(n)).filter(n => { const b = box(n); return pb.x >= b.x && pb.y >= b.y && pb.x + pb.w <= b.x + b.w && pb.y + pb.h <= b.y + b.h; });
       cand.sort((a, b) => depth(b) - depth(a) || box(a).w * box(a).h - box(b).w * box(b).h);
       drag.target = cand[0]?.id || null;
       dropTarget = drag.target !== (drag.primary.parent || null) ? drag.target : null;
@@ -10934,7 +11175,7 @@ function endPointer(e) {
     case 'node':
       if (!d.moved) {
         if (view.armSig && EDIT && !d.shift) { lastTap = null; assignSignal(d.id, view.armSig); return; }
-        if (dbl) { lastTap = null; const bn = byId(d.id); if (isBreakout(d.id) && EDIT) openBreakoutWiring(d.id); else if (bn?.ref && (bn.facts || bn.folded)) openReleaseBox(d.id); else if (EDIT) inlineRename(d.id, true); return; }
+        if (dbl) { lastTap = null; const bn = byId(d.id); if (isBreakout(d.id) && EDIT) openBreakoutWiring(d.id); else if (bn?.ref && (bn.facts || bn.folded)) openReleaseBox(d.id); else if (EDIT && inVenn(bn) && vennOverlapAt(bn.venn.id, d.w)) nameOverlap(bn.venn.id, vennOverlapAt(bn.venn.id, d.w)); else if (EDIT) inlineRename(d.id, true); return; }
         if (d.shift) { view.sel.has(d.id) ? view.sel.delete(d.id) : view.sel.add(d.id); } else view.sel = new Set([d.id]);
         render();
         if(!EDIT)showPanel('right');
@@ -10990,6 +11231,11 @@ function endPointer(e) {
       if (r && r.w >= 30 && r.h >= 20) mutate(() => { const z = { id: uid('z'), kind: view.zoneKind || 'channel', ...r }; doc.zones.push(z); view.sel = new Set([z.id]); });
       else render();
       break;
+    }
+    case 'tap-venn': {   // an empty overlap asks for a name on one tap; a named one on two, like a box
+      const [vid, key] = d.id.split('|');
+      if (dbl || !vennName(vid, key)) { lastTap = null; nameOverlap(vid, vennRegion(vid, key)); break; }
+      view.sel = new Set(vennMembers(vid).map(n => n.id)); render(); break;
     }
     case 'tap-edge':
       if (dbl) { lastTap = null; toggleExpand(d.id); return; }
@@ -11086,6 +11332,7 @@ function canvasMenu(e) {
     const boxes=[...view.sel].map(byId).filter(Boolean);
     if(boxes.every(n=>!isContainer(n))) items.push({label:'Power rail',d:'›',fn:()=>boxRailMenu(boxes,{x:e.clientX,y:e.clientY})});
   }
+  { const vn = t.closest?.('[data-venn-name]'), of = vn ? vennMembers(vn.dataset.vennName.split('|')[0])[0] : nd && byId(nd.dataset.node); if (of) items.push(...vennMenuItems(of, w)); }
   if (nodes === 1 && nd && isContainer(byId(nd.dataset.node))) {
     const inside = [];
     inside.push({ label: view.exploded?.rootId === nd.dataset.node ? 'Collapse exploded view' : 'Explode view', fn: () => toggleExplodeView(nd.dataset.node) });
@@ -11112,7 +11359,7 @@ function boxMenu(items, n, at) {
   const take = (...names) => names.flatMap(l => { const i = items.findIndex(x => x.label === l); return i < 0 ? [] : items.splice(i, 1); }), later = f => () => setTimeout(f, 0);
   const paste = take('Paste here').map(x => ({ ...x, label: 'Paste' })), note = take('Handwritten review note…').map(x => ({ label: x.label, fn: x.fn }));
   const top = [...take('Rename'), { label: 'Change type', d: '›', fn: later(() => pickBoxType(at, n)) }, { label: 'Colour', d: '›', fn: later(() => colourPop(at, n.color, c => { view.newColor = c; mutate(() => { n.color = c; }); })) }, ...take('Details'), ...(penOn() ? note.splice(0) : [])];   // with the pen in hand, writing a note comes first
-  const own = take('Container', 'Wiring…', 'Parts folded in…', 'Add linked dropdown'), clip = [...take('Copy', 'Cut'), ...paste, ...take('Duplicate')], gone = take('Delete');
+  const own = take('Name this overlap', 'Select whole Venn', 'Separate Venn', 'Container', 'Wiring…', 'Parts folded in…', 'Add linked dropdown'), clip = [...take('Copy', 'Cut'), ...paste, ...take('Duplicate')], gone = take('Delete');
   const rest = [...items.filter(x => !x.sep), ...note];
   return [...top, { sep: true }, ...(own.length ? [...own, { sep: true }] : []), ...clip, { sep: true }, ...(rest.length > 1 ? [{ label: 'Signals, power and notes', d: '›', fn: later(() => openMenu(at, rest)) }] : rest), { sep: true }, ...gone];
 }
@@ -11121,7 +11368,7 @@ function boxMenu(items, n, at) {
    With a pen, fingers pan and zoom and the pen edits. A pen tap selects and the pen drags only
    selected boxes. Anywhere else, including on an unselected box, the pen draws a gesture: a line from a box to a box wires them (an arrowhead in the stroke sets direction), a
    line from a box onto a wire branches it, a scribble deletes, a loop around boxes selects them,
-   a closed shape on empty canvas adds a box, and a V at a wire's end sets its arrow. The side
+   a closed shape on empty canvas adds a box, also when it is drawn in several strokes, and a V at a wire's end sets its arrow. The side
    button opens the menu on a tap, lassoes on a drag, and moves selected boxes at quarter speed. */
 const PEN_KEY = 'linkboard.penMode';
 let penPref = ls.get(PEN_KEY) || 'auto', penActive = penPref === 'on', inkPanelOpen = false;
@@ -11196,9 +11443,12 @@ function drawPenTrail(d) {
   overlay.innerHTML = `<polyline class="pen-trail${d.type === 'barrel' ? ' lasso' : ''}" points="${pts}" style="stroke-width:${r1(2.2 / k)}"/>`;
 }
 const visibleBoxes = () => doc.nodes.filter(n => !isHidden(n) && !(view.drillId && !inDrillScope(n))).map(n => ({ ...box(n), id: n.id }));
-function lassoSelect(poly, add) {
+/* A loop drawn with the plain pen selects a box only when most of it is inside. Otherwise the loop
+   is a new shape that overlaps the box, as in a Venn diagram. */
+const mostlyInside = (b, poly) => { let hits = 0; for (let i = 0; i < 25; i++) if (SmartGeometry.insidePoly([b.x + b.w * (.1 + .2 * (i % 5)), b.y + b.h * (.1 + .2 * Math.floor(i / 5))], poly)) hits++; return hits >= 18; };
+function lassoSelect(poly, add, whole) {
   if (poly.length < 3) { render(); return 0; }
-  const ids = visibleBoxes().filter(b => SmartGeometry.insidePoly([b.x + b.w / 2, b.y + b.h / 2], poly)).map(b => b.id);
+  const ids = visibleBoxes().filter(b => whole ? mostlyInside(b, poly) : SmartGeometry.insidePoly([b.x + b.w / 2, b.y + b.h / 2], poly)).map(b => b.id);
   view.sel = new Set([...(add ? view.sel : []), ...ids]);
   render();
   if (ids.length) toast(`Selected ${ids.length} box${ids.length > 1 ? 'es' : ''} · side-button tap for actions`);
@@ -11251,13 +11501,11 @@ function scribbledNode(d) {
   return true;
 }
 function boxFromShape(pts) {
-  const plan = SmartGeometry.analyse([{ color: '#000000', points: pts.map(([x, y]) => [x, y, 2]) }], view.k);
-  const s = plan.nodes.find(n => !n.word); if (!s) return false;
-  const shape = ['rect', 'rounded', 'ellipse', 'diamond', 'triangle', 'hexagon'].includes(s.shape) ? s.shape : 'rect';
-  placeBox({ x: s.x + s.w / 2, y: s.y + s.h / 2 }, shape, { part: null });
+  const s = SmartGeometry.classify(pts, view.k, 24); if (!s) return false;
+  placeBox({ x: s.x + s.w / 2, y: s.y + s.h / 2 }, s.shape, { part: null });
   const n = byId([...view.sel][0]);
   if (n && n.name === 'New box') {
-    n.w = Math.max(48, snap(s.w)); n.h = Math.max(32, snap(s.h));
+    n.w = Math.max(48, snap(s.w)); n.h = Math.max(s.w === s.h ? 48 : 32, snap(s.h));
     n.x = snap(s.x + s.w / 2 - n.w / 2); n.y = snap(s.y + s.h / 2 - n.h / 2);
     if (n.parent) growToFit(n);
     changed(); inlineRename(n.id, true);
@@ -11299,7 +11547,7 @@ function wireFromLine(l, e) {
     if (onWire) { addTap(onWire, from.id); return true; }
     if (l.len > 45 * unit) to = SmartGeometry.attach(l.b, rest, 90 * unit, unit);
   }
-  if (!to) { toast('End the line on or next to another box'); render(); return true; }
+  if (!to) return false;
   const [a, b] = l.start && !l.end ? [to, from] : [from, to];
   penEdgeArrow = { arrow: l.start && l.end ? 'both' : l.start || l.end || (byId(a.id)?.logic && byId(b.id)?.logic) ? 'end' : 'none', until: Date.now() + 20000 };
   createEdge(a.id, b.id, { x: e.clientX, y: e.clientY });
@@ -11309,19 +11557,52 @@ function takePenEdgeArrow() {
   const p = penEdgeArrow; penEdgeArrow = null;
   return p && Date.now() < p.until ? p.arrow : null;
 }
+/* Strokes that mean nothing by themselves wait a moment, in case more strokes close them into a shape. */
+const PEN_WAIT = 2000;
+let penWaiting = [], penWaitTimer = null;
+function showPenWaiting() {
+  $('#pen-ink').innerHTML = penWaiting.map(w => `<polyline class="pen-trail waiting" points="${w.pts.map(p => r1(p[0]) + ',' + r1(p[1])).join(' ')}" style="stroke-width:${r1(2.2 / view.k)}"/>`).join('');
+}
+function dropPenWaiting() { clearTimeout(penWaitTimer); penWaiting = []; showPenWaiting(); }
+function waitForMore(pts, hint) {
+  penWaiting.push({ pts, hint }); if (penWaiting.length > 8) penWaiting.shift();
+  showPenWaiting(); penWaitAgain();
+}
+function penWaitAgain() {
+  clearTimeout(penWaitTimer);
+  penWaitTimer = setTimeout(() => {
+    if (drag?.pt === 'pen') { penWaitAgain(); return; }   // still drawing the next stroke
+    const hint = penWaiting.at(-1)?.hint;
+    dropPenWaiting(); if (hint) toast(hint);
+  }, PEN_WAIT);
+}
+function closeWithWaiting(pts) {
+  if (!penWaiting.length) return false;
+  const hit = SmartGeometry.closeShape([...penWaiting.map(w => w.pts), pts], view.k);
+  if (!hit) return false;
+  dropPenWaiting();
+  return !!lassoSelect(hit.path, false, true) || boxFromShape(hit.path);
+}
 function penGesture(d, e) {
+  if (closeWithWaiting(d.pts)) return;
   const g = SmartGeometry.gesture(d.pts, view.k);
-  if (!g) { render(); return; }
+  if (!g) {   // too bent for a wire, such as three sides of a box
+    const xs = d.pts.map(p => p[0]), ys = d.pts.map(p => p[1]);
+    if (Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * view.k > 12) waitForMore(d.pts);
+    render(); return;
+  }
   if (g.kind === 'scribble') { scribbleOut(d.pts); return; }
   if (g.kind === 'loop') {
-    if (lassoSelect(g.poly)) return;
+    if (lassoSelect(g.poly, false, true)) return;
     if (boxFromShape(d.pts)) return;
-    toast('Loop around boxes to select them, or draw a rectangle, ellipse or diamond to add a box');
+    toast('Loop around boxes to select them, or draw a closed shape, such as a circle or rectangle, to add a box');
     return;
   }
   if (g.kind === 'vee' && arrowFromVee(g)) return;
-  if (wireFromLine(g.kind === 'vee' ? g.line : g, e)) return;
-  toast('Pen gestures: line between boxes, scribble to delete, loop to select');
+  const line = g.kind === 'vee' ? g.line : g;
+  if (wireFromLine(line, e)) return;
+  const fromBox = line && SmartGeometry.attach(line.a, visibleBoxes(), 40 / view.k, 1 / view.k);
+  waitForMore(d.pts, fromBox ? 'End the line on or next to another box' : 'Pen gestures: line between boxes, scribble to delete, loop to select');
   render();
 }
 
@@ -11435,35 +11716,52 @@ const SmartGeometry = (() => {
     }
     return split ? [...simplify(p.slice(0,split+1),tol,depth+1).slice(0,-1),...simplify(p.slice(split),tol,depth+1)] : ends(p);
   }
-  function outline(shape,b) {
-    let corners;
-    switch(shape) {
-      case 'ellipse': corners=Array.from({length:40},(_,i)=>[.5+.5*Math.cos(i*Math.PI/20),.5+.5*Math.sin(i*Math.PI/20)]); break;
-      case 'diamond': corners=[[.5,0],[1,.5],[.5,1],[0,.5]]; break;
-      case 'triangle': corners=[[.5,0],[1,1],[0,1]]; break;
-      case 'hexagon': corners=[[.2,0],[.8,0],[1,.5],[.8,1],[.2,1],[0,.5]]; break;
-      case 'rounded': corners=[[.13,0],[.87,0],[.96,.04],[1,.13],[1,.87],[.96,.96],[.87,1],[.13,1],[.04,.96],[0,.87],[0,.13],[.04,.04]]; break;
-      default: corners=[[0,0],[1,0],[1,1],[0,1]];
+  const outline=shapeOutline, insidePoly=insidePolygon;
+  // People rarely stop exactly where they started. If the end of a stroke runs
+  // on over its own beginning, keep one turn. The surplus has to follow the
+  // outline, so letters such as e and 6 are not cut down to their loop.
+  function oneTurn(points) {
+    const total=length(points), raw=dist(...ends(points));
+    const at=[0];
+    for(let i=1;i<points.length;i++) at.push(at[i-1]+dist(points[i-1],points[i]));
+    let cut=null, best=raw*.6;
+    const consider=(i,j)=>{
+      const d=dist(points[i],points[j]);
+      if(d<best) { best=d; cut=[i,j]; }
+    };
+    for(let i=1;i<points.length-1;i++) {
+      if(at[i]<total*.35) consider(i,points.length-1);
+      if(at[i]>total*.65) consider(0,i);
     }
-    return [...corners,corners[0]].map(([x,y])=>[b.x+b.w*x,b.y+b.h*y]);
+    if(!cut) return points;
+    const kept=points.slice(cut[0],cut[1]+1), b=inkBounds([{points:kept.map(([x,y])=>[x,y,0])}]);
+    const near=Math.min(b.w,b.h)*.25;
+    const surplus=[...points.slice(0,cut[0]),...points.slice(cut[1]+1)];
+    return surplus.every(p=>kept.some((q,i)=>i && segment(p,kept[i-1],q)<near)) ? kept : points;
   }
-  function classify(points,scale) {
+  function classify(points,scale,minimum=39) {
     if(points.length<4) return;
+    points=oneTurn(points);
     // Ink thickness should not change the classification of sharp corners.
     const b=inkBounds([{points:points.map(([x,y])=>[x,y,0])}]), small=Math.min(b.w,b.h), large=Math.max(b.w,b.h);
-    if(small*scale<24 || large*scale<39 || dist(...ends(points))>Math.max(13/scale,small*.32)) return;
+    if(small*scale<Math.min(24,minimum) || large*scale<minimum) return;
     // Normalise aspect ratio and sample along edges, not by pen event count.
     const unit=points.map(([x,y])=>[(x-b.x)/b.w,(y-b.y)/b.h]);
+    // A gap may be up to half a side. More than that is a U, a C or a wire.
+    const open=dist(...ends(unit)), loose=open>.3 && dist(...ends(points))>13/scale;
+    if(loose && open>.5) return;
     unit.push(unit[0]);
     const perimeter=length(unit);
     if(perimeter<2.4 || perimeter>5.7) return;
-    const samples=[];
+    const samples=[], step=perimeter/Math.ceil(perimeter*40);
+    let next=0, along=0;
     for(let i=1;i<unit.length;i++) {
-      const a=unit[i-1], z=unit[i], n=Math.ceil(dist(a,z)*24);
-      for(let j=0;j<n;j++) samples.push([a[0]+(z[0]-a[0])*j/n,a[1]+(z[1]-a[1])*j/n]);
+      const a=unit[i-1], z=unit[i], d=dist(a,z);
+      for(;next<along+d;next+=step) samples.push([a[0]+(z[0]-a[0])*(next-along)/d,a[1]+(z[1]-a[1])*(next-along)/d]);
+      along+=d;
     }
-    const scores=['rect','rounded','ellipse','diamond','triangle','hexagon'].map(shape=>{
-      const path=outline(shape,{x:0,y:0,w:1,h:1});
+    const scores=['rect','rounded','ellipse','diamond','triangle','hexagon','parallelogram',...(large>small*1.6?['pill']:[])].map(shape=>{
+      const path=outline(shape,{x:0,y:0,w:b.w,h:b.h}).map(([x,y])=>[x/b.w,y/b.h]);
       let sum=0;
       for(const p of samples) {
         let d=Infinity;
@@ -11471,14 +11769,75 @@ const SmartGeometry = (() => {
         sum+=d*d;
       }
       const miss=Math.max(...path.map(q=>samples.reduce((d,p)=>Math.min(d,dist(q,p)),Infinity)));
-      return {shape,score:Math.sqrt(sum/samples.length)+.24*miss};
+      // A skewed box is far more often meant as a box than as a parallelogram.
+      const rare=shape==='parallelogram' ? .015 : 0;
+      return {shape,score:Math.sqrt(sum/samples.length)+.24*miss+rare};
     }).sort((a,b)=>a.score-b.score);
-    if(scores[0].score>.16) return;
-    if(scores[0].shape==='rounded') {
-      const corners=[[0,0],[1,0],[1,1],[0,1]].map(c=>samples.reduce((m,p)=>Math.min(m,dist(p,c)),Infinity));
-      if(corners.sort((a,b)=>a-b)[2]<.048) scores[0].shape='rect';
+    if(scores[0].score>(loose?.11:.16)) return;
+    if(['rect','rounded'].includes(scores[0].shape)) {
+      // How far each corner stands out from the path just before and after it.
+      // A right angle stands out by about .11 and an arc by about half that.
+      const n=samples.length, reach=6;
+      const sharp=[[0,0],[1,0],[1,1],[0,1]].map(c=>{
+        const at=samples.reduce((m,p,i)=>dist(p,c)<dist(samples[m],c)?i:m,0);
+        return segment(samples[at],samples[(at-reach+n)%n],samples[(at+reach)%n]);
+      }).sort((a,b)=>a-b);
+      scores[0].shape=(sharp[1]+sharp[2])/2>.075?'rect':'rounded';
+    }
+    // Nearly round means a circle.
+    if(scores[0].shape==='ellipse' && small>large*.8) {
+      const d=(small+large)/2;
+      return {...scores[0],x:b.x+(b.w-d)/2,y:b.y+(b.h-d)/2,w:d,h:d};
     }
     return {...scores[0],...b};
+  }
+  // Continue p along q. Where two strokes run over each other, drop the overlap.
+  function extend(p,q) {
+    const raw=dist(p.at(-1),q[0]);
+    let best=raw*.6, a=p.length, b=0;
+    const P=length(p)*.3, Q=length(q)*.3;
+    for(let i=p.length-2,run=0;i>0;i--) {
+      run+=dist(p[i],p[i+1]); if(run>P) break;
+      const d=dist(p[i],q[0]); if(d<best) {best=d; a=i+1; b=0;}
+    }
+    for(let i=1,run=0;i<q.length-1;i++) {
+      run+=dist(q[i-1],q[i]); if(run>Q) break;
+      const d=dist(q[i],p.at(-1)); if(d<best) {best=d; a=p.length; b=i;}
+    }
+    const cut=a<p.length || b>0;
+    return {d:cut?best:raw,path:[...p.slice(0,a),...q.slice(b)]};
+  }
+  // Join separately drawn sides in either direction, with bounded search at
+  // junctions so text and dense sketches cannot create unbounded recursion.
+  // The result always includes the first stroke.
+  function chain(first,sides,scale,reach,minimum) {
+    let attempts=0;
+    function join(p,parts) {
+      if(++attempts>32) return null;
+      if(parts.length>1 && dist(...ends(oneTurn(p)))<reach*1.25) {
+        const shape=classify(p,scale,minimum);
+        if(shape) return {shape,parts,path:p};
+      }
+      if(parts.length>=6) return null;
+      const candidates=[];
+      for(const i of sides) if(!parts.includes(i)) for(const q of [i.p,[...i.p].reverse()]) {
+        const c=extend(p,q);
+        if(c.d<reach) candidates.push({i,...c});
+      }
+      for(const c of candidates.sort((a,b)=>a.d-b.d).slice(0,3)) {
+        const hit=join(c.path,parts.concat(c.i));
+        if(hit) return hit;
+      }
+      return null;
+    }
+    return join(first.p,[first]);
+  }
+  // Pen mode: does the newest stroke close a shape with the ones before it?
+  // People leave wider gaps at the corners of a large shape.
+  function closeShape(strokes,scale) {
+    const items=strokes.map(p=>({p})), b=inkBounds(strokes.map(p=>({points:p.map(([x,y])=>[x,y,0])})));
+    const hit=chain(items.at(-1),items.slice(0,-1),scale,Math.max(24/scale,Math.min(60/scale,Math.hypot(b.w,b.h)*.12)),24);
+    return hit && {path:hit.path,used:hit.parts.map(i=>i.p)};
   }
   function line(points,scale) {
     if(points.length<2) return;
@@ -11592,8 +11951,10 @@ const SmartGeometry = (() => {
     let sharp=0;
     for(let i=1;i<path.length-1;i++) if(turn(i)<-.5) sharp++;
     if(sharp>=3 && total>D*2.5) return {kind:'scribble',box:b};
-    const gapEnds=dist(...ends(points));
-    if(total*scale>80 && gapEnds<Math.max(25/scale,D*.2) && total>Math.max(b.w,b.h)*2.2) return {kind:'loop',poly:points,box:b};
+    if(total*scale>80 && total>Math.max(b.w,b.h)*1.85) {
+      const poly=oneTurn(points), closed=dist(...ends(poly))<Math.max(25/scale,D*.2);
+      if(closed && total>Math.max(b.w,b.h)*2.2 || classify(points,scale,24)) return {kind:'loop',poly,box:b};
+    }
     if(path.length===3 && D*scale<90) {
       const arms=[dist(path[0],path[1]),dist(path[2],path[1])];
       const ratio=arms[0]/(arms[1]||1);
@@ -11606,14 +11967,6 @@ const SmartGeometry = (() => {
     const c=connector(points,scale);
     return c?{kind:'line',...c}:null;
   }
-  const insidePoly=([x,y],poly)=>{
-    let hit=false;
-    for(let i=0,j=poly.length-1;i<poly.length;j=i++) {
-      const [xi,yi]=poly[i],[xj,yj]=poly[j];
-      if((yi>y)!==(yj>y) && x<(xj-xi)*(y-yi)/(yj-yi||1e-9)+xi) hit=!hit;
-    }
-    return hit;
-  };
   function snapped(stroke,scale) {
     const p=stroke.points, shape=classify(p,scale), l=shape?null:line(p,scale);
     const path=shape?outline(shape.shape,shape):l && !l.start && !l.end && l.len*scale>35?[l.a,l.b]:null;
@@ -11633,30 +11986,11 @@ const SmartGeometry = (() => {
       const shape=classify(i.p,scale);
       if(shape) addShape(shape,[i]);
     }
-    // Join separately drawn sides in either direction, with bounded search at
-    // junctions so text and dense sketches cannot create unbounded recursion.
     const sides=items.filter(i=>!used.has(i) && dist(...ends(i.p))>21*unit);
     for(const first of sides) {
       if(used.has(first)) continue;
-      let attempts=0;
-      function join(p,parts) {
-        if(++attempts>32) return false;
-        if(parts.length>1 && dist(...ends(p))<16*unit) {
-          const shape=classify(p,scale);
-          if(shape) {addShape(shape,parts); return true;}
-        }
-        if(parts.length>=6) return false;
-        const candidates=[];
-        for(const i of sides) if(!used.has(i) && !parts.includes(i)) {
-          const d=dist(p.at(-1),i.p[0]), r=dist(p.at(-1),i.p.at(-1));
-          if(Math.min(d,r)<13*unit) candidates.push({i,rev:r<d,d:Math.min(d,r)});
-        }
-        for(const c of candidates.sort((a,b)=>a.d-b.d).slice(0,3)) {
-          if(join(p.concat(c.rev?[...c.i.p].reverse():c.i.p),parts.concat(c.i))) return true;
-        }
-        return false;
-      }
-      join(first.p,[first]);
+      const hit=chain(first,sides.filter(i=>!used.has(i)),scale,13*unit);
+      if(hit) addShape(hit.shape,hit.parts);
     }
     nodes.sort((a,b)=>area(a)-area(b));
     for(const n of nodes) n.parent=nodes.find(o=>area(o)>area(n)*1.12 && contains(o,n,3*unit));
@@ -11735,7 +12069,7 @@ const SmartGeometry = (() => {
     }
     return {nodes:[...nodes,...words],links,existing,strokes};
   }
-  return {analyse, snapped, outline, center, asLink, gesture, connector, attach, insidePoly, segment};
+  return {classify, closeShape, analyse, snapped, outline, center, asLink, gesture, connector, attach, insidePoly, segment};
 })();
 
 // A proposal references the original strokes. Nothing touches the document
@@ -11757,7 +12091,7 @@ function applySmartInk(plan, {diagram, keep, layout, pageSize}) {
         {id:uid('n'),shape:n.shape,color:n.shape==='note'?'amber':view.newColor,ports:[],props:[],notes:''};
       node.name=n.name || part?.name || (n.word?'Note':'New box');
       node.w=Math.max(n.w,node.w||0,n.word?150:48);
-      node.h=Math.max(n.h,node.h||0,n.word?60:32);
+      node.h=Math.max(n.h,node.h||0,n.word?60:n.shape==='ellipse' && n.w===n.h?48:32);
       node.x=n.x+offset.x+(n.w-node.w)/2;
       node.y=n.y+offset.y+(n.h-node.h)/2;
       doc.nodes.push(node);
@@ -11952,7 +12286,7 @@ function reviewSmartInk(panel, strokes, scale, diagram, pageSize) {
   function renderRow(r,old) {
     const el=document.createElement('section');
     r.el=el;
-    const shapeOptions=SHAPES.filter(([k])=>['rect','rounded','ellipse','diamond','triangle','hexagon','note'].includes(k));
+    const shapeOptions=SHAPES.filter(([k])=>['rect','rounded','ellipse','diamond','triangle','hexagon','parallelogram','pill','note'].includes(k));
     const pick=r.shape?parts.map(p=>[p.id,p.name]):bundles.map(t=>[t.id,t.name]);
     const ends=r.shape || r.bus ? '' : options(targets.map((n,i)=>[i,targetName(n)]));
     const parents=r.shape?plan.nodes.filter(n=>!n.word && n!==r && n.w*n.h>r.w*r.h*1.12):[];
@@ -12629,7 +12963,7 @@ async function readClip() {
 function fromSideQuest(c) {
   const bs = (c.boxes || []).filter(b => !['bar', 'term'].includes(b.shape)), k = .55, ids = new Set(bs.map(b => b.id));
   const inside = (b, g) => b !== g && b.x >= g.x && b.y >= g.y && b.x + b.w <= g.x + g.w && b.y + b.h <= g.y + g.h;
-  const nodes = bs.map(b => ({ id: b.id, name: b.label || 'Box', shape: b.shape === 'circle' ? 'ellipse' : b.shape === 'pill' ? 'pill' : b.shape === 'sticky' ? 'note' : 'rounded', color: COLOR_DEF[b.color] ? b.color : 'slate',
+  const nodes = bs.map(b => ({ id: b.id, name: b.label || 'Box', ...(b.venn ? { venn: b.venn } : {}), shape: b.venn && b.lbShape ? b.lbShape : b.shape === 'circle' ? 'ellipse' : b.shape === 'pill' ? 'pill' : b.shape === 'sticky' ? 'note' : 'rounded', color: COLOR_DEF[b.color] ? b.color : 'slate',
     x: snap(b.x * k), y: snap(b.y * k), w: snap(Math.max(100, b.w * k)), h: snap(Math.max(50, b.h * k)), parent: bs.find(g => g.shape === 'group' && inside(b, g))?.id || null, props: b.sub ? [['Detail', b.sub]] : [], notes: b.info || '', ports: [] }));
   const edges = (c.links || []).filter(l => ids.has(l.from) && ids.has(l.to)).map(l => ({ id: l.id || uid('e'), from: l.from, to: l.to, tag: null, label: l.label || '', style: l.style === 'dashed' ? 'dashed' : 'solid', arrow: l.arrow === false ? 'none' : 'end', note: l.detail || '' }));
   return { linkboard: 1, kind: 'boxes', nodes, edges, tags: [] };
@@ -12672,6 +13006,7 @@ function pasteData(c, at, asIs, system=null) {
       delete o._parent; o.ports = Array.isArray(o.ports) ? o.ports : []; o.props = o.props || [];
       if (o.sigs) { o.sigs = o.sigs.filter(a => smap.has(a.signal)).map(a => ({ ...a, signal: smap.get(a.signal) })); if (!o.sigs.length) delete o.sigs; }
       if (!map.has(n.parent)) roots.push(o.id); return o; });
+    newVennIds(copies);
     doc.nodes.push(...copies);
     for (const e0 of c.edges || []) {
       const e = JSON.parse(JSON.stringify(e0)), H = e.bus ? (e.bus.axis || lastRoutes.get(e0.id)?.bl?.axis || 'h') === 'h' : true;
@@ -12884,6 +13219,7 @@ function command(cmd, el) {
     case 'sq-back': backToSlide(); break;
     case 'undo': undo(); break;
     case 'redo': redo(); break;
+    case 'venn': if (EDIT) { if (vennOffered()) toVenn(); else toast('Select two or more shapes first'); } break;
     case 'delete': deleteSel(); break;
     case 'zoom-in': zoomCenter(1.2); break;
     case 'zoom-out': zoomCenter(1 / 1.2); break;
@@ -13039,7 +13375,7 @@ function downloadJSON() { download(fileBase() + '.json', JSON.stringify(doc, nul
 function exportSVG() {
   const cs = getComputedStyle(document.documentElement);
   const clone = asExport(() => svg.cloneNode(true));
-  clone.querySelectorAll('.handle,.rz,.rz-hit,.selbox,.selc,.cbtn-g,.hit,.wp,.wpadd,.segh,.jhit,.zone').forEach(x => x.remove());
+  clone.querySelectorAll('#pen-ink,.handle,.rz,.rz-hit,.selbox,.selc,.cbtn-g,.hit,.wp,.wpadd,.segh,.jhit,.zone').forEach(x => x.remove());
   const bs = doc.nodes.filter(n => !isHidden(n)).map(box).concat(diagramInkBoxes());
   if (!bs.length) { toast('Nothing visible to export.'); return; }
   const x0 = Math.min(...bs.map(b => b.x)) - 40, y0 = Math.min(...bs.map(b => b.y)) - 40;
@@ -14447,6 +14783,7 @@ function injectColorCSS() {
     L += `--c-${k}:${l};`; D += `--c-${k}:${d};`;
     const c = `var(--c-${k})`, mix = (p, base) => `color-mix(in srgb,${c} ${p}%,var(--${base}))`;
     cls += `.f-${k} .shape{fill:${mix(10, 'surface')};stroke:${mix(72, 'surface')}}
+.f-${k}.venn .shape{fill:${c};stroke:${c}}
 .f-${k}.container .shape{fill:${mix(4, 'canvas')};stroke:${mix(38, 'canvas')}}
 .f-${k} .pins{stroke:${mix(72, 'surface')}}
 .f-${k} .tab{fill:${mix(16, 'surface')};stroke:${mix(45, 'surface')}}
@@ -16959,7 +17296,7 @@ function closeApps() { appsMenu()?.classList.remove('on'); appsLogo()?.classList
 
 // Use the bundled manifest when apps.json is unavailable, including local files.
 function installAppSwitcher(APP_ID, APP_ROOT, saveBeforeSwitch) {
-  const APPS_BUILTIN = [{"id": "linkboard", "name": "Linkboard", "tagline": "Drawings: boxes, signals, buses and parts", "path": "", "bg": "linear-gradient(135deg,#34d399,#059669)", "icon": "\u003csvg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\">\u003crect x=\"2\" y=\"3\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003crect x=\"11\" y=\"12\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003cpath d=\"M5.5 8v4a2.5 2.5 0 0 0 2.5 2.5h3\"/>\u003c/svg>"}, {"id": "sidequest", "name": "Side quest", "tagline": "Presentations with side quests and a map", "path": "sidequest/", "bg": "linear-gradient(135deg,#818cf8,#4f46e5)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke-linecap=\"round\">\u003cpath d=\"M3 15h18\" stroke=\"#fff\" stroke-width=\"2.2\"/>\u003cpath d=\"M7.5 15c0-6 9-6 9 0\" stroke=\"#fbbf24\" stroke-width=\"2.2\"/>\u003ccircle cx=\"3.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003ccircle cx=\"20.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003c/svg>"}, {"id": "floorplan", "name": "Floorplan", "tagline": "Room layouts, walkways and service points", "path": "floorplan/", "bg": "linear-gradient(135deg,#2dd4bf,#0d9488)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"white\" stroke-width=\"2\">\u003cpath d=\"M3 3H21V21H3ZM3 14H11V3M15 14H21\"/>\u003c/svg>"}, {"id": "plotline", "name": "Plotline", "tagline": "Data and plots, ready for a presentation", "path": "plotline/", "bg": "linear-gradient(135deg,#fb923c,#db2777)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 4v16h16\"/>\u003cpath d=\"M7.5 15.5l4-5 3 2.5 5-7\"/>\u003c/svg>"}, {"id": "partlist", "name": "Partlist", "tagline": "Bills of materials, reviewed in 3D", "path": "partlist/", "bg": "linear-gradient(135deg,#60a5fa,#1d4ed8)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 5h9M8 10h9M8 15h4M4 5v10a5 5 0 0 0 4 0\"/>\u003cpath d=\"M17.5 13.5l3.5 2v4l-3.5 2-3.5-2v-4z\"/>\u003c/svg>"}];
+  const APPS_BUILTIN = [{"id": "linkboard", "name": "Linkboard", "tagline": "Drawings: boxes, signals, buses and parts", "path": "", "bg": "linear-gradient(135deg,#34d399,#059669)", "icon": "\u003csvg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\">\u003crect x=\"2\" y=\"3\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003crect x=\"11\" y=\"12\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003cpath d=\"M5.5 8v4a2.5 2.5 0 0 0 2.5 2.5h3\"/>\u003c/svg>"}, {"id": "sidequest", "name": "Side quest", "tagline": "Presentations with side quests and a map", "path": "sidequest/", "bg": "linear-gradient(135deg,#818cf8,#4f46e5)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke-linecap=\"round\">\u003cpath d=\"M3 15h18\" stroke=\"#fff\" stroke-width=\"2.2\"/>\u003cpath d=\"M7.5 15c0-6 9-6 9 0\" stroke=\"#fbbf24\" stroke-width=\"2.2\"/>\u003ccircle cx=\"3.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003ccircle cx=\"20.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003c/svg>"}, {"id": "floorplan", "name": "Floorplan", "tagline": "Room layouts, walkways and service points", "path": "floorplan/", "bg": "linear-gradient(135deg,#2dd4bf,#0d9488)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"white\" stroke-width=\"2\">\u003cpath d=\"M3 3H21V21H3ZM3 14H11V3M15 14H21\"/>\u003c/svg>"}, {"id": "plotline", "name": "Plotline", "tagline": "Data and plots, ready for a presentation", "path": "plotline/", "bg": "linear-gradient(135deg,#fb923c,#db2777)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 4v16h16\"/>\u003cpath d=\"M7.5 15.5l4-5 3 2.5 5-7\"/>\u003c/svg>"}, {"id": "partlist", "name": "Partlist", "tagline": "Bills of materials, reviewed in 3D", "path": "partlist/", "bg": "linear-gradient(135deg,#60a5fa,#1d4ed8)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 5h9M8 10h9M8 15h4M4 5v10a5 5 0 0 0 4 0\"/>\u003cpath d=\"M17.5 13.5l3.5 2v4l-3.5 2-3.5-2v-4z\"/>\u003c/svg>"}, {"id": "guidebook", "name": "Guidebook", "tagline": "Guides with side quests, drawn as a map", "path": "guidebook/", "bg": "linear-gradient(135deg,#fbbf24,#c2570c)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M12 6.8C9.8 5.2 7 4.8 3.8 5.2v13c3.2-.4 6 0 8.2 1.6 2.2-1.6 5-2 8.2-1.6v-13C17 4.8 14.2 5.2 12 6.8z\"/>\u003cpath d=\"M12 6.8v13\"/>\u003c/svg>"}];
   let appsList = null;
   const updates = nativeApp ? window.Capacitor?.Plugins?.AppUpdates : window.desktop?.updates;
   let checkPending = false, status = '';
@@ -17016,8 +17353,8 @@ function installAppSwitcher(APP_ID, APP_ROOT, saveBeforeSwitch) {
     m.innerHTML = '<div class="ah">Apps</div>' + list.map(a => `<a role="menuitem" href="${esc(appHref(a))}" class="${a.id === APP_ID ? 'cur' : ''}" data-app="${esc(a.id)}"><span class="ai" style="background:${esc(a.bg || '#64748b')}">${a.icon || ''}</span><span class="at"><b>${esc(a.name)}</b><small>${esc(a.tagline || '')}</small></span>${a.id === APP_ID ? '<span class="ck">✓ open</span>' : ''}</a>`).join('')
       + (updates ? `<div class="ft"><div class="update-row"><span data-version>Version…</span>
         <button type="button" role="menuitem" data-update-check>Check for updates</button></div>
-        <div role="status" aria-live="polite"></div></div>` : `<div class="ft">Ctrl-click to open an app in a new tab.</div>`);
-    if (updates) updateFooter(m);
+        <div role="status" aria-live="polite"></div></div>${typeof Pair !== 'undefined' && Pair?.role ? `<button type="button" role="menuitem" class="tool" data-pair>${esc(Pair.label())}</button>` : ''}` : `<div class="ft">Ctrl-click to open an app in a new tab.</div>`);
+    if (updates) updateFooter(m); const joint = m.querySelector('[data-pair]'); if (joint) joint.onclick = e => { e.stopPropagation(); closeApps(); Pair.openUp(); };
     const r = logo.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(r.left - 6, innerWidth - 338)) + 'px'; m.style.top = (r.bottom + 12) + 'px';
     m.classList.add('on'); logo.classList.add('open'); logo.setAttribute('aria-expanded', 'true'); (m.querySelector('a.cur') || m.querySelector('a'))?.focus();
   }
@@ -17061,20 +17398,29 @@ function setupApps() {
 
    What is written is the document with its attachments inside, the same as each app's own backup. */
 const Places = (() => {
-  const desk = window.desktop || null, web = /^https?:$/.test(location.protocol), able = !nativeApp && (!!desk || web) && window.parent === window;
-  const APPS = [{"id": "linkboard", "name": "Linkboard", "tagline": "Drawings: boxes, signals, buses and parts", "path": "", "bg": "linear-gradient(135deg,#34d399,#059669)", "icon": "\u003csvg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\">\u003crect x=\"2\" y=\"3\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003crect x=\"11\" y=\"12\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003cpath d=\"M5.5 8v4a2.5 2.5 0 0 0 2.5 2.5h3\"/>\u003c/svg>"}, {"id": "sidequest", "name": "Side quest", "tagline": "Presentations with side quests and a map", "path": "sidequest/", "bg": "linear-gradient(135deg,#818cf8,#4f46e5)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke-linecap=\"round\">\u003cpath d=\"M3 15h18\" stroke=\"#fff\" stroke-width=\"2.2\"/>\u003cpath d=\"M7.5 15c0-6 9-6 9 0\" stroke=\"#fbbf24\" stroke-width=\"2.2\"/>\u003ccircle cx=\"3.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003ccircle cx=\"20.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003c/svg>"}, {"id": "floorplan", "name": "Floorplan", "tagline": "Room layouts, walkways and service points", "path": "floorplan/", "bg": "linear-gradient(135deg,#2dd4bf,#0d9488)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"white\" stroke-width=\"2\">\u003cpath d=\"M3 3H21V21H3ZM3 14H11V3M15 14H21\"/>\u003c/svg>"}, {"id": "plotline", "name": "Plotline", "tagline": "Data and plots, ready for a presentation", "path": "plotline/", "bg": "linear-gradient(135deg,#fb923c,#db2777)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 4v16h16\"/>\u003cpath d=\"M7.5 15.5l4-5 3 2.5 5-7\"/>\u003c/svg>"}, {"id": "partlist", "name": "Partlist", "tagline": "Bills of materials, reviewed in 3D", "path": "partlist/", "bg": "linear-gradient(135deg,#60a5fa,#1d4ed8)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 5h9M8 10h9M8 15h4M4 5v10a5 5 0 0 0 4 0\"/>\u003cpath d=\"M17.5 13.5l3.5 2v4l-3.5 2-3.5-2v-4z\"/>\u003c/svg>"}];
+  const desk = window.desktop || null, web = !nativeApp && /^https?:$/.test(location.protocol);
+  /* The Android app has the server too, through a small part of its own (ServerLink.java): its pages come from inside the app. */
+  const droid = nativeApp && window.Capacitor.Plugins?.ServerLink || null, dial = desk || droid && { server: async () => (await droid.info()).address, setServer: url => droid.setAddress({ url }).catch(e => ({ error: e.message })) };
+  /* What goes over the app's bridge goes in pieces: a presentation with its attachments can be very long. */
+  const PIECE = 500000, call = !droid ? fetch : (path, { method = 'GET', headers = {}, body = null, signal }) => Promise.race([new Promise((_, no) => signal?.addEventListener('abort', () => no(Error('late')))), (async () => {
+    let upload = null; if (body?.length > PIECE) { upload = Math.random().toString(36).slice(2, 12); for (let i = 0; i < body.length;) { let n = Math.min(i + PIECE, body.length); if (/[\uD800-\uDBFF]/.test(body[n - 1])) n--; await droid.part({ id: upload, text: body.slice(i, n) }); i = n; } }
+    const a = await droid.request({ path, method, headers, ...(upload ? { upload } : { body }) }), bits = [a.body || '']; for (let more = a.more; more;) { const r = await droid.more({ id: more }); bits.push(r.text); if (r.end) more = null; } return new Response(a.status === 204 ? null : new Blob(bits), { status: a.status, headers: a.headers });
+  })()]);
+  const able = (!!desk || web || !!droid) && window.parent === window;
+  const APPS = [{"id": "linkboard", "name": "Linkboard", "tagline": "Drawings: boxes, signals, buses and parts", "path": "", "bg": "linear-gradient(135deg,#34d399,#059669)", "icon": "\u003csvg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\">\u003crect x=\"2\" y=\"3\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003crect x=\"11\" y=\"12\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003cpath d=\"M5.5 8v4a2.5 2.5 0 0 0 2.5 2.5h3\"/>\u003c/svg>"}, {"id": "sidequest", "name": "Side quest", "tagline": "Presentations with side quests and a map", "path": "sidequest/", "bg": "linear-gradient(135deg,#818cf8,#4f46e5)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke-linecap=\"round\">\u003cpath d=\"M3 15h18\" stroke=\"#fff\" stroke-width=\"2.2\"/>\u003cpath d=\"M7.5 15c0-6 9-6 9 0\" stroke=\"#fbbf24\" stroke-width=\"2.2\"/>\u003ccircle cx=\"3.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003ccircle cx=\"20.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003c/svg>"}, {"id": "floorplan", "name": "Floorplan", "tagline": "Room layouts, walkways and service points", "path": "floorplan/", "bg": "linear-gradient(135deg,#2dd4bf,#0d9488)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"white\" stroke-width=\"2\">\u003cpath d=\"M3 3H21V21H3ZM3 14H11V3M15 14H21\"/>\u003c/svg>"}, {"id": "plotline", "name": "Plotline", "tagline": "Data and plots, ready for a presentation", "path": "plotline/", "bg": "linear-gradient(135deg,#fb923c,#db2777)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 4v16h16\"/>\u003cpath d=\"M7.5 15.5l4-5 3 2.5 5-7\"/>\u003c/svg>"}, {"id": "partlist", "name": "Partlist", "tagline": "Bills of materials, reviewed in 3D", "path": "partlist/", "bg": "linear-gradient(135deg,#60a5fa,#1d4ed8)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 5h9M8 10h9M8 15h4M4 5v10a5 5 0 0 0 4 0\"/>\u003cpath d=\"M17.5 13.5l3.5 2v4l-3.5 2-3.5-2v-4z\"/>\u003c/svg>"}, {"id": "guidebook", "name": "Guidebook", "tagline": "Guides with side quests, drawn as a map", "path": "guidebook/", "bg": "linear-gradient(135deg,#fbbf24,#c2570c)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M12 6.8C9.8 5.2 7 4.8 3.8 5.2v13c3.2-.4 6 0 8.2 1.6 2.2-1.6 5-2 8.2-1.6v-13C17 4.8 14.2 5.2 12 6.8z\"/>\u003cpath d=\"M12 6.8v13\"/>\u003c/svg>"}];
   const KINDS = {
-    drawing: { app: 'linkboard', key: 'linkboard.doc.', noun: 'drawing', ext: 'linkboard', files: 'evidenceFiles', id: 'd' },
-    deck: { app: 'sidequest', key: 'sidequest.deck.', noun: 'presentation', ext: 'sidequest', files: '_files', id: 'k' },
+    drawing: { app: 'linkboard', key: 'linkboard.doc.', noun: 'drawing', ext: 'linkboard', files: 'evidenceFiles', id: 'd', index: 'linkboard.index', line: d => ({ updated: d.updated }) },
+    deck: { app: 'sidequest', key: 'sidequest.deck.', noun: 'presentation', ext: 'sidequest', files: '_files', id: 'k', index: 'sidequest.library', line: d => ({ theme: d.theme, updated: Date.now(), n: d.scenes.length, from: d.from }) },
     floorplan: { app: 'floorplan', key: 'floorplan.plan.', noun: 'floor plan', ext: 'floorplan', files: '_files', id: 'p' },
-    plotline: { app: 'plotline', key: 'plotline.doc.', noun: 'plot project', ext: 'plotline', files: 'files', id: 'g' },
-    partlist: { app: 'partlist', key: 'partlist.bom.', noun: 'parts list', ext: 'partlist', files: 'file', id: 'b' },
+    plotline: { app: 'plotline', key: 'plotline.doc.', noun: 'plot project', ext: 'plotline', files: 'files', id: 'g', index: 'plotline.index', line: d => ({ updated: d.updated, plots: d.plots.map(p => ({ id: p.id, name: p.name || p.cols.filter((_, i) => ['y', 'y2', 'z'].includes(p.roles[i])).slice(0, 2).join(', '), type: p.type })) }) },
+    partlist: { app: 'partlist', key: 'partlist.bom.', noun: 'parts list', ext: 'partlist', files: 'file', id: 'b', index: 'partlist.index', line: d => ({ rev: d.rev || '', updated: d.updated, lines: d.rows.length, ...(d.model && { model: true }) }) },
+    guide: { app: 'guidebook', key: 'guidebook.doc.', noun: 'guide', ext: 'guidebook', files: 'files', id: 'w', index: 'guidebook.index', line: d => ({ updated: d.updated, boxes: d.list.length }) },
   };
   const appOf = kind => APPS.find(a => a.id === KINDS[kind].app) || { name: kind, path: '', bg: '#64748b', icon: '' };
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } }, del(k) { try { localStorage.removeItem(k); } catch {} } };
   const cap = s => s[0].toUpperCase() + s.slice(1), say = m => toast(m);
-  let A = null, server = web || desk ? 'unknown' : 'none', shown = null, sentRaw = null, state = { k: '' }, retryT = 0, sendT = 0, chip = null;
+  let A = null, server = web || dial ? 'unknown' : 'none', shown = null, sentRaw = null, state = { k: '' }, retryT = 0, sendT = 0, chip = null;
 
   /* ---- records and fingerprints */
   const recKey = (kind, id) => `place.${kind}.${id}`;
@@ -17121,12 +17467,13 @@ const Places = (() => {
   class Away extends Error {}
   async function ask(path = '', opt = {}, ms = 12000) {
     const stop = new AbortController(), t = setTimeout(() => stop.abort(), ms); let r;
-    try { r = await fetch('/api/files' + path, { cache: 'no-store', signal: stop.signal, ...opt }); } catch { server = 'off'; throw new Away('The server did not answer'); } finally { clearTimeout(t); }
+    try { r = await call('/api/files' + path, { cache: 'no-store', signal: stop.signal, ...opt }); } catch { server = 'off'; throw new Away('The server did not answer'); } finally { clearTimeout(t); }
     if (r.status === 503 && r.headers.get('X-Linkboard') === 'away' || [502, 504].includes(r.status)) { server = r.headers.get('X-Why') === 'none' ? 'none' : 'off'; throw new Away('The server did not answer'); }
     if (!/json/.test(r.headers.get('Content-Type') || '') && r.status !== 204) { server = 'none'; throw new Away('There is no document store at this address'); } server = 'on'; return r;
   }
   const at = (kind, id) => `/${kind}/${encodeURIComponent(id)}`;
-  const DEVICE = desk?.device || (() => { const u = navigator.userAgent; return 'Browser on ' + (/Android/.test(u) ? 'Android' : /iPhone|iPad/.test(u) ? 'iOS' : /Windows/.test(u) ? 'Windows' : /Mac OS/.test(u) ? 'a Mac' : 'Linux'); })();
+  let DEVICE = desk?.device || (() => { const u = navigator.userAgent; return 'Browser on ' + (/Android/.test(u) ? 'Android' : /iPhone|iPad/.test(u) ? 'iOS' : /Windows/.test(u) ? 'Windows' : /Mac OS/.test(u) ? 'a Mac' : 'Linux'); })();
+  droid?.info().then(i => { DEVICE = i.device || DEVICE; }, () => {});
   async function listAll() { const j = await (await ask()).json(); return Array.isArray(j.files) ? j.files.filter(f => KINDS[f?.kind] && typeof f.id === 'string') : []; }
 
   /* ---- sending one document to its place. One at a time for each. */
@@ -17171,23 +17518,25 @@ const Places = (() => {
   /* A document from outside, checked and with its attachments put away. */
   async function ready(text, kind) {
     let d; try { d = JSON.parse(text); } catch { throw Error('This file is damaged, or not one of these documents'); } if (!KINDS[d?.schemaKind]) throw Error('This is not a document from one of these apps'); if (kind && d.schemaKind !== kind) throw Error(`This is a ${KINDS[d.schemaKind].noun}`);
-    if (typeof d.id !== 'string' || !/^[\w.:-]{1,120}$/.test(d.id)) d.id = fresh(kind || d.schemaKind); A.check(d); return unpack(d.schemaKind, d);
+    if (typeof d.id !== 'string' || !/^[\w.:-]{1,120}$/.test(d.id)) d.id = fresh(kind || d.schemaKind); if (d.schemaKind === A.kind) A.check(d); return unpack(d.schemaKind, d);
   }
   const fresh = kind => KINDS[kind].id + Array.from(crypto.getRandomValues(new Uint32Array(2)), n => n.toString(36)).join('');
-  function copy(d, word) { const q = JSON.parse(JSON.stringify(d)); q.id = fresh(A.kind); q.title = `${String(d.title || 'Untitled').slice(0, 160)} (${word})`; A.write(q); return q; }
+  /* Another app's document goes straight into its storage and its list; that app checks it when it opens it. */
+  function write(kind, d) { const K = KINDS[kind]; if (kind === A.kind) A.write(d); else if (K.index) saveIndexed(K.key + d.id, d, K.index, { id: d.id, title: d.title, ...K.line(d) }); else localStorage.setItem(K.key + d.id, JSON.stringify(d)); }
+  function copy(d, word, kind = A.kind) { const q = JSON.parse(JSON.stringify(d)); q.id = fresh(kind); q.title = `${String(d.title || 'Untitled').slice(0, 160)} (${word})`; write(kind, q); return q; }
 
   /* Opens a document from a place and keeps it tied to that place. Different work under the same id is kept as a copy. */
   async function take(text, place) {
     if (!(await A.flush())) throw Error('Save the open ' + KINDS[A.kind].noun + ' first'); const d = await ready(text, A.kind), id = d.id, mine = read(A.kind, id), r = rec(A.kind, id); let kept = null;
     if (mine) { const m = mark(A.kind, id); if (m !== markOf(d) && r?.mark !== m) kept = copy(mine, 'earlier, from this app'); } A.write(d); keep(A.kind, id, { ...place, mark: mark(A.kind, id), at: Date.now() }); await A.open(id); shown = id; sentRaw = raw(A.kind, id); setState('ok'); say(kept ? `Opened. Your other version is kept as “${kept.title}”` : `Opened “${d.title}”`);
   }
-  const goTo = (kind, ref) => { const a = appOf(kind); location.href = appPage((appOf(A.kind).path ? '../' : './') + a.path) + '?place=' + encodeURIComponent(ref); };
+  const pageOf = kind => appPage((appOf(A.kind).path ? '../' : './') + appOf(kind).path), goTo = (kind, ref) => { location.href = pageOf(kind) + '?place=' + encodeURIComponent(ref); };
   async function openServer(kind, id) { if (kind !== A.kind) { if (await A.flush()) goTo(kind, `server:${kind}:${id}`); return; } const r = await fetchFrom(kind, id, { type: 'server' }); await take(r.text, { type: 'server', ...r.place }); }
   async function openFile(path) {
     const f = await desk.read(path); if (f.error) throw Error(f.error); let kind; try { kind = JSON.parse(f.text).schemaKind; } catch {} if (KINDS[kind] && kind !== A.kind) { if (await A.flush()) goTo(kind, 'file:' + f.path); return; } await take(f.text, { type: 'file', path: f.path, name: f.name, stamp: f.stamp, size: f.text.length });
   }
   const tell = async fn => { try { return await fn(); } catch (e) { say(e instanceof Away ? 'The server cannot be reached. ' + why() : e.message); } };
-  const why = () => desk ? 'Check the network, Tailscale and the server address.' : 'Check the network and Tailscale.';
+  const why = () => dial ? 'Check the network, Tailscale and the server address.' : 'Check the network and Tailscale.';
 
   async function saveTo(type) {
     const id = await A.own(); if (!id) return; if (!(await A.flush())) return; const d = read(A.kind, id); if (!d) { say('There is nothing to save yet'); return; } let r = { type: 'server', rev: 0 };
@@ -17218,12 +17567,12 @@ const Places = (() => {
     const r = cur()?.r; if (!r) return ['', 'Save to…', `This ${KINDS[A.kind].noun} is saved in this app only`]; const file = r.type === 'file', name = file ? r.name : 'Server', k = r.conflict ? 'conflict' : r.gone ? 'gone' : state.k;
     return [r.type, name + ({ conflict: ': changed there too', gone: file ? ': file is missing' : ': removed there', away: ': waiting', error: ': not sent' }[k] || ''), { conflict: 'Changed here and there. Click to choose', gone: file ? `${r.path} was moved or deleted` : 'It was removed from the server', away: 'The server cannot be reached. Changes are kept here and sent when it can', error: state.msg, busy: 'Sending…' }[k] || `Saved ${file ? 'in ' + r.path : 'on the server'}`, k];
   }
-  const usable = () => able && !!A && (!!desk || server === 'on' || server === 'off' && !!cur()?.r);
+  const usable = () => able && !!A && (!!dial || server === 'on' || server === 'off' && !!cur()?.r);
   function paint() { if (!chip) return; chip.hidden = !usable(); if (chip.hidden) return; const [t, label, title, k] = words(), html = svg(t) + `<span>${h(label)}</span>`; if (chip.innerHTML !== html) chip.innerHTML = html; chip.title = title; chip.className = 'pl-chip' + (['conflict', 'gone', 'error'].includes(k) ? ' bad' : k === 'away' ? ' wait' : t ? '' : ' none') + (t === 'server' ? ' server' : ''); chip.setAttribute('aria-label', label + '. ' + title); }
   function panel(anchor) {
     const c = cur(), r = c?.r, [, , title] = words(), b = (k, l, d = '') => `<button type="button" data-p="${k}"><span>${h(l)}</span>${d ? `<small>${h(d)}</small>` : ''}</button>`, el = document.createElement('div'); el.className = 'pl-pop';
     el.innerHTML = `<p>${h(title)}${r?.at && !r.conflict && !r.gone && !['away', 'error'].includes(state.k) ? `, ${when(r.at)}` : ''}.</p><div class="ui-hits">` + (r?.conflict ? b('settle', 'Choose a version…') : '') + (r && (r.gone || ['away', 'error'].includes(state.k)) ? b(r.gone && r.type === 'file' ? 'file' : r.gone ? 'server' : 'again', r.gone ? 'Save it there again' : 'Try now') : '')
-      + b('open', 'Open…', desk ? 'Ctrl+O' : 'from the server') + (desk ? b('file', r?.type === 'file' ? 'Save as another file…' : 'Save to a file…', 'Ctrl+Shift+S') : '') + (r?.type === 'server' ? '' : b('server', 'Save to the server', server === 'off' ? 'when it can be reached' : '')) + (r?.type === 'file' ? b('show', 'Show the file in its folder') : '') + (r ? b('stop', r.type === 'file' ? 'Stop saving to this file' : 'Stop saving to the server', 'stays in this app') : '') + (desk ? b('address', 'Server address…', { on: 'connected', off: 'not connected', none: 'not set' }[server] || '') : '') + '</div>';
+      + b('open', 'Open…', desk ? 'Ctrl+O' : 'from the server') + (desk ? b('file', r?.type === 'file' ? 'Save as another file…' : 'Save to a file…', 'Ctrl+Shift+S') : '') + (r?.type === 'server' ? '' : b('server', 'Save to the server', server === 'off' ? 'when it can be reached' : '')) + (r?.type === 'file' ? b('show', 'Show the file in its folder') : '') + (r ? b('stop', r.type === 'file' ? 'Stop saving to this file' : 'Stop saving to the server', 'stays in this app') : '') + (dial ? b('address', 'Server address…', { on: 'connected', off: 'not connected', none: 'not set' }[server] || '') : '') + '</div>';
     el.onclick = e => { const k = e.target.closest('[data-p]')?.dataset.p; if (!k) return; UI.close(); ({ open: openDialog, file: () => tell(() => saveTo('file')), server: () => tell(() => saveTo('server')), settle, again: () => send(), show: () => desk.show(r.path), stop: () => { forget(A.kind, c.id); setState(''); say(r.type === 'file' ? 'The file stays as it is. Changes are saved in this app only' : 'The server keeps its version. Changes are saved in this app only'); }, address })[k](); };
     UI.open(anchor, el, { width: 330, label: 'Where this is saved' });
   }
@@ -17241,7 +17590,7 @@ const Places = (() => {
         + `<h3>On the server</h3>${there === null ? `<p class="pl-none">${h(msg)}</p>` : lines(own) + (rest.length ? (own.length ? '<h4>From the other apps</h4>' : '') + lines(rest) : '') || `<p class="pl-none">${q ? 'Nothing on the server has that in its name.' : 'Nothing is saved on the server yet.'}</p>`}`;
       const n = unsent().length; dlg.querySelector('footer').innerHTML = there && n ? `<button type="button" data-o="all">Save everything in this app to the server (${n})</button>` : '';
     };
-    const load = async () => { try { there = await listAll(); } catch (e) { there = null; msg = !desk ? 'The server cannot be reached. ' + why() : server === 'none' ? 'No server address is set. Add one from the button beside the name of your work.' : 'The server cannot be reached. ' + why() + ' Your files here still open.'; } if (dlg.open) draw(); paint(); };
+    const load = async () => { try { there = await listAll(); } catch (e) { there = null; msg = server === 'none' && dial ? 'No server address is set. Add one from the button beside the name of your work.' : 'The server cannot be reached. ' + why() + (desk ? ' Your files here still open.' : ''); } if (dlg.open) draw(); paint(); };
     dlg.querySelector('input').oninput = e => { q = e.target.value.trim().toLowerCase(); draw(); }; dlg.addEventListener('keydown', e => e.stopPropagation()); dlg.onclose = () => dlg.remove();
     dlg.onclick = async e => {
       const b = e.target.closest('button'); if (e.target === dlg || b?.dataset.o === 'close') { dlg.close(); return; } if (!b) return; const { o, file, server: s, del } = b.dataset;
@@ -17251,8 +17600,10 @@ const Places = (() => {
     document.body.append(dlg); if (desk) recent = (await desk.recent()).filter(x => KINDS[x.kind]); draw(); dlg.showModal(); if (innerWidth > 700) dlg.querySelector('input').focus(); load();
   }
   const cut = s => { const i = s.indexOf(':'); return [s.slice(0, i), s.slice(i + 1)]; };
-  /* Work that is in this app only. Examples and the starting floor plans are not anybody's work. */
-  function unsent() { const out = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), kind = Object.keys(KINDS).find(n => k.startsWith(KINDS[n].key)); if (!kind) continue; const id = k.slice(KINDS[kind].key.length); if (!/^[\w.:-]{1,120}$/.test(id) || kind === 'floorplan' && !/^p/.test(id) || rec(kind, id)) continue; const d = read(kind, id); if (d && !d.example && !d.demo && d.id === id) out.push([kind, id]); } return out; }
+  /* Every document kept here, of all the apps. Examples and the starting floor plans are not anybody's work. */
+  function docs() { const out = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), kind = Object.keys(KINDS).find(n => k.startsWith(KINDS[n].key)), id = kind && k.slice(KINDS[kind].key.length); if (kind && /^[\w.:-]{1,120}$/.test(id) && !(kind === 'floorplan' && !/^p/.test(id))) out.push([kind, id]); } return out; }
+  /* Work that is in this app only. */
+  const unsent = () => docs().filter(([kind, id]) => { if (rec(kind, id)) return false; const d = read(kind, id); return d && !d.example && !d.demo && d.id === id; });
   async function sendEverything() {
     if (!(await A.flush())) return; let n = 0, bad = 0; for (const [kind, id] of unsent()) { keep(kind, id, { type: 'server', rev: 0, mark: '' }); const a = await push(kind, id); if (a.k === 'ok') n++; else { if (a.k === 'error') { forget(kind, id); bad++; } if (a.k === 'away') break; } }
     shown = null; say(`${n} saved to the server${bad ? `, ${bad} could not be sent because an attachment is missing` : ''}`); tick();
@@ -17260,9 +17611,9 @@ const Places = (() => {
 
   /* ---- the address of the server, in the Windows app */
   async function address() {
-    const now = await desk.server(), d = document.createElement('dialog'); d.className = 'pl-dlg pl-ask'; d.innerHTML = `<form><h2>Server address</h2><p>The computer that runs Linkboard for your devices. Leave it empty to work on this computer only.</p><input class="ui-search" name="url" value="${h(now)}" placeholder="http://my-server:4200" aria-label="Server address" spellcheck="false" autocomplete="off"><p class="pl-say" role="status"></p><div class="pl-btns"><button type="submit" class="primary">Connect</button><button type="button" data-k>Cancel</button></div></form>`;
+    const now = await dial.server(), d = document.createElement('dialog'); d.className = 'pl-dlg pl-ask'; d.innerHTML = `<form><h2>Server address</h2><p>The computer that runs Linkboard for your devices. Leave it empty to work on this computer only.</p><input class="ui-search" name="url" value="${h(now)}" placeholder="http://my-server:4200" aria-label="Server address" spellcheck="false" autocomplete="off"><p class="pl-say" role="status"></p><div class="pl-btns"><button type="submit" class="primary">Connect</button><button type="button" data-k>Cancel</button></div></form>`;
     const out = d.querySelector('.pl-say'), form = d.querySelector('form'); d.querySelector('[data-k]').onclick = () => d.close(); d.addEventListener('keydown', e => e.stopPropagation()); d.onclose = () => { d.remove(); paint(); };
-    form.onsubmit = async e => { e.preventDefault(); out.textContent = 'Connecting…'; const a = await desk.setServer(form.url.value.trim()); if (a.error) { out.textContent = a.error; return; } server = 'unknown'; if (!a.url) { server = 'none'; d.close(); return; } try { const n = (await listAll()).length; d.close(); say(`Connected. ${n} document${n === 1 ? '' : 's'} on the server`); sweep(); send(); } catch { out.textContent = 'Saved, but the server did not answer. ' + why(); } }; document.body.append(d); d.showModal();
+    form.onsubmit = async e => { e.preventDefault(); out.textContent = 'Connecting…'; const a = await dial.setServer(form.url.value.trim()); if (a.error) { out.textContent = a.error; return; } server = 'unknown'; if (!a.url) { server = 'none'; d.close(); return; } try { const n = (await listAll()).length; d.close(); say(`Connected. ${n} document${n === 1 ? '' : 's'} on the server`); sweep(); send(); } catch { out.textContent = 'Saved, but the server did not answer. ' + why(); } }; document.body.append(d); d.showModal();
   }
 
   /* ---- keeping up. The document is compared with what was last sent, so the apps need not say when they save. */
@@ -17277,7 +17628,7 @@ const Places = (() => {
   const greet = () => { if (!document.hidden && A) { look(); } };
 
   function start(adapter) {
-    if (!able) return; A = adapter; const anchor = A.anchor(); chip = document.createElement('button'); chip.type = 'button'; chip.hidden = true; chip.id = 'place'; chip.setAttribute('aria-haspopup', 'dialog'); chip.onclick = () => cur()?.r?.conflict ? settle() : panel(chip); anchor.after(chip);
+    A = adapter; if (!able) return; const anchor = A.anchor(); chip = document.createElement('button'); chip.type = 'button'; chip.hidden = true; chip.id = 'place'; chip.setAttribute('aria-haspopup', 'dialog'); chip.onclick = () => cur()?.r?.conflict ? settle() : panel(chip); anchor.after(chip);
     listAll().catch(() => {}).finally(() => { paint(); if (askedPlace) tell(() => askedPlace.startsWith('file:') ? desk ? openFile(askedPlace.slice(5)) : 0 : openServer(...cut(askedPlace.slice(7)))); sweep(); tick(); });
     setInterval(tick, 1200); setInterval(greet, 25000); addEventListener('focus', greet); addEventListener('online', () => { sweep(); send(); }); addEventListener('storage', e => { if (e.key?.startsWith('place.')) paint(); });
     if (!desk) { document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 's' && cur()?.r && !A.busy?.()) { e.preventDefault(); e.stopPropagation(); saveNow(); } }, true); return; }
@@ -17288,21 +17639,484 @@ const Places = (() => {
   async function saveNow() { if (!(await A.flush())) return; if (cur()?.r?.conflict) { settle(); return; } const a = await send(), r = cur()?.r; say(a.k === 'ok' ? `Saved ${r.type === 'file' ? 'in ' + r.name : 'on the server'}` : a.k === 'away' ? 'Saved here. The server gets it when it can be reached' : a.msg || words()[2]); }
   /* What the apps put in their own menus. */
   const menu = () => !usable() ? [] : [{ label: desk ? 'Open a file, or from the server…' : 'Open from the server…', d: desk ? 'Ctrl+O' : '', fn: openDialog }, desk && { label: 'Save to a file…', d: 'Ctrl+Shift+S', fn: () => tell(() => saveTo('file')) }, cur()?.r?.type !== 'server' && { label: 'Save to the server', fn: () => tell(() => saveTo('server')) }].filter(Boolean);
-  return { start, menu, open: openDialog, get on() { return usable(); } };
+  /* ---- what two connected devices need (shared/pair.js) */
+  const versions = {
+    docs, raw, read, mark, markOf, pageOf, appOf, eachFile, files, noun: kind => KINDS[kind].noun, app: () => A, typing, record: rec, push: (kind, id) => A.kind === kind && A.id() === id ? send() : push(kind, id),
+    listed(kind) { try { return new Map(JSON.parse(store.get(KINDS[kind].index) || '[]').map(x => [x.id, x.updated])); } catch { return new Map(); } },
+    /* One particular version from the server. Null when it is not to be had. */
+    async get(kind, id, rev) { try { const a = await ask(`${at(kind, id)}?rev=${rev}`, {}, 120000); return !a.ok || +a.headers.get('X-Rev') !== rev ? null : await ready(await a.text(), kind); } catch { return null; } },
+    /* Puts a version in this app. Work here that is nowhere else is kept as a copy. `known`: what this version came from. */
+    async put(kind, d, rev, show, known) {
+      if (kind === A.kind) await A.flush(); const { id } = d, mine = read(kind, id), r = rec(kind, id), m = mine && mark(kind, id), kept = mine && m !== markOf(d) && r?.mark !== m && m !== known ? copy(mine, 'my version', kind) : null;
+      write(kind, d); if (rev) keep(kind, id, { type: 'server', rev, mark: mark(kind, id), at: Date.now() }); if (show) { await A.open(id); shown = id; sentRaw = raw(kind, id); } return kept?.title || null;
+    }
+  };
+  return { start, menu, versions, open: openDialog, get on() { return usable(); } };
 })();
 if (window.desktop) window.prompt = (text, value) => window.desktop.prompt(String(text ?? ''), String(value ?? ''));
+
+/* ------------------------------------------------------------------ two devices, one talk
+   A link carries messages between a tablet and a laptop. What carries them is a port: Bluetooth in the
+   Android app (the tablet waits) or in the Windows app (the laptop connects). Messages are JSON, one to a line.
+   Bluetooth can take a long time to say that the other device is gone, so both sides send a beat every two
+   seconds, and a link that has been silent for seven is dropped and made again. */
+const LINK_BEAT = 2000, LINK_DEAD = 7000;
+const linkPorts = {
+  tablet() {
+    const b = window.Capacitor.Plugins.BluetoothLink; let n = 0, on = null;
+    return {
+      role: 'tablet',
+      async start(to) {
+        on = to;
+        b.addListener('link', m => { if (m.what === 'connected') { if (m.n !== n) { n = m.n; on.up(m.name); } } else if (m.what === 'stopped') { n = 0; on.down('off'); } else if (m.n === n) { n = 0; on.down('lost'); } });
+        b.addListener('line', m => { if (m.n === n) on.line(m.text); });
+      },
+      /* What an earlier page left connected, or waiting: a change of app does not end it. */
+      async resume() { const s = await b.resume().catch(() => ({})); if (s.n && s.n !== n) { n = s.n; on.up(s.name, true); } return !!s.open; },
+      ready: () => b.state(), allow: () => b.allow(), turnOn: () => b.turnOn(), visible: () => b.showToOthers(), settings: () => b.settings(),
+      async open() { n = 0; try { await b.open(); return null; } catch (e) { return e.code || 'FAILED'; } },
+      send: text => b.send({ text }).then(() => true, () => false), drop: () => b.drop(), close: () => b.close()
+    };
+  },
+  laptop() {
+    const t = window.desktop.tablet; let n = 0, on = null, name = '', early = [];
+    const take = m => { if (n < 0) { early.push(m); return; } if (m.n !== n) return; if (m.what === 'line') on.line(m.text); else if (m.what === 'connected') on.up(name); else { n = 0; on.down(m.what, m); } };
+    return {
+      role: 'laptop',
+      async start(fns) { on = fns; t.on(take); },
+      async resume(device) { const got = await t.resume().catch(() => 0); if (got) { n = got; name = device.name; on.up(name, true); } return !!got; },
+      ready: () => t.list(), settings: () => t.settings(),
+      /* The first news can overtake the answer that says which connection it is about, so it is held until then. */
+      async open(device) { name = device.name; n = -1; early = []; n = await t.connect(device.address).catch(() => 0); for (const m of early.splice(0)) take(m); return n ? null : 'FAILED'; },
+      send: text => t.send(text), drop: async () => { n = 0; await t.close(); on.down('lost'); }, close: async () => { n = 0; await t.close(); }
+    };
+  }
+};
+/* The other device may load another page without the connection ending. The new page says hello and asks for one back (`re`). */
+function makeLink(port, { hello, up, down, moved, message }) {
+  let on = false, met = false, heard = 0, said = 0, quiet = 0, pings = 0, timer = 0, tail = Promise.resolve(true); const waiting = new Map();
+  const send = m => write(JSON.stringify(m)), write = text => { if (!on) return Promise.resolve(false); said = performance.now(); return tail = tail.then(() => on && port.send(text), () => false); };
+  const ended = (why, more) => { const was = on; on = met = false; clearInterval(timer); for (const done of waiting.values()) done(NaN); waiting.clear(); down(why, more, was); };
+  const beat = () => { const t = performance.now(); if (t < quiet) { heard = t; return; } if (t - heard > LINK_DEAD) { port.drop(); return; } if (t - said >= LINK_BEAT - 100) send({ t: 'beat' }); };
+  const L = {
+    get on() { return on; }, send, write,
+    start: () => port.start({
+      up(name, again) { on = true; met = false; heard = said = performance.now(); quiet = 0; tail = Promise.resolve(true); clearInterval(timer); timer = setInterval(beat, LINK_BEAT); L.name = name; send({ t: 'hello', ...hello(), ...(again && { re: 1 }) }); },
+      down: ended,
+      line(text) {
+        heard = performance.now(); let m; try { m = JSON.parse(text); } catch { return; }
+        if (m.t === 'ping') send({ t: 'pong', n: m.n }); else if (m.t === 'pong') { waiting.get(m.n)?.(performance.now()); waiting.delete(m.n); }
+        else if (m.t === 'quiet') quiet = performance.now() + m.ms; else if (m.t === 'hello') { quiet = 0; if (met) moved?.(); met = true; if (m.re) send({ t: 'hello', ...hello() }); up(m, L.name); } else if (m.t !== 'beat') message(m);
+      }
+    }),
+    /* there and back, in milliseconds. NaN when nothing came back. */
+    ping(extra) { if (!on) return Promise.resolve(NaN); const n = ++pings, t = performance.now(); return new Promise(ok => { const late = setTimeout(() => { waiting.delete(n); ok(NaN); }, 6000); waiting.set(n, at => { clearTimeout(late); ok(at - t); }); send({ t: 'ping', n, ...extra }); }); },
+    /* No beats for a while, on either side: Bluetooth goes to sleep then, and waking it takes time. */
+    hush(ms) { send({ t: 'quiet', ms }); quiet = performance.now() + ms; }
+  };
+  return L;
+}
+
+/* ------------------------------------------------------------------ getting two devices connected, and connected again
+   The tablet waits; the laptop chooses a paired tablet once and from then on keeps trying it. Used by
+   the connection between the apps (pair.js). `view` gives what to say and which buttons to show, `press` does what they say. */
+/* What Windows calls the ways a connection can fail. */
+const LINK_REASON = { 10049: 'The tablet answered, but Linkboard is not open on it.', 10050: 'Bluetooth is off on this laptop.', 10047: 'This laptop has no Bluetooth that Windows can use.', 10060: 'The tablet did not answer. Is it on, near and waiting for the laptop?', 10064: 'The tablet did not answer. Is it on, near and waiting for the laptop?', 10061: 'The tablet refused the connection. Is it waiting for the laptop?', 10013: 'Windows did not allow the connection. Remove the tablet in Bluetooth settings and pair it again.' };
+function makeJoin(port, link, { kept, keep, changed, words, resume }) {
+  const tablet = port.role === 'tablet', B = (act, text, cls = '') => `<button type="button" data-act="${act}" class="${cls}">${text}</button>`;
+  let device = kept.device || null, list = null, ready = null, refused = false, opened = false, why = null, retry = 0, looking = false, found = [], idle = true, fails = 0;
+  const reason = () => why && (LINK_REASON[why.code] || `${why.text || 'It did not connect.'}${why.code ? ` (${why.code})` : ''}`);
+  function next(how) { clearTimeout(retry); if (idle) return; if (tablet) { if (how === 'off') opened = false; retry = setTimeout(look, 600); } else if (device) retry = setTimeout(() => to(device), how !== 'failed' ? 500 : ++fails < 20 ? 1500 : 10000); }
+  /* The tablet: what is still missing before it can wait. Asked again until the laptop is there. */
+  async function look() {
+    clearTimeout(retry); if (looking || link.on || idle) return; looking = true;
+    try { ready = await port.ready(); if (ready.supported && ready.allowed && ready.on && (!opened || !ready.open) && !idle) { const e = await port.open(); opened = !e; why = e ? { text: 'Bluetooth did not start listening. Trying again.' } : null; } else if (!ready.on) opened = false; } catch (e) { why = { text: String(e.message || e) }; }
+    looking = false; changed(); if (!link.on && !idle) retry = setTimeout(look, 2500);
+  }
+  async function to(d) { clearTimeout(retry); device = d; changed(); const e = await port.open(d); if (e) { why = { code: 0, text: 'The Bluetooth part of the app did not start' }; next('failed'); changed(); } }
+  async function search() { list = null; changed(); try { list = await port.ready(); } catch (e) { list = { error: 'helper', text: e.message }; } changed(); }
+  return {
+    get device() { return device; }, get idle() { return idle; },
+    async begin() { idle = false; if (resume && (tablet || device) && await port.resume(device)) { if (tablet) opened = true; else return; } if (idle) return; if (tablet) look(); else if (device) to(device); else search(); },
+    async end() { idle = true; opened = false; why = null; clearTimeout(retry); await port.close(); },
+    up() { fails = 0; if (!tablet) { kept.device = device; keep(); } why = null; },
+    down(how, more) { if (how === 'failed') why = more; next(how); },
+    async press(b) {
+      if (b.dataset.dev) { why = null; to(found[+b.dataset.dev]); return true; } const act = b.dataset.act;
+      if (act === 'allow') { ready = await port.allow().catch(() => ready); refused = !ready?.allowed; changed(); look(); } else if (act === 'turnOn') { await port.turnOn().catch(() => {}); look(); } else if (act === 'visible') port.visible().catch(() => {}); else if (act === 'settings') port.settings(); else if (act === 'search') search();
+      else if (act === 'other') { clearTimeout(retry); device = null; why = null; delete kept.device; keep(); if (link.on) await port.drop(); else await port.close(); search(); } else return false; return true;
+    },
+    /* [a few words, how it is going, what to show] */
+    view(lost) {
+      found = [];
+      if (tablet) {
+        if (!ready) return ['Starting', 'busy', why ? `<h2>Bluetooth did not start</h2><p>${esc(reason())}</p>` : '<h2>Starting Bluetooth</h2>']; if (!ready.supported) return ['No Bluetooth', '', '<h2>This device has no Bluetooth</h2>'];
+        if (!ready.allowed) return ['Permission needed', 'busy', `<h2>Allow Bluetooth</h2><p>${refused ? 'Android did not give permission. In Android settings, open Apps → Linkboard → Permissions → Nearby devices, and choose Allow.' : 'Android asks whether Linkboard may use nearby devices. That is how the laptop connects.'}</p>${B('allow', 'Allow', 'primary')}`];
+        if (!ready.on) return ['Bluetooth is off', 'busy', `<h2>Bluetooth is off</h2>${B('turnOn', 'Turn on Bluetooth', 'primary')}`];
+        return ['Waiting for the laptop', 'busy', `<h2>Waiting for the laptop</h2>${why ? `<p>${esc(reason())}</p>` : ''}${words.first ? `<p>${words.first}</p>` : ''}<p>This tablet is called <b>${esc(ready.name || 'unknown')}</b>.</p><p>The first time, pair the two:</p><ol><li>On the laptop, ${words.open} and press <b>Bluetooth settings</b>, then <b>Add device</b>.</li><li>Press <b>Make visible</b> here, then choose this tablet on the laptop. Accept the same code on both.</li><li>Back in the app on the laptop, choose this tablet.</li></ol>${B('visible', 'Make visible for 3 minutes', words.first ? '' : 'primary')}${B('settings', 'Bluetooth settings')}`];
+      }
+      if (device) return [lost ? 'Reconnecting' : 'Connecting', 'busy', `<h2>${lost ? 'Lost the tablet. Reconnecting' : `Connecting to ${esc(device.name)}`}</h2><p>${esc(reason() || (lost ? words.alone : 'This can take a few seconds.'))}</p>${B('other', 'Choose another tablet')}${B('settings', 'Bluetooth settings')}`];
+      if (!list) return ['Looking', 'busy', '<h2>Looking for paired devices</h2>'];
+      if (list.error) return ['Not available', '', list.error === 'windows' ? '<h2>This needs Windows</h2><p>The laptop side only works in the Windows app.</p>' : `<h2>The Bluetooth part did not start</h2><p>Windows or its virus scanner may have stopped LinkboardBluetooth.exe. (${esc(list.text)})</p>${B('search', 'Try again', 'primary')}`];
+      if (!list.on) return ['Bluetooth is off', '', `<h2>Bluetooth is off or missing</h2><p>Turn it on for this laptop, then look again.</p>${B('settings', 'Bluetooth settings', 'primary')}${B('search', 'Look again')}`];
+      found = [...list.devices].sort((a, b) => (a.kind === 4) - (b.kind === 4)); /* headphones and speakers last */
+      return ['Not connected', '', `<h2>${found.length ? 'Choose the tablet' : 'No paired devices yet'}</h2>${found.map((d, i) => `<button type="button" class="dev" data-dev="${i}"><span>${esc(d.name || d.address)}</span>${d.connected ? '<small>nearby</small>' : ''}</button>`).join('')}<p style="margin-top:14px">${found.length ? 'Not in the list? Pair it first:' : 'Pair the tablet first:'}</p><ol><li>On the tablet, ${words.open} and press <b>Make visible</b>.</li><li>Press <b>Bluetooth settings</b> below, then <b>Add device</b>, and choose the tablet. In Windows 11, if it is not shown, set <b>Bluetooth devices discovery</b> to <b>Advanced</b>.</li><li>Come back and press <b>Look again</b>.</li></ol>${B('settings', 'Bluetooth settings')}${B('search', 'Look again')}`];
+    }
+  };
+}
+
+/* ------------------------------------------------------------------ sending a document to the other device
+   In small pieces, so that everything else still gets through, and never far ahead of what has arrived. Only what the
+   other side lacks goes, and an attachment that arrived whole is kept if the rest does not make it.
+   `pipe` is { write(text), piece, ahead }: Bluetooth, or Wi-Fi for something large. */
+const DeviceFiles = (() => {
+  const squeezed = new Map(), through = (blob, how) => new Response(blob.stream().pipeThrough(how)).blob();
+  /* smaller when that helps; remembered, because the size is needed before the person chooses */
+  async function squeeze(key, blob) {
+    const was = squeezed.get(key); if (was?.of === blob.size) return was;
+    const z = await through(blob, new CompressionStream('gzip')), r = z.size < blob.size * .95 ? { of: blob.size, blob: z, z: true } : { of: blob.size, blob, z: false };
+    squeezed.set(key, r); if (squeezed.size > 40) squeezed.delete(squeezed.keys().next().value); return r;
+  }
+  const text64 = async blob => { const a = new Uint8Array(await blob.arrayBuffer()), out = []; for (let i = 0; i < a.length; i += 8192) out.push(String.fromCharCode(...a.subarray(i, i + 8192))); return btoa(out.join('')); };
+  const from64 = s => { const t = atob(s), a = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) a[i] = t.charCodeAt(i); return a; };
+  const docPart = (d, mark) => squeeze('doc ' + mark, new Blob([JSON.stringify(d)]));
+  let n = 0, out = null, into = null;
+  /* Attachments are kept by the app they belong to. What code can make again is never sent. */
+  const V = () => Places.versions, made = id => typeof FILES === 'object' && !!FILES.made[id], get = async (kind, id) => { const b = await V().files(kind).get(id).catch(() => null); return b instanceof Blob ? b : null; };
+  function ids(d) { const out = new Set(); V().eachFile(d, (x, k) => { if (k !== 'asset') out.add(x[k]); }); return [...out].filter(id => !made(id)); }
+
+  async function list(kind, d) { const files = []; for (const id of ids(d)) { const b = await get(kind, id); if (b) files.push([id, b.size]); } return files; }
+  async function lacks(kind, files) { const out = []; for (const [id, size] of files) if ((await get(kind, id))?.size !== size) out.push(id); return out; }
+  /* how much it is on the way */
+  async function weight(kind, d, mark, some) { let sum = (await docPart(d, mark)).blob.size; for (const id of some) { const b = await get(kind, id); if (b) sum += (await squeeze(id, b)).blob.size; } return sum; }
+
+  /* `info` says what it is: { kind, mark, title, keep, rev, … }. The other side gets it back with the document. */
+  async function send(pipe, d, info, some, tell) {
+    stop(); const x = ++n + '-' + Math.random().toString(36).slice(2, 6), me = out = { x, sent: 0, got: 0, wake: null, over: false };
+    const done = new Promise((ok, no) => { me.end = e => { if (me.over) return; me.over = true; if (out === me) out = null; me.wake?.(); e ? no(Error(e)) : ok(); }; }); done.catch(() => {});
+    const parts = []; for (const id of some) { const b = await get(info.kind, id); if (!b) throw Error('An attachment is missing'); parts.push({ id, type: b.type, ...await squeeze(id, b) }); } parts.push({ id: null, ...await docPart(d, info.mark) });
+    const total = parts.reduce((a, p) => a + p.blob.size, 0), say = m => pipe.write(JSON.stringify(m)); me.tell = () => tell?.(me.got, total); me.tell();
+    if (!me.over) await say({ t: 'doc', x, total, ...info, parts: parts.map(p => ({ id: p.id, type: p.type, z: p.z, n: p.blob.size, of: p.of })) });
+    for (const p of parts) for (let at = 0; at < p.blob.size && !me.over; at += pipe.piece) {
+      while (me.sent - me.got > pipe.ahead && !me.over) await new Promise(r => { me.wake = r; });
+      if (me.over) break; const cut = p.blob.slice(at, at + pipe.piece); if (!await say({ t: 'part', x, s: await text64(cut) })) me.end('The connection was lost'); me.sent += cut.size;
+    }
+    return done;
+  }
+  async function take(m, pipe, { arrived, tell, failed }) {
+    if (m.t === 'got') { if (out?.x === m.x) { out.got = m.n; out.tell(); out.wake?.(); } return; }
+    if (m.t === 'done') { if (out?.x === m.x) out.end(m.e || null); return; }
+    if (m.t === 'doc') { into = { ...m, i: 0, have: 0, n: 0, bits: [], tail: Promise.resolve(), doc: null }; tell?.(0, m.total); return; }
+    if (m.t !== 'part' || into?.x !== m.x) return;
+    const w = into, bit = from64(m.s), p = w.parts[w.i], say = a => pipe.write(JSON.stringify(a)); w.bits.push(bit); w.have += bit.length; w.n += bit.length; tell?.(w.n, w.total); say({ t: 'got', x: m.x, n: w.n }); if (w.have < p.n) return;
+    const raw = new Blob(w.bits, { type: p.type || '' }); w.bits = []; w.have = 0; w.i++; const last = w.i === w.parts.length; if (last) into = null;
+    w.tail = w.tail.then(async () => {
+      const blob = p.z ? new Blob([await through(raw, new DecompressionStream('gzip'))], { type: p.type || '' }) : raw; if (blob.size !== p.of) throw Error('A part arrived damaged'); if (!p.id) { w.doc = await blob.text(); return; }
+      if (w.kind !== 'drawing' && typeof FILES === 'object') { FILES.mem.set(p.id, blob); const u = FILES.urls.get(p.id); if (u) { URL.revokeObjectURL(u); FILES.urls.delete(p.id); } } if (w.keep) await V().files(w.kind).put(p.id, blob);
+    });
+    if (!last) { w.tail.catch(() => {}); return; }
+    try { await w.tail; const d = JSON.parse(w.doc); if (Places.versions.markOf(d) !== w.mark) throw Error('It arrived damaged'); await arrived(d, w); say({ t: 'done', x: w.x }); } catch (e) { say({ t: 'done', x: w.x, e: e.message }); failed?.(e.message); }
+  }
+  function stop(why = 'Stopped') { out?.end(why); into = null; }
+  return { ids, list, lacks, weight, send, take, stop, get busy() { return !!(out || into); }, types: ['doc', 'part', 'got', 'done'] };
+})();
+
+/* ------------------------------------------------------------------ a tablet and a laptop, connected
+   The same in every app, and it stays connected when either one changes app. Each shows which documents are the same on
+   both and can bring the others into step, whichever app they belong to. What is open on one can be opened on the other,
+   at the same place, and while both have it open each change goes across by itself. A talk on both is in
+   sidequest/two-devices.js, a parts list on two screens in partlist/screens.js. See docs/TWO-DEVICES.md for the rules.
+
+   `app` says what the page can do, all of it optional but `page`:
+     page, off            which app this is, and whether there is nothing to connect here
+     chip(el)             puts the button that shows the connection in the title bar
+     at(), to(at, exact)  where a person is in the open document, and going there. `exact`: it is this same screen, so
+                          everything can be put back as it was
+     using()              somebody is typing where a change from the other device would get in the way
+     presenting(), taken()   a talk is on, or about to be
+     hello(), up(m, gone), fell(), down(was), message(m), H   its own part in the messages
+     state(), row(…), foot(), press(act, id)                  its own part in what is shown */
+function makePair(app) {
+  const K = window.Capacitor?.Plugins, role = app.off || window.parent !== window ? null : nativeApp && K?.BluetoothLink ? 'tablet' : window.desktop?.tablet ? 'laptop' : null, tablet = role === 'tablet', other = tablet ? 'laptop' : 'tablet';
+  if (!role) return { role: null, menu: () => [], label: () => null, say: () => false, on: false };
+  const V = Places.versions, box = { get(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } }, KEY = 'sidequest.twin';
+  const kept = box.get(KEY), keep = () => box.set(KEY, kept), nap = ms => new Promise(r => setTimeout(r, ms)), cap = s => s[0].toUpperCase() + s.slice(1), once = sessionStorage, presenting = () => !!app.presenting?.(), taken = () => !!app.taken?.();
+  kept.base ||= {};
+  const port = linkPorts[role](), held = new Map() /* the versions at hand, by fingerprint */;
+  let started = false, active = false, peer = null, version = '', control = once.getItem('pair.control') !== 'off' /* the laptop lets the tablet in */, lostAt = 0;
+  (tablet ? K.AppUpdates : window.desktop.updates)?.installed?.().then(r => { version = r.version; }, () => {});
+
+  /* ================================================================ which documents are the same on both
+     A version is known by a fingerprint of what is in it. Each device tells the other what it has, and both compare. */
+  const keyOf = (kind, id) => kind === 'deck' ? id : kind + '/' + id, open = () => { const A = V.app(), id = A?.id(); return id ? { kind: A.kind, id, key: keyOf(A.kind, id), title: A.title() } : null; };
+  const about = (kind, id) => { const r = V.record(kind, id), m = V.mark(kind, id), d = V.read(kind, id); return { updated: d?.updated || d?.updatedAt || V.listed(kind).get(id) || 0, rev: r?.type === 'server' ? r.rev || 0 : 0, clean: !!m && r?.type === 'server' && r.mark === m, base: kept.base[keyOf(kind, id)] || null }; };
+  const hold = (mark, kind, d) => { held.delete(mark); held.set(mark, { kind, d }); while (held.size > 6) held.delete(held.keys().next().value); };
+  const mine = new Map(), far = new Map(); let scanned = false, told = false, scanning = null, scanAgain = false, scanT = 0;
+  const line = ({ raw: _r, rec: _c, ...e }) => ({ ...e, base: kept.base[e.key] || null });
+  function scan(all) { if (scanning) { scanAgain ||= all ? 'all' : true; return scanning; } return scanning = look(all).catch(e => console.error('compare', e)).then(() => { scanning = null; if (scanAgain) { const a = scanAgain === 'all'; scanAgain = false; return scan(a); } }); }
+  const soon = ms => { clearTimeout(scanT); scanT = setTimeout(scan, ms); };
+  async function look(all) {
+    if (!link.on || presenting() && !all) return; const list = V.docs(), here = new Set(list.map(x => keyOf(...x))), out = [], gone = [...mine.keys()].filter(k => !here.has(k)); for (const k of gone) mine.delete(k);
+    for (const [kind, id] of list) {
+      const key = keyOf(kind, id), raw = V.raw(kind, id), rec = JSON.stringify(V.record(kind, id)), was = mine.get(key); if (was?.raw === raw && was.rec === rec) continue; const d = V.read(kind, id); if (!d || d.demo || d.example) continue; const files = await DeviceFiles.list(kind, d), has = new Set(files.map(f => f[0]));
+      mine.set(key, { raw, rec, key, kind, id, title: d.title, mark: V.mark(kind, id), ...about(kind, id), files, miss: DeviceFiles.ids(d).filter(f => !has.has(f)) }); out.push(key); await nap(0);
+    }
+    scanned = true; const send = all ? [...mine.keys()] : out; if (link.on && (all || out.length || gone.length)) {
+      agree(); for (let i = 0; i === 0 || i < send.length; i += 25) link.send({ t: 'have', first: !!all && !i, last: i + 25 >= send.length, list: send.slice(i, i + 25).map(k => line(mine.get(k))), gone: i ? [] : gone }); paint();
+    } settle();
+  }
+  function heardHave(m) { if (m.first) { far.clear(); told = false; } for (const e of m.list) far.set(e.key, e); for (const k of m.gone) far.delete(k); if (m.last) told = true; agree(); paint(); settle(); }
+  /* What both had the last time they were the same tells later which of them has changed. */
+  function agree() { let n = 0; for (const [k, a] of mine) if (far.get(k)?.mark === a.mark && kept.base[k] !== a.mark) { kept.base[k] = a.mark; n++; } if (n) { const all = Object.keys(kept.base); if (all.length > 400) for (const k of all) if (!mine.has(k) && !far.has(k)) delete kept.base[k]; keep(); } }
+  /* Seen from here: does the newer one go out or come in? Work on both sides since they last agreed is nobody's to overwrite. */
+  function newer(a, b) {
+    if (b.mark === a.base) return 'send'; if (a.mark === b.base) return 'get'; if (a.rev && b.rev) { if (a.rev > b.rev && b.clean || a.rev === b.rev && b.clean && !a.clean) return 'send'; if (b.rev > a.rev && a.clean || a.rev === b.rev && a.clean && !b.clean) return 'get'; } return 'both';
+  }
+  function stateOf(key) {
+    const a = mine.get(key), b = far.get(key); if (!b) return { k: 'send', only: true }; if (!a) return { k: 'get', only: true }; if (a.mark !== b.mark) return { k: newer(a, b) };
+    const has = (e, ids) => e.files.some(([f]) => ids.includes(f)); return has(a, b.miss) ? { k: 'send', files: true } : has(b, a.miss) ? { k: 'get', files: true } : { k: 'same' };
+  }
+  /* What is open here is told to the other one. While both have the same document open, a change goes across as soon as it is saved. */
+  const both = () => { const o = open(); return o && peer?.open?.key === o.key ? o.key : null; }; let toldOpen = '', lastRaw = null, ticks = 0;
+  function tellOpen() { const o = open(), t = JSON.stringify(o); if (t !== toldOpen && link.on) { toldOpen = t; link.send({ t: 'now', open: o }); lastRaw = null; paint(); app.pairOpen?.(); soon(60); } }
+  setInterval(() => {
+    if (!peer?.ok) return; tellOpen(); if (Date.now() - kept.on > 36e5) { kept.on = Date.now(); keep(); } if (presenting()) return;
+    if (both()) { const o = open(), raw = V.raw(o.kind, o.id); if (raw !== lastRaw) { lastRaw = raw; scan(); return; } } if (++ticks % 8 === 0 && !document.hidden) scan();
+  }, 500);
+
+  /* ================================================================ bringing them into step
+     The tablet keeps the list of what is still to be done, whichever device asked, and does one after the other. Each
+     goes by way of the server if it is there, and otherwise from device to device. */
+  let queue = [], running = false, job = null, jobs = { now: null, wait: [], notes: [] }, noWifi = false, toldAt = 0, askN = 0; const notes = new Map(), asks = new Map(), due = new Map(), rested = new Map();
+  const ask = (what, body, ms = 8000) => new Promise(ok => { const n = ++askN, end = v => { clearTimeout(late); asks.delete(n); ok(v); }, late = setTimeout(() => end(null), ms); asks.set(n, end); link.send({ t: 'ask', n, what, ...body }); });
+  const answers = {
+    lacks: async m => DeviceFiles.lacks(m.kind, m.files), async weigh(m) { const h = held.get(m.mark); return h ? DeviceFiles.weight(h.kind, h.d, m.mark, m.ids) : 0; },
+    async settle(m) { const a = m.quick ? about(m.kind, m.id) : await settled(m.kind, m.id), d = V.read(m.kind, m.id), mark = V.mark(m.kind, m.id); hold(mark, m.kind, d); return { ...a, mark, files: await DeviceFiles.list(m.kind, d) }; },
+    async fetch(m) { return fromServer(m.kind, m.id, m.rev, m.mark); }
+  };
+  const isOpen = (kind, id) => V.app().kind === kind && V.app().id() === id && !taken();
+  /* Work that is still on its way to the server goes first, so that the other device can get it there. */
+  const settled = async (kind, id) => { if (isOpen(kind, id)) await V.app().flush(); const a = about(kind, id); if (a.rev && !a.clean) await Promise.race([V.push(kind, id), nap(5000)]); return about(kind, id); };
+  async function fromServer(kind, id, rev, mark) { const d = await V.get(kind, id, rev); if (!d || V.markOf(d) !== mark) return false; await install(kind, d, { rev }); return true; }
+  /* A newer version goes where the app keeps its documents. Work here that is nowhere else is kept beside it. One that
+     comes by itself never replaces work the sender did not know of, and never comes in the middle of something. */
+  async function install(kind, d, w) {
+    const A = V.app(); if (w.auto) { for (let n = 0; isOpen(kind, d.id) && ((app.using ? app.using() : V.typing()) || A.busy?.()); n++) { if (n > 20) throw Error('In use'); await nap(150); } if (isOpen(kind, d.id)) await A.flush(); if ((V.mark(kind, d.id) || null) !== (w.was || null)) throw Error('Changed here too'); }
+    const show = isOpen(kind, d.id), at = show ? app.at?.() : null; app.passing?.(true); try { const copy = await V.put(kind, d, w.rev, show, kept.base[keyOf(kind, d.id)]); if (show) app.to?.(at, true); if (copy) toast(`Your other version is kept as “${copy}”`); } finally { app.passing?.(false); } await scan();
+  }
+  function enqueue(keys, to) { for (const key of keys) { const s = stateOf(key), where = to || (s.k === 'send' ? other : s.k === 'get' ? role : null); if (where && !queue.some(j => j.key === key && !j.auto)) { notes.delete(key); queue = queue.filter(j => j.key !== key || j === job); queue.push({ key, to: where }); } } tell(); work(); }
+  const pause = () => { if (!tablet) return; if (job) { job.no(Error('Paused')); DeviceFiles.stop(); link.send({ t: 'halt' }); } lane.close(); };
+  function halt() { queue = []; const j = job; job = null; j?.no(Error('Stopped')); DeviceFiles.stop(); lane.close(); link.send({ t: 'halt' }); tell(); }
+  async function work() {
+    if (!tablet || running) return; running = true;
+    try {
+      while (queue.length && link.on && !presenting() && !taken()) {
+        const j = job = queue[0], e = mine.get(j.key) || far.get(j.key); if (!e) { queue.shift(); continue; } Object.assign(j, { kind: e.kind, id: e.id, stage: 'server', n: 0, of: 0, t0: 0, wifi: false, note: '' }); const stopped = new Promise((_, no) => { j.no = no; }); stopped.catch(() => {}); tell();
+        try { await Promise.race([j.to === 'laptop' ? toLaptop(j) : toTablet(j), stopped]); notes.delete(j.key); if (queue[0] === j) queue.shift(); } catch (e) { if (job !== j) continue; if (!link.on || taken()) break; queue.shift(); if (j.auto) rested.set(j.key, { pair: pairOf(j.key), at: Date.now() }); else notes.set(j.key, e.message); }
+        lane.close(); job = null; await scan(); tell();
+      }
+    } finally { running = false; job = null; lane.close(); tell(); }
+  }
+  const pairOf = key => mine.get(key)?.mark + ' ' + far.get(key)?.mark, btPipe = { write: text => link.write(text), piece: 9000, ahead: 40000 };
+  async function toLaptop(j) {
+    const { kind, id } = j, a = j.auto ? about(kind, id) : await settled(kind, id), d = V.read(kind, id); if (!d) throw Error('It is no longer on this tablet'); const mark = V.mark(kind, id); hold(mark, kind, d); if (!j.auto && a.rev && a.clean && await ask('fetch', { kind, id, rev: a.rev, mark }, 130000)) return;
+    const ids = await ask('lacks', { kind, files: await DeviceFiles.list(kind, d) }); if (!ids) throw Error('The laptop did not answer'); const info = { kind, mark, keep: true, title: d.title, rev: a.clean ? a.rev : 0, ...(j.auto && { auto: 1, was: far.get(j.key)?.mark }) };
+    await carry(j, await DeviceFiles.weight(kind, d, mark, ids), pipe => DeviceFiles.send(pipe, d, info, ids, progress));
+  }
+  async function toTablet(j) {
+    const { kind, id } = j, was = V.mark(kind, id), e = await ask('settle', { kind, id, quick: j.auto }, 12000); if (!e?.mark) throw Error('The laptop did not answer'); if (!j.auto && e.rev && e.clean && await fromServer(kind, id, e.rev, e.mark)) return;
+    const lacks = () => DeviceFiles.lacks(kind, e.files); await carry(j, await ask('weigh', { mark: e.mark, ids: await lacks() }, 30000) || 0, async (_, wifi) => { const ids = await lacks(); return new Promise((ok, no) => { const n = ++askN; due.set(e.mark, { ok, no, n }); link.send({ t: 'give', n, mark: e.mark, ids, keep: true, rev: e.clean ? e.rev : 0, wifi, ...(j.auto && { auto: 1, was }) }); }); });
+  }
+  /* Over a minute by Bluetooth goes over Wi-Fi, and by Bluetooth all the same if that does not work. */
+  async function carry(j, size, go) {
+    if (size > 60000) await speed(); if (job !== j) throw Error('Stopped'); if (j.auto && secs(size) > 20) throw Error('Too much to send by itself');
+    if (secs(size) > 60 && K.WifiLane && peer?.lane && !noWifi) try { Object.assign(j, { wifi: true, stage: 'join' }); tell(); const pipe = await lane.open(); if (job !== j) throw Error('Stopped'); Object.assign(j, { stage: 'move', of: size, t0: performance.now() }); tell(); return await go(pipe, true); } catch (e) { due.clear(); lane.close(); DeviceFiles.stop(); if (job !== j || !link.on || taken()) throw e; noWifi = true; j.note = `${e.message.replace(/\.$/, '')}. Using Bluetooth.`; }
+    Object.assign(j, { wifi: false, stage: 'move', n: 0, of: size, t0: performance.now() }); tell(); await go(btPipe, false);
+  }
+  function progress(n, of) { if (tablet && job?.stage === 'move') { Object.assign(job, { n, of: of || job.of }); if (performance.now() - toldAt > 250 || n >= of) { toldAt = performance.now(); tell(); } } else app.progress?.(n, of); }
+  function tell() {
+    if (!tablet) return; const j = job?.auto ? null : job; jobs = { now: j && { key: j.key, to: j.to, stage: j.stage, wifi: j.wifi, note: j.note, part: j.of ? Math.min(1, j.n / j.of) : 0, left: j.stage === 'move' ? leftOf(j) : '' }, wait: queue.filter(x => x !== job && !x.auto).map(x => x.key), notes: [...notes] }; link.send({ t: 'jobs', jobs }); paint(); settle();
+  }
+  /* ---- how long it takes. The first message after a pause wakes the radio, so two go ahead of the ones that are timed. */
+  let rate = 0; const WIFI = 6e6, wire = n => n * 1.36 + 2000, secs = n => wire(n) / (rate || 60000), time = s => s < 8 ? 'a few seconds' : s < 55 ? `about ${Math.ceil(s / 10) * 10} seconds` : s < 90 ? 'about a minute' : `about ${Math.round(s / 60)} minutes`;
+  const leftOf = ({ n, of, t0, wifi }) => { const spent = (performance.now() - t0) / 1000; return time(n > of * .04 && spent > 1.5 ? (of - n) * spent / n : wifi ? wire(of - n) / WIFI : secs(of - n)); };
+  async function speed() { if (rate) return; await link.ping(); await link.ping(); let a = 1e9, b = 1e9; const pad = 'x'.repeat(24000); for (let i = 0; i < 2; i++) { a = Math.min(a, await link.ping() || 1e9); b = Math.min(b, await link.ping({ pad }) || 1e9); } if (b < 1e9) rate = Math.min(4e6, Math.max(4000, 24000 / Math.max(b - a, 4) * 1000)); }
+  /* A version has arrived whole. */
+  async function arrived(d, w) { hold(w.mark, w.kind, d); try { if (w.keep && !d.demo) await install(w.kind, d, w); } catch (e) { due.get(w.mark)?.no(e); due.delete(w.mark); throw e; } due.get(w.mark)?.ok(); due.delete(w.mark); app.arrived?.(w.mark, d); }
+  const failed = why => { for (const x of due.values()) x.no(Error(why)); due.clear(); };
+
+  /* ---- Wi-Fi between the two, for something large: the tablet makes a network of its own, and tells the laptop its
+     password over Bluetooth. It lasts as long as the transfer. */
+  const lane = tablet ? {
+    P: K.WifiLane, up: false, wait: null,
+    pipe: { write: text => lane.P.send({ text }).then(() => true, () => false), piece: 150000, ahead: 3e6 },
+    async open() {
+      if (!lane.heard) { lane.heard = true; lane.P.addListener('lane', m => { if (m.what === 'connected') lane.wait?.ok(lane.pipe); else if (lane.wait || lane.up) { lane.up = false; const why = 'The Wi-Fi connection was lost'; lane.wait?.no(Error(why)); DeviceFiles.stop(why); failed(why); } }); lane.P.addListener('line', m => hear(m.text, lane.pipe)); }
+      const key = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); let a; try { a = await lane.P.start({ key }); } catch (e) { throw Error(e.message || 'The tablet could not start a Wi-Fi network.'); } lane.up = true; let late;
+      const got = new Promise((ok, no) => { lane.wait = { ok, no }; late = setTimeout(() => no(Error('The laptop did not join the tablet’s Wi-Fi in time.')), 75000); }); link.send({ t: 'lane', ...a, key }); try { return await got; } finally { clearTimeout(late); lane.wait = null; }
+    },
+    close() { if (!lane.up) return; lane.up = false; lane.wait?.no(Error('Stopped')); lane.P.stop().catch(() => {}); link.send({ t: 'lanedown' }); }
+  } : {
+    P: window.desktop.lane, pipe: { write: text => lane.P.send(text), piece: 150000, ahead: 3e6 },
+    async join(m) { lane.P.on(e => { if (e.what === 'line') hear(e.text, lane.pipe); }); const r = await lane.P.join({ ssid: m.ssid, pass: m.pass, sae: m.sae, port: m.port, addresses: m.addresses, key: m.key }).catch(e => ({ error: e.message })); if (r.error) link.send({ t: 'nolane', why: r.error }); }, close() { lane.P?.leave(); }
+  };
+  const piece = (m, pipe) => DeviceFiles.take(m, pipe, { arrived, tell: progress, failed });
+  function hear(text, pipe) { let m; try { m = JSON.parse(text); } catch { return; } if (DeviceFiles.types.includes(m.t)) piece(m, pipe); }
+
+  /* ================================================================ going on with it on the other device
+     What is open here is opened there at the same place, once the other one has this version. */
+  let handing = null; const THERE = 'on the ' + other;
+  async function handOver(key, extra) {
+    const A = V.app(); if (!peer?.ok) return; let e = key && (mine.get(key) || far.get(key)); if (!key || key === open()?.key) { const id = await A.own(); if (!id || !await A.flush()) return; e = { key: keyOf(A.kind, id), kind: A.kind, id, at: { ...app.at?.(), ...extra } }; }
+    if (!e) return; handing = { key: e.key, kind: e.kind, id: e.id, at: e.at || null, asked: false }; if (dlg?.open) dlg.close(); await scan(); settle();
+  }
+  function settle() {
+    if (!scanned || !told || !peer?.ok) return; const h = handing, s = h && stateOf(h.key);
+    if (h && (s.k === 'same' || s.k === 'get')) { handing = null; link.send({ t: 'open', kind: h.kind, id: h.id, at: h.at }); }
+    else if (h && s.k === 'both') { handing = null; choosing = h.key; toast(`It was changed on both. Choose which one to go on with`); openUp(); }
+    else if (h && !h.asked) { h.asked = true; jobs.notes = jobs.notes.filter(n => n[0] !== h.key); syncUp([h.key]); }
+    else if (h) { const note = jobs.notes.find(n => n[0] === h.key); if (note && jobs.now?.key !== h.key && !jobs.wait.includes(h.key)) { handing = null; toast(note[1]); } }
+    const k = tablet && !presenting() && !taken() && both(), a = k && stateOf(k).k, r = k && rested.get(k); if ((a === 'send' || a === 'get') && !queue.some(j => j.key === k) && !(r && r.pair === pairOf(k) && Date.now() - r.at < 2500)) { queue.unshift(...(job ? [] : [{ key: k, to: a === 'send' ? other : role, auto: true }])); work(); }
+  }
+  /* Another app: this page saves and makes way, and the next one opens it. */
+  async function goTo(kind, then) { if (!await V.app().flush()) return false; if (then) once.setItem('pair.open', JSON.stringify(then)); location.href = V.pageOf(kind); return true; }
+  async function openHere(m) {
+    const A = V.app(); if (presenting() || taken()) throw Error('busy'); if (m.kind !== A.kind) { if (!await goTo(m.kind, m)) throw Error('unsaved'); return false; }
+    const same = A.id() === m.id; if (!same) { if (!await A.flush()) throw Error('unsaved'); await A.open(m.id); } if (m.at) app.to?.(m.at); window.focus(); tellOpen(); return true;
+  }
+  let answer = null; const opened = (ok, why) => { answer = { t: 'opened', ok, why }; if (peer?.ok) { link.send(answer); answer = null; } };
+  const WHY = { busy: `The ${other} is presenting`, unsaved: `The ${other} could not save what it has open`, gone: `It could not be opened ${THERE}` };
+
+  /* ================================================================ the link */
+  const PAGES = ['linkboard', 'sidequest', 'floorplan', 'plotline', 'partlist', 'guidebook'];
+  function fell(why) { app.fell?.(); far.clear(); told = false; toldOpen = ''; for (const end of [...asks.values()]) end(null); job?.no(Error(why)); failed(why); DeviceFiles.stop(why); lane.close(); }
+  const link = makeLink(port, {
+    hello: () => ({ role, page: app.page, v: 4, version, lane: !!lane.P, control, open: open(), ...app.hello?.() }),
+    up(m, name) {
+      join.up(); kept.on = Date.now(); keep(); peer = { name: name || 'the ' + other, page: m.page, ok: PAGES.includes(m.page) && m.v === 4, version: m.version, lane: m.lane, open: m.open }; const gone = lostAt; lostAt = 0; rate = 0; noWifi = false; if (!peer.ok) return paint(); if (tablet) control = m.control !== false;
+      toldOpen = ''; tellOpen(); app.up?.(m, gone); app.pairOpen?.(); if (answer) opened(answer.ok, answer.why); scan(true); work(); paint();
+    },
+    moved: () => fell('The other device changed to another app'),
+    down(why, more, was) { join.down(why, more); fell('The connection was lost'); peer = null; if (was) lostAt = Date.now(); app.down?.(was); app.pairOpen?.(); paint(); },
+    message(m) { if (DeviceFiles.types.includes(m.t)) return piece(m, btPipe); const f = H[m.t]; f ? f(m) : app.message?.(m); }
+  });
+  const H = {
+    have: heardHave, jobs(m) { jobs = m.jobs; paint(); settle(); }, sync(m) { enqueue(m.keys, m.to); }, unsync: () => halt(), halt: () => DeviceFiles.stop(), now(m) { if (peer) { peer.open = m.open; lastRaw = null; paint(); app.pairOpen?.(); } },
+    async ask(m) { let a = null; try { a = await answers[m.what](m); } catch (e) { console.warn(m.what, e); } link.send({ t: 'ans', n: m.n, a }); }, ans: m => asks.get(m.n)?.(m.a),
+    async give(m) { try { const h = held.get(m.mark); if (!h) throw Error('The laptop no longer has that version'); await DeviceFiles.send(m.wifi ? lane.pipe : btPipe, h.d, { kind: h.kind, mark: m.mark, keep: m.keep, title: h.d.title, rev: m.rev, auto: m.auto, was: m.was }, m.ids); } catch (e) { link.send({ t: 'failed', n: m.n, why: e.message }); } }, failed(m) { if ([...due.values()].some(x => x.n === m.n)) failed(m.why); },
+    lane: m => lane.join(m), nolane: m => lane.wait?.no(Error(m.why)), lanedown: () => lane.close(),
+    open: m => openHere(m).then(done => { if (done) opened(true); }, e => opened(false, WHY[e.message] ? e.message : 'gone')), opened: m => toast(m.ok ? `Opened ${THERE}` : m.why === 'busy' ? WHY.busy : WHY[m.why] || WHY.gone), hand: () => handOver(),
+    /* A talk was started on the other one while this one is in another app. Side quest takes it from there. */
+    start: () => goTo('deck').then(ok => { if (!ok) link.send({ t: 'cannot', why: 'busy' }); }), app: m => app.hear?.(m.m), ...app.H
+  };
+  const CONNECT = tablet ? 'Connect to laptop' : 'Connect to tablet', CONNECT_THERE = tablet ? 'Connect to tablet' : 'Connect to laptop', HOW = `open Linkboard, press the logo at the top left and choose <b>${CONNECT_THERE}</b>`;
+  const join = makeJoin(port, link, { kept, keep, changed: () => paint(), resume: true, words: { open: HOW, alone: 'You can carry on from this laptop. The tablet catches up when it is back.', first: tablet ? `On the laptop, ${HOW}.` : '' } });
+
+  /* ================================================================ what is on the screen: one dialog, the same on both */
+  let dlg = null, shown = '', choosing = null; const B = (a, text, main, key) => `<button type="button" data-act="${a}"${key ? ` data-key="${esc(key)}"` : ''}${main ? ' class="primary"' : ''}>${esc(text)}</button>`;
+  const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : 'on ' + new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+  const all = () => [...new Set([...mine.keys(), ...far.keys()])], can = () => all().filter(k => ['send', 'get'].includes(stateOf(k).k)), of = k => mine.get(k) || far.get(k);
+  function row(key, talking) {
+    const e = of(key), s = stateOf(key), now = jobs.now?.key === key ? jobs.now : null, waits = jobs.wait.includes(key), here = open()?.key === key, there = peer.open?.key === key, own = e.kind === V.app().kind, note = new Map(jobs.notes).get(key); let text, cls = s.k === 'same' ? 'good' : s.k === 'both' ? 'bad' : 'wait', b = '', more = '';
+    if (now) { text = now.stage === 'server' ? 'Looking on the server' : now.stage === 'join' ? 'Connecting the two over Wi-Fi. The laptop leaves its own Wi-Fi until this is done' : `${now.to === role ? 'Getting' : 'Sending'} it over ${now.wifi ? 'Wi-Fi' : 'Bluetooth'}, <span data-left></span>`; more = (now.note ? `<p class="tw-note">${esc(now.note)}</p>` : '') + (now.stage === 'move' ? '<div class="tw-bar" role="progressbar"><i></i></div>' : ''); }
+    else if (waits) text = 'Waiting its turn';
+    else {
+      text = s.k === 'same' ? 'Same on both' : s.files ? `${s.k === 'get' ? 'An attachment is missing here' : `The ${other} lacks an attachment`}` : s.only ? `Only on ${s.k === 'send' ? 'this ' + role : 'the ' + other}` : s.k === 'both' ? 'Changed on both' : `Newer on ${s.k === 'send' ? 'this ' + role : 'the ' + other}`; if (note) more = `<p class="tw-note">${esc(note)}</p>`;
+      if (!talking) {
+        b = s.k === 'both' ? (choosing === key ? '' : B('choose', 'Choose…', 0, key)) : s.k !== 'same' ? B('sync', 'Sync', 0, key) : app.row?.(e) || ''; if (s.k !== 'both') { if (there && !here) b += B('take', 'Open here', 0, key); else if (!there && (here || !b)) b += B('hand', `Open ${THERE}`, 0, key); }
+        if (s.k === 'both' && choosing === key) { const [t, l] = tablet ? [mine.get(key), far.get(key)] : [far.get(key), mine.get(key)]; more += `<p>Which one should both have? The other is kept as a copy.</p><div class="tw-two">${B('usetablet', `The tablet’s, changed ${ago(t.updated)}`, 0, key)}${B('uselaptop', `The laptop’s, changed ${ago(l.updated)}`, 0, key)}</div>`; }
+      }
+    }
+    return `<li class="${here ? 'open' : ''}"><i class="tw-dot ${now || waits ? 'wait' : cls}"></i><div><b>${esc(e.title || 'Untitled')}</b><small>${own ? '' : cap(V.noun(e.kind)) + ' · '}${text}${now ? '' : here && there ? ' · open on both' : here ? ' · open here' : there ? ` · open ${THERE}` : ''}</small></div>${b ? `<div class="tw-do">${b}</div>` : ''}${more ? `<div class="tw-more">${more}</div>` : ''}</li>`;
+  }
+  function rows() {
+    const at = k => Math.max(mine.get(k)?.updated || 0, far.get(k)?.updated || 0), o = open()?.key, rank = k => k === o ? 0 : k === peer.open?.key ? 1 : stateOf(k).k !== 'same' ? 2 : 3, ids = all().sort((a, b) => rank(a) - rank(b) || at(b) - at(a)), first = k => of(k).kind === V.app().kind || k === peer.open?.key, own = ids.filter(first), rest = ids.filter(k => !first(k)), talking = presenting();
+    return (o ? '' : app.example?.(B) ?? (V.app().title?.() ? `<li class="open"><i class="tw-dot"></i><div><b>${esc(V.app().title())}</b><small>Open here, not among your own documents yet</small></div><div class="tw-do">${B('hand', `Open ${THERE}`)}</div></li>` : '')) + own.map(k => row(k, talking)).join('') + (rest.length ? `<li class="tw-h">From the other apps</li>` : '') + rest.map(k => row(k, talking)).join('');
+  }
+  const wrong = () => '<h2>The two apps are different versions</h2><p>Update Linkboard on both, then connect again.</p>';
+  function body() {
+    if (!peer) return `<div class="tw-say">${join.view(!!lostAt)[2]}</div>`; if (!peer.ok) return `<div class="tw-say">${wrong()}</div>`; const ready = scanned && told, n = ready ? can().filter(k => k !== jobs.now?.key && !jobs.wait.includes(k)).length : 0, busy = jobs.now || jobs.wait.length;
+    const clash = ready ? all().filter(k => stateOf(k).k === 'both').length : 0, N = ready ? all().length : 0, sum = !ready ? 'Comparing the documents…' : !N ? 'Neither device has a document of its own yet.' : n || busy ? 'Sync brings both to the newest version.' : clash ? 'Both were changed since they last agreed. Choose which version to keep.' : N === 1 ? 'Your document is the same on both.' : `All ${N} documents are the same on both.`;
+    return `<header><div><h2>Connected to ${esc(peer.name)}</h2><p>${sum}</p></div>${presenting() ? '' : busy ? B('unsync', 'Stop') : n > 1 ? B('syncall', `Sync all ${n}`, 1) : ''}</header>${app.top?.(B) || ''}${ready ? `<ul>${rows()}</ul>` : ''}`;
+  }
+  function paint() {
+    if (!active) return; if (dlg?.open) {
+      const foot = `${app.foot?.() || ''}${!tablet && peer ? B('other', 'Change tablet') : ''}${B('off', peer ? 'Disconnect' : tablet ? 'Stop waiting' : 'Stop')}${B('close', 'Close', 1)}`;
+      const html = `<div class="tw-in">${body()}</div><footer>${foot}</footer>`; if (html !== shown) { shown = html; const f = document.activeElement, sel = f?.dataset?.act && dlg.contains(f) ? `[data-act="${f.dataset.act}"]${f.dataset.key ? `[data-key="${CSS.escape(f.dataset.key)}"]` : ''}` : '', top = dlg.querySelector('.tw-in')?.scrollTop || 0; dlg.innerHTML = html; dlg.querySelector('.tw-in').scrollTop = top; if (sel) dlg.querySelector(sel)?.focus(); }
+    } gauge();
+  }
+  /* Only the numbers move while something is on its way, so that a button is never replaced under a finger. */
+  function gauge() { const j = jobs.now, i = dlg?.querySelector('.tw-bar i'), t = dlg?.querySelector('[data-left]'); if (j && i) i.style.width = (j.part * 100).toFixed(1) + '%'; if (j && t) t.textContent = j.left + ' left'; chips(); }
+  /* [colour, words, button] */
+  function stateNow() {
+    const own = app.state?.(peer, lostAt); if (own) return own; if (!peer) return ['wait', lostAt ? 'Reconnecting' : join.view()[0]]; if (!peer.ok) return ['bad', peer.name];
+    if (jobs.now) return ['wait', jobs.now.stage === 'move' ? `Syncing, ${Math.round(jobs.now.part * 100)}%` : 'Syncing']; if (scanned && told && both() && stateOf(both()).k === 'both') return ['bad', 'Changed on both']; return ['good', peer.name];
+  }
+  const spot = () => { const [c, text] = stateNow(); return `<i class="tw-dot ${c}"></i><span>${esc(text)}</span>`; };
+  let chip = null;
+  function chips() {
+    if (!chip) { chip = document.createElement('button'); chip.type = 'button'; chip.className = 'tw-chip'; chip.onclick = openUp; app.chip(chip); }
+    chip.hidden = !active; const h = spot(); if (chip.dataset.h !== h) { chip.dataset.h = h; chip.innerHTML = h; chip.title = stateNow()[1]; chip.setAttribute('aria-label', 'Connection: ' + stateNow()[1]); } app.painted?.(stateNow(), spot);
+  }
+  const syncUp = (keys, to) => tablet ? enqueue(keys, to) : link.send({ t: 'sync', keys, to });
+  async function press(e) {
+    const b = e.target.closest('button'); if (!b) return; if (b.dataset.act === 'other' && peer) await port.drop(); if (await join.press(b)) return; const { act, key } = b.dataset;
+    if (act === 'close') dlg.close(); else if (act === 'off') end(); else if (act === 'syncall') syncUp(can()); else if (act === 'sync') syncUp([key]); else if (act === 'unsync') tablet ? halt() : link.send({ t: 'unsync' });
+    else if (act === 'hand') handOver(key); else if (act === 'take') { dlg.close(); link.send({ t: 'hand' }); }
+    else if (act === 'choose') { choosing = key; paint(); } else if (act === 'usetablet' || act === 'uselaptop') { choosing = null; syncUp([key], act === 'usetablet' ? 'laptop' : 'tablet'); paint(); }
+    else app.press?.(act, key, dlg);
+  }
+
+  /* ---- one window at a time holds the connection. Another one takes it over when it is asked to connect there, and by
+     itself only once no window has had it for a while: between two pages of the same window it is free for a moment. */
+  const LOCK = 'linkboard-tablet', locks = tablet ? null : navigator.locks; let letGo = null, free = 0;
+  const grab = how => new Promise(ok => locks.request(LOCK, how, l => { ok(!!l); return l && new Promise(r => { letGo = r; }); }).catch(() => { ok(false); if (active) end(true).then(wait); }));
+  async function wanted() { if (Date.now() - (kept.on || 0) > 12 * 3600e3 || active) return; if (!locks || await grab({ ifAvailable: true })) return begin(); wait(); }
+  function wait() { setTimeout(async () => { if (active || !box.get(KEY).on) return; const { held: h } = await locks.query(); free = h.some(l => l.name === LOCK) ? 0 : free + 1; if (free > 2 && await grab({ ifAvailable: true })) { if (active) return; Object.assign(kept, box.get(KEY)); begin(); } else wait(); }, 3000); }
+
+  async function begin() { if (!started) { started = true; await link.start(); } if (active) return; active = true; await app.begin?.(); if (kept.device == null && !tablet) kept.device = box.get(KEY).device; join.begin(); paint(); }
+  async function openUp() {
+    if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'twindlg'; dlg.className = 'pl-dlg'; document.body.append(dlg); dlg.onclick = e => { if (e.target === dlg) dlg.close(); else press(e); }; dlg.addEventListener('keydown', e => e.stopPropagation()); dlg.onclose = () => { choosing = null; shown = ''; }; dlg.onchange = e => app.pick?.(e.target); }
+    if (!dlg.open) dlg.showModal(); if (!active && locks) await grab({ steal: true }); await begin(); paint();
+  }
+  /* `gave`: another window of this computer has it now. */
+  async function end(gave) { app.end?.(); active = false; queue = []; job?.no(Error('Stopped')); DeviceFiles.stop(); lane.close(); peer = null; lostAt = 0; handing = null; if (!gave) { delete kept.on; keep(); } if (dlg?.open) dlg.close(); chips(); app.ended?.(); app.pairOpen?.(); letGo?.(); letGo = null; await join.end(); }
+  /* The connection outlives this page. The other device is told to wait while the next one loads. */
+  addEventListener('pagehide', () => { if (link.on) link.send({ t: 'quiet', ms: 12000 }); });
+  function setControl(on) { control = on; if (tablet) return; on ? once.removeItem('pair.control') : once.setItem('pair.control', 'off'); }
+  /* Connected not long ago, and not disconnected since: it connects again by itself, also after a change of app. */
+  setTimeout(wanted, 250); { let m = null; try { m = JSON.parse(once.getItem('pair.open')); once.removeItem('pair.open'); } catch {} if (m) setTimeout(() => openHere(m).then(() => opened(true), () => opened(false, 'gone')), 300); }
+  const label = () => peer?.ok ? `Connected to ${peer.name}…` : CONNECT + '…';
+  return {
+    role, tablet, other, link, held, hold, kept, keep, about, newer, pause, work, scan, soon, speed, secs, time, paint, gauge, spot, stateNow, btPipe, openUp, setControl, end, handOver, settled, label, open: openUp, menu: () => [{ sep: true }, { label: label(), fn: openUp }],
+    /* a message for the same app on the other device, with the same document open */
+    say(m) { return !!both() && !!link.send({ t: 'app', m }); }, get on() { return !!peer?.ok; }, get both() { return peer?.ok ? both() : null; }, get peer() { return peer; }, get control() { return control; }, get active() { return active; }, get lostAt() { return lostAt; }, get dialog() { return dlg; },
+    get state() { return { active, peer, control, jobs, queue, mine, far, rate, stateOf, handing }; }
+  };
+}
 
 /* ---- a drawing in a file or on the server. See shared/places.js. */
 function drawingOk(d) {
   migrate(d, 'drawing');
   if (!Array.isArray(d.edges) || !Array.isArray(d.tags) || d.nodes.some(n => !Number.isFinite(n.x) || !Number.isFinite(n.y)) || [...d.nodes, ...d.edges, ...d.tags].some(x => !x || typeof x.id !== 'string' || !/^[a-z0-9_.:-]+$/i.test(x.id))) throw Error('This drawing is damaged');
 }
+/* The connection to a tablet or a laptop: shared/pair.js. */
+let Pair = null;
 function startPlaces() {
   if (!EDIT || EMBEDDED || store !== LocalStore) return;
   Places.start({
     kind: 'drawing', anchor: () => $('#save-state'), id: () => doc?.id, title: () => doc.title, own: () => doc.id, check: drawingOk, busy: () => !!$('#drawing-presentation'),
     flush: async () => { for (let n = 0; n < 4; n++) if (!saveT && !saveFailed && n || await saveNow()) return true; return false; },
-    write: d => LocalStore.save(d), open: async id => loadDoc(await store.load(id)),
+    write: d => LocalStore.save(d), open: async id => loadDoc(await store.load(id), { fit: doc?.id !== id }),
+  });
+  const see = () => { const r = stageRect(); return { x: (r.width / 2 - view.tx) / view.k, y: (r.height / 2 - view.ty) / view.k, w: r.width / view.k, h: r.height / view.k }; };
+  Pair = makePair({
+    page: 'linkboard', presenting: () => !!$('#drawing-presentation'), chip(el) { el.classList.add('tb'); $('#actions').insertBefore(el, $('#blocks-present')); },
+    at: () => ({ see: see(), sel: [...view.sel], raw: [view.tx, view.ty, view.k] }),
+    to(at, exact) {
+      const go = () => { if (exact) [view.tx, view.ty, view.k] = at.raw; else if (at.see) { const r = stageRect(); view.k = Math.max(.1, Math.min(3, r.width / at.see.w, r.height / at.see.h)); view.tx = r.width / 2 - at.see.x * view.k; view.ty = r.height / 2 - at.see.y * view.k; } glideId++; applyTransform(); };
+      for (const id of at.sel || []) if (byId(id) || edgeById(id)) view.sel.add(id); render(); if (exact) go(); else requestAnimationFrame(() => requestAnimationFrame(go)); /* after it has been fitted to the screen */
+    }
   });
 }
 

@@ -50,6 +50,8 @@
 #appsw [data-update-check]{border:0;border-radius:9px;background:var(--accent-soft);color:var(--accent-ink);font:inherit;font-weight:600;min-height:42px;padding:8px 12px;cursor:pointer}
 #appsw [data-update-check]:disabled{opacity:.6;cursor:wait}
 #appsw [role=status]:not(:empty){margin-top:6px;font-size:13px}
+#appsw button.tool{padding:8px 10px;background:none;border:0;font-family:inherit;text-align:left;cursor:pointer}
+#appsw .tool{font-size:13px;font-weight:600;color:var(--accent-ink);min-height:42px}
 
 /* Shell shared by all three apps. See shared/ui.js. */
 .ui-pop{position:fixed;z-index:70;max-width:calc(100vw - 16px);max-height:min(620px,calc(100dvh - 24px));overflow:auto;overscroll-behavior:contain;padding:8px;border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line2),0 20px 50px -14px rgba(15,23,42,.45);font:13.5px/1.4 var(--font)}
@@ -191,6 +193,36 @@
 .pl-open footer{padding:10px 16px;border-top:1px solid var(--line2)}
 .pl-open footer:empty{display:none}
 @media (max-width:640px){.pl-chip span{display:none}.pl-open header{flex-wrap:wrap;padding:12px}.pl-open header h2{flex:1}.pl-open header .ui-search{order:3;flex:1 0 100%}.pl-dlg :is(header,footer,.pl-btns) button{min-height:44px}}
+
+/* A tablet and a laptop, connected: pair.js. */
+#twindlg{width:min(600px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;overflow:hidden;font-size:15px}
+#twindlg[open]{display:flex;flex-direction:column}
+.tw-in{flex:1;min-height:0;overflow:auto;padding:22px 22px 14px}
+#twindlg h2{font-size:20px;line-height:1.25}
+#twindlg p{margin:6px 0 0;color:var(--ink2)}
+.tw-in header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+#twindlg button:not(.dev){flex:none;min-height:40px;padding:0 15px;border:0;border-radius:10px;background:var(--field);color:var(--ink);font:600 14px var(--font);cursor:pointer}
+#twindlg button:hover{background:var(--hover)}#twindlg button.primary{background:var(--accent-fill);color:#fff}#twindlg button.primary:hover{filter:brightness(1.1)}
+.tw-in ul{list-style:none;margin:14px 0 0;padding:0}
+.tw-in li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 12px;min-height:44px;padding:9px 0;border-top:1px solid var(--line2)}
+.tw-in li b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tw-in li small{display:block;font-size:13.5px;color:var(--muted)}
+.tw-do{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.tw-in li.tw-h{display:block;min-height:0;padding:16px 0 6px;font-weight:650;color:var(--ink2)}
+.tw-more{grid-column:2/-1}.tw-two{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.tw-say :is(ol,ul){list-style:decimal;margin:10px 0 0;padding-left:22px;color:var(--ink2)}.tw-say li{display:list-item;min-height:0;margin:4px 0;padding:0;border:0}
+.tw-say li b{display:inline;white-space:normal}
+#twindlg .tw-say>button{margin:14px 8px 0 0}
+#twindlg button.dev{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;margin:10px 0 0;padding:0 15px;border:0;border-radius:10px;background:var(--field);color:var(--ink);font:600 15px var(--font);text-align:left;cursor:pointer}
+.dev small{color:var(--muted);font-weight:500}
+.tw-bar{height:6px;margin:8px 0 4px;border-radius:9px;background:var(--field);overflow:hidden}.tw-bar i{display:block;width:0;height:100%;background:var(--accent);transition:width .25s}
+#twindlg .tw-note{color:light-dark(#b45309,#fdba74)}
+#twindlg .tw-off{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--field)}
+#twindlg footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;padding:12px 22px;border-top:1px solid var(--line2)}
+#twindlg footer label{margin-right:auto;color:var(--ink2)}#twindlg footer select{min-height:38px;margin-left:6px;padding:0 8px;border:0;border-radius:8px;background:var(--field);color:var(--ink);font:500 14px var(--font)}
+.tw-dot{flex:none;display:inline-block;box-sizing:border-box;width:9px!important;height:9px!important;padding:0;border-radius:50%;background:#94a3b8}.tw-dot.wait{background:#f59e0b}.tw-dot.good{background:#22c55e}.tw-dot.bad{background:#ef4444}
+.tw-chip[hidden]{display:none!important}
+.tw-chip:not([hidden]){display:inline-flex;align-items:center;gap:7px;max-width:230px}.tw-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:760px){.tw-chip span{display:none}}
+@media (max-width:560px){.tw-do{grid-column:2/-1;justify-content:flex-start}.tw-in{padding:18px 16px 12px}#twindlg footer{padding:12px 16px}#twindlg button:not(.dev){min-height:44px}.tw-in header{flex-wrap:wrap}}
 
 /* Phone layout shared by Linkboard and Side quest. See shared/phone.js. */
 @media (max-width:640px){
@@ -464,7 +496,7 @@ td.edit{overflow:visible!important;z-index:3}
 @media (max-width:1040px){#bar kbd{display:none}#bar>#all{display:none!important}}
 @media (max-width:859px){
   .wide{display:none!important}.narrow{display:inline-flex!important}
-  #bar{padding:6px 8px;gap:3px;flex-wrap:wrap}#bar>button{min-height:42px;padding:0 11px}#title{font-size:16px;min-height:42px}#file{height:42px;width:36px}#titlebar{flex:0 1 auto}#back span{display:none}#bar>.icon{padding:0 9px}#redo{display:none!important}#title{max-width:calc(100vw - 268px)}
+  #bar{padding:6px 8px;gap:3px;flex-wrap:wrap}#bar>button{min-height:42px;padding:0 11px}#title{font-size:16px;min-height:42px}#file{height:42px;width:36px}#titlebar{flex:0 1 auto}#back span{display:none}#bar>.icon{padding:0 9px}#redo{display:none!important}#title{max-width:calc(100vw - 268px)}#bar:has(>.tw-chip:not([hidden])) #title{max-width:calc(100vw - 320px)}
   .views{order:9;flex:1 0 100%;margin:4px 0 0}.views button{flex:1;min-height:38px}
   #work{display:flex}#split{display:none}#main,#side{flex:1}
   #work[data-tab=main] #side,#work:not([data-tab=main]) #main,#work[data-tab=model] #panel,#work[data-tab=panel] #model{display:none}#work[data-tab=panel] #panel,#work[data-tab=model] #model{flex:1}
@@ -478,6 +510,16 @@ td.edit{overflow:visible!important;z-index:3}
   .g-top{flex-wrap:wrap;padding:8px 12px}.g-top h1{flex:1;margin:0}.g-top .ui-search{order:5;flex:1 0 100%;max-width:none}.g-top>button{min-height:42px;padding:0 10px}#gal-body{padding:14px 12px 40px}.g-more{min-width:42px;min-height:42px}.g-hit{min-height:42px}.g-card{max-width:none}
   #menu .mi{min-height:44px;font-size:15px}#toast{bottom:76px}.askcols label{grid-template-columns:1fr;gap:4px}
 }
+/* the list on one screen, the model on another */
+.m-away{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;color:var(--ink2)}.m-away span{flex:1}.m-away button{border:0;border-radius:9px;min-height:36px;padding:0 13px;background:var(--field);font-weight:600}.m-away button:hover{background:var(--field-h)}
+#model:has(.m-away){flex:none}
+.m-top svg{display:block;width:17px;height:17px;margin:auto;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.only-model :is(#bar,#main,#split,#tabs,#panel){display:none!important}.only-model #work{grid-template-columns:minmax(0,1fr)!important}.only-model #side{display:flex!important}.only-model #model{display:flex!important;flex:1;border:0}
+#solo{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:11px 16px;border-top:1px solid var(--line2);background:var(--surface)}
+.s-what{flex:1 1 220px;min-width:0}.s-what b{display:block;font-size:17px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.s-what small{display:block;font-size:13.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#solo .judge{margin:0}#solo .judge button,.s-both{min-height:44px;font-size:14.5px}.s-both{border:0;border-radius:9px;padding:0 13px;background:none;color:var(--accent-ink);font-weight:600}.s-both:hover{background:var(--accent-soft)}
+#solo form{flex:1 0 100%;display:flex;align-items:center;gap:8px}#solo form input{flex:0 1 460px;min-width:0;min-height:42px;padding:0 12px;border:0;border-radius:9px;background:var(--field)}#solo form button{border:0;border-radius:9px;min-height:42px;padding:0 14px;background:var(--field);font-weight:600}#solo form small{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
 
 </style></head>
 <body>
@@ -500,7 +542,7 @@ td.edit{overflow:visible!important;z-index:3}
 <main id="work">
  <section id="main"><div id="sum"></div><div id="view" tabindex="-1"></div></section>
  <div id="split" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the side"></div>
- <aside id="side"><div id="model"></div><div id="panel"></div></aside>
+ <aside id="side"><div id="model"></div><div id="panel"></div><div id="solo" hidden></div></aside>
 </main>
 <nav id="tabs" class="narrow" aria-label="Part of the page"><button type="button" data-tab="main">List</button><button type="button" data-tab="model">3D</button><button type="button" data-tab="panel">Review</button></nav>
 <section id="gallery" hidden aria-label="All lists">
@@ -1441,7 +1483,7 @@ const BomExample = (() => {
 
 /* ------------------------------------------------------------------ the open list: changing it, going back, saving it */
 window.STEP_DIR = '../sidequest/step/';
-const QS = new URLSearchParams(location.search), AUDIENCE = false, PR = { on: false }, session = null, restoreView = () => {}, matchReverse = () => {};   /* what the 3D viewer asks of Side quest */
+const QS = new URLSearchParams(location.search), AUDIENCE = false, PR = { on: false }, session = null, TWIN = { on: false, touch() {} }, restoreView = () => {}, matchReverse = () => {};   /* what the 3D viewer asks of Side quest */
 let doc = null, C = null, sel = null, view = 'list', from = null, dirty = false, saveT = 0, stored = null;
 const shut = new Set(), past = [], ahead = [], KEEP = ['title', 'pn', 'rev', 'build', 'spare', 'cur', 'leadMax', 'cols', 'extra', 'rows', 'model', 'revs'];
 const rowAt = id => doc.rows.findIndex(r => r.id === id), row = id => doc.rows.find(r => r.id === id), snap = () => JSON.stringify(Object.fromEntries(KEEP.map(k => [k, doc[k]])));
@@ -1449,15 +1491,15 @@ const status = t => { const e = $('#saved'); if (e.textContent !== t) e.textCont
 const setSaved = doc => { stored = ls.get(BomShelf.KEY + doc.id); };
 
 function mutate(fn) { past.push(snap()); if (past.length > 80) past.shift(); ahead.length = 0; fn(); changed(); }
-function touch() { dirty = true; if (doc.example) { delete doc.example; delete doc.about; } status('Saving…'); clearTimeout(saveT); saveT = setTimeout(saveNow, 500); }
-function changed() { touch(); recount(); paint(); }
+function touch() { dirty = true; if (doc.example) { delete doc.example; delete doc.about; } status('Saving…'); clearTimeout(saveT); if (Screens.near) saveNow(); /* the other window has the same list open: never leave it with an older one */ else saveT = setTimeout(saveNow, Screens.apart ? 40 : 500); }
+function changed() { touch(); recount(); paint(); Screens.paint(); }
 function go(a, b) { if (!a.length) return; const m = doc.model?.fileId; b.push(snap()); const s = JSON.parse(a.pop()); for (const k of KEEP) if (s[k] === undefined) delete doc[k]; else doc[k] = s[k]; if (sel && rowAt(sel) < 0) sel = null; titleNow(); changed(); if (doc.model?.fileId !== m) Model.show(); if (!document.activeElement?.closest('#bar')) focusTable(); }
 const undo = () => go(past, ahead), redo = () => go(ahead, past);
 function recount() { C = Bom.calc(doc); Model.match(); Checks.stale = true; }
 
 function saveNow() {
   clearTimeout(saveT); saveT = 0; if (!doc || !dirty) return true; if (!doc.rows.length && !doc.model && !ls.get(BomShelf.KEY + doc.id)) { status(''); return true; }
-  doc.updated = Date.now(); try { BomShelf.save(doc); setSaved(doc); ls.set('partlist.current', doc.id); checkpoint('partlist', doc); saveAlert(); dirty = false; status('Saved'); return true; } catch (e) { saveAlert('Not saved. ' + e.message, () => backup(), saveNow); status('Not saved'); return false; }
+  doc.updated = Date.now(); try { BomShelf.save(doc); setSaved(doc); ls.set('partlist.current', doc.id); checkpoint('partlist', doc); saveAlert(); dirty = false; status('Saved'); if (Pair.both) Pair.soon(30); return true; } catch (e) { saveAlert('Not saved. ' + e.message, () => backup(), saveNow); status('Not saved'); return false; }
 }
 addEventListener('pagehide', saveNow); addEventListener('beforeunload', e => { if (!saveNow()) { e.preventDefault(); e.returnValue = ''; } }); document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
 /* The same list open in two tabs: the other one's save shows here, unless there is unsaved work. */
@@ -1467,7 +1509,7 @@ addEventListener('storage', e => {
 });
 
 function openList(d, same) {
-  if (doc && doc !== d && !same) saveNow(); clearTimeout(saveT); saveT = 0; UI.close(); const m = doc?.model?.fileId; doc = clone(d); if (!same) { $('#toast').classList.remove('show'); Panel.free(); sel = null; shut.clear(); past.length = ahead.length = 0; view = 'list'; } dirty = false; setSaved(doc); if (ls.get(BomShelf.KEY + doc.id)) ls.set('partlist.current', doc.id); recount(); titleNow(); status(''); Gallery.close(); paint(); if (!same || m !== doc.model?.fileId) Model.show();
+  if (doc && doc !== d && !same) saveNow(); clearTimeout(saveT); saveT = 0; UI.close(); const m = doc?.model?.fileId, was = same && doc ? snap() : null; doc = clone(d); if (was && was !== snap()) { past.push(was); ahead.length = 0; } if (same && sel && rowAt(sel) < 0) sel = null; /* undo goes back over what the other screen did too */ if (!same) { $('#toast').classList.remove('show'); Panel.free(); sel = null; shut.clear(); past.length = ahead.length = 0; view = 'list'; } dirty = false; setSaved(doc); if (ls.get(BomShelf.KEY + doc.id)) ls.set('partlist.current', doc.id); recount(); titleNow(); status(''); Gallery.close(); paint(); Screens.paint(); if (!same || m !== doc.model?.fileId) Model.show(); if (!same) Screens.opened();
 }
 const freeName = t => { const have = new Set(BomShelf.list().map(x => x.title)); if (!have.has(t)) return t; let n = 2; while (have.has(`${t} ${n}`)) n++; return `${t} ${n}`; };
 function copyList(d, title) { const q = clone(d); q.id = BomShelf.blank('').id; q.title = title; q.updated = Date.now(); delete q.example; delete q.about; return q; }
@@ -1531,6 +1573,16 @@ function readStep(file, fine) {
   if (stepModels.size > 3) stepModels.delete(stepModels.keys().next().value);
   return job;
 }
+/* A second device reads the models itself, so it starts on the ones that are close before they are asked for. */
+let stepAhead = Promise.resolve();
+function readAhead(s) {
+  if (!s) return; const n1 = nextScene(s), near = [s, n1, n1 && nextScene(n1), ...s.detours.map(d => S(d.to))].filter(Boolean), docs = near.flatMap(x => [x.template === 'document' && !x.c.doc?.useLink && DOCKIND(x.c.doc?.name || '') === 'step' && x.c.doc, x.template === 'bom' && deck.boms?.[x.c.bom?.id]?.model]).filter(g => g?.fileId).slice(0, 3);
+  for (const g of docs) stepAhead = stepAhead.then(async () => { const blob = await FILES.get(g.fileId); if (blob) await readStep({ id: g.fileId, name: g.name, blob }, false); }).catch(() => {});
+}
+/* ---- the same view of a model on two devices: where the camera is, and what is switched on */
+const CAMS = new Map(), camKey = frame => { const s = frame.closest('#pbox > .slide'); return s ? s.dataset.sid + '/' + frame.dataset.file : null; };
+function sendCam(frame) { const k = frame.stepViewer?.mirrored && camKey(frame); if (!k || AUDIENCE || !TWIN.on || !TWIN.lead) return; bc.postMessage({ t: 'cam', k, s: frame.stepViewer.mirrored() }); }
+function receiveCam(m) { CAMS.set(m.k, m.s); for (const f of pbox?.querySelectorAll('iframe.step-view') || []) if (f.stepViewer && camKey(f) === m.k) f.stepViewer.follow(m.s); }
 // Mirror the actual WebGL frame and its labels to the projector, including
 // snaps, section cuts and measurements, without a second CAD computation.
 function mirrorStep(frame, source) {
@@ -1590,7 +1642,7 @@ async function mountStep(frame, g, url) {
         if (!frame.isConnected) return;
         win.stepOptions = { file, compare, readModel:readStep, stage:doc.querySelector('section'), tools:doc.querySelector('header'),
           extra:() => doc.querySelector('aside'),
-          onPick:body=>frame.onBody ? frame.onBody(body) : matchReverse(frame.closest('.dv'),body==null?'':'body:'+body), onDraw:() => frame.dispatchEvent(new Event('stepdraw')) };
+          onPick:body=>frame.onBody ? frame.onBody(body) : matchReverse(frame.closest('.dv'),body==null?'':'body:'+body), onDraw:() => { frame.dispatchEvent(new Event('stepdraw')); sendCam(frame); } };
         win.stepReady = viewer => {
           if (!viewer) return;
           frame.stepViewer = viewer;
@@ -1608,7 +1660,9 @@ async function mountStep(frame, g, url) {
             document.dispatchEvent(key);
             if (key.defaultPrevented) e.preventDefault();
           });
+          for (const ev of ['pointerdown', 'wheel', 'keydown']) win.addEventListener(ev, () => TWIN.touch(), true);
           if (frame.onReady) frame.onReady(viewer); else restoreView(frame);
+          if (TWIN.on && !TWIN.lead && CAMS.has(camKey(frame))) viewer.follow(CAMS.get(camKey(frame)));
           viewer.render();
         };
         win.stepFailed = fail;
@@ -1634,15 +1688,17 @@ const Model = (() => {
   async function show() {
     const m = doc.model; model = m3 = null; frame = null; said = ''; at = m?.fileId || ''; if (!m) { box.innerHTML = none(); paint(); return; }
     const url = await FILES.url(m.fileId), blob = await FILES.get(m.fileId); if (at !== doc.model?.fileId) return; if (!blob) { said = 'failed'; Checks.stale = true; box.innerHTML = `<div class="m-none"><b>The 3D model is not in this browser</b><p>${esc(m.name)} was kept on another device. Drop it here again.</p><button type="button" data-m="pick">Choose a STEP file…</button></div>`; paint(); return; }
+    if (Screens.part === 'list') { box.innerHTML = Screens.away(); read(m, blob); return; }
     const f = document.createElement('iframe'); f.className = 'step-view'; f.title = '3D model of ' + doc.title; f.dataset.file = m.fileId; box.innerHTML = '<div class="m-top"></div>'; box.append(f); frame = f; top();
     f.onBody = i => { if (f.quiet || !m3) return; const ids = i == null ? null : m3.byMesh.get(Array.isArray(i) ? i[0] : i), k = ids ? (ids.indexOf(sel) + 1) % ids.length : 0; if (i != null && !ids) { const g = m3.extra.find(g => g.meshes.includes(Array.isArray(i) ? i[0] : i)); if (g) { choose(null); Panel.extra(g); return; } } choose(ids?.[k] || null, 'model'); };
     f.onReady = v => { const d = f.contentDocument; d.body.classList.add('plain'); d.head.insertAdjacentHTML('beforeend', '<style>.plain header{padding:5px 8px;gap:4px 6px}.plain header label:has([data-explode]){margin-left:8px}.plain :is(header button,header label){font-size:13.5px}.plain header>:not([data-v],label:has([data-explode]),label:has([data-xray]),label:has([data-secon]),[data-axis],[data-sec],[data-t]){display:none}.plain header:not(:has([data-secon]:checked)) :is([data-axis],[data-sec]){display:none}.dark header{background:#171b22;color:#e9ecf2;border-color:#2a313c}.dark header :is(button,select):not(.on){background:#20252d;color:#e9ecf2;border-color:#39424f}</style>'); theme(); light(); setTimeout(picture, 400); };
     f.addEventListener('stepfailed', () => { frame = null; said = 'failed'; Checks.stale = true; paint(); }); mountStep(f, { fileId: m.fileId, name: m.name }, url);
-    try { const got = await readStep({ id: m.fileId, name: m.name, blob }, false); if (at !== doc.model?.fileId) return; model = got; match(); Checks.stale = true; paint(); } catch (_) { said = 'failed'; Checks.stale = true; paint(); }
+    read(m, blob);
   }
+  async function read(m, blob) { try { const got = await readStep({ id: m.fileId, name: m.name, blob }, false); if (at !== doc.model?.fileId) return; model = got; match(); Checks.stale = true; paint(); } catch (_) { said = 'failed'; Checks.stale = true; paint(); } }
   /* A small picture for the list of lists, and for slides being edited. */
   function picture() { const v = frame?.stepViewer; if (!v || doc.model?.pic || sel) return; try { const c = v.picture(), k = Math.min(1, 480 / c.width), o = document.createElement('canvas'); o.width = c.width * k; o.height = c.height * k; o.getContext('2d').drawImage(c, 0, 0, o.width, o.height); doc.model.pic = o.toDataURL('image/jpeg', .8); if (ls.get(BomShelf.KEY + doc.id)) { dirty = true; saveNow(); } } catch (_) {} }
-  const top = () => { const t = $('.m-top', box); if (t) t.innerHTML = `<b title="${esc(doc.model.name)}">${esc(doc.model.name)}</b><button type="button" data-m="more" aria-label="More for the model" aria-haspopup="menu">⋯</button>`; };
+  const top = () => { const t = $('.m-top', box); if (t) t.innerHTML = `<b title="${esc(doc.model.name)}">${esc(doc.model.name)}</b>${nativeApp || Screens.SOLO ? '' : '<button type="button" data-m="out" aria-label="Show the model in its own window" title="In its own window"><svg viewBox="0 0 16 16"><path d="M9.5 2.5h4v4M13.5 2.5L8 8M7 3.500H3.500a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V9"/></svg></button>'}<button type="button" data-m="more" aria-label="More for the model" aria-haspopup="menu">⋯</button>`; };
   function light(ids = sel ? [sel] : []) { const v = frame?.stepViewer; if (!v) return; const mesh = m3 ? [...new Set(ids.flatMap(id => Bom.meshesOf(doc, m3, id)))] : [], k = mesh.join(); if (frame.lit === k) return; frame.lit = k; frame.quiet = true; v.light(mesh); frame.quiet = false; }
   const lightBodies = mesh => { const v = frame?.stepViewer; if (v) { frame.lit = mesh.join(); frame.quiet = true; v.light(mesh); frame.quiet = false; } };
   const zoom = () => { const v = frame?.stepViewer; if (v && m3 && sel) { frame.quiet = true; v.light(Bom.meshesOf(doc, m3, sel), { zoom: true }); frame.quiet = false; } };
@@ -1655,10 +1711,14 @@ const Model = (() => {
     const put = () => { mutate(() => { doc.rows = made.rows; sel = null; if (/^Untitled/.test(doc.title)) { doc.title = freeName(made.title || m.name.replace(/\.(step|stp)$/i, '')); titleNow(); } }); model = got; recount(); paint(); toast(`${plural(made.rows.length, 'line')} made from the model`); }; if (first || !doc.rows.length) put(); else if (confirm('Replace the lines of this list with what is in the model?')) put();
   }
   const pick = () => { const i = document.createElement('input'); i.type = 'file'; if (!nativeApp) i.accept = '.step,.stp'; i.onchange = () => i.files[0] && take(i.files[0]); i.click(); };
-  box.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; if (b.dataset.m === 'pick') pick(); else menuOn(b, [{ label: 'Replace the model…', d: 'a newer STEP file', fn: pick }, { label: 'Make the list from the model', fn: () => fromIt() }, { label: 'Download the model', fn: async () => downloadBlob(doc.model.name, await FILES.get(doc.model.fileId)) }, { sep: true }, { label: 'Remove the model', fn: () => { mutate(() => { delete doc.model; for (const r of doc.rows) delete r.est; }); show(); } }]); });
+  const items = () => [...Screens.menu(), { label: 'Replace the model…', d: 'a newer STEP file', fn: pick }, { label: 'Make the list from the model', fn: () => fromIt() }, { label: 'Download the model', fn: async () => downloadBlob(doc.model.name, await FILES.get(doc.model.fileId)) }, { sep: true }, { label: 'Remove the model', fn: () => { mutate(() => { delete doc.model; for (const r of doc.rows) delete r.est; }); show(); } }];
+  box.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) ({ pick, out: Screens.popOut, back: Screens.back, more: () => menuOn(b, items()) })[b.dataset.m](); });
+  box.addEventListener('dblclick', e => { if (e.target.closest('.m-top') && !e.target.closest('button') && !nativeApp && !Screens.SOLO) Screens.popOut(); });
+  box.addEventListener('contextmenu', e => { if (e.target.closest('.m-top')) { e.preventDefault(); openMenu({ x: e.clientX, y: e.clientY }, items()); } });
+  const away = () => { if (Screens.part === 'list' && doc?.model && !frame && said !== 'failed') box.innerHTML = Screens.away(); };
   /* The viewer takes its colours from the page. */
   const theme = () => { const d = frame?.contentDocument; if (d?.documentElement) { d.documentElement.style.colorScheme = isDark() ? 'dark' : 'light'; d.body.classList.toggle('dark', isDark()); } };
-  return { show, match, theme, light, lightBodies, zoom, take, fromIt, pick, get m3() { return m3; }, get ready() { return !!model; }, get viewer() { return frame?.stepViewer; }, get waiting() { return !!doc.model && !model && said !== 'failed'; }, get failed() { return said === 'failed'; } };
+  return { show, away, match, theme, light, lightBodies, zoom, take, fromIt, pick, get m3() { return m3; }, get ready() { return !!model; }, get viewer() { return frame?.stepViewer; }, get waiting() { return !!doc.model && !model && said !== 'failed'; }, get failed() { return said === 'failed'; } };
 })();
 const Checks = { stale: true, list: [], get all() { if (this.stale) { this.list = Bom.checks(doc, Model.m3).filter(c => c.k !== 'mass' || !Model.waiting); this.stale = false; } return this.list; }, of(id) { return this.all.filter(c => c.id === id); } };
 
@@ -1679,7 +1739,7 @@ function tableHTML() {
   return `<table class="bt" role="treegrid" aria-label="Parts of ${esc(doc.title)}"><thead><tr><th class="st" aria-label="Review"></th>${cols.map(k => `<th data-k="${esc(k)}" class="${isNum(k) ? 'n' : ''}" style="min-width:${k.startsWith('x:') ? 110 : Bom.col(k).w}px">${esc(colName(k))}</th>`).join('')}<th class="plus"><button type="button" data-do="cols" aria-label="Columns" title="Columns">＋</button></th></tr></thead><tbody>${visible().map(i => { const q = C.R[i], r = q.r, kids = q.kids.length, w = bad.get(r.id); return `<tr data-id="${r.id}" role="row" aria-level="${r.l + 1}"${kids ? ` aria-expanded="${!shut.has(r.id)}"` : ''} aria-selected="${sel === r.id}" class="${kids ? 'asm' : ''}${r.out ? ' out' : ''}"><td class="st"><button type="button" class="dot ${ST[r.st]?.[0] || ''}" data-do="st" aria-label="Review: ${ST[r.st]?.[1] || 'not reviewed'}" title="${ST[r.st]?.[1] || 'Not reviewed'}"></button></td>${cols.map(k => `<td data-k="${esc(k)}" class="${isNum(k) ? 'n' : ''}${sel === r.id && cell === k ? ' cur' : ''}"${k === 'pn' ? ` style="--l:${r.l}"` : ''}>${k === 'pn' ? `${kids ? `<button type="button" class="tw" data-do="tw" tabindex="-1" aria-label="${shut.has(r.id) ? 'Open' : 'Close'}"></button>` : '<i class="tw"></i>'}<b>${esc(r.pn || '')}</b>${r.say?.length ? `<i class="said" title="${esc(r.say.at(-1).t)}">${r.say.length}</i>` : ''}${w ? `<i class="warn${w.some(x => x.bad) ? ' bad' : ''}" title="${esc(w.map(x => x.t).join('\n'))}">!</i>` : ''}` : cellText(k, q)}</td>`).join('')}<td></td></tr>`; }).join('')}</tbody></table><button type="button" class="addline" data-do="add">＋ Line</button>`;
 }
 function choose(id, how) {
-  if (sel !== id) { sel = id; Panel.free(); } paintSel(); Model.light(); if (id && how !== 'table') { let i = rowAt(id), up = C.R[i]?.up; let open = false; while (up >= 0) { if (shut.delete(doc.rows[up].id)) open = true; up = C.R[up].up; } if (view !== 'list') { view = 'list'; open = true; } if (open) paint(); $(`#view tr[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'nearest' }); } Panel.paint();
+  if (sel !== id) { sel = id; Panel.free(); } Screens.chose(); paintSel(); Model.light(); if (id && how !== 'table') { let i = rowAt(id), up = C.R[i]?.up; let open = false; while (up >= 0) { if (shut.delete(doc.rows[up].id)) open = true; up = C.R[up].up; } if (view !== 'list') { view = 'list'; open = true; } if (open) paint(); $(`#view tr[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'nearest' }); } Panel.paint();
 }
 function paintSel() { for (const t of $$('#view tr[data-id]')) { const on = t.dataset.id === sel; t.setAttribute('aria-selected', on); for (const c of t.children) c.classList.toggle('cur', on && c.dataset.k === cell); } }
 const cellEl = (id = sel, k = cell) => $(`#view tr[data-id="${CSS.escape(id || '')}"] td[data-k="${CSS.escape(k)}"]`);
@@ -1709,6 +1769,7 @@ function shift(id, dir) {
   let to = -1; if (dir === 'up') { for (let k = i - 1; k >= 0; k--) { if (doc.rows[k].l < l) break; if (doc.rows[k].l === l) { to = k; break; } } if (to < 0) return; } else { const k = i + n; if (k >= doc.rows.length || doc.rows[k].l !== l) return; to = k + span(k) - n; } mutate(() => { const part = doc.rows.splice(i, n); doc.rows.splice(to, 0, ...part); });
 }
 const dupe = id => { const i = rowAt(id), n = span(i); mutate(() => { const part = clone(doc.rows.slice(i, i + n)).map(r => { delete r.st; delete r.say; return { ...r, id: Bom.uid() }; }); doc.rows.splice(i + n, 0, ...part); sel = part[0].id; }); };
+const remark = (id, t) => mutate(() => { const r = row(id); (r.say ??= []).push({ t, at: Date.now() }); if (!r.st || r.st === 'ok') r.st = 'ask'; });
 const setState = (id, st) => mutate(() => { const r = row(id); if (st) r.st = st; else delete r.st; });
 /* Reviewed: this line and all that is inside it. */
 const allOk = id => { const i = rowAt(id), n = span(i); mutate(() => { for (let k = i; k < i + n; k++) if (!['ask', 'fix'].includes(doc.rows[k].st)) doc.rows[k].st = 'ok'; }); };
@@ -1742,17 +1803,17 @@ const Panel = (() => {
     if (!doc) return; const n = Checks.all.length, m = mode(), held = el.contains(document.activeElement) && document.activeElement.name === 't' ? document.activeElement.value : null; el.innerHTML = `<div class="p-tabs" role="tablist">${[['line', 'Line'], ['checks', `To check${n ? ` <i>${n}</i>` : ''}`], ['says', `Remarks${said().length ? ` <i>${said().length}</i>` : ''}`]].map(([k, l]) => `<button type="button" role="tab" data-ptab="${k}" aria-selected="${m === k}">${l}</button>`).join('')}</div><div class="p-body">${lone && m === 'line' ? `<h2>${esc(lone.name)}</h2><p class="flag bad">In the 3D model${lone.count > 1 ? ` ${lone.count} times` : ''}, but not in the list.</p><div class="btns"><button type="button" data-p="addextra">Add it to the list</button></div>` : m === 'line' ? line() : m === 'checks' ? checks() : remarks()}</div>`;
     if (held !== null) { const i = el.querySelector('[name=t]'); if (i) { i.value = held; i.focus(); } }
   }
-  function extra(g) { lone = g; tab = 'line'; Model.lightBodies(g.meshes); paint(); }
+  function extra(g) { lone = g; tab = 'line'; Model.lightBodies(g.meshes); paint(); Screens.extra(g); }
   /* Which part of the model a line is, when their names differ. */
   function link(at, id) { const r = row(id), now = Model.m3.map.get(id), list = [...Model.m3.groups].sort((a, b) => (Model.m3.extra.includes(b) ? 1 : 0) - (Model.m3.extra.includes(a) ? 1 : 0) || a.name.localeCompare(b.name)), put = part => { mutate(() => { if (part === undefined) delete r.part; else r.part = part; }); Model.light(); }; openMenu(at, [{ h: 'Which part of the model is this?' }, r.part !== undefined && { label: 'Match by name again', fn: () => put(undefined) }, ...list.slice(0, 80).map(g => ({ label: g.name, d: g === now ? '✓' : Model.m3.extra.includes(g) ? 'not in the list yet' : '', fn: () => put(g.name) }))]); }
   el.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; if (b.dataset.ptab) { tab = b.dataset.ptab; lone = null; paint(); } else if (b.dataset.st) setState(sel, row(sel).st === b.dataset.st ? null : b.dataset.st); else if (b.dataset.unsay) mutate(() => { const r = row(sel); r.say.splice(+b.dataset.unsay, 1); if (!r.say.length) delete r.say; }); else if (b.dataset.go) choose(b.dataset.go);
-    else if (b.dataset.i) { const c = Checks.all[+b.dataset.i], keep = tab; if (c.g) { Model.lightBodies(c.g.meshes); lone = c.g; tab = 'line'; paint(); } else { choose(c.id); tab = keep; if (tab === 'checks' || !tab) { tab = 'checks'; paint(); } if (['cost', 'mass', 'pn', 'name', 'qty', 'mpn', 'refs', 'lead', 'mat'].includes(c.k)) { cell = shownCols().includes(c.k) ? c.k : cell; paintSel(); cellEl()?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } } }
+    else if (b.dataset.i) { const c = Checks.all[+b.dataset.i], keep = tab; if (c.g) { extra(c.g); } else { choose(c.id); tab = keep; if (tab === 'checks' || !tab) { tab = 'checks'; paint(); } if (['cost', 'mass', 'pn', 'name', 'qty', 'mpn', 'refs', 'lead', 'mat'].includes(c.k)) { cell = shownCols().includes(c.k) ? c.k : cell; paintSel(); cellEl()?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } } }
     else if (b.dataset.p === 'link') link(b, sel); else if (b.dataset.p === 'addextra') { const g = lone, m = /^(\S*\d\S*)[\s_-]+(.+)$/.exec(g.name), inside = [...g.in].reverse().map(p => doc.rows.find(r => Model.m3.map.get(r.id) === p)).find(Boolean), i = inside ? rowAt(inside.id) : -1, r = { id: Bom.uid(), l: inside ? inside.l + 1 : 0, ...(m ? { pn: m[1], name: m[2] } : { name: g.name }), qty: Math.max(1, Math.round(g.count / (inside ? C.R[i].ext || 1 : 1))) }; lone = null; tab = null; mutate(() => { doc.rows.splice(inside ? i + span(i) : doc.rows.length, 0, r); }); choose(r.id); }
   });
-  el.addEventListener('submit', e => { e.preventDefault(); const i = e.target.t, t = i.value.trim(); if (!t || !sel) return; i.value = ''; mutate(() => { const r = row(sel); (r.say ??= []).push({ t, at: Date.now() }); if (!r.st || r.st === 'ok') r.st = 'ask'; }); el.querySelector('[name=t]')?.focus(); });
+  el.addEventListener('submit', e => { e.preventDefault(); const i = e.target.t, t = i.value.trim(); if (!t || !sel) return; i.value = ''; remark(sel, t); el.querySelector('[name=t]')?.focus(); });
   el.addEventListener('change', e => { if ('lim' in e.target.dataset && e.target.value !== '') mutate(() => { doc.leadMax = Math.max(0, e.target.valueAsNumber); }); });
-  return { paint, extra, link, free() { lone = null; if (tab === 'line' || sel) tab = null; }, say() { tab = 'line'; lone = null; showTab('panel'); paint(); el.querySelector('[name=t]')?.focus(); }, show(t) { tab = t; lone = null; showTab('panel'); paint(); } };
+  return { paint, extra, link, free() { lone = null; if (tab === 'line' || sel) tab = null; }, say() { if (Screens.ask()) return; tab = 'line'; lone = null; showTab('panel'); paint(); el.querySelector('[name=t]')?.focus(); }, show(t) { tab = t; lone = null; showTab('panel'); paint(); } };
 })();
 
 /* ------------------------------------------------------------------ the figures along the top, what to buy, and revisions */
@@ -1787,6 +1848,76 @@ function paint() {
   if (!doc) return; const v = $('#view'), x = v.scrollLeft, y = v.scrollTop; $('#undo').disabled = !past.length; $('#redo').disabled = !ahead.length; for (const b of $$('#views button')) b.setAttribute('aria-selected', b.dataset.view === view); for (const id of ['share', 'add']) $('#' + id).disabled = !doc.rows.length;
   $('#app').dataset.view = view; $('#sum').innerHTML = sumHTML(); if (!editing) { v.innerHTML = !doc.rows.length ? emptyHTML() : view === 'buy' ? buyHTML() : view === 'revs' ? revsHTML() : tableHTML(); v.scrollLeft = x; v.scrollTop = y; } Panel.paint();
 }
+
+/* ------------------------------------------------------------------ the list on one screen, the 3D model on another
+   The model can have a window of its own on this computer, or be on the tablet or laptop that is connected. Either way
+   the same few messages go across: which line is chosen, and which parts are lit. The list itself is not sent here: a
+   window sees the other one's save, and a connected device gets each change through shared/pair.js.
+     part   what this page shows: 'both', the 'list', or the 'model' with the chosen line below it
+     SOLO   this page is the model's own window: it was opened by a page with the list, and closes with it */
+const Screens = (() => {
+  const SOLO = QS.get('screen') === 'model', by = QS.get('by'), air = 'BroadcastChannel' in window ? new BroadcastChannel('partlist') : null, strip = $('#solo'), work = $('#work'); let me = null, part = SOLO ? 'model' : 'both', mate = null, far = false, wish = null, hearing = false, last = '', going = 0, asking = false;
+  try { me = SOLO ? 'solo' + Math.random().toString(36).slice(2) : sessionStorage.getItem('partlist.me') || 'p' + Math.random().toString(36).slice(2); if (!SOLO) sessionStorage.setItem('partlist.me', me); } catch { me = 'p' + Math.random().toString(36).slice(2); }
+  const post = m => air?.postMessage({ from: me, to: SOLO ? by : mate, ...m }), device = () => Pair.other;
+
+  /* ---- what is chosen, both ways */
+  function tell(m) { if (hearing || !doc) return; const t = JSON.stringify(m); if (t === last) return; last = t; if (mate || SOLO) post({ ...m, list: doc.id }); Pair.say(m); }
+  const chose = ids => { strip.hidden || paint(); tell({ t: 'sel', id: sel, ...(ids && { ids }) }); }, extra = g => { paint(g); tell({ t: 'extra', name: g.name }); };
+  function hear(m) {
+    if (!doc) return; hearing = true; last = '';
+    try {
+      if (m.t === 'sel') { if (m.id && !row(m.id)) return; if (m.id !== sel || !m.ids) choose(m.id, 'mate'); if (m.ids) Model.light(m.ids); paint(); }
+      else if (m.t === 'extra') { const g = Model.m3?.extra.find(g => g.name === m.name); if (g) { choose(null); Panel.extra(g); paint(g); } }
+    } finally { hearing = false; }
+  }
+
+  /* ---- what this page shows. The model is not drawn where it is not seen; what it says about the list is still known. */
+  function show(p) { if (part === p) return; part = p; layout(); if (doc) { Model.show(); Panel.paint(); } paint(); }
+  function layout() { work.dataset.part = part; document.body.classList.toggle('only-model', part === 'model'); strip.hidden = part !== 'model'; }
+  const away = () => `<div class="m-away"><span>The 3D model is ${mate ? 'in its own window' : `on the ${device() || 'other device'}`}</span><button type="button" data-m="back">Show it here</button></div>`;
+  function back() { if (mate) post({ t: 'close' }); mate = null; far = false; wish = null; show('both'); }
+
+  /* ---- a window on this computer */
+  function popOut() {
+    if (!saveNow()) return; let at = null; try { at = JSON.parse(ls.get('partlist.window')); } catch {} const w = at?.w || Math.min(1100, screen.availWidth * .6), h = at?.h || Math.min(820, screen.availHeight * .8), url = `${location.pathname}?list=${encodeURIComponent(doc.id)}&screen=model&by=${encodeURIComponent(me)}`;
+    const win = window.open(url, 'partlist-model', `popup,width=${Math.round(w)},height=${Math.round(h)}${at && Number.isFinite(at.x) ? `,left=${at.x},top=${at.y}` : ''}`); if (!win) toast('The browser stopped the new window. Allow pop-up windows for this page, then try again'); else win.focus();
+  }
+  if (air) air.onmessage = ({ data: m }) => {
+    if (SOLO) {
+      if (m.from !== by) return; clearTimeout(going); if (m.t === 'close') { placed(); close(); } else if (m.t === 'bye') going = setTimeout(close, 4000); /* it may only be loading again */ else if (m.t === 'where') post({ t: 'hi', list: doc.id }); else if (m.t === 'list') { const d = BomShelf.load(m.list); if (d && d.id !== doc.id) openList(d); } else if (m.list === doc?.id) hear(m); return;
+    }
+    if (m.to !== me) return; if (m.t === 'hi') { mate = m.from; far = false; if (m.list !== doc.id) post({ t: 'list', list: doc.id }); show('list'); Model.away(); last = ''; if (sel) tell({ t: 'sel', id: sel }); } else if (m.from !== mate) return; else if (m.t === 'bye') { mate = null; show('both'); } else if (m.list === doc.id) hear(m);
+  };
+  /* Where that window is, for the next time. Asked while it is open: once it closes it has no place any more. */
+  function placed() { if (document.hidden || screenX < -20000) return; const app = !!window.desktop, t = JSON.stringify({ x: screenX, y: screenY, w: app ? outerWidth : innerWidth, h: app ? outerHeight : innerHeight }); if (t !== ls.get('partlist.window')) ls.set('partlist.window', t); }
+  if (SOLO) { setInterval(placed, 1000); addEventListener('resize', placed); }
+  function begin() { if (SOLO) post({ t: 'hi', list: doc.id }); else air?.postMessage({ from: me, t: 'where' }); }
+  addEventListener('pagehide', () => { air?.postMessage({ from: me, to: SOLO ? by : mate, t: 'bye' }); });
+
+  /* ---- the tablet or the laptop that is connected. Both have the list open; each shows its part of it. */
+  function share(there, here) { wish = here; if (mate) back(); wish = here; Pair.handOver(null, { part: there }); }
+  let lone = 0;
+  function pairChanged() {
+    if (SOLO) return; if (Pair.both === (doc && `partlist/${doc.id}`)) { clearTimeout(lone); lone = 0; if (wish) { far = true; const p = wish; wish = null; show(p); Model.away(); last = ''; tell({ t: 'sel', id: sel }); } return; }
+    if (far && !lone) lone = setTimeout(() => { lone = 0; if (far) { far = false; show('both'); } }, Pair.active && !Pair.on ? 12000 : 1500); /* out of reach for a moment is no reason to change */
+  }
+  const arrive = p => { if (['list', 'model'].includes(p)) { far = true; show(p); Model.away(); } };
+  /* What the menu of the model offers. */
+  const menu = () => part === 'both' ? [!nativeApp && { label: 'Show it in its own window', d: 'or double-click its name', fn: popOut }, Pair.on && { label: `Show it on the ${device()}`, d: 'the list stays here', fn: () => share('model', 'list') }, Pair.on && { label: `Show the list on the ${device()}`, d: 'the model stays here', fn: () => share('list', 'model') }, (!nativeApp || Pair.on) && { sep: true }].filter(Boolean) : [];
+
+  /* ---- the chosen line, below a model that has the screen to itself */
+  function paint(g) {
+    if (part !== 'model' || !doc) return; const i = sel ? rowAt(sel) : -1, q = C?.R[i], r = q?.r, up = []; for (let u = q ? q.up : -1; u >= 0; u = C.R[u].up) up.unshift(Bom.label(C.R[u].r)); const was = strip.querySelector('input'), typed = was && strip.dataset.id === (sel || '') ? [was.value, document.activeElement === was] : null; strip.dataset.id = sel || '';
+    const say = r && (asking || typed?.[0] || ['ask', 'fix'].includes(r.st)); strip.innerHTML = `<div class="s-what">${r ? `<b>${esc(Bom.label(r))}</b><small>${esc([up.join(' › '), `${Bom.say.qty(q.ext)} in all`, r.mpn].filter(Boolean).join(' · '))}</small>` : g ? `<b>${esc(g.name)}</b><small>In the model, but not in the list</small>` : `<b>${esc(doc.title)}</b><small>Choose a part here, or a line in the list</small>`}</div>
+      ${r ? `<div class="judge" role="group" aria-label="Review">${[['ok', '✓ OK'], ['ask', '? Question'], ['fix', '✎ Change needed']].map(([k, l]) => `<button type="button" data-st="${k}" class="${k}" aria-pressed="${r.st === k}">${l}</button>`).join('')}</div>` : ''}${SOLO ? '' : '<button type="button" class="s-both" data-both>Show the list too</button>'}
+      ${say ? `<form><input name="t" placeholder="Remark for the review" aria-label="Remark for the review" autocomplete="off"><button type="submit">Add</button>${r.say?.length ? `<small>${esc(r.say.at(-1).t)}</small>` : ''}</form>` : ''}`; const now = strip.querySelector('input'); if (now && typed) now.value = typed[0]; if (now && (asking || typed?.[1])) now.focus(); asking = false;
+  }
+  const ask = () => { if (part !== 'model') return false; asking = true; paint(); return true; };
+  strip.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if ('both' in b.dataset) back(); else if (b.dataset.st) { const k = b.dataset.st, on = row(sel).st === k; if (!on && k !== 'ok') asking = true; setState(sel, on ? null : k); } });
+  strip.addEventListener('submit', e => { e.preventDefault(); const i = e.target.t, t = i.value.trim(); if (!t || !sel) return; i.value = ''; remark(sel, t); });
+  layout();
+  return { SOLO, begin, chose, extra, paint, ask, menu, popOut, back, away, share, hear, arrive, pairChanged, opened() { if (mate && doc) post({ t: 'list', list: doc.id }); }, get part() { return part; }, get near() { return !!mate || SOLO; }, get apart() { return !!mate || SOLO || far; } };
+})();
 
 /* ------------------------------------------------------------------ files in: a parts list, a 3D model or a backup */
 const rowsFrom = async file => { if (!PlotData.canRead(file.name)) throw Error('save it as CSV or Excel (.xlsx) first'); return (await PlotData.readFile(file.name, file, true)).map(s => ({ name: s.name, rows: PlotData.toRows(s.text) })); };
@@ -1882,7 +2013,7 @@ V.addEventListener('click', e => {
   if (b?.dataset.e) { ({ file: () => pickFiles(), step: Model.pick, type: () => addLine(null), example: () => openExample(examples()[0]) })[b.dataset.e](); return; }
   if (b?.dataset.sort) { buySort = buySort[0] === b.dataset.sort ? buySort[1] > 0 ? [b.dataset.sort, -1] : ['', 1] : [b.dataset.sort, 1]; paint(); return; } if (b?.dataset.b === 'csv') { buyFile(); return; }
   if (b?.dataset.r) { const id = b.closest('[data-rev]')?.dataset.rev; ({ save: () => approve(b), cmp: () => { revAt = id; paint(); }, more: () => revMenu(b, id), file: () => pickFiles('compare') })[b.dataset.r](); return; } if (b?.classList.contains('dl')) { if (b.dataset.id) choose(b.dataset.id); return; }
-  if (!tr) { if (!b && e.target === V && view === 'list' && sel) choose(null); return; } if (view === 'buy') { const id = tr.dataset.id; sel = id; for (const t of $$('tr[data-id]', V)) t.setAttribute('aria-selected', t === tr); const k = Bom.keyOf(row(id)); Model.light(doc.rows.filter(r => Bom.keyOf(r) === k).map(r => r.id)); Panel.free(); Panel.paint(); return; }
+  if (!tr) { if (!b && e.target === V && view === 'list' && sel) choose(null); return; } if (view === 'buy') { const id = tr.dataset.id; sel = id; for (const t of $$('tr[data-id]', V)) t.setAttribute('aria-selected', t === tr); const k = Bom.keyOf(row(id)); const ids = doc.rows.filter(r => Bom.keyOf(r) === k).map(r => r.id); Model.light(ids); Screens.chose(ids); Panel.free(); Panel.paint(); return; }
   if (td) cell = td.dataset.k; const key = tr.dataset.id + '|' + cell, again = twice[0] === key && Date.now() - twice[1] < 380; twice = [key, Date.now()]; choose(tr.dataset.id, 'table'); focusTable(); if (again && td) edit(tr.dataset.id, cell);
 });
 V.addEventListener('contextmenu', e => { const tr = e.target.closest('tr[data-id]'), th = e.target.closest('th[data-k]'); if (e.target.closest('.ce')) return; if (th && view === 'list') { e.preventDefault(); columnMenu({ x: e.clientX, y: e.clientY }, th.dataset.k); } else if (tr) { e.preventDefault(); if (view === 'buy') { openMenu({ x: e.clientX, y: e.clientY }, [{ label: 'Find it in the assembly', fn: () => { view = 'list'; choose(tr.dataset.id); } }]); return; } choose(tr.dataset.id, 'table'); rowMenu({ x: e.clientX, y: e.clientY }, tr.dataset.id); } });
@@ -1902,7 +2033,7 @@ V.addEventListener('pointerdown', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.defaultPrevented) return; const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey, typing = e.target.matches('input,textarea,select'); if (mod && k === 'k') { e.preventDefault(); finder(); return; } if (mod && k === 's') { e.preventDefault(); if (saveNow()) toast('Saved. Changes are saved as you go'); return; } if (Gallery.on) { if (k === 'escape' && doc) Gallery.close(); return; }
-  if (typing) return; if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; } if (mod && k === 'y') { e.preventDefault(); redo(); return; } if (view !== 'list' || e.target.closest('button,a,[role=separator],#panel,#bar')) return;
+  if (typing || Screens.part === 'model' && !(mod ? /^[zy]$/ : /^( |\?|!|escape|arrowup|arrowdown)$/).test(k)) return; if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; } if (mod && k === 'y') { e.preventDefault(); redo(); return; } if (view !== 'list' || e.target.closest('button,a,[role=separator],#panel,#bar')) return;
   if (e.altKey && sel && /^arrow/.test(k)) { e.preventDefault(); shift(sel, { arrowup: 'up', arrowdown: 'down', arrowleft: 'out', arrowright: 'in' }[k]); cellEl()?.scrollIntoView({ block: 'nearest' }); return; } if (/^arrow/.test(k)) { e.preventDefault(); const at = shownCols().indexOf(cell), kids = sel && C.R[rowAt(sel)]?.kids.length; if (k === 'arrowleft' && at <= 0 && kids && !shut.has(sel)) { shut.add(sel); paint(); } else if (k === 'arrowright' && at <= 0 && kids && shut.has(sel)) { shut.delete(sel); paint(); } else move({ arrowleft: -1, arrowright: 1 }[k] || 0, sel ? { arrowup: -1, arrowdown: 1 }[k] || 0 : 0); return; }
   if (!sel) return; if (mod && k === 'enter') { e.preventDefault(); addLine(sel); } else if (mod && k === 'd') { e.preventDefault(); dupe(sel); } else if (mod || e.altKey) return; else if (k === 'enter' || k === 'f2') { e.preventDefault(); edit(sel, cell); } else if (k === 'tab') { e.preventDefault(); move(e.shiftKey ? -1 : 1, 0); } else if (k === 'delete') { e.preventDefault(); drop(); } else if (k === 'backspace') { e.preventDefault(); if (cell !== 'make') setCell(sel, cell, ''); } else if (k === 'escape') choose(null);
   else if (k === ' ') { e.preventDefault(); const id = sel, on = row(id).st === 'ok'; setState(id, on ? null : 'ok'); if (!on) move(0, 1); } else if (k === '?' || k === '!') { e.preventDefault(); setState(sel, k === '?' ? 'ask' : 'fix'); Panel.say(); } else if (e.key.length === 1) { e.preventDefault(); edit(sel, cell, e.key); }
@@ -1910,7 +2041,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('copy', e => { if (e.defaultPrevented || e.target.matches?.('input,textarea') || !sel || Gallery.on || getSelection().toString()) return; const i = rowAt(sel); e.preventDefault(); e.clipboardData.setData('text/plain', C.R[i].kids.length ? copyRows(doc.rows.slice(i, i + span(i)), true) : cellEl()?.matches('.cur') ? rawText(row(sel), cell) : copyRows([row(sel)])); toast('Copied'); });
 /* Cells from a spreadsheet: a table with headings is a list, anything else goes into the cells from here on. */
 document.addEventListener('paste', e => {
-  if (e.target.matches?.('input,textarea')) return; const files = [...e.clipboardData.files].filter(f => !f.type.startsWith('image/')); if (files.length) { e.preventDefault(); takeFiles(files); return; } const text = e.clipboardData.getData('text/plain').replace(/\r/g, '').replace(/\n$/, ''); if (!text.trim()) return; e.preventDefault(); const rows = PlotData.toRows(text), t = rows.length > 1 && rows[0].length > 1 ? Bom.readTable(rows) : null; if (Gallery.on) newList();
+  if (e.target.matches?.('input,textarea') || Screens.part === 'model') return; const files = [...e.clipboardData.files].filter(f => !f.type.startsWith('image/')); if (files.length) { e.preventDefault(); takeFiles(files); return; } const text = e.clipboardData.getData('text/plain').replace(/\r/g, '').replace(/\n$/, ''); if (!text.trim()) return; e.preventDefault(); const rows = PlotData.toRows(text), t = rows.length > 1 && rows[0].length > 1 ? Bom.readTable(rows) : null; if (Gallery.on) newList();
   if (t && t.rows.length && (t.columns.length > 1)) { if (!doc.rows.length) { fill(t); toast(`${plural(t.rows.length, 'line')} pasted`); return; } openMenu({ x: innerWidth / 2 - 180, y: 120 }, [{ h: `${plural(t.rows.length, 'line')} on the clipboard` }, { label: 'Add them here', fn: () => mutate(() => { const i = sel ? rowAt(sel) : -1, at = i < 0 ? doc.rows.length : i + span(i), l = i < 0 ? 0 : doc.rows[i].l; doc.rows.splice(at, 0, ...t.rows.map(r => ({ ...r, l: r.l + l }))); for (const n of t.extra) if (!(doc.extra ||= []).includes(n)) doc.extra.push(n); }) }, { label: 'Update this list with them', d: 'reviews are kept', fn: () => refresh(t) }, { label: 'Open as a new list', fn: () => { newList(); fill(t); } }]); return; }
   if (!doc.rows.length && rows[0].length > 1) { askColumns([rows[0].map((_, i) => `Column ${i + 1}`), ...rows], x => fill(x)); return; }
   const cols = shownCols(), c0 = Math.max(0, cols.indexOf(cell)), v = visible(), start = sel ? v.indexOf(rowAt(sel)) : v.length; let bad = 0; mutate(() => { const l = sel ? row(sel).l : 0, list = v.map(i => doc.rows[i]); rows.forEach((cells, y) => { let r = list[start + y]; if (!r) { r = { id: Bom.uid(), l, qty: 1 }; doc.rows.push(r); } cells.forEach((t, x) => { const k = cols[c0 + x]; if (!k || !t.trim()) return; if (k.startsWith('x:')) { r.x = { ...r.x, [k.slice(2)]: t.trim() }; return; } const val = Bom.read(k, t); if (val === undefined) bad++; else r[k] = val; }); if (r.st === 'ok') delete r.st; }); }); if (bad) toast(`${plural(bad, 'cell')} could not be read as a number`);
@@ -1926,7 +2057,7 @@ backLayers.push(() => { if (Gallery.on && doc && doc.rows.length) return Gallery
 $('#back').onclick = () => { if (!saveNow()) return; const url = `${appPage('../sidequest/')}?presentation=${encodeURIComponent(from.deck)}&scene=${encodeURIComponent(from.scene)}`; if (!nativeApp && window.opener && !window.opener.closed) { window.opener.focus(); close(); setTimeout(() => { location.href = url; }, 300); } else location.href = url; };
 {
   splitTo(+ls.get('partlist.split') || .4); const id = QS.get('list'), back = (QS.get('from') || '').split(':'); if (back[1]) { from = { deck: back[0], scene: back[1] }; const d = decks().find(x => x.id === from.deck); $('#back').hidden = false; $('#back').title = 'Back to ' + (d?.title || 'the presentation'); $('#back span').textContent = d?.title || 'Presentation'; }
-  if (location.search) { const u = new URL(location.href); u.search = ''; history.replaceState(null, '', u); } const want = id || ls.get('partlist.current'), d = want && BomShelf.load(want); if (id && !d) toast('That list is not in this browser any more'); openList(d || BomShelf.blank('Untitled list')); if (!d && BomShelf.list().length) Gallery.open();
+  if (location.search && !Screens.SOLO) { const u = new URL(location.href); u.search = ''; history.replaceState(null, '', u); } const want = id || ls.get('partlist.current'), d = want && BomShelf.load(want); if (id && !d) toast('That list is not in this browser any more'); openList(d || BomShelf.blank('Untitled list')); if (Screens.SOLO) { if (!d) close(); } else if (!d && BomShelf.list().length) Gallery.open(); Screens.begin();
 }
 
 /* ------------------------------------------------------------------ where a document is kept besides this app
@@ -1940,20 +2071,29 @@ $('#back').onclick = () => { if (!saveNow()) return; const url = `${appPage('../
 
    What is written is the document with its attachments inside, the same as each app's own backup. */
 const Places = (() => {
-  const desk = window.desktop || null, web = /^https?:$/.test(location.protocol), able = !nativeApp && (!!desk || web) && window.parent === window;
-  const APPS = [{"id": "linkboard", "name": "Linkboard", "tagline": "Drawings: boxes, signals, buses and parts", "path": "", "bg": "linear-gradient(135deg,#34d399,#059669)", "icon": "\u003csvg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\">\u003crect x=\"2\" y=\"3\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003crect x=\"11\" y=\"12\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003cpath d=\"M5.5 8v4a2.5 2.5 0 0 0 2.5 2.5h3\"/>\u003c/svg>"}, {"id": "sidequest", "name": "Side quest", "tagline": "Presentations with side quests and a map", "path": "sidequest/", "bg": "linear-gradient(135deg,#818cf8,#4f46e5)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke-linecap=\"round\">\u003cpath d=\"M3 15h18\" stroke=\"#fff\" stroke-width=\"2.2\"/>\u003cpath d=\"M7.5 15c0-6 9-6 9 0\" stroke=\"#fbbf24\" stroke-width=\"2.2\"/>\u003ccircle cx=\"3.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003ccircle cx=\"20.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003c/svg>"}, {"id": "floorplan", "name": "Floorplan", "tagline": "Room layouts, walkways and service points", "path": "floorplan/", "bg": "linear-gradient(135deg,#2dd4bf,#0d9488)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"white\" stroke-width=\"2\">\u003cpath d=\"M3 3H21V21H3ZM3 14H11V3M15 14H21\"/>\u003c/svg>"}, {"id": "plotline", "name": "Plotline", "tagline": "Data and plots, ready for a presentation", "path": "plotline/", "bg": "linear-gradient(135deg,#fb923c,#db2777)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 4v16h16\"/>\u003cpath d=\"M7.5 15.5l4-5 3 2.5 5-7\"/>\u003c/svg>"}, {"id": "partlist", "name": "Partlist", "tagline": "Bills of materials, reviewed in 3D", "path": "partlist/", "bg": "linear-gradient(135deg,#60a5fa,#1d4ed8)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 5h9M8 10h9M8 15h4M4 5v10a5 5 0 0 0 4 0\"/>\u003cpath d=\"M17.5 13.5l3.5 2v4l-3.5 2-3.5-2v-4z\"/>\u003c/svg>"}];
+  const desk = window.desktop || null, web = !nativeApp && /^https?:$/.test(location.protocol);
+  /* The Android app has the server too, through a small part of its own (ServerLink.java): its pages come from inside the app. */
+  const droid = nativeApp && window.Capacitor.Plugins?.ServerLink || null, dial = desk || droid && { server: async () => (await droid.info()).address, setServer: url => droid.setAddress({ url }).catch(e => ({ error: e.message })) };
+  /* What goes over the app's bridge goes in pieces: a presentation with its attachments can be very long. */
+  const PIECE = 500000, call = !droid ? fetch : (path, { method = 'GET', headers = {}, body = null, signal }) => Promise.race([new Promise((_, no) => signal?.addEventListener('abort', () => no(Error('late')))), (async () => {
+    let upload = null; if (body?.length > PIECE) { upload = Math.random().toString(36).slice(2, 12); for (let i = 0; i < body.length;) { let n = Math.min(i + PIECE, body.length); if (/[\uD800-\uDBFF]/.test(body[n - 1])) n--; await droid.part({ id: upload, text: body.slice(i, n) }); i = n; } }
+    const a = await droid.request({ path, method, headers, ...(upload ? { upload } : { body }) }), bits = [a.body || '']; for (let more = a.more; more;) { const r = await droid.more({ id: more }); bits.push(r.text); if (r.end) more = null; } return new Response(a.status === 204 ? null : new Blob(bits), { status: a.status, headers: a.headers });
+  })()]);
+  const able = (!!desk || web || !!droid) && window.parent === window;
+  const APPS = [{"id": "linkboard", "name": "Linkboard", "tagline": "Drawings: boxes, signals, buses and parts", "path": "", "bg": "linear-gradient(135deg,#34d399,#059669)", "icon": "\u003csvg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\">\u003crect x=\"2\" y=\"3\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003crect x=\"11\" y=\"12\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003cpath d=\"M5.5 8v4a2.5 2.5 0 0 0 2.5 2.5h3\"/>\u003c/svg>"}, {"id": "sidequest", "name": "Side quest", "tagline": "Presentations with side quests and a map", "path": "sidequest/", "bg": "linear-gradient(135deg,#818cf8,#4f46e5)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke-linecap=\"round\">\u003cpath d=\"M3 15h18\" stroke=\"#fff\" stroke-width=\"2.2\"/>\u003cpath d=\"M7.5 15c0-6 9-6 9 0\" stroke=\"#fbbf24\" stroke-width=\"2.2\"/>\u003ccircle cx=\"3.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003ccircle cx=\"20.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003c/svg>"}, {"id": "floorplan", "name": "Floorplan", "tagline": "Room layouts, walkways and service points", "path": "floorplan/", "bg": "linear-gradient(135deg,#2dd4bf,#0d9488)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"white\" stroke-width=\"2\">\u003cpath d=\"M3 3H21V21H3ZM3 14H11V3M15 14H21\"/>\u003c/svg>"}, {"id": "plotline", "name": "Plotline", "tagline": "Data and plots, ready for a presentation", "path": "plotline/", "bg": "linear-gradient(135deg,#fb923c,#db2777)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 4v16h16\"/>\u003cpath d=\"M7.5 15.5l4-5 3 2.5 5-7\"/>\u003c/svg>"}, {"id": "partlist", "name": "Partlist", "tagline": "Bills of materials, reviewed in 3D", "path": "partlist/", "bg": "linear-gradient(135deg,#60a5fa,#1d4ed8)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 5h9M8 10h9M8 15h4M4 5v10a5 5 0 0 0 4 0\"/>\u003cpath d=\"M17.5 13.5l3.5 2v4l-3.5 2-3.5-2v-4z\"/>\u003c/svg>"}, {"id": "guidebook", "name": "Guidebook", "tagline": "Guides with side quests, drawn as a map", "path": "guidebook/", "bg": "linear-gradient(135deg,#fbbf24,#c2570c)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M12 6.8C9.8 5.2 7 4.8 3.8 5.2v13c3.2-.4 6 0 8.2 1.6 2.2-1.6 5-2 8.2-1.6v-13C17 4.8 14.2 5.2 12 6.8z\"/>\u003cpath d=\"M12 6.8v13\"/>\u003c/svg>"}];
   const KINDS = {
-    drawing: { app: 'linkboard', key: 'linkboard.doc.', noun: 'drawing', ext: 'linkboard', files: 'evidenceFiles', id: 'd' },
-    deck: { app: 'sidequest', key: 'sidequest.deck.', noun: 'presentation', ext: 'sidequest', files: '_files', id: 'k' },
+    drawing: { app: 'linkboard', key: 'linkboard.doc.', noun: 'drawing', ext: 'linkboard', files: 'evidenceFiles', id: 'd', index: 'linkboard.index', line: d => ({ updated: d.updated }) },
+    deck: { app: 'sidequest', key: 'sidequest.deck.', noun: 'presentation', ext: 'sidequest', files: '_files', id: 'k', index: 'sidequest.library', line: d => ({ theme: d.theme, updated: Date.now(), n: d.scenes.length, from: d.from }) },
     floorplan: { app: 'floorplan', key: 'floorplan.plan.', noun: 'floor plan', ext: 'floorplan', files: '_files', id: 'p' },
-    plotline: { app: 'plotline', key: 'plotline.doc.', noun: 'plot project', ext: 'plotline', files: 'files', id: 'g' },
-    partlist: { app: 'partlist', key: 'partlist.bom.', noun: 'parts list', ext: 'partlist', files: 'file', id: 'b' },
+    plotline: { app: 'plotline', key: 'plotline.doc.', noun: 'plot project', ext: 'plotline', files: 'files', id: 'g', index: 'plotline.index', line: d => ({ updated: d.updated, plots: d.plots.map(p => ({ id: p.id, name: p.name || p.cols.filter((_, i) => ['y', 'y2', 'z'].includes(p.roles[i])).slice(0, 2).join(', '), type: p.type })) }) },
+    partlist: { app: 'partlist', key: 'partlist.bom.', noun: 'parts list', ext: 'partlist', files: 'file', id: 'b', index: 'partlist.index', line: d => ({ rev: d.rev || '', updated: d.updated, lines: d.rows.length, ...(d.model && { model: true }) }) },
+    guide: { app: 'guidebook', key: 'guidebook.doc.', noun: 'guide', ext: 'guidebook', files: 'files', id: 'w', index: 'guidebook.index', line: d => ({ updated: d.updated, boxes: d.list.length }) },
   };
   const appOf = kind => APPS.find(a => a.id === KINDS[kind].app) || { name: kind, path: '', bg: '#64748b', icon: '' };
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } }, del(k) { try { localStorage.removeItem(k); } catch {} } };
   const cap = s => s[0].toUpperCase() + s.slice(1), say = m => toast(m);
-  let A = null, server = web || desk ? 'unknown' : 'none', shown = null, sentRaw = null, state = { k: '' }, retryT = 0, sendT = 0, chip = null;
+  let A = null, server = web || dial ? 'unknown' : 'none', shown = null, sentRaw = null, state = { k: '' }, retryT = 0, sendT = 0, chip = null;
 
   /* ---- records and fingerprints */
   const recKey = (kind, id) => `place.${kind}.${id}`;
@@ -2000,12 +2140,13 @@ const Places = (() => {
   class Away extends Error {}
   async function ask(path = '', opt = {}, ms = 12000) {
     const stop = new AbortController(), t = setTimeout(() => stop.abort(), ms); let r;
-    try { r = await fetch('/api/files' + path, { cache: 'no-store', signal: stop.signal, ...opt }); } catch { server = 'off'; throw new Away('The server did not answer'); } finally { clearTimeout(t); }
+    try { r = await call('/api/files' + path, { cache: 'no-store', signal: stop.signal, ...opt }); } catch { server = 'off'; throw new Away('The server did not answer'); } finally { clearTimeout(t); }
     if (r.status === 503 && r.headers.get('X-Linkboard') === 'away' || [502, 504].includes(r.status)) { server = r.headers.get('X-Why') === 'none' ? 'none' : 'off'; throw new Away('The server did not answer'); }
     if (!/json/.test(r.headers.get('Content-Type') || '') && r.status !== 204) { server = 'none'; throw new Away('There is no document store at this address'); } server = 'on'; return r;
   }
   const at = (kind, id) => `/${kind}/${encodeURIComponent(id)}`;
-  const DEVICE = desk?.device || (() => { const u = navigator.userAgent; return 'Browser on ' + (/Android/.test(u) ? 'Android' : /iPhone|iPad/.test(u) ? 'iOS' : /Windows/.test(u) ? 'Windows' : /Mac OS/.test(u) ? 'a Mac' : 'Linux'); })();
+  let DEVICE = desk?.device || (() => { const u = navigator.userAgent; return 'Browser on ' + (/Android/.test(u) ? 'Android' : /iPhone|iPad/.test(u) ? 'iOS' : /Windows/.test(u) ? 'Windows' : /Mac OS/.test(u) ? 'a Mac' : 'Linux'); })();
+  droid?.info().then(i => { DEVICE = i.device || DEVICE; }, () => {});
   async function listAll() { const j = await (await ask()).json(); return Array.isArray(j.files) ? j.files.filter(f => KINDS[f?.kind] && typeof f.id === 'string') : []; }
 
   /* ---- sending one document to its place. One at a time for each. */
@@ -2050,23 +2191,25 @@ const Places = (() => {
   /* A document from outside, checked and with its attachments put away. */
   async function ready(text, kind) {
     let d; try { d = JSON.parse(text); } catch { throw Error('This file is damaged, or not one of these documents'); } if (!KINDS[d?.schemaKind]) throw Error('This is not a document from one of these apps'); if (kind && d.schemaKind !== kind) throw Error(`This is a ${KINDS[d.schemaKind].noun}`);
-    if (typeof d.id !== 'string' || !/^[\w.:-]{1,120}$/.test(d.id)) d.id = fresh(kind || d.schemaKind); A.check(d); return unpack(d.schemaKind, d);
+    if (typeof d.id !== 'string' || !/^[\w.:-]{1,120}$/.test(d.id)) d.id = fresh(kind || d.schemaKind); if (d.schemaKind === A.kind) A.check(d); return unpack(d.schemaKind, d);
   }
   const fresh = kind => KINDS[kind].id + Array.from(crypto.getRandomValues(new Uint32Array(2)), n => n.toString(36)).join('');
-  function copy(d, word) { const q = JSON.parse(JSON.stringify(d)); q.id = fresh(A.kind); q.title = `${String(d.title || 'Untitled').slice(0, 160)} (${word})`; A.write(q); return q; }
+  /* Another app's document goes straight into its storage and its list; that app checks it when it opens it. */
+  function write(kind, d) { const K = KINDS[kind]; if (kind === A.kind) A.write(d); else if (K.index) saveIndexed(K.key + d.id, d, K.index, { id: d.id, title: d.title, ...K.line(d) }); else localStorage.setItem(K.key + d.id, JSON.stringify(d)); }
+  function copy(d, word, kind = A.kind) { const q = JSON.parse(JSON.stringify(d)); q.id = fresh(kind); q.title = `${String(d.title || 'Untitled').slice(0, 160)} (${word})`; write(kind, q); return q; }
 
   /* Opens a document from a place and keeps it tied to that place. Different work under the same id is kept as a copy. */
   async function take(text, place) {
     if (!(await A.flush())) throw Error('Save the open ' + KINDS[A.kind].noun + ' first'); const d = await ready(text, A.kind), id = d.id, mine = read(A.kind, id), r = rec(A.kind, id); let kept = null;
     if (mine) { const m = mark(A.kind, id); if (m !== markOf(d) && r?.mark !== m) kept = copy(mine, 'earlier, from this app'); } A.write(d); keep(A.kind, id, { ...place, mark: mark(A.kind, id), at: Date.now() }); await A.open(id); shown = id; sentRaw = raw(A.kind, id); setState('ok'); say(kept ? `Opened. Your other version is kept as “${kept.title}”` : `Opened “${d.title}”`);
   }
-  const goTo = (kind, ref) => { const a = appOf(kind); location.href = appPage((appOf(A.kind).path ? '../' : './') + a.path) + '?place=' + encodeURIComponent(ref); };
+  const pageOf = kind => appPage((appOf(A.kind).path ? '../' : './') + appOf(kind).path), goTo = (kind, ref) => { location.href = pageOf(kind) + '?place=' + encodeURIComponent(ref); };
   async function openServer(kind, id) { if (kind !== A.kind) { if (await A.flush()) goTo(kind, `server:${kind}:${id}`); return; } const r = await fetchFrom(kind, id, { type: 'server' }); await take(r.text, { type: 'server', ...r.place }); }
   async function openFile(path) {
     const f = await desk.read(path); if (f.error) throw Error(f.error); let kind; try { kind = JSON.parse(f.text).schemaKind; } catch {} if (KINDS[kind] && kind !== A.kind) { if (await A.flush()) goTo(kind, 'file:' + f.path); return; } await take(f.text, { type: 'file', path: f.path, name: f.name, stamp: f.stamp, size: f.text.length });
   }
   const tell = async fn => { try { return await fn(); } catch (e) { say(e instanceof Away ? 'The server cannot be reached. ' + why() : e.message); } };
-  const why = () => desk ? 'Check the network, Tailscale and the server address.' : 'Check the network and Tailscale.';
+  const why = () => dial ? 'Check the network, Tailscale and the server address.' : 'Check the network and Tailscale.';
 
   async function saveTo(type) {
     const id = await A.own(); if (!id) return; if (!(await A.flush())) return; const d = read(A.kind, id); if (!d) { say('There is nothing to save yet'); return; } let r = { type: 'server', rev: 0 };
@@ -2097,12 +2240,12 @@ const Places = (() => {
     const r = cur()?.r; if (!r) return ['', 'Save to…', `This ${KINDS[A.kind].noun} is saved in this app only`]; const file = r.type === 'file', name = file ? r.name : 'Server', k = r.conflict ? 'conflict' : r.gone ? 'gone' : state.k;
     return [r.type, name + ({ conflict: ': changed there too', gone: file ? ': file is missing' : ': removed there', away: ': waiting', error: ': not sent' }[k] || ''), { conflict: 'Changed here and there. Click to choose', gone: file ? `${r.path} was moved or deleted` : 'It was removed from the server', away: 'The server cannot be reached. Changes are kept here and sent when it can', error: state.msg, busy: 'Sending…' }[k] || `Saved ${file ? 'in ' + r.path : 'on the server'}`, k];
   }
-  const usable = () => able && !!A && (!!desk || server === 'on' || server === 'off' && !!cur()?.r);
+  const usable = () => able && !!A && (!!dial || server === 'on' || server === 'off' && !!cur()?.r);
   function paint() { if (!chip) return; chip.hidden = !usable(); if (chip.hidden) return; const [t, label, title, k] = words(), html = svg(t) + `<span>${h(label)}</span>`; if (chip.innerHTML !== html) chip.innerHTML = html; chip.title = title; chip.className = 'pl-chip' + (['conflict', 'gone', 'error'].includes(k) ? ' bad' : k === 'away' ? ' wait' : t ? '' : ' none') + (t === 'server' ? ' server' : ''); chip.setAttribute('aria-label', label + '. ' + title); }
   function panel(anchor) {
     const c = cur(), r = c?.r, [, , title] = words(), b = (k, l, d = '') => `<button type="button" data-p="${k}"><span>${h(l)}</span>${d ? `<small>${h(d)}</small>` : ''}</button>`, el = document.createElement('div'); el.className = 'pl-pop';
     el.innerHTML = `<p>${h(title)}${r?.at && !r.conflict && !r.gone && !['away', 'error'].includes(state.k) ? `, ${when(r.at)}` : ''}.</p><div class="ui-hits">` + (r?.conflict ? b('settle', 'Choose a version…') : '') + (r && (r.gone || ['away', 'error'].includes(state.k)) ? b(r.gone && r.type === 'file' ? 'file' : r.gone ? 'server' : 'again', r.gone ? 'Save it there again' : 'Try now') : '')
-      + b('open', 'Open…', desk ? 'Ctrl+O' : 'from the server') + (desk ? b('file', r?.type === 'file' ? 'Save as another file…' : 'Save to a file…', 'Ctrl+Shift+S') : '') + (r?.type === 'server' ? '' : b('server', 'Save to the server', server === 'off' ? 'when it can be reached' : '')) + (r?.type === 'file' ? b('show', 'Show the file in its folder') : '') + (r ? b('stop', r.type === 'file' ? 'Stop saving to this file' : 'Stop saving to the server', 'stays in this app') : '') + (desk ? b('address', 'Server address…', { on: 'connected', off: 'not connected', none: 'not set' }[server] || '') : '') + '</div>';
+      + b('open', 'Open…', desk ? 'Ctrl+O' : 'from the server') + (desk ? b('file', r?.type === 'file' ? 'Save as another file…' : 'Save to a file…', 'Ctrl+Shift+S') : '') + (r?.type === 'server' ? '' : b('server', 'Save to the server', server === 'off' ? 'when it can be reached' : '')) + (r?.type === 'file' ? b('show', 'Show the file in its folder') : '') + (r ? b('stop', r.type === 'file' ? 'Stop saving to this file' : 'Stop saving to the server', 'stays in this app') : '') + (dial ? b('address', 'Server address…', { on: 'connected', off: 'not connected', none: 'not set' }[server] || '') : '') + '</div>';
     el.onclick = e => { const k = e.target.closest('[data-p]')?.dataset.p; if (!k) return; UI.close(); ({ open: openDialog, file: () => tell(() => saveTo('file')), server: () => tell(() => saveTo('server')), settle, again: () => send(), show: () => desk.show(r.path), stop: () => { forget(A.kind, c.id); setState(''); say(r.type === 'file' ? 'The file stays as it is. Changes are saved in this app only' : 'The server keeps its version. Changes are saved in this app only'); }, address })[k](); };
     UI.open(anchor, el, { width: 330, label: 'Where this is saved' });
   }
@@ -2120,7 +2263,7 @@ const Places = (() => {
         + `<h3>On the server</h3>${there === null ? `<p class="pl-none">${h(msg)}</p>` : lines(own) + (rest.length ? (own.length ? '<h4>From the other apps</h4>' : '') + lines(rest) : '') || `<p class="pl-none">${q ? 'Nothing on the server has that in its name.' : 'Nothing is saved on the server yet.'}</p>`}`;
       const n = unsent().length; dlg.querySelector('footer').innerHTML = there && n ? `<button type="button" data-o="all">Save everything in this app to the server (${n})</button>` : '';
     };
-    const load = async () => { try { there = await listAll(); } catch (e) { there = null; msg = !desk ? 'The server cannot be reached. ' + why() : server === 'none' ? 'No server address is set. Add one from the button beside the name of your work.' : 'The server cannot be reached. ' + why() + ' Your files here still open.'; } if (dlg.open) draw(); paint(); };
+    const load = async () => { try { there = await listAll(); } catch (e) { there = null; msg = server === 'none' && dial ? 'No server address is set. Add one from the button beside the name of your work.' : 'The server cannot be reached. ' + why() + (desk ? ' Your files here still open.' : ''); } if (dlg.open) draw(); paint(); };
     dlg.querySelector('input').oninput = e => { q = e.target.value.trim().toLowerCase(); draw(); }; dlg.addEventListener('keydown', e => e.stopPropagation()); dlg.onclose = () => dlg.remove();
     dlg.onclick = async e => {
       const b = e.target.closest('button'); if (e.target === dlg || b?.dataset.o === 'close') { dlg.close(); return; } if (!b) return; const { o, file, server: s, del } = b.dataset;
@@ -2130,8 +2273,10 @@ const Places = (() => {
     document.body.append(dlg); if (desk) recent = (await desk.recent()).filter(x => KINDS[x.kind]); draw(); dlg.showModal(); if (innerWidth > 700) dlg.querySelector('input').focus(); load();
   }
   const cut = s => { const i = s.indexOf(':'); return [s.slice(0, i), s.slice(i + 1)]; };
-  /* Work that is in this app only. Examples and the starting floor plans are not anybody's work. */
-  function unsent() { const out = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), kind = Object.keys(KINDS).find(n => k.startsWith(KINDS[n].key)); if (!kind) continue; const id = k.slice(KINDS[kind].key.length); if (!/^[\w.:-]{1,120}$/.test(id) || kind === 'floorplan' && !/^p/.test(id) || rec(kind, id)) continue; const d = read(kind, id); if (d && !d.example && !d.demo && d.id === id) out.push([kind, id]); } return out; }
+  /* Every document kept here, of all the apps. Examples and the starting floor plans are not anybody's work. */
+  function docs() { const out = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), kind = Object.keys(KINDS).find(n => k.startsWith(KINDS[n].key)), id = kind && k.slice(KINDS[kind].key.length); if (kind && /^[\w.:-]{1,120}$/.test(id) && !(kind === 'floorplan' && !/^p/.test(id))) out.push([kind, id]); } return out; }
+  /* Work that is in this app only. */
+  const unsent = () => docs().filter(([kind, id]) => { if (rec(kind, id)) return false; const d = read(kind, id); return d && !d.example && !d.demo && d.id === id; });
   async function sendEverything() {
     if (!(await A.flush())) return; let n = 0, bad = 0; for (const [kind, id] of unsent()) { keep(kind, id, { type: 'server', rev: 0, mark: '' }); const a = await push(kind, id); if (a.k === 'ok') n++; else { if (a.k === 'error') { forget(kind, id); bad++; } if (a.k === 'away') break; } }
     shown = null; say(`${n} saved to the server${bad ? `, ${bad} could not be sent because an attachment is missing` : ''}`); tick();
@@ -2139,9 +2284,9 @@ const Places = (() => {
 
   /* ---- the address of the server, in the Windows app */
   async function address() {
-    const now = await desk.server(), d = document.createElement('dialog'); d.className = 'pl-dlg pl-ask'; d.innerHTML = `<form><h2>Server address</h2><p>The computer that runs Linkboard for your devices. Leave it empty to work on this computer only.</p><input class="ui-search" name="url" value="${h(now)}" placeholder="http://my-server:4200" aria-label="Server address" spellcheck="false" autocomplete="off"><p class="pl-say" role="status"></p><div class="pl-btns"><button type="submit" class="primary">Connect</button><button type="button" data-k>Cancel</button></div></form>`;
+    const now = await dial.server(), d = document.createElement('dialog'); d.className = 'pl-dlg pl-ask'; d.innerHTML = `<form><h2>Server address</h2><p>The computer that runs Linkboard for your devices. Leave it empty to work on this computer only.</p><input class="ui-search" name="url" value="${h(now)}" placeholder="http://my-server:4200" aria-label="Server address" spellcheck="false" autocomplete="off"><p class="pl-say" role="status"></p><div class="pl-btns"><button type="submit" class="primary">Connect</button><button type="button" data-k>Cancel</button></div></form>`;
     const out = d.querySelector('.pl-say'), form = d.querySelector('form'); d.querySelector('[data-k]').onclick = () => d.close(); d.addEventListener('keydown', e => e.stopPropagation()); d.onclose = () => { d.remove(); paint(); };
-    form.onsubmit = async e => { e.preventDefault(); out.textContent = 'Connecting…'; const a = await desk.setServer(form.url.value.trim()); if (a.error) { out.textContent = a.error; return; } server = 'unknown'; if (!a.url) { server = 'none'; d.close(); return; } try { const n = (await listAll()).length; d.close(); say(`Connected. ${n} document${n === 1 ? '' : 's'} on the server`); sweep(); send(); } catch { out.textContent = 'Saved, but the server did not answer. ' + why(); } }; document.body.append(d); d.showModal();
+    form.onsubmit = async e => { e.preventDefault(); out.textContent = 'Connecting…'; const a = await dial.setServer(form.url.value.trim()); if (a.error) { out.textContent = a.error; return; } server = 'unknown'; if (!a.url) { server = 'none'; d.close(); return; } try { const n = (await listAll()).length; d.close(); say(`Connected. ${n} document${n === 1 ? '' : 's'} on the server`); sweep(); send(); } catch { out.textContent = 'Saved, but the server did not answer. ' + why(); } }; document.body.append(d); d.showModal();
   }
 
   /* ---- keeping up. The document is compared with what was last sent, so the apps need not say when they save. */
@@ -2156,7 +2301,7 @@ const Places = (() => {
   const greet = () => { if (!document.hidden && A) { look(); } };
 
   function start(adapter) {
-    if (!able) return; A = adapter; const anchor = A.anchor(); chip = document.createElement('button'); chip.type = 'button'; chip.hidden = true; chip.id = 'place'; chip.setAttribute('aria-haspopup', 'dialog'); chip.onclick = () => cur()?.r?.conflict ? settle() : panel(chip); anchor.after(chip);
+    A = adapter; if (!able) return; const anchor = A.anchor(); chip = document.createElement('button'); chip.type = 'button'; chip.hidden = true; chip.id = 'place'; chip.setAttribute('aria-haspopup', 'dialog'); chip.onclick = () => cur()?.r?.conflict ? settle() : panel(chip); anchor.after(chip);
     listAll().catch(() => {}).finally(() => { paint(); if (askedPlace) tell(() => askedPlace.startsWith('file:') ? desk ? openFile(askedPlace.slice(5)) : 0 : openServer(...cut(askedPlace.slice(7)))); sweep(); tick(); });
     setInterval(tick, 1200); setInterval(greet, 25000); addEventListener('focus', greet); addEventListener('online', () => { sweep(); send(); }); addEventListener('storage', e => { if (e.key?.startsWith('place.')) paint(); });
     if (!desk) { document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 's' && cur()?.r && !A.busy?.()) { e.preventDefault(); e.stopPropagation(); saveNow(); } }, true); return; }
@@ -2167,15 +2312,472 @@ const Places = (() => {
   async function saveNow() { if (!(await A.flush())) return; if (cur()?.r?.conflict) { settle(); return; } const a = await send(), r = cur()?.r; say(a.k === 'ok' ? `Saved ${r.type === 'file' ? 'in ' + r.name : 'on the server'}` : a.k === 'away' ? 'Saved here. The server gets it when it can be reached' : a.msg || words()[2]); }
   /* What the apps put in their own menus. */
   const menu = () => !usable() ? [] : [{ label: desk ? 'Open a file, or from the server…' : 'Open from the server…', d: desk ? 'Ctrl+O' : '', fn: openDialog }, desk && { label: 'Save to a file…', d: 'Ctrl+Shift+S', fn: () => tell(() => saveTo('file')) }, cur()?.r?.type !== 'server' && { label: 'Save to the server', fn: () => tell(() => saveTo('server')) }].filter(Boolean);
-  return { start, menu, open: openDialog, get on() { return usable(); } };
+  /* ---- what two connected devices need (shared/pair.js) */
+  const versions = {
+    docs, raw, read, mark, markOf, pageOf, appOf, eachFile, files, noun: kind => KINDS[kind].noun, app: () => A, typing, record: rec, push: (kind, id) => A.kind === kind && A.id() === id ? send() : push(kind, id),
+    listed(kind) { try { return new Map(JSON.parse(store.get(KINDS[kind].index) || '[]').map(x => [x.id, x.updated])); } catch { return new Map(); } },
+    /* One particular version from the server. Null when it is not to be had. */
+    async get(kind, id, rev) { try { const a = await ask(`${at(kind, id)}?rev=${rev}`, {}, 120000); return !a.ok || +a.headers.get('X-Rev') !== rev ? null : await ready(await a.text(), kind); } catch { return null; } },
+    /* Puts a version in this app. Work here that is nowhere else is kept as a copy. `known`: what this version came from. */
+    async put(kind, d, rev, show, known) {
+      if (kind === A.kind) await A.flush(); const { id } = d, mine = read(kind, id), r = rec(kind, id), m = mine && mark(kind, id), kept = mine && m !== markOf(d) && r?.mark !== m && m !== known ? copy(mine, 'my version', kind) : null;
+      write(kind, d); if (rev) keep(kind, id, { type: 'server', rev, mark: mark(kind, id), at: Date.now() }); if (show) { await A.open(id); shown = id; sentRaw = raw(kind, id); } return kept?.title || null;
+    }
+  };
+  return { start, menu, versions, open: openDialog, get on() { return usable(); } };
 })();
 if (window.desktop) window.prompt = (text, value) => window.desktop.prompt(String(text ?? ''), String(value ?? ''));
 
+/* ------------------------------------------------------------------ two devices, one talk
+   A link carries messages between a tablet and a laptop. What carries them is a port: Bluetooth in the
+   Android app (the tablet waits) or in the Windows app (the laptop connects). Messages are JSON, one to a line.
+   Bluetooth can take a long time to say that the other device is gone, so both sides send a beat every two
+   seconds, and a link that has been silent for seven is dropped and made again. */
+const LINK_BEAT = 2000, LINK_DEAD = 7000;
+const linkPorts = {
+  tablet() {
+    const b = window.Capacitor.Plugins.BluetoothLink; let n = 0, on = null;
+    return {
+      role: 'tablet',
+      async start(to) {
+        on = to;
+        b.addListener('link', m => { if (m.what === 'connected') { if (m.n !== n) { n = m.n; on.up(m.name); } } else if (m.what === 'stopped') { n = 0; on.down('off'); } else if (m.n === n) { n = 0; on.down('lost'); } });
+        b.addListener('line', m => { if (m.n === n) on.line(m.text); });
+      },
+      /* What an earlier page left connected, or waiting: a change of app does not end it. */
+      async resume() { const s = await b.resume().catch(() => ({})); if (s.n && s.n !== n) { n = s.n; on.up(s.name, true); } return !!s.open; },
+      ready: () => b.state(), allow: () => b.allow(), turnOn: () => b.turnOn(), visible: () => b.showToOthers(), settings: () => b.settings(),
+      async open() { n = 0; try { await b.open(); return null; } catch (e) { return e.code || 'FAILED'; } },
+      send: text => b.send({ text }).then(() => true, () => false), drop: () => b.drop(), close: () => b.close()
+    };
+  },
+  laptop() {
+    const t = window.desktop.tablet; let n = 0, on = null, name = '', early = [];
+    const take = m => { if (n < 0) { early.push(m); return; } if (m.n !== n) return; if (m.what === 'line') on.line(m.text); else if (m.what === 'connected') on.up(name); else { n = 0; on.down(m.what, m); } };
+    return {
+      role: 'laptop',
+      async start(fns) { on = fns; t.on(take); },
+      async resume(device) { const got = await t.resume().catch(() => 0); if (got) { n = got; name = device.name; on.up(name, true); } return !!got; },
+      ready: () => t.list(), settings: () => t.settings(),
+      /* The first news can overtake the answer that says which connection it is about, so it is held until then. */
+      async open(device) { name = device.name; n = -1; early = []; n = await t.connect(device.address).catch(() => 0); for (const m of early.splice(0)) take(m); return n ? null : 'FAILED'; },
+      send: text => t.send(text), drop: async () => { n = 0; await t.close(); on.down('lost'); }, close: async () => { n = 0; await t.close(); }
+    };
+  }
+};
+/* The other device may load another page without the connection ending. The new page says hello and asks for one back (`re`). */
+function makeLink(port, { hello, up, down, moved, message }) {
+  let on = false, met = false, heard = 0, said = 0, quiet = 0, pings = 0, timer = 0, tail = Promise.resolve(true); const waiting = new Map();
+  const send = m => write(JSON.stringify(m)), write = text => { if (!on) return Promise.resolve(false); said = performance.now(); return tail = tail.then(() => on && port.send(text), () => false); };
+  const ended = (why, more) => { const was = on; on = met = false; clearInterval(timer); for (const done of waiting.values()) done(NaN); waiting.clear(); down(why, more, was); };
+  const beat = () => { const t = performance.now(); if (t < quiet) { heard = t; return; } if (t - heard > LINK_DEAD) { port.drop(); return; } if (t - said >= LINK_BEAT - 100) send({ t: 'beat' }); };
+  const L = {
+    get on() { return on; }, send, write,
+    start: () => port.start({
+      up(name, again) { on = true; met = false; heard = said = performance.now(); quiet = 0; tail = Promise.resolve(true); clearInterval(timer); timer = setInterval(beat, LINK_BEAT); L.name = name; send({ t: 'hello', ...hello(), ...(again && { re: 1 }) }); },
+      down: ended,
+      line(text) {
+        heard = performance.now(); let m; try { m = JSON.parse(text); } catch { return; }
+        if (m.t === 'ping') send({ t: 'pong', n: m.n }); else if (m.t === 'pong') { waiting.get(m.n)?.(performance.now()); waiting.delete(m.n); }
+        else if (m.t === 'quiet') quiet = performance.now() + m.ms; else if (m.t === 'hello') { quiet = 0; if (met) moved?.(); met = true; if (m.re) send({ t: 'hello', ...hello() }); up(m, L.name); } else if (m.t !== 'beat') message(m);
+      }
+    }),
+    /* there and back, in milliseconds. NaN when nothing came back. */
+    ping(extra) { if (!on) return Promise.resolve(NaN); const n = ++pings, t = performance.now(); return new Promise(ok => { const late = setTimeout(() => { waiting.delete(n); ok(NaN); }, 6000); waiting.set(n, at => { clearTimeout(late); ok(at - t); }); send({ t: 'ping', n, ...extra }); }); },
+    /* No beats for a while, on either side: Bluetooth goes to sleep then, and waking it takes time. */
+    hush(ms) { send({ t: 'quiet', ms }); quiet = performance.now() + ms; }
+  };
+  return L;
+}
+
+/* ------------------------------------------------------------------ getting two devices connected, and connected again
+   The tablet waits; the laptop chooses a paired tablet once and from then on keeps trying it. Used by
+   the connection between the apps (pair.js). `view` gives what to say and which buttons to show, `press` does what they say. */
+/* What Windows calls the ways a connection can fail. */
+const LINK_REASON = { 10049: 'The tablet answered, but Linkboard is not open on it.', 10050: 'Bluetooth is off on this laptop.', 10047: 'This laptop has no Bluetooth that Windows can use.', 10060: 'The tablet did not answer. Is it on, near and waiting for the laptop?', 10064: 'The tablet did not answer. Is it on, near and waiting for the laptop?', 10061: 'The tablet refused the connection. Is it waiting for the laptop?', 10013: 'Windows did not allow the connection. Remove the tablet in Bluetooth settings and pair it again.' };
+function makeJoin(port, link, { kept, keep, changed, words, resume }) {
+  const tablet = port.role === 'tablet', B = (act, text, cls = '') => `<button type="button" data-act="${act}" class="${cls}">${text}</button>`;
+  let device = kept.device || null, list = null, ready = null, refused = false, opened = false, why = null, retry = 0, looking = false, found = [], idle = true, fails = 0;
+  const reason = () => why && (LINK_REASON[why.code] || `${why.text || 'It did not connect.'}${why.code ? ` (${why.code})` : ''}`);
+  function next(how) { clearTimeout(retry); if (idle) return; if (tablet) { if (how === 'off') opened = false; retry = setTimeout(look, 600); } else if (device) retry = setTimeout(() => to(device), how !== 'failed' ? 500 : ++fails < 20 ? 1500 : 10000); }
+  /* The tablet: what is still missing before it can wait. Asked again until the laptop is there. */
+  async function look() {
+    clearTimeout(retry); if (looking || link.on || idle) return; looking = true;
+    try { ready = await port.ready(); if (ready.supported && ready.allowed && ready.on && (!opened || !ready.open) && !idle) { const e = await port.open(); opened = !e; why = e ? { text: 'Bluetooth did not start listening. Trying again.' } : null; } else if (!ready.on) opened = false; } catch (e) { why = { text: String(e.message || e) }; }
+    looking = false; changed(); if (!link.on && !idle) retry = setTimeout(look, 2500);
+  }
+  async function to(d) { clearTimeout(retry); device = d; changed(); const e = await port.open(d); if (e) { why = { code: 0, text: 'The Bluetooth part of the app did not start' }; next('failed'); changed(); } }
+  async function search() { list = null; changed(); try { list = await port.ready(); } catch (e) { list = { error: 'helper', text: e.message }; } changed(); }
+  return {
+    get device() { return device; }, get idle() { return idle; },
+    async begin() { idle = false; if (resume && (tablet || device) && await port.resume(device)) { if (tablet) opened = true; else return; } if (idle) return; if (tablet) look(); else if (device) to(device); else search(); },
+    async end() { idle = true; opened = false; why = null; clearTimeout(retry); await port.close(); },
+    up() { fails = 0; if (!tablet) { kept.device = device; keep(); } why = null; },
+    down(how, more) { if (how === 'failed') why = more; next(how); },
+    async press(b) {
+      if (b.dataset.dev) { why = null; to(found[+b.dataset.dev]); return true; } const act = b.dataset.act;
+      if (act === 'allow') { ready = await port.allow().catch(() => ready); refused = !ready?.allowed; changed(); look(); } else if (act === 'turnOn') { await port.turnOn().catch(() => {}); look(); } else if (act === 'visible') port.visible().catch(() => {}); else if (act === 'settings') port.settings(); else if (act === 'search') search();
+      else if (act === 'other') { clearTimeout(retry); device = null; why = null; delete kept.device; keep(); if (link.on) await port.drop(); else await port.close(); search(); } else return false; return true;
+    },
+    /* [a few words, how it is going, what to show] */
+    view(lost) {
+      found = [];
+      if (tablet) {
+        if (!ready) return ['Starting', 'busy', why ? `<h2>Bluetooth did not start</h2><p>${esc(reason())}</p>` : '<h2>Starting Bluetooth</h2>']; if (!ready.supported) return ['No Bluetooth', '', '<h2>This device has no Bluetooth</h2>'];
+        if (!ready.allowed) return ['Permission needed', 'busy', `<h2>Allow Bluetooth</h2><p>${refused ? 'Android did not give permission. In Android settings, open Apps → Linkboard → Permissions → Nearby devices, and choose Allow.' : 'Android asks whether Linkboard may use nearby devices. That is how the laptop connects.'}</p>${B('allow', 'Allow', 'primary')}`];
+        if (!ready.on) return ['Bluetooth is off', 'busy', `<h2>Bluetooth is off</h2>${B('turnOn', 'Turn on Bluetooth', 'primary')}`];
+        return ['Waiting for the laptop', 'busy', `<h2>Waiting for the laptop</h2>${why ? `<p>${esc(reason())}</p>` : ''}${words.first ? `<p>${words.first}</p>` : ''}<p>This tablet is called <b>${esc(ready.name || 'unknown')}</b>.</p><p>The first time, pair the two:</p><ol><li>On the laptop, ${words.open} and press <b>Bluetooth settings</b>, then <b>Add device</b>.</li><li>Press <b>Make visible</b> here, then choose this tablet on the laptop. Accept the same code on both.</li><li>Back in the app on the laptop, choose this tablet.</li></ol>${B('visible', 'Make visible for 3 minutes', words.first ? '' : 'primary')}${B('settings', 'Bluetooth settings')}`];
+      }
+      if (device) return [lost ? 'Reconnecting' : 'Connecting', 'busy', `<h2>${lost ? 'Lost the tablet. Reconnecting' : `Connecting to ${esc(device.name)}`}</h2><p>${esc(reason() || (lost ? words.alone : 'This can take a few seconds.'))}</p>${B('other', 'Choose another tablet')}${B('settings', 'Bluetooth settings')}`];
+      if (!list) return ['Looking', 'busy', '<h2>Looking for paired devices</h2>'];
+      if (list.error) return ['Not available', '', list.error === 'windows' ? '<h2>This needs Windows</h2><p>The laptop side only works in the Windows app.</p>' : `<h2>The Bluetooth part did not start</h2><p>Windows or its virus scanner may have stopped LinkboardBluetooth.exe. (${esc(list.text)})</p>${B('search', 'Try again', 'primary')}`];
+      if (!list.on) return ['Bluetooth is off', '', `<h2>Bluetooth is off or missing</h2><p>Turn it on for this laptop, then look again.</p>${B('settings', 'Bluetooth settings', 'primary')}${B('search', 'Look again')}`];
+      found = [...list.devices].sort((a, b) => (a.kind === 4) - (b.kind === 4)); /* headphones and speakers last */
+      return ['Not connected', '', `<h2>${found.length ? 'Choose the tablet' : 'No paired devices yet'}</h2>${found.map((d, i) => `<button type="button" class="dev" data-dev="${i}"><span>${esc(d.name || d.address)}</span>${d.connected ? '<small>nearby</small>' : ''}</button>`).join('')}<p style="margin-top:14px">${found.length ? 'Not in the list? Pair it first:' : 'Pair the tablet first:'}</p><ol><li>On the tablet, ${words.open} and press <b>Make visible</b>.</li><li>Press <b>Bluetooth settings</b> below, then <b>Add device</b>, and choose the tablet. In Windows 11, if it is not shown, set <b>Bluetooth devices discovery</b> to <b>Advanced</b>.</li><li>Come back and press <b>Look again</b>.</li></ol>${B('settings', 'Bluetooth settings')}${B('search', 'Look again')}`];
+    }
+  };
+}
+
+/* ------------------------------------------------------------------ sending a document to the other device
+   In small pieces, so that everything else still gets through, and never far ahead of what has arrived. Only what the
+   other side lacks goes, and an attachment that arrived whole is kept if the rest does not make it.
+   `pipe` is { write(text), piece, ahead }: Bluetooth, or Wi-Fi for something large. */
+const DeviceFiles = (() => {
+  const squeezed = new Map(), through = (blob, how) => new Response(blob.stream().pipeThrough(how)).blob();
+  /* smaller when that helps; remembered, because the size is needed before the person chooses */
+  async function squeeze(key, blob) {
+    const was = squeezed.get(key); if (was?.of === blob.size) return was;
+    const z = await through(blob, new CompressionStream('gzip')), r = z.size < blob.size * .95 ? { of: blob.size, blob: z, z: true } : { of: blob.size, blob, z: false };
+    squeezed.set(key, r); if (squeezed.size > 40) squeezed.delete(squeezed.keys().next().value); return r;
+  }
+  const text64 = async blob => { const a = new Uint8Array(await blob.arrayBuffer()), out = []; for (let i = 0; i < a.length; i += 8192) out.push(String.fromCharCode(...a.subarray(i, i + 8192))); return btoa(out.join('')); };
+  const from64 = s => { const t = atob(s), a = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) a[i] = t.charCodeAt(i); return a; };
+  const docPart = (d, mark) => squeeze('doc ' + mark, new Blob([JSON.stringify(d)]));
+  let n = 0, out = null, into = null;
+  /* Attachments are kept by the app they belong to. What code can make again is never sent. */
+  const V = () => Places.versions, made = id => typeof FILES === 'object' && !!FILES.made[id], get = async (kind, id) => { const b = await V().files(kind).get(id).catch(() => null); return b instanceof Blob ? b : null; };
+  function ids(d) { const out = new Set(); V().eachFile(d, (x, k) => { if (k !== 'asset') out.add(x[k]); }); return [...out].filter(id => !made(id)); }
+
+  async function list(kind, d) { const files = []; for (const id of ids(d)) { const b = await get(kind, id); if (b) files.push([id, b.size]); } return files; }
+  async function lacks(kind, files) { const out = []; for (const [id, size] of files) if ((await get(kind, id))?.size !== size) out.push(id); return out; }
+  /* how much it is on the way */
+  async function weight(kind, d, mark, some) { let sum = (await docPart(d, mark)).blob.size; for (const id of some) { const b = await get(kind, id); if (b) sum += (await squeeze(id, b)).blob.size; } return sum; }
+
+  /* `info` says what it is: { kind, mark, title, keep, rev, … }. The other side gets it back with the document. */
+  async function send(pipe, d, info, some, tell) {
+    stop(); const x = ++n + '-' + Math.random().toString(36).slice(2, 6), me = out = { x, sent: 0, got: 0, wake: null, over: false };
+    const done = new Promise((ok, no) => { me.end = e => { if (me.over) return; me.over = true; if (out === me) out = null; me.wake?.(); e ? no(Error(e)) : ok(); }; }); done.catch(() => {});
+    const parts = []; for (const id of some) { const b = await get(info.kind, id); if (!b) throw Error('An attachment is missing'); parts.push({ id, type: b.type, ...await squeeze(id, b) }); } parts.push({ id: null, ...await docPart(d, info.mark) });
+    const total = parts.reduce((a, p) => a + p.blob.size, 0), say = m => pipe.write(JSON.stringify(m)); me.tell = () => tell?.(me.got, total); me.tell();
+    if (!me.over) await say({ t: 'doc', x, total, ...info, parts: parts.map(p => ({ id: p.id, type: p.type, z: p.z, n: p.blob.size, of: p.of })) });
+    for (const p of parts) for (let at = 0; at < p.blob.size && !me.over; at += pipe.piece) {
+      while (me.sent - me.got > pipe.ahead && !me.over) await new Promise(r => { me.wake = r; });
+      if (me.over) break; const cut = p.blob.slice(at, at + pipe.piece); if (!await say({ t: 'part', x, s: await text64(cut) })) me.end('The connection was lost'); me.sent += cut.size;
+    }
+    return done;
+  }
+  async function take(m, pipe, { arrived, tell, failed }) {
+    if (m.t === 'got') { if (out?.x === m.x) { out.got = m.n; out.tell(); out.wake?.(); } return; }
+    if (m.t === 'done') { if (out?.x === m.x) out.end(m.e || null); return; }
+    if (m.t === 'doc') { into = { ...m, i: 0, have: 0, n: 0, bits: [], tail: Promise.resolve(), doc: null }; tell?.(0, m.total); return; }
+    if (m.t !== 'part' || into?.x !== m.x) return;
+    const w = into, bit = from64(m.s), p = w.parts[w.i], say = a => pipe.write(JSON.stringify(a)); w.bits.push(bit); w.have += bit.length; w.n += bit.length; tell?.(w.n, w.total); say({ t: 'got', x: m.x, n: w.n }); if (w.have < p.n) return;
+    const raw = new Blob(w.bits, { type: p.type || '' }); w.bits = []; w.have = 0; w.i++; const last = w.i === w.parts.length; if (last) into = null;
+    w.tail = w.tail.then(async () => {
+      const blob = p.z ? new Blob([await through(raw, new DecompressionStream('gzip'))], { type: p.type || '' }) : raw; if (blob.size !== p.of) throw Error('A part arrived damaged'); if (!p.id) { w.doc = await blob.text(); return; }
+      if (w.kind !== 'drawing' && typeof FILES === 'object') { FILES.mem.set(p.id, blob); const u = FILES.urls.get(p.id); if (u) { URL.revokeObjectURL(u); FILES.urls.delete(p.id); } } if (w.keep) await V().files(w.kind).put(p.id, blob);
+    });
+    if (!last) { w.tail.catch(() => {}); return; }
+    try { await w.tail; const d = JSON.parse(w.doc); if (Places.versions.markOf(d) !== w.mark) throw Error('It arrived damaged'); await arrived(d, w); say({ t: 'done', x: w.x }); } catch (e) { say({ t: 'done', x: w.x, e: e.message }); failed?.(e.message); }
+  }
+  function stop(why = 'Stopped') { out?.end(why); into = null; }
+  return { ids, list, lacks, weight, send, take, stop, get busy() { return !!(out || into); }, types: ['doc', 'part', 'got', 'done'] };
+})();
+
+/* ------------------------------------------------------------------ a tablet and a laptop, connected
+   The same in every app, and it stays connected when either one changes app. Each shows which documents are the same on
+   both and can bring the others into step, whichever app they belong to. What is open on one can be opened on the other,
+   at the same place, and while both have it open each change goes across by itself. A talk on both is in
+   sidequest/two-devices.js, a parts list on two screens in partlist/screens.js. See docs/TWO-DEVICES.md for the rules.
+
+   `app` says what the page can do, all of it optional but `page`:
+     page, off            which app this is, and whether there is nothing to connect here
+     chip(el)             puts the button that shows the connection in the title bar
+     at(), to(at, exact)  where a person is in the open document, and going there. `exact`: it is this same screen, so
+                          everything can be put back as it was
+     using()              somebody is typing where a change from the other device would get in the way
+     presenting(), taken()   a talk is on, or about to be
+     hello(), up(m, gone), fell(), down(was), message(m), H   its own part in the messages
+     state(), row(…), foot(), press(act, id)                  its own part in what is shown */
+function makePair(app) {
+  const K = window.Capacitor?.Plugins, role = app.off || window.parent !== window ? null : nativeApp && K?.BluetoothLink ? 'tablet' : window.desktop?.tablet ? 'laptop' : null, tablet = role === 'tablet', other = tablet ? 'laptop' : 'tablet';
+  if (!role) return { role: null, menu: () => [], label: () => null, say: () => false, on: false };
+  const V = Places.versions, box = { get(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } }, KEY = 'sidequest.twin';
+  const kept = box.get(KEY), keep = () => box.set(KEY, kept), nap = ms => new Promise(r => setTimeout(r, ms)), cap = s => s[0].toUpperCase() + s.slice(1), once = sessionStorage, presenting = () => !!app.presenting?.(), taken = () => !!app.taken?.();
+  kept.base ||= {};
+  const port = linkPorts[role](), held = new Map() /* the versions at hand, by fingerprint */;
+  let started = false, active = false, peer = null, version = '', control = once.getItem('pair.control') !== 'off' /* the laptop lets the tablet in */, lostAt = 0;
+  (tablet ? K.AppUpdates : window.desktop.updates)?.installed?.().then(r => { version = r.version; }, () => {});
+
+  /* ================================================================ which documents are the same on both
+     A version is known by a fingerprint of what is in it. Each device tells the other what it has, and both compare. */
+  const keyOf = (kind, id) => kind === 'deck' ? id : kind + '/' + id, open = () => { const A = V.app(), id = A?.id(); return id ? { kind: A.kind, id, key: keyOf(A.kind, id), title: A.title() } : null; };
+  const about = (kind, id) => { const r = V.record(kind, id), m = V.mark(kind, id), d = V.read(kind, id); return { updated: d?.updated || d?.updatedAt || V.listed(kind).get(id) || 0, rev: r?.type === 'server' ? r.rev || 0 : 0, clean: !!m && r?.type === 'server' && r.mark === m, base: kept.base[keyOf(kind, id)] || null }; };
+  const hold = (mark, kind, d) => { held.delete(mark); held.set(mark, { kind, d }); while (held.size > 6) held.delete(held.keys().next().value); };
+  const mine = new Map(), far = new Map(); let scanned = false, told = false, scanning = null, scanAgain = false, scanT = 0;
+  const line = ({ raw: _r, rec: _c, ...e }) => ({ ...e, base: kept.base[e.key] || null });
+  function scan(all) { if (scanning) { scanAgain ||= all ? 'all' : true; return scanning; } return scanning = look(all).catch(e => console.error('compare', e)).then(() => { scanning = null; if (scanAgain) { const a = scanAgain === 'all'; scanAgain = false; return scan(a); } }); }
+  const soon = ms => { clearTimeout(scanT); scanT = setTimeout(scan, ms); };
+  async function look(all) {
+    if (!link.on || presenting() && !all) return; const list = V.docs(), here = new Set(list.map(x => keyOf(...x))), out = [], gone = [...mine.keys()].filter(k => !here.has(k)); for (const k of gone) mine.delete(k);
+    for (const [kind, id] of list) {
+      const key = keyOf(kind, id), raw = V.raw(kind, id), rec = JSON.stringify(V.record(kind, id)), was = mine.get(key); if (was?.raw === raw && was.rec === rec) continue; const d = V.read(kind, id); if (!d || d.demo || d.example) continue; const files = await DeviceFiles.list(kind, d), has = new Set(files.map(f => f[0]));
+      mine.set(key, { raw, rec, key, kind, id, title: d.title, mark: V.mark(kind, id), ...about(kind, id), files, miss: DeviceFiles.ids(d).filter(f => !has.has(f)) }); out.push(key); await nap(0);
+    }
+    scanned = true; const send = all ? [...mine.keys()] : out; if (link.on && (all || out.length || gone.length)) {
+      agree(); for (let i = 0; i === 0 || i < send.length; i += 25) link.send({ t: 'have', first: !!all && !i, last: i + 25 >= send.length, list: send.slice(i, i + 25).map(k => line(mine.get(k))), gone: i ? [] : gone }); paint();
+    } settle();
+  }
+  function heardHave(m) { if (m.first) { far.clear(); told = false; } for (const e of m.list) far.set(e.key, e); for (const k of m.gone) far.delete(k); if (m.last) told = true; agree(); paint(); settle(); }
+  /* What both had the last time they were the same tells later which of them has changed. */
+  function agree() { let n = 0; for (const [k, a] of mine) if (far.get(k)?.mark === a.mark && kept.base[k] !== a.mark) { kept.base[k] = a.mark; n++; } if (n) { const all = Object.keys(kept.base); if (all.length > 400) for (const k of all) if (!mine.has(k) && !far.has(k)) delete kept.base[k]; keep(); } }
+  /* Seen from here: does the newer one go out or come in? Work on both sides since they last agreed is nobody's to overwrite. */
+  function newer(a, b) {
+    if (b.mark === a.base) return 'send'; if (a.mark === b.base) return 'get'; if (a.rev && b.rev) { if (a.rev > b.rev && b.clean || a.rev === b.rev && b.clean && !a.clean) return 'send'; if (b.rev > a.rev && a.clean || a.rev === b.rev && a.clean && !b.clean) return 'get'; } return 'both';
+  }
+  function stateOf(key) {
+    const a = mine.get(key), b = far.get(key); if (!b) return { k: 'send', only: true }; if (!a) return { k: 'get', only: true }; if (a.mark !== b.mark) return { k: newer(a, b) };
+    const has = (e, ids) => e.files.some(([f]) => ids.includes(f)); return has(a, b.miss) ? { k: 'send', files: true } : has(b, a.miss) ? { k: 'get', files: true } : { k: 'same' };
+  }
+  /* What is open here is told to the other one. While both have the same document open, a change goes across as soon as it is saved. */
+  const both = () => { const o = open(); return o && peer?.open?.key === o.key ? o.key : null; }; let toldOpen = '', lastRaw = null, ticks = 0;
+  function tellOpen() { const o = open(), t = JSON.stringify(o); if (t !== toldOpen && link.on) { toldOpen = t; link.send({ t: 'now', open: o }); lastRaw = null; paint(); app.pairOpen?.(); soon(60); } }
+  setInterval(() => {
+    if (!peer?.ok) return; tellOpen(); if (Date.now() - kept.on > 36e5) { kept.on = Date.now(); keep(); } if (presenting()) return;
+    if (both()) { const o = open(), raw = V.raw(o.kind, o.id); if (raw !== lastRaw) { lastRaw = raw; scan(); return; } } if (++ticks % 8 === 0 && !document.hidden) scan();
+  }, 500);
+
+  /* ================================================================ bringing them into step
+     The tablet keeps the list of what is still to be done, whichever device asked, and does one after the other. Each
+     goes by way of the server if it is there, and otherwise from device to device. */
+  let queue = [], running = false, job = null, jobs = { now: null, wait: [], notes: [] }, noWifi = false, toldAt = 0, askN = 0; const notes = new Map(), asks = new Map(), due = new Map(), rested = new Map();
+  const ask = (what, body, ms = 8000) => new Promise(ok => { const n = ++askN, end = v => { clearTimeout(late); asks.delete(n); ok(v); }, late = setTimeout(() => end(null), ms); asks.set(n, end); link.send({ t: 'ask', n, what, ...body }); });
+  const answers = {
+    lacks: async m => DeviceFiles.lacks(m.kind, m.files), async weigh(m) { const h = held.get(m.mark); return h ? DeviceFiles.weight(h.kind, h.d, m.mark, m.ids) : 0; },
+    async settle(m) { const a = m.quick ? about(m.kind, m.id) : await settled(m.kind, m.id), d = V.read(m.kind, m.id), mark = V.mark(m.kind, m.id); hold(mark, m.kind, d); return { ...a, mark, files: await DeviceFiles.list(m.kind, d) }; },
+    async fetch(m) { return fromServer(m.kind, m.id, m.rev, m.mark); }
+  };
+  const isOpen = (kind, id) => V.app().kind === kind && V.app().id() === id && !taken();
+  /* Work that is still on its way to the server goes first, so that the other device can get it there. */
+  const settled = async (kind, id) => { if (isOpen(kind, id)) await V.app().flush(); const a = about(kind, id); if (a.rev && !a.clean) await Promise.race([V.push(kind, id), nap(5000)]); return about(kind, id); };
+  async function fromServer(kind, id, rev, mark) { const d = await V.get(kind, id, rev); if (!d || V.markOf(d) !== mark) return false; await install(kind, d, { rev }); return true; }
+  /* A newer version goes where the app keeps its documents. Work here that is nowhere else is kept beside it. One that
+     comes by itself never replaces work the sender did not know of, and never comes in the middle of something. */
+  async function install(kind, d, w) {
+    const A = V.app(); if (w.auto) { for (let n = 0; isOpen(kind, d.id) && ((app.using ? app.using() : V.typing()) || A.busy?.()); n++) { if (n > 20) throw Error('In use'); await nap(150); } if (isOpen(kind, d.id)) await A.flush(); if ((V.mark(kind, d.id) || null) !== (w.was || null)) throw Error('Changed here too'); }
+    const show = isOpen(kind, d.id), at = show ? app.at?.() : null; app.passing?.(true); try { const copy = await V.put(kind, d, w.rev, show, kept.base[keyOf(kind, d.id)]); if (show) app.to?.(at, true); if (copy) toast(`Your other version is kept as “${copy}”`); } finally { app.passing?.(false); } await scan();
+  }
+  function enqueue(keys, to) { for (const key of keys) { const s = stateOf(key), where = to || (s.k === 'send' ? other : s.k === 'get' ? role : null); if (where && !queue.some(j => j.key === key && !j.auto)) { notes.delete(key); queue = queue.filter(j => j.key !== key || j === job); queue.push({ key, to: where }); } } tell(); work(); }
+  const pause = () => { if (!tablet) return; if (job) { job.no(Error('Paused')); DeviceFiles.stop(); link.send({ t: 'halt' }); } lane.close(); };
+  function halt() { queue = []; const j = job; job = null; j?.no(Error('Stopped')); DeviceFiles.stop(); lane.close(); link.send({ t: 'halt' }); tell(); }
+  async function work() {
+    if (!tablet || running) return; running = true;
+    try {
+      while (queue.length && link.on && !presenting() && !taken()) {
+        const j = job = queue[0], e = mine.get(j.key) || far.get(j.key); if (!e) { queue.shift(); continue; } Object.assign(j, { kind: e.kind, id: e.id, stage: 'server', n: 0, of: 0, t0: 0, wifi: false, note: '' }); const stopped = new Promise((_, no) => { j.no = no; }); stopped.catch(() => {}); tell();
+        try { await Promise.race([j.to === 'laptop' ? toLaptop(j) : toTablet(j), stopped]); notes.delete(j.key); if (queue[0] === j) queue.shift(); } catch (e) { if (job !== j) continue; if (!link.on || taken()) break; queue.shift(); if (j.auto) rested.set(j.key, { pair: pairOf(j.key), at: Date.now() }); else notes.set(j.key, e.message); }
+        lane.close(); job = null; await scan(); tell();
+      }
+    } finally { running = false; job = null; lane.close(); tell(); }
+  }
+  const pairOf = key => mine.get(key)?.mark + ' ' + far.get(key)?.mark, btPipe = { write: text => link.write(text), piece: 9000, ahead: 40000 };
+  async function toLaptop(j) {
+    const { kind, id } = j, a = j.auto ? about(kind, id) : await settled(kind, id), d = V.read(kind, id); if (!d) throw Error('It is no longer on this tablet'); const mark = V.mark(kind, id); hold(mark, kind, d); if (!j.auto && a.rev && a.clean && await ask('fetch', { kind, id, rev: a.rev, mark }, 130000)) return;
+    const ids = await ask('lacks', { kind, files: await DeviceFiles.list(kind, d) }); if (!ids) throw Error('The laptop did not answer'); const info = { kind, mark, keep: true, title: d.title, rev: a.clean ? a.rev : 0, ...(j.auto && { auto: 1, was: far.get(j.key)?.mark }) };
+    await carry(j, await DeviceFiles.weight(kind, d, mark, ids), pipe => DeviceFiles.send(pipe, d, info, ids, progress));
+  }
+  async function toTablet(j) {
+    const { kind, id } = j, was = V.mark(kind, id), e = await ask('settle', { kind, id, quick: j.auto }, 12000); if (!e?.mark) throw Error('The laptop did not answer'); if (!j.auto && e.rev && e.clean && await fromServer(kind, id, e.rev, e.mark)) return;
+    const lacks = () => DeviceFiles.lacks(kind, e.files); await carry(j, await ask('weigh', { mark: e.mark, ids: await lacks() }, 30000) || 0, async (_, wifi) => { const ids = await lacks(); return new Promise((ok, no) => { const n = ++askN; due.set(e.mark, { ok, no, n }); link.send({ t: 'give', n, mark: e.mark, ids, keep: true, rev: e.clean ? e.rev : 0, wifi, ...(j.auto && { auto: 1, was }) }); }); });
+  }
+  /* Over a minute by Bluetooth goes over Wi-Fi, and by Bluetooth all the same if that does not work. */
+  async function carry(j, size, go) {
+    if (size > 60000) await speed(); if (job !== j) throw Error('Stopped'); if (j.auto && secs(size) > 20) throw Error('Too much to send by itself');
+    if (secs(size) > 60 && K.WifiLane && peer?.lane && !noWifi) try { Object.assign(j, { wifi: true, stage: 'join' }); tell(); const pipe = await lane.open(); if (job !== j) throw Error('Stopped'); Object.assign(j, { stage: 'move', of: size, t0: performance.now() }); tell(); return await go(pipe, true); } catch (e) { due.clear(); lane.close(); DeviceFiles.stop(); if (job !== j || !link.on || taken()) throw e; noWifi = true; j.note = `${e.message.replace(/\.$/, '')}. Using Bluetooth.`; }
+    Object.assign(j, { wifi: false, stage: 'move', n: 0, of: size, t0: performance.now() }); tell(); await go(btPipe, false);
+  }
+  function progress(n, of) { if (tablet && job?.stage === 'move') { Object.assign(job, { n, of: of || job.of }); if (performance.now() - toldAt > 250 || n >= of) { toldAt = performance.now(); tell(); } } else app.progress?.(n, of); }
+  function tell() {
+    if (!tablet) return; const j = job?.auto ? null : job; jobs = { now: j && { key: j.key, to: j.to, stage: j.stage, wifi: j.wifi, note: j.note, part: j.of ? Math.min(1, j.n / j.of) : 0, left: j.stage === 'move' ? leftOf(j) : '' }, wait: queue.filter(x => x !== job && !x.auto).map(x => x.key), notes: [...notes] }; link.send({ t: 'jobs', jobs }); paint(); settle();
+  }
+  /* ---- how long it takes. The first message after a pause wakes the radio, so two go ahead of the ones that are timed. */
+  let rate = 0; const WIFI = 6e6, wire = n => n * 1.36 + 2000, secs = n => wire(n) / (rate || 60000), time = s => s < 8 ? 'a few seconds' : s < 55 ? `about ${Math.ceil(s / 10) * 10} seconds` : s < 90 ? 'about a minute' : `about ${Math.round(s / 60)} minutes`;
+  const leftOf = ({ n, of, t0, wifi }) => { const spent = (performance.now() - t0) / 1000; return time(n > of * .04 && spent > 1.5 ? (of - n) * spent / n : wifi ? wire(of - n) / WIFI : secs(of - n)); };
+  async function speed() { if (rate) return; await link.ping(); await link.ping(); let a = 1e9, b = 1e9; const pad = 'x'.repeat(24000); for (let i = 0; i < 2; i++) { a = Math.min(a, await link.ping() || 1e9); b = Math.min(b, await link.ping({ pad }) || 1e9); } if (b < 1e9) rate = Math.min(4e6, Math.max(4000, 24000 / Math.max(b - a, 4) * 1000)); }
+  /* A version has arrived whole. */
+  async function arrived(d, w) { hold(w.mark, w.kind, d); try { if (w.keep && !d.demo) await install(w.kind, d, w); } catch (e) { due.get(w.mark)?.no(e); due.delete(w.mark); throw e; } due.get(w.mark)?.ok(); due.delete(w.mark); app.arrived?.(w.mark, d); }
+  const failed = why => { for (const x of due.values()) x.no(Error(why)); due.clear(); };
+
+  /* ---- Wi-Fi between the two, for something large: the tablet makes a network of its own, and tells the laptop its
+     password over Bluetooth. It lasts as long as the transfer. */
+  const lane = tablet ? {
+    P: K.WifiLane, up: false, wait: null,
+    pipe: { write: text => lane.P.send({ text }).then(() => true, () => false), piece: 150000, ahead: 3e6 },
+    async open() {
+      if (!lane.heard) { lane.heard = true; lane.P.addListener('lane', m => { if (m.what === 'connected') lane.wait?.ok(lane.pipe); else if (lane.wait || lane.up) { lane.up = false; const why = 'The Wi-Fi connection was lost'; lane.wait?.no(Error(why)); DeviceFiles.stop(why); failed(why); } }); lane.P.addListener('line', m => hear(m.text, lane.pipe)); }
+      const key = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); let a; try { a = await lane.P.start({ key }); } catch (e) { throw Error(e.message || 'The tablet could not start a Wi-Fi network.'); } lane.up = true; let late;
+      const got = new Promise((ok, no) => { lane.wait = { ok, no }; late = setTimeout(() => no(Error('The laptop did not join the tablet’s Wi-Fi in time.')), 75000); }); link.send({ t: 'lane', ...a, key }); try { return await got; } finally { clearTimeout(late); lane.wait = null; }
+    },
+    close() { if (!lane.up) return; lane.up = false; lane.wait?.no(Error('Stopped')); lane.P.stop().catch(() => {}); link.send({ t: 'lanedown' }); }
+  } : {
+    P: window.desktop.lane, pipe: { write: text => lane.P.send(text), piece: 150000, ahead: 3e6 },
+    async join(m) { lane.P.on(e => { if (e.what === 'line') hear(e.text, lane.pipe); }); const r = await lane.P.join({ ssid: m.ssid, pass: m.pass, sae: m.sae, port: m.port, addresses: m.addresses, key: m.key }).catch(e => ({ error: e.message })); if (r.error) link.send({ t: 'nolane', why: r.error }); }, close() { lane.P?.leave(); }
+  };
+  const piece = (m, pipe) => DeviceFiles.take(m, pipe, { arrived, tell: progress, failed });
+  function hear(text, pipe) { let m; try { m = JSON.parse(text); } catch { return; } if (DeviceFiles.types.includes(m.t)) piece(m, pipe); }
+
+  /* ================================================================ going on with it on the other device
+     What is open here is opened there at the same place, once the other one has this version. */
+  let handing = null; const THERE = 'on the ' + other;
+  async function handOver(key, extra) {
+    const A = V.app(); if (!peer?.ok) return; let e = key && (mine.get(key) || far.get(key)); if (!key || key === open()?.key) { const id = await A.own(); if (!id || !await A.flush()) return; e = { key: keyOf(A.kind, id), kind: A.kind, id, at: { ...app.at?.(), ...extra } }; }
+    if (!e) return; handing = { key: e.key, kind: e.kind, id: e.id, at: e.at || null, asked: false }; if (dlg?.open) dlg.close(); await scan(); settle();
+  }
+  function settle() {
+    if (!scanned || !told || !peer?.ok) return; const h = handing, s = h && stateOf(h.key);
+    if (h && (s.k === 'same' || s.k === 'get')) { handing = null; link.send({ t: 'open', kind: h.kind, id: h.id, at: h.at }); }
+    else if (h && s.k === 'both') { handing = null; choosing = h.key; toast(`It was changed on both. Choose which one to go on with`); openUp(); }
+    else if (h && !h.asked) { h.asked = true; jobs.notes = jobs.notes.filter(n => n[0] !== h.key); syncUp([h.key]); }
+    else if (h) { const note = jobs.notes.find(n => n[0] === h.key); if (note && jobs.now?.key !== h.key && !jobs.wait.includes(h.key)) { handing = null; toast(note[1]); } }
+    const k = tablet && !presenting() && !taken() && both(), a = k && stateOf(k).k, r = k && rested.get(k); if ((a === 'send' || a === 'get') && !queue.some(j => j.key === k) && !(r && r.pair === pairOf(k) && Date.now() - r.at < 2500)) { queue.unshift(...(job ? [] : [{ key: k, to: a === 'send' ? other : role, auto: true }])); work(); }
+  }
+  /* Another app: this page saves and makes way, and the next one opens it. */
+  async function goTo(kind, then) { if (!await V.app().flush()) return false; if (then) once.setItem('pair.open', JSON.stringify(then)); location.href = V.pageOf(kind); return true; }
+  async function openHere(m) {
+    const A = V.app(); if (presenting() || taken()) throw Error('busy'); if (m.kind !== A.kind) { if (!await goTo(m.kind, m)) throw Error('unsaved'); return false; }
+    const same = A.id() === m.id; if (!same) { if (!await A.flush()) throw Error('unsaved'); await A.open(m.id); } if (m.at) app.to?.(m.at); window.focus(); tellOpen(); return true;
+  }
+  let answer = null; const opened = (ok, why) => { answer = { t: 'opened', ok, why }; if (peer?.ok) { link.send(answer); answer = null; } };
+  const WHY = { busy: `The ${other} is presenting`, unsaved: `The ${other} could not save what it has open`, gone: `It could not be opened ${THERE}` };
+
+  /* ================================================================ the link */
+  const PAGES = ['linkboard', 'sidequest', 'floorplan', 'plotline', 'partlist', 'guidebook'];
+  function fell(why) { app.fell?.(); far.clear(); told = false; toldOpen = ''; for (const end of [...asks.values()]) end(null); job?.no(Error(why)); failed(why); DeviceFiles.stop(why); lane.close(); }
+  const link = makeLink(port, {
+    hello: () => ({ role, page: app.page, v: 4, version, lane: !!lane.P, control, open: open(), ...app.hello?.() }),
+    up(m, name) {
+      join.up(); kept.on = Date.now(); keep(); peer = { name: name || 'the ' + other, page: m.page, ok: PAGES.includes(m.page) && m.v === 4, version: m.version, lane: m.lane, open: m.open }; const gone = lostAt; lostAt = 0; rate = 0; noWifi = false; if (!peer.ok) return paint(); if (tablet) control = m.control !== false;
+      toldOpen = ''; tellOpen(); app.up?.(m, gone); app.pairOpen?.(); if (answer) opened(answer.ok, answer.why); scan(true); work(); paint();
+    },
+    moved: () => fell('The other device changed to another app'),
+    down(why, more, was) { join.down(why, more); fell('The connection was lost'); peer = null; if (was) lostAt = Date.now(); app.down?.(was); app.pairOpen?.(); paint(); },
+    message(m) { if (DeviceFiles.types.includes(m.t)) return piece(m, btPipe); const f = H[m.t]; f ? f(m) : app.message?.(m); }
+  });
+  const H = {
+    have: heardHave, jobs(m) { jobs = m.jobs; paint(); settle(); }, sync(m) { enqueue(m.keys, m.to); }, unsync: () => halt(), halt: () => DeviceFiles.stop(), now(m) { if (peer) { peer.open = m.open; lastRaw = null; paint(); app.pairOpen?.(); } },
+    async ask(m) { let a = null; try { a = await answers[m.what](m); } catch (e) { console.warn(m.what, e); } link.send({ t: 'ans', n: m.n, a }); }, ans: m => asks.get(m.n)?.(m.a),
+    async give(m) { try { const h = held.get(m.mark); if (!h) throw Error('The laptop no longer has that version'); await DeviceFiles.send(m.wifi ? lane.pipe : btPipe, h.d, { kind: h.kind, mark: m.mark, keep: m.keep, title: h.d.title, rev: m.rev, auto: m.auto, was: m.was }, m.ids); } catch (e) { link.send({ t: 'failed', n: m.n, why: e.message }); } }, failed(m) { if ([...due.values()].some(x => x.n === m.n)) failed(m.why); },
+    lane: m => lane.join(m), nolane: m => lane.wait?.no(Error(m.why)), lanedown: () => lane.close(),
+    open: m => openHere(m).then(done => { if (done) opened(true); }, e => opened(false, WHY[e.message] ? e.message : 'gone')), opened: m => toast(m.ok ? `Opened ${THERE}` : m.why === 'busy' ? WHY.busy : WHY[m.why] || WHY.gone), hand: () => handOver(),
+    /* A talk was started on the other one while this one is in another app. Side quest takes it from there. */
+    start: () => goTo('deck').then(ok => { if (!ok) link.send({ t: 'cannot', why: 'busy' }); }), app: m => app.hear?.(m.m), ...app.H
+  };
+  const CONNECT = tablet ? 'Connect to laptop' : 'Connect to tablet', CONNECT_THERE = tablet ? 'Connect to tablet' : 'Connect to laptop', HOW = `open Linkboard, press the logo at the top left and choose <b>${CONNECT_THERE}</b>`;
+  const join = makeJoin(port, link, { kept, keep, changed: () => paint(), resume: true, words: { open: HOW, alone: 'You can carry on from this laptop. The tablet catches up when it is back.', first: tablet ? `On the laptop, ${HOW}.` : '' } });
+
+  /* ================================================================ what is on the screen: one dialog, the same on both */
+  let dlg = null, shown = '', choosing = null; const B = (a, text, main, key) => `<button type="button" data-act="${a}"${key ? ` data-key="${esc(key)}"` : ''}${main ? ' class="primary"' : ''}>${esc(text)}</button>`;
+  const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : 'on ' + new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+  const all = () => [...new Set([...mine.keys(), ...far.keys()])], can = () => all().filter(k => ['send', 'get'].includes(stateOf(k).k)), of = k => mine.get(k) || far.get(k);
+  function row(key, talking) {
+    const e = of(key), s = stateOf(key), now = jobs.now?.key === key ? jobs.now : null, waits = jobs.wait.includes(key), here = open()?.key === key, there = peer.open?.key === key, own = e.kind === V.app().kind, note = new Map(jobs.notes).get(key); let text, cls = s.k === 'same' ? 'good' : s.k === 'both' ? 'bad' : 'wait', b = '', more = '';
+    if (now) { text = now.stage === 'server' ? 'Looking on the server' : now.stage === 'join' ? 'Connecting the two over Wi-Fi. The laptop leaves its own Wi-Fi until this is done' : `${now.to === role ? 'Getting' : 'Sending'} it over ${now.wifi ? 'Wi-Fi' : 'Bluetooth'}, <span data-left></span>`; more = (now.note ? `<p class="tw-note">${esc(now.note)}</p>` : '') + (now.stage === 'move' ? '<div class="tw-bar" role="progressbar"><i></i></div>' : ''); }
+    else if (waits) text = 'Waiting its turn';
+    else {
+      text = s.k === 'same' ? 'Same on both' : s.files ? `${s.k === 'get' ? 'An attachment is missing here' : `The ${other} lacks an attachment`}` : s.only ? `Only on ${s.k === 'send' ? 'this ' + role : 'the ' + other}` : s.k === 'both' ? 'Changed on both' : `Newer on ${s.k === 'send' ? 'this ' + role : 'the ' + other}`; if (note) more = `<p class="tw-note">${esc(note)}</p>`;
+      if (!talking) {
+        b = s.k === 'both' ? (choosing === key ? '' : B('choose', 'Choose…', 0, key)) : s.k !== 'same' ? B('sync', 'Sync', 0, key) : app.row?.(e) || ''; if (s.k !== 'both') { if (there && !here) b += B('take', 'Open here', 0, key); else if (!there && (here || !b)) b += B('hand', `Open ${THERE}`, 0, key); }
+        if (s.k === 'both' && choosing === key) { const [t, l] = tablet ? [mine.get(key), far.get(key)] : [far.get(key), mine.get(key)]; more += `<p>Which one should both have? The other is kept as a copy.</p><div class="tw-two">${B('usetablet', `The tablet’s, changed ${ago(t.updated)}`, 0, key)}${B('uselaptop', `The laptop’s, changed ${ago(l.updated)}`, 0, key)}</div>`; }
+      }
+    }
+    return `<li class="${here ? 'open' : ''}"><i class="tw-dot ${now || waits ? 'wait' : cls}"></i><div><b>${esc(e.title || 'Untitled')}</b><small>${own ? '' : cap(V.noun(e.kind)) + ' · '}${text}${now ? '' : here && there ? ' · open on both' : here ? ' · open here' : there ? ` · open ${THERE}` : ''}</small></div>${b ? `<div class="tw-do">${b}</div>` : ''}${more ? `<div class="tw-more">${more}</div>` : ''}</li>`;
+  }
+  function rows() {
+    const at = k => Math.max(mine.get(k)?.updated || 0, far.get(k)?.updated || 0), o = open()?.key, rank = k => k === o ? 0 : k === peer.open?.key ? 1 : stateOf(k).k !== 'same' ? 2 : 3, ids = all().sort((a, b) => rank(a) - rank(b) || at(b) - at(a)), first = k => of(k).kind === V.app().kind || k === peer.open?.key, own = ids.filter(first), rest = ids.filter(k => !first(k)), talking = presenting();
+    return (o ? '' : app.example?.(B) ?? (V.app().title?.() ? `<li class="open"><i class="tw-dot"></i><div><b>${esc(V.app().title())}</b><small>Open here, not among your own documents yet</small></div><div class="tw-do">${B('hand', `Open ${THERE}`)}</div></li>` : '')) + own.map(k => row(k, talking)).join('') + (rest.length ? `<li class="tw-h">From the other apps</li>` : '') + rest.map(k => row(k, talking)).join('');
+  }
+  const wrong = () => '<h2>The two apps are different versions</h2><p>Update Linkboard on both, then connect again.</p>';
+  function body() {
+    if (!peer) return `<div class="tw-say">${join.view(!!lostAt)[2]}</div>`; if (!peer.ok) return `<div class="tw-say">${wrong()}</div>`; const ready = scanned && told, n = ready ? can().filter(k => k !== jobs.now?.key && !jobs.wait.includes(k)).length : 0, busy = jobs.now || jobs.wait.length;
+    const clash = ready ? all().filter(k => stateOf(k).k === 'both').length : 0, N = ready ? all().length : 0, sum = !ready ? 'Comparing the documents…' : !N ? 'Neither device has a document of its own yet.' : n || busy ? 'Sync brings both to the newest version.' : clash ? 'Both were changed since they last agreed. Choose which version to keep.' : N === 1 ? 'Your document is the same on both.' : `All ${N} documents are the same on both.`;
+    return `<header><div><h2>Connected to ${esc(peer.name)}</h2><p>${sum}</p></div>${presenting() ? '' : busy ? B('unsync', 'Stop') : n > 1 ? B('syncall', `Sync all ${n}`, 1) : ''}</header>${app.top?.(B) || ''}${ready ? `<ul>${rows()}</ul>` : ''}`;
+  }
+  function paint() {
+    if (!active) return; if (dlg?.open) {
+      const foot = `${app.foot?.() || ''}${!tablet && peer ? B('other', 'Change tablet') : ''}${B('off', peer ? 'Disconnect' : tablet ? 'Stop waiting' : 'Stop')}${B('close', 'Close', 1)}`;
+      const html = `<div class="tw-in">${body()}</div><footer>${foot}</footer>`; if (html !== shown) { shown = html; const f = document.activeElement, sel = f?.dataset?.act && dlg.contains(f) ? `[data-act="${f.dataset.act}"]${f.dataset.key ? `[data-key="${CSS.escape(f.dataset.key)}"]` : ''}` : '', top = dlg.querySelector('.tw-in')?.scrollTop || 0; dlg.innerHTML = html; dlg.querySelector('.tw-in').scrollTop = top; if (sel) dlg.querySelector(sel)?.focus(); }
+    } gauge();
+  }
+  /* Only the numbers move while something is on its way, so that a button is never replaced under a finger. */
+  function gauge() { const j = jobs.now, i = dlg?.querySelector('.tw-bar i'), t = dlg?.querySelector('[data-left]'); if (j && i) i.style.width = (j.part * 100).toFixed(1) + '%'; if (j && t) t.textContent = j.left + ' left'; chips(); }
+  /* [colour, words, button] */
+  function stateNow() {
+    const own = app.state?.(peer, lostAt); if (own) return own; if (!peer) return ['wait', lostAt ? 'Reconnecting' : join.view()[0]]; if (!peer.ok) return ['bad', peer.name];
+    if (jobs.now) return ['wait', jobs.now.stage === 'move' ? `Syncing, ${Math.round(jobs.now.part * 100)}%` : 'Syncing']; if (scanned && told && both() && stateOf(both()).k === 'both') return ['bad', 'Changed on both']; return ['good', peer.name];
+  }
+  const spot = () => { const [c, text] = stateNow(); return `<i class="tw-dot ${c}"></i><span>${esc(text)}</span>`; };
+  let chip = null;
+  function chips() {
+    if (!chip) { chip = document.createElement('button'); chip.type = 'button'; chip.className = 'tw-chip'; chip.onclick = openUp; app.chip(chip); }
+    chip.hidden = !active; const h = spot(); if (chip.dataset.h !== h) { chip.dataset.h = h; chip.innerHTML = h; chip.title = stateNow()[1]; chip.setAttribute('aria-label', 'Connection: ' + stateNow()[1]); } app.painted?.(stateNow(), spot);
+  }
+  const syncUp = (keys, to) => tablet ? enqueue(keys, to) : link.send({ t: 'sync', keys, to });
+  async function press(e) {
+    const b = e.target.closest('button'); if (!b) return; if (b.dataset.act === 'other' && peer) await port.drop(); if (await join.press(b)) return; const { act, key } = b.dataset;
+    if (act === 'close') dlg.close(); else if (act === 'off') end(); else if (act === 'syncall') syncUp(can()); else if (act === 'sync') syncUp([key]); else if (act === 'unsync') tablet ? halt() : link.send({ t: 'unsync' });
+    else if (act === 'hand') handOver(key); else if (act === 'take') { dlg.close(); link.send({ t: 'hand' }); }
+    else if (act === 'choose') { choosing = key; paint(); } else if (act === 'usetablet' || act === 'uselaptop') { choosing = null; syncUp([key], act === 'usetablet' ? 'laptop' : 'tablet'); paint(); }
+    else app.press?.(act, key, dlg);
+  }
+
+  /* ---- one window at a time holds the connection. Another one takes it over when it is asked to connect there, and by
+     itself only once no window has had it for a while: between two pages of the same window it is free for a moment. */
+  const LOCK = 'linkboard-tablet', locks = tablet ? null : navigator.locks; let letGo = null, free = 0;
+  const grab = how => new Promise(ok => locks.request(LOCK, how, l => { ok(!!l); return l && new Promise(r => { letGo = r; }); }).catch(() => { ok(false); if (active) end(true).then(wait); }));
+  async function wanted() { if (Date.now() - (kept.on || 0) > 12 * 3600e3 || active) return; if (!locks || await grab({ ifAvailable: true })) return begin(); wait(); }
+  function wait() { setTimeout(async () => { if (active || !box.get(KEY).on) return; const { held: h } = await locks.query(); free = h.some(l => l.name === LOCK) ? 0 : free + 1; if (free > 2 && await grab({ ifAvailable: true })) { if (active) return; Object.assign(kept, box.get(KEY)); begin(); } else wait(); }, 3000); }
+
+  async function begin() { if (!started) { started = true; await link.start(); } if (active) return; active = true; await app.begin?.(); if (kept.device == null && !tablet) kept.device = box.get(KEY).device; join.begin(); paint(); }
+  async function openUp() {
+    if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'twindlg'; dlg.className = 'pl-dlg'; document.body.append(dlg); dlg.onclick = e => { if (e.target === dlg) dlg.close(); else press(e); }; dlg.addEventListener('keydown', e => e.stopPropagation()); dlg.onclose = () => { choosing = null; shown = ''; }; dlg.onchange = e => app.pick?.(e.target); }
+    if (!dlg.open) dlg.showModal(); if (!active && locks) await grab({ steal: true }); await begin(); paint();
+  }
+  /* `gave`: another window of this computer has it now. */
+  async function end(gave) { app.end?.(); active = false; queue = []; job?.no(Error('Stopped')); DeviceFiles.stop(); lane.close(); peer = null; lostAt = 0; handing = null; if (!gave) { delete kept.on; keep(); } if (dlg?.open) dlg.close(); chips(); app.ended?.(); app.pairOpen?.(); letGo?.(); letGo = null; await join.end(); }
+  /* The connection outlives this page. The other device is told to wait while the next one loads. */
+  addEventListener('pagehide', () => { if (link.on) link.send({ t: 'quiet', ms: 12000 }); });
+  function setControl(on) { control = on; if (tablet) return; on ? once.removeItem('pair.control') : once.setItem('pair.control', 'off'); }
+  /* Connected not long ago, and not disconnected since: it connects again by itself, also after a change of app. */
+  setTimeout(wanted, 250); { let m = null; try { m = JSON.parse(once.getItem('pair.open')); once.removeItem('pair.open'); } catch {} if (m) setTimeout(() => openHere(m).then(() => opened(true), () => opened(false, 'gone')), 300); }
+  const label = () => peer?.ok ? `Connected to ${peer.name}…` : CONNECT + '…';
+  return {
+    role, tablet, other, link, held, hold, kept, keep, about, newer, pause, work, scan, soon, speed, secs, time, paint, gauge, spot, stateNow, btPipe, openUp, setControl, end, handOver, settled, label, open: openUp, menu: () => [{ sep: true }, { label: label(), fn: openUp }],
+    /* a message for the same app on the other device, with the same document open */
+    say(m) { return !!both() && !!link.send({ t: 'app', m }); }, get on() { return !!peer?.ok; }, get both() { return peer?.ok ? both() : null; }, get peer() { return peer; }, get control() { return control; }, get active() { return active; }, get lostAt() { return lostAt; }, get dialog() { return dlg; },
+    get state() { return { active, peer, control, jobs, queue, mine, far, rate, stateOf, handing }; }
+  };
+}
+
 /* ---- a list in a file or on the server. See shared/places.js. */
-Places.start({
+if (!Screens.SOLO) Places.start({
   kind: 'partlist', anchor: () => $('#saved'), id: () => doc && kept() ? doc.id : null, title: () => doc.title,
   own: () => { dirty = true; return saveNow() && kept() ? doc.id : (toast('Add a line first'), null); },
-  flush: () => saveNow(), check: d => BomShelf.check(d), write: d => BomShelf.save(d), open: id => openList(BomShelf.load(id)),
+  flush: () => saveNow(), check: d => BomShelf.check(d), write: d => BomShelf.save(d), open: id => openList(BomShelf.load(id), id === doc?.id),
+});
+/* The connection to a tablet or a laptop. See shared/pair.js. */
+const Pair = makePair({
+  page: 'partlist', off: Screens.SOLO, chip(el) { $('#bar').insertBefore(el, $('#share')); }, at: () => ({ sel, view, part: null }), using: () => editing || document.activeElement === $('#title'), hear: m => Screens.hear(m), pairOpen: () => Screens.pairChanged(),
+  to(at, exact) { if (at.view && at.view !== view) setView(at.view); if (at.sel && row(at.sel) && !exact) choose(at.sel, 'mate'); if (at.part) Screens.arrive(at.part); },
 });
 
 const appsMenu = () => document.getElementById('appsw'), appsLogo = () => document.querySelector('#titlebar .logo');
@@ -2183,7 +2785,7 @@ function closeApps() { appsMenu()?.classList.remove('on'); appsLogo()?.classList
 
 // Use the bundled manifest when apps.json is unavailable, including local files.
 function installAppSwitcher(APP_ID, APP_ROOT, saveBeforeSwitch) {
-  const APPS_BUILTIN = [{"id": "linkboard", "name": "Linkboard", "tagline": "Drawings: boxes, signals, buses and parts", "path": "", "bg": "linear-gradient(135deg,#34d399,#059669)", "icon": "\u003csvg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\">\u003crect x=\"2\" y=\"3\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003crect x=\"11\" y=\"12\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003cpath d=\"M5.5 8v4a2.5 2.5 0 0 0 2.5 2.5h3\"/>\u003c/svg>"}, {"id": "sidequest", "name": "Side quest", "tagline": "Presentations with side quests and a map", "path": "sidequest/", "bg": "linear-gradient(135deg,#818cf8,#4f46e5)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke-linecap=\"round\">\u003cpath d=\"M3 15h18\" stroke=\"#fff\" stroke-width=\"2.2\"/>\u003cpath d=\"M7.5 15c0-6 9-6 9 0\" stroke=\"#fbbf24\" stroke-width=\"2.2\"/>\u003ccircle cx=\"3.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003ccircle cx=\"20.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003c/svg>"}, {"id": "floorplan", "name": "Floorplan", "tagline": "Room layouts, walkways and service points", "path": "floorplan/", "bg": "linear-gradient(135deg,#2dd4bf,#0d9488)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"white\" stroke-width=\"2\">\u003cpath d=\"M3 3H21V21H3ZM3 14H11V3M15 14H21\"/>\u003c/svg>"}, {"id": "plotline", "name": "Plotline", "tagline": "Data and plots, ready for a presentation", "path": "plotline/", "bg": "linear-gradient(135deg,#fb923c,#db2777)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 4v16h16\"/>\u003cpath d=\"M7.5 15.5l4-5 3 2.5 5-7\"/>\u003c/svg>"}, {"id": "partlist", "name": "Partlist", "tagline": "Bills of materials, reviewed in 3D", "path": "partlist/", "bg": "linear-gradient(135deg,#60a5fa,#1d4ed8)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 5h9M8 10h9M8 15h4M4 5v10a5 5 0 0 0 4 0\"/>\u003cpath d=\"M17.5 13.5l3.5 2v4l-3.5 2-3.5-2v-4z\"/>\u003c/svg>"}];
+  const APPS_BUILTIN = [{"id": "linkboard", "name": "Linkboard", "tagline": "Drawings: boxes, signals, buses and parts", "path": "", "bg": "linear-gradient(135deg,#34d399,#059669)", "icon": "\u003csvg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\">\u003crect x=\"2\" y=\"3\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003crect x=\"11\" y=\"12\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003cpath d=\"M5.5 8v4a2.5 2.5 0 0 0 2.5 2.5h3\"/>\u003c/svg>"}, {"id": "sidequest", "name": "Side quest", "tagline": "Presentations with side quests and a map", "path": "sidequest/", "bg": "linear-gradient(135deg,#818cf8,#4f46e5)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke-linecap=\"round\">\u003cpath d=\"M3 15h18\" stroke=\"#fff\" stroke-width=\"2.2\"/>\u003cpath d=\"M7.5 15c0-6 9-6 9 0\" stroke=\"#fbbf24\" stroke-width=\"2.2\"/>\u003ccircle cx=\"3.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003ccircle cx=\"20.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003c/svg>"}, {"id": "floorplan", "name": "Floorplan", "tagline": "Room layouts, walkways and service points", "path": "floorplan/", "bg": "linear-gradient(135deg,#2dd4bf,#0d9488)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"white\" stroke-width=\"2\">\u003cpath d=\"M3 3H21V21H3ZM3 14H11V3M15 14H21\"/>\u003c/svg>"}, {"id": "plotline", "name": "Plotline", "tagline": "Data and plots, ready for a presentation", "path": "plotline/", "bg": "linear-gradient(135deg,#fb923c,#db2777)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 4v16h16\"/>\u003cpath d=\"M7.5 15.5l4-5 3 2.5 5-7\"/>\u003c/svg>"}, {"id": "partlist", "name": "Partlist", "tagline": "Bills of materials, reviewed in 3D", "path": "partlist/", "bg": "linear-gradient(135deg,#60a5fa,#1d4ed8)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 5h9M8 10h9M8 15h4M4 5v10a5 5 0 0 0 4 0\"/>\u003cpath d=\"M17.5 13.5l3.5 2v4l-3.5 2-3.5-2v-4z\"/>\u003c/svg>"}, {"id": "guidebook", "name": "Guidebook", "tagline": "Guides with side quests, drawn as a map", "path": "guidebook/", "bg": "linear-gradient(135deg,#fbbf24,#c2570c)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M12 6.8C9.8 5.2 7 4.8 3.8 5.2v13c3.2-.4 6 0 8.2 1.6 2.2-1.6 5-2 8.2-1.6v-13C17 4.8 14.2 5.2 12 6.8z\"/>\u003cpath d=\"M12 6.8v13\"/>\u003c/svg>"}];
   let appsList = null;
   const updates = nativeApp ? window.Capacitor?.Plugins?.AppUpdates : window.desktop?.updates;
   let checkPending = false, status = '';
@@ -2240,8 +2842,8 @@ function installAppSwitcher(APP_ID, APP_ROOT, saveBeforeSwitch) {
     m.innerHTML = '<div class="ah">Apps</div>' + list.map(a => `<a role="menuitem" href="${esc(appHref(a))}" class="${a.id === APP_ID ? 'cur' : ''}" data-app="${esc(a.id)}"><span class="ai" style="background:${esc(a.bg || '#64748b')}">${a.icon || ''}</span><span class="at"><b>${esc(a.name)}</b><small>${esc(a.tagline || '')}</small></span>${a.id === APP_ID ? '<span class="ck">✓ open</span>' : ''}</a>`).join('')
       + (updates ? `<div class="ft"><div class="update-row"><span data-version>Version…</span>
         <button type="button" role="menuitem" data-update-check>Check for updates</button></div>
-        <div role="status" aria-live="polite"></div></div>` : `<div class="ft">Ctrl-click to open an app in a new tab.</div>`);
-    if (updates) updateFooter(m);
+        <div role="status" aria-live="polite"></div></div>${typeof Pair !== 'undefined' && Pair?.role ? `<button type="button" role="menuitem" class="tool" data-pair>${esc(Pair.label())}</button>` : ''}` : `<div class="ft">Ctrl-click to open an app in a new tab.</div>`);
+    if (updates) updateFooter(m); const joint = m.querySelector('[data-pair]'); if (joint) joint.onclick = e => { e.stopPropagation(); closeApps(); Pair.openUp(); };
     const r = logo.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(r.left - 6, innerWidth - 338)) + 'px'; m.style.top = (r.bottom + 12) + 'px';
     m.classList.add('on'); logo.classList.add('open'); logo.setAttribute('aria-expanded', 'true'); (m.querySelector('a.cur') || m.querySelector('a'))?.focus();
   }

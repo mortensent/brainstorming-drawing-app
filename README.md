@@ -4,7 +4,7 @@
 
 An interactive diagram mockup for brainstorming how the parts of a system connect: PCB components, mechanical assemblies, or project plans.
 
-See [Android installation, drawing and release builds](docs/ANDROID.md) for the phone and tablet app, and [Linkboard for Windows](docs/WINDOWS.md) for the computer program that also works without a network.
+See [Android installation, drawing and release builds](docs/ANDROID.md) for the phone and tablet app, and [Linkboard for Windows](docs/WINDOWS.md) for the computer program that also works without a network. [A tablet and a laptop together](docs/TWO-DEVICES.md) explains how the two work together.
 
 Open the generated [Linkboard page](app/index.html) directly or use the existing server. Side quest loads its optional STEP reader from [app/sidequest/step](app/sidequest/step) on demand. Exported HTML files are self-contained, apart from external links and hosted viewers.
 
@@ -189,9 +189,15 @@ Open [Partlist](app/partlist/index.html) from the app switcher to review a parts
 
 ![Partlist with an assembly on the left and its 3D model on the right](docs/screens/partlist.png)
 
+## Guidebook
+
+Open [Guidebook](app/guidebook/index.html) from the app switcher to write instructions and guides. A guide is a map: steps down the main path, side quests beside them, and the text inside each box. Readers get a page where side quests stay folded until they are opened. Any Markdown file opens as a map of its headings, and a guide is saved as ordinary Markdown. See [docs/GUIDEBOOK.md](docs/GUIDEBOOK.md).
+
+![Guidebook with the map of a guide on the left and its page on the right](docs/screens/guidebook.png)
+
 ## Development
 
-Edit the templates and JavaScript in [src](src). Each app has its own index template, stylesheet and source modules. The build expands `/* @inline … */` markers in order, including shared drawing geometry, wiring checks, storage and attachment management. Keep all five generated pages in sync with the source.
+Edit the templates and JavaScript in [src](src). Each app has its own index template, stylesheet and source modules. The build expands `/* @inline … */` markers in order, including shared drawing geometry, wiring checks, storage and attachment management. Keep all generated pages in sync with the source.
 
 ```sh
 python3 build.py
@@ -221,8 +227,11 @@ node tests/plots.cjs
 node tests/plotline.cjs
 node tests/plotline-layout.cjs
 node tests/plot-links.cjs
+node tests/plot-fit-column.cjs
 node tests/bom-engine.cjs
 node tests/partlist.cjs
+node tests/partlist-screens.cjs
+node tests/guidebook.cjs
 node tests/engineering.cjs
 node tests/arrange-slides.cjs
 node tests/chance-engine.cjs
@@ -269,6 +278,7 @@ Named revisions live in IndexedDB for this browser and origin, separately from r
 
 - **Boxes**: 16 shapes (rectangle, rounded, pill, ellipse, diamond, hexagon, parallelogram, triangle, cylinder, document, note, IC/chip, connector, gear, person, breakout) in 12 colours. You can name them, add notes and key/value properties, and resize them.
 - **Nesting**: drag a box fully inside another to nest it, or use the inspector's *Inside* field. Containers can be collapsed. Connections to hidden children re-route to the collapsed box, and several of them merge into one "N links" line.
+- **Venn diagrams**: select two to eight shapes and choose **Convert to Venn** beside the selection, in the right-click menu or in Find. Colours mix where the shapes overlap. Click **＋** in an overlap to name it, and double-click a name to change it. Shapes that lie apart are brought together. Members still move and resize one by one, and the names follow. **Separate Venn** in the right-click menu turns them back into ordinary boxes. On a Side quest slide the diagram looks the same, and double-clicking an overlap names it there.
 - **Connections**: solid, dashed or dotted lines, with no arrow, a one-way arrow or a two-way arrow.
 - **Bus lines**: a straight backbone with boxes hanging off it on either side, like a CAN bus, power rail or timeline.
   - Draw one with the Bus line tool (`L`), then click ＋ beside it to drop a new box right next to the line.

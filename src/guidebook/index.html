@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guidebook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* @inline shared/editor-theme.css */
+/* @inline shared/app-switcher.css */
+/* @inline shared/ui.css */
+/* @inline shared/pair.css */
+/* @inline shared/phone.css */
+/* @inline guidebook/style.css */
+</style></head>
+<body>
+<div id="app">
+<header id="bar">
+ <div id="titlebar"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.8C9.8 5.2 7 4.8 3.8 5.2v13c3.2-.4 6 0 8.2 1.6 2.2-1.6 5-2 8.2-1.6v-13C17 4.8 14.2 5.2 12 6.8z"/><path d="M12 6.8v13"/></svg></div>
+ <input id="title" aria-label="Name of this guide" spellcheck="false" autocomplete="off"><button type="button" id="file" aria-label="Guide" title="Guide" aria-haspopup="menu"><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></button></div>
+ <span id="saved" role="status"></span>
+ <div id="views" class="views" role="group" aria-label="View"><button type="button" data-view="create">Map</button><button type="button" data-view="both">Side by side</button><button type="button" data-view="read">Page</button></div>
+ <i></i>
+ <button type="button" id="undo" class="icon" aria-label="Undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 16 16"><path d="M5 4L2 7l3 3"/><path d="M2.5 7H10a3.5 3.5 0 0 1 0 7H7"/></svg></button>
+ <button type="button" id="redo" class="icon wide" aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><svg viewBox="0 0 16 16"><path d="M11 4l3 3-3 3"/><path d="M13.5 7H6a3.5 3.5 0 0 0 0 7h3"/></svg></button>
+ <button type="button" id="find" class="wide ui-find" title="Find a box, guide or command (Ctrl+K)" aria-label="Find"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3 3"/></svg><kbd>Ctrl K</kbd></button>
+ <button type="button" id="text" class="wide">Markdown</button>
+ <button type="button" id="all" class="wide">All guides</button>
+ <button type="button" id="more" class="narrow icon" aria-label="More" aria-haspopup="menu">⋯</button>
+</header>
+<main id="work"></main>
+<section id="gallery" hidden aria-label="All guides">
+ <div class="g-top"><h1>All guides</h1><input type="search" id="gal-find" class="ui-search" placeholder="Search guides and what is in them" aria-label="Search guides and what is in them" autocomplete="off"><button type="button" id="gal-open">Open a file…</button><button type="button" id="gal-new" class="primary">＋ New guide</button><button type="button" id="gal-close" class="icon" aria-label="Close">✕</button></div>
+ <div id="gal-body"></div>
+</section>
+</div>
+<dialog id="mdd" class="pl-dlg" aria-labelledby="mdh"><h2 id="mdh">The guide as Markdown</h2><p>Change the text here, or paste a document of your own over it. The highest headings become steps, and the level below them side quests.</p><textarea id="mdt" spellcheck="false" aria-label="Markdown"></textarea><div class="pl-btns"><button type="button" class="primary" id="mduse">Use this text</button><button type="button" id="mdnew">Open as a new guide</button><button type="button" id="mdopen">Open a file…</button><span></span><button type="button" id="mdcopy">Copy</button><button type="button" id="mdsave">Download</button><button type="button" id="mdclose">Close</button></div></dialog>
+<div id="menu" role="menu"></div><div id="toast" role="status"></div><input id="float-input" class="float-input" autocomplete="off">
+<script>(() => {
+'use strict';
+/* @inline shared/app-kit.js */
+/* @inline shared/platform.js */
+/* @inline shared/storage.js */
+/* @inline shared/ui.js */
+/* @inline guidebook/text.js */
+/* @inline guidebook/model.js */
+/* @inline guidebook/example.js */
+/* @inline guidebook/store.js */
+/* @inline guidebook/editor.js */
+/* @inline guidebook/map.js */
+/* @inline guidebook/page.js */
+/* @inline guidebook/shell.js */
+/* @inline shared/places.js */
+/* @inline shared/link.js */
+/* @inline shared/link-join.js */
+/* @inline shared/device-files.js */
+/* @inline shared/pair.js */
+/* @inline guidebook/places.js */
+/* @inline shared/app-switcher.js */
+installAppSwitcher('guidebook', '../', () => saveNow());
+})();</script></body></html>
