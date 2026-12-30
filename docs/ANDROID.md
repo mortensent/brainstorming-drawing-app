@@ -72,10 +72,6 @@ Drafts are local to this app on this device. To transfer a drawing, use **Share 
 
 The editors and STEP resources ship in the APK. Online services, hosted viewers and collaboration require their own connectivity and server configuration. The local app origin is independent of a desktop server. Separate browser windows, printing and connected hardware depend on WebView support.
 
-## Bluetooth test in 1.47
-
-Tap the logo and choose **Bluetooth test**, on the tablet and in the Windows app. The tablet waits and the laptop connects to it, so pair the two in Windows first. See [WINDOWS.md](WINDOWS.md#bluetooth-test) for how it works and what the tests cover.
-
 ## Presenting with a laptop, and the server, in 1.48
 
 Side quest can show its slides on a laptop with the Windows app and be the presenter's view: see [TWO-DEVICES.md](TWO-DEVICES.md). All six apps can now save to and open from the document server, as in the browser. The button beside the name of your work says where it is kept, and its menu has the server address. Android allows plain http only to Tailscale names (`.ts.net`); any other server needs https.

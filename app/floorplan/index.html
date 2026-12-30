@@ -3955,14 +3955,14 @@ function makeLink(port, { hello, up, down, moved, message }) {
 }
 
 /* ------------------------------------------------------------------ getting two devices connected, and connected again
-   The tablet waits; the laptop chooses a paired tablet once and from then on keeps trying it. Used by the Bluetooth
-   test and by the connection between the apps (pair.js). `view` gives what to say and which buttons to show, `press` does what they say. */
+   The tablet waits; the laptop chooses a paired tablet once and from then on keeps trying it. Used by
+   the connection between the apps (pair.js). `view` gives what to say and which buttons to show, `press` does what they say. */
 /* What Windows calls the ways a connection can fail. */
-const linkReason = page => ({ 10049: `The tablet answered, but ${page === 'the Bluetooth test' ? 'this test' : 'Linkboard'} is not open on it.`, 10050: 'Bluetooth is off on this laptop.', 10047: 'This laptop has no Bluetooth that Windows can use.', 10060: 'The tablet did not answer. Is it on, near and waiting for the laptop?', 10064: 'The tablet did not answer. Is it on, near and waiting for the laptop?', 10061: 'The tablet refused the connection. Is it waiting for the laptop?', 10013: 'Windows did not allow the connection. Remove the tablet in Bluetooth settings and pair it again.' });
+const LINK_REASON = { 10049: 'The tablet answered, but Linkboard is not open on it.', 10050: 'Bluetooth is off on this laptop.', 10047: 'This laptop has no Bluetooth that Windows can use.', 10060: 'The tablet did not answer. Is it on, near and waiting for the laptop?', 10064: 'The tablet did not answer. Is it on, near and waiting for the laptop?', 10061: 'The tablet refused the connection. Is it waiting for the laptop?', 10013: 'Windows did not allow the connection. Remove the tablet in Bluetooth settings and pair it again.' };
 function makeJoin(port, link, { kept, keep, changed, words, resume }) {
-  const tablet = port.role === 'tablet', REASON = linkReason(words.page), B = (act, text, cls = '') => `<button type="button" data-act="${act}" class="${cls}">${text}</button>`;
+  const tablet = port.role === 'tablet', B = (act, text, cls = '') => `<button type="button" data-act="${act}" class="${cls}">${text}</button>`;
   let device = kept.device || null, list = null, ready = null, refused = false, opened = false, why = null, retry = 0, looking = false, found = [], idle = true, fails = 0;
-  const reason = () => why && (REASON[why.code] || `${why.text || 'It did not connect.'}${why.code ? ` (${why.code})` : ''}`);
+  const reason = () => why && (LINK_REASON[why.code] || `${why.text || 'It did not connect.'}${why.code ? ` (${why.code})` : ''}`);
   function next(how) { clearTimeout(retry); if (idle) return; if (tablet) { if (how === 'off') opened = false; retry = setTimeout(look, 600); } else if (device) retry = setTimeout(() => to(device), how !== 'failed' ? 500 : ++fails < 20 ? 1500 : 10000); }
   /* The tablet: what is still missing before it can wait. Asked again until the laptop is there. */
   async function look() {
@@ -4078,7 +4078,7 @@ function makePair(app) {
   if (!role) return { role: null, menu: () => [], label: () => null, say: () => false, on: false };
   const V = Places.versions, box = { get(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } }, KEY = 'sidequest.twin';
   const kept = box.get(KEY), keep = () => box.set(KEY, kept), nap = ms => new Promise(r => setTimeout(r, ms)), cap = s => s[0].toUpperCase() + s.slice(1), once = sessionStorage, presenting = () => !!app.presenting?.(), taken = () => !!app.taken?.();
-  if (!tablet && !kept.device) kept.device = box.get('bluetooth-test').device; kept.base ||= {};
+  kept.base ||= {};
   const port = linkPorts[role](), held = new Map() /* the versions at hand, by fingerprint */;
   let started = false, active = false, peer = null, version = '', control = once.getItem('pair.control') !== 'off' /* the laptop lets the tablet in */, lostAt = 0;
   (tablet ? K.AppUpdates : window.desktop.updates)?.installed?.().then(r => { version = r.version; }, () => {});
@@ -4247,7 +4247,7 @@ function makePair(app) {
     start: () => goTo('deck').then(ok => { if (!ok) link.send({ t: 'cannot', why: 'busy' }); }), app: m => app.hear?.(m.m), ...app.H
   };
   const CONNECT = tablet ? 'Connect to laptop' : 'Connect to tablet', CONNECT_THERE = tablet ? 'Connect to tablet' : 'Connect to laptop', HOW = `open Linkboard, press the logo at the top left and choose <b>${CONNECT_THERE}</b>`;
-  const join = makeJoin(port, link, { kept, keep, changed: () => paint(), resume: true, words: { page: 'Linkboard', open: HOW, alone: 'You can carry on from this laptop. The tablet catches up when it is back.', first: tablet ? `On the laptop, ${HOW}.` : '' } });
+  const join = makeJoin(port, link, { kept, keep, changed: () => paint(), resume: true, words: { open: HOW, alone: 'You can carry on from this laptop. The tablet catches up when it is back.', first: tablet ? `On the laptop, ${HOW}.` : '' } });
 
   /* ================================================================ what is on the screen: one dialog, the same on both */
   let dlg = null, shown = '', choosing = null; const B = (a, text, main, key) => `<button type="button" data-act="${a}"${key ? ` data-key="${esc(key)}"` : ''}${main ? ' class="primary"' : ''}>${esc(text)}</button>`;
@@ -4270,7 +4270,7 @@ function makePair(app) {
     const at = k => Math.max(mine.get(k)?.updated || 0, far.get(k)?.updated || 0), o = open()?.key, rank = k => k === o ? 0 : k === peer.open?.key ? 1 : stateOf(k).k !== 'same' ? 2 : 3, ids = all().sort((a, b) => rank(a) - rank(b) || at(b) - at(a)), first = k => of(k).kind === V.app().kind || k === peer.open?.key, own = ids.filter(first), rest = ids.filter(k => !first(k)), talking = presenting();
     return (o ? '' : app.example?.(B) ?? (V.app().title?.() ? `<li class="open"><i class="tw-dot"></i><div><b>${esc(V.app().title())}</b><small>Open here, not among your own documents yet</small></div><div class="tw-do">${B('hand', `Open ${THERE}`)}</div></li>` : '')) + own.map(k => row(k, talking)).join('') + (rest.length ? `<li class="tw-h">From the other apps</li>` : '') + rest.map(k => row(k, talking)).join('');
   }
-  const wrong = () => PAGES.includes(peer.page) ? '<h2>The two apps are different versions</h2><p>Update Linkboard on both, then connect again.</p>' : `<h2>The ${other} has the Bluetooth test open</h2><p>Open one of the apps there. It then connects by itself.</p>`;
+  const wrong = () => '<h2>The two apps are different versions</h2><p>Update Linkboard on both, then connect again.</p>';
   function body() {
     if (!peer) return `<div class="tw-say">${join.view(!!lostAt)[2]}</div>`; if (!peer.ok) return `<div class="tw-say">${wrong()}</div>`; const ready = scanned && told, n = ready ? can().filter(k => k !== jobs.now?.key && !jobs.wait.includes(k)).length : 0, busy = jobs.now || jobs.wait.length;
     const clash = ready ? all().filter(k => stateOf(k).k === 'both').length : 0, N = ready ? all().length : 0, sum = !ready ? 'Comparing the documents…' : !N ? 'Neither device has a document of its own yet.' : n || busy ? 'Sync brings both to the newest version.' : clash ? 'Both were changed since they last agreed. Choose which version to keep.' : N === 1 ? 'Your document is the same on both.' : `All ${N} documents are the same on both.`;
@@ -4354,7 +4354,6 @@ function installAppSwitcher(APP_ID, APP_ROOT, saveBeforeSwitch) {
   const APPS_BUILTIN = [{"id": "linkboard", "name": "Linkboard", "tagline": "Drawings: boxes, signals, buses and parts", "path": "", "bg": "linear-gradient(135deg,#34d399,#059669)", "icon": "\u003csvg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\">\u003crect x=\"2\" y=\"3\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003crect x=\"11\" y=\"12\" width=\"7\" height=\"5\" rx=\"1.5\" fill=\"#fff\" stroke=\"none\"/>\u003cpath d=\"M5.5 8v4a2.5 2.5 0 0 0 2.5 2.5h3\"/>\u003c/svg>"}, {"id": "sidequest", "name": "Side quest", "tagline": "Presentations with side quests and a map", "path": "sidequest/", "bg": "linear-gradient(135deg,#818cf8,#4f46e5)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke-linecap=\"round\">\u003cpath d=\"M3 15h18\" stroke=\"#fff\" stroke-width=\"2.2\"/>\u003cpath d=\"M7.5 15c0-6 9-6 9 0\" stroke=\"#fbbf24\" stroke-width=\"2.2\"/>\u003ccircle cx=\"3.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003ccircle cx=\"20.5\" cy=\"15\" r=\"1.8\" fill=\"#fff\"/>\u003c/svg>"}, {"id": "floorplan", "name": "Floorplan", "tagline": "Room layouts, walkways and service points", "path": "floorplan/", "bg": "linear-gradient(135deg,#2dd4bf,#0d9488)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"white\" stroke-width=\"2\">\u003cpath d=\"M3 3H21V21H3ZM3 14H11V3M15 14H21\"/>\u003c/svg>"}, {"id": "plotline", "name": "Plotline", "tagline": "Data and plots, ready for a presentation", "path": "plotline/", "bg": "linear-gradient(135deg,#fb923c,#db2777)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 4v16h16\"/>\u003cpath d=\"M7.5 15.5l4-5 3 2.5 5-7\"/>\u003c/svg>"}, {"id": "partlist", "name": "Partlist", "tagline": "Bills of materials, reviewed in 3D", "path": "partlist/", "bg": "linear-gradient(135deg,#60a5fa,#1d4ed8)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 5h9M8 10h9M8 15h4M4 5v10a5 5 0 0 0 4 0\"/>\u003cpath d=\"M17.5 13.5l3.5 2v4l-3.5 2-3.5-2v-4z\"/>\u003c/svg>"}, {"id": "guidebook", "name": "Guidebook", "tagline": "Guides with side quests, drawn as a map", "path": "guidebook/", "bg": "linear-gradient(135deg,#fbbf24,#c2570c)", "icon": "\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M12 6.8C9.8 5.2 7 4.8 3.8 5.2v13c3.2-.4 6 0 8.2 1.6 2.2-1.6 5-2 8.2-1.6v-13C17 4.8 14.2 5.2 12 6.8z\"/>\u003cpath d=\"M12 6.8v13\"/>\u003c/svg>"}];
   let appsList = null;
   const updates = nativeApp ? window.Capacitor?.Plugins?.AppUpdates : window.desktop?.updates;
-  const linkable = nativeApp ? window.Capacitor?.Plugins?.BluetoothLink : window.desktop?.tablet;
   let checkPending = false, status = '';
   function updateFooter(m) {
     const button = m.querySelector('[data-update-check]');
@@ -4409,7 +4408,7 @@ function installAppSwitcher(APP_ID, APP_ROOT, saveBeforeSwitch) {
     m.innerHTML = '<div class="ah">Apps</div>' + list.map(a => `<a role="menuitem" href="${esc(appHref(a))}" class="${a.id === APP_ID ? 'cur' : ''}" data-app="${esc(a.id)}"><span class="ai" style="background:${esc(a.bg || '#64748b')}">${a.icon || ''}</span><span class="at"><b>${esc(a.name)}</b><small>${esc(a.tagline || '')}</small></span>${a.id === APP_ID ? '<span class="ck">✓ open</span>' : ''}</a>`).join('')
       + (updates ? `<div class="ft"><div class="update-row"><span data-version>Version…</span>
         <button type="button" role="menuitem" data-update-check>Check for updates</button></div>
-        <div role="status" aria-live="polite"></div></div>${linkable ? `${typeof Pair !== 'undefined' && Pair?.role ? `<button type="button" role="menuitem" class="tool" data-pair>${esc(Pair.label())}</button>` : ''}<a role="menuitem" class="tool" href="${appPage(APP_ROOT + 'link/')}" data-app="link">Bluetooth test</a>` : ''}` : `<div class="ft">Ctrl-click to open an app in a new tab.</div>`);
+        <div role="status" aria-live="polite"></div></div>${typeof Pair !== 'undefined' && Pair?.role ? `<button type="button" role="menuitem" class="tool" data-pair>${esc(Pair.label())}</button>` : ''}` : `<div class="ft">Ctrl-click to open an app in a new tab.</div>`);
     if (updates) updateFooter(m); const joint = m.querySelector('[data-pair]'); if (joint) joint.onclick = e => { e.stopPropagation(); closeApps(); Pair.openUp(); };
     const r = logo.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(r.left - 6, innerWidth - 338)) + 'px'; m.style.top = (r.bottom + 12) + 'px';
     m.classList.add('on'); logo.classList.add('open'); logo.setAttribute('aria-expanded', 'true'); (m.querySelector('a.cur') || m.querySelector('a'))?.focus();

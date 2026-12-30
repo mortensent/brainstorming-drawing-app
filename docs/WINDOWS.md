@@ -61,15 +61,10 @@ they are closed.
 
 **Connect to tablet…** in the logo menu of any app links this computer to the Android app: it compares the documents on the two, brings them into step, opens one where the other left off, and lets the tablet drive the slides shown here. See [TWO-DEVICES.md](TWO-DEVICES.md).
 
-## Bluetooth test
-
-The logo menu has a **Bluetooth test** in the Windows and Android apps. It links a tablet to a laptop without a network,
-keeps four sample slides together on both screens, and measures how fast the link is and how it recovers from a drop.
-
 Pages cannot open this kind of Bluetooth connection, so a small program holds it: `desktop/helper/Bluetooth.cs`, built
 into `LinkboardBluetooth.exe` by `desktop/helper/build.cjs` with the C# compiler that is part of Windows. `main.js`
 starts it and passes lines of JSON through its pipes. On the tablet the same is done by `BluetoothLink.java`. Both use
 the service `9ae6350d-ff5e-4ade-b04f-3350c2e5d2e4`. The messages themselves are in `src/shared/link.js`.
 
-`node tests/link.cjs` runs both ends against a simulated radio, and the `tablet` part of `desktop/test/app.cjs` runs the
+`node tests/twin.cjs` runs both ends against a simulated radio, and the `tablet` part of `desktop/test/app.cjs` runs the
 app against a stand-in for the helper. The build machine has no radio: there the installed app only has to say so.

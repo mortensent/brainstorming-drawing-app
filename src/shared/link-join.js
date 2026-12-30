@@ -1,12 +1,12 @@
 /* ------------------------------------------------------------------ getting two devices connected, and connected again
-   The tablet waits; the laptop chooses a paired tablet once and from then on keeps trying it. Used by the Bluetooth
-   test and by the connection between the apps (pair.js). `view` gives what to say and which buttons to show, `press` does what they say. */
+   The tablet waits; the laptop chooses a paired tablet once and from then on keeps trying it. Used by
+   the connection between the apps (pair.js). `view` gives what to say and which buttons to show, `press` does what they say. */
 /* What Windows calls the ways a connection can fail. */
-const linkReason = page => ({ 10049: `The tablet answered, but ${page === 'the Bluetooth test' ? 'this test' : 'Linkboard'} is not open on it.`, 10050: 'Bluetooth is off on this laptop.', 10047: 'This laptop has no Bluetooth that Windows can use.', 10060: 'The tablet did not answer. Is it on, near and waiting for the laptop?', 10064: 'The tablet did not answer. Is it on, near and waiting for the laptop?', 10061: 'The tablet refused the connection. Is it waiting for the laptop?', 10013: 'Windows did not allow the connection. Remove the tablet in Bluetooth settings and pair it again.' });
+const LINK_REASON = { 10049: 'The tablet answered, but Linkboard is not open on it.', 10050: 'Bluetooth is off on this laptop.', 10047: 'This laptop has no Bluetooth that Windows can use.', 10060: 'The tablet did not answer. Is it on, near and waiting for the laptop?', 10064: 'The tablet did not answer. Is it on, near and waiting for the laptop?', 10061: 'The tablet refused the connection. Is it waiting for the laptop?', 10013: 'Windows did not allow the connection. Remove the tablet in Bluetooth settings and pair it again.' };
 function makeJoin(port, link, { kept, keep, changed, words, resume }) {
-  const tablet = port.role === 'tablet', REASON = linkReason(words.page), B = (act, text, cls = '') => `<button type="button" data-act="${act}" class="${cls}">${text}</button>`;
+  const tablet = port.role === 'tablet', B = (act, text, cls = '') => `<button type="button" data-act="${act}" class="${cls}">${text}</button>`;
   let device = kept.device || null, list = null, ready = null, refused = false, opened = false, why = null, retry = 0, looking = false, found = [], idle = true, fails = 0;
-  const reason = () => why && (REASON[why.code] || `${why.text || 'It did not connect.'}${why.code ? ` (${why.code})` : ''}`);
+  const reason = () => why && (LINK_REASON[why.code] || `${why.text || 'It did not connect.'}${why.code ? ` (${why.code})` : ''}`);
   function next(how) { clearTimeout(retry); if (idle) return; if (tablet) { if (how === 'off') opened = false; retry = setTimeout(look, 600); } else if (device) retry = setTimeout(() => to(device), how !== 'failed' ? 500 : ++fails < 20 ? 1500 : 10000); }
   /* The tablet: what is still missing before it can wait. Asked again until the laptop is there. */
   async function look() {

@@ -18,7 +18,7 @@ function makePair(app) {
   if (!role) return { role: null, menu: () => [], label: () => null, say: () => false, on: false };
   const V = Places.versions, box = { get(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } }, KEY = 'sidequest.twin';
   const kept = box.get(KEY), keep = () => box.set(KEY, kept), nap = ms => new Promise(r => setTimeout(r, ms)), cap = s => s[0].toUpperCase() + s.slice(1), once = sessionStorage, presenting = () => !!app.presenting?.(), taken = () => !!app.taken?.();
-  if (!tablet && !kept.device) kept.device = box.get('bluetooth-test').device; kept.base ||= {};
+  kept.base ||= {};
   const port = linkPorts[role](), held = new Map() /* the versions at hand, by fingerprint */;
   let started = false, active = false, peer = null, version = '', control = once.getItem('pair.control') !== 'off' /* the laptop lets the tablet in */, lostAt = 0;
   (tablet ? K.AppUpdates : window.desktop.updates)?.installed?.().then(r => { version = r.version; }, () => {});
@@ -187,7 +187,7 @@ function makePair(app) {
     start: () => goTo('deck').then(ok => { if (!ok) link.send({ t: 'cannot', why: 'busy' }); }), app: m => app.hear?.(m.m), ...app.H
   };
   const CONNECT = tablet ? 'Connect to laptop' : 'Connect to tablet', CONNECT_THERE = tablet ? 'Connect to tablet' : 'Connect to laptop', HOW = `open Linkboard, press the logo at the top left and choose <b>${CONNECT_THERE}</b>`;
-  const join = makeJoin(port, link, { kept, keep, changed: () => paint(), resume: true, words: { page: 'Linkboard', open: HOW, alone: 'You can carry on from this laptop. The tablet catches up when it is back.', first: tablet ? `On the laptop, ${HOW}.` : '' } });
+  const join = makeJoin(port, link, { kept, keep, changed: () => paint(), resume: true, words: { open: HOW, alone: 'You can carry on from this laptop. The tablet catches up when it is back.', first: tablet ? `On the laptop, ${HOW}.` : '' } });
 
   /* ================================================================ what is on the screen: one dialog, the same on both */
   let dlg = null, shown = '', choosing = null; const B = (a, text, main, key) => `<button type="button" data-act="${a}"${key ? ` data-key="${esc(key)}"` : ''}${main ? ' class="primary"' : ''}>${esc(text)}</button>`;
@@ -210,7 +210,7 @@ function makePair(app) {
     const at = k => Math.max(mine.get(k)?.updated || 0, far.get(k)?.updated || 0), o = open()?.key, rank = k => k === o ? 0 : k === peer.open?.key ? 1 : stateOf(k).k !== 'same' ? 2 : 3, ids = all().sort((a, b) => rank(a) - rank(b) || at(b) - at(a)), first = k => of(k).kind === V.app().kind || k === peer.open?.key, own = ids.filter(first), rest = ids.filter(k => !first(k)), talking = presenting();
     return (o ? '' : app.example?.(B) ?? (V.app().title?.() ? `<li class="open"><i class="tw-dot"></i><div><b>${esc(V.app().title())}</b><small>Open here, not among your own documents yet</small></div><div class="tw-do">${B('hand', `Open ${THERE}`)}</div></li>` : '')) + own.map(k => row(k, talking)).join('') + (rest.length ? `<li class="tw-h">From the other apps</li>` : '') + rest.map(k => row(k, talking)).join('');
   }
-  const wrong = () => PAGES.includes(peer.page) ? '<h2>The two apps are different versions</h2><p>Update Linkboard on both, then connect again.</p>' : `<h2>The ${other} has the Bluetooth test open</h2><p>Open one of the apps there. It then connects by itself.</p>`;
+  const wrong = () => '<h2>The two apps are different versions</h2><p>Update Linkboard on both, then connect again.</p>';
   function body() {
     if (!peer) return `<div class="tw-say">${join.view(!!lostAt)[2]}</div>`; if (!peer.ok) return `<div class="tw-say">${wrong()}</div>`; const ready = scanned && told, n = ready ? can().filter(k => k !== jobs.now?.key && !jobs.wait.includes(k)).length : 0, busy = jobs.now || jobs.wait.length;
     const clash = ready ? all().filter(k => stateOf(k).k === 'both').length : 0, N = ready ? all().length : 0, sum = !ready ? 'Comparing the documents…' : !N ? 'Neither device has a document of its own yet.' : n || busy ? 'Sync brings both to the newest version.' : clash ? 'Both were changed since they last agreed. Choose which version to keep.' : N === 1 ? 'Your document is the same on both.' : `All ${N} documents are the same on both.`;
