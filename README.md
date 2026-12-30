@@ -189,9 +189,15 @@ Open [Partlist](app/partlist/index.html) from the app switcher to review a parts
 
 ![Partlist with an assembly on the left and its 3D model on the right](docs/screens/partlist.png)
 
+## Guidebook
+
+Open [Guidebook](app/guidebook/index.html) from the app switcher to write instructions and guides. A guide is a map: steps down the main path, side quests beside them, and the text inside each box. Readers get a page where side quests stay folded until they are opened. Any Markdown file opens as a map of its headings, and a guide is saved as ordinary Markdown. See [docs/GUIDEBOOK.md](docs/GUIDEBOOK.md).
+
+![Guidebook with the map of a guide on the left and its page on the right](docs/screens/guidebook.png)
+
 ## Development
 
-Edit the templates and JavaScript in [src](src). Each app has its own index template, stylesheet and source modules. The build expands `/* @inline … */` markers in order, including shared drawing geometry, wiring checks, storage and attachment management. Keep all five generated pages in sync with the source.
+Edit the templates and JavaScript in [src](src). Each app has its own index template, stylesheet and source modules. The build expands `/* @inline … */` markers in order, including shared drawing geometry, wiring checks, storage and attachment management. Keep all generated pages in sync with the source.
 
 ```sh
 python3 build.py
@@ -225,6 +231,7 @@ node tests/plot-fit-column.cjs
 node tests/bom-engine.cjs
 node tests/partlist.cjs
 node tests/partlist-screens.cjs
+node tests/guidebook.cjs
 node tests/engineering.cjs
 node tests/arrange-slides.cjs
 node tests/chance-engine.cjs

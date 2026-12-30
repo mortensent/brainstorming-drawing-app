@@ -1,11 +1,11 @@
 // Files on this computer. A page can only reach a file the person chose: in a dialog, by double-clicking it,
-// by dropping it on the window, or from the list of recent ones. And only the five kinds of document.
+// by dropping it on the window, or from the list of recent ones. And only the six kinds of document.
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { createHash, randomBytes } = require('node:crypto');
 
-const KINDS = { linkboard: 'drawing', sidequest: 'deck', floorplan: 'floorplan', plotline: 'plotline', partlist: 'partlist' };
-const NAMES = { linkboard: 'Linkboard drawing', sidequest: 'Side quest presentation', floorplan: 'Floorplan plan', plotline: 'Plotline project', partlist: 'Partlist parts list' };
+const KINDS = { linkboard: 'drawing', sidequest: 'deck', floorplan: 'floorplan', plotline: 'plotline', partlist: 'partlist', guidebook: 'guide' };
+const NAMES = { linkboard: 'Linkboard drawing', sidequest: 'Side quest presentation', floorplan: 'Floorplan plan', plotline: 'Plotline project', partlist: 'Partlist parts list', guidebook: 'Guidebook guide' };
 const LIMIT = 400 * 1024 ** 2;
 const extOf = p => path.extname(p).slice(1).toLowerCase();
 const wait = ms => new Promise(r => setTimeout(r, ms));

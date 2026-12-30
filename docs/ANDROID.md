@@ -78,7 +78,7 @@ Tap the logo and choose **Bluetooth test**, on the tablet and in the Windows app
 
 ## Presenting with a laptop, and the server, in 1.48
 
-Side quest can show its slides on a laptop with the Windows app and be the presenter's view: see [TWO-DEVICES.md](TWO-DEVICES.md). All five apps can now save to and open from the document server, as in the browser. The button beside the name of your work says where it is kept, and its menu has the server address. Android allows plain http only to Tailscale names (`.ts.net`); any other server needs https.
+Side quest can show its slides on a laptop with the Windows app and be the presenter's view: see [TWO-DEVICES.md](TWO-DEVICES.md). All six apps can now save to and open from the document server, as in the browser. The button beside the name of your work says where it is kept, and its menu has the server address. Android allows plain http only to Tailscale names (`.ts.net`); any other server needs https.
 
 ## One source for all platforms
 

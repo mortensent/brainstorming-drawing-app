@@ -21,7 +21,7 @@ import time
 import zlib
 from urllib.parse import parse_qs, unquote, urlparse
 
-KINDS = ('drawing', 'deck', 'floorplan', 'plotline', 'partlist')
+KINDS = ('drawing', 'deck', 'floorplan', 'plotline', 'partlist', 'guide')
 ID = re.compile(r'[\w.:-]{1,120}', re.ASCII)
 LIMIT = 200 * 1024 ** 2
 KEEP, KEEP_BYTES = 20, 300 * 1024 ** 2  # earlier versions of one document

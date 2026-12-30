@@ -20,7 +20,8 @@ def expand(path):
 def build(check):
     for name, target in [('linkboard', 'app/index.html'), ('sidequest', 'app/sidequest/index.html'),
                          ('floorplan', 'app/floorplan/index.html'), ('plotline', 'app/plotline/index.html'),
-                         ('partlist', 'app/partlist/index.html'), ('link', 'app/link/index.html')]:
+                         ('partlist', 'app/partlist/index.html'), ('guidebook', 'app/guidebook/index.html'),
+                          ('link', 'app/link/index.html')]:
         html = expand(SRC / name / 'index.html')
         page = ROOT / target
         if check:
@@ -36,7 +37,7 @@ def stage(dest):
     if dest.exists():
         shutil.rmtree(dest)
     for name in ['index.html', 'apps.json', 'sidequest/index.html', 'floorplan/index.html', 'plotline/index.html',
-                 'partlist/index.html', 'link/index.html']:
+                 'partlist/index.html', 'guidebook/index.html', 'link/index.html']:
         (dest / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / 'app' / name, dest / name)
     for name in ['step', 'plotly']:

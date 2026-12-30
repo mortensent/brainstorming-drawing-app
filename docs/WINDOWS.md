@@ -1,6 +1,6 @@
 # Linkboard for Windows
 
-One program with all five apps inside: Linkboard, Side quest, Floorplan, Plotline and Partlist. Nothing it needs is
+One program with all six apps inside: Linkboard, Side quest, Floorplan, Plotline, Partlist and Guidebook. Nothing it needs is
 fetched from the internet, so it works the same on a computer that is never online.
 
 ## Install
@@ -19,7 +19,7 @@ The program is not signed, so Windows SmartScreen says "Windows protected your P
 
 Everything is saved inside the app as you work. The button beside the name says where else it goes, and changes it:
 
-- **A file** (`.linkboard`, `.sidequest`, `.floorplan`, `.plotline`, `.partlist`). `Ctrl+Shift+S` picks one. From then
+- **A file** (`.linkboard`, `.sidequest`, `.floorplan`, `.plotline`, `.partlist`, `.guidebook`). `Ctrl+Shift+S` picks one. From then
   on every change is written to it; `Ctrl+S` writes at once. Pictures and 3D models are inside the file, so it can be
   copied, mailed or kept in a shared folder.
 - **The server**. Every change is sent there, and the same document can be opened on other computers and in the

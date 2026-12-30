@@ -1,6 +1,6 @@
 # A tablet and a laptop together
 
-Connect the two by Bluetooth, in any of the five apps. See which documents are the same on both, go on with one on the
+Connect the two by Bluetooth, in any of the six apps. See which documents are the same on both, go on with one on the
 other device, and present from either. No network is needed.
 
 ## Connecting

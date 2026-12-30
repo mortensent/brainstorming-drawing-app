@@ -11,8 +11,8 @@ const { Files, NAMES, extOf } = require('./files.js');
 const config = require('./package.json').linkboard;
 
 const HOME = 'app://linkboard/', WEB = path.join(__dirname, 'web');
-const APPS = { linkboard: '', sidequest: 'sidequest/', floorplan: 'floorplan/', plotline: 'plotline/', partlist: 'partlist/' };
-const TITLES = { linkboard: 'Linkboard', sidequest: 'Side quest', floorplan: 'Floorplan', plotline: 'Plotline', partlist: 'Partlist' };
+const APPS = { linkboard: '', sidequest: 'sidequest/', floorplan: 'floorplan/', plotline: 'plotline/', partlist: 'partlist/', guidebook: 'guidebook/' };
+const TITLES = { linkboard: 'Linkboard', sidequest: 'Side quest', floorplan: 'Floorplan', plotline: 'Plotline', partlist: 'Partlist', guidebook: 'Guidebook' };
 if (process.env.LINKBOARD_USER_DATA) app.setPath('userData', path.resolve(process.env.LINKBOARD_USER_DATA));
 app.setAppUserModelId('app.linkboard.desktop');
 

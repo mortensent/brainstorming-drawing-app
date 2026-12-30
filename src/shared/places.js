@@ -25,6 +25,7 @@ const Places = (() => {
     floorplan: { app: 'floorplan', key: 'floorplan.plan.', noun: 'floor plan', ext: 'floorplan', files: '_files', id: 'p' },
     plotline: { app: 'plotline', key: 'plotline.doc.', noun: 'plot project', ext: 'plotline', files: 'files', id: 'g', index: 'plotline.index', line: d => ({ updated: d.updated, plots: d.plots.map(p => ({ id: p.id, name: p.name || p.cols.filter((_, i) => ['y', 'y2', 'z'].includes(p.roles[i])).slice(0, 2).join(', '), type: p.type })) }) },
     partlist: { app: 'partlist', key: 'partlist.bom.', noun: 'parts list', ext: 'partlist', files: 'file', id: 'b', index: 'partlist.index', line: d => ({ rev: d.rev || '', updated: d.updated, lines: d.rows.length, ...(d.model && { model: true }) }) },
+    guide: { app: 'guidebook', key: 'guidebook.doc.', noun: 'guide', ext: 'guidebook', files: 'files', id: 'w', index: 'guidebook.index', line: d => ({ updated: d.updated, boxes: d.list.length }) },
   };
   const appOf = kind => APPS.find(a => a.id === KINDS[kind].app) || { name: kind, path: '', bg: '#64748b', icon: '' };
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

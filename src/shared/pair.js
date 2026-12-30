@@ -165,12 +165,12 @@ function makePair(app) {
   const WHY = { busy: `The ${other} is presenting`, unsaved: `The ${other} could not save what it has open`, gone: `It could not be opened ${THERE}` };
 
   /* ================================================================ the link */
-  const PAGES = ['linkboard', 'sidequest', 'floorplan', 'plotline', 'partlist'];
+  const PAGES = ['linkboard', 'sidequest', 'floorplan', 'plotline', 'partlist', 'guidebook'];
   function fell(why) { app.fell?.(); far.clear(); told = false; toldOpen = ''; for (const end of [...asks.values()]) end(null); job?.no(Error(why)); failed(why); DeviceFiles.stop(why); lane.close(); }
   const link = makeLink(port, {
-    hello: () => ({ role, page: app.page, v: 3, version, lane: !!lane.P, control, open: open(), ...app.hello?.() }),
+    hello: () => ({ role, page: app.page, v: 4, version, lane: !!lane.P, control, open: open(), ...app.hello?.() }),
     up(m, name) {
-      join.up(); kept.on = Date.now(); keep(); peer = { name: name || 'the ' + other, page: m.page, ok: PAGES.includes(m.page) && m.v === 3, version: m.version, lane: m.lane, open: m.open }; const gone = lostAt; lostAt = 0; rate = 0; noWifi = false; if (!peer.ok) return paint(); if (tablet) control = m.control !== false;
+      join.up(); kept.on = Date.now(); keep(); peer = { name: name || 'the ' + other, page: m.page, ok: PAGES.includes(m.page) && m.v === 4, version: m.version, lane: m.lane, open: m.open }; const gone = lostAt; lostAt = 0; rate = 0; noWifi = false; if (!peer.ok) return paint(); if (tablet) control = m.control !== false;
       toldOpen = ''; tellOpen(); app.up?.(m, gone); app.pairOpen?.(); if (answer) opened(answer.ok, answer.why); scan(true); work(); paint();
     },
     moved: () => fell('The other device changed to another app'),
