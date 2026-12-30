@@ -2,7 +2,7 @@
    With a pen, fingers pan and zoom and the pen edits. A pen tap selects and the pen drags only
    selected boxes. Anywhere else, including on an unselected box, the pen draws a gesture: a line from a box to a box wires them (an arrowhead in the stroke sets direction), a
    line from a box onto a wire branches it, a scribble deletes, a loop around boxes selects them,
-   a closed shape on empty canvas adds a box, and a V at a wire's end sets its arrow. The side
+   a closed shape on empty canvas adds a box, also when it is drawn in several strokes, and a V at a wire's end sets its arrow. The side
    button opens the menu on a tap, lassoes on a drag, and moves selected boxes at quarter speed. */
 const PEN_KEY = 'linkboard.penMode';
 let penPref = ls.get(PEN_KEY) || 'auto', penActive = penPref === 'on', inkPanelOpen = false;
@@ -178,7 +178,7 @@ function wireFromLine(l, e) {
     if (onWire) { addTap(onWire, from.id); return true; }
     if (l.len > 45 * unit) to = SmartGeometry.attach(l.b, rest, 90 * unit, unit);
   }
-  if (!to) { toast('End the line on or next to another box'); render(); return true; }
+  if (!to) return false;
   const [a, b] = l.start && !l.end ? [to, from] : [from, to];
   penEdgeArrow = { arrow: l.start && l.end ? 'both' : l.start || l.end || (byId(a.id)?.logic && byId(b.id)?.logic) ? 'end' : 'none', until: Date.now() + 20000 };
   createEdge(a.id, b.id, { x: e.clientX, y: e.clientY });
@@ -188,9 +188,40 @@ function takePenEdgeArrow() {
   const p = penEdgeArrow; penEdgeArrow = null;
   return p && Date.now() < p.until ? p.arrow : null;
 }
+/* Strokes that mean nothing by themselves wait a moment, in case more strokes close them into a shape. */
+const PEN_WAIT = 2000;
+let penWaiting = [], penWaitTimer = null;
+function showPenWaiting() {
+  $('#pen-ink').innerHTML = penWaiting.map(w => `<polyline class="pen-trail waiting" points="${w.pts.map(p => r1(p[0]) + ',' + r1(p[1])).join(' ')}" style="stroke-width:${r1(2.2 / view.k)}"/>`).join('');
+}
+function dropPenWaiting() { clearTimeout(penWaitTimer); penWaiting = []; showPenWaiting(); }
+function waitForMore(pts, hint) {
+  penWaiting.push({ pts, hint }); if (penWaiting.length > 8) penWaiting.shift();
+  showPenWaiting(); penWaitAgain();
+}
+function penWaitAgain() {
+  clearTimeout(penWaitTimer);
+  penWaitTimer = setTimeout(() => {
+    if (drag?.pt === 'pen') { penWaitAgain(); return; }   // still drawing the next stroke
+    const hint = penWaiting.at(-1)?.hint;
+    dropPenWaiting(); if (hint) toast(hint);
+  }, PEN_WAIT);
+}
+function closeWithWaiting(pts) {
+  if (!penWaiting.length) return false;
+  const hit = SmartGeometry.closeShape([...penWaiting.map(w => w.pts), pts], view.k);
+  if (!hit) return false;
+  dropPenWaiting();
+  return !!lassoSelect(hit.path) || boxFromShape(hit.path);
+}
 function penGesture(d, e) {
+  if (closeWithWaiting(d.pts)) return;
   const g = SmartGeometry.gesture(d.pts, view.k);
-  if (!g) { render(); return; }
+  if (!g) {   // too bent for a wire, such as three sides of a box
+    const xs = d.pts.map(p => p[0]), ys = d.pts.map(p => p[1]);
+    if (Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * view.k > 12) waitForMore(d.pts);
+    render(); return;
+  }
   if (g.kind === 'scribble') { scribbleOut(d.pts); return; }
   if (g.kind === 'loop') {
     if (lassoSelect(g.poly)) return;
@@ -199,7 +230,9 @@ function penGesture(d, e) {
     return;
   }
   if (g.kind === 'vee' && arrowFromVee(g)) return;
-  if (wireFromLine(g.kind === 'vee' ? g.line : g, e)) return;
-  toast('Pen gestures: line between boxes, scribble to delete, loop to select');
+  const line = g.kind === 'vee' ? g.line : g;
+  if (wireFromLine(line, e)) return;
+  const fromBox = line && SmartGeometry.attach(line.a, visibleBoxes(), 40 / view.k, 1 / view.k);
+  waitForMore(d.pts, fromBox ? 'End the line on or next to another box' : 'Pen gestures: line between boxes, scribble to delete, loop to select');
   render();
 }

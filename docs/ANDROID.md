@@ -50,7 +50,7 @@ The first S Pen contact in the diagram editor turns on pen mode. **Pen → Edit 
 | V at the end of a wire | Adds an arrow at that end |
 | Scribble over a box or wire | Deletes it. Undo restores it |
 | Loop around boxes | Selects them |
-| Closed shape on empty canvas: circle, ellipse, rectangle, rounded rectangle, pill, diamond, triangle, hexagon or parallelogram | New box of that shape and size. The ends can miss each other or overlap a little. A nearly round shape becomes a circle |
+| Closed shape on empty canvas: circle, ellipse, rectangle, rounded rectangle, pill, diamond, triangle, hexagon or parallelogram | New box of that shape and size. The ends can miss each other or overlap a little. A nearly round shape becomes a circle. You can use several strokes, with up to two seconds between them |
 | Drag any corner handle of a selected box | Resizes it. The opposite corner stays fixed, and the handle accepts touches a little outside the dot |
 | Side button + tap | Context menu |
 | Side button + drag | Lasso selection |

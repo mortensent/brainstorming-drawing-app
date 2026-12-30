@@ -115,6 +115,54 @@ const SmartGeometry = (() => {
     }
     return {...scores[0],...b};
   }
+  // Continue p along q. Where two strokes run over each other, drop the overlap.
+  function extend(p,q) {
+    const raw=dist(p.at(-1),q[0]);
+    let best=raw*.6, a=p.length, b=0;
+    const P=length(p)*.3, Q=length(q)*.3;
+    for(let i=p.length-2,run=0;i>0;i--) {
+      run+=dist(p[i],p[i+1]); if(run>P) break;
+      const d=dist(p[i],q[0]); if(d<best) {best=d; a=i+1; b=0;}
+    }
+    for(let i=1,run=0;i<q.length-1;i++) {
+      run+=dist(q[i-1],q[i]); if(run>Q) break;
+      const d=dist(q[i],p.at(-1)); if(d<best) {best=d; a=p.length; b=i;}
+    }
+    const cut=a<p.length || b>0;
+    return {d:cut?best:raw,path:[...p.slice(0,a),...q.slice(b)]};
+  }
+  // Join separately drawn sides in either direction, with bounded search at
+  // junctions so text and dense sketches cannot create unbounded recursion.
+  // The result always includes the first stroke.
+  function chain(first,sides,scale,reach,minimum) {
+    let attempts=0;
+    function join(p,parts) {
+      if(++attempts>32) return null;
+      if(parts.length>1 && dist(...ends(oneTurn(p)))<reach*1.25) {
+        const shape=classify(p,scale,minimum);
+        if(shape) return {shape,parts,path:p};
+      }
+      if(parts.length>=6) return null;
+      const candidates=[];
+      for(const i of sides) if(!parts.includes(i)) for(const q of [i.p,[...i.p].reverse()]) {
+        const c=extend(p,q);
+        if(c.d<reach) candidates.push({i,...c});
+      }
+      for(const c of candidates.sort((a,b)=>a.d-b.d).slice(0,3)) {
+        const hit=join(c.path,parts.concat(c.i));
+        if(hit) return hit;
+      }
+      return null;
+    }
+    return join(first.p,[first]);
+  }
+  // Pen mode: does the newest stroke close a shape with the ones before it?
+  // People leave wider gaps at the corners of a large shape.
+  function closeShape(strokes,scale) {
+    const items=strokes.map(p=>({p})), b=inkBounds(strokes.map(p=>({points:p.map(([x,y])=>[x,y,0])})));
+    const hit=chain(items.at(-1),items.slice(0,-1),scale,Math.max(24/scale,Math.min(60/scale,Math.hypot(b.w,b.h)*.12)),24);
+    return hit && {path:hit.path,used:hit.parts.map(i=>i.p)};
+  }
   function line(points,scale) {
     if(points.length<2) return;
     const total=length(points);
@@ -270,30 +318,11 @@ const SmartGeometry = (() => {
       const shape=classify(i.p,scale);
       if(shape) addShape(shape,[i]);
     }
-    // Join separately drawn sides in either direction, with bounded search at
-    // junctions so text and dense sketches cannot create unbounded recursion.
     const sides=items.filter(i=>!used.has(i) && dist(...ends(i.p))>21*unit);
     for(const first of sides) {
       if(used.has(first)) continue;
-      let attempts=0;
-      function join(p,parts) {
-        if(++attempts>32) return false;
-        if(parts.length>1 && dist(...ends(p))<16*unit) {
-          const shape=classify(p,scale);
-          if(shape) {addShape(shape,parts); return true;}
-        }
-        if(parts.length>=6) return false;
-        const candidates=[];
-        for(const i of sides) if(!used.has(i) && !parts.includes(i)) {
-          const d=dist(p.at(-1),i.p[0]), r=dist(p.at(-1),i.p.at(-1));
-          if(Math.min(d,r)<13*unit) candidates.push({i,rev:r<d,d:Math.min(d,r)});
-        }
-        for(const c of candidates.sort((a,b)=>a.d-b.d).slice(0,3)) {
-          if(join(p.concat(c.rev?[...c.i.p].reverse():c.i.p),parts.concat(c.i))) return true;
-        }
-        return false;
-      }
-      join(first.p,[first]);
+      const hit=chain(first,sides.filter(i=>!used.has(i)),scale,13*unit);
+      if(hit) addShape(hit.shape,hit.parts);
     }
     nodes.sort((a,b)=>area(a)-area(b));
     for(const n of nodes) n.parent=nodes.find(o=>area(o)>area(n)*1.12 && contains(o,n,3*unit));
@@ -372,5 +401,5 @@ const SmartGeometry = (() => {
     }
     return {nodes:[...nodes,...words],links,existing,strokes};
   }
-  return {classify, analyse, snapped, outline, center, asLink, gesture, connector, attach, insidePoly, segment};
+  return {classify, closeShape, analyse, snapped, outline, center, asLink, gesture, connector, attach, insidePoly, segment};
 })();

@@ -818,6 +818,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 }
 /* pen mode */
 .pen-trail{fill:none;stroke:#2563eb;stroke-linecap:round;stroke-linejoin:round;opacity:.75;pointer-events:none}
+.pen-trail.waiting{opacity:.45}
 .pen-trail.lasso{stroke:#7c3aed;stroke-dasharray:6 5;fill:rgba(124,58,237,.06)}
 .pen-hover{filter:drop-shadow(0 0 3px #2563eb) drop-shadow(0 0 1px #2563eb)}
 #app.pen-mode #canvas{touch-action:none}
